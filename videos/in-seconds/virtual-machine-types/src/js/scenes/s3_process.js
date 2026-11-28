@@ -180,6 +180,8 @@ scene('process', ({ root, s }) => {
   A(c5).at(t9b, { x: ox - mx, y: oy - my }, 0.85, 'io3'); sfx('whoosh', t9b, { g: 0.5, p: -0.2 });
   A(c5).at(t9c, { o: 0 }, 0.2);
   fadeIn(out, t9c, { y: 0, d: 0.15 }); sfx('chime', t9c, { p: -0.4 });
+  // 打印完，程序结束：JVM 跟着熄灭，两格内存还回去（和 j3 讲的一样）
+  powerOff(jvm, t9c + 0.7, 0.35); M.ram.paint([5, 4], t9c + 0.7, null, { st: 0.1 }); sfx('blip', t9c + 0.75, { g: 0.4, p: -0.5 });
   A(cur).at(Q(T('j10')) - 0.2, { o: 0 }, 0.35);
 
   // ── 同一份字节码，交给不同平台上的 JVM：右边换成两台电脑 ──
@@ -237,6 +239,8 @@ scene('process', ({ root, s }) => {
   css(prog, { borderColor: 'var(--amber)', borderWidth: '3px' });
   const tProg = Q(T('j11', '一个程序')) - 0.15;
   dropIn(prog, tProg, { y: -60 }); sfx('pop', tProg + 0.2, { p: -0.3 });
+  // 一个程序跑起来，它的 JVM 也跟着起来：亮起，再分到两格内存
+  powerOn(jvm, tProg + 0.3, 0.35); M.ram.paint([4, 5], tProg + 0.45, 'ac', { st: 0.1 });
   flash(world, LX + 504, rowY - 124, 256, 96, 'var(--amber)', tProg + 0.4, 0.6, 1.0, prog);
   // 提供执行环境：JVM 那一层的青柠色漫到程序上
   const tEnv = Q(T('j11', '执行环境')) - 0.1;
@@ -249,6 +253,8 @@ scene('process', ({ root, s }) => {
   cam.track(s.start, { x: 548, y: VH / 2, z: 1 }, [
     [s.start + 0.7, { x: 566 }, tPan - s.start - 0.8, { ease: 'none', sfx: false }],
     [tPan, { x: 972 }, 1.3, { g: 0.4 }],
-    [tPan + 1.4, { x: 946 }, s.end - tPan - 1.5, { ease: 'none', sfx: false }],
+    [tPan + 1.4, { x: 946 }, t11 - 0.3 - tPan - 1.4, { ease: 'none', sfx: false }],
+    [t11 - 0.2, { x: 560 }, 1.2, { g: 0.35 }],                       // 右边讲完撤走：镜头回到这台机器，落在「进程虚拟机」上
+    [t11 + 1.1, { x: 572 }, s.end - t11 - 1.2, { ease: 'none', sfx: false }],
   ]);
 });
