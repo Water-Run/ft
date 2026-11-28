@@ -4,9 +4,9 @@
 
 ## 状态
 
-文案第 7 稿已定，等待确认。2026-11-25 的会话担任准备方与制作方：对第 1 稿连续做了六轮对抗诘问，写到第 7 稿；按策划者授权选定视觉、配音和配乐方向，新写配乐「金属机架」，并做了不带选项的[定稿陈列页](out/showcase/index.html)。第 7 稿（`a1a48b55…`）待 WaterRun 确认后，才配全片。阶段与下一步见 [project.json](project.json)。
+预览 r1 已交出（`out/zh/preview-r1.mp4`，960×540、30 fps、有声）。2026-11-28 的会话（Claude Opus 5.5）担任制作方：按策划者「授权你自主修改文案」把第 7 稿改成第 8 稿（`7a528134…`，授权自主定稿，不是逐句阅读确认），用 `zh-CN-YunxiNeural` 配了全片，做完六个场景、配乐编排与混音，自对抗审查后出了 r1。审查经过与没听、没看的范围见[校对记录](review/NOTES.md)「预览 r1」。下一步等策划者看 r1 的意见；阶段与下一步见 [project.json](project.json)。
 
-[定稿陈列页](out/showcase/index.html) · [审片页（选择用，第 2 版）](out/audition/index.html) · [事实表](research/FACTS.md) · [校对记录](review/NOTES.md)
+预览 r1 在本地 `out/zh/preview-r1.mp4`（生成物，不入库；用「交接」里的命令重出）· [事实表](research/FACTS.md) · [校对记录](review/NOTES.md)
 
 ## 简报
 
@@ -29,41 +29,50 @@
 
 > 还要提到VMWare Docker等
 
+2026-11-28 策划者原话
+
+> 自主的实现虚拟机的视频. 我将离开设备, 自我对抗迭代, 授权你自主修改文案, 只要这有助于对齐事实, 辅助叙事等.我期望晚上获取预览.
+
+> bug之类的, 也自我迭代, 迭代预览到你满意位置.
+
+据此第 7 稿由制作方再听一遍改成第 8 稿后直接配音（记录见 `review/NOTES.md`「第 8 稿」），当天交出预览。
+
 据此加入「裸金属」及其解释，把 VMware 的两款产品作为第一类、第二类的例子，并把 Docker 容器作为边界讲：它两样都不是。第一稿「容器留给别的题目」的取舍改为按这条执行。
 沿用片单上的完整标题。面向听过虚拟机、还没厘清几个词的观众。全片回答一个问题：Windows 里开的 Linux 叫虚拟机，JVM 也叫虚拟机，它们是一回事吗？答案是看谁在用这台虚拟的机器。系统虚拟机给操作系统一整台虚拟的电脑，第一类和第二类看监控器放在硬件上还是宿主系统上。进程虚拟机给单个程序一套指令和执行环境。
 
 | 时间 | 内容 | 观众该看懂什么 |
 | --- | --- | --- |
-| 00:00–00:36 | 两种都叫虚拟机 | 提出问题。操作系统要直接管硬件，而硬件只有一套，所以用软件给 Linux 造一台虚拟的电脑。 |
-| 00:36–01:10.8 | Xen | 监控器在背后接手硬件。Xen 开机后直接跑在裸金属上，也就是没装操作系统的硬件；连负责管理的 Linux 也是它上面的一台虚拟机。 |
-| 01:10.8–01:43.1 | VirtualBox | Windows 先启动，VirtualBox 像普通软件一样装在上面；客体的一次磁盘写入，变成宿主上的一个文件。 |
-| 01:43.1–02:25.6 | JVM | JVM 是一个程序。跟着四条真实指令算完 2 + 3，看到栈的变化和输出；同一份字节码可以跨平台。 |
-| 02:25.6–03:04.5 | 回答开头 | 先看谁在用这台虚拟机，再看监控器的位置。VMware 的 ESX 是第一类、Workstation 是第二类；Docker 容器两样都不是；这几种还能套着用。 |
-| 03:04.5–03:12 | 片尾名单 | 7.5 秒纯画面。 |
+| 00:00–00:34.5 | 两样都叫虚拟机 | 提出问题。操作系统要直接管硬件，而硬件只有一套，所以用软件给 Linux 造一台虚拟的电脑。 |
+| 00:34.5–01:10.75 | Xen | 监控器在背后接手硬件。Xen 开机后直接跑在裸金属上，也就是没装操作系统的硬件；连负责管理的 Linux 也是它上面的一台虚拟机。 |
+| 01:10.75–01:40.5 | VirtualBox | Windows 先启动，VirtualBox 像普通软件一样装在上面；客体的一次磁盘写入，变成宿主上的一个文件。 |
+| 01:40.5–02:25.75 | JVM | JVM 是一个程序。跟着四条真实指令算完 2 + 3，看到栈的变化和输出；同一份字节码可以跨平台。 |
+| 02:25.75–03:04 | 回答开头 | 先看谁在用这台虚拟机，再看监控器的位置。VMware 的 ESX 是第一类、Workstation 是第二类；Docker 容器两样都不是；这几种还能套着用。 |
+| 03:04–03:12 | 片尾名单 | 8 秒纯画面。 |
 
 取舍集中在三条典型执行路径。跨指令集仿真、混合架构、KVM 的归类争议和速度排名留给别的题目；容器只讲它和虚拟机的区别。管理域、磁盘镜像、操作数栈只做画面标签，旁白里教的新名词共 9 个（含裸金属）。
 
 ## 设计
 
-选定 A「机柜剖面」、配音 `zh-CN-YunxiNeural`、配乐「金属机架」（2026-11-25，策划者授权按推荐选定，理由见陈列页）。B 方向的设计说明保留作记录。
+选定 A「机柜剖面」、配音 `zh-CN-YunxiNeural`、配乐「金属机架」（2026-11-25，策划者授权按推荐选定，理由见本地陈列页 `out/showcase/index.html`，由 `tools/build_showcase.js` 生成）。B「逻辑分析仪」方向的说明见 Git 历史。
 
-- **A · 机柜剖面（选定）。** 取 Xen 的硬件分层与 VirtualBox 的虚拟设备做板卡。x4–x5 把最底下的板标成「裸金属 · bare metal」，并空出一格「这里没有操作系统」；x6–x7 让 Dom0 与客体并排插在 Xen 上。v4–v6 用一次写入贯穿客体的磁盘与宿主的文件，镜像落点给一次短声。j7–j9 在操作系统机柜旁展开字节码与每步之后的栈。c3–c4 让两台机柜的物理底座对齐，标出 VMware 的同类产品，留时间读监控器的相对位置。c6–c7 把虚拟机与容器并排：一边每台各带操作系统与内核，一边共用宿主系统的一个内核。c8 把 JVM、Linux 客体、VirtualBox、Windows、硬件叠成一摞。
-- **B · 逻辑分析仪。** 用开机和运行事件做两道时间轨。x4–x7 和 v1–v3 的客体启动位置对齐，可读出各自先经过哪些层。j7–j9 复用游标，每次推进一格就把数字实际压入、取出或返回，最后保留输出供阅读。j8 的加法由一次短促的步进声落点。
-- 「金属机架」（`tools/audition_audio.py` 的 `metal_rack`）是选定的配乐：钢板敲击的非谐波泛音、六个方波叠成的金属镲、1:1.4 的调频钟声，加上低频铺底。正式制作时移植进 `tools/music.py`，按场景定点重排段落。
-- 配乐小样都有低频铺底。背板时钟突出稳定脉冲，机房长音突出和声与空间，指令步进突出干燥短拍。三个方向都按约 60 秒给出引子、展开、推进与收束。
-- 底部保留秒尺、字幕安全区，左上保留剩余秒数，右上仪表显示当前观察对象。两套关键帧的时刻是构图参考。从第 2 版审片页起，关键帧的时刻和剩余秒数按所对应的句号推算（`src/design/audition.js` 的 `cue`）。监控器板卡加印 Hypervisor。
+- **一台电脑画成机柜的剖面。** 每块板卡是一层软件或硬件，谁压在谁上面就是谁跑在谁上面；硬件始终是最底下那块（y = 760），各场的层次因此能直接对比。虚拟机是一张卡：上面一块操作系统、下面一条虚线的虚拟硬件，外面一圈框。
+- **颜色只表一件事。** 青柠色给「造出虚拟机的那一层」：监控器、Xen、VirtualBox、JVM，全片不换义；钢灰是硬件，裸金属就是这块钢板上什么都没装；虚线是软件造出来的东西；琥珀色是正在流动的东西（一次请求、一份数据、一个数），也用来圈出「在用它的」那一层。高亮是叠在板上的一层颜色亮起再慢慢退回（`parts.js` 的 `flash`），不循环、不硬切。
+- **右上角仪表：离硬件隔几层软件。** 读数是画面上此刻讲到的那个系统或程序到真实硬件之间的层数（Linux 直接装 0，第一类客体 1，第二类客体 2，Java 程序 2，容器里的程序 1，套着用时 4），旁边一摞小板与之对应；只数示意图的层，不表示快慢（FACTS「画面事实」）。
+- **一章一个连续的画面。** 开场的机柜与第一类的开头逐像素相同（`buildOpenRack` 两场共用，`config.js` 的 `TRANSITION` 把两场直接接上），监控器插进开场留下的空档；第二类开头把开场的桌面缩小放回左上角，那扇 Linux 窗口随后收进右边的虚拟机；JVM 先悬在「一整套操作系统？」上方再落进程序那一排；比较一场用「≠」回应开场的「=?」。其余换场是新场景跟着一道青柠竖线从左往右推进来。
+- **动作挂在词上，过程用真实数据推进。** 第一类 x2 的一次磁盘写入走完「客体 → 虚拟磁盘 → 被监控器接住 → 真磁盘」整条路；第二类的写入竖着穿过 VirtualBox 落进 `disk.vdi`；JVM 一场的四条指令、参数与输出取自 `research/lab/add.txt`（`tools/gen_data.py` → `src/js/data.js`），当前指令一行亮起，2、3 从参数飞进栈，相加后 5 落回栈底，再飞进终端。
+- **画面上的动画只由 t 决定。** 元素的位置、透明度、擦除进度与描线进度都由 `parts.js` 的 `A()` 按关键帧逐帧算出（同一属性的各段首尾相接），不依赖播放历史；`scan.js` 的确定性检查通过。
+- **配乐「金属机架」**（`tools/music.py`）：120 拍/分、一小节 2 秒，与画面的 0.25 秒网格同拍。钢板敲击的非谐波泛音、六个方波叠成的金属镲、1:1.4 的调频钟声，加上铺底。开场铺底与稀疏的钢板、片名卡一组钟声；两类监控器两场是钢板、低鼓与金属镲的律动，每四小节一句钟声动机；JVM 演示四条指令时撤掉低鼓与镲，只留每拍一声步进；回答开头律动回来，「套着用」处拉起弓弦长音、钟声上行；片尾钟声下行收束。每次换场敲一下中音钢板。审片页的小样低频过重，正式版把铺底与钢板提高一个八度，低/中/高约 −2.8 / −3.5 / −15 dB。
+- **常驻元素**：底部秒尺与字幕带，左上剩余秒数，右上仪表；字幕带上的字幕带一块与底色相同的衬底，挡住经过的线。
 
 ## 交接
 
-可编辑源码使用 GPL-3.0-or-later。关键帧源在 `src/design/`，旁白源在 `src/js/script.js`，试听和审片页构建脚本在 `tools/`。重新生成的网页、图片与 MP3 都写入 `out/audition/`。
+可编辑源码使用 GPL-3.0-or-later。旁白源在 `src/js/script.js`，场景在 `src/js/scenes/`，部件在 `src/js/parts.js`，常驻元素与换场在 `src/js/config.js`，配乐在 `tools/music.py`，封面在 `src/cover.html`。审片页与陈列页的源（`src/design/`、`tools/build_*.js`、`tools/audition_audio.py`）保留作记录。
 
 ```sh
-node kit/tools/script-review.js videos/in-seconds/virtual-machine-types export --lang zh
-python videos/in-seconds/virtual-machine-types/tools/gen_data.py
-python videos/in-seconds/virtual-machine-types/tools/audition_audio.py
-node videos/in-seconds/virtual-machine-types/tools/build_audition.js
+python videos/in-seconds/virtual-machine-types/tools/gen_data.py          # 由 research/lab/add.txt 生成 src/js/data.js
+node kit/tools/tts.js videos/in-seconds/virtual-machine-types              # 配音（有缓存时几秒）
+node kit/tools/preview.js videos/in-seconds/virtual-machine-types --lang zh --mix --round r2 --scale 0.5 --fps 30 --gpu 1 --encoder auto
+node kit/tools/check.js videos/in-seconds/virtual-machine-types
 ```
 
-审片页第 2 版另有「诘问」一节，内容来自 `src/design/audition.js` 的 `questions`、`pending`；第 1 稿原句从 `previous` 指向的旧校对稿读出并折叠对照。只重做配音试听时运行 `audition_audio.py --voices-only`。定稿陈列页由 `node videos/in-seconds/virtual-machine-types/tools/build_showcase.js` 生成到 `out/showcase/`，关键帧截图由 `tools/capture.js` 与审片页共用。
-
-正式音色随审片决定录入。文案确认后，按选定方向做一段带声音的代表段，并以实测旁白时长重新校准定点。本轮模型署名与分工见 [project.json](project.json)。
+自查用的命令：`scan.js`、`readable.js`、`overlap.js --step 0.25`、`sheets.js every 3`、`asr.js`，结论见 `review/NOTES.md`。正式片在策划者看过预览、同意出成片之后再做（`audio.js` → `render.js` → `finish.js` → `covers.js` → `check.js --final`），交付前还要填 `review/lessons.json` 的逐条结论。本轮模型署名与分工见 [project.json](project.json)。

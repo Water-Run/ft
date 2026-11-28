@@ -1,0 +1,123 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* 本片的视觉系统「机柜剖面」：把一台电脑画成机柜的剖面，软件一层层插在硬件上。平涂，不用阴影、渐变、圆角。
+   - 板卡 = 一层软件或硬件。最底下是硬件，往上一层压一层；谁压在谁上面，就是谁跑在谁上面。
+   - 青柠色（--ac）只给「造出虚拟机的那一层」：监控器（Xen、VirtualBox）与 JVM。全片不换义。
+   - 钢灰（--steel）是硬件本身；裸金属就是这块钢板上什么系统都没装。
+   - 虚线框 = 软件造出来的东西（虚拟硬件、虚拟磁盘）；实线 = 真有其物。
+   - 琥珀色（--amber）是正在流动的东西：一次请求、一份数据、一个数。
+   - 字：拉丁文字用 Inter，中文用 Sans SC，代码、指令与数据用 Mono。
+   对比度：--ink 压在 --base 上约 15:1；--muted 约 9:1；青柠板上的字用 --acink（约 12:1）。 */
+:root {
+  --base: #151b19;
+  --deep: #1b231e;
+  --plate: #232c26;
+  --line: #536257;
+  --ink: #e8eee3;
+  --muted: #b5c0b7;
+  --ac: #c6ed90;
+  --acink: #192318;
+  --acsub: #31452a;
+  --steel: #9aa79c;
+  --guest: #7f9a7c;
+  --amber: #f0b45a;
+}
+body { font-family: "Inter", "Sans SC"; color: var(--ink); }
+#bg { background: var(--base); }
+.scene { overflow: hidden; background: var(--base); }
+.world { position: absolute; left: 0; top: 0; width: 1920px; height: 968px; white-space: nowrap; }
+.mono { font-family: "Mono", "Sans SC"; }
+.ink { color: var(--ink); }
+.muted { color: var(--muted); }
+.ac { color: var(--ac); }
+.amber { color: var(--amber); }
+.steel { color: var(--steel); }
+.blk { position: absolute; }
+
+/* 字号阶梯（1080p）。注解不小于 28px */
+.t-1 { font-weight: 900; font-size: 168px; line-height: 1; letter-spacing: -.03em; }
+.t-2 { font-weight: 900; font-size: 96px; line-height: 1.05; letter-spacing: -.02em; }
+.t-3 { font-weight: 800; font-size: 60px; line-height: 1.1; }
+.t-4 { font-weight: 700; font-size: 44px; line-height: 1.15; }
+.t-b { font-weight: 500; font-size: 36px; line-height: 1.3; }
+.t-n { font-weight: 500; font-size: 30px; line-height: 1.3; }
+
+/* ── 板卡 ── */
+.board { position: absolute; border: 2px solid var(--line); background: var(--plate); display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0 26px; white-space: nowrap; overflow: hidden; }
+.board > b { font: 700 40px "Inter", "Sans SC"; color: var(--ink); letter-spacing: -.01em; }
+.board > span { font: 500 28px "Sans SC", "Inter"; color: var(--muted); }
+.board.col { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+.board.sm > b { font-size: 34px; }
+.board.sm > span { font-size: 26px; }
+.board.k-hw { background: var(--deep); border-color: var(--steel); border-top: 6px double var(--steel); }
+.board.k-hw > b { font-size: 40px; }
+.board.k-os { border-color: var(--line); }
+.board.k-guest { border-color: var(--guest); }
+.board.k-mon { background: var(--ac); border-color: var(--ac); }
+.board.k-mon > b { color: var(--acink); }
+.board.k-mon > span { color: var(--acsub); }
+.board.k-vhw { background: var(--base); border: 2px dashed var(--guest); }
+.board.k-vhw > b { font-size: 30px; font-weight: 600; color: var(--muted); }
+.board.k-app { background: var(--plate); }
+.board.k-ghost { background: transparent; border: 2px dashed var(--line); }
+.board.k-ghost > b, .board.k-ghost > span { color: var(--muted); }
+/* 亮起：青柠色从下往上灌满一块板（开机、被讲到）。是叠在板上的一层，字随之变成深色 */
+.lit { position: absolute; inset: -2px; background: var(--ac); display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0 28px; }
+.board.col > .lit { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+.lit > b { font: 700 40px "Inter", "Sans SC"; color: var(--acink); letter-spacing: -.01em; }
+.lit > span { font: 500 28px "Sans SC", "Inter"; color: var(--acsub); }
+.board.sm > .lit > b { font-size: 34px; }
+.board.sm > .lit > span { font-size: 26px; }
+
+/* 芯片：硬件或虚拟硬件上的一格（处理器、内存、磁盘） */
+.chip { position: absolute; border: 2px solid var(--steel); background: var(--base); color: var(--ink); font: 600 28px "Sans SC", "Inter"; display: flex; align-items: center; justify-content: center; }
+.chip.v { border: 2px dashed var(--guest); color: var(--muted); font-size: 26px; }
+.chip.hot { border-color: var(--amber); color: var(--amber); }
+
+/* 虚拟机：一张卡 = 操作系统 + 它下面的虚拟硬件，外面一圈框 */
+.vmframe { position: absolute; border: 2px solid var(--guest); }
+.tag { position: absolute; font: 700 28px "Sans SC", "Inter"; color: var(--acink); background: var(--ac); padding: 4px 14px; line-height: 1.25; white-space: nowrap; }
+.tag.dark { color: var(--ac); background: var(--base); border: 2px solid var(--ac); }
+.tag.plain { color: var(--muted); background: var(--base); border: 2px solid var(--line); }
+.tag.amber { color: var(--base); background: var(--amber); }
+
+/* 注解：术语第一次出现时贴在它指的那块旁边。左边一道青柠竖线 */
+.gloss { position: absolute; white-space: normal; font: 500 28px/1.4 "Sans SC", "Inter"; color: var(--muted); border-left: 4px solid var(--ac); padding: 4px 0 4px 18px; }
+.gloss b { color: var(--ink); font-weight: 800; }
+.gloss em { font-style: normal; font-family: "Mono"; color: var(--ac); }
+
+/* 数据：一个琥珀色的小方块，或带数的方块 */
+.pkt { position: absolute; background: var(--amber); }
+.cell { position: absolute; display: flex; align-items: center; justify-content: center; font: 800 40px "Mono"; color: var(--acink); background: var(--amber); }
+.cell.ac { background: var(--ac); }
+
+/* 代码与终端 */
+.panel { position: absolute; border: 2px solid var(--line); background: var(--deep); }
+.panel .hd { position: absolute; left: 0; top: 0; right: 0; height: 56px; border-bottom: 2px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; font: 500 28px "Sans SC", "Inter"; color: var(--muted); }
+.code { position: absolute; font: 600 34px/1.5 "Mono"; color: var(--ink); white-space: pre; }
+.code .k { color: var(--ac); }
+.code .d { color: var(--muted); }
+.op { position: absolute; display: flex; align-items: center; height: 70px; font: 650 36px "Mono"; color: var(--ink); white-space: pre; }
+.op .off { color: var(--ac); width: 64px; }
+.qmark { position: absolute; font: 900 120px "Inter"; color: var(--amber); line-height: 1; }
+
+/* 片名卡 */
+.titlecard { position: absolute; background: var(--deep); }
+
+/* 常驻层：字幕带、秒尺、剩余秒数、右上角的仪表「离硬件隔几层」 */
+.band { position: absolute; left: 0; top: 968px; width: 1920px; height: 112px; background: var(--base); }
+.band svg { position: absolute; left: 0; top: 0; }
+.hud-l { position: absolute; left: 64px; top: 40px; display: flex; align-items: baseline; }
+.hud-l .n { font: 800 46px "Mono"; letter-spacing: -.02em; color: var(--ac); }
+.hud-l .u { font: 700 30px "Inter", "Sans SC"; margin-left: 10px; color: var(--muted); }
+.hud-r { position: absolute; left: 1500px; top: 34px; width: 360px; height: 84px; }
+.hud-r .who { position: absolute; right: 0; top: 0; font: 500 26px "Sans SC", "Inter"; color: var(--muted); white-space: nowrap; }
+.hud-r .val { position: absolute; right: 0; top: 34px; display: flex; align-items: center; gap: 12px; font: 700 30px "Sans SC", "Inter"; color: var(--ink); white-space: nowrap; }
+.hud-r .val .n { font: 800 42px "Mono"; color: var(--ac); }
+.hud-r .plates { display: flex; flex-direction: column-reverse; gap: 3px; }
+.hud-r .plates i { display: block; width: 34px; height: 8px; background: var(--ac); }
+.hud-r .plates i.hw { background: var(--steel); }
+
+/* 字幕：压在字幕带上 */
+#caption { bottom: 30px; height: 60px; z-index: 50; }
+#caption span { font-size: 40px; font-weight: 500; color: var(--ink); font-family: "Inter", "Sans SC"; background: var(--base); padding: 0 12px; }
+#caption em { font-style: normal; font-weight: 800; color: var(--ac); }

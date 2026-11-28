@@ -2,11 +2,11 @@
   "schema": 1,
   "languages": {
     "zh": {
-      "status": "pending",
-      "content_sha256": "a1a48b55d12fa7e28fc52346f111d2d5e9e58bbc78254047baed57b4cff03235",
+      "status": "approved",
+      "content_sha256": "7a528134d9e69d9520c8e819bd32486edf1b1730ca372a04e889a56d45c25f14",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2026-11-28T09:24:00+08:00",
+      "evidence": "review/NOTES.md「明确确认」2026-11-28 第 8 稿：WaterRun 授权制作方自主修改文案、直接配音并当晚交出预览（「授权你自主修改文案, 只要这有助于对齐事实, 辅助叙事等.我期望晚上获取预览.」）；授权自主定稿，非逐句阅读确认"
     }
   }
 }
