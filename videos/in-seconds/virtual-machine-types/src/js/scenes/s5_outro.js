@@ -40,6 +40,5 @@ scene('outro', ({ root, s }) => {
     sfx(last ? 'chime' : 'tick', tt, { g: last ? 0.6 : 0.6, p: 0.4 });
     y += 18 + ah + 58 + 22;
   });
-  gauge(s.start, null, null);
   cam.track(s.start, { x: 960, y: VH / 2, z: 1 }, [[s.start + 0.5, { x: 976 }, s.end - s.start - 0.6, { ease: 'none', sfx: false }]]);
 });

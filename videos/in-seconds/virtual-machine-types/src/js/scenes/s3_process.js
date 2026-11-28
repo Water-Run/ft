@@ -8,7 +8,6 @@ scene('process', ({ root, s }) => {
   const ov = overlay(world);
   const D = window.JAVA_DEMO, [a, b] = D.arguments;
   const LX = 140, LW = 760;
-  gauge(s.start, null, null);
   // ── 左：一台普通电脑。硬件、操作系统、上面一排程序 ──
   const M = machine(world, LX, RACK.hwY, LW), hw = M.el;
   const os = board(world, { x: LX, y: RACK.monY, w: LW, h: 96, name: '操作系统', sub: 'Windows 或 Linux', kind: 'os' });
@@ -48,7 +47,6 @@ scene('process', ({ root, s }) => {
   const rowTag = tag(world, '操作系统上的程序', LX, rowY - 66, 'plain');
   const tP = Q(T('j2', '一个程序')) - 0.1;
   wipeIn(rowLine, tP, 'l', 0.4); fadeIn(rowTag, tP, { x: -16, y: 0 }); sfx('tick', tP, { g: 0.6, p: -0.4 });
-  gauge(tJ, 'Java 程序', 2);
 
   // ── 随 Java 程序启动，也随它结束：终端里敲 java Add，下面一条进程的寿命 ──
   const term = h('div', 'panel', world); px(term, LX, 140, LW, 200);
@@ -230,8 +228,8 @@ scene('process', ({ root, s }) => {
   const ptag = tag(world, '进程虚拟机', LX + 504 + 270, rowY + 26);
   const tPV = Q(T('j11', '进程虚拟机')) - 0.1;
   popIn(ptag, tPV); sfx('chime', tPV, { g: 0.7, p: -0.4 });
-  const gP = gloss(world, '进程虚拟机', '<b>进程虚拟机</b>：为一个程序（进程）而开，随它启动、随它结束', LX, 230, 860);
-  fadeIn(gP, t11 + 0.3, { x: -16, y: 0 });
+  const gP = gloss(world, '进程虚拟机', '<b>进程虚拟机</b>：给一个程序用，随它启动、结束', LX, 230, 860);
+  fadeIn(gP, t11, { x: -16, y: 0 });
   const pring = h('div', 'blk', world); px(pring, LX + 498, rowY - 6, 268, 108); css(pring, { border: '4px solid var(--ac)' }); pring.dataset.name = '进程虚拟机外框';
   fadeIn(pring, tPV, { y: 0, d: 0.3 });
   // 在用它的：一个 Java 程序，落在 JVM 上

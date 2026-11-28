@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-// 引擎配置：字体、颜色、节拍网格、常驻元素（字幕带与秒尺、剩余秒数、右上角的仪表）、换场。
-// 仪表「离硬件隔几层」：此刻讲到的那个系统或程序，到真实硬件之间隔着几层软件。场景用 gauge(t, 谁, 层数) 登记读数。
+// 引擎配置：字体、颜色、节拍网格、常驻元素（字幕带与秒尺、剩余秒数、右上角挂着的开头那个问题）、换场。
+// 右上角：「VirtualBox 里的 Linux =? JVM」。讲到哪一个，哪一个亮；起了名字就换成名字；回答开头时「=?」变成「≠」。
 document.documentElement.classList.add(LANG);
 window.PALETTE = { ink: '#e8eee3', ac: '#c6ed90', acink: '#192318', amber: '#f0b45a', line: '#536257', steel: '#9aa79c', guest: '#7f9a7c', muted: '#b5c0b7', base: '#151b19', deep: '#1b231e' };
 const C = window.PALETTE;
@@ -10,10 +10,8 @@ const BEAT = 0.5;
 const Q = (t, g = 0.25) => Math.round(t / g + 1e-6) * g;
 const Qf = (t, g = 0.25) => Math.floor(t / g + 1e-6) * g;
 const WIPE = 0.6;                                         // 换场用时
-const GAUGE = [];                                         // [t, 谁, 层数]，层数为 null 时显示问号
-const gauge = (t, who, n, plates) => { GAUGE.push([t, who, n, plates]); GAUGE.sort((a, b) => a[0] - b[0]); };
 // 换场方式：缺省是新场景跟着一道青柠竖线从左往右推进来；'cut' 表示两场的画面在交界处一模一样，直接接上
-const TRANSITION = { type1: 'cut' };
+const TRANSITION = { type2: 'cut', type1: 'cut' };
 
 window.ENGINE = {
   fonts: [['500 20px "Sans SC"', '字A'], ['700 20px "Sans SC"', '字A'], ['900 20px "Sans SC"', '字A'],
@@ -45,38 +43,41 @@ window.ENGINE = {
       fromTo(left, sec, { scale: 1 }, { keyframes: [{ scale: 1.28, duration: 0.1, ease: 'power2.out' }, { scale: 1, duration: 0.3, ease: 'power2.inOut' }], transformOrigin: '0% 50%', immediateRender: false });
       sfx('tick', sec, { g: 0.8, p: -0.6 });
     }
-    // ── 右上：离硬件隔几层。上一行是此刻讲到的对象，下一行是层数与一摞小板（钢灰是硬件） ──
-    const right = h('div', 'hud-r', hud);
-    const who = h('div', 'who', right), val = h('div', 'val', right);
-    const label = h('span', '', val, '隔'), n = h('span', 'n', val), unit = h('span', '', val, '层软件');
-    const plates = h('div', 'plates', val);
-    window.HUD = { left, right };
+    // ── 右上：开头那个问题一直挂着 ──
+    const q = h('div', 'hud-q', hud);
+    const qa = h('span', 'qi', q), qop = h('span', 'qop', q), qb = h('span', 'qi', q);
+    window.HUD = { left, right: q };
+    const outro = L.scenes.find((x) => x.id === 'outro'), sc = (id) => L.scenes.find((x) => x.id === id);
+    const tShow = L.cues.o4.start - 0.3, tFirst = T('o4', '第一个') - 0.1;
+    const tNameA = T('o9', '系统虚拟机') - 0.1, tNameB = T('j11', '进程虚拟机') - 0.1, tNe = T('c1', '不是一回事') - 0.1;
+    const tB = sc('process').start, tBoth = sc('compare').start;
+    // 换字时先淡下去再回来（0.3 秒），亮灭用 0.35 秒过渡：都只由 t 决定
+    const dip = (t, t0) => clamp(Math.abs(t - t0) / 0.15);
+    const ramp = (t, t0) => clamp((t - t0) / 0.35);
+    const last = {};
+    const set = (el, k, v, f) => { if (last[k] !== v) { last[k] = v; f(el, v); } };
     // 示意：机柜、器件、内存格子都是原理示意（docs/standards.md 第 1 节）。从机柜出现到对比讲完一直标着
     const sy = h('div', 'mark-sy', hud, '示意');
-    const sy0 = L.cues.o4.start - 0.6, sy1 = L.scenes.find((x) => x.id === 'outro').start;
-    let lastSy = null;
-    F((t) => { const v = t >= sy0 && t < sy1; if (v !== lastSy) { sy.style.visibility = v ? 'visible' : 'hidden'; lastSy = v; } });
-    let lastK = null;
+    const sy0 = L.cues.o4.start - 0.6, sy1 = outro.start;
     F((t) => {
-      let k = -1;
-      for (let i = 0; i < GAUGE.length && GAUGE[i][0] <= t + 1e-6; i++) k = i;
-      if (k !== lastK) {
-        lastK = k;
-        const g = GAUGE[k];
-        if (!g || g[1] == null) { right.style.visibility = 'hidden'; }
-        else {
-          right.style.visibility = 'visible';
-          who.textContent = g[1] + ' → 硬件';
-          n.innerHTML = g[2] == null ? '?' : String(g[2]).replace(/\s*或\s*/, '<small class="or">或</small>');
-          n.style.color = g[2] == null ? C.amber : '';
-          const np = typeof g[2] === 'number' ? g[2] : (g[3] || 0);
-          plates.innerHTML = '<i class="hw"></i>' + '<i></i>'.repeat(np);
-        }
-      }
-      // 读数换了之后 0.3 秒内淡入，不在一帧里跳
-      const g = GAUGE[k];
-      const a = g ? clamp((t - g[0]) / 0.3) : 1;
-      val.style.opacity = (0.25 + 0.75 * a).toFixed(3);
+      set(sy, 'sy', t >= sy0 && t < sy1, (e, v) => { e.style.visibility = v ? 'visible' : 'hidden'; });
+      const vis = t >= tShow && t < outro.start;
+      set(q, 'vis', vis, (e, v) => { e.style.visibility = v ? 'visible' : 'hidden'; });
+      if (!vis) return;
+      q.style.opacity = Math.min(clamp((t - tShow) / 0.4), clamp((outro.start - t) / 0.3)).toFixed(3);
+      set(qa, 'a', t < tNameA ? 'VirtualBox 里的 Linux' : '系统虚拟机', (e, v) => { e.textContent = v; });
+      set(qb, 'b', t < tNameB ? 'JVM' : '进程虚拟机', (e, v) => { e.textContent = v; });
+      set(qop, 'op', t < tNe ? '=?' : '≠', (e, v) => { e.textContent = v; });
+      // 亮：第一个从「先看第一个」亮到 JVM 一场开始；第二个从 JVM 一场亮到结束；回答开头时两个都亮
+      const onA = t < tB ? ramp(t, tFirst) : (t < tBoth ? 1 - ramp(t, tB) : ramp(t, tBoth));
+      const onB = t < tB ? 0 : ramp(t, tB);
+      [[qa, onA, tNameA], [qb, onB, tNameB]].forEach(([e, on, tn]) => {
+        e.style.opacity = ((0.5 + 0.5 * on) * dip(t, tn)).toFixed(3);
+        e.style.borderColor = on > 0.5 ? C.ac : C.line;
+        e.style.color = on > 0.5 ? C.ink : C.muted;
+      });
+      qop.style.opacity = dip(t, tNe).toFixed(3);
+      qop.style.color = t < tNe ? C.amber : C.ac;
     });
   },
   after() {

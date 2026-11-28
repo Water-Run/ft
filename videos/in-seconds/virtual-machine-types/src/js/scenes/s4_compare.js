@@ -45,7 +45,6 @@ scene('compare', ({ root, s }) => {
   const tSys = Q(T('c2')) + 0.2;
   const sysTag = tag(world, '系统虚拟机', 120, RACK.vmY - 44);
   popIn(sysTag, tSys); sfx('chime', tSys, { g: 0.6, p: -0.4 });
-  gauge(t1, 'Linux 客体', 1);
 
   // ── 第二段：系统虚拟机再按监控器的位置分两类 ──
   const tC3 = Q(T('c3')) - 0.15;
@@ -66,7 +65,6 @@ scene('compare', ({ root, s }) => {
   const k1 = tag(world, '第一类', 120, RACK.vmY - 44), k2 = tag(world, '第二类', 630, 512 - 28 - 202 - 44);
   popIn(k1, Q(T('c3', '第一类')) - 0.1); sfx('tick', Q(T('c3', '第一类')) - 0.1, { p: -0.6 });
   popIn(k2, Q(T('c3', '第二类')) - 0.1); sfx('tick', Q(T('c3', '第二类')) - 0.1, { p: -0.2 });
-  gauge(tA, 'Linux 客体', '1 或 2', 2);
   // 监控器那一层：左边压在裸金属上，右边压在宿主系统上（圈出监控器与它下面那一层）
   const mA = ring(120 - 6, RACK.monY - 6, 462, RACK.hwY + 150 - RACK.monY + 12, 'var(--ac)', '第一类 监控器位置'), mB = ring(630 - 6, 512 - 6, 462, 230, 'var(--ac)', '第二类 监控器位置');
   fadeIn(mA, tA, { y: 0, d: 0.3 }); fadeIn(mB, tB, { y: 0, d: 0.3 });
@@ -102,13 +100,11 @@ scene('compare', ({ root, s }) => {
   keyed(pjSub).at(tPV, { html: '进程虚拟机' });
   const rJ = ring(PX - 6, 512 - 6, PW + 12, 108, 'var(--ac)', '进程虚拟机外框');
   popIn(rJ, tPV); sfx('chime', tPV, { g: 0.6, p: 0.6 });
-  gauge(Q(T('c5')), 'Java 程序', 2);
 
   // ── 第四段：Docker 容器两样都不是 ──
   const tC6 = Q(T('c6')) - 0.15;
   [Ar, Br, P, rP, uP, k1, k2, mA, mB, e1, e2, rJ].forEach((e, i) => fadeOut(e, tC6 + (i % 3) * 0.04, { y: 30, d: 0.35 }));
   sfx('whoosh', tC6, { g: 0.5 });
-  gauge(tC6 + 0.35, '容器里的程序', 1);
   // 左：虚拟机。每台各带一套操作系统、自己的内核，下面是虚拟硬件
   const V = group('虚拟机对照');
   const vHw = machine(V, 140, RACK.hwY, 760);
@@ -166,7 +162,6 @@ scene('compare', ({ root, s }) => {
   const tC8 = Q(T('c8')) - 0.15;
   [V, Cn, walls[0], walls[1], walls[2], lA, lB, kLit, gKn].forEach((e) => fadeOut(e, tC8, { y: 30, d: 0.35 }));
   sfx('whoosh', tC8, { g: 0.5 });
-  gauge(tC8, null, null);
   const NX = 520, NW = 820;
   const nM = machine(world, NX, RACK.hwY, NW), nHw = nM.el;
   const nWin = board(world, { x: NX, y: RACK.monY, w: NW, h: 96, name: 'Windows', sub: '宿主系统', kind: 'os' });
@@ -187,7 +182,6 @@ scene('compare', ({ root, s }) => {
   A(nJvm).at(tJ, { o: 1 }, 0.25); sfx('pop', tJ, { g: 0.8 });
   // JVM 的内存在客体的虚拟内存里：客体那根虚线内存条上两格变成青柠
   nVh.ram.paint([4, 5], tJ + 0.25, 'ac', { st: 0.08 });
-  gauge(tJ, 'Java 程序', 4);
   // 右边的括号与说明：哪几层合起来是什么
   const br = (y0, y1, label, t, cls = '') => {
     const b = h('div', 'blk', world); px(b, NX + NW + 24, y0, 20, y1 - y0); css(b, { borderTop: '4px solid var(--ac)', borderRight: '4px solid var(--ac)', borderBottom: '4px solid var(--ac)' });

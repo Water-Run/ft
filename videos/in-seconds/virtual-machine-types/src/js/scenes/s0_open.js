@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-// 开场：两样都叫虚拟机 → 片名卡 → 操作系统要直接管硬件，两套系统抢一套硬件 → 给 Linux 造一台虚拟电脑。
-// 结尾的版面与下一场 type1 的开头逐像素相同（config.js 的 TRANSITION 把两场直接接上），type1 在这里留出的空档里插进监控器。
-const RACK = { x: 260, w: 1400, hwY: 760, vmX: 248, vmW: 584, vmY: 406, winX: 1100, winW: 560, osY: 418, monY: 636 };
+// 开场：两样都叫虚拟机 → 片名卡 → 先看第一个：把这台电脑拆开，桌面退到左上角，下面是 Windows 与它直接管着的硬件 →
+// Linux 也要直接管，两边抢一套硬件 → 给 Linux 造一台虚拟的电脑（就是桌面上那扇窗口）→ 系统虚拟机、客体系统。
+// 结尾的版面与下一场 type2 的开头逐像素相同（buildPC 两场共用，config.js 的 TRANSITION 直接接上），VirtualBox 插进这里留出的空档。
+// 机柜：硬件托板在最下（hwY），上面一层是 Windows（monY）；虚拟机卡在右上（pcX、pcY），它和 Windows 之间空着一排（rowY）。
+// 第一类那一场去掉 Windows 后，监控器落在 monY，虚拟机卡落到 vmY；对比一场沿用 vmX、vmY。
+const RACK = { x: 260, w: 1400, hwY: 760, monY: 636, rowY: 512, pcX: 1076, pcY: 282, vmX: 248, vmW: 584, vmY: 406, osY: 418 };
 scene('open', ({ root, s }) => {
   const world = h('div', 'world', root);
   const cam = makeCamera(world, 1920, VH);
@@ -11,14 +14,16 @@ scene('open', ({ root, s }) => {
   const desk = h('div', 'panel', world); px(desk, 120, 200, 740, 560);
   const deskHd = h('div', 'hd', desk, '<span>Windows</span><span class="mono">桌面</span>');
   const win = h('div', 'panel', desk); px(win, 70, 120, 596, 380); css(win, { borderColor: 'var(--guest)', background: 'var(--base)' });
-  h('div', 'hd', win, '<span>虚拟机</span>');
+  h('div', 'hd', win, '<span>VirtualBox</span>');
   const lnx = txt(win, 't-2', 'Linux', 48, 120);
   const cur = txt(win, 'mono t-b muted', '$ <span class="cur"></span>', 52, 250);
   F((t) => { cur.lastChild.style.opacity = Math.floor(t * 2) % 2 ? 1 : 0; });
   const t1 = s.start + 0.1;
   wipeIn(desk, t1, 'l', 0.55); sfx('whoosh', t1, { g: 0.5, p: -0.4 });
-  const tWin = Q(T('o1', '虚拟机')) - 0.1;
+  flash(desk, 0, 0, 740, 56, 'var(--steel)', Q(T('o1', 'Windows')) - 0.1, 0.45, 0.8, deskHd);   // 念到 Windows：标题栏亮一下
+  const tWin = Q(T('o1', 'VirtualBox')) - 0.1;
   popIn(win, tWin); sfx('pop', tWin, { p: -0.4 });
+  flash(desk, 70, 120, 596, 380, 'var(--guest)', tWin + 0.15, 0.4, 0.9, win);   // 窗口开出来：里面亮一下
   fadeIn(lnx, Q(T('o1', 'Linux')) - 0.1, { x: -20, y: 0 }); fadeIn(cur, Q(T('o1', 'Linux')) + 0.1, { y: 0 }); sfx('tick', Q(T('o1', 'Linux')) - 0.1, { p: -0.4 });
 
   const term = h('div', 'panel', world); px(term, 1060, 200, 740, 560);
@@ -78,134 +83,169 @@ scene('open', ({ root, s }) => {
     flash(card, bb.x, bb.y, bb.w, bb.h, 'var(--amber)', tIn + 1.9 + i * 0.32, 0.6, 0.8, b);
     sfx('tick', tIn + 1.9 + i * 0.32, { g: 0.35 + 0.05 * i, p: 0.5 });
   });
-  A(card).at(tOut, { cl: 0 }, 0.45, 'io3');           // 收走：向左刷回去，露出下面已经插好的硬件
-  // 钩子的两块面板在片名卡盖满之后撤掉
-  [desk, term, qm].forEach((e) => A(e).at(tIn + 0.5, { o: 0 }, 0.01));
+  A(card).at(tOut, { cl: 0 }, 0.45, 'io3');           // 收走：向左刷回去，露出开头那两块面板
+  // 片名卡盖满之后，钩子上的标签和问号撤掉；两块面板先藏起来，片名卡收走前一刻再放回原处
+  [tagL, tagR, qm].forEach((e) => A(e).at(tIn + 0.5, { o: 0 }, 0.01));
+  A(desk).at(tIn + 0.5, { o: 0 }, 0.01).at(tOut - 0.02, { o: 1 }, 0.01);
+  A(term).at(tIn + 0.5, { o: 0 }, 0.01);
 
-  // ── 机柜：一套硬件，操作系统直接管它 ──
-  // 管 = 连上之后，器件归它：芯片中间涂上它的颜色，内存一格格涂满，磁盘的扇区写上它的东西
-  const R = buildOpenRack(world);
-  const { ov, M, linux, winB, ww, vb, vframe, vw, g1, g2, vtag, gapMark } = R;
-  wipeIn(M.el, tIn + 0.6, 'l', 0.01);
-  // 片名卡收走、露出硬件：三样器件依次亮一下（先认识这台电脑有什么）
-  [[M.cpu.cx, M.cpu.cy, M.cpu.S + 20, M.cpu.S + 20], [M.ram.cx, M.ram.cy, M.ram.W + 12, M.ram.H + 12], [M.disk.cx, M.disk.cy, M.disk.D + 12, M.disk.D + 12]].forEach(([cx, cy, w, hh], i) => {
-    flash(world, cx - w / 2, cy - hh / 2, w, hh, 'var(--steel)', tOut + 0.55 + i * 0.3, 0.5, 0.8, M.el);
-    sfx('tick', tOut + 0.55 + i * 0.3, { g: 0.4, p: -0.2 + 0.2 * i });
+  // ── 先看第一个：片名卡收走后只剩 Windows 桌面（终端留给 JVM 那一场），它亮一下 ──
+  const t4 = Q(T('o4', '第一个')) - 0.1;
+  const deskRing = h('div', 'blk', world); px(deskRing, 120 + 12 - 8, 192, 756, 576); css(deskRing, { border: '4px solid var(--ac)' });
+  deskRing.dataset.name = '第一个';
+  fadeIn(deskRing, t4 + 0.1, { y: 0, d: 0.3 }); sfx('tick', t4 + 0.1, { g: 0.6, p: -0.4 });
+
+  // ── 把这台电脑拆开：大桌面往左上角收成一块小屏幕，下面拉出这台电脑的两层——Windows 和它下面的硬件 ──
+  const P = buildPC(world);
+  const { M, winB, wst, linux, vb, vframe, vst, vtag, g1, g2, slot } = P;
+  const tSplit = Q(T('o4', '拆开')) - 0.15;
+  fadeOut(deskRing, tSplit - 0.05, { d: 0.2 });
+  // 大桌面边缩边淡，字缩小之前就已经看不见；小屏幕在左上角接上
+  A(desk).at(tSplit, { x: -60, y: -230, s: 0.6 }, 0.6, 'io3').at(tSplit, { o: 0 }, 0.22, 'lin');
+  const mini = h('div', 'panel', world); px(mini, RACK.x, 136, 520, 300); mini.dataset.name = '这台电脑的屏幕';
+  h('div', 'hd', mini, '<span>Windows</span><span>桌面</span>');
+  const mwin = h('div', 'panel', mini); px(mwin, 40, 80, 330, 184); css(mwin, { borderColor: 'var(--guest)', background: 'var(--base)' });
+  h('div', 'hd', mwin, '<span>VirtualBox</span>');
+  txt(mwin, 't-3', 'Linux', 24, 74);
+  fadeIn(mini, tSplit + 0.3, { y: 0, d: 0.4 });
+  sfx('whoosh', tSplit, { g: 0.5, p: -0.3 });
+  A(M.el).from({ o: 0, y: 60 }).at(tSplit + 0.25, { o: 1, y: 0 }, 0.5, 'out3');
+  A(winB).from({ o: 0, y: 40 }).at(tSplit + 0.45, { o: 1, y: 0 }, 0.5, 'out3');
+  sfx('thud', tSplit + 0.5, { g: 0.6 }); sfx('thud', tSplit + 0.7, { g: 0.5, p: 0.2 });
+  // 投影线：屏幕下沿的两角连到 Windows 那一层的两角——这两层就是这块屏幕后面的东西
+  const ovP = overlay(world);
+  const pj = [`M${RACK.x},${136 + 300} L${RACK.x},${RACK.monY}`, `M${RACK.x + 520},${136 + 300} L${RACK.x + RACK.w},${RACK.monY}`]
+    .map((d) => wire(ovP, d, 'steel', { w: 2, dashed: '8 8' }));
+  pj.forEach((p, i) => drawIn(p, tSplit + 0.75 + i * 0.1, 0.45));
+  pj.forEach((p) => A(p).at(Q(T('o6')) - 0.3, { o: 0 }, 0.4));
+
+  // ── 平时，Windows 直接管着处理器、内存和磁盘：它连上哪样器件，哪样就涂成它的颜色（灰） ──
+  const tWn = Q(T('o5', 'Windows')) - 0.1;
+  flash(world, RACK.x, RACK.monY, RACK.w, 96, 'var(--steel)', tWn, 0.45, 1.0, winB);
+  ['处理器', '内存', '磁盘'].forEach((wd, i) => {
+    const tw = Qf(T('o5', wd)) - 0.1;
+    drawIn(wst[i], tw, 0.25); sfx('tick', tw, { g: 0.6, p: -0.2 + 0.2 * i });
+    if (i === 0) M.cpu.paint(tw + 0.2, 'muted');
+    if (i === 1) { M.ram.paint(rng(0, 12), tw + 0.2, 'muted', { st: 0.03 }); sfx('blip', tw + 0.2, { g: 0.4, p: 0 }); }
+    if (i === 2) { M.disk.paint(rng(0, 8), tw + 0.2, 'muted', { st: 0.04 }); sfx('drive', tw + 0.2, { g: 0.4, p: 0.4 }); }
   });
-  const tL = Q(T('o4')) - 0.1;
-  dropIn(linux, tL); sfx('thud', tL, { p: -0.3 });
-  gauge(tL, 'Linux', 0);
-  flash(world, RACK.vmX + 12, RACK.osY, RACK.vmW - 24, 96, 'var(--guest)', Q(T('o4', '直接管')) - 0.1, 0.55, 1.0, linux);
-  const lx = [RACK.vmX + 120, RACK.vmX + 292, RACK.vmX + 464];
-  const words = [['CPU', '处理器'], ['内存', '内存'], ['磁盘', '磁盘']];
-  const lw = words.map(([k, wd], i) => {
+
+  // ── Linux 也是操作系统，也要直接管这些硬件：它从上面伸下三根线，越过 Windows，抓住同样的三样器件 ──
+  const tL = Q(T('o6')) - 0.1;
+  dropIn(linux, tL); sfx('thud', tL, { p: 0.4 });
+  flash(world, RACK.pcX + 12, RACK.pcY + 12, RACK.vmW - 24, 96, 'var(--guest)', Q(T('o6', '操作系统')) - 0.1, 0.55, 0.9, linux);
+  const ovL = overlay(world);
+  const lx = [RACK.pcX + 122, RACK.pcX + 292, RACK.pcX + 462];
+  const tGrab = Q(T('o6', '直接管')) - 0.1;
+  const lw = ['CPU', '内存', '磁盘'].map((k, i) => {
     const [cx, cy] = M.top(k), ex = cx - 16;
-    const p = wire(ov, `M${lx[i]},${RACK.osY + 96} C${lx[i]},${RACK.osY + 200} ${ex},${cy - 110} ${ex},${cy}`, 'guest', { w: 4 });
-    const tw = Qf(T('o4', wd)) - 0.1;
-    drawIn(p, tw, 0.45); sfx('tick', tw, { g: 0.6, p: -0.2 + 0.2 * i });
-    return [p, tw + 0.4];
+    const p = wire(ovL, `M${lx[i]},${RACK.pcY + 108} C${lx[i]},${RACK.pcY + 300} ${ex},${cy - 170} ${ex},${cy}`, 'guest', { w: 4 });
+    drawIn(p, tGrab + i * 0.12, 0.45);
+    return p;
   });
-  M.cpu.paint(lw[0][1], 'guest');
-  M.ram.paint(rng(0, 12), lw[1][1], 'guest', { st: 0.04 }); sfx('blip', lw[1][1], { g: 0.4, p: -0.4 });
-  M.disk.paint(rng(0, 8), lw[2][1], 'guest', { st: 0.05 }); sfx('drive', lw[2][1], { g: 0.4, p: -0.4 });
-
-  // 一台电脑只有一套硬件：把这套硬件框出来
-  const hwRing = h('div', 'blk', world); px(hwRing, RACK.x - 6, RACK.hwY - 6, RACK.w + 12, M.h + 12); css(hwRing, { border: '4px solid var(--steel)' });
-  hwRing.dataset.name = '一套硬件';
-  const tOne = Q(T('o5', '一套')) - 0.1, tPc = Q(T('o5', '电脑')) - 0.1;
-  fadeIn(hwRing, tPc, { y: 0, d: 0.3 }); sfx('tick', tPc, { g: 0.6 });
-  flash(world, RACK.x, RACK.hwY, RACK.w, M.h, 'var(--steel)', tOne, 0.35, 1.0, M.el);
-  fadeOut(hwRing, Q(T('o6')) - 0.2, { d: 0.35 });
-  // 第二套系统也要管同一套硬件：它的线连到同样的三样器件上
-  const tW = Q(T('o5', '两套')) - 0.1;
-  dropIn(winB, tW); sfx('thud', tW, { p: 0.4 });
-  ww.forEach((p, i) => drawIn(p, tW + 0.35 + i * 0.12, 0.4));
-  sfx('tick', tW + 0.4, { g: 0.5, p: 0.3 });
-  // 两边都当这些格子是自己的：从另一头开始，格子一格格变成琥珀色（冲突），每样器件上冒出问号
-  const tC = Q(T('o5', '同时管')) - 0.1;
+  sfx('tick', tGrab, { g: 0.6, p: 0.3 });
+  // 两边都当这些格子是自己的：从另一头开始，格子一格格变成琥珀色（冲突）
+  const tC = Q(T('o6', '这些硬件')) + 0.1;
   M.cpu.paint(tC, 'amber');
   M.ram.paint(rng(0, 12).reverse(), tC, 'amber', { st: 0.035 });
   M.disk.paint(rng(0, 8).reverse(), tC + 0.1, 'amber', { st: 0.04 });
-  const qs = ['CPU', '内存', '磁盘'].map((k, i) => {
-    const [cx, cy] = M.top(k);
-    const q = txt(world, 'qmark', '?', cx - 22, cy - 132); q.style.fontSize = '72px';
-    popIn(q, tC + 0.15 + i * 0.08);
-    return q;
-  });
   sfx('error', tC, { g: 0.8 });
+  flash(world, RACK.x, RACK.hwY, RACK.w, 150, 'var(--amber)', tC, 0.3, 0.8, M.el);
 
-  // 办法：给 Linux 造一台虚拟电脑。Linux 的线从真硬件上拔下来，这套硬件只归 Windows；Linux 连到虚线画的那三样上
-  const tV = Qf(T('o6', '软件')) - 0.1;
-  lw.forEach(([p]) => fadeOut(p, tV - 0.4, { d: 0.3 }));
-  qs.forEach((q) => fadeOut(q, tV - 0.4, { d: 0.3 }));
+  // ── 可硬件只有一套，两个系统怎么同时管？框出这一套硬件，打个问号 ──
+  const hwRing = h('div', 'blk', world); px(hwRing, RACK.x - 6, RACK.hwY - 6, RACK.w + 12, M.h + 12); css(hwRing, { border: '4px solid var(--steel)' });
+  hwRing.dataset.name = '一套硬件';
+  const tOne = Q(T('o7', '一套')) - 0.1;
+  fadeIn(hwRing, tOne, { y: 0, d: 0.3 }); sfx('tick', tOne, { g: 0.6 });
+  flash(world, RACK.x, RACK.hwY, RACK.w, M.h, 'var(--steel)', tOne, 0.35, 1.0, M.el);
+  const qm2 = txt(world, 'qmark', '?', 880, 380); qm2.style.fontSize = '120px';
+  const tQ2 = Q(T('o7', '同时管')) - 0.1;
+  popIn(qm2, tQ2, 0.4); sfx('pop', tQ2, { g: 0.7 });
+  flash(world, RACK.x, RACK.monY, RACK.w, RACK.hwY + 150 - RACK.monY, 'var(--amber)', tQ2, 0.35, 0.9, M.el);
+
+  // ── 办法：用软件给 Linux 造一台虚拟的电脑。Linux 的线从真硬件上收回，硬件又全归 Windows；Linux 改连虚线画的那三样 ──
+  const tV = Qf(T('o8', '软件')) - 0.1;
+  lw.forEach((p) => fadeOut(p, tV - 0.4, { d: 0.3 }));
+  [qm2, hwRing].forEach((e) => fadeOut(e, tV - 0.4, { d: 0.3 }));
   M.cpu.paint(tV - 0.25, 'muted');
   M.ram.paint(rng(0, 12), tV - 0.25, 'muted', { st: 0.03 });
   M.disk.paint(rng(0, 8), tV - 0.2, 'muted', { st: 0.03 });
-  wipeIn(vb.el, tV, 'l', 0.5); sfx('whoosh', tV, { g: 0.5, p: -0.3 });
-  const tF = Q(T('o6', '虚拟电脑'));
-  wipeIn(vframe, tF, 't', 0.4); sfx('pop', tF, { p: -0.3 });
-  flash(world, RACK.vmX, RACK.vmY, RACK.vmW, 202, 'var(--guest)', tF + 0.2, 0.3, 1.0, vframe);
-  const tUse = Q(T('o6', '给')) - 0.05;
-  vw.forEach((p, i) => drawIn(p, tUse + i * 0.08, 0.25));
-  vb.cpu.paint(tUse + 0.3, 'guest');
-  vb.ram.paint(rng(0, 6), tUse + 0.36, 'guest', { st: 0.05 });
-  vb.disk.paint(rng(0, 6), tUse + 0.44, 'guest', { st: 0.05 });
-  sfx('tick', tUse, { g: 0.6, p: -0.3 }); sfx('blip', tUse + 0.4, { g: 0.4, p: 0.2 });
-  // 虚拟硬件和真硬件之间空着：真硬件谁来分，留到下一场
-  gauge(tV + 0.3, 'Linux 客体', null);
+  wipeIn(vb.el, tV, 'l', 0.5); sfx('whoosh', tV, { g: 0.5, p: 0.3 });
+  flash(world, RACK.pcX + 12, RACK.pcY + 12, RACK.vmW - 24, 96, 'var(--guest)', Q(T('o8', 'Linux')) - 0.1, 0.5, 0.9, linux);
+  const tF = Q(T('o8', '虚拟的电脑'));
+  wipeIn(vframe, tF, 't', 0.4); sfx('pop', tF, { p: 0.3 });
+  flash(world, RACK.pcX, RACK.pcY, RACK.vmW, 202, 'var(--guest)', tF + 0.2, 0.3, 1.0, vframe);
+  vst.forEach((p, i) => drawIn(p, tF + 0.1 + i * 0.08, 0.2));
+  vb.cpu.paint(tF + 0.3, 'guest');
+  vb.ram.paint(rng(0, 6), tF + 0.36, 'guest', { st: 0.05 });
+  vb.disk.paint(rng(0, 6), tF + 0.44, 'guest', { st: 0.05 });
+  sfx('blip', tF + 0.4, { g: 0.4, p: 0.3 });
+  // 屏幕上那扇 VirtualBox 窗口，就是这台虚拟的电脑：窗口亮一下，一根虚线连过去
+  flash(mini, 40, 80, 330, 184, 'var(--guest)', tF + 0.2, 0.45, 1.0, mwin);
+  const ovK = overlay(world);
+  const wx1 = RACK.x + 2 + 40 + 330, wcy = 136 + 2 + 80 + 92;
+  const link = wire(ovK, `M${wx1 + 6},${wcy} C${wx1 + 200},${wcy} ${RACK.pcX - 200},${RACK.pcY + 101} ${RACK.pcX - 6},${RACK.pcY + 101}`, 'guest', { w: 3, dashed: '9 7' });
+  drawIn(link, tF + 0.45, 0.5); sfx('tick', tF + 0.5, { g: 0.5, p: 0 });
 
-  // 客体系统、系统虚拟机：注解贴在虚拟机卡上方
-  // 这里的 Linux：圈出它；这台虚拟的电脑：圈出整台虚拟机
-  const lxRing = h('div', 'blk', world); px(lxRing, RACK.vmX + 6, RACK.osY - 6, RACK.vmW - 12, 108); css(lxRing, { border: '4px solid var(--guest)' });
-  lxRing.dataset.name = '这里的 Linux';
-  const tLx = Q(T('o7', 'Linux')) - 0.1;
-  fadeIn(lxRing, tLx, { y: 0, d: 0.3 }); sfx('tick', tLx, { g: 0.5, p: -0.3 });
-  const lxFlash = h('div', 'blk', world); px(lxFlash, RACK.vmX + 12, RACK.osY, RACK.vmW - 24, 96); css(lxFlash, { background: 'var(--guest)' }); lxFlash.dataset.name = '这里的 Linux 亮起';
-  A(lxFlash).from({ o: 0 }).at(tLx, { o: 0.55 }, 0.25).at(tLx + 0.35, { o: 0 }, 0.9);
-  fadeOut(lxRing, Q(T('o8')) - 0.1, { d: 0.3 });
-  const vmRing = h('div', 'blk', world); px(vmRing, RACK.vmX - 8, RACK.vmY - 8, RACK.vmW + 16, 218); css(vmRing, { border: '4px solid var(--guest)' });
+  // ── 这台虚拟的电脑，叫系统虚拟机：屏幕上那扇窗口沿着虚线飞进这台虚拟机，屏幕收起 ──
+  const tFly = Q(T('o9')) - 0.1;
+  const wcx = RACK.x + 2 + 40 + 165;
+  A(mwin).at(tFly, { x: RACK.pcX + RACK.vmW / 2 - wcx, y: RACK.pcY + 101 - wcy }, 0.6, 'in3').at(tFly + 0.3, { o: 0 }, 0.3, 'lin');
+  A(mini).at(tFly + 0.2, { o: 0 }, 0.4);
+  A(link).at(tFly + 0.3, { o: 0 }, 0.3);
+  sfx('whoosh', tFly, { g: 0.45, p: 0.3 }); sfx('thud', tFly + 0.6, { g: 0.5, p: 0.4 });
+  flash(world, RACK.pcX, RACK.pcY, RACK.vmW, 202, 'var(--guest)', tFly + 0.55, 0.35, 0.8, vframe);
+  const vmRing = h('div', 'blk', world); px(vmRing, RACK.pcX - 8, RACK.pcY - 8, RACK.vmW + 16, 218); css(vmRing, { border: '4px solid var(--guest)' });
   vmRing.dataset.name = '这台虚拟的电脑';
-  const tVm = Q(T('o8', '虚拟的电脑')) - 0.15;
-  fadeIn(vmRing, tVm, { y: 0, d: 0.3 }); sfx('tick', tVm, { g: 0.5, p: -0.3 });
-  fadeOut(vmRing, Q(T('o8', '系统虚拟机')) + 0.3, { d: 0.35 });
-  const tG = Q(T('o7', '客体'));
-  keyed(linux).at(tG, { html: '<b>Linux</b><span>客体系统</span>' });
-  fadeIn(g1, tG, { x: -16, y: 0 }); sfx('tick', tG, { p: -0.3 });
-  const tS = Q(T('o8', '系统虚拟机')) - 0.1;
-  popIn(vtag, tS); sfx('chime', tS, { g: 0.7, p: -0.3 });
+  const tVm = Q(T('o9', '虚拟的电脑')) - 0.1;
+  fadeIn(vmRing, Math.max(tVm, tFly + 0.7), { y: 0, d: 0.3 });
+  fadeOut(vmRing, Q(T('o9', '系统虚拟机')) + 0.4, { d: 0.35 });
+  const tS = Q(T('o9', '系统虚拟机')) - 0.1;
+  popIn(vtag, tS); sfx('chime', tS, { g: 0.7, p: 0.3 });
   fadeIn(g2, tS + 0.15, { x: -16, y: 0 });
-  // 让出来的空档：虚拟硬件下面、真硬件上面。虚线画的三样，和真的三样之间什么都没连
-  fadeIn(gapMark, tS + 0.6, { y: 0, d: 0.5 });
-  popIn(R.gapQ, tS + 1.2); sfx('pop', tS + 1.2, { g: 0.6, p: -0.3 });
-  flash(world, RACK.vmX + 12, RACK.monY, RACK.vmW - 24, 96, 'var(--amber)', tS + 1.6, 0.3, 0.9, gapMark);
+
+  // ── 装在里面的 Linux，叫客体系统 ──
+  flash(world, RACK.pcX + 12, RACK.pcY + 120, RACK.vmW - 24, 70, 'var(--guest)', Q(T('o10', '里面')) - 0.1, 0.45, 0.8, vb.el);   // 装在「里面」：先亮这台虚拟机自己的硬件
+  const lxRing = h('div', 'blk', world); px(lxRing, RACK.pcX + 6, RACK.pcY + 6, RACK.vmW - 12, 108); css(lxRing, { border: '4px solid var(--guest)' });
+  lxRing.dataset.name = '这里的 Linux';
+  const tLx = Q(T('o10', 'Linux')) - 0.1;
+  fadeIn(lxRing, tLx, { y: 0, d: 0.3 }); sfx('tick', tLx, { g: 0.5, p: 0.3 });
+  flash(world, RACK.pcX + 12, RACK.pcY + 12, RACK.vmW - 24, 96, 'var(--guest)', tLx, 0.55, 0.9, linux);
+  fadeOut(lxRing, Tend('o10') + 0.2, { d: 0.3 });
+  const tG = Q(T('o10', '客体系统')) - 0.1;
+  keyed(linux).at(tG, { html: '<b>Linux</b><span>客体系统</span>' });
+  flash(world, RACK.pcX + 12, RACK.pcY + 12, RACK.vmW - 24, 96, 'var(--guest)', tG, 0.45, 0.8, linux);
+  fadeIn(g1, tG, { x: -16, y: 0 }); sfx('tick', tG, { p: 0.3 });
+  // 虚拟机和 Windows 之间那一排空着：虚线画的三样，和真的三样之间什么都没连。下一场 VirtualBox 插进这里
+  // 闪一下就退回去：开场最后一帧（也是 type2 的第一帧）上只剩虚线框
+  const tSlot = Q(Tend('o10')) - 0.4;
+  fadeIn(slot, tSlot, { y: 0, d: 0.45 });
+  flash(world, RACK.pcX + 12, RACK.rowY, RACK.vmW - 24, 96, 'var(--amber)', tSlot + 0.3, 0.3, 0.5, slot);
+  sfx('pop', tSlot + 0.3, { g: 0.5, p: 0.3 });
 });
 
-// 开场结尾的机柜。open 拿它做动画，type1 开头原样再建一份（静止、全部在场），两场在交界处逐像素相同
-function buildOpenRack(world, guestSub = '操作系统') {
+// 这台电脑的剖面：硬件、Windows、右上角的虚拟机卡。open 拿它做动画，type2 开头原样再建一份（静止、全部在场），两场在交界处逐像素相同
+function buildPC(world, guestSub = '操作系统') {
   const ov = overlay(world);
   const M = machine(world, RACK.x, RACK.hwY, RACK.w);
-  const linux = board(world, { x: RACK.vmX + 12, y: RACK.osY, w: RACK.vmW - 24, h: 96, name: 'Linux', sub: guestSub, kind: 'guest' });
-  const winB = board(world, { x: RACK.winX, y: RACK.osY, w: RACK.winW, h: 96, name: 'Windows', sub: '操作系统', kind: 'os' });
-  const wx = [RACK.winX + 120, RACK.winX + 292, RACK.winX + 440];
-  const ww = ['CPU', '内存', '磁盘'].map((k, i) => {
-    const [cx, cy] = M.top(k), ex = cx + 16;
-    return wire(ov, `M${wx[i]},${RACK.osY + 96} C${wx[i]},${RACK.osY + 200} ${ex},${cy - 110} ${ex},${cy}`, 'muted', { w: 4 });
-  });
-  const vb = vhwBar(world, RACK.vmX + 12, RACK.vmY + 120, RACK.vmW - 24, 70);
-  const vframe = h('div', 'vmframe', world); px(vframe, RACK.vmX, RACK.vmY, RACK.vmW, 202);
+  // Windows 那一层右边先空着（「宿主系统」在第二类里写上），Linux 伸下来的线从它中间越过
+  const winB = board(world, { x: RACK.x, y: RACK.monY, w: RACK.w, h: 96, name: 'Windows', sub: ' ', kind: 'os', col: true });
+  const wst = ['CPU', '内存', '磁盘'].map((k) => { const [cx, cy] = M.top(k); return wire(ov, `M${cx + 16},${RACK.monY + 96} L${cx + 16},${cy}`, 'muted', { w: 4 }); });
+  const linux = board(world, { x: RACK.pcX + 12, y: RACK.pcY + 12, w: RACK.vmW - 24, h: 96, name: 'Linux', sub: guestSub, kind: 'guest' });
+  const vb = vhwBar(world, RACK.pcX + 12, RACK.pcY + 120, RACK.vmW - 24, 70);
+  const vframe = h('div', 'vmframe', world); px(vframe, RACK.pcX, RACK.pcY, RACK.vmW, 202);
   vframe.dataset.name = '虚拟机 Linux';
-  const vw = ['vCPU', '内存', '磁盘'].map((k) => { const [x, y] = vb.top(k); return wire(ov, `M${x},${RACK.osY + 96} L${x},${y}`, 'guest', { w: 4 }); });
-  const g1 = gloss(world, '客体系统', '<b>客体系统</b>（guest）：装在虚拟机里的操作系统', RACK.vmX, 250, 820);
-  const g2 = gloss(world, '系统虚拟机', '<b>系统虚拟机</b>：软件造出的一整台电脑，能装操作系统', RACK.vmX, 126, 820);
-  const vtag = tag(world, '系统虚拟机', RACK.vmX, RACK.vmY - 44);
-  const gapMark = h('div', 'blk', world); px(gapMark, RACK.vmX + 12, RACK.monY, RACK.vmW - 24, 96); css(gapMark, { border: '2px dashed var(--line)' });
-  gapMark.dataset.name = '空档';
-  const gapQ = txt(world, 'qmark', '?', RACK.vmX + RACK.vmW / 2 - 28, RACK.monY + 2); gapQ.style.fontSize = '84px';
-  return { ov, M, linux, winB, ww, vb, vframe, vw, g1, g2, vtag, gapMark, gapQ };
+  const vst = ['vCPU', '内存', '磁盘'].map((k) => { const [x, y] = vb.top(k); return wire(ov, `M${x},${RACK.pcY + 108} L${x},${y}`, 'guest', { w: 4 }); });
+  const vtag = tag(world, '系统虚拟机', RACK.pcX, RACK.pcY - 44);
+  const g2 = gloss(world, '系统虚拟机', '<b>系统虚拟机</b>：软件造出的一整台电脑，能装操作系统', RACK.x, 236, 740);
+  const g1 = gloss(world, '客体系统', '<b>客体系统</b>（guest）：装在虚拟机里的操作系统', RACK.x, 392, 740);
+  const slot = h('div', 'blk', world); px(slot, RACK.pcX + 12, RACK.rowY, RACK.vmW - 24, 96); css(slot, { border: '2px dashed var(--line)' });
+  slot.dataset.name = '空档';
+  return { ov, M, winB, wst, linux, vb, vframe, vst, vtag, g1, g2, slot };
 }
-// open 结尾时器件上的颜色：真硬件归 Windows，虚拟硬件归 Linux。type1 在开场之前涂好，开场那一帧就是这个样子
-function paintOpenEnd(R, t) {
+// open 结尾时器件上的颜色：真硬件归 Windows，虚拟硬件归 Linux。type2 在开场之前涂好，开场那一帧就是这个样子
+function paintPCEnd(P, t) {
   const o = { st: 0, d: 0.001 };
-  R.M.cpu.paint(t, 'muted', 0.001); R.M.ram.paint(rng(0, 12), t, 'muted', o); R.M.disk.paint(rng(0, 8), t, 'muted', o);
-  R.vb.cpu.paint(t, 'guest', 0.001); R.vb.ram.paint(rng(0, 6), t, 'guest', o); R.vb.disk.paint(rng(0, 6), t, 'guest', o);
+  P.M.cpu.paint(t, 'muted', 0.001); P.M.ram.paint(rng(0, 12), t, 'muted', o); P.M.disk.paint(rng(0, 8), t, 'muted', o);
+  P.vb.cpu.paint(t, 'guest', 0.001); P.vb.ram.paint(rng(0, 6), t, 'guest', o); P.vb.disk.paint(rng(0, 6), t, 'guest', o);
 }
