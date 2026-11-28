@@ -4,9 +4,9 @@
 
 ## 状态
 
-预览 r1 已交出（`out/zh/preview-r1.mp4`，960×540、30 fps、有声）。2026-11-28 的会话（Claude Opus 5.5）担任制作方：按策划者「授权你自主修改文案」把第 7 稿改成第 8 稿（`7a528134…`，授权自主定稿，不是逐句阅读确认），用 `zh-CN-YunxiNeural` 配了全片，做完六个场景、配乐编排与混音，自对抗审查后出了 r1。审查经过与没听、没看的范围见[校对记录](review/NOTES.md)「预览 r1」。下一步等策划者看 r1 的意见；阶段与下一步见 [project.json](project.json)。
+预览 r2 已交出（`out/zh/preview-r2.mp4`，960×540、30 fps、有声；r1 是同一天更早的一版）。2026-11-28 的会话（Claude Opus 5.5）担任制作方：按策划者「授权你自主修改文案」把第 7 稿改成第 8 稿（`7a528134…`，授权自主定稿，不是逐句阅读确认），用 `zh-CN-YunxiNeural` 配了全片，做完六个场景、配乐编排与混音，自对抗审查后出了 r1，又以观众身份过了一遍出 r2。审查经过与没听、没看的范围见[校对记录](review/NOTES.md)「预览 r1」「预览 r2」。下一步等策划者看 r2 的意见；阶段与下一步见 [project.json](project.json)。
 
-预览 r1 在本地 `out/zh/preview-r1.mp4`（生成物，不入库；用「交接」里的命令重出）· [事实表](research/FACTS.md) · [校对记录](review/NOTES.md)
+预览 r2 在本地 `out/zh/preview-r2.mp4`（生成物，不入库；用「交接」里的命令重出）· [事实表](research/FACTS.md) · [校对记录](review/NOTES.md)
 
 ## 简报
 
@@ -71,7 +71,7 @@
 ```sh
 python videos/in-seconds/virtual-machine-types/tools/gen_data.py          # 由 research/lab/add.txt 生成 src/js/data.js
 node kit/tools/tts.js videos/in-seconds/virtual-machine-types              # 配音（有缓存时几秒）
-node kit/tools/preview.js videos/in-seconds/virtual-machine-types --lang zh --mix --round r2 --scale 0.5 --fps 30 --gpu 1 --encoder auto
+node kit/tools/preview.js videos/in-seconds/virtual-machine-types --lang zh --mix --round r3 --scale 0.5 --fps 30 --gpu 1 --encoder auto
 node kit/tools/check.js videos/in-seconds/virtual-machine-types
 ```
 

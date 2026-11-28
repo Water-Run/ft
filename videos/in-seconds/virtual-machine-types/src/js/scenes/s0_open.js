@@ -147,14 +147,14 @@ scene('open', ({ root, s }) => {
 
   // 客体系统、系统虚拟机：注解贴在虚拟机卡上方
   // 这里的 Linux：圈出它；这台虚拟的电脑：圈出整台虚拟机
-  const lxRing = h('div', 'blk', world); px(lxRing, RACK.vmX + 6, RACK.osY - 6, RACK.vmW - 12, 108); css(lxRing, { border: '4px solid var(--amber)' });
+  const lxRing = h('div', 'blk', world); px(lxRing, RACK.vmX + 6, RACK.osY - 6, RACK.vmW - 12, 108); css(lxRing, { border: '4px solid var(--guest)' });
   lxRing.dataset.name = '这里的 Linux';
   const tLx = Q(T('o7', 'Linux')) - 0.1;
   fadeIn(lxRing, tLx, { y: 0, d: 0.3 }); sfx('tick', tLx, { g: 0.5, p: -0.3 });
-  const lxFlash = h('div', 'blk', world); px(lxFlash, RACK.vmX + 12, RACK.osY, RACK.vmW - 24, 96); css(lxFlash, { background: 'var(--amber)' }); lxFlash.dataset.name = '这里的 Linux 亮起';
+  const lxFlash = h('div', 'blk', world); px(lxFlash, RACK.vmX + 12, RACK.osY, RACK.vmW - 24, 96); css(lxFlash, { background: 'var(--guest)' }); lxFlash.dataset.name = '这里的 Linux 亮起';
   A(lxFlash).from({ o: 0 }).at(tLx, { o: 0.55 }, 0.25).at(tLx + 0.35, { o: 0 }, 0.9);
   fadeOut(lxRing, Q(T('o8')) - 0.1, { d: 0.3 });
-  const vmRing = h('div', 'blk', world); px(vmRing, RACK.vmX - 8, RACK.vmY - 8, RACK.vmW + 16, 218); css(vmRing, { border: '4px solid var(--amber)' });
+  const vmRing = h('div', 'blk', world); px(vmRing, RACK.vmX - 8, RACK.vmY - 8, RACK.vmW + 16, 218); css(vmRing, { border: '4px solid var(--guest)' });
   vmRing.dataset.name = '这台虚拟的电脑';
   const tVm = Q(T('o8', '虚拟的电脑')) - 0.15;
   fadeIn(vmRing, tVm, { y: 0, d: 0.3 }); sfx('tick', tVm, { g: 0.5, p: -0.3 });

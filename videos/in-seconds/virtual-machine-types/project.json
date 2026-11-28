@@ -82,7 +82,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "preview",
-  "next": "预览 r1 待 WaterRun 看片；按意见出 r2。多音字 8 处与配乐听感待人耳核对",
+  "next": "预览 r2 待 WaterRun 看片；按意见出 r3。多音字 8 处与配乐听感待人耳核对",
   "credits": {
     "planner": "WaterRun",
     "repository": "https://github.com/Water-Run/ft",

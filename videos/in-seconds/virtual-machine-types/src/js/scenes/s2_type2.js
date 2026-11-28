@@ -80,9 +80,10 @@ scene('type2', ({ root, s }) => {
 
   // ── VirtualBox 把它写进 Windows 上的一个文件 ──
   // 文件落在虚拟磁盘的正下方：数据一路竖着下来，穿过 VirtualBox，进 Windows 上的这个文件
-  const file = h('div', 'abs', world); px(file, vdx - 210, RACK.monY + 14, 240, 68);
+  const file = h('div', 'abs', world); px(file, vdx - 210, RACK.monY + 10, 240, 72);
   file.dataset.name = 'disk.vdi';
-  const fn = txt(file, 'mono', 'disk.vdi', 0, 12); css(fn, { fontSize: '32px', fontWeight: 700, color: 'var(--ink)' });
+  const fn = txt(file, 'mono', 'disk.vdi', 0, 0); css(fn, { fontSize: '30px', fontWeight: 700, color: 'var(--ink)' });
+  const fk = txt(file, 'muted', '磁盘镜像文件', 0, 38); css(fk, { fontSize: '24px', fontWeight: 500 });
   const ic = h('div', 'blk', file); px(ic, 186, 4, 48, 60); css(ic, { border: '3px solid var(--amber)', borderTopWidth: '9px' });
   const tF = Q(T('v5', '一个文件')) - 0.25;
   const fx = vdx, fy = RACK.monY + 48;
@@ -104,7 +105,7 @@ scene('type2', ({ root, s }) => {
   // ── 客体看到一块盘，Windows 只看到一个文件：同一份数据 ──
   const t6a = Q(T('v6', '一块盘')) - 0.1, t6b = Q(T('v6', '一个文件')) - 0.1;
   const r1 = h('div', 'blk', world); px(r1, vb.x - 4, vb.y - 4, 124, 62); css(r1, { border: '4px solid var(--ac)' }); r1.dataset.name = '客体眼里';
-  const r2 = h('div', 'blk', world); px(r2, vdx - 220, RACK.monY + 8, 262, 80); css(r2, { border: '4px solid var(--ac)' }); r2.dataset.name = 'Windows 眼里';
+  const r2 = h('div', 'blk', world); px(r2, vdx - 222, RACK.monY + 2, 266, 92); css(r2, { border: '4px solid var(--ac)' }); r2.dataset.name = 'Windows 眼里';
   popIn(r1, t6a); sfx('tick', t6a, { p: 0.5 });
   popIn(r2, t6b); sfx('tick', t6b, { p: 0.3 });
   const same = tag(world, '同一份数据', vdx - 200, rowY + 26, 'dark');

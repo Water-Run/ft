@@ -79,7 +79,7 @@ scene('process', ({ root, s }) => {
   wipeIn(src, t4, 'l', 0.45); sfx('whoosh', t4, { g: 0.4, p: 0.4 });
   [life, link, rowTag, rowLine].forEach((e) => fadeOut(e, t4 + 1.0, { d: 0.4 }));   // 寿命那条线讲完了，先撤
   const jc = arrow(ov, `M${RX + 260},312 L${RX + 260},360`, 'ac', { w: 4 });
-  const jcl = txt(world, 'mono t-n ac', 'javac', RX + 284, 314); jcl.style.fontSize = '26px';
+  const jcl = txt(world, 't-n ac', '<span class="mono">javac</span> 编译', RX + 284, 314); jcl.style.fontSize = '26px';
   const tBC = Q(T('j4', '字节码')) - 0.35;
   drawIn(jc, tBC - 0.2, 0.3); fadeIn(jcl, tBC - 0.2, { x: -10, y: 0 });
   const BY = 384, BW = 520, rowH = 66;
@@ -106,9 +106,9 @@ scene('process', ({ root, s }) => {
   // 不针对哪款真实处理器：CPU 那格变暗，旁边标明它不认这套指令
   const cpu = hw.chips['CPU'];
   const cpuDim = h('div', 'blk', world); const cb = box(cpu, world);
-  px(cpuDim, cb.x + 2, cb.y + 6, 140, 56); css(cpuDim, { background: 'var(--base)', opacity: 0.7 }); cpuDim.dataset.name = 'CPU 变暗';
+  px(cpuDim, cb.x + 2, cb.y + 6, 140, 56); css(cpuDim, { background: 'var(--base)' }); cpuDim.dataset.name = 'CPU 变暗';
   const tCPU = Q(T('j5', '真实处理器')) - 0.1;
-  fadeIn(cpuDim, tCPU, { y: 0, d: 0.3 });
+  A(cpuDim).from({ o: 0 }).at(tCPU, { o: 0.5 }, 0.3);   // 压暗一半：字还看得见
   fadeOut(cpuDim, Q(T('j6')), { d: 0.4 });
 
   // ── 比如程序调用加法，传入 2 和 3 ──
@@ -220,7 +220,7 @@ scene('process', ({ root, s }) => {
   const ptag = tag(world, '进程虚拟机', LX + 504 + 270, rowY + 26);
   const tPV = Q(T('j11', '进程虚拟机')) - 0.1;
   popIn(ptag, tPV); sfx('chime', tPV, { g: 0.7, p: -0.4 });
-  const gP = gloss(world, '进程虚拟机', '<b>进程虚拟机</b>：为一个程序（进程）而开，随它启动、随它结束', LX, 230, 760);
+  const gP = gloss(world, '进程虚拟机', '<b>进程虚拟机</b>：为一个程序（进程）而开，随它启动、随它结束', LX, 230, 860);
   fadeIn(gP, t11 + 0.3, { x: -16, y: 0 });
   const pring = h('div', 'blk', world); px(pring, LX + 498, rowY - 6, 268, 108); css(pring, { border: '4px solid var(--ac)' }); pring.dataset.name = '进程虚拟机外框';
   fadeIn(pring, tPV, { y: 0, d: 0.3 });
