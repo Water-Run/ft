@@ -10,21 +10,24 @@ scene('process', ({ root, s }) => {
   const LX = 140, LW = 760;
   gauge(s.start, null, null);
   // ── 左：一台普通电脑。硬件、操作系统、上面一排程序 ──
-  const hw = hardware(world, LX, RACK.hwY, LW, '物理硬件', { cw: 140, gap: 14 });
+  const M = machine(world, LX, RACK.hwY, LW), hw = M.el;
   const os = board(world, { x: LX, y: RACK.monY, w: LW, h: 96, name: '操作系统', sub: 'Windows 或 Linux', kind: 'os' });
   fadeIn(hw, s.start + 0.15, { y: 20, d: 0.4 }); fadeIn(os, s.start + 0.3, { y: 20, d: 0.4 });
+  // 操作系统占着头两格内存，两个程序各一格；磁盘上装着系统
+  M.ram.paint([0, 1], s.start + 0.5, 'muted', { st: 0.06 }); M.cpu.paint(s.start + 0.5, 'muted'); M.disk.paint([4, 5, 6, 7], s.start + 0.3, 'muted', { st: 0, d: 0.01 });
   sfx('thud', s.start + 0.2, { g: 0.5, p: -0.4 });
   const rowY = 512;
   const apps = [['浏览器', LX], ['编辑器', LX + 252]].map(([n, x]) => board(world, { x, y: rowY, w: 236, h: 96, name: n, kind: 'app', sm: true }));
-  apps.forEach((e, i) => fadeIn(e, s.start + 0.45 + i * 0.12, { y: 16 }));
+  apps.forEach((e, i) => { fadeIn(e, s.start + 0.45 + i * 0.12, { y: 16 }); M.ram.paint(2 + i, s.start + 0.75 + i * 0.12, 'muted'); });
   sfx('pop', s.start + 0.5, { g: 0.5, p: -0.5 });
 
   // ── 那 JVM 也要启动一整套操作系统吗？虚线画出一台「虚拟机」，打个问号 ──
   const ghost = h('div', 'abs', world); px(ghost, LX, 270, LW, 202);
   ghost.dataset.name = '一整套？';
   const gOs = board(ghost, { x: 0, y: 0, w: LW, h: 110, name: '一整套操作系统？', kind: 'ghost' });
-  const gHw = board(ghost, { x: 0, y: 128, w: LW, h: 74, name: '虚拟硬件？', kind: 'ghost', sm: true });
-  [gOs, gHw].forEach((g) => { css(g, { background: 'var(--plate)', borderColor: 'var(--guest)', borderWidth: '3px' }); });
+  // 它要的虚拟硬件：和前两场同一种虚线器件
+  const gHw = vhwBar(ghost, 0, 128, LW, 74, ['vCPU', '内存', '磁盘'], { name: '虚拟硬件？', ox: LX, oy: 270 }).el;
+  css(gOs, { background: 'var(--plate)', borderColor: 'var(--guest)', borderWidth: '3px' });
   const tG = Q(T('j1')) + 0.25;
   fadeIn(ghost, tG, { y: -30, d: 0.45 }); sfx('whoosh', tG, { g: 0.4, p: -0.4 });
   A(gHw).from({ o: 0, y: 30 }).at(Q(T('j1', '要')) - 0.1, { o: 1, y: 0 }, 0.4, 'out3');   // 先一套系统，再补上它要的虚拟硬件
@@ -39,7 +42,7 @@ scene('process', ({ root, s }) => {
   const jvm = board(world, { x: LX + 504, y: rowY, w: 256, h: 96, name: 'JVM', sub: 'java Add', kind: 'os', lit: true, col: true, sm: true });
   const tJ0 = Q(T('j1', 'J V M')) - 0.15, tJ = Q(T('j2', 'J V M')) + 0.1;
   A(jvm).from({ o: 0, y: 140 - rowY }).at(tJ0, { o: 1 }, 0.3).at(tJ, { y: 0 }, 0.55, 'back');
-  powerOn(jvm, tJ0, 0.01); sfx('pop', tJ0, { p: -0.3 }); sfx('thud', tJ + 0.45, { p: -0.3 });
+  sfx('pop', tJ0, { p: -0.3 }); sfx('thud', tJ + 0.45, { p: -0.3 });
   const rowLine = h('div', 'blk', world); px(rowLine, LX, rowY - 14, LW, 4); css(rowLine, { background: 'var(--line)' });
   rowLine.dataset.name = '同一排';
   const rowTag = tag(world, '操作系统上的程序', LX, rowY - 66, 'plain');
@@ -65,6 +68,9 @@ scene('process', ({ root, s }) => {
   fadeIn(life, tS - 0.2, { y: 0, d: 0.25 });
   typeText(cmd, '&gt; java Add', tS - 0.35, 26, { cursorUntil: tE + 0.6 });
   fadeIn(m1, tS, { y: 6 }); wipeIn(bar, tS, 'l', tE - tS + 0.15); fadeIn(m2, tE, { y: 6 }); sfx('tick', tE, { p: -0.2 });
+  // 它跟别的程序一样：启动时亮起、从操作系统那里分到两格内存；程序结束，它熄灭，两格内存还回去
+  powerOn(jvm, tS, 0.35); M.ram.paint([4, 5], tS + 0.15, 'ac', { st: 0.1 }); sfx('blip', tS + 0.2, { g: 0.5, p: 0.3 });
+  powerOff(jvm, tE + 0.1, 0.35); M.ram.paint([5, 4], tE + 0.1, null, { st: 0.1 }); sfx('blip', tE + 0.15, { g: 0.4, p: -0.5 });
   // 进程线连到 JVM 那块板
   const link = wire(ov, `M${LX + 632},${372 + 40} L${LX + 632},${rowY}`, 'ac', { w: 3 });
   drawIn(link, tS + 0.1, 0.3);
@@ -104,9 +110,8 @@ scene('process', ({ root, s }) => {
   drawIn(toJ, tTo, 0.45); sfx('blip', tTo, { p: 0 });
   flash(world, RX + 2, BY + 2 + 56 + 8, BW - 4, rowH * 4, 'var(--amber)', tTo - 0.2, 0.28, 1.0, rows[3]);   // 这四条指令整块亮一下：它们是写给 JVM 的
   // 不针对哪款真实处理器：CPU 那格变暗，旁边标明它不认这套指令
-  const cpu = hw.chips['CPU'];
-  const cpuDim = h('div', 'blk', world); const cb = box(cpu, world);
-  px(cpuDim, cb.x + 2, cb.y + 6, 140, 56); css(cpuDim, { background: 'var(--base)' }); cpuDim.dataset.name = 'CPU 变暗';
+  const cpuDim = h('div', 'blk', world); const cS = M.cpu.S + 24;
+  px(cpuDim, M.cpu.cx - cS / 2, M.cpu.cy - cS / 2, cS, cS); css(cpuDim, { background: 'var(--base)' }); cpuDim.dataset.name = 'CPU 变暗';
   const tCPU = Q(T('j5', '真实处理器')) - 0.1;
   A(cpuDim).from({ o: 0 }).at(tCPU, { o: 0.5 }, 0.3);   // 压暗一半：字还看得见
   fadeOut(cpuDim, Q(T('j6')), { d: 0.4 });
@@ -119,6 +124,9 @@ scene('process', ({ root, s }) => {
   well.dataset.name = '栈';
   const t6 = Q(T('j6', '加法')) - 0.15;
   wipeIn(st, t6, 't', 0.4); sfx('pop', t6, { p: 0.6 });
+  // 这一次运行：JVM 再亮起来，又分到两格内存
+  const tRun0 = Q(T('j6')) - 0.1;
+  powerOn(jvm, tRun0, 0.35); M.ram.paint([4, 5], tRun0 + 0.15, 'ac', { st: 0.1 });
   const gS = gloss(world, '操作数栈', '<b>操作数栈</b>：JVM 算东西用的一摞格子，后放进去的先取出来', SX - 30, 790, 270);
   fadeIn(gS, t6 + 0.4, { y: 10 });
   keyed(bcHd.firstChild).at(t6, { html: 'add(2, 3)' });
@@ -187,7 +195,7 @@ scene('process', ({ root, s }) => {
     const g = h('div', 'abs', world); px(g, x, 470, 380, 390); g.dataset.name = osName + ' 上的 JVM';
     const j = board(g, { x: 0, y: 0, w: 380, h: 84, name: 'JVM', kind: 'mon', sm: true });
     const o = board(g, { x: 0, y: 104, w: 380, h: 84, name: osName, kind: 'os', sm: true });
-    const hd = board(g, { x: 0, y: 208, w: 380, h: 84, name: '硬件', kind: 'hw', sm: true });
+    const hd = machine(g, 0, 208, 380, { h: 84, name: '硬件', labels: false });
     const res = cell(g, D.output, 290, 10, 'ac', 64); css(res, { background: 'var(--amber)' });
     res.dataset.overlapOk = '1';
     return { g, j, res };
@@ -236,5 +244,11 @@ scene('process', ({ root, s }) => {
   // 只给一个程序：另两个程序退淡
   apps.forEach((e) => A(e).at(Tend('j11') - 0.5, { o: 0.35 }, 0.5));
 
-  cam.track(s.start, { x: 972, y: VH / 2, z: 1 }, [[s.start + 0.7, { x: 946 }, s.end - s.start - 0.8, { ease: 'none', sfx: false }]]);
+  // 镜头：前半段只有左边这台机器，镜头对着它（右半边空着不留在画里）；讲到编译成字节码时横移过去，右边的源码与字节码随之进画
+  const tPan = Q(T('j4')) - 0.7;
+  cam.track(s.start, { x: 548, y: VH / 2, z: 1 }, [
+    [s.start + 0.7, { x: 566 }, tPan - s.start - 0.8, { ease: 'none', sfx: false }],
+    [tPan, { x: 972 }, 1.3, { g: 0.4 }],
+    [tPan + 1.4, { x: 946 }, s.end - tPan - 1.5, { ease: 'none', sfx: false }],
+  ]);
 });

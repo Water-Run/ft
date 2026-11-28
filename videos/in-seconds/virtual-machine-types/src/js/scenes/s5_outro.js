@@ -14,7 +14,7 @@ scene('outro', ({ root, s }) => {
   // 一摞小板：从硬件往上
   const stack = [['物理硬件', 'hw'], ['监控器', 'mon'], ['Linux', 'guest'], ['JVM', 'mon']];
   stack.forEach(([n, k], i) => {
-    const b = board(world, { x: 126, y: 820 - i * 84, w: 420, h: 70, name: n, kind: k, sm: true });
+    const b = k === 'hw' ? machine(world, 126, 806, 420, { h: 84, labels: false }).el : board(world, { x: 126, y: 820 - i * 84, w: 420, h: 70, name: n, kind: k, sm: true });
     dropIn(b, t0 + 0.4 + i * 0.12, { y: -40 });
   });
   sfx('tick', t0 + 0.45, { g: 0.5, p: -0.5 });

@@ -73,6 +73,23 @@ body { font-family: "Inter", "Sans SC"; color: var(--ink); }
 .chip.v { border: 2px dashed var(--guest); color: var(--muted); font-size: 26px; }
 .chip.hot { border-color: var(--amber); color: var(--amber); }
 
+/* 器件（devices.js）：真硬件画成真东西，状态涂在器件身上。虚线版是虚拟硬件 */
+.tray { position: absolute; background: var(--deep); border: 2px solid var(--steel); border-top: 6px double var(--steel); }
+.tray > .nm { position: absolute; left: 26px; line-height: 52px; font: 700 40px "Inter", "Sans SC"; color: var(--ink); white-space: nowrap; letter-spacing: -.01em; }
+.devlab { font: 600 26px "Inter", "Sans SC"; color: var(--muted); white-space: nowrap; }
+.dev-cpu { position: absolute; border: 3px solid var(--steel); background: var(--base); }
+.dev-cpu .pin { position: absolute; background: var(--steel); }
+.dev-cpu .die { position: absolute; border: 2px solid var(--line); overflow: hidden; }
+.dev-cpu.v { border-style: dashed; border-color: var(--guest); }
+.dev-cpu.v .pin { background: var(--guest); }
+.dev-cpu.v .die { border-style: dashed; border-color: var(--guest); }
+.dev-ram { position: absolute; border: 3px solid var(--steel); background: var(--base); }
+.dev-ram .mcell { position: absolute; border: 2px solid var(--line); }
+.dev-ram .tooth { position: absolute; background: var(--steel); }
+.dev-ram.v { border-style: dashed; border-color: var(--guest); }
+.dev-ram.v .mcell { border-style: dashed; border-color: var(--guest); }
+.mark-sy { position: absolute; left: 66px; top: 100px; font: 600 26px "Sans SC"; color: var(--muted); border: 2px solid var(--line); padding: 0 10px; line-height: 1.4; }
+
 /* 虚拟机：一张卡 = 操作系统 + 它下面的虚拟硬件，外面一圈框 */
 .vmframe { position: absolute; border: 2px solid var(--guest); }
 .tag { position: absolute; font: 700 28px "Sans SC", "Inter"; color: var(--acink); background: var(--ac); padding: 4px 14px; line-height: 1.25; white-space: nowrap; }
@@ -113,6 +130,7 @@ body { font-family: "Inter", "Sans SC"; color: var(--ink); }
 .hud-r .who { position: absolute; right: 0; top: 0; font: 500 26px "Sans SC", "Inter"; color: var(--muted); white-space: nowrap; }
 .hud-r .val { position: absolute; right: 0; top: 34px; display: flex; align-items: center; gap: 12px; font: 700 30px "Sans SC", "Inter"; color: var(--ink); white-space: nowrap; }
 .hud-r .val .n { font: 800 42px "Mono"; color: var(--ac); }
+.hud-r .val .n .or { font: 700 30px "Sans SC"; color: var(--ink); margin: 0 10px; }
 .hud-r .plates { display: flex; flex-direction: column-reverse; gap: 3px; }
 .hud-r .plates i { display: block; width: 34px; height: 8px; background: var(--ac); }
 .hud-r .plates i.hw { background: var(--steel); }

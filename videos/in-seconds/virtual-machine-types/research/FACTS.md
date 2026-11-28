@@ -1,6 +1,6 @@
 # 虚拟机的两条分类轴
 
-取证于 2026-11-18。系统虚拟机看操作系统获得什么样的计算机接口。第一类和第二类描述提供该接口的虚拟机监控器位于哪一层。进程虚拟机看程序获得什么样的执行接口。全片用 Xen、VirtualBox 和 JVM 说明各自的典型架构。
+取证于 2026-11-18；画面事实补到预览 r3（2026-11-28）。系统虚拟机看操作系统获得什么样的计算机接口。第一类和第二类描述提供该接口的虚拟机监控器位于哪一层。进程虚拟机看程序获得什么样的执行接口。全片用 Xen、VirtualBox 和 JVM 说明各自的典型架构。
 
 ## 取证环境
 
@@ -59,6 +59,25 @@
 | 回答开头 c6–c7 | 每台虚拟机自带内核；容器里是程序，彼此隔开，共用宿主系统的同一个内核 | 见上表 c6–c7 行（Docker 文档） |
 | 回答开头 c8 | 硬件、Windows（宿主）、VirtualBox（监控器）、Linux 客体、JVM 叠成一摞 | 见上表 c8 行 |
 | 仪表 | 右上角「离硬件隔几层软件」按画面上的分层计数：Linux 客体在第一类下隔 1 层（监控器），在第二类下隔 2 层（VirtualBox、Windows）；Java 程序隔 2 层（JVM、操作系统）；容器里的程序隔 1 层（宿主系统）；套着用时 Java 程序隔 4 层。这是示意图的层数，不是性能指标 | Smith 与 Nair，第 9 页图 8、第 14 页 §1.4.1 的分层示意 |
+
+## 画面事实（预览 r3 · 器件画法，2026-11-28）
+
+r3 把硬件画成器件：CPU 是芯片，内存是一根带格子的内存条，磁盘是分扇区的盘面；虚拟硬件是同样三样的虚线版。格子与扇区的颜色表示「分给了谁、谁在用」，是分配关系的示意，不是物理字节或真实比例。全片从机柜出现到对比讲完，左上角标「示意」（docs/standards.md 第 1 节）。
+
+| 位置 | 画面上的陈述 | 依据 |
+| --- | --- | --- |
+| 全片 | 颜色：客体（Linux）客体色；宿主或别的操作系统、普通程序灰色；监控器与 JVM 青柠；冲突与流动的数据琥珀色 | 本片图形语言，见 README「设计」 |
+| 开场 o4–o5 | Linux 连上三样器件，内存格子、磁盘扇区、CPU 都涂成它的颜色；Windows 也连上来，两边都当整套硬件归自己，格子变成琥珀色（冲突） | 见上表 o4–o5 行：常规操作系统直接管理内存、调度并驱动设备；系统虚拟机要解决的正是一套硬件分给多个操作系统 |
+| 开场 o6–o8 | Linux 改连虚线画的虚拟硬件（虚拟内存条、虚拟磁盘涂成客体色），真硬件只剩 Windows 在用；两者之间空着 | 见上表 o6–o8 行 |
+| 第一类 x1 | 监控器自己占两格内存，给虚拟机划出四格内存、两格磁盘与处理器；虚线从虚拟器件连到分给它的那一段 | Xen 4.16 管理指南（“Xen manages RAM, schedules virtual CPUs on the available physical CPUs”）；Smith 与 Nair，第 13 页 §1.4 |
+| 第一类 x2 | 客体写进虚拟磁盘的一格；数据被监控器截下，落到真磁盘上分给这台虚拟机的那一格 | 见上表 x2 行（示意路线） |
+| 第一类 x4–x7 | 从开机讲起：开机前还没有谁分到内存，磁盘上存着的东西还在；Xen 先跑起来，内存条上先有它的两格，处理器归它；随后 Dom0 分到三格，客体分到四格，两台虚拟机待遇相同 | Xen 4.16 管理指南（“When Xen boots, dom0 is automatically started as well. Dom0 is a virtual machine”；“Xen manages RAM”）；Xen 项目手册（“All domains, dom0 included, sit directly on the hypervisor”）。画面不表示 Xen 是引导器之后第一个运行的程序（见复核 2026-11-25 第 2 稿一条） |
+| 第二类 v1–v2 | Windows 开机后先占头几格内存；浏览器、编辑器、VirtualBox 各从 Windows 那里分到内存；客体的内存是 VirtualBox 那一段后面再接的四格，外面一圈青柠框表示都归 VirtualBox 向 Windows 要来 | [Oracle VM VirtualBox 6.0 用户手册 §3.5.1](https://docs.oracle.com/en/virtualization/virtualbox/6.0/user/settings-system.html)（“Base Memory: Sets the amount of RAM that is allocated and given to the VM when it is running. The specified amount of memory will be requested from the host OS … and will not be available to the host while the VM is running.”）。7.2 手册的网页版没有找到同一段（2026-11-28 查过 Introduction 页，另两个候选地址 404），这里用 6.0 版原话，宿主式架构未变；Smith 与 Nair，第 14 页 §1.4.1 |
+| 第二类 v5 | VirtualBox 把数据写进 disk.vdi 之后，由 Windows 写到真磁盘上；在 Windows 眼里那一格是它的一个文件（灰色） | 见上表 v4–v6、v7 行（宿主提供设备驱动；物理落盘时机由宿主缓存决定，画面只示意路线） |
+| 进程虚拟机 j3、j6 | JVM 启动时亮起、从操作系统分到两格内存；程序结束，它熄灭，两格还回去；演示加法那一次运行再亮起 | 见上表 j1–j3 行；Red Hat，What is the Linux kernel?（内核负责内存管理与进程管理） |
+| 回答开头 c1–c5 | 各台机柜的内存条按前几场同样的规则涂色 | 同上各行 |
+| 回答开头 c6–c7 | 容器那一边的内存格子都是灰色：容器里是宿主系统上的进程 | 见上表 c6–c7 行（Docker 文档：“It’s still a process”） |
+| 回答开头 c8 | JVM 出现时，客体那根虚线内存条上两格变成青柠：JVM 用的内存在客体的（虚拟）内存里 | 见上表 c8 行：客体 Linux 为 JVM 进程提供操作系统接口 |
 
 ## 复核
 

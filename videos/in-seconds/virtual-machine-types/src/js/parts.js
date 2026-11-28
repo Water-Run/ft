@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-// 本片的部件：板卡、芯片、虚拟机框、注解、数据块，以及一套只由 t 决定的关键帧动画 A()。
+// 本片的部件：板卡、芯片、虚拟机框、注解、数据块，以及一套只由 t 决定的关键帧动画 A()。器件（CPU、内存条、磁盘）在 devices.js。
 // 所有状态都由 F() 逐帧算出，不存历史；同一个属性的两段动画首尾相接，不重叠。
 
 // ── 小工具 ──
@@ -103,15 +103,7 @@ function board(parent, o) {
 const powerOn = (b, t, d = 0.5) => A(b.lit).at(t, { cl: 1 }, d, 'io3');
 const powerOff = (b, t, d = 0.4) => A(b.lit).at(t, { cl: 0 }, d, 'io3');
 function chip(parent, label, x, y, w, hh, cls = '') { const e = h('div', 'chip ' + cls, parent, label); px(e, x, y, w, hh); e.dataset.name = label.replace(/<[^>]+>/g, ''); return e; }
-// 硬件板：左边名字，右边三块芯片
-function hardware(parent, x, y, w, name = '物理硬件', o = {}) {
-  const hw = board(parent, { x, y, w, h: 100, name, kind: 'hw', sub: o.sub });
-  const chips = {};
-  const cw = o.cw || 150, gap = o.gap || 18, labels = o.labels || ['CPU', '内存', '磁盘'];
-  labels.forEach((lab, i) => { chips[lab] = chip(hw, lab, w - 24 - (labels.length - i) * cw - (labels.length - 1 - i) * gap, 18, cw, 56); });
-  hw.chips = chips;
-  return hw;
-}
+// 真硬件托板与虚拟硬件条在 devices.js（machine、vhwBar）
 // 芯片在 world 里的中心（构建期量）
 const centerOf = (el, rel) => { const b = box(el, rel); return [b.cx, b.cy]; };
 const topOf = (el, rel) => { const b = box(el, rel); return [b.cx, b.y]; };
@@ -124,11 +116,9 @@ function vmCard(parent, o) {
   const frame = h('div', 'vmframe', parent); px(frame, o.x, o.y, W, osH + vH + pad * 3);
   frame.dataset.name = '虚拟机 ' + (o.name || '');
   const os = board(frame, { x: pad - 2, y: pad - 2, w: W - pad * 2, h: osH, name: o.name, sub: o.sub, kind: o.kind || 'guest', col: o.col, sm: o.sm, lit: o.lit });
-  const vhw = board(frame, { x: pad - 2, y: pad * 2 + osH - 2, w: W - pad * 2, h: vH, name: '虚拟硬件', kind: 'vhw' });
-  const chips = {};
-  const labels = o.labels || ['vCPU', '内存', '磁盘'], cw = o.cw || 108, gap = 10;
-  labels.forEach((lab, i) => { chips[lab] = chip(vhw, lab, W - pad * 2 - 18 - (labels.length - i) * cw - (labels.length - 1 - i) * gap, 10, cw, vH - 24, 'v'); });
-  return { frame, os, vhw, chips };
+  // 虚拟硬件：三样器件的虚线版（devices.js）。设备坐标按 world 给出（父元素在 world 原点时）
+  const vb = vhwBar(frame, pad - 2, pad * 2 + osH - 2, W - pad * 2, vH, o.labels || ['vCPU', '内存', '磁盘'], { ox: o.x + 2, oy: o.y + 2 });
+  return { frame, os, vhw: vb.el, vb, chips: vb.dev };
 }
 
 // ── 标签与注解 ──

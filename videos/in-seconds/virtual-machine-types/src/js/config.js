@@ -2,7 +2,7 @@
 // 引擎配置：字体、颜色、节拍网格、常驻元素（字幕带与秒尺、剩余秒数、右上角的仪表）、换场。
 // 仪表「离硬件隔几层」：此刻讲到的那个系统或程序，到真实硬件之间隔着几层软件。场景用 gauge(t, 谁, 层数) 登记读数。
 document.documentElement.classList.add(LANG);
-window.PALETTE = { ink: '#e8eee3', ac: '#c6ed90', acink: '#192318', amber: '#f0b45a', line: '#536257', steel: '#9aa79c', guest: '#7f9a7c', muted: '#b5c0b7' };
+window.PALETTE = { ink: '#e8eee3', ac: '#c6ed90', acink: '#192318', amber: '#f0b45a', line: '#536257', steel: '#9aa79c', guest: '#7f9a7c', muted: '#b5c0b7', base: '#151b19', deep: '#1b231e' };
 const C = window.PALETTE;
 const VH = 968;                                           // 字幕带以上的画幅高度；镜头以这块区域为画幅
 // 节拍网格：配乐 120 拍/分，一秒两拍。画面上的重音吸附到 0.25 秒上，与配乐同拍
@@ -51,6 +51,11 @@ window.ENGINE = {
     const label = h('span', '', val, '隔'), n = h('span', 'n', val), unit = h('span', '', val, '层软件');
     const plates = h('div', 'plates', val);
     window.HUD = { left, right };
+    // 示意：机柜、器件、内存格子都是原理示意（docs/standards.md 第 1 节）。从机柜出现到对比讲完一直标着
+    const sy = h('div', 'mark-sy', hud, '示意');
+    const sy0 = L.cues.o4.start - 0.6, sy1 = L.scenes.find((x) => x.id === 'outro').start;
+    let lastSy = null;
+    F((t) => { const v = t >= sy0 && t < sy1; if (v !== lastSy) { sy.style.visibility = v ? 'visible' : 'hidden'; lastSy = v; } });
     let lastK = null;
     F((t) => {
       let k = -1;
@@ -62,7 +67,7 @@ window.ENGINE = {
         else {
           right.style.visibility = 'visible';
           who.textContent = g[1] + ' → 硬件';
-          n.textContent = g[2] == null ? '?' : String(g[2]);
+          n.innerHTML = g[2] == null ? '?' : String(g[2]).replace(/\s*或\s*/, '<small class="or">或</small>');
           n.style.color = g[2] == null ? C.amber : '';
           const np = typeof g[2] === 'number' ? g[2] : (g[3] || 0);
           plates.innerHTML = '<i class="hw"></i>' + '<i></i>'.repeat(np);
