@@ -98,7 +98,6 @@ body { font-family: "Inter", "Sans SC"; color: var(--ink); }
 .dev-ram .tooth { position: absolute; background: var(--steel); }
 .dev-ram.v { border-style: dashed; border-color: var(--guest); }
 .dev-ram.v .mcell { border-style: dashed; border-color: var(--guest); }
-.mark-sy { position: absolute; left: 66px; top: 100px; font: 600 26px "Sans SC"; color: var(--muted); border: 2px solid var(--line); padding: 0 10px; line-height: 1.4; }
 
 /* 虚拟机：一张卡 = 操作系统 + 它下面的虚拟硬件，外面一圈框 */
 .vmframe { position: absolute; border: 2px solid var(--guest); }
@@ -136,7 +135,7 @@ body { font-family: "Inter", "Sans SC"; color: var(--ink); }
 .hud-l { position: absolute; left: 64px; top: 40px; display: flex; align-items: baseline; }
 .hud-l .n { font: 800 46px "Mono"; letter-spacing: -.02em; color: var(--ac); }
 .hud-l .u { font: 700 30px "Inter", "Sans SC"; margin-left: 10px; color: var(--muted); }
-.hud-q { position: absolute; right: 60px; top: 38px; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.hud-q { position: absolute; right: 64px; top: 38px; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
 .hud-q .qi { font: 600 26px "Sans SC", "Inter"; color: var(--muted); border: 2px solid var(--line); background: var(--base); padding: 4px 14px; line-height: 1.3; display: inline-flex; align-items: center; gap: 8px; }
 .hud-q .qop { font: 800 32px "Mono"; color: var(--amber); min-width: 44px; text-align: center; }
 

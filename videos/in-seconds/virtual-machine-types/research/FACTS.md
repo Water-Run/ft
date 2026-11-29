@@ -1,6 +1,6 @@
 # 虚拟机的两条分类轴
 
-取证于 2026-11-18；画面事实补到预览 r7，句号按第 10 稿重排（2026-11-29）。系统虚拟机看操作系统获得什么样的计算机接口。第一类和第二类描述提供该接口的虚拟机监控器位于哪一层。进程虚拟机看程序获得什么样的执行接口。全片用 VMware Workstation（第二类）、VMware ESX（第一类）和 JVM 说明各自的典型架构；Xen 与 VirtualBox 在回答处各提一句。
+取证于 2026-11-18；画面事实补到成片，句号按第 10 稿重排，第 11 稿改了 v8、x5 两句的措辞（2026-11-29）。系统虚拟机看操作系统获得什么样的计算机接口。第一类和第二类描述提供该接口的虚拟机监控器位于哪一层。进程虚拟机看程序获得什么样的执行接口。全片用 VMware Workstation（第二类）、VMware ESX（第一类）和 JVM 说明各自的典型架构；Xen 与 VirtualBox 在回答处各提一句。
 
 ## 取证环境
 
@@ -13,7 +13,7 @@
 
 ## 文案与画面依据
 
-本表对应第 10 稿（稿本 `bcc46b53…`）。第 10 稿把主例子从 VirtualBox 换成 VMware Workstation，第一类的例子从 Xen 换成 VMware ESX，删去 Dom0 三句，新增 o10、c2，句号随之改动（见 `review/NOTES.md`「第 10 稿」）；JVM 一场不变。更早各稿的句号与依据见 Git 历史。Smith 与 Nair 的页码为该 PDF 的页脚页码。
+本表对应第 11 稿（稿本 `5958362c…`；与第 10 稿 `bcc46b53…` 只差 v8、x5 两句的措辞）。第 10 稿把主例子从 VirtualBox 换成 VMware Workstation，第一类的例子从 Xen 换成 VMware ESX，删去 Dom0 三句，新增 o10、c2，句号随之改动（见 `review/NOTES.md`「第 10 稿」）；JVM 一场不变。更早各稿的句号与依据见 Git 历史。Smith 与 Nair 的页码为该 PDF 的页脚页码。
 
 | 句号 | 已核对的陈述及边界 | 依据 |
 | --- | --- | --- |
@@ -24,9 +24,9 @@
 | v1–v3 | 系统虚拟机中的虚拟化软件称为虚拟机监控器（VMM），也叫 hypervisor：造出虚拟机的就是它（v1：在这台电脑上是 VMware Workstation）。VMM 掌管硬件资源；客体执行涉及共享硬件的特权操作时，由 VMM 截获、检查并代为完成，客体软件察觉不到。v3「替它去用真硬件」是这件事的口语说法；第二类监控器还要经宿主系统去用（见 v8 行）。VMware Workstation 是第二类（宿主型）监控器：装它的那台实体电脑叫宿主系统，安装时跑一个标准的图形安装向导（v2「像普通软件一样」）。**VMware 自己的页面称它 desktop hypervisor，没有用 Type 2 这个词；把它点名归为第二类的是 Xen 项目手册、Red Hat 与 IBM**，VMware 官网对第二类的定义（装在操作系统上、像别的程序一样运行）与它的装法相符。Windows 宿主与 Linux 客体是示例。 | Smith 与 Nair，第 8 页、第 13 页 §1.4、第 14 页 §1.4.1（“the installation process is similar to installing a typical application program”）；Host System Requirements for Workstation Pro，`WS/introduction-and-system-requirements/host-system-requirements-for-workstation-pro.html`（“The physical computer on which you install Workstation Pro is called the host system and its operating system is called the host operating system.”）；Installing and Using Workstation Pro（“Installing or upgrading Workstation Pro typically involves running a standard GUI wizard.”）；[VMware，What is a hypervisor?](https://www.vmware.com/topics/hypervisor)（“a type 2 hypervisor runs as a software layer on an operating system, like other computer programs”）；[Xen 项目手册](https://handbook.xenproject.org/users/introduction.html)（Type 2 hypervisors like VirtualBox or VMware Workstation）；Red Hat 同上页（“A type 2 hypervisor is hosted. VM resources are scheduled against a host OS, which is then executed against the hardware. VMware Workstation and Oracle VirtualBox are examples of type 2 hypervisors.”）；IBM 同上页（“Type 2 hypervisors run as applications within a host OS”“Examples of type 2 hypervisors include VMware Workstation Pro and Oracle VirtualBox.”） |
 | v4 | 先装在真电脑上、监控器在它上面运行的操作系统称为宿主（host）系统；VMware 的手册用的也是这个词。 | Smith 与 Nair，第 8 页（host 术语）、第 14 页 §1.4.1；Host System Requirements for Workstation Pro（见上行） |
 | v5–v7 | Workstation 给每台虚拟机建一组文件，通常放在宿主系统上；其中 `.vmdk` 是虚拟磁盘文件，存着这台虚拟机硬盘里的内容。所以客体往自己的磁盘写数据，落进的是宿主上的这个文件。一块虚拟磁盘可以由一个或多个文件组成，画面只画一个；物理落盘的时机由宿主决定，画面只示意路线。“比如”标明这是一次示例写入。 | Virtual Machine Files，`WS/creating-virtual-machines-in-workstation-user-guide/virtual-machine-files.html`（“When you create a virtual machine, Workstation Pro creates a set of files for that specific virtual machine. … Both directories are typically on the host system.”；表中 `.vmdk` 一行：“Virtual disk files, which store the contents of the virtual machine hard disk drive.”；“A virtual disk is made up of one or more virtual disk files.”） |
-| v8 | 宿主型监控器可以依靠宿主操作系统提供设备驱动和其他底层服务。“借它干活”指这种依赖，v5–v7 的文件写入是其中一例。 | Smith 与 Nair，第 14 页 §1.4.1（“virtualizing software can rely on the host OS to provide device drivers and other lower-level services”） |
+| v8 | 宿主型监控器可以依靠宿主操作系统提供设备驱动和其他底层服务。“借它干活”指这种依赖，v5–v7 的文件写入是其中一例。按出处，分第一类、第二类的是监控器（Type 1 / Type 2 hypervisor）；旁白按策划者 2026-11-29 的要求说「第二类虚拟机」，指由第二类监控器提供的系统虚拟机，即建在宿主操作系统之上的 hosted VM。 | Smith 与 Nair，第 14 页 §1.4.1（“virtualizing software can rely on the host OS to provide device drivers and other lower-level services”） |
 | x1–x4 | 监控器的经典放法是直接装在裸机（bare hardware）上；另一种放法建在已有的宿主操作系统之上（hosted VM）。x1「把 Windows 这层去掉」是从第二类的画面引到第一类的说法：第一类下面没有宿主系统，不表示要把某台装好的 Windows 电脑原地改装，也不表示 Workstation 能改装成 ESX。ESX 是 VMware 的第一类（裸金属）监控器，装在物理硬件上、作为虚拟机的平台；VMware 官网把它列为第一类的例子。它原名 ESXi，9.0 版起改称 ESX（画面右侧标「原名 ESXi」）。「裸金属」是 bare metal 的直译，指虚拟化软件与硬件之间没有操作系统；旁白用「没装操作系统、光秃秃的硬件」解释。x3「开机后，ESX 直接跑在裸金属上」只说它下面没有操作系统，不涉及引导的先后细节。 | Smith 与 Nair，第 14 页 §1.4.1；[VMware，What is a hypervisor?](https://www.vmware.com/topics/hypervisor)（“The most commonly deployed type of hypervisor is the type 1, or bare-metal hypervisor, in which virtualization software is installed directly on the hardware, where the operating system is normally installed. The term bare metal refers to the fact that there is no operating system between the virtualization software and the hardware.”“Type 1 hypervisor examples: ESX. Hyper-V, Citrix, Xen, Linux KVM”）；[About ESX Installation and Requirements](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/esx-installation-and-setup/installing-and-setting-up-esxi.html)（vSphere 9.0；“You can install and set up ESX on your physical hardware so that it acts as a platform for virtual machines.”）；[Upgrade to ESX 9.0 for VMware Cloud Foundation](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/deployment/upgrading-cloud-foundation/upgrade-the-management-domain-to-vmware-cloud-foundation-5-2/upgrade-esxi-for-vmware-cloud-foundation-5-2-1.html)（“For the 9.0 release, VMware ESXi has been rebranded to VMware ESX.”） |
-| x5 | 「裸金属型」即 Type 1 (bare-metal)：监控器直接装在硬件上。 | 见上行（VMware hypervisor 介绍页）；Xen 项目手册（“Xen is a Type 1 (bare-metal) hypervisor”） |
+| x5 | 「裸金属型」即 Type 1 (bare-metal)：监控器直接装在硬件上。「第一类虚拟机」同 v8 行的说明：分类的是监控器，这里指由第一类监控器提供的系统虚拟机（策划者 2026-11-29 指定的说法）。x5 的旁白省去「直接」二字以守住一行字幕，注解仍写「直接装在硬件上」。 | 见上行（VMware hypervisor 介绍页）；Xen 项目手册（“Xen is a Type 1 (bare-metal) hypervisor”） |
 | j1–j3 | 进程虚拟机的运行时软件运行在操作系统之上，为一个客体进程而创建，在该进程结束时停止支持。JVM 属于这一类（高级语言虚拟机）。 | Smith 与 Nair，第 8 页（“The runtime is created to support a guest process and runs on top of an operating system … terminates support when the guest process terminates”）、第 12 页 |
 | j4–j5 | j4「它跑的」指 JVM 执行的是字节码。Java 源程序编译后得到含 JVM 字节码的类文件。字节码是一套虚拟指令集，不针对某款真实处理器，供各平台上实现的 JVM 执行。旁白省略“类文件”一词，画面保留。 | Smith 与 Nair，第 12 页（virtual ISA、bytecodes）；[JVMS 21，§2、§2.1](https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html) |
 | j6–j9 | `main` 调用 `add(2, 3)`。从底到顶，`add` 的操作数栈依次为 `[]`、`[2]`、`[2, 3]`、`[5]`。第四条指令返回整数，调用方打印 `5`。偏移 0–3 均取自 `javap -c`。栈的变化按规范推导，体现指令语义。旁白称“叠进一个栈”，画面标“操作数栈”。 | [本片回显](lab/add.txt)；[JVMS 21，§2.6.2](https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html#jvms-2.6.2)；[JVMS 21，§6.5 的 iload、iadd、ireturn](https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-6.html#jvms-6.5) |
@@ -37,9 +37,9 @@
 | c7–c8 | 容器不模拟整台电脑，不启动自己的操作系统与内核；容器仍然是进程，同一台机器上的容器共用这台机器的内核，彼此由内核隔开。Docker 称容器「virtualize the operating system instead of hardware」，与系统虚拟机、进程虚拟机都不同类。「容器里就是程序本身」指容器中运行的是应用进程，而不是一台虚拟机。 | [Docker 文档，What is a container?](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/)（2026-10-21 核验版：“A virtual machine (VM) also isolates software, but it does so by pretending to be a whole computer. Every VM boots its own complete operating system, including its own kernel … A container doesn’t. It’s still a process, so every container on a machine shares that machine’s kernel.”）；[Docker，What is a Container?](https://www.docker.com/resources/what-container/)（“containers virtualize the operating system instead of hardware”“share the OS kernel with other containers, each running as isolated processes in user space”） |
 | c9 | 虚拟化软件可以组合使用。客体 Linux 提供进程所需的操作系统接口，因此可以运行 JVM；Linux 是 Workstation 支持的客体系统。 | Smith 与 Nair，第 9 页图 8c；[JVMS 21，§1.2](https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-1.html#jvms-1.2)；Supported Guest Operating Systems（见 o1–o3 行） |
 
-## 画面事实（预览 r7，2026-11-29）
+## 画面事实（成片，2026-11-29）
 
-画面上出现、旁白没有说的陈述，按场景列出。注解（`data-gloss`）的第一句都是定义。硬件画成器件：CPU 是芯片，内存是一根带格子的内存条，磁盘是分扇区的盘面；虚拟硬件是同样三样的虚线版。格子与扇区的颜色表示「分给了谁、谁在用」，是分配关系的示意，不是物理字节或真实比例。全片从机柜出现到对比讲完，左上角标「示意」（docs/standards.md 第 1 节）。徽标的出处与许可见 [MATERIALS.md](MATERIALS.md)。
+画面上出现、旁白没有说的陈述，按场景列出。注解（`data-gloss`）的第一句都是定义。硬件画成器件：CPU 是芯片，内存是一根带格子的内存条，磁盘是分扇区的盘面；虚拟硬件是同样三样的虚线版。格子与扇区的颜色表示「分给了谁、谁在用」，是分配关系的示意，不是物理字节或真实比例。r3–r7 左上角一直标着「示意」；2026-11-29 策划者看过 r7 后要求去掉（「左上角的示意不要」），成片不标，这些画面是示意这一点只记在这里与 README。徽标的出处与许可见 [MATERIALS.md](MATERIALS.md)。
 
 | 位置 | 画面上的陈述 | 依据 |
 | --- | --- | --- |
@@ -57,11 +57,11 @@
 | 第二类 v3 注解 | 虚拟机监控器（Hypervisor）：掌管硬件的那层软件；客体碰真硬件的操作，由它截下、代为完成 | 见上表 v1–v3 行（Smith 与 Nair 第 13 页 §1.4：VMM 掌管硬件资源，客体涉及共享硬件的特权操作由 VMM 截获、检查并代为完成） |
 | 第二类 v4 注解 | 宿主系统（host）是先装在真电脑上的操作系统，监控器作为它上面的一个程序运行 | Smith 与 Nair，第 8 页（host 术语）、第 14 页 §1.4.1；上表 v4 行 |
 | 第二类 v6–v7 | 虚拟磁盘的数据存在宿主上的文件 `Linux.vmdk` 里（标「虚拟磁盘文件」），「同一份数据」；Workstation 把数据写进这个文件之后，由 Windows 写到真磁盘上，在 Windows 眼里那一格是它的一个文件（灰色） | 见上表 v5–v7、v8 行。文件名按「虚拟机名.vmdk」的格式拟的（手册表中写作 `vmname.vmdk`），是示例 |
-| 第二类 v8 注解 | 第二类（Type 2）：装在宿主系统上的监控器，设备驱动等底层服务由宿主系统提供 | Smith 与 Nair，第 14 页 §1.4.1（“virtualizing software can rely on the host OS to provide device drivers and other lower-level services”） |
+| 第二类 v8 注解 | 第二类虚拟机（Type 2）：监控器装在宿主系统上，设备驱动等底层服务由宿主系统提供；右侧括号上的标签是「第二类虚拟机」 | Smith 与 Nair，第 14 页 §1.4.1（“virtualizing software can rely on the host OS to provide device drivers and other lower-level services”） |
 | 第一类 x1–x2 | Windows 那一层连同浏览器、编辑器、Linux.vmdk 一起抽走，格子随之空出来；Workstation 那块板改叫「虚拟机监控器」，带着虚拟机落到硬件上、铺满一层，换成 ESX（VMware 字标），右侧标「原名 ESXi」 | 见上表 x1–x4 行。这是从第二类引到第一类的示意，不是一种操作步骤 |
 | 第一类 x3–x4 | 从开机讲起：ESX 先跑起来，内存条上先有它的两格，处理器归它；托板改名「裸金属 bare metal」，注解：没装任何操作系统的硬件本身；把 ESX 抬起来，下面标「没有操作系统」 | 见上表 x1–x4 行（“there is no operating system between the virtualization software and the hardware”）。画面不表示 ESX 是引导器之后第一个运行的程序 |
 | 第一类 x4–x5 | ESX 落回硬件，客体亮回来，ESX 直接从内存条上划给它四格；左边再起一台「另一台客体」，也分到三格：一套硬件分给几台虚拟机 | 见上表 o4–o7 行（Smith 与 Nair §1.4：把一套硬件资源分给多个客体操作系统环境）与 x1–x4 行（ESX 是虚拟机的平台，原文 virtual machines 为复数） |
-| 第一类 x5 注解 | 第一类（Type 1）：直接装在硬件上的监控器，没有宿主系统 | 见上表 x1–x4、x5 行 |
+| 第一类 x5 注解 | 第一类虚拟机（Type 1）：监控器直接装在硬件上，没有宿主系统；右侧括号上的标签是「第一类虚拟机」 | 见上表 x1–x4、x5 行 |
 | 进程虚拟机 j1–j2 | 操作系统那块板右侧标 Windows 或 Linux（各带徽标）；JVM 和浏览器、编辑器排在同一排 | 见上表 j1–j3 行 |
 | 进程虚拟机 j3、j6 | JVM 启动时亮起、从操作系统分到两格内存；程序结束，它熄灭，两格还回去；演示加法那一次运行再亮起 | 见上表 j1–j3 行；Red Hat，What is the Linux kernel?（内核负责内存管理与进程管理） |
 | 进程虚拟机 j4 注解 | 字节码是一套虚拟指令，`javac` 编译后存进类文件 `Add.class`，由 JVM 执行 | 见上表 j4–j5 行；[本片回显](lab/add.txt) |

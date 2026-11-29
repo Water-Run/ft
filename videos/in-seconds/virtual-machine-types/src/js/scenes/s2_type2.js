@@ -37,8 +37,8 @@ function buildHosted(world) {
   const ic = h('div', 'blk', P.file); px(ic, 220, 4, 48, 60); css(ic, { border: '3px solid var(--amber)', borderTopWidth: '9px' });
   P.brk = h('div', 'blk', world); px(P.brk, 1678, rowY, 20, RACK.monY + 96 - rowY); css(P.brk, { borderTop: '4px solid var(--ac)', borderRight: '4px solid var(--ac)', borderBottom: '4px solid var(--ac)' });
   P.brk.dataset.name = '括号';
-  P.k2 = tag(world, '第二类', 1712, rowY + 92);
-  P.gK = gloss(world, '第二类', '<b>第二类</b>（Type 2）：装在宿主系统上的监控器，设备驱动等底层服务由宿主系统提供', RACK.x, 196, 720);
+  P.k2 = tag(world, '第二类<br>虚拟机', 1712, rowY + 71);
+  P.gK = gloss(world, '第二类虚拟机', '<b>第二类虚拟机</b>（Type 2）：监控器装在宿主系统上，<br>设备驱动等底层服务由宿主系统提供', RACK.x, 196, 760);
   return P;
 }
 // type2 结尾时的颜色与字：Windows 是宿主系统，VMware Workstation 亮着、是监控器；内存条上 VMware Workstation 两格、客体四格
@@ -166,7 +166,7 @@ scene('type2', ({ root, s }) => {
   popIn(r1, t6a); sfx('tick', t6a, { p: 0.5 });
   popIn(r2, t6b); sfx('tick', t6b, { p: 0.3 });
   // 「同一份数据」标在那条路的右边、两个圈之间（机柜外），不压 VMware Workstation 板上的字；和括号错开，讲到第二类时收走
-  const same = tag(world, '同一份数据', 1712, rowY + 20, 'dark');
+  const same = tag(world, '同一份数据', 1700, rowY + 20, 'dark');
   fadeIn(same, t6b + 0.2, { x: -12, y: 0 }); sfx('pop', t6b + 0.2, { g: 0.6, p: 0.3 });
   const tOff = Q(T('v8'));
   const tK0 = Q(T('v8', '第二类')) - 0.3;

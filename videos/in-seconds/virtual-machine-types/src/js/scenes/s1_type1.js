@@ -115,9 +115,9 @@ scene('type1', ({ root, s }) => {
   const brk1 = h('div', 'blk', world); px(brk1, 1678, RACK.monY, 20, RACK.hwY + M.h - RACK.monY); css(brk1, { borderTop: '4px solid var(--ac)', borderRight: '4px solid var(--ac)', borderBottom: '4px solid var(--ac)' });
   brk1.dataset.name = '括号';
   wipeIn(brk1, Q(T('x5', '裸金属')) - 0.1, 't', 0.4); sfx('tick', Q(T('x5', '裸金属')) - 0.1, { g: 0.5, p: 0.6 });
-  const k1 = tag(world, '第一类', 1712, (RACK.monY + RACK.hwY + M.h) / 2 - 22);
+  const k1 = tag(world, '第一类<br>虚拟机', 1712, (RACK.monY + RACK.hwY + M.h) / 2 - 39);
   popIn(k1, tK); sfx('chime', tK, { g: 0.8, p: 0.6 });
-  const gK1 = gloss(world, '第一类', '<b>第一类</b>（Type 1）：直接装在硬件上的监控器，<br>没有宿主系统', RACK.pcX, 236, 640);
+  const gK1 = gloss(world, '第一类虚拟机', '<b>第一类虚拟机</b>（Type 1）：监控器直接装在硬件上，<br>没有宿主系统', RACK.pcX, 236, 760);
   fadeIn(gK1, tX5 + 0.1, { x: 16, y: 0 });
 
   // 停留：与 type2 的结尾同一个机位起步，极慢地向左横移

@@ -56,11 +56,8 @@ window.ENGINE = {
     const ramp = (t, t0) => clamp((t - t0) / 0.35);
     const last = {};
     const set = (el, k, v, f) => { if (last[k] !== v) { last[k] = v; f(el, v); } };
-    // 示意：机柜、器件、内存格子都是原理示意（docs/standards.md 第 1 节）。从机柜出现到对比讲完一直标着
-    const sy = h('div', 'mark-sy', hud, '示意');
-    const sy0 = L.cues.o4.start - 0.6, sy1 = outro.start;
+    // 左上角原有一块「示意」角标（r3–r7），2026-11-29 策划者看 r7 后要求去掉（「左上角的示意不要」）
     F((t) => {
-      set(sy, 'sy', t >= sy0 && t < sy1, (e, v) => { e.style.visibility = v ? 'visible' : 'hidden'; });
       const vis = t >= tShow && t < outro.start;
       set(q, 'vis', vis, (e, v) => { e.style.visibility = v ? 'visible' : 'hidden'; });
       if (!vis) return;

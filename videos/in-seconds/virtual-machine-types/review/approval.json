@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "bcc46b53361adab9e64ba636f5826526673e770b02966a81c37461befae6caa9",
+      "content_sha256": "5958362cdd6896320247ab192ccdac96b52741296af3792a4713948fb6dfc369",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-11-29T22:37:00+08:00",
-      "evidence": "review/NOTES.md「明确确认」2026-11-29 第 10 稿：WaterRun 提出三条修改要求并授权制作方自主改稿、直接配音出预览（「你可以自主的修改稿件, 给我新版本Preview」「自主完成, 给我新版本Preview」）；授权自主定稿，非逐句阅读确认"
+      "confirmed_at": "2026-11-29T23:20:00+08:00",
+      "evidence": "review/NOTES.md「明确确认」2026-11-29 第 11 稿：WaterRun 看过预览 r7 后指定两处改法（「这叫第二类 -> 这叫第二类虚拟机. 第一类也类似」）并要求出成片（「然后出成片吧」）；其余同第 10 稿，授权自主定稿，非逐句阅读确认"
     }
   }
 }

@@ -4,219 +4,219 @@
   "items": {
     "F01": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh：0:00–0:10 提出问题（o1–o3，两样都叫虚拟机，是一回事吗）；0:15–0:43 拆开第一个并起名系统虚拟机、点明平时说的虚拟机是它；0:43–1:16 第二类；1:16–1:39 第一类；1:39–2:23 JVM；2:23–2:48 回答（c1「其实差得很远」、c2、c3、c6）；2:48–3:04 Docker 边界与套着用。通读第 11 稿的连贯阅读稿，并对照成片每 4 秒总览图标的时刻。为守住这一个问题删去了 Xen 的 Dom0 三句，记在 README「简报」与 NOTES「第 10 稿」。"
     },
     "F02": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "同一台电脑从开场走到第一类（开场、第二类、第一类三场交界处版面相同）；第二类的一次写盘从客体走到真磁盘；JVM 用 add(2, 3) 的四条真实指令走完。旁白教的新名词 9 个，列在 NOTES「第 10 稿」，各自的解释句见 F28 一条。看的方式：模型只能看抽帧，不能按正常速度连续播放。每句说完时的总览图 44 帧、每 3 秒一帧 64 帧（源页面），成片 MP4 每 4 秒抽一帧 48 帧各通看一遍，可疑处看 look.js 原图。"
     },
     "F03": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "逐个核对第一次出现：VMware（o1 口语，画面窗口标题与 v1 给全名 VMware Workstation）；ESX（x2「VMware 自家的」，板上标「原名 ESXi」）；Xen（c5「开源的」）；裸金属（x3 出现，x4 解释，画面注解）；第一类、第二类虚拟机各带注解说明看的是监控器装在哪。本片不比较快慢。"
     },
     "F04": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "readable.js 全片 0:00–3:12 量到 178 段文字，0 段不够下限（中途 6 段不够，逐条改过，见 NOTES「预览 r7」与 README「交付」）。未按正常速度连续观看：看的方式：模型只能看抽帧，不能按正常速度连续播放。每句说完时的总览图 44 帧、每 3 秒一帧 64 帧（源页面），成片 MP4 每 4 秒抽一帧 48 帧各通看一遍，可疑处看 look.js 原图。"
     },
     "F05": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "机制段的运动各有所指：Linux 的线抓住器件后格子变琥珀（冲突）、写盘的数据块沿路穿过各层、Windows 抽走后监控器带着虚拟机落到硬件上、操作数栈的数字飞入相加。scan.js 没有报 ZOOM。与同系列的 ttft、github-collaboration 两部成片各取 4、30、60 秒三帧并排看过：一部是黑底琥珀的逐字输出，一部是白底的 GitHub 界面，本片是墨绿底的机柜剖面，不是换色。运动本身只从抽帧序列判断，没有连续播放。"
     },
     "F06": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "模型听不到声音，主混音、无配乐版、仅旁白版都没有试听。只有数值：成片 I=-16.1 LUFS、真峰值 -1.4 dBFS，音效 182 个事件 10 种，配乐在旁白之下约 -34 dB。配乐「金属机架」在新的场景时长下是否衔接自然、音效是否合适，请策划者试听后定。",
       "evidence": ""
     },
     "F07": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "画面上的终端只有「> java Add」与输出 5，窗口是示意、没有真实路径；对 README、FACTS、MATERIALS、NOTES、src 下的脚本、封面页与成片字幕文件搜索了盘符路径、用户名、邮箱、内网地址，没有命中。成片每 4 秒总览图里也没有看到。"
     },
     "F08": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "finish.js 在最终编码的三个 MP4 上实测并写入 build/finish.zh.json：1920×1080、60 fps、H.264 + AAC、192.000 秒、11520 帧；主混音 I=-16.1 LUFS、真峰值 -1.4 dBFS，仅旁白版 -15.6 LUFS，无配乐版 -15.7 LUFS。README「交付」的数字抄自这份报告，文件的 SHA-256 另用 sha256sum 算过。"
     },
     "F09": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "策划者的意见都按日期、原话记在 README「简报」与 NOTES 各节（2026-11-18、11-25、11-28、11-29 四批），来源都是会话；本片尚未发布，没有观众评论。"
     },
     "F10": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "逐句看过第 11 稿：没有引用系列里别的集，也不依赖前集的概念。"
     },
     "F11": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "画面上的外文都有中文对应：Hypervisor（虚拟机监控器的注解）、guest / host（客体系统、宿主系统的注解）、Type 1 / Type 2（第一类、第二类虚拟机的注解）、bare metal（裸金属）、Java Virtual Machine（Java 虚拟机）、四条字节码助记符各带中文说明（取参数 a、取参数 b、两数相加、返回结果）、javac 标「编译」。readable.js 0 段不足。"
     },
     "F12": {
       "rev": 3,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "模型听不到声音，没有逐句听音轨，导出稿末尾的多音字清单没有用耳朵核对。asr.js（Whisper small）回听成片的旁白轨：44 句没有漏读，VMware、Workstation、ESX、Xen（读作 Zen）、VirtualBox、Docker 都读成词；「客体→课体」「裸金属→裸金鼠」「光秃秃→光突突」是同音转写。读错音与断句请策划者试听判断。",
       "evidence": ""
     },
     "F13": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "从观众熟悉的情境进入：在 Windows 上用 VMware 开一台虚拟机跑 Linux（o1），再拆开这台电脑；ESX、Xen 出现时各带一句身份（VMware 自家的、开源的）。本片不讲历史。"
     },
     "F14": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "导出的校对稿里没有制作指令；片尾 z1 是无旁白的停顿，混音报告里片尾段旁白电平为 -99 dB；片尾名单从 project.json 的 credits 读出，check.js --final 的「署名登记与片尾名单」通过，look.js z1 看过版面（7 行，都在安全区内）。"
     },
     "F15": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "逐场列了画面上的小字：板名、注解、标签（叫虚拟机、同一份数据、同类：Xen（开源）、在用它的：操作系统等）都是讲给观众的内容，没有说明制作取舍的话。左上角的「示意」角标按策划者 2026-11-29 的要求去掉。"
     },
     "F16": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "产品都用自己的徽标（Windows、Tux、VMware Workstation 图标、VMware 字标、Docker、Xen Project、VirtualBox、Java 的 Duke），原样不改色，出处与许可逐个记在 research/MATERIALS.md；右上角常驻的问题两边各带徽标，成片任取的 48 帧里除片名卡外都认得出在讲谁。没有做的：没有与官方页面的截图并排比对——画面上的窗口与机柜是示意，不临摹任何产品界面。"
     },
     "F17": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "模型听不到声音，没有试听语气。音色 zh-CN-YunxiNeural、语速 +6% 是 2026-11-25 按策划者授权选定的；本轮只重新合成了改过的句子。语气是否有精神请策划者试听判断。",
       "evidence": ""
     },
     "F18": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "各场的主画面：开场是拆开的这台电脑，一套硬件被两个系统抢；第二类是 VMware Workstation 和浏览器、编辑器排在同一排，一次写盘竖着落进 Linux.vmdk；第一类是 Windows 抽走后监控器落到裸金属上；JVM 是四条字节码推着操作数栈；回答是开头那两样并排、中间一个「≠」。看的方式：模型只能看抽帧，不能按正常速度连续播放。每句说完时的总览图 44 帧、每 3 秒一帧 64 帧（源页面），成片 MP4 每 4 秒抽一帧 48 帧各通看一遍，可疑处看 look.js 原图。"
     },
     "F19": {
       "rev": 4,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "overlap.js 全片每 0.25 秒一帧、--min 0.4：102 处，COVER 97、EDGE 5，没有字压字（TT）、注解贴边（TIGHT）与裁字（CLIP）。COVER 是板上亮层的文字副本、讲到时的亮起层与删除线；EDGE 是换场那一帧。成片前修掉一处 TIGHT：「第一类虚拟机」注解改词后折成三行，底边离下面的标签只剩 6 像素，加宽后回到两行。另在两处新做的换段（151.1–152.2 秒、93.4–94.5 秒）各取 12 帧逐 0.1 秒看过中间状态。"
     },
     "F20": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "图形各有所指：格子与扇区的颜色表示分给了谁，虚线表示软件造出来的东西，青柠色全片只给造出虚拟机的那一层（Workstation、ESX、JVM），琥珀色只给冲突、流动的数据与「在用它的」那一层。逐场看过，没有中途换义；徽标铭牌只是名字的一部分，不另表意。"
     },
     "F21": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "check.js --final 的「自成一体」一项通过（样式表、配乐脚本与模板、系列起点、别的片子都不相同）；与同系列 ttft、github-collaboration 两部成片各三帧并排看过，配色、版式与部件都不同（见 F05）。配乐「金属机架」是为本片写的（tools/music.py）。声音没有并排听：模型听不到。"
     },
     "F22": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "scan.js 没有报 GLOSS：9 个标星号的术语在第一次出现那句说完时都有注解在场。一组对象整组在场、只推进其中几个（同一台电脑贯穿三场；字节码四行整组在场、当前行高亮）。看的方式：模型只能看抽帧，不能按正常速度连续播放。每句说完时的总览图 44 帧、每 3 秒一帧 64 帧（源页面），成片 MP4 每 4 秒抽一帧 48 帧各通看一遍，可疑处看 look.js 原图。"
     },
     "F23": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "讲机制的段落都有随时间推进的过程：Windows 与 Linux 先后连上器件、格子逐格变色；写盘的数据块走完整条路；监控器带着虚拟机下落；四条指令逐条执行、数字进栈出栈。回答开头一段以并排对照为主，是结论段。只从抽帧序列判断。"
     },
     "F24": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "margin.js：44 句里 0 句的内容进入 60 像素安全边距（成片前修掉了右上角与「同一份数据」两处越界 3–6 像素）；scan.js 没有 CUT、CAPZONE 提示；各场镜头只有极慢的单向横移，JVM 一场有两次站间横移。每句说完时的总览图 44 帧看过，正在讲的内容都完整在画内。"
     },
     "F25": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "每 3 秒一帧 64 帧通看：没有只剩空框等旁白的帧。带字的标签与同一时刻的台词并排看过，改掉两处复述：c2 原来另贴的「一整台虚拟的电脑」「只是一个程序」，前者换成台词没说的「平时说的「虚拟机」」，后者改成 JVM 板上的小字。保留的近似复述：「第一类虚拟机」「进程虚拟机」两条注解的词头与字幕相同，注解本身是定义。"
     },
     "F26": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "第 10、11 稿每次改句后通读过整场，记录在 NOTES：删 Dom0 三句后重排了 x、c 两场的句号并用脚本核对场景里 156 处句号引用；c9、右上角与封面里的 VirtualBox 都随主例子改成 VMware；第一类一句超出一行后删去「直接」并如实写明。"
     },
     "F27": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "README「交付」写明了通看方式（总览图与成片抽帧，不是连续播放）、时间与发现并改掉的问题；scan.js 只有 JVM 指令表一刻的 DENSE 提示，保留理由写在「交付」。"
     },
     "F28": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "逐个名词：系统虚拟机（o7 问两个系统怎么同时管 → o8 造一台虚拟的电脑 → o9 起名）；客体系统（o11，指着装在里面的 Linux 起名）；虚拟机监控器（v1–v2 先看 VMware Workstation → v3 起名）；宿主系统（v4 指着这套 Windows 起名）；第二类虚拟机（v5–v7 写盘的例子 → v8 起名）；第一类虚拟机（x1 提问 → x2–x4 → x5 起名）；进程虚拟机（j1–j10 → j11 起名）。两处先出名字、下一句立刻解释：裸金属（x3 出现、x4 解释）与字节码（j4 出现、j5 解释）。"
     },
     "F29": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "开场、第二类、第一类三场是同一台电脑的剖面，交界处版面相同，换场带过去的是整台机柜；JVM 一场左边那台电脑常驻，右边的源码与字节码进出；回答一场内换段时右边的 JVM 那一摞留着，Docker 对照与最后的一摞是整屏换。看的方式：模型只能看抽帧，不能按正常速度连续播放。每句说完时的总览图 44 帧、每 3 秒一帧 64 帧（源页面），成片 MP4 每 4 秒抽一帧 48 帧各通看一遍，可疑处看 look.js 原图。"
     },
     "F30": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "搜了场景里持续 0.01 秒的变化：都发生在片名卡盖住的时候或场景还没显示之前（预先涂色）。板上的小字换字（如「Java 虚拟机」→「只是一个程序」）是瞬间换的，同时那块板亮一下。两处新做的换段逐 0.1 秒取帧看过（c2→c3 圈与标签退场、Java 程序落下；x4→x5 另一台客体落下、注解交替），都是淡入淡出或位移，没有前一帧还在后一帧全没的。其余场景的换段沿用 r1–r6 的实现，本轮只在每 0.25 秒的 overlap.js 与总览图上看过。"
     },
     "F31": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "全片的术语注解逐条读过第一句，都是定义：系统虚拟机、客体系统、虚拟机监控器、宿主系统、第二类虚拟机、裸金属、第一类虚拟机、字节码、操作数栈、进程虚拟机、内核。与台词重复的两条已在 r6 改成不复述的定义。"
     },
     "F32": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "例子都有指认：v5「比如客体往自己的磁盘写一份数据」、x2「比如 VMware 自家的 ESX」、j6「比如程序调用加法」。普遍说法在 FACTS 都有出处；o10「平时说虚拟机，多半就是指它」是据厂商定义作的概括，FACTS o10 行写明没有直接出处，所以用「多半」。"
     },
     "F33": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "n/a",
+      "note": "「XX 秒速通」各集题目互不相干，本集用到的概念没有前几集讲过的。",
       "evidence": ""
     },
     "F34": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "总览图上逐块看过带边框的板：板名靠左、小字靠右，两边内边距相同（26 像素）；加了徽标后超宽的两处已改（对比处的 Workstation 板去掉「VMware」前缀，两行排的板把徽标方牌从 56 改成 44 像素）。没有按规则说的逐秒取帧计算左右留白，只是目测。"
     },
     "F35": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "n/a",
+      "note": "本片不是产品介绍：VMware Workstation、ESX 只是两类监控器的例子，没有讲功能与用法。",
       "evidence": ""
     },
     "F36": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "主例子按策划者的要求换成观众更熟的 VMware，o10 用「平时说虚拟机」作参照；VMware、ESX、Xen、VirtualBox、Docker 的归类在 FACTS 都有出处。稿里留着两句引路的话（o4「先看第一个，把这台电脑拆开」、j1「再看 JVM」），是第 9 稿按策划者「让用户跟上」的要求加的。"
     }
   },
   "history": []
