@@ -39,8 +39,10 @@ body { font-family: "Inter", "Sans SC"; color: var(--white); }
 
 /* 终端（redis-cli） */
 .term { position: absolute; background: var(--dusk9); border: 2px solid var(--dusk90); border-radius: 10px; padding: 24px 32px; font: 500 32px/1.5 "Mono", "Sans SC"; color: var(--dusk10); white-space: pre; overflow: hidden; }
-.term .p { color: var(--dusk50); } .term .c { color: var(--white); } .term .v { color: var(--yellow); } .term .r { color: var(--red); } .term .d { color: var(--dusk50); }
-.tline { display: block; }
+.term .p { color: var(--dusk50); } .term .c { color: var(--white); } .term .v { color: var(--yellow); } .term .r { color: var(--red-soft); } .term .d { color: var(--dusk50); }
+.tline { display: block; position: relative; z-index: 1; }   /* 终端里的衬底（.mk）垫在字下面 */
+.term { isolation: isolate; }
+.term .mk { position: absolute; z-index: 0; border-radius: 3px; background: #3b4714; }
 
 /* 标签、结果块 */
 .tag { position: absolute; font: 600 26px "Mono", "Sans SC"; padding: 6px 14px; border-radius: 6px; white-space: nowrap; }
@@ -76,7 +78,11 @@ body { font-family: "Inter", "Sans SC"; color: var(--white); }
 .chapter .in { position: absolute; inset: 0; transform-origin: 30% 50%; }
 .chapter .no { position: absolute; left: 120px; top: 230px; font: 600 180px/1 "Mono"; color: var(--red); }
 .chapter .ti { position: absolute; left: 116px; top: 450px; font-weight: 800; font-size: 140px; line-height: 1.05; white-space: nowrap; }
-.chapter .q { position: absolute; left: 124px; top: 650px; font-size: 48px; font-weight: 500; color: var(--dusk10); white-space: nowrap; }
+.chapter .q { position: absolute; left: 104px; top: 640px; font-size: 48px; font-weight: 500; color: var(--dusk10); white-space: nowrap; padding: 6px 20px; border-radius: 8px; }
+
+.chapter .toc { position: absolute; left: 120px; right: 120px; top: 800px; display: flex; flex-wrap: wrap; gap: 14px 18px; }
+.chapter .toc span { font-size: 28px; font-weight: 600; color: var(--white); background: var(--dusk70); padding: 8px 18px; border-radius: 6px; white-space: nowrap; }
+.chapter .toc span.on { background: var(--red); color: var(--midnight); }
 
 /* 片名卡 */
 .titlecard { position: absolute; inset: 0; background: var(--midnight); }

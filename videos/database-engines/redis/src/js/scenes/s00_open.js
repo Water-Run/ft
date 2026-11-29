@@ -13,8 +13,15 @@ scene('open', ({ root, s, c0 }) => {
   wipe(term.el, c0 + 0.05, { dir: 't', d: 0.5 });
   sfx('tick', tOut, { g: 0.5 });
 
-  const big = P.txt(world, 1220, 140, `<span class="num" style="font-size:156px;color:${C.red}">${us}</span><span style="font-size:58px;font-weight:700;margin-left:16px">微秒</span>`, 'nw');
-  slam(big, T('o2', '五微秒'), { from: 1.4 }); sfx('thud', T('o2', '五微秒'), { g: 0.7 });
+  const big = P.txt(world, 1220, 140, `<span class="num n5" style="font-size:156px;color:${C.redSoft}">0</span><span style="font-size:58px;font-weight:700;margin-left:16px">微秒</span>`, 'nw');
+  // 计时从 0 走到 5：这条命令在服务端执行的时间
+  const tRun = T('o2', '执行');
+  show(big, tRun - 0.2, { y: 0, d: 0.3 }); countTo(big.querySelector('.n5'), 0, us, tRun, Math.max(0.6, T('o2', '五微秒') - tRun), (v) => String(Math.round(v)));
+  sfx('thud', T('o2', '五微秒'), { g: 0.7 });
+  // 回复里的 Alice 与 42：依次衬一下底色
+  const hlA = h('div', 'mk', term.el); hlA.dataset.overlapOk = ''; px(hlA, 28, 24 + 2 * 48, 300, 46);
+  const hl42 = h('div', 'mk', term.el); hl42.dataset.overlapOk = ''; px(hl42, 28, 24 + 4 * 48, 300, 46);
+  show(hlA, T('o1', 'Alice'), { y: 0, d: 0.3 }); show(hl42, T('o1', '42'), { y: 0, d: 0.3 });
   const n1 = P.note(world, 1224, 330, '服务端执行这一条命令的时间');
   const n2 = P.note(world, 1224, 378, `5 次实测：${D.hgetallUs.join('、')} 微秒`, `color:${C.dusk50}`);
   show(n1, T('o2', '五微秒') + 0.35); show(n2, T('o2', '五微秒') + 0.5);
@@ -30,7 +37,7 @@ scene('open', ({ root, s, c0 }) => {
   const tMem = T('o3', '磁盘') - 0.6;
   wipe(mem, tMem - 0.3, { dir: 'l', d: 0.5 }); wipe(g.img, tMem - 0.15, { dir: 'l', d: 0.6 });
   wipe(disk, tMem, { dir: 'l', d: 0.5 }); show(rdb, tMem + 0.25, { y: 12 });
-  to(disk, T('o3', '磁盘'), { opacity: 0.45, duration: 0.5 }); to(rdb, T('o3', '磁盘'), { opacity: 0.45, duration: 0.5 });
+  to(disk, T('o3', '磁盘') + 0.45, { opacity: 0.45, duration: 0.5 }); to(rdb, T('o3', '磁盘') + 0.45, { opacity: 0.45, duration: 0.5 });
   const tA = T('o4', 'Alice');
   show(ring, tA, { s: 2, y: 0, d: 0.45 }); draw(lead, tA + 0.15, 0.45); slide(atag, tA + 0.45, { x: -30 }); sfx('blip', tA, { g: 0.5 });
   // 引线从 Alice 那一格连到终端里的回复：数据从内存出来
@@ -40,7 +47,7 @@ scene('open', ({ root, s, c0 }) => {
 
   /* ───── 第二屏：内存快、会丢；磁盘慢、不丢 ───── */
   const t2 = Tend('o4') + 0.15;
-  [term.el, big, n1, n2, rdb, atag].forEach((e, i) => exit(e, t2 + i * 0.04, { y: -40, d: 0.4 }));
+  [term.el, big, n1, n2, rdb, atag, hlA, hl42].forEach((e, i) => exit(e, t2 + i * 0.04, { y: -40, d: 0.4 }));
   [ring, lead, back].forEach((e) => hide(e, t2, { y: 0, d: 0.3 }));
   hide(mem, t2, { y: 0, d: 0.35 }); hide(disk, t2, { y: 0, d: 0.35 });
   // 桶阵挪到左栏（带过去的那一样东西）
@@ -60,7 +67,7 @@ scene('open', ({ root, s, c0 }) => {
   const tOff = T('o5', '断电');
   appear(empty.img, tOff - 0.01); fromTo(empty.img, tOff, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power2.in' });
   keyed(memState).at(tOff, { html: '断电', cls: 'tag red' }); sfx('error', tOff, { g: 0.35 });
-  const gone = P.txt(world, LX, LY + 340, '0 个键', 'num', `font-size:64px;color:${C.red}`);
+  const gone = P.txt(world, LX, LY + 340, '0 个键', 'num', `font-size:64px;color:${C.redSoft}`);
   slam(gone, T('o5', '没了'), { from: 1.3 });
   // 磁盘：dump.rdb 里 Alice 那一项的真实字节，断电前后一样
   const hex = D.rdbEntry.hex.match(/../g);
@@ -93,7 +100,7 @@ scene('open', ({ root, s, c0 }) => {
   const tE = T('o7', '前六集'), tDisk = T('o7', '磁盘'), tCache = T('o8', '缓存');
   ENG.forEach((e, i) => {
     const x = X0 + i * (W + G), last = i === 6;
-    const hd = P.txt(world, x, 158, e, 'nw', `width:${W}px;text-align:center;font-size:${e.length > 8 ? 28 : 31}px;font-weight:700;color:${last ? C.red : C.white}`);
+    const hd = P.txt(world, x, 158, e, 'nw', `width:${W}px;text-align:center;font-size:${e.length > 8 ? 28 : 31}px;font-weight:700;color:${last ? C.redSoft : C.white}`);
     if (!last) {
       show(hd, tE + i * 0.1, { y: 14 });
       const db = P.blk(world, 'dark', x + 10, 560, W - 20, 150, '数据', 30);
@@ -110,12 +117,12 @@ scene('open', ({ root, s, c0 }) => {
       wipe(copy, T('o9b', '另存'), { dir: 'b', d: 0.5 });
       // 进程被杀：内存里那一块没了；能不能从下面那一份找回来
       const tK = T('o10', '被杀');
-      const hole = P.blk(world, 'ghost', x + 10, 250, W - 20, 170, '', 30); hole.style.borderColor = C.red;
+      const hole = P.blk(world, 'ghost', x + 10, 250, W - 20, 170, '', 30); hole.style.borderColor = C.red; hole.dataset.overlapOk = '';
       appear(hole, tK); to(red, tK, { opacity: 0, duration: 0.35, ease: 'power2.in' }); sfx('error', tK, { g: 0.4 });
       const up = P.line(ov, `M${x + W / 2} 556 L ${x + W / 2} 430`, 'red', { w: 3, arrow: true });
       up.setAttribute('stroke-dasharray', '8 8');
       arrowIn(up, T('o10', '找得回来'), 0.5);
-      const qm = P.txt(world, x + W / 2 + 18, 462, '?', 'num', `font-size:56px;color:${C.red}`);
+      const qm = P.txt(world, x + W / 2 + 18, 462, '?', 'num', `font-size:56px;color:${C.redSoft}`);
       slam(qm, T('o10', '找得回来') + 0.3, { from: 1.5 });
     }
   });
@@ -127,4 +134,30 @@ scene('open', ({ root, s, c0 }) => {
   const [pt, se, sb] = tc.children;
   slide(pt, tT + 0.25, { x: -40, d: 0.5, ease: 'power3.out' }); show(se, tT + 0.4, { y: 20 }); show(sb, tT + 0.7, { y: 20 }); sfx('thud', tT + 0.5, { g: 0.6 });
   fromTo(se, tT + 1.1, { scale: 1 }, { scale: 1.015, duration: s.end - tT - 1.1, ease: 'none' }); se.style.transformOrigin = '0 50%';
+  const ENG7 = ['MyISAM', 'InnoDB', 'PostgreSQL', 'SQLite', 'ClickHouse', 'MongoDB', 'Redis'];
+  ENG7.forEach((e, i) => { const c = h('div', 'abs', tc, e); px(c, 120 + i * 236, 680, 220, 70); css(c, { display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', fontSize: '28px', fontWeight: '700', background: i === 6 ? C.red : C.dusk90, color: i === 6 ? C.midnight : C.dusk10 }); show(c, tT + 2.2 + i * 0.22, { y: 30, d: 0.35 }); });
+
+  /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
+  const S = (id, w, r) => [w ? T(id, w) : T(id), r];
+  P.spot(world, [
+    S('o9', '内存', [100, 200, 1720, 270]),
+    S('o10', '找得回来', [1460, 130, 460, 640]),
+    [T('o2', '五微秒') + 0.2, [1190, 300, 640, 150]],
+    S('o3', null, [100, 120, 1730, 380]),
+    S('o1', 'Alice', [100, 130, 1040, 352]),
+    S('o2', '执行', [1190, 120, 640, 320]),
+    S('o3', '磁盘', [100, 500, 1720, 440]),
+    S('o4', '内存', [100, 500, 1040, 440]),
+    S('o5', '内存', [100, 150, 840, 330]),
+    S('o5', '断电', [100, 280, 840, 420]),
+    S('o6', '磁盘', [1000, 150, 840, 330]),
+    S('o6', '断电不丢', [1000, 280, 840, 420]),
+    S('o7', null, [100, 130, 1720, 650]),
+    S('o7', '磁盘', [100, 500, 1720, 270]),
+    S('o8', '缓存', [100, 200, 1720, 270]),
+    S('o9', 'Redis', [1560, 130, 260, 640]),
+    S('o9b', '另存', [100, 500, 1720, 270]),
+    S('o10', '被杀', [1560, 200, 260, 300]),
+    [L.cues.oT.start - 0.2, null],
+  ]);
 });

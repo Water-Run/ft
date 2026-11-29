@@ -29,18 +29,25 @@ scene('crash', ({ root, s, c0 }) => {
     const k = clamp((t - st[0]) / 0.35);
     empty.img.style.opacity = st[1] ? k : (memState.indexOf(st) > 0 && memState[memState.indexOf(st) - 1][1] ? 1 - k : 0);
     keysN.textContent = st[2]; ageV.textContent = st[3];
-    keysN.style.color = st[2] === '0' ? C.red : C.white;
+    keysN.style.color = st[2] === '0' ? C.redSoft : C.white;
   });
-  const kill = (t, label = 'kill -9') => { const e = P.tag(world, 'red', MX + MW - 190, MY + 18, label); show(e, t, { y: 0, s: 1.4, d: 0.3 }); hide(e, t + 1.6, { y: 0, d: 0.3 }); sfx('error', t, { g: 0.45 }); return e; };
+  const kill = (t, label = 'kill -9') => { const e = P.tag(world, 'red', MX + MW - 190, MY + 18, label); show(e, t, { y: 0, s: 1.4, d: 0.3 }); hide(e, t + 0.9, { y: 0, d: 0.25 }); sfx('error', t, { g: 0.45 }); return e; };
   const restart = (t) => { const e = P.tag(world, 'dark', MX + MW - 190, MY + 18, '重启'); show(e, t, { y: 0, s: 1.3, d: 0.3 }); hide(e, t + 1.4, { y: 0, d: 0.3 }); sfx('tick', t, { g: 0.4 }); return e; };
 
   /* A. 进程一死，内存就空（f3–f4） */
   const tK0 = T('f3', '被杀');
   kill(tK0); setMem(tK0 + 0.1, true, '0', '—');
-  const tBack = T('f3b', '磁盘上'); fromTo(disk, tBack, { borderColor: C.dusk90 }, { borderColor: C.red, duration: 0.4 });
+  const tBack = T('f3b', '找回'); fromTo(disk, tBack, { borderColor: C.dusk90 }, { borderColor: C.red, duration: 0.4 });
   const slotR = P.blk(world, 'ghost', MX + 40, DY + 80, 440, 200, '', 30), slotA = P.blk(world, 'ghost', MX + 520, DY + 80, 440, 200, '', 30);
   const tTwo = T('f4', '两种办法');
   show(slotR, tTwo, { y: 14 }); show(slotA, tTwo + 0.15, { y: 14 });
+  const n1s = P.txt(world, MX + 230, DY + 140, '①', 'num', `font-size:64px;color:${C.dusk30}`), n2s = P.txt(world, MX + 710, DY + 140, '②', 'num', `font-size:64px;color:${C.dusk30}`);
+  slam(n1s, tTwo + 0.1, { from: 1.4 }); slam(n2s, tTwo + 0.3, { from: 1.4 });
+  hide(n1s, T('f5', '快照') - 0.3, { y: 0, d: 0.3 }); hide(n2s, T('f14', '命令日志') - 0.3, { y: 0, d: 0.3 });
+  // 要找回：从磁盘那一份读回内存（虚线箭头 + 问号）
+  const back0 = P.line(ov, `M${MX + MW - 120} ${DY - 4} L ${MX + MW - 120} ${MY + MH + 6}`, 'red', { w: 3, arrow: true }); back0.setAttribute('stroke-dasharray', '8 8');
+  arrowIn(back0, tBack, 0.5); const bq = P.txt(world, MX + MW - 100, MY + MH + 40, '?', 'num', `font-size:52px;color:${C.redSoft}`); slam(bq, T('f3b', '另存的一份'), { from: 1.5 });
+  hide(back0, tTwo - 0.2, { y: 0, d: 0.3 }); hide(bq, tTwo - 0.2, { y: 0, d: 0.3 });
   to(disk, tTwo + 0.6, { borderColor: C.dusk90, duration: 0.4 });
 
   /* B. 快照 RDB：子进程把全部数据写成一个文件（f5–f9） */
@@ -55,6 +62,10 @@ scene('crash', ({ root, s, c0 }) => {
   show(file, tW - 0.3, { y: 10 });
   const sz = file.querySelector('.sz');
   countTo(sz, 0, D.rdbSize, tW, 1.6, (v) => fmt(Math.round(v)) + ' 字节');
+  // 整张桶阵的一份拷贝落进文件
+  const snap = P.grid(world, MX + 30, MY + 70, 3, 1, { name: '快照：整份数据' });
+  const tS6 = T('f6', '每隔一段时间');
+  show(snap.img, tS6, { y: 0, d: 0.2, a: 0.8 }); to(snap.img, tS6 + 0.25, { y: DY + 160 - (MY + 70), scale: 0.35, opacity: 0, duration: 1.3, ease: 'power2.in' }); snap.img.style.transformOrigin = '0 0';
   // 子进程
   const child = P.blk(world, 'line', 1200, 330, 360, 110, '', 30);
   child.innerHTML = `<div><div style="font-size:32px">子进程</div><div style="font-size:24px;color:${C.dusk50};font-weight:500;margin-top:4px">fork 用时 ${D.fork.usec} 微秒</div></div>`;
@@ -68,7 +79,7 @@ scene('crash', ({ root, s, c0 }) => {
   const tB = T('f8', '27 个字节');
   hide(gl, tB - 0.4, { y: 0, d: 0.3 });
   const rdbHex = D.rdbEntry.hex.match(/../g).slice(12);
-  const hx = P.txt(world, 1200, 150, rdbHex.slice(0, 14).join(' ') + '\n' + rdbHex.slice(14).join(' '), 'mono', `font-size:28px;line-height:1.5;color:${C.yellow}`);
+  const hx = P.txt(world, 1200, 150, rdbHex.slice(0, 14).join(' ') + '\n' + rdbHex.slice(14).join(' '), 'mono', `font-size:24px;line-height:1.5;color:${C.yellow}`);
   const hxL = P.txt(world, 1200, 250, `dump.rdb 里偏移 ${fmt(D.rdbEntry.offset)} 处`, 'nw', `font-size:24px;color:${C.dusk50}`);
   wipe(hx, tB - 0.2, { dir: 'l', d: 0.6 }); show(hxL, tB + 0.2, { y: 8 });
   // 默认的存快照规则（P03）
@@ -85,6 +96,7 @@ scene('crash', ({ root, s, c0 }) => {
   const log = P.term(world, 1200, 140, 600, 420); log.el.style.fontSize = '26px';
   wipe(log.el, tX - 0.3, { dir: 'l', d: 0.5 });
   const exA = log.line('<span class="d">实验一</span>', tX - 0.1);
+  setMem(tX - 0.15, true, '0', '—'); setMem(tX + 0.3, true, '1,024', '—'); setMem(tX + 0.7, true, '2,048', '—'); setMem(tX + 1.1, true, '3,072', '—'); setMem(tX + 1.5, false, '4,096', '42');
   log.line('写入 4,096 个用户', tX);
   const tK1 = T('f10b', '强行杀掉');
   log.line('<span class="r">kill -9</span>　（还没存快照）', tK1);
@@ -95,6 +107,7 @@ scene('crash', ({ root, s, c0 }) => {
   setMem(tX2 - 0.2, false, '4,096', '42');
   log.line('<span class="d">实验二</span>', tX2);
   log.line('SAVE　→ dump.rdb 里是 42', tX2 + 0.3);
+  tl.fromTo(file, { backgroundColor: '#3b4714' }, { backgroundColor: C.dusk, duration: 1.0, immediateRender: false }, tX2 + 0.3);
   const t43 = T('f12', '43');
   setMem(t43, false, '4,096', '43');
   log.line('HSET … age <span class="v">43</span>', t43);
@@ -103,13 +116,17 @@ scene('crash', ({ root, s, c0 }) => {
   const tR2 = T('f13', '重启');
   restart(tR2); setMem(T('f13', '42') - 0.1, false, '4,096', '42');
   log.line('重启 → age <span class="v">42</span>', T('f13', '42'));
+  const strike = P.box(world, 1232, 140 + 24 + 6 * 39 + 19, 300, 3, `background:${C.red}`); strike.dataset.overlapOk = ''; wipe(strike, T('f13c', '只靠快照'), { dir: 'l', d: 0.4 });
+  const tline = P.txt(world, 1200, 600, '快照 ─── <span style="text-decoration:line-through;color:#fd736a">改成 43</span> ─── 被杀', 'nw', `font-size:28px;color:${C.dusk10}`); show(tline, T('f13c', '都会丢'), { y: 8 });
 
   /* D. 命令日志 AOF：开启时先存快照，之后每条修改命令追加到末尾（f14–f16） */
   const tA = T('f14', '命令日志');
-  [log.el].forEach((e) => hide(e, tA - 0.4, { y: 0, d: 0.3 }));
+  [log.el, strike, tline].forEach((e) => hide(e, tA - 0.4, { y: 0, d: 0.3 }));
   const aofT = P.txt(world, MX + 550, DY + 100, 'AOF 命令日志', 'nw', `font-size:30px;font-weight:700`); show(aofT, tA, { x: -12, y: 0 });
   const gl2 = P.gloss(world, 1200, 140, 600, 'AOF', 'Append Only File，只追加的命令日志：把每条修改数据的命令按顺序写在文件末尾，默认关闭。', 'AOF');
   show(gl2, T('f14', 'AOF'), { x: -16, y: 0 });
+  const defNo = P.txt(world, MX + 550, DY + 250, 'appendonly no（默认）', 'mono', `font-size:24px;color:${C.dusk30}`); show(defNo, T('f14', '默认关闭'), { y: 8 });
+  keyed(defNo).at(T('f15', '开启时'), { html: 'appendonly yes' });
   const base = P.blk(world, 'dark mono', MX + 550, DY + 160, 200, 90, '', 24);
   base.innerHTML = `<div style="text-align:left"><div>base.rdb</div><div style="font-size:22px;color:${C.dusk50};font-weight:500">${fmt(D.aofLog.base)} 字节</div></div>`;
   show(base, T('f15', '快照'), { y: 10 });
@@ -150,13 +167,18 @@ scene('crash', ({ root, s, c0 }) => {
   const tK4 = T('f18', '中途杀掉');
   log2.line('<span class="r">kill -9</span>　（0.5 秒时）', tK4); kill(tK4);
   log2.line(`客户端最后收到：<span class="v">${D.crashCounter[0]}</span>`, T('f19', '33287') - 0.4);
+  const ctr = P.txt(world, 1500, 600, '0', 'num', `font-size:56px;color:${C.yellow}`);
+  show(ctr, tX4 + 0.2, { y: 8 }); countTo(ctr, 0, D.crashCounter[0], tX4 + 0.2, Math.max(0.8, tK4 - tX4 - 0.2), (v) => String(Math.round(v)));
+  const ctrL = P.txt(world, 1500, 676, 'counter', 'mono', `font-size:24px;color:${C.dusk50}`); show(ctrL, tX4 + 0.3, { y: 8 });
+  keyed(ctrL).at(T('f19b', '重启'), { html: '重启后仍是这个数' });
+  to(ctr, T('f19', '33287'), { color: C.white, duration: 0.3 });
   const tR4 = T('f19b', '重启');
   restart(tR4); log2.line(`重启 → counter <span class="v">${D.crashCounter[1]}</span>`, T('f19b', '这个数'));
   const same = P.res(world, 1200, 600, '一条不少', 'red'); slam(same, T('f19b', '这个数') + 0.3, { from: 1.3 });
 
   /* F. 交给操作系统的还在；每秒才落盘；断电可能丢一秒（f20–f24b） */
   const tO = T('f20', '操作系统') - 0.2;
-  [log2.el, same].forEach((e) => hide(e, tO - 0.4, { y: 0, d: 0.3 }));
+  [log2.el, same, ctr, ctrL].forEach((e) => hide(e, tO - 0.4, { y: 0, d: 0.3 }));
   // 中间那一层：操作系统的缓冲
   const os = P.panel(world, MX, MY + MH + 20, MW, 100, '');
   os.style.borderColor = C.sky;
@@ -168,8 +190,8 @@ scene('crash', ({ root, s, c0 }) => {
   const tHand = T('f20', '交给了');
   pkts.forEach((p, i) => { fromTo(p, tHand + i * 0.18, { autoAlpha: 0, y: -120 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.in' }); });
   const tDead = T('f21', '进程被杀');
-  const cross = P.box(world, MX, MY, MW, MH, `background:rgba(9,26,35,.72);border-radius:10px`);
-  const crossL = P.txt(world, MX + 360, MY + 130, '进程没了', 'num', `font-size:56px;color:${C.red}`);
+  const cross = P.box(world, MX, MY, MW, MH, `background:rgba(9,26,35,.72);border-radius:10px`); cross.dataset.overlapOk = '';
+  const crossL = P.txt(world, MX + 360, MY + 130, '进程没了', 'num', `font-size:56px;color:${C.redSoft}`);
   show(cross, tDead, { y: 0, d: 0.35 }); slam(crossL, tDead + 0.1, { from: 1.3 }); sfx('error', tDead, { g: 0.4 });
   const stillL = P.txt(world, MX + MW + 30, MY + MH + 50, '缓冲里的还在', 'nw', `font-size:28px;color:${C.sky}`); show(stillL, T('f21', '还在'), { x: -10, y: 0 });
   // 每秒落盘一次（fsync）
@@ -177,23 +199,26 @@ scene('crash', ({ root, s, c0 }) => {
   const fs1 = P.line(ov, `M${MX + 600} ${MY + MH + 124} L ${MX + 600} ${DY - 4}`, 'yellow', { w: 3, arrow: true });
   const fsL = P.tag(world, 'dark', MX + 620, MY + MH + 140, '每秒一次 fsync');
   arrowIn(fs1, tSec, 0.4); show(fsL, tSec + 0.2, { x: -10, y: 0 });
+  const waitL = P.txt(world, MX + MW + 30, MY + MH + 90, '剩下的等下一秒', 'nw', `font-size:26px;color:${C.dusk30}`); show(waitL, T('f21b', '写进磁盘') + 0.3, { y: 8 }); hide(waitL, T('f22', '断电') - 0.2, { y: 0, d: 0.3 });
   pkts.slice(0, 5).forEach((p, i) => to(p, tSec + 0.5 + i * 0.04, { y: DY + 200 - (MY + MH + 40), opacity: 0.0, duration: 0.5, ease: 'power2.in' }));
   // 断电：缓冲也没了，最后不到一秒的命令丢失
   const tPw = T('f22', '断电');
-  const osX = P.box(world, MX, MY + MH + 20, MW, 100, `background:rgba(255,68,56,.22);border-radius:10px`);
+  const osX = P.box(world, MX, MY + MH + 20, MW, 100, `background:rgba(255,68,56,.22);border-radius:10px`); osX.dataset.overlapOk = '';
   show(osX, tPw, { y: 0, d: 0.3 }); pkts.slice(5).forEach((p, i) => to(p, tPw + 0.1, { opacity: 0, scale: 0.4, duration: 0.3 })); sfx('error', tPw, { g: 0.4 });
-  const pwL = P.txt(world, 1200, 560, '最后一秒左右', 'num', `font-size:52px;color:${C.red}`);
+  const pwL = P.txt(world, 1200, 560, '最后一秒左右', 'num', `font-size:52px;color:${C.redSoft}`);
   const pwS = P.txt(world, 1200, 630, '按文档：everysec 遇到断电，可能丢 1 秒的数据', 'wrap', `font-size:26px;color:${C.dusk30};width:600px`);
   slam(pwL, T('f23', '最后一秒'), { from: 1.3 }); show(pwS, T('f23', '最后一秒') + 0.3, { y: 8 });
   // always：每条命令都先写进磁盘
   const tAl = T('f24', '每条修改命令');
   const alw = P.txt(world, 1200, 740, '<span class="mono" style="color:#fff">appendfsync always</span>　每条命令先 fsync 再回复', 'wrap', `font-size:26px;color:${C.dusk30};width:600px`);
   show(alw, tAl, { y: 8 });
+  // always：每一条都直接写到磁盘
+  for (let i = 0; i < 4; i++) { const p = P.box(world, MX + 700 + i * 60, MY + MH + 40, 40, 40, `background:${C.white};border-radius:4px`); const t = tAl + 0.3 + i * 0.7; fromTo(p, t, { autoAlpha: 0, y: -100 }, { autoAlpha: 1, y: 0, duration: 0.25 }); to(p, t + 0.3, { y: DY + 200 - (MY + MH + 40), duration: 0.35, ease: 'power2.in' }); to(p, t + 0.65, { opacity: 0, duration: 0.15 }); }
   const slowT = P.tag(world, 'dark', 1200, 830, '最稳妥 · 最慢'); show(slowT, T('f24b', '最慢'), { y: 8 });
 
   /* G. 回答开场：存过就找得回；回到哪一刻，取决于多久写一次磁盘（f25–f25b） */
   const tG = T('f25', '存过一份') - 0.3;
-  [os, osL, osX, cross, crossL, stillL, fsL, pwL, pwS, alw, slowT, ...pkts].forEach((e, i) => hide(e, tG - 0.3 + (i % 6) * 0.02, { y: 0, d: 0.3 })); hide(fs1, tG - 0.3, { y: 0, d: 0.3 });
+  [os, osL, osX, cross, crossL, stillL, fsL, pwL, pwS, alw, slowT].forEach((e, i) => hide(e, tG - 0.3 + (i % 6) * 0.02, { y: 0, d: 0.3 })); hide(fs1, tG - 0.3, { y: 0, d: 0.3 });
   setMem(tG - 0.3, false, '4,096', '42');
   const RX = 1200, RW = 600, RY = 160;
   const killX = RX + RW * 0.82;
@@ -212,10 +237,80 @@ scene('crash', ({ root, s, c0 }) => {
     const lost = P.box(world, RX + RW * back, y + 50, RW * (0.82 - back), 14, `background:${C.red};opacity:.55`);
     const tLost = T('f25b', '哪个时刻') - 0.2 + i * 0.25;
     if (back < 0.82) { wipe(lost, tLost, { dir: 'l', d: 0.4 }); rowEls.push(lost); }
+    const bl = P.txt(world, RX + RW * back - (i === 2 ? 120 : 60), y + 74, ['最近一次快照', '最近一秒', '最后一条'][i], 'nw', `font-size:22px;color:${C.white}`);
+    show(bl, T('f25b', '取决于') + 0.2 + i * 0.5, { y: -6 });
+    to(l, Tend('f25b') + 0.3 + i * 0.5, { color: C.white, duration: 0.3 });
   });
   const kl = P.box(world, killX - 1.5, RY - 20, 3, 3 * 120 + 10, `background:${C.red}`);
   const klL = P.tag(world, 'red', killX - 50, RY + 360, '出事');
   wipe(kl, T('f25', '找得回来'), { dir: 't', d: 0.5 }); show(klL, T('f25', '找得回来') + 0.3, { y: 8 });
   const lostLeg = P.txt(world, RX, RY + 420, '<span style="color:#ff4438">■</span> 找不回来的那一段', 'nw', `font-size:26px;color:${C.dusk30}`);
   show(lostLeg, T('f25b', '哪个时刻') + 0.6, { y: 8 });
+
+  /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
+  const S = (id, w, r) => [w ? T(id, w) : T(id), r];
+  P.spot(world, [
+    S('f3', '就没了', [680, 150, 460, 220]),
+    S('f13c', '快照之后', [100, 580, 1040, 370]),
+    S('f13c', '都会丢', [1180, 570, 680, 120]),
+    S('f15', '开启时', [600, 650, 520, 280]),
+    S('f15', '存成', [100, 580, 600, 370]),
+    S('f15b', '之后', [860, 650, 320, 280]),
+    S('f3b', '另存的一份', [100, 580, 1040, 370]),
+    S('f8', '原样', [100, 580, 1040, 370]),
+    S('f9', '最短一分钟', [1180, 250, 640, 120]),
+    S('f10', '用户', [680, 150, 460, 220]),
+    S('f12', '存过快照', [100, 580, 1040, 370]),
+    S('f14', '默认关闭', [600, 810, 520, 120]),
+    S('f16', '执行一遍', [800, 440, 320, 280]),
+    S('f18b', '这一次', [680, 150, 460, 220]),
+    S('f19', '回复', [1440, 540, 420, 240]),
+    S('f19', '33287', [1180, 380, 680, 260]),
+    S('f19b', '重启', [100, 120, 1040, 370]),
+    S('f20', '回复之前', [100, 120, 1040, 370]),
+    S('f21b', '写进磁盘', [100, 580, 1040, 370]),
+    S('f24', '再回复', [100, 120, 1040, 370]),
+    S('f25', '找得回来', [1560, 120, 280, 520]),
+    S('f25b', '多久写一次磁盘', [1180, 130, 320, 420]),
+    S('f3', '被杀', [100, 120, 1040, 370]),
+    S('f3b', '找回', [880, 430, 340, 220]),
+    S('f4', '两种办法', [100, 120, 1040, 830]),
+    S('f5', '快照', [130, 650, 500, 260]),
+    S('f5', 'RDB', [1180, 120, 640, 160]),
+    S('f6', '全部数据', [100, 120, 1040, 830]),
+    S('f7', '子进程', [1180, 300, 440, 200]),
+    S('f7', '照常处理', [100, 120, 1040, 370]),
+    S('f8', '27', [1180, 120, 640, 180]),
+    S('f9', '默认配置', [1180, 130, 640, 270]),
+    S('f10', '4096', [100, 120, 1040, 370]),
+    S('f10b', '强行杀掉', [1180, 120, 640, 470]),
+    S('f11', '一个键也没有', [100, 120, 1040, 370]),
+    S('f12', '再来一次', [680, 150, 460, 220]),
+    S('f12', '43', [100, 120, 1040, 370]),
+    S('f12b', '杀掉', [1180, 120, 640, 470]),
+    S('f13', '42', [100, 120, 1040, 370]),
+    S('f13c', '只靠快照', [1180, 380, 640, 290]),
+    S('f14', '命令日志', [610, 650, 500, 260]),
+    S('f14', 'AOF', [1180, 120, 640, 180]),
+    S('f15b', '追加', [860, 330, 960, 600]),
+    S('f16', '读入快照', [590, 440, 520, 280]),
+    S('f18a', '43', [1180, 120, 640, 470]),
+    S('f18a', '杀掉', [100, 120, 1040, 370]),
+    S('f18b', '43', [100, 120, 1040, 370]),
+    S('f18', '不停地加一', [1180, 120, 640, 470]),
+    S('f18', '中途杀掉', [100, 120, 1040, 370]),
+    S('f19b', '这个数', [1470, 560, 360, 180]),
+    S('f20', '操作系统', [100, 460, 1040, 150]),
+    S('f21', '进程被杀', [100, 120, 1040, 370]),
+    S('f21', '还在', [100, 460, 1720, 150]),
+    S('f21b', '每隔一秒', [100, 460, 1040, 490]),
+    S('f22', '断电', [100, 460, 1040, 150]),
+    S('f23', '最后一秒', [1180, 530, 640, 180]),
+    S('f24', '每条修改命令', [1180, 710, 640, 140]),
+    S('f24', '先写入磁盘', [100, 460, 1040, 490]),
+    S('f24b', '最慢', [1180, 810, 640, 110]),
+    S('f25', '存过一份', [1180, 130, 640, 500]),
+    S('f25b', '哪个时刻', [1180, 130, 640, 400]),
+    [Tend('f25b') + 0.6, [100, 120, 1720, 830]],
+  ]);
 });

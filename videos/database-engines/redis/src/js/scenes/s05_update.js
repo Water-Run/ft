@@ -15,7 +15,7 @@ scene('update', ({ root, s, c0 }) => {
   /* 27 个字节与地址 */
   const BY = 400;
   const lp = P.bytes(world, 120, BY, { size: 52 });
-  lp.spans.forEach((sp, i) => show(sp, c0 + 0.3 + i * 0.02, { y: -10, d: 0.3 }));
+  appear(lp.el, c0 + 0.25); lp.spans.forEach((sp, i) => show(sp, c0 + 0.3 + i * 0.02, { y: -10, d: 0.3 }));
   lp.labels.forEach((e, i) => show(e, c0 + 0.6 + i * 0.04, { y: 8 }));
   const addr = P.txt(world, 120, BY - 70, 'Value at <span style="color:#dcff1e">0x7f3751a12580</span>', 'mono', `font-size:30px;color:${C.dusk30}`);
   show(addr, c0 + 0.6, { x: -12, y: 0 });
@@ -32,11 +32,11 @@ scene('update', ({ root, s, c0 }) => {
   const mark = P.box(world, x42 - 4, BY - 4, lp.sz + 8, Math.round(lp.sz * 1.08) + 8, `border:3px solid ${C.red};border-radius:4px`);
   show(mark, tB - 0.3, { y: 0, s: 1.5, d: 0.35 });
   // 新字节从上方压下来，旧字节被挤出（覆盖）
-  const nb = h('span', 'byte abs', world, '2b');
+  const nb = h('span', 'byte abs', world, '2b'); nb.dataset.overlapOk = '';   // 有意叠在旧字节上：它就是覆盖上去的那个字节
   css(nb, { left: x42 + 'px', top: BY + 'px', width: lp.sz + 'px', background: C.red, color: C.midnight, fontSize: Math.round(lp.sz * 0.62) + 'px', lineHeight: Math.round(lp.sz * 1.08) + 'px' });
   fromTo(nb, tB, { autoAlpha: 0, y: -90 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.in' });
-  to(sp, tB + 0.42, { y: 70, opacity: 0, duration: 0.4, ease: 'power2.in' }); sfx('thud', tB + 0.45, { g: 0.55 });
-  const lab43 = P.txt(world, x42, BY + Math.round(lp.sz * 1.08) + 10, '43', 'nw', `font-size:26px;color:${C.red};font-weight:700`);
+  to(sp, tB + 0.42, { opacity: 0, duration: 0.3, ease: 'power2.in' }); sfx('thud', tB + 0.45, { g: 0.55 });
+  const lab43 = P.txt(world, x42, BY + Math.round(lp.sz * 1.08) + 10, '43', 'nw', `font-size:26px;color:${C.redSoft};font-weight:700`);
   hide(lp.labels[5], tB + 0.4, { y: 0, d: 0.2 }); show(lab43, tB + 0.5, { y: -8 });
   const old = P.txt(world, x42 - 4, BY + 150, '2a', 'mono', `font-size:40px;color:${C.dusk50};text-decoration:line-through`);
   const oldL = P.txt(world, x42 + 70, BY + 158, '原来的 42', 'nw', `font-size:28px;color:${C.dusk50}`);
@@ -55,15 +55,34 @@ scene('update', ({ root, s, c0 }) => {
     if (note) { const nn = P.txt(world, x + 150, y + 16, note, 'nw', `font-size:26px;color:${C.dusk30}`); show(nn, t + 0.1, { y: 0, x: -8 }); return [e, nn]; }
     return [e];
   };
-  col(120, 'InnoDB', tV); ver(120, CY + 60, '43', 'red', tV + 0.15, '表里的行'); ver(120, CY + 140, '42', 'dark', tV + 0.35, 'undo 日志里的旧值');
+  col(120, 'InnoDB', tV); ver(120, CY + 60, '43', 'red', tV + 0.15, '表里的行'); const oldI = ver(120, CY + 140, '42', 'dark', tV + 0.35, 'undo 日志里的旧值')[0];
   const tPg = T('d6', 'PostgreSQL');
-  col(120 + CW + CG, 'PostgreSQL', tPg); ver(120 + CW + CG, CY + 60, '43', 'red', tPg + 0.15, '新版本'); ver(120 + CW + CG, CY + 140, '42', 'dark', tPg + 0.35, '旧版本，留在表里');
+  col(120 + CW + CG, 'PostgreSQL', tPg); ver(120 + CW + CG, CY + 60, '43', 'red', tPg + 0.15, '新版本'); const oldP = ver(120 + CW + CG, CY + 140, '42', 'dark', tPg + 0.35, '旧版本，留在表里')[0];
   // 正在读的 Bob 读到 42
   const tBob = T('d7', '正在读');
   const bob1 = P.tag(world, 'sky', 120 + 420, CY + 154, 'Bob 读到 42'); const bob2 = P.tag(world, 'sky', 120 + CW + CG + 410, CY + 154, 'Bob 读到 42');
   slide(bob1, tBob, { x: 20 }); slide(bob2, tBob + 0.12, { x: 20 });
+  // Bob 读的就是那两份旧的 42
+  const tRd = T('d7', '修改前的数据');
+  [oldI, oldP].forEach((e, i) => to(e, tRd + i * 0.15, { background: C.sky, color: C.midnight, borderColor: C.sky, duration: 0.35 }));
   const tR = T('d8', 'Redis');
   col(120 + 2 * (CW + CG), 'Redis', tR);
   ver(120 + 2 * (CW + CG), CY + 60, '43', 'red', tR + 0.15, '内存里的那个字节');
   const none = P.blk(world, 'ghost', 120 + 2 * (CW + CG), CY + 140, 130, 64, '—', 32); show(none, T('d8', '旧版本'), { y: 10 });
+
+  /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
+  const S = (id, w, r) => [w ? T(id, w) : T(id), r];
+  P.spot(world, [
+    S('d6', '旧版本', [100, 800, 1280, 120]),
+    S('d1', 'HSET', [100, 110, 920, 190]),
+    S('d1', '43', [100, 310, 1720, 200]),
+    S('d3', '原来的位置', [100, 310, 1720, 80]),
+    S('d4', '一个字节', [x42 - 160, 380, 360, 160]),
+    S('d5', '覆盖', [x42 - 120, 520, 620, 100]),
+    S('d6', 'InnoDB', [100, 680, 580, 280]),
+    S('d6', 'PostgreSQL', [100 + CW + CG, 680, 580, 280]),
+    S('d7', '正在读', [100, 820, 1280, 100]),
+    S('d8', 'Redis', [100 + 2 * (CW + CG), 680, 540, 280]),
+    S('d8', '旧版本', [100, 300, 1720, 300]),
+  ]);
 });

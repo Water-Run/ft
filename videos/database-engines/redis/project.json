@@ -8,8 +8,8 @@
   "titles": {
     "zh": "一个数据库引擎是如何实现的？——内存里的键值对：Redis"
   },
-  "stage": "review",
-  "next": "等第 8 稿的意见与明确确认；确认后按第 8 稿重画分镜（新增 01 来历一章，各章章号顺延，06 章次序与终章都变了）、重做审片页与混音小样，用 Sincere_Adult 配全片（混音后核对旁白电平），做 A 桶阵 + C「终章」的有声代表段",
+  "stage": "preview",
+  "next": "等策划者看 preview-r1 的意见；同意后正式渲染、调响度、出封面、check.js --final",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -21,7 +21,11 @@
           "文案",
           "配音试听",
           "配乐小样",
-          "视觉设计"
+          "视觉设计",
+          "场景实现",
+          "配乐",
+          "混音",
+          "自查"
         ]
       },
       {
@@ -36,7 +40,7 @@
       {
         "name": "MiniMax speech-2.8-hd",
         "roles": [
-          "配音试听"
+          "配音 · Chinese (Mandarin)_Sincere_Adult"
         ]
       }
     ],

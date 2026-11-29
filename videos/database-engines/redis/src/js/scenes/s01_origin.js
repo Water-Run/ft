@@ -104,7 +104,7 @@ scene('origin', ({ root, s, c0 }) => {
   const loadL = P.txt(world, 160, STAGE_Y + 420, '负载', 'nw', `font-size:26px;color:${C.dusk50}`);
   show(loadBg, tMy + 0.4, { y: 8 }); show(loadL, tMy + 0.5, { y: 8 });
   const tStr = T('r7', '撑了一阵'), tFail = T('r7', '扩展不下去');
-  fromTo(load, tMy + 0.5, { width: 0 }, { width: 150, duration: tStr - tMy, ease: 'none' });
+  fromTo(load, tMy + 0.5, { width: 0 }, { width: 150, duration: Math.max(0.3, tStr - tMy - 0.55), ease: 'none' });
   tl.fromTo(load, { width: 150, background: C.dusk50 }, { width: 336, background: C.red, duration: tFail - tStr + 0.3, ease: 'power2.in', immediateRender: false }, tStr);
   show(load, tMy + 0.4, { y: 8 });
   sfx('error', tFail + 0.2, { g: 0.35 });
@@ -138,14 +138,15 @@ scene('origin', ({ root, s, c0 }) => {
   const memBox = P.panel(world, 1200, STAGE_Y + 260, 520, 130, '内存'); const memIn = P.txt(world, 1300, STAGE_Y + 312, '::db', 'mono', `font-size:34px;color:${C.yellow}`);
   const fileBox = P.panel(world, 1200, STAGE_Y + 430, 520, 130, '磁盘', true); const fileIn = P.txt(world, 1300, STAGE_Y + 482, 'saved.lmdb', 'mono', `font-size:34px;color:${C.dusk30}`);
   const tMemC = T('r9', '内存');
-  const hiMem = P.box(world, 160, 0, 1000, 42, `background:rgba(255,68,56,.18);border-left:4px solid ${C.red}`);
-  const lineY = (i) => STAGE_Y + 10 + 26 + i * 42;
-  hiMem.style.top = lineY(2) + 'px';
+  // 代码行的衬底：放在终端里、字的下面
+  const hiMem = h('div', 'mk', code.el); hiMem.dataset.overlapOk = ''; css(hiMem, { left: '0px', width: '996px', height: '42px', borderLeft: `4px solid ${C.red}`, background: '#3a1c1c', borderRadius: '0' });
+  const lineY = (i) => STAGE_Y + 10 + 26 + i * 42, inY = (i) => 24 + i * 42;
+  hiMem.style.top = inY(2) + 'px';
   show(hiMem, tMemC - 0.2, { y: 0, d: 0.3 }); wipe(memBox, tMemC, { dir: 'l', d: 0.5 }); show(memIn, tMemC + 0.3, { y: 8 });
   const wArrow = P.line(ov, `M1160 ${lineY(3) + 20} C 1180 ${lineY(3) + 20}, 1180 ${STAGE_Y + 325}, 1196 ${STAGE_Y + 325}`, 'red', { w: 2.5, arrow: true });
   arrowIn(wArrow, tMemC + 0.4, 0.5);
   const tSave = T('r9b', '收到命令');
-  to(hiMem, tSave, { top: lineY(5), height: 42 * 3, duration: 0.45 });
+  to(hiMem, tSave, { top: inY(5), height: 42 * 3, duration: 0.45 });
   wipe(fileBox, tSave + 0.1, { dir: 'l', d: 0.5 }); show(fileIn, tSave + 0.35, { y: 8 });
   const sArrow = P.line(ov, `M1160 ${lineY(6) + 20} C 1180 ${lineY(6) + 20}, 1180 ${STAGE_Y + 495}, 1196 ${STAGE_Y + 495}`, 'mute', { w: 2.5, arrow: true });
   arrowIn(sArrow, tSave + 0.4, 0.5);
@@ -164,10 +165,10 @@ scene('origin', ({ root, s, c0 }) => {
   const tCr = T('r12', '用 C');
   show(cBlk, tCr - 0.3, { x: -20, y: 0 }); arrowIn(cArrow, tCr, 0.4); slam(cTo, tCr + 0.25, { from: 1.4 }); sfx('thud', tCr + 0.25, { g: 0.5 });
   const name = P.txt(world, 760, STAGE_Y + 34, '', 't-big nw');
-  name.innerHTML = `<span style="color:${C.red}">Re</span>mote <span style="color:${C.red}">Di</span>ctionary <span style="color:${C.red}">S</span>erver`;
+  name.innerHTML = `<span style="color:${C.redSoft}">Re</span>mote <span style="color:${C.redSoft}">Di</span>ctionary <span style="color:${C.redSoft}">S</span>erver`;
   const tN = T('r13b', 'Remote');
   wipe(name, tN - 0.1, { dir: 'l', d: 0.7 });
-  const red = P.txt(world, 760, STAGE_Y + 150, 'Redis', 'num', `font-size:72px;color:${C.red}`);
+  const red = P.txt(world, 760, STAGE_Y + 150, 'Redis', 'num', `font-size:72px;color:${C.redSoft}`);
   slide(red, T('r12', 'Redis'), { y: 20 });
   const cn = P.txt(world, 990, STAGE_Y + 170, '远程字典服务', 'nw', `font-size:44px;color:${C.dusk10}`);
   show(cn, T('r14', '远程字典服务'), { x: -16, y: 0 });
@@ -201,9 +202,20 @@ scene('origin', ({ root, s, c0 }) => {
   pg.line('changes to the dataset are performed it is written asynchronously on disk.', tPg + 0.25);
   pg.line('<span class="v">You may lost the last few queries that is acceptable in many applications</span>…', T('r20', '可能会丢') - 0.2);
   wipe(pg.el, tPg, { dir: 'l', d: 0.5 });
+  // 原文按词衬底（等宽 30px，每字 18px；正文从 x=192 起）
+  const mark = (term0, li, str, phrase, t) => { const col = str.indexOf(phrase); const e = h('div', 'mk', term0.el); e.dataset.overlapOk = ''; px(e, 32 + col * 18 - 2, 24 + li * 45 + 2, phrase.length * 18 + 4, 42); show(e, t, { y: 0, d: 0.3 }); return e; };
+  const L1 = '…the whole dataset is taken in memory and from time to time and/or when a number of', L2 = 'changes to the dataset are performed it is written asynchronously on disk.', L3 = 'You may lost the last few queries that is acceptable in many applications…';
+  const marks = [
+    mark(pg, 1, L1, 'taken in memory', T('r19', '数据') - 0.1),
+    mark(pg, 1, L1, 'from time to time', T('r19', '隔一段时间')),
+    mark(pg, 2, L2, 'changes to the dataset are performed', T('r19', '改动攒够了')),
+    mark(pg, 2, L2, 'written asynchronously on disk', T('r19', '写到磁盘上')),
+    mark(pg, 3, L3, 'acceptable in many applications', T('r20', '可以接受')),
+    mark(rm, 0, 'README  redis is a very simple database', 'very simple database', T('r15', '很简单')),
+  ];
   // 回报：每秒一万次写入；MySQL 达不到
   const BX = 360, BW = 1100, BY = STAGE_Y + 450;
-  const rL = P.txt(world, 160, BY + 6, 'Redis', 'nw', `font-size:34px;font-weight:700;color:${C.red}`);
+  const rL = P.txt(world, 160, BY + 6, 'Redis', 'nw', `font-size:34px;font-weight:700;color:${C.redSoft}`);
   const rBar = P.box(world, BX, BY, BW, 56, `background:${C.red};border-radius:6px`);
   const rV = P.txt(world, BX + BW + 20, BY + 6, '10,000 次写入 / 秒', 'nw', `font-size:32px;font-weight:700`);
   const mL = P.txt(world, 160, BY + 96, 'MySQL', 'nw', `font-size:34px;font-weight:700;color:${C.dusk30}`);
@@ -212,13 +224,13 @@ scene('origin', ({ root, s, c0 }) => {
   const mV = P.txt(world, BX + BW + 20, BY + 96, '试过的配置都达不到', 'nw', `font-size:30px;color:${C.dusk30}`);
   const by2 = P.txt(world, 160, BY + 170, 'antirez 在 Hacker News 上的回复，2009-02-27', 'nw', `font-size:24px;color:${C.dusk50}`);
   const tR1 = T('r20b', '一万次');
-  show(rL, tR1 - 0.4, { x: -12, y: 0 }); wipe(rBar, tR1 - 0.3, { dir: 'l', d: 0.7 }); show(rV, tR1 + 0.3, { x: -12, y: 0 });
+  show(rL, T('r20b', '他当时说'), { x: -12, y: 0 }); wipe(rBar, T('r20b', 'Redis'), { dir: 'l', d: Math.max(0.7, tR1 - T('r20b', 'Redis')) }); show(rV, tR1 + 0.3, { x: -12, y: 0 });
   const tM1 = T('r20c', 'MySQL');
   show(mL, tM1 - 0.2, { x: -12, y: 0 }); wipe(mBar, tM1, { dir: 'l', d: 0.6 }); show(mEnd, T('r20c', '达不到'), { y: 0, d: 0.4 }); show(mV, T('r20c', '达不到') + 0.1, { x: -12, y: 0 }); show(by2, tM1 + 0.6, { y: 8 });
 
   /* ───── F. 同年 6 月，自己换上：八天约五千万条命令，CPU 35 分钟（r21–r23） ───── */
   const tF = Tend('r20c') + 0.15;
-  clear([rm.el, pg.el, rL, rBar, rV, mL, mBar, mEnd, mV, by2], tF);
+  clear([rm.el, pg.el, rL, rBar, rV, mL, mBar, mEnd, mV, by2, ...marks], tF);
   moveHead(tF + 0.1, ax(2009, 6.6));
   pin(T('r21', '6 月'), 2009, 6.6, '06-19 · 换用 Redis');
   const info = P.term(world, 160, STAGE_Y + 20, 900, 380);
@@ -233,7 +245,7 @@ scene('origin', ({ root, s, c0 }) => {
   const lCpu = info.line('<span class="v">34:23</span>  ./redis-server redis.conf', tI + 0.6);
   const big1 = P.txt(world, 1140, STAGE_Y + 40, '约 5,000 万', 'num', `font-size:92px;color:${C.white}`);
   const big1L = P.txt(world, 1146, STAGE_Y + 168, '条命令 · 8 天', 'nw', `font-size:32px;color:${C.dusk30}`);
-  const big2 = P.txt(world, 1140, STAGE_Y + 250, '35 分钟', 'num', `font-size:92px;color:${C.red}`);
+  const big2 = P.txt(world, 1140, STAGE_Y + 250, '35 分钟', 'num', `font-size:92px;color:${C.redSoft}`);
   const big2L = P.txt(world, 1146, STAGE_Y + 378, 'CPU 时间', 'nw', `font-size:32px;color:${C.dusk30}`);
   slam(big1, T('r22', '五千万'), { from: 1.3 }); show(big1L, T('r22', '五千万') + 0.25, { y: 8 }); sfx('thud', T('r22', '五千万'), { g: 0.45 });
   slam(big2, T('r23', '35'), { from: 1.3 }); show(big2L, T('r23', '35') + 0.25, { y: 8 }); sfx('thud', T('r23', '35'), { g: 0.45 });
@@ -258,6 +270,10 @@ scene('origin', ({ root, s, c0 }) => {
   const vm = P.blk(world, 'line', 160, STAGE_Y + 160, 300, 150, '', 30);
   vm.innerHTML = `<div><div style="font-size:36px;font-weight:800">VMware</div><div style="font-size:26px;color:${C.dusk30};font-weight:500;margin-top:6px">2010 · 全职开发</div></div>`;
   slide(vm, tV, { y: 40 }); slide(g1, tGh, { y: 40 }); slide(g2, T('r25', 'Instagram'), { y: 40 });
+  const home = P.txt(world, 160, STAGE_Y + 330, '照旧在西西里的家里写代码', 'nw', `font-size:26px;color:${C.dusk30}`); show(home, T('r26', '全职') + 0.8, { y: 8 });
+  [[ax(2010, 3), 310], [ax(2009, 11), 800], [ax(2011, 11), 1420]].forEach(([x, cx], i) => { const ln = P.line(ov, `M${x} ${AY + 12} L ${cx} ${STAGE_Y + 156}`, 'mute', { w: 2 }); draw(ln, T('r25', 'Instagram') + 0.9 + i * 0.6, 0.5); });
+  const now = P.txt(world, 160, STAGE_Y + 420, '用的人越来越多', 'nw', `font-size:30px;color:${C.dusk10};font-weight:600`);
+  show(now, T('r25', 'Instagram') + 2.6, { y: 10 });
 
   // 播放头：按登记的时刻依次移动（每段显式给出起止）
   headAt.sort((a, b) => a[0] - b[0]);
@@ -273,4 +289,64 @@ scene('origin', ({ root, s, c0 }) => {
     const a = clamp((t - c0 - 0.5) / 0.4);
     head.style.opacity = a; dot.style.opacity = a;
   });
+
+  /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
+  const S = (id, w, r) => [w ? T(id, w) : T(id), r];
+  P.spot(world, [
+    S('r21', '网站', [100, 260, 1040, 500]),
+    S('r3', '实时看到', [660, 340, 860, 420]),
+    S('r3c', '哪一页', [840, 370, 340, 360]),
+    S('r3c', '从哪里来', [1150, 370, 380, 360]),
+    S('r7', '后来的说法', [600, 300, 960, 500]),
+    S('r7', '撑了一阵', [140, 370, 440, 250]),
+    S('r11', '他后来说', [140, 280, 1040, 480]),
+    S('r11', '三百行', [1160, 280, 640, 220]),
+    S('r15', '很简单', [180, 90, 1560, 180]),
+    S('r20', '可以接受', [100, 720, 1720, 230]),
+    S('r1', '运营', [620, 270, 900, 500]),
+    S('r5', '站长', [140, 380, 420, 360]),
+    S('r9b', '不碰磁盘', [1170, 850, 620, 100]),
+    S('r12', '这就是', [740, 420, 820, 120]),
+    S('r15b', '一个值', [700, 590, 640, 200]),
+    S('r16', '公开', [600, 90, 720, 180]),
+    S('r19', '隔一段时间', [140, 525, 1640, 60]),
+    S('r19', '写到磁盘上', [900, 570, 880, 60]),
+    S('r26', '全职', [140, 610, 720, 130]),
+    S('r0', '网站', [620, 270, 900, 500]),
+    S('r1', '2007', [180, 100, 1560, 130]),
+    S('r1', '西西里', [1240, 260, 600, 110]),
+    S('r3', '接入', [140, 340, 520, 440]),
+    S('r3c', '谁在访问', [640, 370, 240, 380]),
+    S('r3b', 'Salvatore', [140, 780, 920, 130]),
+    S('r6', 'MySQL', [140, 380, 420, 360]),
+    S('r4', '追加', [140, 330, 1400, 220]),
+    S('r5', '最近', [660, 500, 900, 280]),
+    S('r7', '撑了一阵', [140, 620, 440, 160]),
+    S('r7', '扩展不下去', [140, 380, 1400, 420]),
+    S('r8', 'Tcl', [140, 280, 1040, 480]),
+    S('r8b', '三百行', [1160, 280, 640, 220]),
+    S('r9', '内存', [1170, 530, 600, 180]),
+    S('r9b', '收到命令', [1170, 700, 600, 200]),
+    S('r11', '主要想法', [140, 740, 1320, 140]),
+    S('r12', '用 C', [140, 290, 580, 180]),
+    S('r13', '名字', [740, 290, 1080, 140]),
+    S('r14', '远程', [740, 420, 820, 120]),
+    S('r15b', '每个键', [140, 590, 1180, 200]),
+    S('r15c', '键值数据库', [1300, 580, 480, 230]),
+    S('r16', '2 月', [180, 100, 1560, 160]),
+    S('r15', '说明文件', [100, 250, 1720, 260]),
+    S('r17', '项目主页', [140, 450, 1640, 290]),
+    S('r19', '改动攒够了', [140, 540, 1640, 200]),
+    S('r20', '可能会丢', [100, 440, 1720, 310]),
+    S('r20b', '一万次', [140, 720, 1640, 120]),
+    S('r20c', 'MySQL', [140, 810, 1640, 120]),
+    S('r21', '6 月', [180, 100, 1560, 160]),
+    S('r21', 'Redis', [1100, 280, 740, 460]),
+    S('r22', '五千万', [1110, 290, 720, 220]),
+    S('r23', '35', [1110, 520, 720, 220]),
+    S('r26', 'VMware', [140, 430, 360, 360]),
+    S('r25', 'GitHub', [500, 430, 620, 220]),
+    S('r25', 'Instagram', [1120, 430, 620, 220]),
+    [T('r25', 'Instagram') + 2.4, [140, 100, 1640, 760]],
+  ]);
 });

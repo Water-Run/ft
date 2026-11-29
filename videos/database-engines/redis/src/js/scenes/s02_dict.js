@@ -12,23 +12,32 @@ scene('dict', ({ root, s, c0 }) => {
   wipe(term.el, c0 + 0.15, { dir: 'l', d: 0.5 });
   term.line('$ redis-server --version', c0 + 0.3, { type: true, prompt: false, cps: 30, cursorUntil: tV - 0.3 });
   term.line('Redis server v=<span class="v">8.12.0</span> … bits=64', tV - 0.2);
+  const ga = P.tag(world, 'dark', 900, 150, '8.12 GA · 2026-11-22'); slide(ga, T('a0', '2026'), { x: -20 });
+  const labV = P.txt(world, 900, 206, '实验：8.12.0 源码编译，只用核心服务端', 'nw', `font-size:26px;color:${C.dusk30}`); show(labV, T('a0', '发布') + 0.3, { y: 8 });
+  exit(ga, T('a1', 'B 树') - 0.6, { y: -20, d: 0.4 }); exit(labV, T('a1', 'B 树') - 0.55, { y: -20, d: 0.4 });
 
   /* 左：4096 个键 */
   const KEYS = ['user:1', 'user:2', 'user:3', '……', 'user:2049', 'user:2050', 'user:2051', '……', 'user:4096'];
   const keyEls = KEYS.map((k, i) => P.txt(world, 120, 290 + i * 56, k, 'mono', `font-size:${k === '……' ? 26 : 34}px;color:${k === 'user:2050' ? C.white : C.dusk10}`));
   const tK = T('a4', '4096');
-  keyEls.forEach((e, i) => show(e, tK - 0.2 + i * 0.07, { x: -16, y: 0 }));
+  keyEls.forEach((e, i) => show(e, tK - 0.2 + i * Math.min(0.4, (T('a5', '键名') - tK) / 9), { x: -16, y: 0 }));
   const kCount = P.txt(world, 120, 800, '4,096 个用户，每人一个键', 'nw', `font-size:28px;color:${C.dusk50}`);
   show(kCount, tK + 0.6, { y: 8 });
   // 右边：4096 个键排成 64 × 64 的点阵（每个点是一个键），Alice 那一点是红的
   const kf = h('canvas', 'abs', world); kf.width = 640; kf.height = 640; px(kf, 1040, 250);
   { const c = kf.getContext('2d'); for (let i = 0; i < 4096; i++) { c.fillStyle = i === 2049 ? C.red : C.dusk50; c.fillRect((i % 64) * 10, Math.floor(i / 64) * 10, 7, 7); } }
   const kfi = freeze(kf); kfi.className = 'abs'; kfi.dataset.name = '4096 个键';
-  wipe(kfi, tK, { dir: 't', d: 1.0 });
-  exit(kfi, T('a1', 'B 树') - 0.6, { y: -30, d: 0.4 });
+  wipe(kfi, tK, { dir: 't', d: Math.max(1.2, T('a5', '键名') - tK) });          // 按 user:1、user:2 … 的顺序一行行写进来
+  exit(kfi, T('a1', '磁盘'), { y: -30, d: 0.4 });
+  // Alice 那一点放大，引线连到左边的 user:2050
+  const aDot = P.box(world, 1040 + 1 * 10 - 8, 250 + 32 * 10 - 8, 22, 22, `background:${C.red};border-radius:2px`);
+  show(aDot, T('a5', 'user:2050'), { y: 0, s: 2.4, d: 0.4 }); exit(aDot, T('a1', '磁盘'), { y: -30, d: 0.4 });
+  const aLead = P.line(ov, `M${1040 + 6} ${250 + 32 * 10 + 4} L 470 ${290 + 5 * 56 + 22}`, 'red', { w: 2 });
+  draw(aLead, T('a5', 'user:2050') + 0.3, 0.5); hide(aLead, T('a1', '磁盘'), { y: 0, d: 0.3 });
+  const kname = P.tag(world, 'dark', 1040, 900, '键名：user:<编号>'); show(kname, T('a5', 'Alice'), { y: 10 }); exit(kname, T('a1', '磁盘'), { y: -20, d: 0.4 });
   const aliceKey = keyEls[5];
   const tAk = T('a5', 'user:2050');
-  to(aliceKey, tAk, { color: C.red, duration: 0.3 });
+  to(aliceKey, tAk, { color: C.redSoft, duration: 0.3 });
   const aTag = P.tag(world, 'red', 330, 290 + 5 * 56 - 2, 'Alice'); slide(aTag, tAk + 0.1, { x: -20 });
 
   /* 右上：磁盘上的数据库用 B 树，为的是少读页（a1–a2） */
@@ -43,32 +52,40 @@ scene('dict', ({ root, s, c0 }) => {
   pm.forEach((m, i) => edges.push(P.line(btOv, `M440 70 L ${170 + i * 300} 140`, 'mute', { w: 2 })));
   pl.forEach((l, i) => edges.push(P.line(btOv, `M${170 + Math.floor(i / 2) * 300} 210 L ${65 + i * 150} 280`, 'mute', { w: 2 })));
   const diskTag = P.txt(world, GX, GY + 380, '磁盘上的页：每往下一层，读一页', 'nw', `font-size:28px;color:${C.dusk30}`);
-  const tB = T('a1', 'B 树');
+  const tB = T('a1', '数据库') + 0.3;
   show(pr, tB - 0.3, { y: -14 }); pm.forEach((e, i) => show(e, tB - 0.1 + i * 0.08, { y: -14 })); pl.forEach((e, i) => show(e, tB + 0.15 + i * 0.05, { y: -14 }));
   edges.forEach((e, i) => draw(e, tB + 0.05 + i * 0.03, 0.4));
   show(diskTag, T('a1b', '少读'), { y: 8 });
+  const reads = P.res(world, GX + 560, GY + 90, '找一个叶页：读 3 页', 'dark'); show(reads, T('a1b', '少读') + 1.1, { x: -12, y: 0 });
   // 找一个叶页：一层层亮下去
   const path3 = [pr, pm[1], pl[3]];
   path3.forEach((e, i) => { to(e, T('a1b', '少读') + 0.2 + i * 0.35, { background: C.red, color: C.midnight, borderColor: C.red, duration: 0.25 }); });
   const tA2 = T('a2', '页');
-  to(bt, tA2, { opacity: 0.25, duration: 0.5 }); to(diskTag, tA2, { opacity: 0.25, duration: 0.5 });
+  to(bt, tA2, { opacity: 0.25, duration: 0.5 }); to(diskTag, tA2, { opacity: 0.25, duration: 0.5 }); to(reads, tA2, { opacity: 0.25, duration: 0.5 });
+  // 内存里：4096 个键平铺成一片，等着放进哈希表
+  const kf2 = h('canvas', 'abs', world); kf2.width = 896; kf2.height = 224; px(kf2, GX, 300);
+  { const c = kf2.getContext('2d'); for (let i = 0; i < 4096; i++) { c.fillStyle = i === 2049 ? C.red : C.dusk50; c.fillRect((i % 128) * 7, Math.floor(i / 128) * 7, 5, 5); } }
+  const kf2i = freeze(kf2); kf2i.className = 'abs'; kf2i.dataset.name = '内存里的 4096 个键';
+  wipe(kf2i, tA2 + 0.9, { dir: 'l', d: 0.8 });
+  const kf2L = P.txt(world, GX, 540, '4,096 个键', 'nw', `font-size:28px;color:${C.dusk30}`); show(kf2L, tA2 + 1.1, { y: 8 });
+  keyed(kf2L).at(T('a6', '字典'), { html: '要放进名字里说的「字典」' });
 
   /* 哈希表：8192 个桶（a6–a7） */
   const tH = T('a6', '哈希表');
-  [bt, diskTag].forEach((e, i) => exit(e, tH - 0.5 + i * 0.05, { y: -20, d: 0.4 }));
+  [bt, diskTag, reads, kf2i, kf2L].forEach((e, i) => exit(e, tH - 0.5 + i * 0.05, { y: -20, d: 0.4 }));
   const CELL = 6, GAP = 1;
   const empty = P.grid(world, GX, 210, CELL, GAP, { empty: true, name: '8192 个桶（空）' });
   wipe(empty.img, tH - 0.1, { dir: 't', d: 0.8 }); sfx('whoosh', tH - 0.1, { g: 0.4 });
   const gl = P.gloss(world, GX, 690, 900, '哈希表', '一种按键查找的结构：一排格子（桶），每个键算出一个数，按这个数直接落进其中一格。');
   show(gl, tH + 0.4, { x: -16, y: 0 });
   // 一格 = 一个桶：放大镜式的引出
-  const tBk = T('a7', '桶');
+  const tBk = T('a7', '一排格子');
   const zoomCell = P.box(world, GX - 1, 209, CELL + 2, CELL + 2, `border:2px solid ${C.white}`);
   const zoomBig = P.blk(world, 'ghost', GX + 120, 120, 140, 70, '一个桶', 26); zoomBig.style.borderColor = C.white; zoomBig.style.color = C.white;
   const zl = P.line(ov, `M${GX + 4} 209 L ${GX + 120} 160`, 'ink', { w: 2 });
   show(zoomCell, tBk - 0.2, { y: 0, s: 2 }); draw(zl, tBk, 0.35); show(zoomBig, tBk + 0.2, { x: -12, y: 0 });
   const nB = P.txt(world, GX + 300, 128, '8,192 个', 'num', `font-size:52px;color:${C.white}`);
-  show(nB, tBk + 0.6, { x: -12, y: 0 });
+  show(nB, tBk + 0.4, { x: -12, y: 0 }); countTo(nB, 0, 8192, tBk + 0.4, 1.6, (v) => fmt(Math.round(v)) + ' 个');
 
   /* 算桶号：user:2050 → SipHash → 64 位哈希值 → 取低 13 位 → 第 3271 号桶（a8–a10） */
   const tP0 = T('a8', '哈希值') - 0.8;
@@ -94,6 +111,10 @@ scene('dict', ({ root, s, c0 }) => {
   const tAgain = T('a10', '再算一遍');
   stepEls.slice(1, 4).forEach((e, i) => { fromTo(e, tAgain + i * 0.18, { borderColor: C.white }, { borderColor: C.dusk70, duration: 0.5, ease: 'power2.out' }); });
   fromTo(aRing, T('a10', '那个桶'), { scale: 1.8 }, { scale: 1, duration: 0.5, ease: 'power2.out' });
+  // 第二次查找：一个点沿着那条线走到桶里
+  const runner = P.box(world, 0, 0, 24, 24, `background:${C.red};border-radius:50%`);
+  const tr0 = T('a10', '再算一遍'), tr1 = Math.max(tr0 + 0.8, T('a10', '那个桶'));
+  F((t) => { const k = clamp((t - tr0) / (tr1 - tr0)); const on = t > tr0 && t < tr1 + 0.3; runner.style.opacity = on ? 1 : 0; if (!on) return; const L0 = toB.getTotalLength(), p = toB.getPointAtLength(ease.io3(k) * L0); runner.style.left = (p.x - 12) + 'px'; runner.style.top = (p.y - 12) + 'px'; });
 
   /* 链：两个键落进同一个桶（a11–a11b） */
   const tCh = T('a11', '同一个桶');
@@ -126,11 +147,12 @@ scene('dict', ({ root, s, c0 }) => {
   const r6 = P.ring(world, lx, ly, 9, C.white);
   show(r6, tLong - 0.2, { y: 0, s: 2, d: 0.4 });
   const ch2 = chain(lb, lk, chainY, tLong - 0.1);
-  const cmpN = P.tag(world, 'dark', 760, chainY - 56, '最坏要比对 6 次'); show(cmpN, tLong + 1.5, { y: 10 });
+  const cmpN = P.tag(world, 'dark', 760, chainY - 56, '最坏要比对 6 次'); show(cmpN, tLong + 0.6, { y: 10 });
 
   /* 翻倍（a11c） */
   const tDb = T('a11c', '翻一倍');
-  ch2.forEach((e) => hide(e, T('a11c', '键和桶') - 0.3, { y: 0, d: 0.3 })); hide(cmpN, T('a11c', '键和桶') - 0.3, { y: 0, d: 0.3 });
+  const tOff2 = Math.max(T('a11c', '键和桶') - 0.3, tLong + 1.5);
+  ch2.forEach((e) => hide(e, tOff2, { y: 0, d: 0.3 })); hide(cmpN, tOff2, { y: 0, d: 0.3 });
   const dbl = h('div', 'abs', world); px(dbl, 470, 720);
   const half = P.box(dbl, 0, 40, 300, 150, `background:${C.dusk90};border-radius:6px`);
   const halfL = P.txt(dbl, 0, 200, '4,096 个桶', 'nw', `font-size:26px;color:${C.dusk30}`);
@@ -162,6 +184,7 @@ scene('dict', ({ root, s, c0 }) => {
     const bar = P.box(world, x, BASE - hh, 140, hh + 2, `background:${k === 0 ? C.dusk90 : SHADE[Math.min(k, 6)]};border-radius:3px`);
     const lab = P.txt(world, x, BASE + 10, `${k} 个键的桶`, 'nw', `font-size:24px;color:${C.dusk50}`);
     const val = P.txt(world, x, BASE + 40, fmt(n), 'num', `font-size:34px;color:${k === 1 ? C.white : C.dusk30}`);
+    countTo(val, 0, n, T('a13', '不空的桶') + 0.2, 2.2);
     bars.push(bar, lab, val);
   }
   const tDist = T('a13', '不空的桶');
@@ -173,8 +196,10 @@ scene('dict', ({ root, s, c0 }) => {
   // 最长的一条链
   const tMax = T('a14', '6 个');
   const r6b = P.ring(world, lx, ly, 9, C.white); show(r6b, tMax - 0.2, { y: 0, s: 2, d: 0.4 });
-  const maxTag = P.tag(world, 'dark', lx + 16, ly - 50, `${lb} 号桶 · 6 个键`); slide(maxTag, tMax, { x: -16 });
+  const maxTag = P.tag(world, 'dark', lx > 1500 ? lx - 280 : lx + 16, ly - 50, `${lb} 号桶 · 6 个键`); slide(maxTag, tMax, { x: -16 });
   to(bars[3 * 6], tMax, { background: C.white, duration: 0.3 });
+  // 只有一个键的桶最多：那一条亮起来；比对一两次就够，两个键的那一条也亮
+  to(bars[3 * 1], T('a15', '用键查找'), { background: C.red, duration: 0.3 }); to(bars[3 * 2], T('a15', '一两次'), { background: C.redSoft, duration: 0.3 });
   // Alice 的桶里只有她
   const tOne = T('a14b', '只有她一个');
   hide(maxTag, tOne - 0.6, { y: 0, d: 0.3 }); hide(r6b, tOne - 0.6, { y: 0, d: 0.3 });
@@ -183,4 +208,39 @@ scene('dict', ({ root, s, c0 }) => {
   const once = P.res(world, 1500, 668, '比对 1 次', 'red'); slam(once, T('a15', '一两次'), { from: 1.3 }); sfx('thud', T('a15', '一两次'), { g: 0.45 });
   // 收尾：Alice 的那一格带到下一章（下一章从这一格放大）
   to(aliceKey, Tend('a15') + 0.3, { opacity: 0.5, duration: 0.6 });
+
+  /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
+  const S = (id, w, r) => [w ? T(id, w) : T(id), r];
+  P.spot(world, [
+    S('a4', '一个应用', [100, 270, 420, 580]),
+    S('a11', '一条链', [cx2 - 170, cy2 - 120, 340, 240]),
+    S('a13', '一个键', [600, 650, 560, 310]),
+    S('a0', '发布', [860, 100, 960, 190]),
+    [T('a5', 'user:2050') + 0.8, [1020, 500, 720, 220]],
+    S('a0', '8.12', [100, 110, 820, 160]),
+    S('a0', '2026', [880, 120, 760, 130]),
+    S('a4', '4096', [1020, 230, 680, 680]),
+    S('a4', '每人', [100, 270, 420, 580]),
+    S('a5', 'user:2050', [100, 520, 1660, 130]),
+    S('a5', 'Alice', [1020, 860, 520, 90]),
+    S('a1', 'B 树', [860, 280, 980, 440]),
+    S('a1b', '少读', [1400, 330, 440, 160]),
+    S('a2', '内存', [860, 280, 980, 320]),
+    S('a6', '哈希表', [860, 190, 940, 480]),
+    S('a7', '一排格子', [860, 100, 700, 220]),
+    S('a7', '桶', [860, 190, 940, 480]),
+    S('a8', '哈希值', [450, 270, 380, 380]),
+    S('a8b', '哪个桶', [450, 600, 1360, 300]),
+    S('a10', '再算一遍', [450, 270, 380, 620]),
+    S('a10', '那个桶', [bx - 160, by - 110, 320, 220]),
+    S('a11', '同一个桶', [450, 730, 1400, 130]),
+    S('a11b', '链长了', [450, 700, 1400, 170]),
+    S('a11c', '键和桶', [450, 690, 1100, 270]),
+    S('a12', '写完', [860, 190, 940, 540]),
+    S('a13', '不空的桶', [450, 650, 1400, 310]),
+    S('a14', '6 个', [Math.min(lx - 170, 1500), ly - 110, 340, 220]),
+    S('a14b', '只有她', [bx - 170, by - 110, 340, 220]),
+    S('a15', '一两次', [600, 650, 560, 310]),
+    [Tend('a15') + 0.3, null],
+  ]);
 });

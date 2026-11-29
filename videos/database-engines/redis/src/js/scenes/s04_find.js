@@ -20,12 +20,16 @@ scene('find', ({ root, s, c0 }) => {
   show(g.img, c0 + 0.2, { y: 0 });
   const [bx, by] = g.at(B.alice);
   const cell = P.box(world, bx - 2.5, by - 2.5, 5, 5, `background:${C.red}`); appear(cell, c0 + 0.2);
+  // 请求从 Bob 的终端走到服务端的那一格
+  const req = P.box(world, 0, 0, 24, 24, `background:${C.sky};border-radius:50%`);
+  const q0 = T('c1b', 'HGETALL') + 0.7, q1 = Math.max(q0 + 1.2, T('c2', '哈希值') - 0.1);
+  F((t) => { const k = clamp((t - q0) / (q1 - q0)); const on = t > q0 && t < q1 + 0.2; req.style.opacity = on ? 1 : 0; if (!on) return; const e = ease.io3(k); req.style.left = (lerp(980, bx, e) - 12) + 'px'; req.style.top = (lerp(330, by, e) - 12 - Math.sin(e * Math.PI) * 80) + 'px'; });
 
   /* 用键直达：四步 */
   const SX = 120, SY = 540;
   const STEP = [['算哈希值', 'SipHash'], [`找到 ${B.alice} 号桶`, '低 13 位'], ['比对键名', 'user:2050 ✓'], ['读出 27 字节', 'listpack']];
   const stepEls = STEP.map(([a, b], i) => {
-    const e = P.blk(world, 'dark', SX + i * 230, SY, 210, 110, `<div><div style="font-size:28px">${a}</div><div class="mono" style="font-size:22px;color:${C.dusk50};margin-top:6px;font-weight:500">${b}</div></div>`, 28);
+    const e = P.blk(world, 'dark', SX + i * 230, SY, 210, 110, `<div><div style="font-size:28px">${a}</div><div class="mono" style="font-size:22px;color:${C.dusk30};margin-top:6px;font-weight:500">${b}</div></div>`, 28);
     return e;
   });
   const arrs = [0, 1, 2].map((i) => P.line(ov, `M${SX + i * 230 + 212} ${SY + 55} L ${SX + i * 230 + 228} ${SY + 55}`, 'ink', { w: 2.5, arrow: true }));
@@ -36,14 +40,17 @@ scene('find', ({ root, s, c0 }) => {
   const toCell = P.line(ov, `M${SX + 230 + 105} ${SY} C ${SX + 230 + 105} 470, ${bx - 140} ${by + 140}, ${bx - 8} ${by + 8}`, 'red', { w: 2, arrow: true });
   arrowIn(toCell, t2, 0.5);
   // 读出的字节流回终端
-  const lp = P.bytes(world, 1060, 590, { size: 26, gapIn: 1, gapSeg: 5, labels: false });
-  lp.spans.forEach((sp, i) => show(sp, t4 - 0.2 + i * 0.02, { y: -8, d: 0.3 }));
-  const lpL = P.txt(world, 1060, 630, 'Alice 的值 · 27 字节', 'nw', `font-size:24px;color:${C.dusk50}`); show(lpL, t4, { y: 8 });
+  const lp = { el: P.txt(world, 1060, 590, '读出 27 字节：<span style="color:#fff">name · Alice · age · 42</span>', 'nw', `font-size:30px;color:${C.dusk30}`) };
+  show(lp.el, t4 - 0.2, { x: -12, y: 0 });
+  const lpL = P.txt(world, 1060, 636, 'Alice 的值', 'nw', `font-size:24px;color:${C.dusk50}`); show(lpL, t4, { y: 8 });
   // 五微秒：四步合起来
   const t5 = T('c4', '五微秒');
   const brk = P.box(world, SX, SY + 130, 900, 14, `border:3px solid ${C.red};border-top:none;border-radius:0 0 6px 6px`);
-  const us = P.txt(world, SX + 340, SY + 160, `${median(D.hgetallUs)} 微秒`, 'num', `font-size:56px;color:${C.red}`);
+  const us = P.txt(world, SX + 340, SY + 160, `${median(D.hgetallUs)} 微秒`, 'num', `font-size:56px;color:${C.redSoft}`);
   wipe(brk, t5 - 0.3, { dir: 'l', d: 0.5 }); slam(us, t5, { from: 1.3 }); sfx('thud', t5, { g: 0.45 });
+  // 这五微秒走过的四步：一道光从第一步扫到第四步
+  const w0 = t5 + 0.2;
+  stepEls.forEach((e, i) => tl.fromTo(e, { backgroundColor: C.red }, { backgroundColor: C.redDeep, duration: 0.45, immediateRender: false }, w0 + i * 0.4));
 
   /* 只知道名字：没有索引，只能一个个看 */
   const tN = T('c5', '她叫 Alice');
@@ -53,6 +60,10 @@ scene('find', ({ root, s, c0 }) => {
   const noIdx = P.blk(world, 'ghost', SX + 470, SY, 430, 90, '按名字的索引：没有', 30);
   noIdx.style.borderColor = C.red; noIdx.style.color = C.redSoft;
   show(noIdx, T('c6', '没有索引'), { x: -12, y: 0 }); sfx('error', T('c6', '没有索引'), { g: 0.3 });
+  // 拿名字去问哈希表：线伸过去，碰了壁
+  const probe = P.line(ov, `M${SX + 420} ${SY + 45} C ${SX + 600} ${SY - 60}, 980 400, 1050 330`, 'sky', { w: 2.5 });
+  probe.setAttribute('stroke-dasharray', '10 8'); arrowIn(probe, T('c5', '没有这么快'), 0.6);
+  const xx = P.txt(world, 1030, 300, '×', 'num', `font-size:64px;color:${C.redSoft}`); xx.dataset.overlapOk = ''; slam(xx, T('c6', '只能用键'), { from: 1.6 });
   const keyOnly = P.txt(world, 1060, 540, '哈希表只认键：user:2050 → 那一格', 'nw', `font-size:28px;color:${C.dusk30}`);
   show(keyOnly, T('c6', '用键查找'), { y: 8 });
   // 扫：一道光从第 0 号桶扫到第 8191 号，计数 0 → 4096
@@ -82,12 +93,12 @@ scene('find', ({ root, s, c0 }) => {
   const CX = 120, CW = 1400, CY = 800;
   const sMax = Math.max(...D.scanUs), sMed = median(D.scanUs);
   const kBar = P.box(world, CX + 260, CY, Math.max(3, CW * median(D.hgetallUs) / sMax), 46, `background:${C.red}`);
-  const kL = P.txt(world, CX, CY + 4, '用键', 'nw', `font-size:32px;font-weight:700;color:${C.red}`);
+  const kL = P.txt(world, CX, CY + 4, '用键', 'nw', `font-size:32px;font-weight:700;color:${C.redSoft}`);
   const kV = P.txt(world, CX + 290, CY + 4, `${median(D.hgetallUs)} 微秒`, 'nw', `font-size:30px;font-weight:700`);
   const nBar = P.box(world, CX + 260, CY + 70, CW * sMed / sMax, 46, `background:${C.sky}`);
   const nL = P.txt(world, CX, CY + 74, '扫名字', 'nw', `font-size:32px;font-weight:700;color:${C.sky}`);
   const nV = P.txt(world, CX + 270 + CW * sMed / sMax - 360, CY + 128, `${D.scanUs.map(fmt).join('、')} 微秒（3 次）`, 'nw', `font-size:28px;color:${C.dusk10}`);
-  [q, noIdx, keyOnly, cnt, cntL].forEach((e) => hide(e, tCmp - 0.3, { y: 0, d: 0.3 }));
+  [q, noIdx, keyOnly, cnt, cntL, xx].forEach((e) => hide(e, tCmp - 0.3, { y: 0, d: 0.3 })); hide(probe, tCmp - 0.3, { y: 0, d: 0.3 });
   show(kL, tCmp, { x: -12, y: 0 }); wipe(kBar, tCmp + 0.1, { dir: 'l', d: 0.2 }); show(kV, tCmp + 0.2, { x: -12, y: 0 });
   show(nL, tCmp + 0.4, { x: -12, y: 0 }); wipe(nBar, tCmp + 0.5, { dir: 'l', d: 1.2, ease: 'power1.inOut' }); show(nV, tCmp + 1.4, { y: 8 });
   const times = P.res(world, CX + 900, CY - 90, '慢几百倍', 'dark'); slam(times, T('c8', '几百倍'), { from: 1.3 });
@@ -102,4 +113,29 @@ scene('find', ({ root, s, c0 }) => {
   const ex = P.txt(world, SX, SY + 180, '例如：写入 Alice 时，应用另写一个键，名字对应编号', 'nw', `font-size:28px;color:${C.dusk30}`);
   slide(ik, tIx, { x: -30 }); arrowIn(ia, T('c10', '记下编号') - 0.3, 0.35); slide(iv, T('c10', '记下编号'), { x: -20 }); arrowIn(ib, T('c10', '记下编号') + 0.4, 0.6); show(ex, tIx + 0.4, { y: 8 });
   const ring2 = P.ring(world, bx, by, 9); show(ring2, T('c10', '记下编号') + 0.9, { y: 0, s: 2, d: 0.4 });
+
+  /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
+  const S = (id, w, r) => [w ? T(id, w) : T(id), r];
+  P.spot(world, [
+    [T('c1b', 'HGETALL') + 2.4, [bx - 180, by - 120, 360, 240]],
+    S('c4', '用在', [100, 500, 980, 330]),
+    S('c4', '几步上', [1040, 560, 800, 140]),
+    S('c6', '只能用键', [1040, 500, 800, 110]),
+    [Tend('c10') + 0.2, [100, 560, 1000, 260]],
+    S('c1', 'Bob', [40, 100, 1000, 470]),
+    [T('c1b', 'HGETALL') + 0.8, [880, 100, 1000, 560]],
+    S('c2', '哈希值', [100, 520, 940, 140]),
+    S('c2', '比对键名', [bx - 180, by - 120, 360, 240]),
+    S('c3', '27', [1040, 560, 800, 130]),
+    S('c4', '五微秒', [100, 520, 940, 300]),
+    S('c5', '她叫', [100, 520, 940, 120]),
+    S('c5', '没有这么快', [480, 270, 640, 340]),
+    S('c6', '没有索引', [560, 510, 480, 130]),
+    S('c7', '逐个取出', [1040, 120, 800, 420]),
+    S('c7', '比对名字', [100, 660, 820, 110]),
+    S('c8', '三四毫秒', [100, 690, 1720, 260]),
+    S('c8', '几百倍', [980, 690, 420, 110]),
+    S('c10', '另存', [100, 580, 1000, 240]),
+    S('c10', '记下编号', [bx - 180, by - 120, 360, 240]),
+  ]);
 });

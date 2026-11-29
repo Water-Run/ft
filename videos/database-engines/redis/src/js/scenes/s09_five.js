@@ -15,17 +15,18 @@ scene('five', ({ root, s, c0 }) => {
     const y = Y0 + i * RH;
     const line = P.box(world, QX, y + RH - 14, 1680, 2, `background:${C.dusk90}`);
     const qe = P.txt(world, QX, y + 30, q, 'nw', `font-size:44px;font-weight:800`);
-    wipe(line, tHead - 0.2 + i * 0.08, { dir: 'l', d: 0.6 }); show(qe, tHead + i * 0.1, { x: -16, y: 0 });
+    const step = Math.min(0.7, (tHead - T('h1', '回头看')) / 5.5);
+    wipe(line, T('h1', '回头看') + i * step, { dir: 'l', d: 0.6 }); show(qe, T('h1', '回头看') + 0.1 + i * step, { x: -16, y: 0, a: 0.35 }); to(qe, tHead + i * 0.1, { opacity: 1, duration: 0.3 });
     const t = T(id, w);
-    fromTo(qe, t, { color: C.white }, { color: C.red, duration: 0.3 });
+    fromTo(qe, t, { color: C.white }, { color: C.redSoft, duration: 0.3 });
     to(qe, t + 2.2, { color: C.white, duration: 0.6 });
   });
   // 一、桶阵 + 字节
   const t1 = T('h2', '哈希表');
-  const g = P.grid(world, AX, Y0 + 20, 2, 1, { name: '桶阵缩略' });
+  const g = P.grid(world, AX, Y0 + 6, 1, 1, { name: '桶阵缩略' });
   show(g.img, t1, { y: 0 });
-  const lp = P.bytes(world, AX + 420, Y0 + 40, { size: 24, gapIn: 1, gapSeg: 6, labels: false });
-  lp.spans.forEach((sp, i) => show(sp, T('h2', '一段字节') - 0.3 + i * 0.015, { y: -6, d: 0.25 }));
+  const lp = P.txt(world, AX + 300, Y0 + 36, '27 字节：<span style="color:#fff">name · Alice · age · 42</span>，一项挨着一项', 'nw', `font-size:30px;color:${C.dusk30}`);
+  show(lp, T('h2', '一段字节') - 0.3, { x: -12, y: 0 });
   // 二、键 → 那一格
   const t2 = T('h3', '用键找');
   const k = P.blk(world, 'line mono', AX, Y0 + RH + 30, 260, 64, 'user:2050', 28);
@@ -51,4 +52,26 @@ scene('five', ({ root, s, c0 }) => {
   const f1 = P.blk(world, 'dark mono', AX, Y0 + 4 * RH + 30, 280, 64, 'dump.rdb', 28);
   const f2 = P.blk(world, 'line mono', AX + 320, Y0 + 4 * RH + 30, 280, 64, 'incr.aof', 28);
   show(f1, t5, { y: 10 }); show(f2, T('h7', '命令日志'), { y: 10 });
+
+  /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
+  const S = (id, w, r) => [w ? T(id, w) : T(id), r];
+  P.spot(world, [
+    S('h1', '内存', [AX - 20, 190, 1200, 710]),
+    S('h2', '紧凑', [AX + 280, 190, 900, 130]),
+    S('h4', '一个字节', [AX - 20, 470, 300, 130]),
+    S('h2', '哈希表', [AX - 20, 190, 420, 130]),
+    S('h1', '回头看', [100, 190, 1720, 710]),
+    S('h1b', '五个问题', [100, 190, 520, 710]),
+    S('h2', '数据怎么放', [100, 190, 1720, 130]),
+    S('h2', '一段字节', [AX - 20, 190, 1200, 130]),
+    S('h3', '怎么找', [100, 330, 1720, 130]),
+    S('h3', '就到', [AX - 20, 330, 1200, 130]),
+    S('h4', '改和删', [100, 470, 1720, 130]),
+    S('h4', '删除', [AX - 20, 470, 1200, 130]),
+    S('h5', '怎么并发', [100, 610, 1720, 130]),
+    S('h5', '逐条执行', [AX - 20, 610, 1200, 130]),
+    S('h7', '出错怎么办', [100, 750, 1720, 130]),
+    S('h7', '命令日志', [AX - 20, 750, 1200, 130]),
+    [Tend('h7') + 0.3, [100, 190, 1720, 710]],
+  ]);
 });

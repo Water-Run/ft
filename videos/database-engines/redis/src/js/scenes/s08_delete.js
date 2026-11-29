@@ -10,28 +10,31 @@ scene('delete', ({ root, s, c0 }) => {
   const [bx, by] = g.at(B.alice);
   const aCell = P.box(world, bx - 3, by - 3, 6, 6, `background:${C.red}`); appear(aCell, c0 + 0.2);
   const ring = P.ring(world, bx, by, 10); show(ring, c0 + 0.4, { y: 0, s: 2, d: 0.4 });
-  const term = P.term(world, 1080, 150, 720, 450); term.el.style.fontSize = '22px';
+  const where = P.tag(world, 'red', bx + 18, by - 50, `user:2050 · ${B.alice} 号桶`); slide(where, T('g1', 'user:2050') + 0.3, { x: -16 }); hide(where, T('g3', '释放'), { y: 0, d: 0.3 });
+  const term = P.term(world, 1080, 150, 720, 560); term.el.style.fontSize = '22px'; term.el.style.whiteSpace = 'pre-wrap';
   wipe(term.el, c0 + 0.15, { dir: 'l', d: 0.5 });
 
   /* DEL（g1–g3） */
   const tDel = T('g1', 'DEL') - 0.3;
   term.line('DEL user:2050', tDel, { type: true, cps: 26, cursorUntil: T('g3', '删除') - 0.1 });
-  term.line('(integer) <span class="v">1</span>', T('g3', '删除'));
+  term.line('(integer) <span class="v">1</span>', Tend('g1') + 0.1);
   const tGone = T('g3', '删除');
   to(aCell, tGone, { opacity: 0, duration: 0.4 }); hide(ring, tGone + 0.2, { y: 0, d: 0.4 }); sfx('pop', tGone, { g: 0.45 });
   // 那一格里的对象与 27 个字节一起消失
   const obj = P.blk(world, 'line mono', 120, 640, 300, 70, 'user:2050', 28);
-  const lp = P.bytes(world, 440, 649, { size: 18, gapIn: 1, gapSeg: 4, labels: false });
-  show(obj, c0 + 0.5, { y: 10 }); lp.spans.forEach((sp, i) => show(sp, c0 + 0.6 + i * 0.01, { y: -6, d: 0.25 }));
+  const delT = P.tag(world, 'red', 120, 596, 'DEL'); slide(delT, T('g1', 'DEL') + 0.4, { y: -20 }); hide(delT, T('g3', '释放'), { y: 0, d: 0.3 });
+  const lp = P.bytes(world, 440, 642, { size: 36, gapIn: 1, gapSeg: 4, labels: false });
+  show(obj, c0 + 0.5, { y: 10 }); appear(lp.el, c0 + 0.55); lp.spans.forEach((sp, i) => show(sp, c0 + 0.6 + i * 0.01, { y: -6, d: 0.25 }));
   const free = T('g3', '释放');
   to(obj, free - 0.2, { opacity: 0, scale: 0.6, duration: 0.4 }); lp.spans.forEach((sp, i) => to(sp, free - 0.2 + i * 0.012, { opacity: 0, y: 20, duration: 0.3 }));
+  hide(lp.el, free + 0.5, { y: 0, d: 0.2 });
   const freed = P.txt(world, 120, 730, '55 字节还给了内存', 'nw', `font-size:30px;color:${C.dusk10}`); show(freed, free + 0.2, { y: 8 });
   term.line('DBSIZE', tGone + 0.6, { type: true, cps: 30, cursorUntil: tGone + 1.0 });
   term.line('(integer) <span class="v">4095</span>', tGone + 1.0);
 
   /* 过期（g4–g6） */
   const tEx = T('g4', '过期时间') - 0.3;
-  [obj, freed].forEach((e) => hide(e, tEx - 0.3, { y: 0, d: 0.3 }));
+  hide(freed, tEx - 0.3, { y: 0, d: 0.3 });   // obj 已经淡到 0，不再收一次（autoAlpha 会在倒放时留下 hidden）
   term.line('EXPIRE user:2050 2', tEx, { type: true, cps: 30, cursorUntil: tEx + 0.8 });
   term.line('(integer) 1　<span class="d">2 秒后到期</span>', tEx + 0.8);
   // 一个带倒计时的键
@@ -43,6 +46,7 @@ scene('delete', ({ root, s, c0 }) => {
   // 访问时发现过期，立即删掉（惰性删除）
   const visitor = P.tag(world, 'sky', 640, 652, 'EXISTS user:2050');
   slide(visitor, tPass, { x: 30 });
+  tl.fromTo(kk, { backgroundColor: 'rgba(255,68,56,1)' }, { backgroundColor: 'rgba(255,68,56,0)', duration: 0.9, immediateRender: false }, T('g5', '过期'));
   const tDelNow = T('g5', '立即删除');
   to(kk, tDelNow, { opacity: 0, x: -30, duration: 0.4 }); hide(clk, tDelNow, { y: 0, d: 0.3 }); sfx('pop', tDelNow, { g: 0.4 });
   const lazyL = P.txt(world, 120, 740, '① 访问时检查', 'nw', `font-size:30px;font-weight:700;color:${C.sky}`); show(lazyL, tDelNow + 0.1, { y: 8 });
@@ -50,10 +54,10 @@ scene('delete', ({ root, s, c0 }) => {
   const tAct = T('g6', '定期抽查');
   hide(visitor, tAct - 0.3, { y: 0, d: 0.3 });
   const r = seeded(11), probe = [];
-  for (let i = 0; i < 20; i++) {
-    const b = Math.floor(r() * 8192), [px_, py_] = g.at(b);
-    const e = P.box(world, px_ - 6, py_ - 6, 12, 12, `border:2px solid ${C.yellow}`);
-    show(e, tAct + i * 0.05, { y: 0, s: 1.8, d: 0.25 }); hide(e, tAct + 1.8 + i * 0.02, { y: 0, d: 0.3 }); probe.push(e);
+  for (let round = 0; round < 2; round++) for (let i = 0; i < 20; i++) {         // 两轮抽查：每轮随机挑 20 个
+    const b = Math.floor(r() * 8192), [px_, py_] = g.at(b), t0 = tAct + round * 2.0 + i * 0.05;
+    const e = P.box(world, px_ - 10, py_ - 10, 20, 20, `border:3px solid ${C.yellow};background:#3b4714;border-radius:3px`);
+    show(e, t0, { y: 0, s: 1.8, d: 0.25 }); hide(e, t0 + 1.4, { y: 0, d: 0.3 }); probe.push(e);
   }
   const actL = P.txt(world, 120, 790, '② 定期抽查：每轮每个库挑 20 个带过期时间的键', 'nw', `font-size:30px;font-weight:700;color:${C.yellow}`);
   show(actL, tAct + 0.3, { y: 8 });
@@ -64,7 +68,7 @@ scene('delete', ({ root, s, c0 }) => {
   const MB = P.box(world, 120, 650, 900, 46, `background:${C.dusk9};border:2px solid ${C.dusk70};border-radius:6px`);
   const fill = P.box(world, 122, 652, 0, 42, `background:${C.dusk50};border-radius:4px`);
   const lim = P.box(world, 120 + 860, 630, 4, 86, `background:${C.red}`);
-  const limL = P.txt(world, 120 + 700, 728, 'maxmemory', 'mono', `font-size:28px;color:${C.red}`);
+  const limL = P.txt(world, 120 + 700, 728, 'maxmemory', 'mono', `font-size:28px;color:${C.redSoft}`);
   const memL = P.txt(world, 120, 728, '用掉的内存', 'nw', `font-size:28px;color:${C.dusk30}`);
   show(MB, tM, { y: 10 }); show(memL, tM + 0.1, { y: 8 });
   fromTo(fill, tM + 0.2, { width: 0 }, { width: 700, duration: 1.4, ease: 'power1.in' });
@@ -88,4 +92,29 @@ scene('delete', ({ root, s, c0 }) => {
   to(fill, tEv + 0.3, { width: 760, background: C.dusk50, duration: 0.8 });
   const evL = P.txt(world, 120, 790, `淘汰了 ${D.evicted} 个很久没用的键`, 'nw', `font-size:30px;font-weight:700;color:${C.white}`);
   show(evL, tEv + 0.7, { y: 8 });
+  const dbs = P.txt(world, 760, 776, '4,096', 'num', `font-size:48px;color:${C.white}`);
+  show(dbs, tEv + 0.3, { y: 8 }); countTo(dbs, 4096, 3633, tEv + 0.5, 1.8, (v) => 'DBSIZE ' + fmt(Math.round(v)));
+
+  /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
+  const S = (id, w, r) => [w ? T(id, w) : T(id), r];
+  P.spot(world, [
+    S('g3', '这个键', [bx - 200, by - 130, 400, 260]),
+    [Tend('g10') + 0.2, [100, 600, 1720, 260]],
+    S('g5', '过期', [100, 580, 1100, 180]),
+    S('g1', '注销', [bx - 200, by - 130, 400, 260]),
+    S('g1', 'DEL', [100, 560, 900, 190]),
+    S('g3', '删除', [100, 570, 1400, 170]),
+    S('g3', '释放', [bx - 200, by - 130, 400, 260]),
+    S('g4', '过期时间', [1060, 240, 760, 170]),
+    [T('g4', '过期时间') + 0.8, [100, 610, 820, 120]],
+    S('g5', '访问到', [560, 610, 640, 120]),
+    S('g5', '立即删除', [100, 710, 720, 80]),
+    S('g6', '定期抽查', [100, 130, 960, 480]),
+    S('g6', '过期的就删掉', [100, 760, 1060, 80]),
+    S('g8b', '内存', [100, 610, 960, 160]),
+    S('g9', '上限', [860, 600, 320, 180]),
+    S('g9', '拒绝写入', [1060, 380, 760, 220]),
+    S('g10', '淘汰', [100, 130, 960, 480]),
+    S('g10', '腾出空间', [100, 760, 1240, 90]),
+  ]);
 });

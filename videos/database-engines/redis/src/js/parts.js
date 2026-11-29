@@ -85,3 +85,20 @@ const P = {
 
 // 高亮一格：小方框随时刻亮起
 P.ring = (parent, cx, cy, r, color = C.red, w = 3) => P.box(parent, cx - r, cy - r, 2 * r, 2 * r, `border:${w}px solid ${color};border-radius:2px`);
+
+// 聚光底板：旁白讲到哪一块，那一块背后亮起一块暮蓝平涂底板（垫在所有内容下面），焦点随旁白在各块之间移动。
+// steps：[[时刻, [x, y, w, h] | null], …]；null 表示这一刻不突出哪一块。相邻两步至少隔 0.4 秒，切换 0.15 秒，前后不重叠，画面只由 t 决定。
+P.spot = (world, steps) => {
+  const st = [];
+  for (const s of steps.filter((x) => x && Number.isFinite(x[0])).sort((a, b) => a[0] - b[0])) if (!st.length || s[0] - st[st.length - 1][0] >= 0.4) st.push(s);
+  st.forEach((s, i) => {
+    if (!s[1]) return;
+    const [x, y, w, hh] = s[1].map(Math.round);
+    const e = h('div', 'abs', null); px(e, x, y, w, hh); css(e, { background: C.dusk, borderRadius: '16px' });
+    e.dataset.name = '聚光底板'; e.dataset.overlapOk = '';
+    world.insertBefore(e, world.firstChild);
+    tl.fromTo(e, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, ease: 'none', immediateRender: true }, s[0]);
+    const nx = st[i + 1];
+    if (nx) tl.to(e, { autoAlpha: 0, duration: 0.12, ease: 'none' }, nx[0]);
+  });
+};
