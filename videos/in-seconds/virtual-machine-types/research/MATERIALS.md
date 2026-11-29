@@ -21,13 +21,13 @@
 | `vmware-workstation.svg` | VMware Workstation Pro 的产品图标（Commons 条目写的是 16 版） | [Wikimedia Commons：Vmware workstation 16 icon.svg](https://commons.wikimedia.org/wiki/File:Vmware_workstation_16_icon.svg) | Public domain（上传者 MVTTXW$ 标注）；商标属于 VMware / Broadcom | VMware Workstation 那一层、窗口标题、右上角的问题 | `0522e3be72263464` |
 | `vmware.svg` | VMware 字标 | [Wikimedia Commons：Vmware.svg](https://commons.wikimedia.org/wiki/File:Vmware.svg) | Public domain（文字徽标）；由 Vulphere 据 VMware 的公开演示稿描成矢量；商标属于 VMware / Broadcom | ESX 那一层 | `21d9c2046c339bcc` |
 | `xen-project.svg` | Xen Project 徽标（单色版） | [Wikimedia Commons：Xen project logo.svg](https://commons.wikimedia.org/wiki/File:Xen_project_logo.svg)，原件来自 Xen 项目的 `xen_project_logo_unicolor.pdf` | Public domain（Commons 标注）；商标属于 The Linux Foundation | 「同类：Xen」标签 | `521b12369ece0a2c` |
-| `virtualbox.svg` | VirtualBox 徽标（2024 年版） | [Wikimedia Commons：VirtualBox 2024 Logo.svg](https://commons.wikimedia.org/wiki/File:VirtualBox_2024_Logo.svg) | Public domain（Commons 标注）；商标属于 Oracle | 「同类：VirtualBox」标签 | `2a4b6561fc206cce` |
+| `virtualbox.svg` | VirtualBox 徽标（2024 年版） | [Wikimedia Commons：VirtualBox 2024 Logo.svg](https://commons.wikimedia.org/wiki/File:VirtualBox_2024_Logo.svg) | Public domain（Commons 标注）；商标属于 Oracle | 「同类：VirtualBox」标签 | `888bb62007f1c004` |
 | `docker.svg` | Docker 的符号（2026 年的现行标识，官方称这个黑色为 Ether） | [Docker 品牌页](https://www.docker.com/company/newsroom/media-resources/) 上的 `docker-mark-ether.svg` | Docker 的商标，按该页的品牌规范使用：不改色、不变形、不低于 24 像素高、深色标放在浅底上 | 「Docker 容器」标题 | `1dc3f65bc4255375` |
-| `java-duke.svg` | Java 的吉祥物 Duke（挥手） | [Wikimedia Commons：Duke (Java mascot) waving.svg](https://commons.wikimedia.org/wiki/File:Duke_(Java_mascot)_waving.svg) | BSD 许可（Commons 标注；sbmehta 据 Sun 公开的 Duke 图稿转成 SVG） | JVM 那一层、右上角的问题 | `77715fdf0b765fb6` |
+| `java-duke.svg` | Java 的吉祥物 Duke（挥手） | [Wikimedia Commons：Duke (Java mascot) waving.svg](https://commons.wikimedia.org/wiki/File:Duke_(Java_mascot)_waving.svg) | BSD 许可（Commons 标注；sbmehta 据 Sun 公开的 Duke 图稿转成 SVG） | JVM 那一层、右上角的问题 | `2dffceb55588f417` |
 
 说明：
 
-- `xen-project.svg` 在原文件的 `<svg>` 上加了一个 `viewBox="0 0 635 250"` 属性，否则放进 `<img>` 不能缩放；图形本身没有改动。其余文件与取回时逐字节相同。
+- `xen-project.svg` 在原文件的 `<svg>` 上加了一个 `viewBox="0 0 635 250"` 属性，否则放进 `<img>` 不能缩放；图形本身没有改动。`virtualbox.svg`、`java-duke.svg` 取回时是 CRLF 换行，入库时由 Git 统一成 LF（上表是入库后的校验和）。其余文件与取回时逐字节相同。
 - JVM 用的是 Duke 而不是 Java 的咖啡杯徽标：咖啡杯徽标不在 Wikimedia Commons 上，本轮没有找到可以放进公开仓库的许可依据；Duke 有明确的 BSD 许可。策划者若要换成咖啡杯，需要先确认授权。
 - Docker 在 2026 年换了标识，这里用的是它官网品牌页上的现行符号，不是此前那只蓝色鲸鱼。
 - VMware Workstation 的图标取的是 Commons 上标为 16 版的那一份，本轮没有另找 17 版的图标文件核对两者是否相同。
