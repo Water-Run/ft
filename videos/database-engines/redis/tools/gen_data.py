@@ -35,6 +35,8 @@ def main():
     out['buckets'] = {'size': size, 'counts': ''.join(str(c) for c in counts), 'alice': alice,
                       'dist': hs['dist'], 'maxChain': hs['maxChain'], 'used': sum(1 for c in counts if c),
                       'aliceMates': sorted(k for k, v in where.items() if v == alice)}
+    # 写入顺序（user:1 … user:4096）下每个键的桶号：画面上「桶一格格被写满」按这个顺序；4096 个桶时的桶号是它的低 12 位（R01、K04）
+    out['buckets']['order'] = [where['user:%d' % i] for i in range(1, 4097)]
     longest = [i for i, c in enumerate(counts) if c == hs['maxChain']]
     out['buckets']['longest'] = {'bucket': longest[0], 'keys': sorted(k for k, v in where.items() if v == longest[0])}
     # Alice 的 listpack（L03）与 dump.rdb 里那一项（L04）

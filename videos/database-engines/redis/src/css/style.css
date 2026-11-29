@@ -1,38 +1,93 @@
-/* 本片的视觉系统：颜色、字号阶梯、部件。结构性样式在 base.css。
-   TODO: 模板只给出一套中性的起点（纸色底、墨色字、一个强调色、平涂）。每部片子从头建立自己的视觉系统，做完删掉这一行。 */
+/* 本片的视觉系统：方向 A「桶阵」（2026-11-25 选定）。颜色取自 research/MATERIALS.md 里 redis.io 的色值，版式与图形是本片自己的（不仿官网，不放标志）。
+   平涂：不用阴影、渐变。品牌红只给「正在讲的那一样」；Bob 天蓝、Carol 紫、值与回显黄绿。结构性样式在 base.css。 */
 :root {
-  --paper: #f1efe9;
-  --ink: #16181d;
-  --accent: #d9480f;
-  --dim: #8c8f96;
-  --M: 120px;                 /* 版心边距 */
+  --midnight: #091a23; --dusk: #163341; --dusk9: #0d212c; --dusk90: #2d4754; --dusk70: #5c707a; --dusk50: #8a99a0; --dusk30: #b9c2c6; --dusk10: #d9d9d9;
+  --red: #ff4438; --red-deep: #8a221c; --red-soft: #fd736a; --white: #fff;
+  --sky: #80dbff; --yellow: #dcff1e; --violet: #c795e3;
+  --M: 120px;
 }
-body { font-family: "Inter", "Sans SC"; color: var(--ink); }
-#bg { background: var(--paper); }
-/* world 是镜头拍摄的那块「大画布」，内容可以排到 1920×1080 之外。里面的文字默认不自动换行：
-   放在画布右侧的块可用宽度为负，会被挤成一字一行；要换行就显式写 <br>，或给块定宽并设 white-space: normal */
+body { font-family: "Inter", "Sans SC"; color: var(--white); }
+#bg { background: var(--midnight); }
 .world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; white-space: nowrap; }
-.rule { position: absolute; height: 4px; background: var(--ink); transform-origin: 0 50%; }
+.mono { font-family: "Mono", "Sans SC"; white-space: pre; }
+.nw { white-space: nowrap; }
+.wrap { white-space: normal; }
 
-/* 字号阶梯：对比要强。1080p 下正文 38px 起，注解不小于 28px */
-.d-1 { font-weight: 900; font-size: 168px; line-height: 1; letter-spacing: -.03em; }
-.d-2 { font-weight: 800; font-size: 96px; line-height: 1.06; letter-spacing: -.02em; }
+/* 字号阶梯：1080p 下正文 38px 起，注解不小于 28px */
+.t-hero { font-weight: 800; font-size: 132px; line-height: 1.02; letter-spacing: -.02em; }
+.t-big { font-weight: 800; font-size: 88px; line-height: 1.05; letter-spacing: -.01em; }
+.t-h { font-weight: 700; font-size: 48px; line-height: 1.2; }
 .t-body { font-weight: 500; font-size: 38px; line-height: 1.4; }
-.t-note { font-weight: 500; font-size: 28px; line-height: 1.35; color: var(--dim); }
-.mono { font-family: "Mono", "Sans SC"; font-weight: 500; white-space: pre; }
-.accent { color: var(--accent); }
+.t-note { font-weight: 500; font-size: 28px; line-height: 1.4; color: var(--dusk30); }
+.t-small { font-weight: 500; font-size: 28px; color: var(--dusk50); }
+.num { font-family: "Inter"; font-weight: 800; letter-spacing: -.02em; }
+.lab { font-size: 30px; font-weight: 700; color: var(--dusk10); white-space: nowrap; }
 
-/* 章节卡：整屏色块 */
-.chapter { position: absolute; inset: 0; background: var(--ink); color: var(--paper); padding: 300px var(--M) 0; }
-.chapter .no { font: 500 64px "Mono"; color: var(--accent); }      /* 强调色压在墨色上的对比度约 4:1：只用于 56px 以上的大字 */
-.chapter .ti { font-weight: 900; font-size: 150px; line-height: 1.05; margin-top: 18px; letter-spacing: -.02em; }
+/* 页顶：章号 · 章名 · 小节 */
+.crumb { position: absolute; left: 120px; top: 56px; font-size: 30px; font-weight: 500; color: var(--dusk50); white-space: nowrap; }
+.crumb b { color: var(--dusk10); font-weight: 600; }
 
-/* 字幕 */
-#caption { bottom: 52px; height: 60px; z-index: 50; }
-#caption span { font-size: 40px; font-weight: 500; color: var(--ink); }
-.en #caption span { font-size: 36px; }
-#caption em { font-style: normal; font-weight: 800; color: var(--accent); }
+/* 注解：左侧红竖线，第一句是定义 */
+.gloss { position: absolute; border-left: 4px solid var(--red); padding: 6px 0 6px 18px; font-size: 28px; line-height: 1.45; color: var(--dusk10); white-space: normal; }
+.gloss b { color: var(--white); font-weight: 700; margin-right: 10px; }
 
-/* 片尾名单 */
-.credits { white-space: normal; width: 1500px; columns: 2; column-gap: 120px; }
-.credit-row { break-inside: avoid; margin-bottom: 30px; }
+/* 面板：内存（实线）与磁盘（虚线） */
+.panel { position: absolute; border: 2px solid var(--dusk70); border-radius: 10px; }
+.panel.disk { border-style: dashed; border-color: var(--dusk90); }
+.panel > .ttl { position: absolute; left: 28px; top: 18px; font-size: 30px; font-weight: 700; color: var(--dusk10); white-space: nowrap; }
+.panel.disk > .ttl { color: var(--dusk50); }
+
+/* 终端（redis-cli） */
+.term { position: absolute; background: var(--dusk9); border: 2px solid var(--dusk90); border-radius: 10px; padding: 24px 32px; font: 500 32px/1.5 "Mono", "Sans SC"; color: var(--dusk10); white-space: pre; overflow: hidden; }
+.term .p { color: var(--dusk50); } .term .c { color: var(--white); } .term .v { color: var(--yellow); } .term .r { color: var(--red); } .term .d { color: var(--dusk50); }
+.tline { display: block; }
+
+/* 标签、结果块 */
+.tag { position: absolute; font: 600 26px "Mono", "Sans SC"; padding: 6px 14px; border-radius: 6px; white-space: nowrap; }
+.tag.red { background: var(--red); color: var(--midnight); }
+.tag.sky { background: var(--sky); color: var(--midnight); }
+.tag.violet { background: var(--violet); color: var(--midnight); }
+.tag.dark { background: var(--dusk); color: var(--white); border: 2px solid var(--dusk70); }
+.res { position: absolute; padding: 10px 22px; border-radius: 8px; font-weight: 700; font-size: 34px; white-space: nowrap; }
+.res.red { background: var(--red); color: var(--midnight); }
+.res.dark { background: var(--dusk); color: var(--white); border: 2px solid var(--dusk70); }
+.res.sky { background: var(--sky); color: var(--midnight); }
+
+/* 块：命令、步骤、引擎 */
+.blk { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 8px; font-weight: 700; white-space: nowrap; }
+.blk.dark { background: var(--dusk); border: 2px solid var(--dusk70); color: var(--white); }
+.blk.red { background: var(--red); color: var(--midnight); }
+.blk.line { border: 3px solid var(--red); color: var(--white); }
+.blk.ghost { border: 2px dashed var(--dusk70); color: var(--dusk30); }
+.blk.sky { background: var(--sky); color: var(--midnight); }
+.blk.violet { background: var(--violet); color: var(--midnight); }
+.blk.mono { font-family: "Mono", "Sans SC"; font-weight: 600; }
+
+/* 字节格 */
+.bytes { position: absolute; white-space: nowrap; }
+.byte { display: inline-block; text-align: center; font: 600 34px/56px "Mono"; color: var(--white); border-radius: 3px; }
+
+/* 时间轴 */
+.lane-name { position: absolute; font-size: 34px; font-weight: 700; white-space: nowrap; }
+.axis-tick { position: absolute; font: 500 26px "Mono"; color: var(--dusk50); white-space: nowrap; }
+
+/* 章节卡：整屏 */
+.chapter { position: absolute; inset: 0; background: var(--dusk); }
+.chapter .in { position: absolute; inset: 0; transform-origin: 30% 50%; }
+.chapter .no { position: absolute; left: 120px; top: 230px; font: 600 180px/1 "Mono"; color: var(--red); }
+.chapter .ti { position: absolute; left: 116px; top: 450px; font-weight: 800; font-size: 140px; line-height: 1.05; white-space: nowrap; }
+.chapter .q { position: absolute; left: 124px; top: 650px; font-size: 48px; font-weight: 500; color: var(--dusk10); white-space: nowrap; }
+
+/* 片名卡 */
+.titlecard { position: absolute; inset: 0; background: var(--midnight); }
+.titlecard .part { position: absolute; left: 120px; top: 250px; font: 600 54px "Mono"; color: var(--red); letter-spacing: .12em; }
+.titlecard .series { position: absolute; left: 116px; top: 360px; font-weight: 800; font-size: 96px; line-height: 1.1; white-space: nowrap; }
+.titlecard .sub { position: absolute; left: 120px; top: 510px; font-weight: 600; font-size: 64px; color: var(--dusk10); white-space: nowrap; }
+
+/* 字幕：深色衬底，平涂 */
+#caption { bottom: 40px; height: 72px; z-index: 50; }
+#caption span { font-size: 40px; font-weight: 500; color: var(--white); background: rgba(9, 26, 35, .86); padding: 6px 22px; border-radius: 8px; }
+#caption em { font-style: normal; font-weight: 800; color: var(--red-soft); }
+
+/* 片尾 */
+.credits-term { white-space: pre; }

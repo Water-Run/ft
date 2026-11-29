@@ -2,11 +2,11 @@
   "schema": 1,
   "languages": {
     "zh": {
-      "status": "pending",
-      "content_sha256": "2c67747d62afb17e19fba29a6e364411fb28ad3ed97b2bbefb98ca09b15f9a61",
+      "status": "approved",
+      "content_sha256": "85dee5ae05bea96b954ae424118a72df4eca2c0e0526fd98e4673c14332246dd",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2026-11-29T23:35:00+08:00",
+      "evidence": "review/NOTES.md「明确确认」：第 8 稿交审后 WaterRun 会话原话「可以出preview了」"
     }
   }
 }

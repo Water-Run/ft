@@ -1,0 +1,276 @@
+// 01 来历：一个网站的难处 → 三百行原型 → 用 C 重写与名字 → 公开时写明的代价与回报 → 自己换用后的数字 → 2010 年前后
+// 顶部一条 2007–2011 的时间轴贯穿全章，播放头随故事走，事件一个个钉上去；下面的板子在原地接续（F29）。
+scene('origin', ({ root, s, c0 }) => {
+  const world = h('div', 'world', root);
+  const ov = overlay(world);
+  P.crumb(world, s, '', c0 + 0.1);
+
+  /* ───── 时间轴 ───── */
+  const AX0 = 200, AX1 = 1720, AY = 168, Y0 = 2007, Y1 = 2012;
+  const ax = (y, m = 1) => AX0 + ((y - Y0) + (m - 1) / 12) / (Y1 - Y0) * (AX1 - AX0);
+  const axis = P.box(world, AX0, AY, AX1 - AX0, 3, `background:${C.dusk70}`);
+  wipe(axis, c0 + 0.15, { dir: 'l', d: 0.9 });
+  for (let y = Y0; y < Y1; y++) {
+    const tk = P.box(world, ax(y) - 1, AY - 10, 3, 23, `background:${C.dusk70}`);
+    const lb = P.txt(world, ax(y) + 10, AY + 16, String(y), 'mono', `font-size:24px;color:${C.dusk50}`);
+    show(tk, c0 + 0.2 + (y - Y0) * 0.08, { y: 0 }); show(lb, c0 + 0.25 + (y - Y0) * 0.08, { y: 8 });
+  }
+  const head = P.box(world, 0, AY - 13, 4, 29, `background:${C.red}`);
+  const dot = P.box(world, -9, AY - 8, 18, 18, `background:${C.red};border-radius:50%`);
+  const headAt = []; // [t, x]
+  const moveHead = (t, x) => headAt.push([t, x]);
+  // 事件：钉在轴上，名字写在上方
+  // 新的事件钉上去时，前一个事件的名字收起（只留圆点），免得轴上的字挤在一起；靠右的名字向左排
+  let lastPin = null;
+  const pin = (t, y, m, s1, up = true, keep = false) => {
+    const x = ax(y, m);
+    const p = P.box(world, x - 6, AY - 5, 12, 12, `background:${C.dusk10};border-radius:50%`);
+    const lb = P.txt(world, x - 6, up ? AY - 48 : AY + 50, s1, 'nw', `font-size:24px;color:${C.dusk30}`);
+    if (x > 1500) { lb.style.left = ''; lb.style.right = (1920 - x - 6) + 'px'; }
+    show(p, t, { y: 0, s: 1.8, d: 0.4 }); show(lb, t + 0.1, { y: up ? 8 : -8 });
+    if (lastPin && !lastPin.keep) hide(lastPin.lb, t, { y: 0, d: 0.3 });
+    lastPin = { lb, keep };
+    return lb;
+  };
+
+  const STAGE_Y = 290;
+  const clear = (els, t) => els.forEach((e, i) => exit(e, t + (i % 8) * 0.03, { y: -24, d: 0.35 }));
+
+  /* ───── A. 一个网站：别的网站接入，实时看到访客（r0–r3b） ───── */
+  const tA = T('r0', '网站');
+  moveHead(c0 + 0.6, ax(2007, 1));
+  const site = P.panel(world, 640, STAGE_Y, 860, 470, '');
+  const siteBar = P.box(world, 640, STAGE_Y, 860, 56, `background:${C.dusk};border-radius:10px 10px 0 0`);
+  const siteName = P.txt(world, 668, STAGE_Y + 8, 'LLOOGG', 'mono', `font-size:30px;color:${C.white};font-weight:600`);
+  const siteSub = P.txt(world, 860, STAGE_Y + 13, '实时访客', 'nw', `font-size:26px;color:${C.dusk50}`);
+  wipe(site, tA, { dir: 't', d: 0.5 }); wipe(siteBar, tA + 0.05, { dir: 'l', d: 0.5 }); show(siteName, tA + 0.3, { x: -12, y: 0 }); show(siteSub, tA + 0.4, { x: -12, y: 0 });
+  const yr = pin(T('r1', '2007'), 2007, 2, '2007 · LLOOGG 在运行', true, true);
+  moveHead(T('r1', '2007'), ax(2007, 2));
+  const place = P.tag(world, 'dark', 1280, STAGE_Y + 10, '意大利 · 西西里'); slide(place, T('r1', '西西里'), { x: 30 });
+  // 列头与访客行：每来一次访问，末尾追加一行
+  const COLS = [[680, '访客'], [860, '页面'], [1170, '来源']];
+  const colH = COLS.map(([x, s1]) => P.txt(world, x, STAGE_Y + 76, s1, 'nw', `font-size:26px;color:${C.dusk50};font-weight:600`));
+  const ROWS = [['#2193', '/blog/hello', '搜索引擎'], ['#2194', '/about', '直接打开'], ['#2195', '/blog/hello', '某论坛'], ['#2196', '/photos', '搜索引擎'], ['#2197', '/', '友情链接'], ['#2198', '/blog/redis', '某博客'], ['#2199', '/blog/hello', '搜索引擎'], ['#2200', '/contact', '直接打开']];
+  const rowEls = ROWS.map((r) => { const e = h('div', 'abs nw', world); r.forEach((v, j) => { const c = h('span', 'abs nw', e, v); css(c, { left: (COLS[j][0] - 680) + 'px', fontSize: '28px', fontFamily: j === 1 ? 'Mono' : 'Inter', color: C.dusk10 }); }); px(e, 680, 0); return e; });
+  // 行的位置由 t 算出：第 k 行在 tk 时刻出现在底部，此后每来一行就上移一格；最多显示 6 行
+  const tRow0 = T('r3c', '谁在访问') - 0.3;
+  const rowT = ROWS.map((_, k) => tRow0 + (k < 3 ? k * 0.55 : 1.65 + (k - 2) * 0.9));
+  // r4 之后来得更快（追加）
+  F((t) => {
+    const n = rowT.filter((x) => t >= x).length;
+    const frac = n ? clamp((t - rowT[n - 1]) / 0.35) : 0;
+    rowEls.forEach((e, k) => {
+      if (k >= n) { e.style.opacity = 0; return; }
+      const p = (n - 1 - k) - (1 - frac);                     // 离底部几格：最新一行从下面滑上来，其余跟着上移
+      e.style.opacity = (k === n - 1 ? clamp(frac * 1.6) : 1) * clamp(5.2 - p);
+      e.style.top = (STAGE_Y + 124 + 5 * 52 - p * 52) + 'px';
+    });
+  });
+  colH.forEach((e, i) => show(e, tRow0 - 0.3 + i * 0.08, { y: 8 }));
+  sfx('tick', tRow0, { g: 0.35 });
+  // 接入的网站：左侧三个小站，线连进来
+  const sites = ['网站 A', '网站 B', '网站 C'].map((s1, i) => { const e = P.blk(world, 'dark', 160, STAGE_Y + 70 + i * 140, 240, 92, s1, 30); return e; });
+  const tS = T('r3', '接入');
+  sites.forEach((e, i) => { slide(e, tS + i * 0.12, { x: -50 }); const l = P.line(ov, `M400 ${STAGE_Y + 116 + i * 140} C 520 ${STAGE_Y + 116 + i * 140}, 540 ${STAGE_Y + 250}, 636 ${STAGE_Y + 250}`, 'mute', { w: 2.5, arrow: true }); arrowIn(l, tS + 0.25 + i * 0.12, 0.6); sites[i]._l = l; });
+  const who = P.blk(world, 'line', 160, STAGE_Y + 520, 520, 92, '', 30);
+  who.innerHTML = `<span style="font-weight:700">Salvatore Sanfilippo</span>`;
+  const handle = P.txt(world, 700, STAGE_Y + 548, '网名 antirez', 'nw', `font-size:28px;color:${C.dusk50}`);
+  slide(who, T('r3b', 'Salvatore'), { y: 40 }); show(handle, T('r3b', 'Salvatore') + 0.4, { x: -10, y: 0 }); sfx('pop', T('r3b', 'Salvatore'), { g: 0.4 });
+
+  /* ───── B. 访问记录存在 MySQL：追加、取最近一批，撑不住（r6–r7） ───── */
+  const tB = Tend('r3b') + 0.15;
+  clear([who, handle, place, ...sites], tB); sites.forEach((e) => hide(e._l, tB, { y: 0, d: 0.3 }));
+  const my = P.blk(world, 'dark', 160, STAGE_Y + 120, 340, 230, '', 34);
+  my.innerHTML = `<div><div style="font-size:40px;font-weight:800">MySQL</div><div style="font-size:26px;color:${C.dusk50};margin-top:8px;font-weight:500">访问记录</div></div>`;
+  const tMy = T('r6', 'MySQL');
+  wipe(my, tMy - 0.2, { dir: 'b', d: 0.5 });
+  const pipe = P.line(ov, `M636 ${STAGE_Y + 235} L 504 ${STAGE_Y + 235}`, 'mute', { w: 3, arrow: true });
+  arrowIn(pipe, tMy, 0.5);
+  // 追加：一条记录从网站流进 MySQL
+  const pkt = P.box(world, 600, STAGE_Y + 225, 22, 22, `background:${C.yellow};border-radius:3px`);
+  const tAp = T('r4', '追加');
+  appear(pkt, tAp - 0.4); fromTo(pkt, tAp - 0.4, { x: 0 }, { x: -110, duration: 0.6, ease: 'power2.in' }); vanish(pkt, tAp + 0.21);
+  const appendTag = P.tag(world, 'dark', 160, STAGE_Y + 70, '每次访问：追加一条'); show(appendTag, tAp, { y: 10 });
+  // 取最近一批：右侧列表末尾几行被括起来、读出
+  const tLast = T('r5', '最近的一批');
+  const brk = P.box(world, 1460, STAGE_Y + 124 + 3 * 52, 14, 3 * 52 - 6, `border:3px solid ${C.sky};border-left:none;border-radius:0 6px 6px 0`);
+  wipe(brk, tLast - 0.2, { dir: 't', d: 0.4 });
+  const readTag = P.tag(world, 'sky', 1500, STAGE_Y + 124 + 4 * 52 - 6, '最近 N 条'); slide(readTag, tLast, { x: 20 });
+  const pull = P.line(ov, `M504 ${STAGE_Y + 300} L 636 ${STAGE_Y + 300}`, 'sky', { w: 3, arrow: true });
+  arrowIn(pull, tLast + 0.2, 0.5);
+  // 撑不住：负载条涨满
+  const loadBg = P.box(world, 160, STAGE_Y + 380, 340, 26, `background:${C.dusk9};border:2px solid ${C.dusk70};border-radius:6px`);
+  const load = P.box(world, 162, STAGE_Y + 382, 0, 22, `background:${C.dusk50};border-radius:4px`);
+  const loadL = P.txt(world, 160, STAGE_Y + 420, '负载', 'nw', `font-size:26px;color:${C.dusk50}`);
+  show(loadBg, tMy + 0.4, { y: 8 }); show(loadL, tMy + 0.5, { y: 8 });
+  const tStr = T('r7', '撑了一阵'), tFail = T('r7', '扩展不下去');
+  fromTo(load, tMy + 0.5, { width: 0 }, { width: 150, duration: tStr - tMy, ease: 'none' });
+  tl.fromTo(load, { width: 150, background: C.dusk50 }, { width: 336, background: C.red, duration: tFail - tStr + 0.3, ease: 'power2.in', immediateRender: false }, tStr);
+  show(load, tMy + 0.4, { y: 8 });
+  sfx('error', tFail + 0.2, { g: 0.35 });
+
+  /* ───── C. 三百行原型：数据全在内存里，收到命令才存成文件（r8–r11） ───── */
+  const tC = Tend('r7') + 0.15;
+  clear([site, siteBar, siteName, siteSub, ...colH, my, appendTag, readTag, brk, loadBg, load, loadL], tC);
+  [pipe, pull].forEach((e) => hide(e, tC, { y: 0, d: 0.3 }));
+  F((t) => { if (t >= tC) rowEls.forEach((e) => { e.style.opacity = Math.min(+e.style.opacity, clamp(1 - (t - tC) / 0.35)); }); });
+  const tP = T('r8', 'Tcl');
+  moveHead(tC + 0.1, ax(2009, 2));
+  pin(tP, 2009, 2, '2009-02 · Tcl 原型', false);
+  const code = P.term(world, 160, STAGE_Y + 10, 1000, 440);
+  code.el.style.fontSize = '28px';
+  const CODE = [
+    ['# LVDB - LLOOGG Memory DB', 'd', 1],
+    ['# Copyriht (C) 2009 Salvatore Sanfilippo', 'd', 2],
+    ['array set ::db {}', 'mem', 23],
+    ['proc cmd_set {fd argv} {', 'w', 164],
+    ['proc cmd_lpush {fd argv} {', 'w', 221],
+    ['proc savedb {} {', 'save', 248],
+    ['    set fp [open "saved.lmdb" w]', 'save', 250],
+    ['proc cmd_save {fd argv} {', 'save', 279],
+    ['set ::listensocket [socket -server accept 6379]', '', 314],
+  ];
+  const codeEls = CODE.map(([s1, k, n], i) => code.line(`<span class="d">${String(n).padStart(3)}  </span>${k === 'd' ? `<span class="d">${esc(s1)}</span>` : esc(s1)}`, tP + 0.3 + i * 0.07));
+  wipe(code.el, tP, { dir: 'l', d: 0.5 });
+  const lines = P.txt(world, 1180, STAGE_Y + 30, '319', 'num', `font-size:120px;color:${C.white}`);
+  const linesL = P.txt(world, 1190, STAGE_Y + 160, '行 · lmdb.tcl', 'nw', `font-size:30px;color:${C.dusk30}`);
+  slam(lines, T('r8b', '三百行'), { from: 1.3 }); show(linesL, T('r8b', '三百行') + 0.2, { y: 10 });
+  const memBox = P.panel(world, 1200, STAGE_Y + 260, 520, 130, '内存'); const memIn = P.txt(world, 1300, STAGE_Y + 312, '::db', 'mono', `font-size:34px;color:${C.yellow}`);
+  const fileBox = P.panel(world, 1200, STAGE_Y + 430, 520, 130, '磁盘', true); const fileIn = P.txt(world, 1300, STAGE_Y + 482, 'saved.lmdb', 'mono', `font-size:34px;color:${C.dusk30}`);
+  const tMemC = T('r9', '内存');
+  const hiMem = P.box(world, 160, 0, 1000, 42, `background:rgba(255,68,56,.18);border-left:4px solid ${C.red}`);
+  const lineY = (i) => STAGE_Y + 10 + 26 + i * 42;
+  hiMem.style.top = lineY(2) + 'px';
+  show(hiMem, tMemC - 0.2, { y: 0, d: 0.3 }); wipe(memBox, tMemC, { dir: 'l', d: 0.5 }); show(memIn, tMemC + 0.3, { y: 8 });
+  const wArrow = P.line(ov, `M1160 ${lineY(3) + 20} C 1180 ${lineY(3) + 20}, 1180 ${STAGE_Y + 325}, 1196 ${STAGE_Y + 325}`, 'red', { w: 2.5, arrow: true });
+  arrowIn(wArrow, tMemC + 0.4, 0.5);
+  const tSave = T('r9b', '收到命令');
+  to(hiMem, tSave, { top: lineY(5), height: 42 * 3, duration: 0.45 });
+  wipe(fileBox, tSave + 0.1, { dir: 'l', d: 0.5 }); show(fileIn, tSave + 0.35, { y: 8 });
+  const sArrow = P.line(ov, `M1160 ${lineY(6) + 20} C 1180 ${lineY(6) + 20}, 1180 ${STAGE_Y + 495}, 1196 ${STAGE_Y + 495}`, 'mute', { w: 2.5, arrow: true });
+  arrowIn(sArrow, tSave + 0.4, 0.5);
+  const noDisk = P.tag(world, 'dark', 1200, STAGE_Y + 580, 'set、lpush：只改内存'); show(noDisk, T('r9b', '不碰磁盘'), { y: 10 });
+  const quote = P.txt(world, 160, STAGE_Y + 480, '“in a 300 line so of code throw-away there was already most of Redis main ideas”', 'nw', `font-size:28px;color:${C.dusk10};font-style:italic`);
+  const quoteBy = P.txt(world, 160, STAGE_Y + 524, '— antirez，2017', 'nw', `font-size:24px;color:${C.dusk50}`);
+  show(quote, T('r11', '主要想法') - 0.3, { y: 12 }); show(quoteBy, T('r11', '主要想法'), { y: 8 });
+
+  /* ───── D. 用 C 重写：Redis 这个名字、一个键对应一个值（r12–r15c） ───── */
+  const tD = Tend('r11') + 0.15;
+  clear([code.el, lines, linesL, memBox, memIn, fileBox, fileIn, noDisk, quote, quoteBy, hiMem], tD);
+  [wArrow, sArrow].forEach((e) => hide(e, tD, { y: 0, d: 0.3 }));
+  const cBlk = P.blk(world, 'dark', 160, STAGE_Y + 20, 200, 120, 'Tcl', 44);
+  const cTo = P.blk(world, 'red', 460, STAGE_Y + 20, 200, 120, 'C', 52);
+  const cArrow = P.line(ov, `M370 ${STAGE_Y + 80} L 450 ${STAGE_Y + 80}`, 'ink', { w: 3, arrow: true });
+  const tCr = T('r12', '用 C');
+  show(cBlk, tCr - 0.3, { x: -20, y: 0 }); arrowIn(cArrow, tCr, 0.4); slam(cTo, tCr + 0.25, { from: 1.4 }); sfx('thud', tCr + 0.25, { g: 0.5 });
+  const name = P.txt(world, 760, STAGE_Y + 34, '', 't-big nw');
+  name.innerHTML = `<span style="color:${C.red}">Re</span>mote <span style="color:${C.red}">Di</span>ctionary <span style="color:${C.red}">S</span>erver`;
+  const tN = T('r13b', 'Remote');
+  wipe(name, tN - 0.1, { dir: 'l', d: 0.7 });
+  const red = P.txt(world, 760, STAGE_Y + 150, 'Redis', 'num', `font-size:72px;color:${C.red}`);
+  slide(red, T('r12', 'Redis'), { y: 20 });
+  const cn = P.txt(world, 990, STAGE_Y + 170, '远程字典服务', 'nw', `font-size:44px;color:${C.dusk10}`);
+  show(cn, T('r14', '远程字典服务'), { x: -16, y: 0 });
+  // 字典：一个键 → 一个值
+  const kB = P.blk(world, 'line', 160, STAGE_Y + 320, 420, 110, '<span class="mono" style="font-size:44px">user:2050</span>', 44);
+  const vB = P.blk(world, 'dark', 720, STAGE_Y + 320, 560, 110, '<span class="mono" style="font-size:38px">name Alice · age 42</span>', 38);
+  const kv = P.line(ov, `M590 ${STAGE_Y + 375} L 708 ${STAGE_Y + 375}`, 'ink', { w: 3, arrow: true });
+  const kL = P.txt(world, 170, STAGE_Y + 440, '键', 'nw', `font-size:28px;color:${C.dusk50}`), vL = P.txt(world, 730, STAGE_Y + 440, '值', 'nw', `font-size:28px;color:${C.dusk50}`);
+  const tK = T('r15b', '每个键');
+  slide(kB, tK - 0.1, { x: -40 }); show(kL, tK + 0.1, { y: 8 }); arrowIn(kv, T('r15b', '对应'), 0.4); slide(vB, T('r15b', '一个值'), { x: 40 }); show(vL, T('r15b', '一个值') + 0.2, { y: 8 });
+  const gl = P.gloss(world, 1330, STAGE_Y + 310, 420, '键值数据库', '按键存取值的数据库：给一个键，拿回对应的那个值；不按表、行、列组织数据。');
+  show(gl, T('r15c', '键值数据库') - 0.2, { x: -16, y: 0 });
+
+  /* ───── E. 2009-02-25 公开：写明的代价与回报（r16–r20c） ───── */
+  const tE = Tend('r15c') + 0.15;
+  clear([cBlk, cTo, name, red, cn, kB, vB, kL, vL, gl], tE); [cArrow, kv].forEach((e) => hide(e, tE, { y: 0, d: 0.3 }));
+  moveHead(tE + 0.1, ax(2009, 2.8));
+  pin(T('r16', '2 月 25 日'), 2009, 2.8, '02-25 · 第一个测试版');
+  const tRm = T('r15', '早期的说明文件');
+  pin(tRm, 2009, 3.7, '03-22 · 第一次提交', false);
+  const rm = P.term(world, 160, STAGE_Y + 10, 1600, 150);
+  rm.el.style.whiteSpace = 'pre-wrap';
+  rm.el.style.fontSize = '30px';
+  rm.line('<span class="d">README</span>  redis is a <span class="v">very simple database</span> implementing a dictionary where keys are associated with values', tRm + 0.1);
+  wipe(rm.el, tRm, { dir: 'l', d: 0.5 });
+  const pg = P.term(world, 160, STAGE_Y + 180, 1600, 230);
+  pg.el.style.fontSize = '30px'; pg.el.style.whiteSpace = 'pre-wrap';
+  const tPg = T('r17', '项目主页');
+  pg.line('<span class="d">项目主页 · 2009-02</span>', tPg + 0.1);
+  pg.line('…the whole dataset is taken in memory and from time to time and/or when a number of', tPg + 0.2);
+  pg.line('changes to the dataset are performed it is written asynchronously on disk.', tPg + 0.25);
+  pg.line('<span class="v">You may lost the last few queries that is acceptable in many applications</span>…', T('r20', '可能会丢') - 0.2);
+  wipe(pg.el, tPg, { dir: 'l', d: 0.5 });
+  // 回报：每秒一万次写入；MySQL 达不到
+  const BX = 360, BW = 1100, BY = STAGE_Y + 450;
+  const rL = P.txt(world, 160, BY + 6, 'Redis', 'nw', `font-size:34px;font-weight:700;color:${C.red}`);
+  const rBar = P.box(world, BX, BY, BW, 56, `background:${C.red};border-radius:6px`);
+  const rV = P.txt(world, BX + BW + 20, BY + 6, '10,000 次写入 / 秒', 'nw', `font-size:32px;font-weight:700`);
+  const mL = P.txt(world, 160, BY + 96, 'MySQL', 'nw', `font-size:34px;font-weight:700;color:${C.dusk30}`);
+  const mBar = P.box(world, BX, BY + 90, BW * 0.62, 56, `background:${C.dusk70};border-radius:6px`);
+  const mEnd = P.box(world, BX + BW * 0.62, BY + 90, BW * 0.38, 56, `border:2px dashed ${C.dusk70};border-left:none;border-radius:0 6px 6px 0`);
+  const mV = P.txt(world, BX + BW + 20, BY + 96, '试过的配置都达不到', 'nw', `font-size:30px;color:${C.dusk30}`);
+  const by2 = P.txt(world, 160, BY + 170, 'antirez 在 Hacker News 上的回复，2009-02-27', 'nw', `font-size:24px;color:${C.dusk50}`);
+  const tR1 = T('r20b', '一万次');
+  show(rL, tR1 - 0.4, { x: -12, y: 0 }); wipe(rBar, tR1 - 0.3, { dir: 'l', d: 0.7 }); show(rV, tR1 + 0.3, { x: -12, y: 0 });
+  const tM1 = T('r20c', 'MySQL');
+  show(mL, tM1 - 0.2, { x: -12, y: 0 }); wipe(mBar, tM1, { dir: 'l', d: 0.6 }); show(mEnd, T('r20c', '达不到'), { y: 0, d: 0.4 }); show(mV, T('r20c', '达不到') + 0.1, { x: -12, y: 0 }); show(by2, tM1 + 0.6, { y: 8 });
+
+  /* ───── F. 同年 6 月，自己换上：八天约五千万条命令，CPU 35 分钟（r21–r23） ───── */
+  const tF = Tend('r20c') + 0.15;
+  clear([rm.el, pg.el, rL, rBar, rV, mL, mBar, mEnd, mV, by2], tF);
+  moveHead(tF + 0.1, ax(2009, 6.6));
+  pin(T('r21', '6 月'), 2009, 6.6, '06-19 · 换用 Redis');
+  const info = P.term(world, 160, STAGE_Y + 20, 900, 380);
+  info.el.style.fontSize = '30px';
+  const tI = T('r21', 'Redis') - 0.2;
+  wipe(info.el, tI, { dir: 'l', d: 0.5 });
+  info.line('<span class="d">数据库服务器上的 Redis 主库 · INFO</span>', tI + 0.1);
+  info.line('redis_version:0.900', tI + 0.2);
+  const lUp = info.line('uptime_in_days:<span class="v">8</span>', tI + 0.3);
+  const lCmd = info.line('total_commands_processed:<span class="v">49106754</span>', tI + 0.4);
+  info.line('<span class="d">ps：CPU 时间</span>', tI + 0.5);
+  const lCpu = info.line('<span class="v">34:23</span>  ./redis-server redis.conf', tI + 0.6);
+  const big1 = P.txt(world, 1140, STAGE_Y + 40, '约 5,000 万', 'num', `font-size:92px;color:${C.white}`);
+  const big1L = P.txt(world, 1146, STAGE_Y + 168, '条命令 · 8 天', 'nw', `font-size:32px;color:${C.dusk30}`);
+  const big2 = P.txt(world, 1140, STAGE_Y + 250, '35 分钟', 'num', `font-size:92px;color:${C.red}`);
+  const big2L = P.txt(world, 1146, STAGE_Y + 378, 'CPU 时间', 'nw', `font-size:32px;color:${C.dusk30}`);
+  slam(big1, T('r22', '五千万'), { from: 1.3 }); show(big1L, T('r22', '五千万') + 0.25, { y: 8 }); sfx('thud', T('r22', '五千万'), { g: 0.45 });
+  slam(big2, T('r23', '35'), { from: 1.3 }); show(big2L, T('r23', '35') + 0.25, { y: 8 }); sfx('thud', T('r23', '35'), { g: 0.45 });
+  const srcF = P.txt(world, 160, STAGE_Y + 430, 'antirez 在 redis-db 邮件列表的帖子，2009-06-27', 'nw', `font-size:24px;color:${C.dusk50}`);
+  show(srcF, tI + 0.8, { y: 8 });
+
+  /* ───── G. 2010 年前后（r26、r25） ───── */
+  const tG = Tend('r23') + 0.15;
+  clear([info.el, big1, big1L, big2, big2L, srcF], tG);
+  moveHead(tG + 0.1, ax(2010, 3));
+  const tV = T('r26', 'VMware');
+  pin(tV, 2010, 3, '2010-03 · VMware', true, true);
+  const tGh = T('r25', 'GitHub');
+  pin(tGh, 2009, 11, '2009-11 · GitHub', false, true);
+  pin(T('r25', 'Instagram'), 2011, 11, '约 2011 · Instagram', false, true);
+  moveHead(T('r25', 'Instagram'), ax(2011, 11));
+  // 轴下方：用到的人越来越多（GitHub、Instagram 的两张卡）
+  const g1 = P.blk(world, 'dark', 520, STAGE_Y + 160, 560, 150, '', 30);
+  g1.innerHTML = `<div><div style="font-size:36px;font-weight:800">GitHub</div><div style="font-size:26px;color:${C.dusk30};font-weight:500;margin-top:6px">Resque：基于 Redis 的后台任务库</div></div>`;
+  const g2 = P.blk(world, 'dark', 1140, STAGE_Y + 160, 560, 150, '', 30);
+  g2.innerHTML = `<div><div style="font-size:36px;font-weight:800">Instagram</div><div style="font-size:26px;color:${C.dusk30};font-weight:500;margin-top:6px">主信息流建在 Redis 上</div></div>`;
+  const vm = P.blk(world, 'line', 160, STAGE_Y + 160, 300, 150, '', 30);
+  vm.innerHTML = `<div><div style="font-size:36px;font-weight:800">VMware</div><div style="font-size:26px;color:${C.dusk30};font-weight:500;margin-top:6px">2010 · 全职开发</div></div>`;
+  slide(vm, tV, { y: 40 }); slide(g1, tGh, { y: 40 }); slide(g2, T('r25', 'Instagram'), { y: 40 });
+
+  // 播放头：按登记的时刻依次移动（每段显式给出起止）
+  headAt.sort((a, b) => a[0] - b[0]);
+  F((t) => {
+    let x = headAt[0][1];
+    for (let i = 0; i < headAt.length; i++) {
+      const [ti, xi] = headAt[i];
+      if (t < ti) break;
+      const prev = i ? headAt[i - 1][1] : xi;
+      x = lerp(prev, xi, ease.io3(clamp((t - ti) / 0.9)));
+    }
+    head.style.left = (x - 2) + 'px'; dot.style.left = (x - 9) + 'px';
+    const a = clamp((t - c0 - 0.5) / 0.4);
+    head.style.opacity = a; dot.style.opacity = a;
+  });
+});

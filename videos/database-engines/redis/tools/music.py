@@ -9,8 +9,7 @@ compose_plan(total, I, B, P) 按小节号排出一段：
   B ≥ P 表示这一段不要高潮（只铺底与琶音，结尾淡出）。
 音色与写法取自 tools/music_demo.py 的 C；工具函数从那里导入。
 
-compose(ctx) 是 kit/tools/mix.py 调用的入口（project.json 的 audio.music）。全片的段落编排要等文案确认、配音有了实测时长之后再写；
-现在只用于审片页的混音小样（tools/mix_demo.py）。
+compose(ctx) 是 kit/tools/mix.py 调用的入口（project.json 的 audio.music）：按第 8 稿的章与配音实测时长编排（见函数说明）。
 """
 import os
 import sys
@@ -147,4 +146,48 @@ def bar_of(t):
 
 
 def compose(ctx):
-    raise NotImplementedError('全片的配乐编排在文案确认、配音有实测时长之后再写；现在只有 compose_plan 供 tools/mix_demo.py 用')
+    """全片编排（kit/tools/mix.py 调用）：每一章一段 compose_plan，不要高潮（只有铺底与琶音），章与章在章节卡上交叉淡变；
+    片名卡那几秒让开场那一段收住；终章连同片尾一段，最高处从「可进程一旦被杀」（z12）起，第八列出现（z16）时收束，落到 C(add9)。"""
+    sr, N = ctx["sr"], ctx["n"]
+    assert sr == M.SR, "music.py 按 48 kHz 合成"
+    scenes = [s for s in ctx["scenes"]]
+    cue = {c["id"]: c for c in ctx.get("cues", [])}
+    total = ctx["total"]
+    out = np.zeros((2, N), dtype=np.float64)
+
+    def place(seg, t0, fin, fout_at, fout):
+        seg = np.asarray(seg, dtype=np.float64)
+        i0 = max(0, int(t0 * sr))
+        n = min(seg.shape[1], N - i0)
+        if n <= 0:
+            return
+        seg = seg[:, :n].copy()
+        a = max(1, int(fin * sr))
+        seg[:, :a] *= np.linspace(0, 1, a) ** 1.6
+        if fout_at is not None:
+            j0 = int((fout_at - t0) * sr); j1 = min(n, j0 + int(fout * sr))
+            if 0 <= j0 < n:
+                seg[:, j0:j1] *= np.linspace(1, 0, j1 - j0) ** 1.6
+                seg[:, j1:] = 0
+        seg /= max(1e-9, np.abs(seg).max())
+        out[:, i0:i0 + n] += seg
+
+    fin = next(s for s in scenes if s["id"] == "finale")
+    body = [s for s in scenes if s["id"] not in ("finale", "credits")]
+    for k, s in enumerate(body):
+        a = max(0.0, s["start"] - (0.0 if k == 0 else 1.2))
+        b = body[k + 1]["start"] + 1.2 if k + 1 < len(body) else fin["start"] + 1.2
+        if s["id"] == "open" and "oT" in cue:
+            b = cue["oT"]["end"] + 0.8           # 片名卡停留时收住，第 01 章重新起
+        dur = b - a + 3.0
+        seg = compose_plan(dur, 3 if k else 2, 999, 999)
+        place(seg, a, 0.05 if k == 0 else 1.6, b - 0.4, 2.2)
+    # 终章与片尾：一段带最高处
+    a = fin["start"] - 1.0
+    dur = total - a + 0.5
+    B = bar_of(cue["z12"]["start"] - a) if "z12" in cue else int(dur / BAR * 0.6)
+    P = bar_of(cue["z16"]["start"] - a) if "z16" in cue else int(dur / BAR * 0.8)
+    P = max(P, B + 4)
+    seg = compose_plan(dur, 2, B, P)
+    place(seg, a, 1.8, None, 0)
+    return out / max(1e-9, np.abs(out).max())
