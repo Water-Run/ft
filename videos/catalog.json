@@ -136,7 +136,7 @@
     {"slug": "tmux", "series": "in-seconds", "title": {"zh": "128 秒关于 Tmux：是什么，怎么用，如何实现的"}, "languages": ["zh", "en"], "status": "delivered"},
     {"slug": "gps", "series": "in-seconds", "title": {"zh": "150 秒学会 GPS 的工作原理"}},
     {"slug": "model-parameters", "series": "in-seconds", "title": {"zh": "96 秒速通模型的各个参数", "en": "Model Parameters in 96 Seconds"}, "status": "planned"},
-    {"slug": "virtual-machine-types", "series": "in-seconds", "title": {"zh": "192 秒了解虚拟机：第一类、第二类与进程虚拟机", "en": "Virtual Machines in 192 Seconds: Type 1, Type 2, and Process Virtual Machines"}, "status": "in-progress"},
+    {"slug": "virtual-machine-types", "series": "in-seconds", "title": {"zh": "192 秒了解虚拟机：第一类、第二类与进程虚拟机", "en": "Virtual Machines in 192 Seconds: Type 1, Type 2, and Process Virtual Machines"}, "status": "delivered"},
     {"slug": "harness", "series": "in-seconds", "title": {"zh": "150 秒了解 Agent 的手：Harness"}, "status": "delivered", "note": "2026-10-31 策划者改题：由《192 秒了解 LLM 的手：Harness 是什么，怎么工作的？》改为 150 秒、只做中文，回到首集 2FA 的瑞士风。"},
     {"slug": "web-login", "series": "in-seconds", "title": {"zh": "200 秒了解 Web 登录机制：怎么验证你是你", "en": "Web Login in 200 Seconds: How a Site Checks That You Are You"}, "languages": ["zh", "en"], "status": "delivered"},
     {"slug": "http-status-codes", "series": "in-seconds", "title": {"zh": "96 秒了解 HTTP 状态码", "en": "HTTP Status Codes in 96 Seconds"}, "languages": ["zh", "en"], "status": "delivered"},

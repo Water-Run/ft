@@ -63,7 +63,7 @@
 | 10 | 128 秒关于 Tmux：是什么，怎么用，如何实现的 | zh + en | 已成片 | [`tmux`](tmux/) |
 | 11 | 150 秒学会 GPS 的工作原理 | zh | 计划中 | `gps` |
 | 12 | 96 秒速通模型的各个参数 | zh | 计划中 | [`model-parameters`](model-parameters/) |
-| 13 | 192 秒了解虚拟机：第一类、第二类与进程虚拟机 | zh | 制作中 | [`virtual-machine-types`](virtual-machine-types/) |
+| 13 | 192 秒了解虚拟机：第一类、第二类与进程虚拟机 | zh | 已成片 | [`virtual-machine-types`](virtual-machine-types/) |
 | 14 | 150 秒了解 Agent 的手：Harness | zh | 已成片 | [`harness`](harness/) |
 | 15 | 200 秒了解 Web 登录机制：怎么验证你是你 | zh + en | 已成片 | [`web-login`](web-login/) |
 | 16 | 96 秒了解 HTTP 状态码 | zh + en | 已成片 | [`http-status-codes`](http-status-codes/) |

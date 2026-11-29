@@ -4,7 +4,9 @@
 
 ## 状态
 
-成片已出，待策划者看片（2026-11-29 深夜至 30 日凌晨）。策划者看过预览 r7 后提了两处意见并要求出成片：去掉左上角的「示意」，「这叫第二类」改成「这叫第二类虚拟机」、第一类同样。制作方（Claude Fable 5.2）据此改出第 11 稿（`5958362c…`）、重配这两句，走完混音、正式渲染、封装、封面与 `check.js --final`，结果与没听、没看的范围见下文「交付」。**还没有登记交付**：`project.json` 的 `stage` 停在 `accept`，片单未同步，等策划者看过成片明确同意后再登记（[发布与收尾](../../../docs/guides/release.md)）。此前各轮：第 8–9 稿与预览 r1–r6 由 Claude Opus 5.5 制作，第 10 稿与预览 r7 由 Claude Fable 5.2 制作，经过见[校对记录](review/NOTES.md)。
+2026-11-30：**已发布**（哔哩哔哩 <https://www.bilibili.com/video/BV1hf12zEEHg>，2026-11-30 00:10，标题「192 秒了解虚拟机：第一类、第二类与进程虚拟机」，时长 192 秒，归入合集「速通教学」，简介给出仓库地址 <https://github.com/Water-Run/ft>；页面信息取自平台公开接口）。策划者在会话中给出该链接并要求推送，没有另写意见，按[发布与收尾](../../../docs/guides/release.md)，交付与发布一起登记，片单同步。**按发布后冻结：成片与制作源码不再改动，只收集反馈。** 平台上的视频与本地 `out/virtual-machine-types-zh-1080p60.mp4` 是否为同一文件，未核；简介是否写明 GPL-3.0-or-later 与本片目录的直达地址，接口返回的简介里只见仓库地址；YouTube 未告知，未核。「交付」里记为 `open` 的三条声音规则，策划者发布时没有另写意见。
+
+成片前的经过：策划者看过预览 r7 后提了两处意见并要求出成片：去掉左上角的「示意」，「这叫第二类」改成「这叫第二类虚拟机」、第一类同样。制作方（Claude Fable 5.2）据此改出第 11 稿（`5958362c…`）、重配这两句，走完混音、正式渲染、封装、封面与 `check.js --final`，结果与没听、没看的范围见下文「交付」。此前各轮：第 8–9 稿与预览 r1–r6 由 Claude Opus 5.5 制作，第 10 稿与预览 r7 由 Claude Fable 5.2 制作，经过见[校对记录](review/NOTES.md)。
 
 成片在本地 `out/virtual-machine-types-zh-1080p60.mp4`（生成物，不入库；用「交接」里的命令重出）· [事实表](research/FACTS.md) · [材料与徽标出处](research/MATERIALS.md) · [校对记录](review/NOTES.md) · [经验规则复核](review/lessons.json)
 
@@ -127,16 +129,22 @@ r4 之后的同一会话里：
 - **成片审查中改掉的。** 出第一版成片后跑 `overlap.js` 查出「第一类虚拟机」注解改词后折成三行、底边贴住下面的标签，加宽后重渲；`margin.js` 查出右上角的问题与「同一份数据」标签越过安全边距 3–6 像素，一并收回。预览阶段改掉的见 `review/NOTES.md`「预览 r7」。
 - **看过、听过的范围。** 模型只能看抽帧，不能连续播放，也听不到声音。看过：每句说完时的总览图 44 帧、每 3 秒一帧 64 帧（源页面，第 10 稿），第一版成片 MP4 每 4 秒抽一帧 48 帧，两处新换段逐 0.1 秒各 12 帧，封面两种比例；最后一版成片与第一版只差上面三处修正，用 `look.js` 核对过这三处，没有再整片抽帧。与同系列 ttft、github-collaboration 两部成片各三帧并排比过版式。没有做：按正常速度连续观看；任何试听；与官方页面截图并排比对（画面上的窗口是示意，不临摹产品界面）。
 - **Credit 核对。** 名单取自 `project.json` 的 `credits`：策划 WaterRun；GPT-6.2-Sol（取证、第 1 稿、视觉与审片页，据 2026-11-18 的记录）；Claude Opus 5.5（第 2–9 稿、场景、配乐、预览 r1–r6，据 NOTES 与提交记录）；Claude Fable 5.2（第 10–11 稿、VMware 取证、徽标、预览 r7 与成片，本会话）；Microsoft neural TTS 与 Whisper small。片尾在 184–192 秒，`look.js z1` 看过版面：七行都在，没有旁白。GPT-6.2-Sol 与 Claude Opus 5.5 的分工我只对照了仓库里的记录，没有别的途径核实。
-- **开源交付。** GPL-3.0-or-later。源码在 `github.com/Water-Run/ft` 的 `videos/in-seconds/virtual-machine-types/`，对应版本是包含本节的那次提交（本机已提交，**尚未推送**）；成片、配音缓存与取证原页是生成物或第三方材料，不入库。第三方材料：八个徽标文件随源码入库，商标权属于各自所有者，不随 GPL 授出，逐个的出处与许可见 [research/MATERIALS.md](research/MATERIALS.md)；字体是 OFL 的 Noto Sans SC、Inter、JetBrains Mono；配音由在线语音服务合成，发布前请确认其使用条款。
+- **开源交付。** GPL-3.0-or-later。源码在 `github.com/Water-Run/ft` 的 `videos/in-seconds/virtual-machine-types/`，对应版本是包含本节的那次提交（`679c904`，登记发布时一并推送）；成片、配音缓存与取证原页是生成物或第三方材料，不入库。第三方材料：八个徽标文件随源码入库，商标权属于各自所有者，不随 GPL 授出，逐个的出处与许可见 [research/MATERIALS.md](research/MATERIALS.md)；字体是 OFL 的 Noto Sans SC、Inter、JetBrains Mono；配音由在线语音服务合成，发布前请确认其使用条款。
 - **取舍，以及留给策划者定的。**
   - 第一类从 Xen 换成 ESX、删去 Dom0 三句，是制作方为了让主例子留在 VMware 一家、并给「平时说的虚拟机」腾时间作的取舍；策划者看过 r7 没有提出异议。
   - JVM 的徽标用的是 Java 的吉祥物 Duke，不是咖啡杯（没有找到可放进公开仓库的许可依据）；Docker 用的是 2026 年的现行标识，不是蓝色鲸鱼。
   - x5 为守住一行字幕删去「直接」二字，策划者没有逐字看过。
   - 「示意」角标按策划者要求去掉，与仓库标准（示意图应标明）不一致，以策划者的要求为准。
   - 画面上保留的 DENSE 提示：JVM 演示四条指令时同屏约 34 段文字（字节码四行、栈、两条注解与左边压暗的那台电脑），r1 起一直保留。
-- **未做或未通过。** `check.js --final` 的空画面一项未通过，策划者接受（见上）。交付尚未登记（等策划者同意）；片单的生成物在本轮之前就落后于源头，登记交付时一并同步。没有安装 Workstation 或 ESX 实测，两场是按官方文档画的示意。
+- **未做或未通过。** `check.js --final` 的空画面一项未通过，策划者接受（见上）。交付与发布已于 2026-11-30 一起登记，片单已同步。没有安装 Workstation 或 ESX 实测，两场是按官方文档画的示意。
+
+## 评价与复盘
+
+尚无策划者评分与评论记录。
 
 ## 交接
+
+已发布并冻结（见「状态」）。之后只做：收集评价与评论、记入「评价与复盘」；补登记确已发生的发布（YouTube 等，以平台实际链接为准）。重做需要策划者明确要求（[发布后冻结](../../../docs/guides/release.md#发布后冻结)）。下面的命令留作复现记录。
 
 可编辑源码使用 GPL-3.0-or-later。旁白源在 `src/js/script.js`，场景在 `src/js/scenes/`，部件在 `src/js/parts.js`，徽标铭牌也在 `parts.js`（`lg()`、`nm()`，图片在 `src/img/`），器件（芯片、内存条、磁盘与它们的虚线版）在 `src/js/devices.js`，常驻元素与换场在 `src/js/config.js`，配乐在 `tools/music.py`，封面在 `src/cover.html`。审片页与陈列页的源（`src/design/`、`tools/build_*.js`、`tools/audition_audio.py`）保留作记录。
 

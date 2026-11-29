@@ -81,8 +81,8 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "accept",
-  "next": "成片已出（第 11 稿），README「交付」已写；待 WaterRun 看成片并明确同意后登记交付（stage 改 delivered、填 delivery、同步片单），再发布。读音、配乐与音效的听感未经人耳核对",
+  "stage": "released",
+  "next": "已发布：哔哩哔哩 BV1hf12zEEHg（2026-11-30 00:10），交付与发布一起登记（策划者给出链接并要求推送，没有另写意见）；YouTube 未告知、未核。发布后冻结，只收集反馈",
   "credits": {
     "planner": "WaterRun",
     "repository": "https://github.com/Water-Run/ft",
@@ -139,5 +139,20 @@
   "review": {
     "required": true,
     "reviewer": "WaterRun"
-  }
+  },
+  "delivery": {
+    "date": "2026-11-30",
+    "duration": {
+      "zh": 192.0
+    }
+  },
+  "release": [
+    {
+      "platform": "哔哩哔哩",
+      "url": "https://www.bilibili.com/video/BV1hf12zEEHg",
+      "date": "2026-11-30",
+      "title": "192 秒了解虚拟机：第一类、第二类与进程虚拟机",
+      "lang": "zh"
+    }
+  ]
 }
