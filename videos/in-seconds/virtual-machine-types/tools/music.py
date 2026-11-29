@@ -121,7 +121,7 @@ def compose(ctx):
 
     title = cue.get("title")
     steps = span("j6", "j9", 0.3)                 # 跟着四条指令算 2 + 3
-    lift = cue.get("c8")
+    lift = cue.get("c9")
     outro_t = next((s["start"] for s in scenes if s["id"] == "outro"), total - 8)
 
     def in_(span_, t):

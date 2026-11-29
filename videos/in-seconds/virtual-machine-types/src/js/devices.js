@@ -134,7 +134,7 @@ function machine(parent, x, y, w, o = {}) {
 }
 
 // ── 虚拟硬件条：一条虚线板，左边「虚拟硬件」，右边三样器件的虚线版 ──
-// 返回 { el, cpu, ram, disk, dev, top(k) }；which 决定画哪几样（Dom0 不画磁盘）
+// 返回 { el, cpu, ram, disk, dev, top(k) }；which 决定画哪几样
 // o.ox、o.oy：父元素自己在 world 里的内边框原点（虚拟机卡里用），器件坐标按 world 给出
 function vhwBar(parent, x, y, w, hh = 70, which = ['vCPU', '内存', '磁盘'], o = {}) {
   const bar = board(parent, { x, y, w, h: hh, name: o.name || '虚拟硬件', kind: 'vhw' });

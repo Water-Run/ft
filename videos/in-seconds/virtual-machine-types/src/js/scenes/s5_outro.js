@@ -12,7 +12,7 @@ scene('outro', ({ root, s }) => {
   slam(big, t0, { from: 1.15, d: 0.4 }); sfx('thud', t0 + 0.05, { g: 0.7, p: -0.4 });
   fadeIn(line, t0 + 0.3, { x: -20, y: 0 }); fadeIn(sub, t0 + 0.45, { x: -20, y: 0 });
   // 一摞小板：从硬件往上
-  const stack = [['物理硬件', 'hw'], ['监控器', 'mon'], ['Linux', 'guest'], ['JVM', 'mon']];
+  const stack = [['物理硬件', 'hw'], ['监控器', 'mon'], [nm('linux', 'Linux', 46), 'guest'], [nm('java', 'JVM', 46), 'mon']];
   stack.forEach(([n, k], i) => {
     const b = k === 'hw' ? machine(world, 126, 806, 420, { h: 84, labels: false }).el : board(world, { x: 126, y: 820 - i * 84, w: 420, h: 70, name: n, kind: k, sm: true });
     dropIn(b, t0 + 0.4 + i * 0.12, { y: -40 });
@@ -26,19 +26,19 @@ scene('outro', ({ root, s }) => {
     ['开源视频 · ' + ((window.PROJECT && window.PROJECT.license) || 'GPL-3.0-or-later'), String(C.repository || '').replace(/^https:\/\//, '').replace(/\/$/, '')],
   ];
   const RX = 1000, RW = 820;
-  let y = 120;
+  let y = 92;
   rows.forEach(([k, v], i) => {
     const last = i === rows.length - 1;
     const rule = blk(world, '', RX, y, RW, last ? 6 : 3); rule.style.background = last ? 'var(--ac)' : 'var(--line)';
-    const a = h('div', 'abs t-n muted', world, k); px(a, RX, y + 12, RW); css(a, { fontSize: '26px', lineHeight: '1.35', whiteSpace: 'normal' });
-    const b = h('div', 'abs t-4', world, v); px(b, RX, 0); css(b, { fontSize: last ? '36px' : '40px' });
+    const a = h('div', 'abs t-n muted', world, k); px(a, RX, y + 12, RW); css(a, { fontSize: '25px', lineHeight: '1.35', whiteSpace: 'normal' });
+    const b = h('div', 'abs t-4', world, v); px(b, RX, 0); css(b, { fontSize: last ? '34px' : '36px' });
     if (last) { b.classList.add('mono', 'ac'); b.style.fontWeight = 700; }
     const ah = a.offsetHeight;
-    b.style.top = (y + 18 + ah) + 'px';
+    b.style.top = (y + 14 + ah) + 'px';
     const tt = t0 + 0.2 + i * 0.12;
     wipeIn(rule, tt, 'l', 0.35); fadeIn(a, tt + 0.05, { x: -14, y: 0 }); fadeIn(b, tt + 0.12, { x: -14, y: 0 });
     sfx(last ? 'chime' : 'tick', tt, { g: last ? 0.6 : 0.6, p: 0.4 });
-    y += 18 + ah + 58 + 22;
+    y += 14 + ah + 48 + 16;
   });
   cam.track(s.start, { x: 960, y: VH / 2, z: 1 }, [[s.start + 0.5, { x: 976 }, s.end - s.start - 0.6, { ease: 'none', sfx: false }]]);
 });

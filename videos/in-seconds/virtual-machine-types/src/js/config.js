@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 // 引擎配置：字体、颜色、节拍网格、常驻元素（字幕带与秒尺、剩余秒数、右上角挂着的开头那个问题）、换场。
-// 右上角：「VirtualBox 里的 Linux =? JVM」。讲到哪一个，哪一个亮；起了名字就换成名字；回答开头时「=?」变成「≠」。
+// 右上角：「VMware 里的 Linux =? JVM」，各带自己的徽标。讲到哪一个，哪一个亮；起了名字就换成名字（徽标留着）；回答开头时「=?」变成「≠」。
 document.documentElement.classList.add(LANG);
 window.PALETTE = { ink: '#e8eee3', ac: '#c6ed90', acink: '#192318', amber: '#f0b45a', line: '#536257', steel: '#9aa79c', guest: '#7f9a7c', muted: '#b5c0b7', base: '#151b19', deep: '#1b231e' };
 const C = window.PALETTE;
@@ -49,7 +49,7 @@ window.ENGINE = {
     window.HUD = { left, right: q };
     const outro = L.scenes.find((x) => x.id === 'outro'), sc = (id) => L.scenes.find((x) => x.id === id);
     const tShow = L.cues.o4.start - 0.3, tFirst = T('o4', '第一个') - 0.1;
-    const tNameA = T('o9', '系统虚拟机') - 0.1, tNameB = T('j11', '进程虚拟机') - 0.1, tNe = T('c1', '不是一回事') - 0.1;
+    const tNameA = T('o9', '系统虚拟机') - 0.1, tNameB = T('j11', '进程虚拟机') - 0.1, tNe = T('c1', '差得很远') - 0.1;
     const tB = sc('process').start, tBoth = sc('compare').start;
     // 换字时先淡下去再回来（0.3 秒），亮灭用 0.35 秒过渡：都只由 t 决定
     const dip = (t, t0) => clamp(Math.abs(t - t0) / 0.15);
@@ -65,8 +65,8 @@ window.ENGINE = {
       set(q, 'vis', vis, (e, v) => { e.style.visibility = v ? 'visible' : 'hidden'; });
       if (!vis) return;
       q.style.opacity = Math.min(clamp((t - tShow) / 0.4), clamp((outro.start - t) / 0.3)).toFixed(3);
-      set(qa, 'a', t < tNameA ? 'VirtualBox 里的 Linux' : '系统虚拟机', (e, v) => { e.textContent = v; });
-      set(qb, 'b', t < tNameB ? 'JVM' : '进程虚拟机', (e, v) => { e.textContent = v; });
+      set(qa, 'a', t < tNameA ? lg('vmws', 34, 3) + 'VMware 里的' + lg('linux', 34, 3) + 'Linux' : lg('vmws', 34, 3) + '系统虚拟机', (e, v) => { e.innerHTML = v; });
+      set(qb, 'b', t < tNameB ? lg('java', 34, 3) + 'JVM' : lg('java', 34, 3) + '进程虚拟机', (e, v) => { e.innerHTML = v; });
       set(qop, 'op', t < tNe ? '=?' : '≠', (e, v) => { e.textContent = v; });
       // 亮：第一个从「先看第一个」亮到 JVM 一场开始；第二个从 JVM 一场亮到结束；回答开头时两个都亮
       const onA = t < tB ? ramp(t, tFirst) : (t < tBoth ? 1 - ramp(t, tB) : ramp(t, tBoth));

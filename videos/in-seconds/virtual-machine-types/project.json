@@ -82,7 +82,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "preview",
-  "next": "预览 r6 待 WaterRun 看片（第 9 稿，r6 修映射线、两条注解与封面，见 review/NOTES.md「预览 r6」）；同意后出正式片（audio → render → finish → covers → check --final，并填 review/lessons.json）。第 9 稿的多音字与配乐、音效听感待人耳核对",
+  "next": "预览 r7 待 WaterRun 看片（第 10 稿：主例子改用 VMware、真实徽标、点明平时说的虚拟机，见 review/NOTES.md「第 10 稿」「预览 r7」）；同意后出正式片（audio → render → finish → covers → check --final，并填 review/lessons.json）。第 10 稿的读音与配乐、音效听感待人耳核对",
   "credits": {
     "planner": "WaterRun",
     "repository": "https://github.com/Water-Run/ft",
@@ -100,13 +100,23 @@
       {
         "name": "Claude Opus 5.5",
         "roles": [
-          "文案诘问与第 2–8 稿",
+          "文案诘问与第 2–9 稿",
           "取证复核",
           "关键帧补画",
           "配乐「金属机架」",
           "审片页第 2 版与定稿陈列页",
           "场景实现",
           "混音与预览"
+        ]
+      },
+      {
+        "name": "Claude Fable 5.2",
+        "roles": [
+          "第 10 稿（主例子改用 VMware）",
+          "VMware 取证",
+          "徽标铭牌",
+          "第一类与对比两场重做",
+          "预览 r7"
         ]
       }
     ],

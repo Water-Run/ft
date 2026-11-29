@@ -7,7 +7,7 @@
 <style>
   /* SPDX-License-Identifier: GPL-3.0-or-later
      投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200。kit/tools/covers.js 按 2 倍像素出图。
-     与正片同一套「机柜剖面」：左边秒数与片名，右边是片尾那一摞（硬件、Windows、VirtualBox、Linux 客体、JVM），硬件与虚拟硬件画成和正片相同的器件。
+     与正片同一套「机柜剖面」：左边秒数与片名，右边是片尾那一摞（硬件、Windows、VMware Workstation、Linux 客体、JVM），硬件与虚拟硬件画成和正片相同的器件；板名前是产品自己的徽标（img/，出处见 research/MATERIALS.md）。
      4:3 是重新排布（字与机柜都缩小、仍是左右两栏），不是裁切。底部约 15% 不放文字：投稿平台会在那里叠时长与标题。 */
   :root { --base: #151b19; --deep: #1b231e; --plate: #232c26; --line: #536257; --ink: #e8eee3; --muted: #b5c0b7; --ac: #c6ed90; --acink: #192318; --acsub: #31452a; --steel: #9aa79c; --guest: #7f9a7c; }
   html, body, #stage { width: var(--W); height: var(--H); }
@@ -21,7 +21,9 @@
   .sub { font: 700 50px/1.3 "Sans SC"; color: var(--muted); }
   .rack { position: absolute; }
   .b { position: absolute; left: 0; height: 104px; border: 3px solid var(--line); background: var(--plate); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
-  .b b { font: 800 48px "Inter", "Sans SC"; }
+  .b b { font: 800 48px "Inter", "Sans SC"; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap; }
+  .lg { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; background: var(--ink); border: 2px solid var(--line); }
+  .lg img { display: block; }
   .b span { font: 600 32px "Sans SC"; color: var(--muted); }
   .b.mon { background: var(--ac); border-color: var(--ac); }
   .b.mon b { color: var(--acink); }
@@ -51,10 +53,14 @@
   document.documentElement.className = wide ? 'r169' : 'r43';
   const rack = document.getElementById('rack'), W = wide ? 700 : 620;
   const add = (cls, y, name, sub, x = 0, w = W) => { const e = document.createElement('div'); e.className = 'b ' + cls; Object.assign(e.style, { top: y + 'px', left: x + 'px', width: w + 'px' }); e.innerHTML = `<b>${name}</b>${sub ? `<span>${sub}</span>` : ''}`; rack.appendChild(e); return e; };
+  // 徽标铭牌（与正片 parts.js 的 lg 同一画法）：浅色方牌上放产品自己的徽标，不改色
+  const LOGOS = { windows: ['windows.svg', 1], linux: ['linux-tux.svg', 216 / 256], vmws: ['vmware-workstation.svg', 605 / 604], java: ['java-duke.svg', 225.938 / 407.407] };
+  const lg = (k, hh = 64) => { const [f, ar] = LOGOS[k], p = 7, ih = hh - p * 2, iw = Math.round(ih * ar); return `<i class="lg" style="width:${Math.max(hh, iw + p * 2)}px;height:${hh}px"><img src="img/${f}" alt="" style="width:${iw}px;height:${ih}px"></i>`; };
+  const logosReady = Object.values(LOGOS).map(([f]) => new Promise((res) => { const im = new Image(); im.onload = res; im.onerror = res; im.src = 'img/' + f; }));
   // 自下而上：硬件、宿主系统、监控器、虚拟机（Linux 客体与虚拟硬件，里面跑着 JVM）
   const P = wide ? 128 : 116;
   // 器件与正片同一画法（js/devices.js 的静态版）：CPU 是带针脚的芯片，内存条上一排格子，磁盘分扇区；虚拟硬件是虚线版。
-  // 颜色取片尾那一刻：真内存条上 Windows 灰、VirtualBox 两格青柠、客体四格；虚拟内存条里 JVM 两格青柠；disk.vdi 在真磁盘上是 Windows 的一格
+  // 颜色取片尾那一刻：真内存条上 Windows 灰、VMware Workstation 两格青柠、客体四格；虚拟内存条里 JVM 两格青柠；Linux.vmdk 在真磁盘上是 Windows 的一格
   const COL = { muted: '#b5c0b7', guest: '#7f9a7c', ac: '#c6ed90', line: '#536257', steel: '#9aa79c', base: '#151b19' };
   const el = (tag, parent, st) => { const e = document.createElement(tag); e.style.position = 'absolute'; Object.assign(e.style, st); parent.appendChild(e); return e; };
   const pxs = (x, y, w, h) => ({ left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
@@ -97,15 +103,15 @@
   }
   const hw = add('hw', 5 * P + 24, '物理硬件', '');
   devices(hw, W, 104, 8, { S: wide ? 50 : 44, RW: wide ? 230 : 150, RH: 52, D: 62, cells: ['muted', 'muted', 'muted', 'ac', 'ac', 'guest', 'guest', 'guest', 'guest', null], sec: [null, null, 'muted'], die: COL.guest });
-  add('', 4 * P + 24, 'Windows', '宿主系统');
-  add('mon', 3 * P + 24, 'VirtualBox', '第二类');
+  add('', 4 * P + 24, lg('windows') + 'Windows', '宿主系统');
+  add('mon', 3 * P + 24, lg('vmws') + 'VMware Workstation', '第二类').querySelector('b').style.fontSize = wide ? '40px' : '34px';
   const vm = document.createElement('div'); vm.className = 'vm'; Object.assign(vm.style, { left: '0px', top: '0px', width: W + 'px', height: (3 * P + 2) + 'px' }); rack.appendChild(vm);
-  add('mon', 14, 'JVM', '进程虚拟机', 14, W - 28);
-  add('guest', P + 14, 'Linux', '客体系统', 14, W - 28);
+  add('mon', 14, lg('java') + 'JVM', '进程虚拟机', 14, W - 28);
+  add('guest', P + 14, lg('linux') + 'Linux', '客体系统', 14, W - 28);
   const vh = add('', 2 * P + 14, '虚拟硬件', '', 14, W - 28); Object.assign(vh.style, { borderStyle: 'dashed', borderColor: 'var(--guest)', background: 'var(--base)', height: '90px' }); vh.querySelector('b').style.cssText = 'font-size:38px;color:var(--muted);font-weight:600';
   devices(vh, W - 28, 90, 0, { v: true, S: 40, RW: wide ? 200 : 150, RH: 44, D: 50, cells: ['ac', 'ac', 'guest', 'guest', 'guest', 'guest'], sec: [null, 'guest'], die: COL.ac });
   const sample = document.getElementById('stage').textContent;
-  Promise.all([document.fonts.load('900 40px "Sans SC"', sample), document.fonts.load('700 40px "Sans SC"', sample), document.fonts.load('800 40px "Inter"', sample), document.fonts.load('800 40px "Mono"', sample)])
+  Promise.all([...logosReady, document.fonts.load('900 40px "Sans SC"', sample), document.fonts.load('700 40px "Sans SC"', sample), document.fonts.load('800 40px "Inter"', sample), document.fonts.load('800 40px "Mono"', sample)])
     .then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });
 </script>
 </body>

@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "8d4a76c482db59f8f3649cd7838fd607782d4b028403d00042a2d064f47b047d",
+      "content_sha256": "bcc46b53361adab9e64ba636f5826526673e770b02966a81c37461befae6caa9",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-11-28T22:20:00+08:00",
-      "evidence": "review/NOTES.md「明确确认」2026-11-28 第 9 稿：WaterRun 看过 r4 后授权制作方自主改稿、直接配音（「好好自主改改文案,不要问我」）；授权自主定稿，非逐句阅读确认"
+      "confirmed_at": "2026-11-29T22:37:00+08:00",
+      "evidence": "review/NOTES.md「明确确认」2026-11-29 第 10 稿：WaterRun 提出三条修改要求并授权制作方自主改稿、直接配音出预览（「你可以自主的修改稿件, 给我新版本Preview」「自主完成, 给我新版本Preview」）；授权自主定稿，非逐句阅读确认"
     }
   }
 }

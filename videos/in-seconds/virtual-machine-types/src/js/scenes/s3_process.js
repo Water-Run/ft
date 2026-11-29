@@ -10,7 +10,7 @@ scene('process', ({ root, s }) => {
   const LX = 140, LW = 760;
   // ── 左：一台普通电脑。硬件、操作系统、上面一排程序 ──
   const M = machine(world, LX, RACK.hwY, LW), hw = M.el;
-  const os = board(world, { x: LX, y: RACK.monY, w: LW, h: 96, name: '操作系统', sub: 'Windows 或 Linux', kind: 'os' });
+  const os = board(world, { x: LX, y: RACK.monY, w: LW, h: 96, name: '操作系统', sub: `${lg('windows', 36, 4)}Windows 或${lg('linux', 36, 3)}Linux`, kind: 'os' });
   fadeIn(hw, s.start + 0.15, { y: 20, d: 0.4 }); fadeIn(os, s.start + 0.3, { y: 20, d: 0.4 });
   // 操作系统占着头两格内存，两个程序各一格；磁盘上装着系统
   M.ram.paint([0, 1], s.start + 0.5, 'muted', { st: 0.06 }); M.cpu.paint(s.start + 0.5, 'muted'); M.disk.paint([4, 5, 6, 7], s.start + 0.3, 'muted', { st: 0, d: 0.01 });
@@ -38,7 +38,7 @@ scene('process', ({ root, s }) => {
   A(ghost).at(tNo, { o: 0, s: 0.4, x: 250, y: 200 }, 0.45, 'in3');
   fadeOut(gq, tNo, { d: 0.25 });
   // JVM 先悬在那台「虚拟机」上方；不用：它落进下面那一排程序里
-  const jvm = board(world, { x: LX + 504, y: rowY, w: 256, h: 96, name: 'JVM', sub: 'java Add', kind: 'os', lit: true, col: true, sm: true });
+  const jvm = board(world, { x: LX + 504, y: rowY, w: 256, h: 96, name: nm('java', 'JVM', 48), sub: 'java Add', kind: 'os', lit: true, col: true, sm: true });
   const tJ0 = Q(T('j1', 'J V M')) - 0.15, tJ = Q(T('j2', 'J V M')) + 0.1;
   A(jvm).from({ o: 0, y: 140 - rowY }).at(tJ0, { o: 1 }, 0.3).at(tJ, { y: 0 }, 0.55, 'back');
   sfx('pop', tJ0, { p: -0.3 }); sfx('thud', tJ + 0.45, { p: -0.3 });
@@ -193,8 +193,8 @@ scene('process', ({ root, s }) => {
   fadeIn(card, t10 + 0.3, { y: 120, s: 1.4, d: 0.45 }); sfx('whoosh', t10 + 0.3, { g: 0.4, p: 0.4 });
   const mini = [['Windows', 1000], ['Linux', 1420]].map(([osName, x], i) => {
     const g = h('div', 'abs', world); px(g, x, 470, 380, 390); g.dataset.name = osName + ' 上的 JVM';
-    const j = board(g, { x: 0, y: 0, w: 380, h: 84, name: 'JVM', kind: 'mon', sm: true });
-    const o = board(g, { x: 0, y: 104, w: 380, h: 84, name: osName, kind: 'os', sm: true });
+    const j = board(g, { x: 0, y: 0, w: 380, h: 84, name: nm('java', 'JVM', 52), kind: 'mon', sm: true });
+    const o = board(g, { x: 0, y: 104, w: 380, h: 84, name: nm(i ? 'linux' : 'windows', osName, 52), kind: 'os', sm: true });
     const hd = machine(g, 0, 208, 380, { h: 84, name: '硬件', labels: false });
     const res = cell(g, D.output, 290, 10, 'ac', 64); css(res, { background: 'var(--amber)' });
     res.dataset.overlapOk = '1';

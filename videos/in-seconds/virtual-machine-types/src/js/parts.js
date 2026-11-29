@@ -8,6 +8,23 @@ const blk = (parent, cls, x, y, w, hh) => { const e = h('div', 'blk ' + cls, par
 const backOut = (k) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
 const EASES = { io3: ease.io3, out3: ease.out3, out5: ease.out5, lin: (k) => k, in3: (k) => k * k * k, back: backOut };
 
+// ── 徽标铭牌：讲到的产品用它自己的徽标（Windows、Linux 的 Tux、VMware Workstation、VMware、Xen Project、Java 的 Duke、Docker、VirtualBox）──
+// 文件在 src/img/，出处与许可见 research/MATERIALS.md。徽标原样使用，不改色；统一垫一块浅色铭牌，深色与彩色的徽标都看得清。
+// lg(名, 铭牌高)：返回一段 HTML，放进板卡的名字里；nm(名, 文字) = 铭牌 + 名字。图片在就绪之前全部载入（window.PENDING）
+const LOGOS = {
+  windows: ['windows.svg', 1, 'Windows'], linux: ['linux-tux.svg', 216 / 256, 'Linux'], vmws: ['vmware-workstation.svg', 605 / 604, 'VMware Workstation'],
+  vmware: ['vmware.svg', 520.2 / 79.3, 'VMware'], xen: ['xen-project.svg', 635 / 250, 'Xen Project'], java: ['java-duke.svg', 225.938 / 407.407, 'Java'],
+  docker: ['docker.svg', 1251.74 / 754.67, 'Docker'], vbox: ['virtualbox.svg', 512 / 437.8, 'VirtualBox'],
+};
+window.PENDING = window.PENDING || [];
+for (const k in LOGOS) { const im = new Image(); window.PENDING.push(new Promise((res) => { im.onload = res; im.onerror = res; })); im.src = 'img/' + LOGOS[k][0]; }
+function lg(k, hh = 56, pad = null) {
+  const [f, ar, name] = LOGOS[k];
+  const p = pad != null ? pad : Math.max(4, Math.round(hh * 0.11)), ih = hh - p * 2, iw = Math.round(ih * ar), w = Math.max(hh, iw + p * 2);
+  return `<i class="lg" data-name="徽标 ${name}" style="width:${w}px;height:${hh}px"><img src="img/${f}" decoding="sync" alt="" style="width:${iw}px;height:${ih}px"></i>`;
+}
+const nm = (k, text, hh) => lg(k, hh) + text;
+
 // ── A(el)：关键帧动画 ──
 // 属性：x、y（相对 left/top 的位移）、s（缩放）、o（不透明度）、cl（擦除揭示的进度 0–1，方向 cd：'l' 'r' 't' 'b' 为起刷的一侧）、
 //       dr（SVG 路径描线的进度 0–1）。A(el).from({ … }) 设起始状态；.at(t, { … }, 时长, 缓动) 加一段。

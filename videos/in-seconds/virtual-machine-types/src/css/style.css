@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* 本片的视觉系统「机柜剖面」：把一台电脑画成机柜的剖面，软件一层层插在硬件上。平涂，不用阴影、渐变、圆角。
    - 板卡 = 一层软件或硬件。最底下是硬件，往上一层压一层；谁压在谁上面，就是谁跑在谁上面。
-   - 青柠色（--ac）只给「造出虚拟机的那一层」：监控器（Xen、VirtualBox）与 JVM。全片不换义。
+   - 青柠色（--ac）只给「造出虚拟机的那一层」：监控器（VMware Workstation、ESX）与 JVM。全片不换义。
    - 钢灰（--steel）是硬件本身；裸金属就是这块钢板上什么系统都没装。
    - 虚线框 = 软件造出来的东西（虚拟硬件、虚拟磁盘）；实线 = 真有其物。
    - 琥珀色（--amber）是正在流动的东西：一次请求、一份数据、一个数。
@@ -68,6 +68,16 @@ body { font-family: "Inter", "Sans SC"; color: var(--ink); }
 .board.sm > .lit > b { font-size: 34px; }
 .board.sm > .lit > span { font-size: 26px; }
 
+/* 徽标铭牌：产品自己的徽标原样放在一块浅色铭牌上（parts.js 的 lg）。徽标不改色；铭牌是本片的方角平涂 */
+.lg { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; background: var(--ink); border: 2px solid var(--line); vertical-align: middle; font-style: normal; }
+.lg img { display: block; }
+.board > b, .lit > b { display: inline-flex; align-items: center; gap: 14px; }
+.board > span .lg, .gloss .lg { margin: 0 8px 0 4px; }
+.panel .hd > span { display: inline-flex; align-items: center; }
+.hd .lg { margin-right: 12px; }
+.withlg { display: flex; align-items: center; }
+.tag .lg { margin-right: 10px; }
+
 /* 芯片：硬件或虚拟硬件上的一格（处理器、内存、磁盘） */
 .chip { position: absolute; border: 2px solid var(--steel); background: var(--base); color: var(--ink); font: 600 28px "Sans SC", "Inter"; display: flex; align-items: center; justify-content: center; }
 .chip.v { border: 2px dashed var(--guest); color: var(--muted); font-size: 26px; }
@@ -120,14 +130,14 @@ body { font-family: "Inter", "Sans SC"; color: var(--ink); }
 /* 片名卡 */
 .titlecard { position: absolute; background: var(--deep); }
 
-/* 常驻层：字幕带、秒尺、剩余秒数、右上角的仪表「离硬件隔几层」 */
+/* 常驻层：字幕带、秒尺、剩余秒数、右上角一直挂着的开头那个问题 */
 .band { position: absolute; left: 0; top: 968px; width: 1920px; height: 112px; background: var(--base); }
 .band svg { position: absolute; left: 0; top: 0; }
 .hud-l { position: absolute; left: 64px; top: 40px; display: flex; align-items: baseline; }
 .hud-l .n { font: 800 46px "Mono"; letter-spacing: -.02em; color: var(--ac); }
 .hud-l .u { font: 700 30px "Inter", "Sans SC"; margin-left: 10px; color: var(--muted); }
 .hud-q { position: absolute; right: 60px; top: 38px; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
-.hud-q .qi { font: 600 26px "Sans SC", "Inter"; color: var(--muted); border: 2px solid var(--line); background: var(--base); padding: 4px 14px; line-height: 1.3; }
+.hud-q .qi { font: 600 26px "Sans SC", "Inter"; color: var(--muted); border: 2px solid var(--line); background: var(--base); padding: 4px 14px; line-height: 1.3; display: inline-flex; align-items: center; gap: 8px; }
 .hud-q .qop { font: 800 32px "Mono"; color: var(--amber); min-width: 44px; text-align: center; }
 
 /* 字幕：压在字幕带上 */
