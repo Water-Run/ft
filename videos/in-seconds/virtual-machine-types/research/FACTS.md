@@ -43,10 +43,10 @@
 | 开场 o9 注解 | 系统虚拟机是软件造出的一整台电脑，能装操作系统 | Smith 与 Nair，第 8 页（system virtual machine 提供完整系统环境）；Oracle VirtualBox 7.2，Virtual Hardware |
 | 开场 o4、o8–o9 | 「拆开」：桌面收成左上角一块屏幕，两条投影线连到下面的 Windows 与硬件两层，表示这是这台电脑里面的分层（示意）。屏幕上那扇 VirtualBox 窗口用虚线连到右上角的虚拟机，再飞进去：窗口里显示的就是这台虚拟机 | Oracle VirtualBox 7.2，Introduction（“Normally, a VM is shown as a window on your computer's desktop.”）；分层见 Smith 与 Nair，第 5 页图 4 |
 | 第二类 v2 | VirtualBox 和浏览器、编辑器排在同一排，都是 Windows 上的程序 | [Oracle VirtualBox 7.2，Portability](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/Introduction.html)（“It can thus run alongside existing applications on that host.”）；Smith 与 Nair，第 14 页 §1.4.1（安装过程类似一般应用程序）。浏览器、编辑器只是示意的普通程序 |
-| 第二类 v3 注解 | 虚拟机监控器（Hypervisor）：造出虚拟机、替它们使用真实硬件的那层软件 | 见上表 v1–v3 行 |
+| 第二类 v3 注解 | 虚拟机监控器（Hypervisor）：掌管硬件的那层软件；客体碰真硬件的操作，由它截下、代为完成（预览 r6 起；r5 是「造出虚拟机、替它们使用真实硬件的那层软件」，与字幕重复） | 见上表 v1–v3 行（Smith 与 Nair 第 13 页 §1.4：VMM 掌管硬件资源，客体涉及共享硬件的特权操作由 VMM 截获、检查并代为完成） |
 | 第二类 v4 注解 | 宿主系统（host）是先装在真电脑上的操作系统，监控器作为它上面的一个程序运行 | Smith 与 Nair，第 8 页（host 术语）、第 14 页 §1.4.1 |
 | 第二类 v6–v7 | 虚拟磁盘的数据存在宿主上的镜像文件 `disk.vdi` 里，「同一份数据」 | 见上表 v5–v7 行（VDI 镜像） |
-| 第二类 v8 注解 | 第二类（Type 2）：监控器装在宿主系统上，底层的事交给宿主系统 | Smith 与 Nair，第 14 页 §1.4.1（“virtualizing software can rely on the host OS to provide device drivers and other lower-level services”） |
+| 第二类 v8 注解 | 第二类（Type 2）：装在宿主系统上的监控器，设备驱动等底层服务由宿主系统提供（预览 r6 起；r5 是「监控器装在宿主系统上，底层的事交给宿主系统」） | Smith 与 Nair，第 14 页 §1.4.1（“virtualizing software can rely on the host OS to provide device drivers and other lower-level services”） |
 | 第一类 x3–x4 | 裸金属（bare metal）：没装任何操作系统的硬件本身；Xen 下面没有操作系统 | 见上表 x1–x4 行 |
 | 第一类 x6 注解 | Dom0 是 Xen 自动启动的管理用虚拟机，通常是 Linux | Xen 4.16 管理指南（“When Xen boots, dom0 is automatically started as well. Dom0 is a virtual machine”）；见上表 x5–x8 行 |
 | 第一类 x8 注解 | 第一类（Type 1）：监控器直接装在硬件上；画面上 Dom0 与客体两台虚拟机并排在 Xen 上 | Xen 项目手册（“All domains, dom0 included, sit directly on the hypervisor”） |

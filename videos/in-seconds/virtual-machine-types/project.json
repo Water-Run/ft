@@ -82,7 +82,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "preview",
-  "next": "预览 r5 待 WaterRun 看片（第 9 稿重排开场与两类、重新配音，见 review/NOTES.md「第 9 稿」「预览 r5」）；按意见出 r6。第 9 稿的多音字与配乐、音效听感待人耳核对",
+  "next": "预览 r6 待 WaterRun 看片（第 9 稿，r6 修映射线、两条注解与封面，见 review/NOTES.md「预览 r6」）；同意后出正式片（audio → render → finish → covers → check --final，并填 review/lessons.json）。第 9 稿的多音字与配乐、音效听感待人耳核对",
   "credits": {
     "planner": "WaterRun",
     "repository": "https://github.com/Water-Run/ft",

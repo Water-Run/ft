@@ -38,7 +38,7 @@ function buildHosted(world) {
   P.brk = h('div', 'blk', world); px(P.brk, 1678, rowY, 20, RACK.monY + 96 - rowY); css(P.brk, { borderTop: '4px solid var(--ac)', borderRight: '4px solid var(--ac)', borderBottom: '4px solid var(--ac)' });
   P.brk.dataset.name = '括号';
   P.k2 = tag(world, '第二类', 1712, rowY + 92);
-  P.gK = gloss(world, '第二类', '<b>第二类</b>（Type 2）：监控器装在宿主系统上，底层的事交给宿主系统', RACK.x, 196, 720);
+  P.gK = gloss(world, '第二类', '<b>第二类</b>（Type 2）：装在宿主系统上的监控器，设备驱动等底层服务由宿主系统提供', RACK.x, 196, 720);
   return P;
 }
 // type2 结尾时的颜色与字：Windows 是宿主系统，VirtualBox 亮着、是监控器；内存条上 VirtualBox 两格、客体四格
@@ -93,7 +93,9 @@ scene('type2', ({ root, s }) => {
   const vbBox = h('div', 'blk', world); px(vbBox, vs.x - 5, vs.y - 5, vs.w + 10, vs.h + 10); css(vbBox, { border: '3px solid var(--ac)' });
   vbBox.dataset.name = 'VirtualBox 的那一段内存';
   fadeIn(vbBox, tMem + 0.5, { y: 0, d: 0.3 });
+  // 映射线垫在 VirtualBox 板下面：从虚拟内存条下来，钻进 VirtualBox、从它底下出来，再穿过 Windows（r5 压在板上，像把板劈成两块）
   const ovB = overlay(world), ovF = overlay(world);
+  world.insertBefore(ovB, vbox); world.insertBefore(ovF, vbox);
   const gy = rowY + 96 + 14, tV5 = Q(T('v5')) - 0.3;
   mapLine(ovB, ovF, [vb.ram.bottom, [vb.ram.cx, gy], [gs.cx, gy], gs.top], tMem, tV5);
   fadeOut(vbBox, tV5, { d: 0.4 });
@@ -101,9 +103,10 @@ scene('type2', ({ root, s }) => {
   rename(vbox, tMon, null, '虚拟机监控器');
   A(vbox.lit).at(tMon - 0.25, { cl: 0.15 }, 0.2, 'io3').at(tMon, { cl: 1 }, 0.3, 'out3');   // 起名时那块板闪回一下：先退下去，再灌满
   sfx('pop', tMon, { g: 0.7, p: 0.4 });
-  const gM = gloss(world, '虚拟机监控器', '<b>虚拟机监控器</b>（Hypervisor）：造出虚拟机、替它们使用真实硬件的那层软件', RACK.x, 160, 740);
+  // 注解不复述字幕：先给定义（掌管硬件的那层软件），再补旁白没说的「截下、代为完成」，下面的写盘正是一例
+  const gM = gloss(world, '虚拟机监控器', '<b>虚拟机监控器</b>（Hypervisor）：掌管硬件的那层软件。<br>客体碰真硬件的操作，由它截下、代为完成', RACK.x, 160, 740);
   fadeIn(gM, tMon + 0.2, { x: -16, y: 0 });
-  fadeOut(gM, Q(T('v6')) - 0.3, { x: -16, d: 0.3 });
+  fadeOut(gM, Q(T('v8')) - 0.3, { x: -16, d: 0.3 });
 
   // ── 这套 Windows，叫宿主系统 ──
   const winSub = winB.querySelector(':scope > span');
@@ -177,7 +180,7 @@ scene('type2', ({ root, s }) => {
   A(brk).at(tBr, { cl: 1 }, 0.4, 'io3'); sfx('tick', tBr, { g: 0.5, p: 0.6 });
   const tK = Q(T('v8', '第二类')) - 0.1;
   A(k2).at(tK, { o: 1 }, 0.15, 'out3').at(tK, { s: 1 }, 0.35, 'back'); sfx('chime', tK, { g: 0.8, p: 0.6 });
-  A(gK).at(tBr + 0.1, { o: 1 }, 0.45, 'out3');
+  A(gK).at(Q(T('v8')) + 0.2, { o: 1 }, 0.45, 'out3');
 
   // 停留：与 open 的结尾同一个机位起步，极慢地向右横移
   cam.track(s.start, { x: 960, y: VH / 2, z: 1 }, [[s.start + 0.7, { x: 984 }, s.end - s.start - 0.8, { ease: 'none', sfx: false }]]);

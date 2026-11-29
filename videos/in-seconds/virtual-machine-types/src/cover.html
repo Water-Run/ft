@@ -7,8 +7,8 @@
 <style>
   /* SPDX-License-Identifier: GPL-3.0-or-later
      投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200。kit/tools/covers.js 按 2 倍像素出图。
-     与正片同一套「机柜剖面」：左边秒数与片名，右边是片尾那一摞（硬件、Windows、VirtualBox、Linux 客体、JVM）。
-     4:3 是重新排布（上字下机柜），不是裁切。底部约 15% 不放文字：投稿平台会在那里叠时长与标题。 */
+     与正片同一套「机柜剖面」：左边秒数与片名，右边是片尾那一摞（硬件、Windows、VirtualBox、Linux 客体、JVM），硬件与虚拟硬件画成和正片相同的器件。
+     4:3 是重新排布（字与机柜都缩小、仍是左右两栏），不是裁切。底部约 15% 不放文字：投稿平台会在那里叠时长与标题。 */
   :root { --base: #151b19; --deep: #1b231e; --plate: #232c26; --line: #536257; --ink: #e8eee3; --muted: #b5c0b7; --ac: #c6ed90; --acink: #192318; --acsub: #31452a; --steel: #9aa79c; --guest: #7f9a7c; }
   html, body, #stage { width: var(--W); height: var(--H); }
   .r169 { --W: 1920px; --H: 1080px; }
@@ -33,10 +33,10 @@
   .r169 .ttl { left: 100px; top: 430px; }
   .r169 .sub { left: 104px; top: 600px; }
   .r169 .rack { left: 1110px; top: 96px; width: 700px; }
-  .r43 .num { left: 80px; top: 70px; font-size: 260px; }
-  .r43 .ttl { left: 84px; top: 330px; font-size: 120px; }
-  .r43 .sub { left: 88px; top: 480px; font-size: 46px; }
-  .r43 .rack { left: 900px; top: 70px; width: 620px; transform-origin: 0 0; }
+  .r43 .num { left: 80px; top: 160px; font-size: 260px; }
+  .r43 .ttl { left: 84px; top: 420px; font-size: 120px; }
+  .r43 .sub { left: 88px; top: 570px; font-size: 46px; }
+  .r43 .rack { left: 900px; top: 160px; width: 620px; transform-origin: 0 0; }
 </style>
 </head>
 <body>
@@ -53,13 +53,57 @@
   const add = (cls, y, name, sub, x = 0, w = W) => { const e = document.createElement('div'); e.className = 'b ' + cls; Object.assign(e.style, { top: y + 'px', left: x + 'px', width: w + 'px' }); e.innerHTML = `<b>${name}</b>${sub ? `<span>${sub}</span>` : ''}`; rack.appendChild(e); return e; };
   // 自下而上：硬件、宿主系统、监控器、虚拟机（Linux 客体与虚拟硬件，里面跑着 JVM）
   const P = wide ? 128 : 116;
-  add('hw', 5 * P + 24, '物理硬件', 'CPU · 内存 · 磁盘');
+  // 器件与正片同一画法（js/devices.js 的静态版）：CPU 是带针脚的芯片，内存条上一排格子，磁盘分扇区；虚拟硬件是虚线版。
+  // 颜色取片尾那一刻：真内存条上 Windows 灰、VirtualBox 两格青柠、客体四格；虚拟内存条里 JVM 两格青柠；disk.vdi 在真磁盘上是 Windows 的一格
+  const COL = { muted: '#b5c0b7', guest: '#7f9a7c', ac: '#c6ed90', line: '#536257', steel: '#9aa79c', base: '#151b19' };
+  const el = (tag, parent, st) => { const e = document.createElement(tag); e.style.position = 'absolute'; Object.assign(e.style, st); parent.appendChild(e); return e; };
+  const pxs = (x, y, w, h) => ({ left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  function cpu(parent, x, y, S, v, fill) {
+    const edge = v ? COL.guest : COL.steel, bs = v ? 'dashed' : 'solid';
+    const e = el('div', parent, { ...pxs(x, y, S, S), border: `3px ${bs} ${edge}`, background: COL.base, boxSizing: 'border-box' });
+    const n = S >= 56 ? 5 : 3, pl = Math.max(5, Math.round(S * 0.11)), pw = Math.max(4, Math.round(S * 0.07));
+    for (let i = 0; i < n; i++) {
+      const o = Math.round(-3 + S * (i + 1) / (n + 1) - pw / 2);
+      [[o, -3 - pl, pw, pl], [o, S - 3, pw, pl], [-3 - pl, o, pl, pw], [S - 3, o, pl, pw]].forEach(([a, b, w, h]) => el('div', e, { ...pxs(a, b, w, h), background: edge }));
+    }
+    const ins = Math.round(S * 0.2);
+    el('div', e, { ...pxs(ins - 3, ins - 3, S - ins * 2, S - ins * 2), border: `2px ${bs} ${v ? COL.guest : COL.line}`, background: fill || 'none', boxSizing: 'border-box' });
+  }
+  function ram(parent, x, y, W, H, fills, v) {
+    const N = fills.length, bs = v ? 'dashed' : 'solid';
+    const e = el('div', parent, { ...pxs(x, y, W, H), border: `3px ${bs} ${v ? COL.guest : COL.steel}`, background: COL.base, boxSizing: 'border-box' });
+    const pad = Math.max(5, Math.round(H * 0.11)), gap = Math.max(3, Math.round(W / N * 0.12)), ch = Math.round(H * (v ? 0.62 : 0.56));
+    const cw = (W - 6 - pad * 2 - gap * (N - 1)) / N;
+    fills.forEach((f, i) => el('div', e, { ...pxs(pad + i * (cw + gap), pad, cw, ch), border: `2px ${bs} ${v ? COL.guest : COL.line}`, background: f ? COL[f] : 'none', boxSizing: 'border-box' }));
+    if (!v) { const ty = pad + ch + Math.max(4, Math.round(H * 0.08)), th = H - 6 - ty - 3, n = Math.floor((W - 30) / 11); for (let i = 0; i < n; i++) { if (Math.abs(i - n * 0.42) < 1.2) continue; el('div', e, { ...pxs(12 + i * 11, ty, 5, Math.max(4, th)), background: COL.steel }); } }
+  }
+  function disk(parent, x, y, D, N, lit, v) {
+    const c = D / 2, r1 = c - 2, r0 = Math.max(6, D * 0.17), step = 360 / N, g = N > 6 ? 3 : 4;
+    const p = (r, a) => [(c + r * Math.cos(a * Math.PI / 180)).toFixed(2), (c + r * Math.sin(a * Math.PI / 180)).toFixed(2)];
+    const wedge = (a0, a1) => { const [x0, y0] = p(r0 + 4, a0), [x1, y1] = p(r1 - 5, a0), [x2, y2] = p(r1 - 5, a1), [x3, y3] = p(r0 + 4, a1); return `M${x0},${y0} L${x1},${y1} A${r1 - 5},${r1 - 5} 0 0 1 ${x2},${y2} L${x3},${y3} A${r0 + 4},${r0 + 4} 0 0 0 ${x0},${y0} Z`; };
+    const dash = (d) => (v ? ` stroke-dasharray="${d}"` : '');
+    let body = `<circle cx="${c}" cy="${c}" r="${r1}" fill="${COL.base}" stroke="${v ? COL.guest : COL.steel}" stroke-width="3"${dash('7 5')}/>`;
+    for (let i = 0; i < N; i++) { const a0 = -90 + i * step + g / 2, a1 = a0 + step - g; body += `<path d="${wedge(a0, a1)}" fill="${lit[i] ? COL[lit[i]] : 'none'}" stroke="${v ? COL.guest : COL.line}" stroke-width="2"${dash('4 4')}/>`; }
+    body += `<circle cx="${c}" cy="${c}" r="${r0 - 2}" fill="${v ? 'none' : COL.steel}" stroke="${v ? COL.guest : COL.steel}" stroke-width="2"${dash('4 3')}/>`;
+    const s = el('div', parent, pxs(x, y, D, D)); s.innerHTML = `<svg width="${D}" height="${D}" viewBox="0 0 ${D} ${D}">${body}</svg>`;
+  }
+  // 三样器件排在一块板的右半边：磁盘靠右，内存条居中，芯片在左
+  function devices(row, rowW, rowH, top, o) {
+    const dx = rowW - 30 - o.D, cy = top + (rowH - top) / 2 - 3;
+    disk(row, dx, cy - o.D / 2, o.D, 8, o.sec, o.v);
+    const rw = o.RW, rx = dx - 26 - rw;
+    ram(row, rx, cy - o.RH / 2, rw, o.RH, o.cells, o.v);
+    cpu(row, rx - 26 - o.S, cy - o.S / 2, o.S, o.v, o.die);
+  }
+  const hw = add('hw', 5 * P + 24, '物理硬件', '');
+  devices(hw, W, 104, 8, { S: wide ? 50 : 44, RW: wide ? 230 : 150, RH: 52, D: 62, cells: ['muted', 'muted', 'muted', 'ac', 'ac', 'guest', 'guest', 'guest', 'guest', null], sec: [null, null, 'muted'], die: COL.guest });
   add('', 4 * P + 24, 'Windows', '宿主系统');
   add('mon', 3 * P + 24, 'VirtualBox', '第二类');
   const vm = document.createElement('div'); vm.className = 'vm'; Object.assign(vm.style, { left: '0px', top: '0px', width: W + 'px', height: (3 * P + 2) + 'px' }); rack.appendChild(vm);
   add('mon', 14, 'JVM', '进程虚拟机', 14, W - 28);
   add('guest', P + 14, 'Linux', '客体系统', 14, W - 28);
   const vh = add('', 2 * P + 14, '虚拟硬件', '', 14, W - 28); Object.assign(vh.style, { borderStyle: 'dashed', borderColor: 'var(--guest)', background: 'var(--base)', height: '90px' }); vh.querySelector('b').style.cssText = 'font-size:38px;color:var(--muted);font-weight:600';
+  devices(vh, W - 28, 90, 0, { v: true, S: 40, RW: wide ? 200 : 150, RH: 44, D: 50, cells: ['ac', 'ac', 'guest', 'guest', 'guest', 'guest'], sec: [null, 'guest'], die: COL.ac });
   const sample = document.getElementById('stage').textContent;
   Promise.all([document.fonts.load('900 40px "Sans SC"', sample), document.fonts.load('700 40px "Sans SC"', sample), document.fonts.load('800 40px "Inter"', sample), document.fonts.load('800 40px "Mono"', sample)])
     .then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });

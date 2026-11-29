@@ -24,7 +24,7 @@ scene('type1', ({ root, s }) => {
   const tWn = Q(T('x1', 'Windows')) - 0.1;
   flash(world, RACK.x, RACK.monY, RACK.w, 96, 'var(--amber)', tWn, 0.45, 0.9, winB);
   const tRm = Q(T('x1', '去掉')) - 0.1;
-  fadeOut(gK, tRm, { x: -16, d: 0.35 });
+  fadeOut(gK, Q(T('x2')) - 0.3, { x: -16, d: 0.35 });   // 第二类的定义留到监控器落下之前，抽走 Windows 时可以对照
   [winB, ...apps].forEach((e, i) => A(e).at(tRm + (i ? 0.06 : 0), { x: 240, o: 0 }, 0.5, 'in3'));
   fadeOut(file, tRm, { d: 0.3 });
   wst.forEach((p) => fadeOut(p, tRm - 0.05, { d: 0.25 }));
@@ -98,7 +98,9 @@ scene('type1', ({ root, s }) => {
 
   // ── Xen 会启动一套负责管理的 Linux：Dom0 落在那个位置上。Xen 给 Dom0 划出三格内存 ──
   // Dom0 只画 vCPU 与内存：Xen 调度它的 vCPU、管它的内存；它通常用自己的驱动直接碰真设备，不画虚拟磁盘
+  // 映射线垫在 Xen 板下面：从虚拟内存条下来，钻进 Xen、从它底下出来落到分给它的格子（r5 压在板上，像把 Xen 劈成几段）
   const ovBack = overlay(world), ovFront = overlay(world);
+  world.insertBefore(ovBack, mon); world.insertBefore(ovFront, mon);
   const gy = RACK.vmY + 202 + 14;
   const dom0 = vmCard(world, { x: RACK.vmX, y: RACK.vmY, w: RACK.vmW, name: 'Dom0', sub: '负责管理的 Linux', labels: ['vCPU', '内存'] });
   const tD = Q(T('x6', '负责管理')) - 0.1;

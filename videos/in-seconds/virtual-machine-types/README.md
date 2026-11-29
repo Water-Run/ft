@@ -4,9 +4,9 @@
 
 ## 状态
 
-预览 r5 已交出（`out/zh/preview-r5.mp4`，960×540、30 fps、有声；r1–r4 是同一天更早的版本）。2026-11-28 的会话（Claude Opus 5.5）担任制作方：按策划者「授权你自主修改文案」把第 7 稿改成第 8 稿（`7a528134…`，授权自主定稿，不是逐句阅读确认），用 `zh-CN-YunxiNeural` 配了全片，做完六个场景、配乐编排与混音，自对抗审查后出了 r1、r2；策划者随后要求再对抗几轮，指出画面是「块+文字 无图形含义」，r3 把硬件改画成器件，「管」「分」「借宿主」都落在内存格子与磁盘扇区上，r4 再理顺 JVM 的亮灭与镜头。策划者看 r4 后指出开场让人「一脸懵逼」，同一会话按授权改出第 9 稿（`8d4a76c4…`，授权自主定稿）并重新配音：开场先拆开开头那台电脑，第二类排到第一类之前，r5 按此重做开场与两类三场。审查经过与没听、没看的范围见[校对记录](review/NOTES.md)「第 9 稿」与「预览 r1」至「预览 r5」。阶段与下一步见 [project.json](project.json)。
+预览 r6 已交出（`out/zh/preview-r6.mp4`，960×540、30 fps、有声；r1–r5 是更早的版本）。2026-11-29 的会话（Claude Opus 5.5，制作方）按策划者「检查虚拟机视频的实现情况, 并推进实现」再过一遍 r5：映射线不再劈开监控器板，两条复述字幕的注解改成定义，封面改画器件；文案与配音不变。2026-11-28 的会话（Claude Opus 5.5）担任制作方：按策划者「授权你自主修改文案」把第 7 稿改成第 8 稿（`7a528134…`，授权自主定稿，不是逐句阅读确认），用 `zh-CN-YunxiNeural` 配了全片，做完六个场景、配乐编排与混音，自对抗审查后出了 r1、r2；策划者随后要求再对抗几轮，指出画面是「块+文字 无图形含义」，r3 把硬件改画成器件，「管」「分」「借宿主」都落在内存格子与磁盘扇区上，r4 再理顺 JVM 的亮灭与镜头。策划者看 r4 后指出开场让人「一脸懵逼」，同一会话按授权改出第 9 稿（`8d4a76c4…`，授权自主定稿）并重新配音：开场先拆开开头那台电脑，第二类排到第一类之前，r5 按此重做开场与两类三场。审查经过与没听、没看的范围见[校对记录](review/NOTES.md)「第 9 稿」与「预览 r1」至「预览 r6」。阶段与下一步见 [project.json](project.json)。
 
-预览 r5 在本地 `out/zh/preview-r5.mp4`（生成物，不入库；用「交接」里的命令重出）· [事实表](research/FACTS.md) · [校对记录](review/NOTES.md)
+预览 r6 在本地 `out/zh/preview-r6.mp4`（生成物，不入库；用「交接」里的命令重出）· [事实表](research/FACTS.md) · [校对记录](review/NOTES.md)
 
 ## 简报
 
@@ -88,7 +88,7 @@ r4 之后的同一会话里：
 ```sh
 python videos/in-seconds/virtual-machine-types/tools/gen_data.py          # 由 research/lab/add.txt 生成 src/js/data.js
 node kit/tools/tts.js videos/in-seconds/virtual-machine-types              # 配音（有缓存时几秒）
-node kit/tools/preview.js videos/in-seconds/virtual-machine-types --lang zh --mix --round r6 --scale 0.5 --fps 30 --gpu 1 --encoder auto
+node kit/tools/preview.js videos/in-seconds/virtual-machine-types --lang zh --mix --round r7 --scale 0.5 --fps 30 --gpu 1 --encoder auto
 node kit/tools/check.js videos/in-seconds/virtual-machine-types
 ```
 
