@@ -1,0 +1,14 @@
+python 3.14.10
+## re.search
+Scan through string looking for a match to the pattern, returning
+a Match object, or None if no match was found.
+
+## re.finditer
+Return an iterator over all non-overlapping matches in the
+string.  For each match, the iterator returns a Match object.
+
+Empty matches are included in the result.
+
+## Pattern.match
+Matches zero or more characters at the beginning of the string.
+

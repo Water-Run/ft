@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><title>方向 A · 荧光笔与模板尺</title>
+<link rel="stylesheet" href="../css/base.css">
+<style>
+/* 方向 A：纸面、墨色与荧光笔。匹配 = 荧光笔涂过；正则 = 一把带槽的模板尺，沿字带滑动 */
+:root { --paper: #EEEBE3; --ink: #15161A; --mute: #6A675F; --hl: #F4D01C; --rule: #CFCBC1; }
+html, body { background: var(--paper); }
+body { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: var(--ink); font-family: "Sans SC"; }
+.mono { font-family: "Mono"; }
+/* 常驻元素 */
+.hud-left { position: absolute; left: 60px; top: 36px; display: flex; align-items: baseline; gap: 8px; }
+.hud-left b { font: 600 64px "Mono"; letter-spacing: -2px; }
+.hud-left span { font: 500 28px "Sans SC"; color: var(--mute); }
+.hud-right { position: absolute; right: 60px; top: 40px; display: flex; align-items: baseline; gap: 22px; }
+.hud-right .g-pat { font: 500 34px "Mono"; background: var(--hl); padding: 2px 12px; }
+.hud-right .g-n { font: 500 28px "Sans SC"; color: var(--mute); }
+.hud-right .g-n b { font: 600 52px "Mono"; color: var(--ink); }
+.band { position: absolute; left: 0; right: 0; top: 968px; height: 112px; background: var(--ink); }
+.ruler { position: absolute; left: 0; right: 0; top: 0; height: 10px; background: #3A3B40; }
+.ruler-done { position: absolute; left: 0; top: 0; bottom: 0; background: var(--hl); }
+.tick { position: absolute; top: 0; width: 2px; height: 10px; background: var(--ink); }
+.tick.major { height: 10px; width: 3px; }
+.caption { position: absolute; left: 0; right: 0; top: 34px; text-align: center; color: var(--paper); font: 500 42px "Sans SC"; }
+.caption em { font-style: normal; color: var(--hl); }
+/* 字带：每个字符一格，上面是位置号 */
+.tape { position: absolute; display: flex; }
+.cell { position: relative; display: flex; align-items: center; justify-content: center; border-left: 2px solid var(--rule); }
+.cell:last-child { border-right: 2px solid var(--rule); }
+.cell .ch { position: relative; z-index: 1; }
+.cell .ix { position: absolute; top: -40px; left: 0; right: 0; text-align: center; font: 500 24px "Mono"; color: var(--mute); }
+.cell.sp .ch { color: transparent; }
+.cell .mark { position: absolute; left: -2px; right: 0; top: 18%; bottom: 18%; background: var(--hl); }
+.cell.hit .mark { display: block; }
+.note { position: absolute; font: 500 30px "Sans SC"; color: var(--ink); }
+.note.mute { color: var(--mute); }
+.bracket { position: absolute; border: 3px solid var(--ink); border-top: none; height: 18px; }
+/* 模板尺 */
+.ruler-bar { position: absolute; background: var(--ink); display: flex; padding: 0 0; }
+.slot { position: relative; display: flex; align-items: center; justify-content: center; color: var(--paper); font: 600 34px "Mono"; border-left: 2px solid #3A3B40; }
+.slot.ok { background: var(--hl); color: var(--ink); }
+.slot.bad { background: var(--paper); color: var(--ink); outline: 4px solid var(--ink); outline-offset: -4px; }
+.slot.idle { color: #9A9894; }
+.pointer { position: absolute; width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent; border-top: 22px solid var(--ink); }
+</style></head>
+<body id="stage">
+<script src="../js/data.js"></script><script src="common.js"></script>
+<script>
+const { D, el, esc, isWide, tokens, hitIndex, chrome, frame } = K;
+const body = document.body;
+function tape(x, y, cw, ch, from, to, spans, fs) {
+  const t = el('div', 'tape', null, body); t.style.left = x + 'px'; t.style.top = y + 'px';
+  for (let i = from; i < to; i++) {
+    const c = D.text[i], sp = c === ' ';
+    const cell = el('div', 'cell' + (sp ? ' sp' : '') + (spans && hitIndex(spans, i) >= 0 ? ' hit' : ''), null, t);
+    cell.style.width = cw + 'px'; cell.style.height = ch + 'px';
+    if (spans && hitIndex(spans, i) >= 0) el('i', 'mark', null, cell);
+    const g = el('span', 'ch', sp ? '·' : esc(c), cell);
+    g.style.font = isWide(c) ? `500 ${fs * 0.92}px "Sans SC"` : `500 ${fs}px "Mono"`;
+    el('span', 'ix', String(i), cell);
+  }
+  return t;
+}
+if (frame === 1) {
+  // 片名卡
+  const big = el('div', 'mono', null, body);
+  Object.assign(big.style, { position: 'absolute', left: '120px', top: '190px', font: '500 132px "Mono"', letterSpacing: '-2px', whiteSpace: 'nowrap' });
+  const groups = [['\\d{4}', 1], ['-', 0], ['\\d{2}', 1], ['-', 0], ['\\d{2}', 1]];
+  big.innerHTML = '<span style="color:var(--mute)">/</span>' + groups.map(([g, h]) => h ? `<span style="background:var(--hl);padding:0 6px">${esc(g)}</span>` : esc(g)).join('') + '<span style="color:var(--mute)">/</span>';
+  const t1 = el('div', null, '<span style="font:700 120px Inter;letter-spacing:-3px">200</span> 秒了解', body);
+  Object.assign(t1.style, { position: 'absolute', left: '124px', top: '430px', font: '700 64px "Sans SC"' });
+  const t2 = el('div', null, '正则表达式', body);
+  Object.assign(t2.style, { position: 'absolute', left: '112px', top: '560px', font: '900 228px "Sans SC"', letterSpacing: '-6px', lineHeight: '1' });
+  tape(1330, 880, 46, 66, 12, 22, D.steps[6].spans, 40);
+  chrome(body, { t: 17.5, pat: '\\d{4}-\\d{2}-\\d{2}', n: 2, cap: '这时候要用的，是<em>正则表达式</em>。' });
+} else if (frame === 2) {
+  // b6：\d{4} 找到三处，订单号的前四位混了进来
+  const hist = el('div', null, null, body); Object.assign(hist.style, { position: 'absolute', left: '120px', top: '170px', display: 'flex', alignItems: 'baseline', gap: '40px' });
+  hist.innerHTML = `<span class="mono" style="font:500 52px Mono;color:var(--mute);text-decoration:line-through">2026</span><span style="font:400 40px Inter;color:var(--mute)">→</span><span class="mono" style="font:500 52px Mono;color:var(--mute)">\\d</span><span style="font:400 40px Inter;color:var(--mute)">→</span>`;
+  const cur = el('div', 'mono', null, hist); cur.style.font = '500 150px Mono';
+  cur.innerHTML = '<span style="color:var(--ink)">\\d</span><span style="background:var(--hl);padding:0 8px">{4}</span>';
+  const a1 = el('div', 'note mute', '任意一个数字', body); Object.assign(a1.style, { left: '560px', top: '372px' });
+  const a2 = el('div', 'note', '前面这个，重复四次', body); Object.assign(a2.style, { left: '770px', top: '372px', fontWeight: 600 });
+  const cw = 42; const x0 = (1920 - cw * D.text.length) / 2;
+  tape(x0, 560, cw, 96, 0, D.text.length, D.steps[2].spans, 40);
+  const br = el('div', 'bracket', null, body); Object.assign(br.style, { left: (x0 + 3 * cw + 4) + 'px', top: '676px', width: (6 * cw - 8) + 'px' });
+  const n1 = el('div', 'note', '订单号的前四位也被划中', body); Object.assign(n1.style, { left: (x0 + 3 * cw - 10) + 'px', top: '712px' });
+  const n2 = el('div', 'note mute', '剩下的「61」不够四个', body); Object.assign(n2.style, { left: (x0 + 3 * cw - 10) + 'px', top: '760px' });
+  [[12, '年份'], [26, '年份']].forEach(([i, s]) => { const n = el('div', 'note mute', s, body); Object.assign(n.style, { left: (x0 + i * cw + 30) + 'px', top: '690px' }); });
+  chrome(body, { t: 75.2, pat: '\\d{4}', n: 3, cap: '现在找的是连着的四个数字，订单号的前四位也混了进来。' });
+} else {
+  // e4：起点在 3，前四段对上，第五段要横杠，这里却是 6
+  const cw = 76, from = 0, to = 22; const x0 = (1920 - cw * (to - from)) / 2, y = 330;
+  tape(x0, y, cw, 120, from, to, [[3, 7]], 56);
+  const row = D.scan.find((r) => r.pos === 3);
+  // 已经试过的起点
+  D.scan.filter((r) => r.pos < 3).forEach((r) => { const m = el('div', 'note mute', '×', body); Object.assign(m.style, { left: (x0 + r.pos * cw + cw / 2 - 9) + 'px', top: (y - 96) + 'px', font: '500 34px Inter' }); });
+  const p = el('div', 'pointer', null, body); Object.assign(p.style, { left: (x0 + 3 * cw + cw / 2 - 16) + 'px', top: (y - 92) + 'px' });
+  const lab = el('div', 'note', '起点 3', body); Object.assign(lab.style, { left: (x0 + 3 * cw + cw / 2 - 44) + 'px', top: (y - 146) + 'px', fontWeight: 700 });
+  // 模板尺：十个槽，对齐字带
+  const bar = el('div', 'ruler-bar', null, body); Object.assign(bar.style, { left: (x0 + 3 * cw) + 'px', top: (y + 140) + 'px', height: '96px' });
+  D.pieces.forEach((pc, k) => {
+    const s = el('div', 'slot ' + (k < row.depth ? 'ok' : k === row.depth ? 'bad' : 'idle'), esc(pc), bar);
+    s.style.width = cw + 'px';
+  });
+  const nb = el('div', 'note', `第 5 段要 <b class="mono">-</b>，这里是 <b class="mono">${row.got}</b>`, body); Object.assign(nb.style, { left: (x0 + 7 * cw + 10) + 'px', top: (y + 262) + 'px', fontSize: '40px', fontWeight: 600 });
+  const nc = el('div', 'note mute', '对不上 → 起点挪到 4，重来', body); Object.assign(nc.style, { left: (x0 + 7 * cw + 10) + 'px', top: (y + 322) + 'px', fontSize: '34px' });
+  const nk = el('div', 'note mute', '前四段都是数字 ✓', body); Object.assign(nk.style, { left: (x0 + 3 * cw + 10) + 'px', top: (y + 262) + 'px', fontSize: '30px' });
+  chrome(body, { t: 99.6, pat: '\\d{4}-\\d{2}-\\d{2}', n: 0, cap: '第五段要的是横杠，这里却是 6。' });
+}
+document.fonts.ready.then(() => { document.body.dataset.ready = "1"; });
+</script>
+</body></html>

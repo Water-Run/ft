@@ -1,0 +1,25 @@
+text: 订单 730261 于 2026-11-28 发货，2026-12-01 送达
+pieces: \d \d \d \d - \d \d - \d \d
+pos char ok depth next_char_expected
+  0 '订'   fail               depth= 0 want='\\d'  got='订'
+  1 '单'   fail               depth= 0 want='\\d'  got='单'
+  2 ' '   fail               depth= 0 want='\\d'  got=' '
+  3 '7'   fail               depth= 4 want='-'    got='6'
+  4 '3'   fail               depth= 4 want='-'    got='1'
+  5 '0'   fail               depth= 4 want='-'    got=' '
+  6 '2'   fail               depth= 3 want='\\d'  got=' '
+  7 '6'   fail               depth= 2 want='\\d'  got=' '
+  8 '1'   fail               depth= 1 want='\\d'  got=' '
+  9 ' '   fail               depth= 0 want='\\d'  got=' '
+ 10 '于'   fail               depth= 0 want='\\d'  got='于'
+ 11 ' '   fail               depth= 0 want='\\d'  got=' '
+ 12 '2'   MATCH '2026-11-28' depth=10 want=''     got=''
+ 22 ' '   fail               depth= 0 want='\\d'  got=' '
+ 23 '发'   fail               depth= 0 want='\\d'  got='发'
+ 24 '货'   fail               depth= 0 want='\\d'  got='货'
+ 25 '，'   fail               depth= 0 want='\\d'  got='，'
+ 26 '2'   MATCH '2026-12-01' depth=10 want=''     got=''
+ 36 ' '   fail               depth= 0 want='\\d'  got=' '
+ 37 '送'   fail               depth= 0 want='\\d'  got='送'
+ 38 '达'   fail               depth= 0 want='\\d'  got='达'
+finditer: [(12, 22, '2026-11-28'), (26, 36, '2026-12-01')]
