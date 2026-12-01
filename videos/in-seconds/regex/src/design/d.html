@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><title>方向 D · 语法高亮</title>
+<link rel="stylesheet" href="../css/base.css">
+<style>
+/* 方向 D：语法高亮。正则的每一类记号一种颜色，文字里被它「吃掉」的字符染上同一种颜色；
+   正则写在两道斜杠之间，画面本身就是一个 /…/g 字面量 */
+:root {
+  --bg: #0D0E12; --ink: #ECE9E2; --mute: #7D7C88; --line: #23252E;
+  --esc: #4FD6E0; --quant: #FF6AA8; --group: #FFC24B; --alt: #FF8A4C; --anchor: #A6E35A; --set: #B79CFF; --bad: #FF4D4D;
+}
+html, body { background: var(--bg); }
+body { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: var(--ink); font-family: "Sans SC"; }
+.mono { font-family: "Mono"; }
+.tk-esc { color: var(--esc); } .tk-quant { color: var(--quant); } .tk-group { color: var(--group); }
+.tk-alt { color: var(--alt); } .tk-anchor { color: var(--anchor); } .tk-set { color: var(--set); } .tk-lit { color: var(--ink); }
+.slash { color: #4A4B57; }
+/* 背景纹理：本片出现过的正则，压得很暗 */
+.soup { position: absolute; inset: 0; font: 500 30px/1.9 "Mono"; color: #ECE9E2; opacity: 0.045; white-space: pre; overflow: hidden; padding: 20px 40px; letter-spacing: 1px; }
+/* 常驻元素 */
+.hud-left { position: absolute; left: 64px; top: 34px; display: flex; align-items: baseline; gap: 8px; font-family: "Mono"; }
+.hud-left b { font: 600 60px "Mono"; letter-spacing: -2px; }
+.hud-left span { font: 500 26px "Sans SC"; color: var(--mute); }
+.hud-right { position: absolute; right: 64px; top: 44px; display: flex; align-items: baseline; gap: 18px; font: 500 34px "Mono"; }
+.hud-right .n { font: 500 26px "Sans SC"; color: var(--mute); }
+.hud-right .n b { font: 600 48px "Mono"; color: var(--ink); margin-right: 6px; }
+.band { position: absolute; left: 0; right: 0; top: 968px; height: 112px; background: #08090C; border-top: 1px solid var(--line); }
+.ruler { position: absolute; left: 0; right: 0; top: 0; height: 8px; background: #1B1D25; }
+.ruler-done { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--esc), var(--quant)); }
+.tick { position: absolute; top: 0; width: 2px; height: 8px; background: #08090C; }
+.caption { position: absolute; left: 0; right: 0; top: 32px; text-align: center; font: 500 42px "Sans SC"; }
+.caption em { font-style: normal; color: var(--esc); }
+/* 字带 */
+.tape { position: absolute; display: flex; }
+.cell { position: relative; display: flex; align-items: center; justify-content: center; }
+.cell .ix { position: absolute; top: -36px; left: 0; right: 0; text-align: center; font: 500 24px "Mono"; color: #8E8D9A; }
+.cell.dim { color: #8A8996; }
+.bar { position: absolute; height: 8px; border-radius: 4px; }
+.lab { position: absolute; font: 500 28px "Sans SC"; color: var(--mute); white-space: nowrap; }
+.lab b { color: var(--ink); font-weight: 600; }
+svg { position: absolute; left: 0; top: 0; overflow: visible; }
+</style></head>
+<body id="stage">
+<script src="../js/data.js"></script><script src="../js/script.js"></script><script src="common.js"></script>
+<script>
+const { D, el, css, esc, isWide, hl, tokens, chrome, frame } = K;
+const body = document.body;
+const DATE = '\\d{4}-\\d{2}-\\d{2}';
+const COL = { esc: 'var(--esc)', quant: 'var(--quant)', lit: 'var(--ink)', group: 'var(--group)' };
+if (frame === 1) el('div', 'soup', ['\\d{4}-\\d{2}-\\d{2}   2026   \\d   \\d{4}   (a+)+$   发货|送达   2026-1[12]   \\d+   .*',
+  '[0-9]{4}   \\d*   2026-1.   ^\\s+|\\s+$   (\\w+)\\1   \\d{4}-\\d{2}-\\d{2}   a+$   (a+)+$',
+  'g/re/p   [^>]*   (?:x)   \\b\\w+\\b   .*.*=.*   \\d{2}   [a-z]+   \\s*$   E∨F   EF   E*F'].join('\n').repeat(6), body);
+// 一条字带：from..to 的字符，每格宽 cw；color(i) 给出被哪一类记号吃掉（null = 没吃到）
+function tape(x, y, cw, fs, from, to, color, ix = true) {
+  const t = css(el('div', 'tape', null, body), { left: x, top: y });
+  for (let i = from; i < to; i++) {
+    const c = D.text[i], col = color(i);
+    const cell = css(el('div', 'cell' + (col ? '' : ' dim'), null, t), { width: cw, height: fs * 1.6 });
+    css(el('span', null, c === ' ' ? '' : esc(c), cell), { font: isWide(c) ? `500 ${fs * 0.9}px "Sans SC"` : `500 ${fs}px "Mono"`, color: col || '' });
+    if (ix) el('span', 'ix', String(i), cell);
+  }
+  return t;
+}
+const pieceKind = ['esc', 'esc', 'esc', 'esc', 'lit', 'esc', 'esc', 'lit', 'esc', 'esc'];
+
+if (frame === 1) {
+  // 片名卡：正则在上，被它吃掉的日期在下，每一段用同色的短条连起来
+  const pat = css(el('div', 'mono', `<span class="slash">/</span>${hl(DATE)}<span class="slash">/</span><span class="tk-anchor">g</span>`, body), { position: 'absolute', left: 112, top: 150, font: '500 132px "Mono"', letterSpacing: '-1px', whiteSpace: 'nowrap' });
+  // 日期：2026-11-28（字带 12..22）
+  const cw = 78, x0 = 112 + 80, y = 400;
+  tape(x0, y, cw, 64, 12, 22, (i) => COL[pieceKind[i - 12]], false);
+  const groups = [[0, 4, 'esc', '\\d{4}'], [4, 5, 'lit', '-'], [5, 7, 'esc', '\\d{2}'], [7, 8, 'lit', '-'], [8, 10, 'esc', '\\d{2}']];
+  groups.forEach(([a, b, k, t]) => {
+    css(el('i', 'bar', null, body), { left: x0 + a * cw + 6, top: y + 112, width: (b - a) * cw - 12, background: COL[k] });
+    css(el('div', 'lab mono', esc(t), body), { left: x0 + a * cw + 6, top: y + 128, font: '500 26px "Mono"', color: COL[k] === 'var(--ink)' ? 'var(--mute)' : COL[k] });
+  });
+  css(el('div', null, '<span style="font:800 128px Inter;letter-spacing:-4px;color:var(--quant)">200</span> 秒了解', body), { position: 'absolute', left: 112, top: 610, font: '700 60px "Sans SC"' });
+  css(el('div', null, '正则表达式', body), { position: 'absolute', left: 100, top: 742, font: '900 196px/1 "Sans SC"', letterSpacing: '-6px' });
+  chrome(body, { cue: 'o4', gauge: `<span>/${hl(DATE)}/g</span><span class="n"><b>2</b>处</span>` });
+} else if (frame === 2) {
+  // 逐个起点试：起点 3，前四段对上，第五段要「-」却是「6」
+  const row = D.scan.find((r) => r.pos === 3);
+  const cw = 74, from = 0, to = 22, x0 = (1920 - cw * (to - from)) / 2, y = 580;
+  tape(x0, y, cw, 54, from, to, (i) => (i >= 3 && i < 3 + row.depth ? 'var(--esc)' : i === 7 ? 'var(--bad)' : null));
+  // 正则的十段，对齐在起点 3 上方
+  const py = 340;
+  D.pieces.forEach((pc, k) => {
+    const kind = pieceKind[k];
+    const s = css(el('div', 'mono', esc(pc), body), { position: 'absolute', left: x0 + (3 + k) * cw, top: py, width: cw, textAlign: 'center', font: '500 44px "Mono"' });
+    s.style.color = k < row.depth ? COL[kind] : k === row.depth ? 'var(--ink)' : '#8A8996';
+    if (k === row.depth) Object.assign(s.style, { outline: '3px solid var(--bad)', outlineOffset: '6px' });
+  });
+  const svg = el('div', null, null, body);
+  svg.innerHTML = `<svg width="1920" height="1080">${D.pieces.slice(0, row.depth + 1).map((_, k) => { const x = x0 + (3 + k) * cw + cw / 2; const ok = k < row.depth; return `<line x1="${x}" y1="${py + 78}" x2="${x}" y2="${y - 44}" stroke="${ok ? '#4FD6E0' : '#FF4D4D'}" stroke-width="4" ${ok ? '' : 'stroke-dasharray="10 10"'}/>`; }).join('')}</svg>`;
+  css(el('div', 'lab', '<b style="color:var(--bad)">≠</b>', body), { left: x0 + 7 * cw + cw / 2 + 14, top: (py + y) / 2 - 10, font: '700 44px "Mono"' });
+  css(el('div', 'lab', `第 5 段要 <b class="mono">-</b>，这里是 <b class="mono" style="color:var(--bad)">${esc(row.got)}</b>`, body), { left: x0 + 8 * cw + 10, top: (py + y) / 2 - 2, fontSize: 36 });
+  // 起点标记与之前失败的起点
+  css(el('div', 'lab mono', '▲ 起点 3', body), { left: x0 + 3 * cw + 6, top: y + 104, color: 'var(--ink)', fontSize: 30 });
+  [0, 1, 2].forEach((p) => css(el('div', 'lab mono', '×', body), { left: x0 + p * cw + cw / 2 - 8, top: y + 104, color: '#8E8D9A', fontSize: 30 }));
+  css(el('div', 'lab', '前面三个起点：第一段就对不上', body), { left: x0, top: y + 156, fontSize: 26 });
+  chrome(body, { cue: 'e4', gauge: `<span>/${hl(DATE)}/g</span><span class="n"><b>0</b>处</span>` });
+} else {
+  // 回溯爆炸：(a+)+$ 碰上 aaaa b —— 把四个 a 分组的每一种分法都试一遍，再加实测耗时
+  const pat = css(el('div', 'mono', `<span class="slash">/</span>${hl('(a+)+$')}<span class="slash">/</span>`, body), { position: 'absolute', left: 120, top: 150, font: '500 110px "Mono"' });
+  css(el('div', 'lab', '对上 <b class="mono">aaaab</b>：四个 a 有 8 种分组，逐个试，全部失败', body), { left: 124, top: 296, fontSize: 30 });
+  const parts = [];
+  (function rec(n, acc) { if (!n) { parts.push(acc); return; } for (let k = n; k >= 1; k--) rec(n - k, acc.concat(k)); })(4, []);
+  parts.forEach((p, r) => {
+    const g = p.map((k) => `<span class="tk-group">(</span>${'a'.repeat(k)}<span class="tk-group">)</span>`).join('');
+    css(el('div', 'mono', `${g}<span style="color:#5A5B66"> b</span> <span style="color:var(--bad)">✕</span>`, body), { position: 'absolute', left: 124, top: 360 + r * 66, font: '500 40px "Mono"', whiteSpace: 'nowrap' });
+  });
+  // 实测：n 个 a + b，(a+)+$ 的耗时（Python 3.14 re，线性纵轴）
+  const BT = D.backtrack.filter((r) => r.n % 2 === 0);
+  const bx = 900, by = 860, bw = 104, H = 520, mx = BT[BT.length - 1].ms;
+  BT.forEach((r, k) => {
+    const h = Math.max(3, r.ms / mx * H);
+    css(el('div', null, null, body), { position: 'absolute', left: bx + k * (bw + 30), top: by - h, width: bw, height: h, background: k === BT.length - 1 ? 'var(--quant)' : '#3A3C48' });
+    css(el('div', 'lab mono', String(r.n), body), { left: bx + k * (bw + 30), top: by + 12, width: bw, textAlign: 'center', fontSize: 26 });
+    const v = r.ms >= 1000 ? (r.ms / 1000).toFixed(1) + ' s' : r.ms >= 10 ? Math.round(r.ms) + ' ms' : r.ms.toFixed(1) + ' ms';
+    css(el('div', 'lab mono', v, body), { left: bx + k * (bw + 30) - 10, top: by - h - 44, width: bw + 20, textAlign: 'center', fontSize: 24, color: k === BT.length - 1 ? 'var(--quant)' : 'var(--mute)' });
+  });
+  css(el('div', 'lab', '横轴：a 的个数（实测，Python 3.14）', body), { left: bx, top: by + 54, fontSize: 24 });
+  css(el('div', 'lab', '每多一个 a，耗时约 ×2', body), { left: bx, top: 300, fontSize: 32, color: 'var(--ink)' });
+  css(el('div', 'lab', `同样的输入，<span class="mono">${hl('a+$')}</span> 只要 ${D.backtrack[D.backtrack.length - 1].safe_us} 微秒`, body), { left: bx, top: 350, fontSize: 28 });
+  chrome(body, { cue: 'f8', gauge: `<span>/${hl('(a+)+$')}/</span><span class="n"><b>0</b>处</span>` });
+}
+document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body></html>

@@ -644,5 +644,62 @@ window.DATA = {
    ]
   }
  ],
- "dateError": "ValueError: month must be in 1..12, not 13"
+ "dateError": "ValueError: month must be in 1..12, not 13",
+ "backtrack": [
+  {
+   "n": 14,
+   "ms": 1.67,
+   "safe_us": 1.7
+  },
+  {
+   "n": 15,
+   "ms": 6.1,
+   "safe_us": 2.0
+  },
+  {
+   "n": 16,
+   "ms": 15.92,
+   "safe_us": 2.1
+  },
+  {
+   "n": 17,
+   "ms": 48.44,
+   "safe_us": 2.2
+  },
+  {
+   "n": 18,
+   "ms": 80.66,
+   "safe_us": 2.5
+  },
+  {
+   "n": 19,
+   "ms": 172.79,
+   "safe_us": 2.6
+  },
+  {
+   "n": 20,
+   "ms": 329.8,
+   "safe_us": 2.7
+  },
+  {
+   "n": 21,
+   "ms": 688.07,
+   "safe_us": 3.3
+  },
+  {
+   "n": 22,
+   "ms": 1436.11,
+   "safe_us": 3.4
+  },
+  {
+   "n": 23,
+   "ms": 2830.95,
+   "safe_us": 3.6
+  },
+  {
+   "n": 24,
+   "ms": 5154.27,
+   "safe_us": 3.7
+  }
+ ]
 };

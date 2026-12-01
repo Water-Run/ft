@@ -33,10 +33,15 @@ for m in re.finditer(r"^('.*?')\s+on ('.*?'): (\[.*\])$", o, re.M):
     more.append({'pattern': ast.literal_eval(m.group(1)), 'text': ast.literal_eval(m.group(2)), 'spans': ast.literal_eval(m.group(3))})
 err = re.search(r'^datetime.date\(2026, 13, 45\) -> (.*)$', o, re.M).group(1)
 
-data = {'text': text, 'steps': steps, 'pieces': pieces, 'scan': scan, 'more': more, 'dateError': err}
+# 06：回溯爆炸，(a+)+$ 与 a+$ 在「n 个 a + b」上的耗时（Python re）
+bt = read('out_06_backtrack.txt')
+backtrack = [{'n': int(n), 'ms': float(ms), 'safe_us': float(us)} for n, ms, us in re.findall(r"^n=\s*(\d+) len=\s*\d+\s+\(a\+\)\+\$\s+([\d.]+) ms .*?a\+\$\s+([\d.]+) us", bt, re.M)]
+
+data = {'text': text, 'steps': steps, 'pieces': pieces, 'scan': scan, 'more': more, 'dateError': err, 'backtrack': backtrack}
 # 自检：与旁白对得上的几个数
 assert [st['pattern'] for st in steps][0] == '2026' and len(steps[0]['spans']) == 2
 assert len(steps[1]['spans']) == 22 and steps[2]['spans'][0][2] == '7302'
+assert len(backtrack) == 11 and backtrack[-1]['n'] == 24 and backtrack[-1]['ms'] > 1000
 assert len(pieces) == 10 and scan[3]['depth'] == 4 and scan[3]['got'] == '6'
 js = '// 由 tools/gen_data.py 从 research/lab/out_*.txt 生成，不要手改\nwindow.DATA = ' + json.dumps(data, ensure_ascii=False, indent=1) + ';\n'
 open(OUT, 'w', encoding='utf-8', newline='\n').write(js)

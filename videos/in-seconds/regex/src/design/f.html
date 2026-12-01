@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><title>方向 F · 终端</title>
+<link rel="stylesheet" href="../css/base.css">
+<style>
+/* 方向 F：终端。全画面是一块等宽字符网格（每格 30×60），一切按格子对齐；
+   匹配用 grep --color 的缺省样式：粗体红字。正则在命令行里跑，结果一行行打出来 */
+:root { --bg: #0C0D0B; --ink: #E6E3D6; --mute: #8F8D80; --dim: #3A3A34; --red: #FF4B3E; --prompt: #9BD86A; --sel: #2A2B26; }
+html, body { background: var(--bg); }
+body { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: var(--ink); font-family: "Mono"; }
+.tk-esc, .tk-quant, .tk-group, .tk-alt, .tk-anchor, .tk-set, .tk-lit { color: inherit; }
+.term { position: absolute; left: 60px; top: 150px; font: 500 40px/60px "Mono"; white-space: pre; letter-spacing: 0; }
+.term .p { color: var(--prompt); }
+.term .m { color: var(--red); font-weight: 800; }
+.term .c { color: var(--mute); }
+.term .d { color: var(--dim); }
+.term .sel { background: var(--sel); }
+.term .zh { font-family: "Sans SC"; }
+.term .w { display: inline-block; width: 48px; text-align: center; font-family: "Sans SC"; }   /* 全角字占两格，保证逐格对齐 */
+.cursor { display: inline-block; width: 24px; height: 46px; background: var(--ink); vertical-align: -8px; }
+.hud-left { position: absolute; left: 60px; top: 40px; display: flex; align-items: baseline; gap: 10px; }
+.hud-left b { font: 600 60px "Mono"; }
+.hud-left span { font: 500 26px "Sans SC"; color: var(--mute); }
+.hud-right { position: absolute; right: 60px; top: 50px; display: flex; align-items: baseline; gap: 18px; font: 500 34px "Mono"; color: var(--mute); }
+.hud-right .n { font: 500 26px "Sans SC"; }
+.hud-right .n b { font: 700 46px "Mono"; color: var(--red); margin-right: 6px; }
+.band { position: absolute; left: 0; right: 0; top: 968px; height: 112px; background: #000; border-top: 2px solid var(--dim); }
+.ruler { position: absolute; left: 0; right: 0; top: 0; height: 8px; background: #1C1C19; }
+.ruler-done { position: absolute; left: 0; top: 0; bottom: 0; background: var(--prompt); }
+.tick { position: absolute; top: 0; width: 2px; height: 8px; background: #000; }
+.caption { position: absolute; left: 0; right: 0; top: 32px; text-align: center; font: 500 42px "Sans SC"; }
+.caption em { font-style: normal; color: var(--red); font-weight: 700; }
+.big { position: absolute; font-family: "Sans SC"; }
+.term .ok { color: var(--prompt); font-weight: 800; }
+</style></head>
+<body id="stage">
+<script src="../js/data.js"></script><script src="../js/script.js"></script><script src="common.js"></script>
+<script>
+const { D, el, css, esc, chrome, frame } = K;
+const body = document.body;
+const DATE = '\\d{4}-\\d{2}-\\d{2}';
+// 把示例文字按 spans 染成 grep 的红色
+const colored = (text, spans) => { let o = '', i = 0; for (const [a, b] of spans) { o += esc(text.slice(i, a)) + `<span class="m">${esc(text.slice(a, b))}</span>`; i = b; } return o + esc(text.slice(i)); };
+// 终端：每行一段 HTML；插入后把全角字包成两格宽，等宽对齐
+function term(lines, o = {}) {
+  const t = el('div', 'term', lines.join('\n'), body);
+  css(t, o);
+  const walk = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+  const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+  for (const n of nodes) {
+    if (!/[　-鿿＀-￯]/.test(n.data)) continue;
+    const f = document.createDocumentFragment();
+    for (const ch of n.data) { if (/[　-鿿＀-￯]/.test(ch)) { const w = document.createElement('span'); w.className = 'w'; w.textContent = ch; f.appendChild(w); } else f.appendChild(document.createTextNode(ch)); }
+    n.parentNode.replaceChild(f, n);
+  }
+  return t;
+}
+const full = D.steps.find((s) => s.pattern === DATE);
+const fmtT = (ms) => (ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : ms >= 10 ? Math.round(ms) + ' ms' : ms.toFixed(1) + ' ms');
+
+if (frame === 1) {
+  term([
+    `<span class="p">$</span> grep -oP <span class="m">'${esc(DATE)}'</span> 订单.txt`,
+    `<span class="m">2026-11-28</span>`,
+    `<span class="m">2026-12-01</span>`,
+    `<span class="p">$</span> <span class="cursor"></span>`,
+  ]);
+  css(el('div', 'big', '<span style="font:800 128px Inter;letter-spacing:-4px;color:var(--red)">200</span> 秒了解', body), { left: 60, top: 520, font: '700 60px "Sans SC"' });
+  css(el('div', 'big', '正则表达式', body), { left: 64, top: 650, font: '900 210px/1 "Sans SC"', letterSpacing: '-6px' });
+  chrome(body, { cue: 'o4', gauge: `<span>${esc(DATE)}</span><span class="n"><b>2</b>处</span>` });
+} else if (frame === 2) {
+  // 上：示例文字与光标位置（^ 逐格对齐）；下：逐个起点的跟踪日志，起点 3 停在第 5 段
+  const T = D.text.slice(0, 22);
+  term([
+    colored(T, [[3, 7]]).replace(/6/, '<span class="sel">6</span>'),
+    `<span class="c">${' '.repeat(5)}</span><span class="m">^^^^</span><span class="m">^</span><span class="c"> 起点 3，第 5 格对不上</span>`,
+  ], { top: 160 });
+  const rows = D.scan.filter((r) => r.pos <= 3);
+  const lines = [`<span class="c"># 起点  字符  十段：对上的标红，卡住的那段反白</span>`];
+  for (const r of rows) {
+    const segs = D.pieces.map((p, k) => (k < r.depth ? `<span class="m">${esc(p)}</span>` : k === r.depth ? `<span class="sel">${esc(p)}</span>` : `<span class="d">${esc(p)}</span>`)).join('');
+    const ch = r.ch === ' ' ? '␣' : r.ch;
+    const pad = /[　-鿿]/.test(ch) ? '' : ' ';
+    const why = r.depth === 0 ? `要数字，来的是「${esc(ch)}」` : `第 ${r.depth + 1} 段要「${esc(r.want)}」，来的是「${esc(r.got)}」`;
+    lines.push(` @${r.pos}    ${esc(ch)}${pad}    ${segs}  <span class="${r.pos === 3 ? 'm' : 'c'}">✗ ${why}</span>`);
+  }
+  lines.push(` @4    <span class="cursor"></span>`);
+  term(lines, { top: 400 });
+  chrome(body, { cue: 'e4', gauge: `<span>${esc(DATE)}</span><span class="n"><b>0</b>处</span>` });
+} else {
+  // 回溯爆炸：输入一行比一行长，耗时用方块字符画条；下面是同样输入下 a+$ 的耗时
+  const rows = D.backtrack.filter((r) => r.n % 2 === 0);
+  const mx = rows[rows.length - 1].ms;
+  const lines = [`<span class="p">$</span> python bt.py <span class="m">'(a+)+$'</span>   <span class="c"># n 个 a，再加一个 b</span>`];
+  for (const r of rows) {
+    const inp = 'a'.repeat(r.n) + 'b';
+    const w = Math.max(1, Math.round(r.ms / mx * 20));
+    lines.push(` ${inp.padEnd(26)}${fmtT(r.ms).padStart(8)}  <span class="${r.n >= 22 ? 'm' : ''}">${'█'.repeat(w)}</span>`);
+  }
+  const last = rows[rows.length - 1];
+  lines.push('', `<span class="p">$</span> python bt.py <span class="ok">'a+$'</span>`, ` ${('a'.repeat(last.n) + 'b').padEnd(26)}${(last.safe_us.toFixed(1) + ' µs').padStart(8)}  <span class="ok">▏</span>`);
+  term(lines, { top: 150 });
+  chrome(body, { cue: 'f8', gauge: `<span>(a+)+$</span><span class="n"><b>0</b>处</span>` });
+}
+document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body></html>

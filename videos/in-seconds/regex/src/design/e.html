@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><title>方向 E · 状态机</title>
+<link rel="stylesheet" href="../css/base.css">
+<style>
+/* 方向 E：状态机。正则画成一串圆圈（状态）和带记号的箭头，克莱尼研究的「神经网络与有限自动机」就是这种图；
+   方格纸、墨线、蓝色表示「此刻在这里」，红色表示走不通 */
+:root { --paper: #F1EEE6; --grid: #E2DED3; --ink: #1A1B1F; --mute: #5F5C54; --on: #2350D8; --onbg: #DDE5FF; --bad: #E0362C; }
+html, body { background: var(--paper); }
+body { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: var(--ink); font-family: "Sans SC";
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 40px 40px; background-position: -1px -1px; }
+.mono { font-family: "Mono"; }
+.tk-esc, .tk-quant, .tk-group, .tk-alt, .tk-anchor, .tk-set, .tk-lit { color: inherit; }
+.hud-left { position: absolute; left: 64px; top: 34px; display: flex; align-items: baseline; gap: 8px; }
+.hud-left b { font: 600 60px "Mono"; letter-spacing: -2px; }
+.hud-left span { font: 500 26px "Sans SC"; color: var(--mute); }
+.hud-right { position: absolute; right: 64px; top: 40px; display: flex; align-items: baseline; gap: 18px; font: 500 34px "Mono"; background: var(--paper); padding: 4px 14px; border: 2px solid var(--ink); }
+.hud-right .n { font: 500 26px "Sans SC"; color: var(--mute); }
+.hud-right .n b { font: 600 46px "Mono"; color: var(--on); margin-right: 6px; }
+.band { position: absolute; left: 0; right: 0; top: 968px; height: 112px; background: var(--ink); }
+.ruler { position: absolute; left: 0; right: 0; top: 0; height: 8px; background: #3A3B40; }
+.ruler-done { position: absolute; left: 0; top: 0; bottom: 0; background: var(--on); }
+.tick { position: absolute; top: 0; width: 2px; height: 8px; background: var(--ink); }
+.caption { position: absolute; left: 0; right: 0; top: 32px; text-align: center; color: var(--paper); font: 500 42px "Sans SC"; }
+.caption em { font-style: normal; color: #9DB4FF; }
+.lab { position: absolute; font: 500 28px "Sans SC"; color: var(--mute); white-space: nowrap; }
+.lab b { color: var(--ink); font-weight: 600; }
+svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.tape { position: absolute; display: flex; background: var(--paper); border: 2px solid var(--ink); }
+.cell { display: flex; align-items: center; justify-content: center; border-left: 1px solid var(--grid); }
+.cell:first-child { border-left: 0; }
+.cell.on { background: var(--onbg); color: var(--on); }
+.cell.bad { background: #B8231B; color: #FFFFFF; }
+.cell.dim { color: #6E6A60; text-decoration: line-through; text-decoration-thickness: 3px; }
+</style></head>
+<body id="stage">
+<script src="../js/data.js"></script><script src="../js/script.js"></script><script src="common.js"></script>
+<script>
+const { D, el, css, esc, isWide, hl, chrome, frame } = K;
+const body = document.body;
+const DATE = '\\d{4}-\\d{2}-\\d{2}';
+const svg = (inner) => { const d = el('div', null, null, body); d.innerHTML = `<svg width="1920" height="1080">${inner}</svg>`; };
+const DEFS = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A1B1F"/></marker>
+  <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2350D8"/></marker>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E0362C"/></marker></defs>`;
+// 一串状态：labels 为每条边上的记号；state(k) 返回 'on' | 'bad' | 'done' | ''
+function chain(x0, y, gap, r, labels, state, edge, fs = 30) {
+  let s = DEFS;
+  for (let k = 0; k <= labels.length; k++) {
+    const x = x0 + k * gap, st = state(k);
+    const fill = st === 'on' ? '#2350D8' : st === 'done' ? '#DDE5FF' : '#F1EEE6';
+    const stroke = st === 'on' || st === 'done' ? '#2350D8' : '#1A1B1F';
+    s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="4"/>`;
+    if (k === labels.length) s += `<circle cx="${x}" cy="${y}" r="${r - 9}" fill="none" stroke="${stroke}" stroke-width="3"/>`;
+    s += `<text x="${x}" y="${y + 9}" text-anchor="middle" font-family="Mono" font-size="24" fill="${st === 'on' ? '#F1EEE6' : '#77736A'}">${k}</text>`;
+    if (k < labels.length) {
+      const e = edge(k), col = e === 'bad' ? '#E0362C' : e === 'on' ? '#2350D8' : '#1A1B1F';
+      s += `<line x1="${x + r + 4}" y1="${y}" x2="${x + gap - r - 6}" y2="${y}" stroke="${col}" stroke-width="${e ? 5 : 3}" ${e === 'bad' ? 'stroke-dasharray="12 9"' : ''} marker-end="url(#${e === 'bad' ? 'arr' : e === 'on' ? 'arb' : 'ar'})"/>`;
+      s += `<text x="${x + gap / 2 - 6}" y="${y - 24}" text-anchor="middle" font-family="Mono" font-size="${fs}" font-weight="600" fill="${col}">${esc(labels[k])}</text>`;
+    }
+  }
+  s += `<line x1="${x0 - r - 70}" y1="${y}" x2="${x0 - r - 6}" y2="${y}" stroke="#1A1B1F" stroke-width="3" marker-end="url(#ar)"/>`;
+  svg(s);
+}
+function tape(x, y, cw, fs, from, to, cls) {
+  const t = css(el('div', 'tape', null, body), { left: x, top: y });
+  for (let i = from; i < to; i++) {
+    const c = D.text[i];
+    const cell = css(el('div', 'cell ' + (cls(i) || ''), null, t), { width: cw, height: fs * 1.7 });
+    css(el('span', null, c === ' ' ? '' : esc(c), cell), { font: isWide(c) ? `500 ${fs * 0.9}px "Sans SC"` : `500 ${fs}px "Mono"` });
+  }
+}
+
+if (frame === 1) {
+  // 片名卡：日期的正则画成 11 个状态的链，终点是双圈
+  chain(230, 250, 152, 34, D.pieces, (k) => (k === 10 ? 'on' : 'done'), () => 'on', 34);
+  css(el('div', 'lab', `/${esc(DATE)}/`, body), { left: 160, top: 330, font: '500 32px "Mono"', color: 'var(--ink)' });
+  css(el('div', 'lab', '每读进一个字符，沿一条箭头走一步；走到双圈，就是对上了', body), { left: 160, top: 380, fontSize: 28 });
+  css(el('div', null, '<span style="font:800 128px Inter;letter-spacing:-4px;color:var(--on)">200</span> 秒了解', body), { position: 'absolute', left: 150, top: 560, font: '700 60px "Sans SC"' });
+  css(el('div', null, '正则表达式', body), { position: 'absolute', left: 138, top: 690, font: '900 210px/1 "Sans SC"', letterSpacing: '-6px' });
+  chrome(body, { cue: 'o4', gauge: `<span>/${esc(DATE)}/g</span><span class="n"><b>2</b>处</span>` });
+} else if (frame === 2) {
+  // 起点 3：沿 0→1→2→3→4 走了四步，第五条边要「-」，读到的是「6」
+  const row = D.scan.find((r) => r.pos === 3);
+  chain(230, 300, 152, 34, D.pieces, (k) => (k < row.depth ? 'done' : k === row.depth ? 'on' : ''), (k) => (k < row.depth ? 'on' : k === row.depth ? 'bad' : ''), 34);
+  css(el('div', 'lab', `<b style="color:var(--bad)">要 - ，来的是 ${esc(row.got)}</b>：这条路走不通`, body), { left: 230 + 4 * 152 + 30, top: 372, fontSize: 32 });
+  const cw = 70, x0 = (1920 - cw * 22) / 2, y = 560;
+  tape(x0, y, cw, 50, 0, 22, (i) => (i >= 3 && i < 7 ? 'on' : i === 7 ? 'bad' : i < 3 ? 'dim' : ''));
+  css(el('div', 'lab', '▲ 起点 3', body), { left: x0 + 3 * cw, top: y + 104, color: 'var(--on)', fontSize: 30 });
+  css(el('div', 'lab', '对不上：回到状态 0，从下一个字符重新出发', body), { left: x0 + 3 * cw, top: y + 154, fontSize: 28 });
+  chrome(body, { cue: 'e4', gauge: `<span>/${esc(DATE)}/g</span><span class="n"><b>0</b>处</span>` });
+} else {
+  // 回溯爆炸：(a+)+ 的状态图有两层回环；读 aaaab 时，每个 a 都可以「留在里圈」或「绕外圈再进来」，路线成倍分叉
+  let s = DEFS;
+  const cx = 360, cy = 380;
+  s += `<line x1="${cx - 250}" y1="${cy}" x2="${cx - 46}" y2="${cy}" stroke="#1A1B1F" stroke-width="3" marker-end="url(#ar)"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="40" fill="#F1EEE6" stroke="#1A1B1F" stroke-width="4"/><circle cx="${cx + 220}" cy="${cy}" r="40" fill="#DDE5FF" stroke="#2350D8" stroke-width="4"/><circle cx="${cx + 220}" cy="${cy}" r="31" fill="none" stroke="#2350D8" stroke-width="3"/>`;
+  s += `<line x1="${cx + 44}" y1="${cy}" x2="${cx + 174}" y2="${cy}" stroke="#1A1B1F" stroke-width="3" marker-end="url(#ar)"/><text x="${cx + 110}" y="${cy - 16}" text-anchor="middle" font-family="Mono" font-size="32">a</text>`;
+  s += `<path d="M ${cx + 200} ${cy - 40} C ${cx + 170} ${cy - 150}, ${cx + 270} ${cy - 150}, ${cx + 240} ${cy - 42}" fill="none" stroke="#2350D8" stroke-width="4" marker-end="url(#arb)"/><text x="${cx + 220}" y="${cy - 140}" text-anchor="middle" font-family="Mono" font-size="28" fill="#2350D8">a  里圈 +</text>`;
+  s += `<path d="M ${cx + 210} ${cy + 40} C ${cx + 170} ${cy + 190}, ${cx + 40} ${cy + 190}, ${cx + 14} ${cy + 40}" fill="none" stroke="#E0362C" stroke-width="4" marker-end="url(#arr)"/><text x="${cx + 110}" y="${cy + 200}" text-anchor="middle" font-family="Mono" font-size="28" fill="#E0362C">外圈 +</text>`;
+  // 分叉树：每读一个 a，路线翻倍
+  const tx = 900, ty = 200, lv = 5;
+  for (let d = 0; d < lv; d++) {
+    const n = 2 ** d, y = ty + d * 130;
+    for (let k = 0; k < n; k++) {
+      const x = tx + (k + 0.5) * (900 / n);
+      if (d < lv - 1) [0, 1].forEach((b) => { const x2 = tx + (2 * k + b + 0.5) * (900 / (2 * n)); s += `<line x1="${x}" y1="${y + 12}" x2="${x2}" y2="${y + 118}" stroke="${b ? '#E0362C' : '#2350D8'}" stroke-width="${Math.max(1.5, 4 - d * 0.6)}"/>`; });
+      s += `<circle cx="${x}" cy="${y}" r="${Math.max(5, 12 - d * 2)}" fill="#1A1B1F"/>`;
+    }
+    s += `<text x="${tx - 30}" y="${y + 10}" text-anchor="end" font-family="Mono" font-size="26" fill="#77736A">${d === 0 ? '起点' : `第 ${d} 个 a`}</text>`;
+  }
+  s += `<text x="${tx + 450}" y="${ty + lv * 130 - 30}" text-anchor="middle" font-family="Sans SC" font-size="30" fill="#E0362C">读到 b：每一条路线都走不通，全部退回重试</text>`;
+  svg(s);
+  css(el('div', 'lab', '/(a+)+$/', body), { left: 140, top: 180, font: '500 64px "Mono"', color: 'var(--ink)' });
+  const last = D.backtrack[D.backtrack.length - 1];
+  css(el('div', 'lab', `实测：${last.n} 个 a 加一个 b，<b>${(last.ms / 1000).toFixed(1)} 秒</b>；<span class="mono">/a+$/</span> 只要 ${last.safe_us} 微秒`, body), { left: 140, top: 820, fontSize: 30 });
+  chrome(body, { cue: 'f8', gauge: `<span>/(a+)+$/</span><span class="n"><b>0</b>处</span>` });
+}
+document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body></html>

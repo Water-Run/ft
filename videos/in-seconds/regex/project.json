@@ -75,7 +75,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "review",
-  "next": "等策划者在审片页选定音色、配乐与视觉方向，并对第 1 稿给意见；文案确认后配全片",
+  "next": "等策划者在审片页选定音色、配乐与视觉方向（D 语法高亮 / E 状态机 / F 终端），并对第 2 稿给意见；文案确认后配全片",
   "credits": {
     "planner": "WaterRun",
     "models": [

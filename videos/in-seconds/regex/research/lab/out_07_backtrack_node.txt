@@ -1,0 +1,8 @@
+node v24.21.0 v8 13.6.233.17-node.53
+n=14 (a+)+$       6.44 ms match=false   a+$    49.9 us match=false
+n=16 (a+)+$       1.15 ms match=false   a+$    37.3 us match=false
+n=18 (a+)+$      14.02 ms match=false   a+$     6.5 us match=false
+n=20 (a+)+$      69.36 ms match=false   a+$     5.7 us match=false
+n=22 (a+)+$     209.93 ms match=false   a+$     6.9 us match=false
+n=24 (a+)+$     637.91 ms match=false   a+$     6.7 us match=false
+n=26 (a+)+$    3721.33 ms match=false   a+$     8.5 us match=false
