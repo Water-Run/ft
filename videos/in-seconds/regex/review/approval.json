@@ -2,11 +2,11 @@
   "schema": 1,
   "languages": {
     "zh": {
-      "status": "pending",
-      "content_sha256": "ac0cd4efcf32440034b0d18f699f2073456ee7b6ecef4551b64939f29d8580da",
+      "status": "approved",
+      "content_sha256": "ae8918091b8a780803923563f5a51005d290489491f5f5c703ab4ec78a5f038d",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2026-12-01T18:00:00+08:00",
+      "evidence": "review/NOTES.md「明确确认」：第 2 稿交审后 WaterRun 会话原话「可以出Preview了」；h12 拆分为只改断句的调整，见「定稿后的调整」"
     }
   }
 }

@@ -90,7 +90,7 @@
 | f7–f8、画面 | `(a+)+$` 碰上一串 a 加 b，每多一个 a 耗时差不多翻一倍；`a+$` 只要几微秒 | L6：`out_06_backtrack.txt`（Python 3.14.10，n=14…24，每个 n 取 5 次中最快）：n=17→24 为 48→81→173→330→688→1436→2831→5154 ms；`a+$` 均为 1.7–3.7 µs | L7：`out_07_backtrack_node.txt`（Node.js v24.21.0）同样成倍增长；RC：「The backtracking approach thus requires O(2ⁿ) time」 | 本机，耗时随负载变化，见「环境与版本」 | 2026-12-01 已核 |
 | 画面 | 四个 a 有 8 种分组 | 把 n 个 a 分成若干连续的组，分法为 2ⁿ⁻¹（n=4 时 8 种），画面逐一列出 | — | 计数 | 2026-12-01 已核 |
 | f9–f10 | 2019 年 Cloudflare 的一条正则吃满 CPU，用它的网站全是报错页，27 分钟 | CF：「Details of the Cloudflare outage on July 2, 2019」（2019-07-12，John Graham-Cumming）：「a regular expression that backtracked enormously and exhausted CPU used for HTTP/HTTPS serving」「seeing a 502 error page when visiting any Cloudflare domain」「went down for 27 minutes」 | 同文时间线：13:42 部署，14:07 全局关闭 WAF，14:09 恢复 | — | 2026-12-01 已核（制作方 grep 存档文本） |
-| f11 | 对策之一：换成不会这样卡死的引擎 | CF：「Switching to either the re2 or Rust regex engine which both have run-time guarantees. (ETA: July 31)」 | RS：Rust regex 文档「all regex searches in this crate have worst case `O(m * n)` time complexity」 | 博文写的是计划（ETA），旁白只说「对策之一」 | 2026-12-01 已核 |
+| f11、画面 | 对策之一：换成不会这样卡死的引擎；画面「O(m × n)：最坏情况也只和正则长度 × 文字长度成正比」 | CF：「Switching to either the re2 or Rust regex engine which both have run-time guarantees. (ETA: July 31)」 | RS：Rust regex 文档「all regex searches in this crate have worst case `O(m * n)` time complexity」 | 博文写的是计划（ETA），旁白只说「对策之一」 | 2026-12-01 已核 |
 | f12 | 汤普森 1968 年的做法本来就不回头 | T1：「Previous search algorithms involve backtracking when a partially successful search path fails. … The parallel nature of this algorithm makes it extremely fast.」 | RC：「Thompson NFA … requires twenty microseconds to match the string」（对照 Perl 「over sixty seconds」） | — | 2026-12-01 已核（看过第 419 页扫描图） |
 
 ### end

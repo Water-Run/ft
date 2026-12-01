@@ -6,74 +6,60 @@
 <link rel="stylesheet" href="css/base.css">
 <style>
   /* 投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200；?lang= 切换语言。kit/tools/covers.js 按 2 倍像素出图。
-     TODO: 系列起点的封面版式，文字与纸色一侧的读数换成本集的；做完删掉这一行。
-     与正片同一套颜色与字体，单独排版：墨色一侧是主题词、秒数与片名，纸色一侧是取自正片的一个真实读数。
-     4:3 是重新排布（上墨下纸），不是裁切。底部约 15% 不放文字：投稿平台会在那里叠时长与标题。 */
-  :root { --ink: #0c0d0f; --paper: #f2efe8; --ac: #ff4a1c; }
+     与正片同一套「语法高亮」：暗底，正则按记号着色，被它吃掉的日期染上同色、底下垫短条。秒数用粉色最醒目。
+     4:3 是重新排布，不是裁切。底部约 15% 不放文字：投稿平台会在那里叠时长与标题。 */
+  :root { --bg: #0D0E12; --ink: #ECE9E2; --mute: #8E8D9A; --esc: #4FD6E0; --quant: #FF6AA8; --anchor: #A6E35A; --slash: #5A5B68; }
   html, body, #stage { width: var(--W); height: var(--H); }
   .r169 { --W: 1920px; --H: 1080px; }
   .r43 { --W: 1600px; --H: 1200px; }
-  #stage { background: var(--ink); color: var(--paper); font-family: "Inter", "Sans SC"; overflow: hidden; }
+  #stage { background: var(--bg); color: var(--ink); font-family: "Sans SC", "Inter"; overflow: hidden; }
   .abs { position: absolute; white-space: nowrap; }
-  .paper { background: var(--paper); }
-  .big { font: 900 440px "Inter"; letter-spacing: -.04em; line-height: 1; }
-  .tag { background: var(--ac); color: var(--ink); display: flex; align-items: baseline; padding: 6px 34px 16px; }
-  .tag b { font: 800 170px "Mono"; letter-spacing: -.03em; line-height: 1; }
-  .tag i { font: 900 96px "Inter", "Sans SC"; font-style: normal; margin-left: 18px; line-height: 1; }
-  .ttl { font: 900 76px "Inter", "Sans SC"; line-height: 1.16; letter-spacing: -.01em; }
-  .en .ttl { font-size: 80px; }
-  .kick { font: 700 40px "Inter", "Sans SC"; color: var(--ink); }
-  .code { font: 800 150px "Mono"; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
-  svg { position: absolute; overflow: visible; }
-  /* 16:9：左墨右纸 */
-  .r169 .paper { left: 1090px; top: 0; width: 830px; height: 1080px; }
-  .r169 .big { left: 84px; top: 52px; }
-  .r169 .tag { left: 100px; top: 492px; }
-  .r169 .ttl { left: 100px; top: 722px; }
-  .r169 .kick { left: 1150px; top: 64px; }
-  .r169 .code { left: 1212px; top: 716px; }
-  /* 4:3：上墨下纸 */
-  .r43 .paper { left: 0; top: 770px; width: 1600px; height: 430px; }
-  .r43 .big { left: 66px; top: 60px; font-size: 470px; }
-  .r43 .tag { left: 1090px; top: 120px; }
-  .r43 .tag b { font-size: 150px; }
-  .r43 .tag i { font-size: 84px; }
-  .r43 .ttl { left: 84px; top: 548px; font-size: 80px; }
-  .r43 .kick { left: 1090px; top: 388px; color: var(--paper); }
-  .r43 .code { left: 80px; top: 824px; font-size: 168px; }
+  .pat { font: 500 120px "Mono"; letter-spacing: -.01em; }
+  .pat .e { color: var(--esc); } .pat .q { color: var(--quant); } .pat .a { color: var(--anchor); } .pat .s { color: var(--slash); } .pat .l { color: var(--ink); }
+  .date { display: flex; font: 500 72px "Mono"; }
+  .date span { width: 60px; text-align: center; padding-bottom: 10px; border-bottom: 10px solid currentColor; margin-right: 6px; }
+  .date .d { color: var(--esc); } .date .h { color: var(--ink); }
+  .num { font: 800 300px "Inter"; color: var(--quant); letter-spacing: -.04em; line-height: 1; }
+  .unit { font: 900 110px "Sans SC"; line-height: 1; }
+  .ttl { font: 900 210px "Sans SC"; letter-spacing: -.03em; line-height: 1; }
+  .kick { font: 600 40px "Sans SC"; color: var(--mute); }
+  /* 16:9 */
+  .r169 .pat { left: 96px; top: 70px; }
+  .r169 .date { left: 1140px; top: 300px; }
+  .r169 .num { left: 84px; top: 250px; }
+  .r169 .unit { left: 650px; top: 418px; }
+  .r169 .ttl { left: 90px; top: 590px; }
+  .r169 .kick { left: 1144px; top: 450px; }
+  /* 4:3 */
+  .r43 .pat { left: 80px; top: 70px; font-size: 104px; }
+  .r43 .date { left: 84px; top: 250px; }
+  .r43 .num { left: 70px; top: 400px; }
+  .r43 .unit { left: 640px; top: 568px; }
+  .r43 .ttl { left: 76px; top: 740px; }
+  .r43 .kick { left: 900px; top: 300px; }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div class="abs paper"></div>
-  <div class="abs big"></div>
-  <div class="abs tag"><b></b><i></i></div>
+  <div class="abs pat"><span class="s">/</span><span class="e">\d</span><span class="q">{4}</span><span class="l">-</span><span class="e">\d</span><span class="q">{2}</span><span class="l">-</span><span class="e">\d</span><span class="q">{2}</span><span class="s">/</span><span class="a">g</span></div>
+  <div class="abs date"></div>
+  <div class="abs num">200</div>
+  <div class="abs unit"></div>
   <div class="abs ttl"></div>
   <div class="abs kick"></div>
-  <div class="abs code"></div>
 </div>
 <script>
   const q = new URLSearchParams(location.search), lang = q.get('lang') || 'zh', wide = q.get('r') !== '43';
   document.documentElement.className = (wide ? 'r169' : 'r43') + ' ' + lang;
-  const TEXT = {
-    zh: { big: '主题', n: '60', unit: '秒', title: '片名的后半句，<br>分两行', kick: 'XX 秒速通', code: '000 000' },
-    en: { big: 'Topic', n: '60', unit: 's', title: 'The rest of the title,<br>in two lines', kick: 'In XX Seconds', code: '000 000' },
-  }[lang];
-  document.querySelector('.big').textContent = TEXT.big; document.querySelector('.tag b').textContent = TEXT.n; document.querySelector('.code').textContent = TEXT.code;
-  document.querySelector('.tag i').textContent = TEXT.unit;
-  document.querySelector('.ttl').innerHTML = TEXT.title;
+  const TEXT = { zh: { unit: '秒', title: '正则表达式', kick: '是什么 · 历史 · 地位 · 争议' }, en: { unit: 's', title: 'Regex', kick: 'what · history · status · controversy' } }[lang];
+  document.querySelector('.unit').textContent = TEXT.unit;
+  document.querySelector('.ttl').textContent = TEXT.title;
   document.querySelector('.kick').textContent = TEXT.kick;
-  // 纸色一侧的图形。首集是 30 秒表盘（指针停在第 7 秒，走过的刻度是朱红）；换成本集仪表的静态样子
-  const NS = 'http://www.w3.org/2000/svg', INK = '#0c0d0f', AC = '#ff4a1c';
-  const [cx, cy, r] = wide ? [1505, 390, 262] : [1330, 986, 166], sec = 7;
-  const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 10); s.setAttribute('height', 10); s.style.left = cx + 'px'; s.style.top = cy + 'px';
-  const line = (x1, y1, x2, y2, c, w) => { const e = document.createElementNS(NS, 'line'); for (const [k, v] of Object.entries({ x1, y1, x2, y2, stroke: c, 'stroke-width': w })) e.setAttribute(k, v); s.appendChild(e); };
-  for (let i = 0; i < 30; i++) { const a = i * Math.PI / 15, big = i % 5 === 0, r0 = r * (big ? 0.8 : 0.89); line(r0 * Math.sin(a), -r0 * Math.cos(a), r * Math.sin(a), -r * Math.cos(a), i >= 1 && i <= sec ? AC : INK, big ? r * 0.04 : r * 0.022); }
-  const a = sec * Math.PI / 15; line(-0.2 * r * Math.sin(a), 0.2 * r * Math.cos(a), 1.08 * r * Math.sin(a), -1.08 * r * Math.cos(a), AC, r * 0.034);
-  const hub = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ x: -r * 0.05, y: -r * 0.05, width: r * 0.1, height: r * 0.1, fill: AC })) hub.setAttribute(k, v); s.appendChild(hub);
-  document.getElementById('stage').appendChild(s);
+  // 被正则吃掉的日期：数字 = 青（\d），横杠 = 纸色（普通字符）。取自正片示例文字里的第一个日期
+  const d = document.querySelector('.date');
+  for (const ch of '2026-11-28') { const s = document.createElement('span'); s.className = ch === '-' ? 'h' : 'd'; s.textContent = ch; d.appendChild(s); }
   const sample = document.getElementById('stage').textContent;
-  Promise.all([document.fonts.load('900 40px "Sans SC"', sample), document.fonts.load('700 40px "Sans SC"', sample), document.fonts.load('900 40px "Inter"', sample), document.fonts.load('700 40px "Inter"', sample), document.fonts.load('800 40px "Mono"', sample)])
+  Promise.all([document.fonts.load('900 40px "Sans SC"', sample), document.fonts.load('600 40px "Sans SC"', sample), document.fonts.load('800 40px "Inter"', sample), document.fonts.load('500 40px "Mono"', sample)])
     .then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });
 </script>
 </body>

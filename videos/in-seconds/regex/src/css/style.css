@@ -1,65 +1,122 @@
-/* TODO: 起点自带的占位样式（首集的「计时盘」）。按本集的讲解对象重做视觉系统（经验规则 F16、F21），做完删掉这一行。 */
-/* 本片的视觉系统「计时盘」：墨色与纸色两种底，一种强调色（朱红）。平涂，不用阴影、渐变、圆角。
-   - 墨色底 = 手机一侧；纸色底 = 服务器一侧。两侧并排时就是一张左右对开的画面。
-   - 朱红只给「此刻」：表盘的指针、已经走过的刻度、时间轴上的现在、被选中的字节与最终的验证码。
-   - 圆只表示时间（30 秒表盘）；方块表示数据（字节、比特、二维码的模块）；斜线表示不可信的一方（泄露的副本、假网站）。
-   - 字：数字与数据用 Mono，拉丁文字用 Inter，中文用 Sans SC。
-   对比度：朱红压在墨色上 5.8:1，可作字色；压在纸色上 2.9:1，只作色块与线。朱红色块上的字一律用墨色（5.8:1）。 */
+/* 本片的视觉系统「语法高亮」（审片页方向 D，2026-12-01 策划者选定）。
+   - 暗底，像编辑器里的正则：每一类记号一种颜色，全片不换义——
+       转义类 \d、点 = 青；量词 {4} + * = 粉；分组 ( ) = 琥珀；或 | = 橙；锚点 $ = 绿；普通字符 = 纸色。
+   - 文字里被正则「吃掉」的字符染上吃掉它的那一段的颜色，底下垫一条同色短条；没吃到的字退成灰。
+   - 红只表示「对不上」：失败的那一段、走不通的路线、报错。
+   - 斜杠 / 是正则的边框：画面上凡是正则都写在两道灰斜杠之间。
+   - 字：正则、字符、数据用 Mono；中文用 Sans SC；拉丁标题用 Inter。平涂，不用阴影、渐变（秒尺除外）、圆角。
+   对比度（底 #0D0E12）：纸色 16:1，青 11:1，粉 7.4:1，琥珀 12:1，绿 12:1，红 5.6:1，灰 #8E8D9A 6.0:1。 */
 :root {
-  --ink: #0c0d0f;
-  --paper: #f2efe8;
-  --ac: #ff4a1c;
-  --dim: #8a8782;             /* 墨色底上的次要文字（5.6:1） */
-  --dimp: #6b6964;            /* 纸色底上的次要文字（4.9:1） */
+  --bg: #0D0E12;
+  --ink: #ECE9E2;
+  --mute: #8E8D9A;
+  --line: #262833;
+  --panel: #14161C;
+  --esc: #4FD6E0;
+  --quant: #FF6AA8;
+  --group: #FFC24B;
+  --alt: #FF8A4C;
+  --anchor: #A6E35A;
+  --bad: #FF4D4D;
 }
-body { font-family: "Inter", "Sans SC"; color: var(--paper); }
-#bg { background: var(--ink); }
-.scene { overflow: hidden; }
-/* world 是镜头拍摄的那块「大画布」，内容可以排到画面之外。画幅是字幕带以上的 1920×968。里面的文字默认不换行 */
+body { font-family: "Inter", "Sans SC"; color: var(--ink); }
+#bg { background: var(--bg); }
+.scene { overflow: hidden; background: var(--bg); }
 .world { position: absolute; left: 0; top: 0; width: 1920px; height: 968px; white-space: nowrap; }
 .mono { font-family: "Mono", "Sans SC"; }
+.sans { font-family: "Sans SC", "Inter"; }
 .ink { color: var(--ink); }
-.paper { color: var(--paper); }
-.ac { color: var(--ac); }
-.dim { color: var(--dim); }
-.dimp { color: var(--dimp); }
+.mute { color: var(--mute); }
+.bad { color: var(--bad); }
 .blk { position: absolute; }
-.bg-ink { background: var(--ink); }
-.bg-paper { background: var(--paper); }
-.bg-ac { background: var(--ac); }
 
-/* 字号阶梯（1080p）：对比要强。注解不小于 28px */
-.t-0 { font-weight: 900; font-size: 400px; line-height: 1; letter-spacing: -.045em; }
-.t-1 { font-weight: 900; font-size: 168px; line-height: 1; letter-spacing: -.03em; }
-.t-2 { font-weight: 900; font-size: 96px; line-height: 1.05; letter-spacing: -.02em; }
-.t-3 { font-weight: 700; font-size: 60px; line-height: 1.1; }
-.t-4 { font-weight: 700; font-size: 44px; line-height: 1.15; }
-.t-b { font-weight: 500; font-size: 38px; line-height: 1.3; }
-.t-n { font-weight: 500; font-size: 30px; line-height: 1.3; }
-.num { font-family: "Mono"; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+/* 记号的颜色 */
+.tk-esc { color: var(--esc); }
+.tk-quant { color: var(--quant); }
+.tk-group { color: var(--group); }
+.tk-alt { color: var(--alt); }
+.tk-anchor { color: var(--anchor); }
+.tk-lit { color: var(--ink); }
+.tk-slash { color: #5A5B68; }
+.tk-bad { color: var(--bad); }
 
-/* 验证码：六个等宽的数字格，换码时逐位滚动 */
-.code { position: absolute; display: flex; font-family: "Mono"; font-weight: 800; line-height: 1; }
-.code .cd { position: relative; width: .6em; height: 1em; overflow: hidden; }
-.code .cd span { position: absolute; left: 0; top: 0; width: .6em; text-align: center; }
+/* 字号阶梯 */
+.t-1 { font-weight: 900; font-size: 196px; line-height: 1; letter-spacing: -.03em; }
+.t-2 { font-weight: 900; font-size: 88px; line-height: 1.05; letter-spacing: -.02em; }
+.t-3 { font-weight: 700; font-size: 56px; line-height: 1.15; }
+.t-4 { font-weight: 700; font-size: 42px; line-height: 1.2; }
+.t-b { font-weight: 500; font-size: 36px; line-height: 1.35; }
+.t-n { font-weight: 500; font-size: 30px; line-height: 1.35; }
+.t-s { font-weight: 500; font-size: 26px; line-height: 1.35; }
+.pat { font-family: "Mono"; font-weight: 500; letter-spacing: -.01em; }
 
-/* 字节格 */
-.byte { position: absolute; font-family: "Mono"; font-weight: 700; text-align: center; }
-.byte.sel { background: var(--ac); color: var(--ink); }
-.idx { position: absolute; font-family: "Mono"; font-weight: 500; text-align: center; color: var(--dim); }
-.idx.on { color: var(--paper); font-weight: 800; }
-.hot { --c: var(--ac) !important; }
+/* 字带：一行文字，一格一个字符 */
+.tape { position: absolute; display: flex; }
+.cell { position: relative; display: flex; align-items: center; justify-content: center; color: var(--mute); }
+.cell .ch { position: relative; }
+.cell .ix { position: absolute; top: -38px; left: 0; right: 0; text-align: center; font: 500 24px "Mono"; color: #8E8D9A; }
+.cell .bar { position: absolute; left: 4px; right: 4px; bottom: 2px; height: 7px; opacity: 0; }
+.cell.on-esc { color: var(--esc); } .cell.on-esc .bar { background: var(--esc); opacity: 1; }
+.cell.on-lit { color: var(--ink); } .cell.on-lit .bar { background: var(--ink); opacity: 1; }
+.cell.on-bad { color: var(--bad); } .cell.on-bad .bar { background: var(--bad); opacity: 1; }
+.cell.sp .ch { opacity: 0; }
 
-/* 常驻层：字幕带、秒尺、剩余秒数、角上的验证码与表盘 */
-.band { position: absolute; left: 0; top: 968px; width: 1920px; height: 112px; background: var(--ink); }
+/* 面板与卡片：细线框，不用圆角 */
+.panel { position: absolute; background: var(--panel); border: 2px solid var(--line); }
+.card { position: absolute; border: 2px solid #3A3C48; background: var(--panel); padding: 28px 36px; white-space: normal; }
+.card .k { font: 500 24px "Mono"; color: var(--mute); }
+.card .en { font: 600 40px/1.25 "Inter"; color: var(--ink); margin-top: 10px; }
+.card .zh { font: 500 30px/1.4 "Sans SC"; color: var(--mute); margin-top: 10px; }
+.quote { position: absolute; white-space: normal; }
+.quote .en { font: 500 46px/1.3 "Inter"; color: var(--ink); }
+.quote .zh { font: 500 34px/1.45 "Sans SC"; color: var(--mute); margin-top: 18px; }
+.quote .by { font: 500 28px "Mono"; color: var(--mute); margin-top: 22px; }
+.quote mark, .quote .zm { background: none; color: inherit; }             /* 讲到时再变粉：hl(...) 由场景补间 */
+.gloss { position: absolute; font: 500 28px/1.4 "Sans SC"; color: var(--mute); white-space: normal; }
+.gloss b { color: var(--ink); font-weight: 700; }
+.lab { position: absolute; font: 500 28px "Sans SC"; color: var(--mute); }
+.lab b { color: var(--ink); font-weight: 700; }
+
+/* 编辑器的查找框 */
+.find { position: absolute; display: flex; align-items: center; gap: 14px; background: #1B1D25; border: 2px solid #3A3C48; padding: 12px 16px; }
+.find .in { font: 500 38px "Mono"; color: var(--ink); min-width: 420px; padding: 4px 10px; background: var(--bg); border: 2px solid #4A4C58; }
+.find .tg { font: 600 26px "Mono"; color: var(--mute); padding: 4px 9px; border: 2px solid transparent; }
+.find .tg.on { color: var(--bg); background: var(--esc); }
+.find .res { font: 500 26px "Sans SC"; color: var(--mute); min-width: 90px; }
+.edl { position: absolute; font: 500 40px "Mono", "Sans SC"; color: var(--mute); }
+.edl .m { position: relative; color: var(--esc); }
+.edl .m::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px; background: currentColor; }
+.edl .lit { color: var(--ink); }
+.edl .lit::after { background: var(--ink); }
+.edl .q { color: var(--ink); outline: 2px dashed #8E8D9A; outline-offset: 4px; }
+
+/* 年份轴 */
+.axis { position: absolute; }
+.axis .yr { position: absolute; font: 600 28px "Mono"; color: var(--mute); }
+.axis .yr.on { color: var(--ink); }
+
+/* 终端行 */
+.term { position: absolute; font: 500 36px/1.6 "Mono", "Sans SC"; color: var(--ink); white-space: pre; }
+.term .p { color: var(--anchor); }
+.term .m { color: var(--bad); font-weight: 800; }
+.term .c { color: var(--mute); }
+
+/* 常驻层：字幕带、秒尺、剩余秒数、右上的仪表 */
+.band { position: absolute; left: 0; top: 968px; width: 1920px; height: 112px; background: #08090C; border-top: 1px solid var(--line); }
 .band svg { position: absolute; left: 0; top: 0; }
-.hud-l { position: absolute; left: 64px; top: 40px; display: flex; align-items: baseline; }
-.hud-l .n { font: 800 46px "Mono"; letter-spacing: -.02em; }
-.hud-l .u { font: 700 30px "Inter", "Sans SC"; margin-left: 10px; }
-.hud-r { position: absolute; left: 1560px; top: 40px; width: 300px; height: 72px; }
+.hud-l { position: absolute; left: 64px; top: 34px; display: flex; align-items: baseline; z-index: 40; }
+.hud-l .n { font: 600 52px "Mono"; letter-spacing: -.02em; color: var(--ink); }
+.hud-l .u { font: 500 26px "Sans SC"; margin-left: 8px; color: var(--mute); }
+.hud-r { position: absolute; right: 64px; top: 40px; display: flex; align-items: baseline; gap: 16px; z-index: 40; white-space: nowrap; }
+.hud-r .g-pat { font: 500 32px "Mono"; }
+.hud-r .g-n { font: 500 24px "Sans SC"; color: var(--mute); }
+.hud-r .g-n b { font: 600 44px "Mono"; color: var(--ink); margin-right: 6px; }
 
-/* 字幕：压在字幕带上 */
+/* 字幕 */
 #caption { bottom: 30px; height: 60px; z-index: 50; }
-#caption span { font-size: 40px; font-weight: 500; color: var(--paper); font-family: "Inter", "Sans SC"; }
-.en #caption span { font-size: 36px; }
-#caption em { font-style: normal; font-weight: 800; color: var(--ac); }
+#caption span { font-size: 40px; font-weight: 500; color: var(--ink); font-family: "Inter", "Sans SC"; }
+#caption em { font-style: normal; font-weight: 700; color: var(--esc); }
+
+/* 片尾名单 */
+.credit-k { position: absolute; font: 500 26px "Sans SC"; color: var(--mute); }
+.credit-v { position: absolute; font: 600 40px "Inter", "Sans SC"; color: var(--ink); }

@@ -14,7 +14,7 @@
     "en": "+8%"
   },
   "asr_prompts": {
-    "zh": "以下是普通话的讲解。"
+    "zh": "以下是普通话的讲解，讲正则表达式。正则、正则事件、grep、Perl、Cloudflare、克莱尼、汤普森。"
   },
   "render": {
     "fps": 60,
@@ -48,11 +48,22 @@
       "no_radius": true,
       "no_emoji": true,
       "palette": [
-        "0C0D0F",
-        "F2EFE8",
-        "FF4A1C",
-        "8A8782",
-        "6B6964"
+        "0D0E12",
+        "ECE9E2",
+        "8E8D9A",
+        "4FD6E0",
+        "FF6AA8",
+        "FFC24B",
+        "FF8A4C",
+        "A6E35A",
+        "FF4D4D",
+        "262833",
+        "14161C",
+        "3A3C48",
+        "1B1D25",
+        "08090C",
+        "5A5B68",
+        "4A4C58"
       ],
       "fonts": [
         "Sans SC",
@@ -74,8 +85,8 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "review",
-  "next": "等策划者在审片页选定音色、配乐与视觉方向（D 语法高亮 / E 状态机 / F 终端），并对第 2 稿给意见；文案确认后配全片",
+  "stage": "preview",
+  "next": "等策划者看 preview-r1 的意见，逐条处理后出 r2",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -85,7 +96,9 @@
           "取证",
           "文案",
           "视觉设计",
-          "配乐"
+          "配乐",
+          "实现",
+          "混音"
         ]
       }
     ],
@@ -93,7 +106,7 @@
       {
         "name": "MiniMax speech-2.8-hd",
         "roles": [
-          "配音候选试听"
+          "配音（male-qn-qingse-jingpin）"
         ]
       },
       {
@@ -108,5 +121,17 @@
   "review": {
     "required": true,
     "reviewer": "WaterRun"
+  },
+  "tts": {
+    "engine": {
+      "zh": "minimax"
+    },
+    "model": "speech-2.8-hd",
+    "voice": {
+      "zh": "male-qn-qingse-jingpin"
+    },
+    "speed": {
+      "zh": 1.25
+    }
   }
 }
