@@ -56,12 +56,19 @@ scene('insert', ({ root, s, c0 }) => {
   const seg = D.listpack.parts;
   const tItems = [T('b7', 'name'), T('b7', 'Alice'), T('b7', 'age'), T('b7', '42')];
   lp.labels.forEach((lb, k) => show(lb, k < 2 ? tLp + 0.3 : (k === 6 ? tItems[3] + 0.3 : tItems[k - 2]), { y: 8 }));
+  // 念到哪一项，那一项连同一个框抬起一点、亮着；念到「一项挨着一项」时四项一起落回原处，四个框并成一个长框：它们本来就连在一起
+  const tJoin = Math.max(tItems[3] + 0.6, T('b7', '挨着') - 0.1);
+  const hlBox = (from, to_) => P.box(world, 120 + lp.spans[from].offsetLeft - 3, BY - 3, lp.spans[to_].offsetLeft + lp.sz - lp.spans[from].offsetLeft + 6, Math.round(lp.sz * 1.08) + 6, `border:3px solid ${C.white};border-radius:4px`);
   [2, 3, 4, 5].forEach((k, j) => {
     const p = seg[k];
-    // 这一项亮一下：叠一层框再淡出，不再改字节本身的位移（它已经有入场补间）
-    const hl = P.box(world, 120 + lp.spans[p.from].offsetLeft - 3, BY - 3, lp.spans[p.from + p.len - 1].offsetLeft + lp.sz - lp.spans[p.from].offsetLeft + 6, Math.round(lp.sz * 1.08) + 6, `border:3px solid ${C.white};border-radius:4px`);
-    show(hl, tItems[j], { y: 0, d: 0.2 }); hide(hl, tItems[j] + 0.7, { y: 0, d: 0.4 });
+    const hl = hlBox(p.from, p.from + p.len - 1); hl.style.background = 'rgba(255,255,255,0.3)';
+    show(hl, tItems[j], { y: 0, d: 0.2 }); hide(hl, tJoin, { y: 0, d: 0.3 });
+    const its = lp.spans.slice(p.from, p.from + p.len);
+    to(its, tItems[j], { y: -12, duration: 0.25, ease: 'power2.out' }); to(its, tJoin, { y: 0, duration: 0.3 });
+    to(hl, tItems[j], { y: -12, duration: 0.25, ease: 'power2.out' });
   });
+  const joined = hlBox(seg[2].from, seg[5].from + seg[5].len - 1);
+  show(joined, tJoin + 0.2, { y: 0, d: 0.3 }); hide(joined, Tend('b7') + 0.5, { y: 0, d: 0.4 });
   // 每一项前面的那个字节（b9）：84 = 短字符串、长 4；85 = 长 5；83 = 长 3；2a 01 = 小整数 42
   const tHd = T('b9', '每一项');
   const HEAD = [[6, '84', '字符串，长 4'], [12, '85', '字符串，长 5'], [19, '83', '字符串，长 3']];

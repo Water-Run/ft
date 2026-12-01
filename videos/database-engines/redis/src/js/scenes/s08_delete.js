@@ -11,7 +11,7 @@ scene('delete', ({ root, s, c0 }) => {
   const aCell = P.box(world, bx - 3, by - 3, 6, 6, `background:${C.red}`); appear(aCell, c0 + 0.2);
   const ring = P.ring(world, bx, by, 10); show(ring, c0 + 0.4, { y: 0, s: 2, d: 0.4 });
   const where = P.tag(world, 'red', bx + 18, by - 50, `user:2050 · ${B.alice} 号桶`); slide(where, T('g1', 'user:2050') + 0.3, { x: -16 }); hide(where, T('g3', '释放'), { y: 0, d: 0.3 });
-  const term = P.term(world, 1080, 150, 720, 560); term.el.style.fontSize = '22px'; term.el.style.whiteSpace = 'pre-wrap';
+  const term = P.term(world, 1040, 150, 790, 600); term.el.style.fontSize = '25px'; term.el.style.whiteSpace = 'pre-wrap';
   wipe(term.el, c0 + 0.15, { dir: 'l', d: 0.5 });
 
   /* DEL（g1–g3） */
@@ -45,10 +45,12 @@ scene('delete', ({ root, s, c0 }) => {
   keyed(clk).at(tEx + 1.4, { html: 'TTL 1' }).at(tEx + 2.4, { html: '已过期' });
   // 访问时发现过期，立即删掉（惰性删除）
   const visitor = P.tag(world, 'sky', 640, 652, 'EXISTS user:2050');
-  slide(visitor, tPass, { x: 30 });
+  slide(visitor, tPass - 0.2, { x: 420, d: 1.0, ease: 'power2.out' });   // 一次访问从终端那边过来，碰到这个键
+  term.line('EXISTS user:2050', tPass - 0.2, { type: true, cps: 30, cursorUntil: tPass + 0.5 });
   tl.fromTo(kk, { backgroundColor: 'rgba(255,68,56,1)' }, { backgroundColor: 'rgba(255,68,56,0)', duration: 0.9, immediateRender: false }, T('g5', '过期'));
   const tDelNow = T('g5', '立即删除');
   to(kk, tDelNow, { opacity: 0, x: -30, duration: 0.4 }); hide(clk, tDelNow, { y: 0, d: 0.3 }); sfx('pop', tDelNow, { g: 0.4 });
+  term.line('(integer) <span class="v">0</span>　<span class="d">已过期，访问时删掉</span>', tDelNow);
   const lazyL = P.txt(world, 120, 740, '① 访问时检查', 'nw', `font-size:30px;font-weight:700;color:${C.sky}`); show(lazyL, tDelNow + 0.1, { y: 8 });
   // 定期抽查：一批带过期时间的键里随机挑 20 个
   const tAct = T('g6', '定期抽查');

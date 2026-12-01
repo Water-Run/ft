@@ -4,7 +4,7 @@
 scene('finale', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
   const ov = overlay(world);
-  P.crumb(world, s, '', c0 + 0.1);
+  const crumbEl = P.crumb(world, s, '', c0 + 0.1); crumbEl.style.top = '30px';   // 七列的列名在 y=100，页顶小字往上让一点
 
   /* 第一集那一行 与 这一集的 Alice */
   const term = P.term(world, 120, 140, 1100, 160); term.el.style.fontSize = '28px';
@@ -28,11 +28,19 @@ scene('finale', ({ root, s, c0 }) => {
   });
   const l16 = P.txt(world, RX, RY + 66, '数据文件 .MYD 里的一行：标志 1、id 4、名字 10、年龄 1，共 16 个字节', 'nw', `font-size:26px;color:${C.dusk30}`);
   const tRow = T('z2', '十六个字节');
-  appear(row16, tRow - 0.45); parts16.forEach((e, i) => show(e, tRow - 0.4 + i * 0.03, { y: -12, d: 0.3 })); show(l16, tRow, { y: 8 });
+  // 「一行」时一个字节一个字节排出来，到「十六个字节」排满
+  const tLine = Math.min(L.cues.z2.start + 0.2, tRow - 1.5);
+  appear(row16, tLine - 0.05); parts16.forEach((e, i) => show(e, tLine + i * ((tRow - tLine) / 16), { y: -12, d: 0.3 })); show(l16, tRow, { y: 8 });
   const lp = P.bytes(world, RX, RY + 150, { size: SZ, labels: false });
+  // 两行各自的长度写在行尾：16 对 27
+  const n16 = P.txt(world, RX + 16 * (SZ + 2) + 3 * 8 + 40, RY - 24, '16', 'num', `font-size:96px;color:${C.white}`);
+  const n27 = P.txt(world, RX + lp.width + 40, RY + 126, '27', 'num', `font-size:96px;color:${C.redSoft}`);
+  slam(n16, tRow - 0.5, { from: 1.3 });
   const l27 = P.txt(world, RX, RY + 216, 'Redis 内存里 Alice 的值：27 个字节', 'nw', `font-size:26px;color:${C.dusk30}`);
   const tLp = T('z2b', '27 个字节');
-  appear(lp.el, tLp - 0.45); lp.spans.forEach((e, i) => show(e, tLp - 0.4 + i * 0.025, { y: -12, d: 0.3 })); show(l27, tLp, { y: 8 });
+  // 「这一集的 Alice」时 27 个字节一个个排出来，「27 个字节」时写上长度
+  const tLp0 = Math.min(T('z2b', 'Alice') - 0.1, tLp - 1.0);
+  appear(lp.el, tLp0 - 0.05); lp.spans.forEach((e, i) => show(e, tLp0 + i * ((tLp - tLp0) / 27), { y: -12, d: 0.3 })); show(l27, tLp, { y: 8 }); slam(n27, tLp + 0.2, { from: 1.3 });
   // 第一集的那句话：三个文件
   const tRule = T('z3', '实现一个引擎');
   const FILES = ['.frm', '.MYD', '.MYI'];
@@ -46,7 +54,7 @@ scene('finale', ({ root, s, c0 }) => {
   /* 机制的阶梯：七列，上面是内存，下面是磁盘（开场第三屏的那两层） */
   const tM = T('z4', 'MyISAM') - 0.5;
   hide(myd, tM - 0.4, { y: 0, d: 0.3 });
-  [term.el, ep1, row16, l16, lp.el, l27, fL, rules, ...fEls].forEach((e, i) => exit(e, tM - 0.4 + (i % 6) * 0.03, { y: -30, d: 0.35 }));
+  [term.el, ep1, row16, l16, lp.el, l27, n16, n27, fL, rules, ...fEls].forEach((e, i) => exit(e, tM - 0.4 + (i % 6) * 0.03, { y: -30, d: 0.35 }));
   const memBand = P.box(world, 120, 150, 1680, 200, `background:${C.dusk9}`);
   const dskBand = P.box(world, 120, 380, 1680, 470, `background:${C.dusk}`);
   const memL = P.txt(world, 140, 230, '内存', 'lab'), dskL = P.txt(world, 140, 400, '磁盘', 'lab');
@@ -104,7 +112,7 @@ scene('finale', ({ root, s, c0 }) => {
     HAS[e].forEach(([lab], k) => chip(e, k, lab, T('z5', '日志') - 0.2 + j * 0.25 + k * 0.12));
   });
   // 讲到哪种机制，各引擎里那一格一起闪红（机制格是这一刻正在讲的东西）
-  const flashChips = (word, t) => { for (const list of Object.values(chips)) for (const e of list) if (e.textContent === word) tl.fromTo(e, { backgroundColor: C.red, color: C.midnight }, { backgroundColor: C.dusk, color: C.white, duration: 1.4, ease: 'power2.in', immediateRender: false }, t); };
+  const flashChips = (word, t) => { for (const list of Object.values(chips)) for (const e of list) if (e.textContent === word) { tl.fromTo(e, { backgroundColor: C.dusk, color: C.white }, { backgroundColor: C.red, color: C.midnight, duration: 0.15, ease: 'none', immediateRender: false }, t); tl.to(e, { backgroundColor: C.dusk, color: C.white, duration: 0.35, ease: 'power1.inOut' }, t + 1.0); } };   // 红底深字停 1 秒，再一起退回，中途不出现浅字压浅底
   ['日志', '事务', '行级锁', '旧版本'].forEach((w) => flashChips(w, T('z5', w)));
   // 文件的样子
   const tShape = T('z6', '文件的样子');
@@ -165,6 +173,9 @@ scene('finale', ({ root, s, c0 }) => {
   // 摊开来看：一道光扫过两行字节
   const sw = P.box(world, 120, 196, 120, 8, `background:${C.red};border-radius:2px`);   // 字节下面走过的一条红线
   const s0 = T('z14', '都是字节'), s1 = Math.max(s0 + 1.2, T('z14', '规则') - 0.1);
+  // 红线走过的字节逐个点亮（黄绿内框），亮过的留着，到这一句说完再退
+  const lit = [...row16b.children, ...lp2.spans], n0 = row16b.children.length;
+  F((t) => { const k = clamp((t - s0) / (s1 - s0)), on = t < Tend('z14') + 0.6; lit.forEach((e, i) => { const f = i < n0 ? i / n0 * 0.5 : 0.5 + (i - n0) / lp2.spans.length * 0.5; const v = on && k > 0 && f < k ? 'inset 0 0 0 2px #dcff1e' : ''; if (e.style.boxShadow !== v) e.style.boxShadow = v; }); });
   F((t) => { const k = clamp((t - s0) / (s1 - s0)); sw.style.opacity = t > s0 && t < s1 + 0.2 ? 1 : 0; const row = k < 0.5 ? 0 : 1, kk = (k % 0.5) * 2; sw.style.top = (262 + row * 100) + 'px'; sw.style.left = (120 + kk * (row ? 1400 : 880)) + 'px'; });
   const rule2 = P.txt(world, 1200, 210, '＋ 读写的规则', 'nw', `font-size:44px;font-weight:800;color:${C.redSoft}`);
   show(rule2, T('z14', '规则'), { x: -16, y: 0 });
@@ -177,7 +188,7 @@ scene('finale', ({ root, s, c0 }) => {
   // 片名卡停留：五个问题一个个落进第八列；最后一行系列名
   const tz = L.cues.zT.start;
   QS.forEach((q, j) => { const d = P.box(world, colX(7) + W / 2 - 11, 470 + j * 80 + 16, 22, 22, `background:${C.white};border-radius:50%`); show(d, Tend('z16') + 0.4 + j * 0.8, { y: 0, s: 2.2, d: 0.35 }); });
-  to(eq, tz + 2.8, { opacity: 0.3, duration: 0.8 });
+  to(eq, Tend('z16') + 0.1, { opacity: 0, duration: 0.4 });   // 「?」先退，五个问题的点再落进这一列，不叠在一起
   const fin = P.txt(world, 120, 900, '一个数据库引擎是如何实现的？　全七集', 'nw', `font-size:30px;color:${C.dusk30}`); show(fin, tz + 3.6, { y: 10 });
   qEls.forEach(([qe, ln], j) => { to(qe, tz + 5.0 + j * 0.08, { opacity: 0.45, duration: 0.6 }); to(ln, tz + 5.0 + j * 0.08, { opacity: 0.45, duration: 0.6 }); });
 

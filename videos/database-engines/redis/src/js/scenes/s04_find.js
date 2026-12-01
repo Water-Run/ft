@@ -23,6 +23,8 @@ scene('find', ({ root, s, c0 }) => {
   // 请求从 Bob 的终端走到服务端的那一格
   const req = P.box(world, 0, 0, 24, 24, `background:${C.sky};border-radius:50%`);
   const q0 = T('c1b', 'HGETALL') + 0.7, q1 = Math.max(q0 + 1.2, T('c2', '哈希值') - 0.1);
+  // 请求一发出，整张桶阵压暗，只留它要去的那一格：用键找只看这一格（c1b–c3）
+  to(g.img, (q0 + q1) / 2 - 0.3, { opacity: 0.4, duration: 0.6 });   // 请求飞到一半时压暗，落进那一格 to(g.img, Tend('c3') + 0.3, { opacity: 1, duration: 0.6 });
   F((t) => { const k = clamp((t - q0) / (q1 - q0)); const on = t > q0 && t < q1 + 0.2; req.style.opacity = on ? 1 : 0; if (!on) return; const e = ease.io3(k); req.style.left = (lerp(980, bx, e) - 12) + 'px'; req.style.top = (lerp(330, by, e) - 12 - Math.sin(e * Math.PI) * 80) + 'px'; });
 
   /* 用键直达：四步 */
@@ -101,7 +103,7 @@ scene('find', ({ root, s, c0 }) => {
   [q, noIdx, keyOnly, cnt, cntL, xx].forEach((e) => hide(e, tCmp - 0.3, { y: 0, d: 0.3 })); hide(probe, tCmp - 0.3, { y: 0, d: 0.3 });
   show(kL, tCmp, { x: -12, y: 0 }); wipe(kBar, tCmp + 0.1, { dir: 'l', d: 0.2 }); show(kV, tCmp + 0.2, { x: -12, y: 0 });
   show(nL, tCmp + 0.4, { x: -12, y: 0 }); wipe(nBar, tCmp + 0.5, { dir: 'l', d: 1.2, ease: 'power1.inOut' }); show(nV, tCmp + 1.4, { y: 8 });
-  const times = P.res(world, CX + 900, CY - 90, '慢几百倍', 'dark'); slam(times, T('c8', '几百倍'), { from: 1.3 });
+  const times = P.res(world, CX + 260 + CW * sMed / sMax + 28, CY + 62, '慢几百倍', 'dark'); slam(times, T('c8', '几百倍'), { from: 1.3 });   // 贴在扫名字那一条的末端
 
   /* 另存一个键：名字 → 编号 */
   const tIx = T('c10', '另存一个键') - 0.3;

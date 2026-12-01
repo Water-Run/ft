@@ -205,6 +205,8 @@ scene('concur', ({ root, s, c0 }) => {
   // 播放头：只在 A、D、E、F 四段出现
   const ph = P.box(world, 0, LY.a - 60, 3, LY.m - LY.a + 100, `background:${C.red}`);
   const phHead = P.box(world, -8, LY.a - 72, 19, 14, `background:${C.red}`);
+  // 播放头垫在命令块与标签下面：它扫过时不压住正在读的字
+  world.insertBefore(ph, world.firstChild); world.insertBefore(phHead, world.firstChild);
   F((t) => {
     const g = SEGS.find((x) => t >= x.t0 - 0.2 && t <= x.t1 + 0.2);
     if (!g) { ph.style.opacity = 0; phHead.style.opacity = 0; return; }

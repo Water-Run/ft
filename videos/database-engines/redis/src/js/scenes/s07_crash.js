@@ -98,6 +98,10 @@ scene('crash', ({ root, s, c0 }) => {
   const exA = log.line('<span class="d">实验一</span>', tX - 0.1);
   setMem(tX - 0.15, true, '0', '—'); setMem(tX + 0.3, true, '1,024', '—'); setMem(tX + 0.7, true, '2,048', '—'); setMem(tX + 1.1, true, '3,072', '—'); setMem(tX + 1.5, false, '4,096', '42');
   log.line('写入 4,096 个用户', tX);
+  // 实验一从空目录开始：磁盘上还没有快照文件（X01）；实验二 SAVE 之后才有
+  const noSnap = P.txt(world, MX + 100, DY + 184, '实验一：还没有快照', 'nw', `font-size:28px;font-weight:700;color:${C.redSoft}`);
+  to(file, tX - 0.35, { opacity: 0.15, duration: 0.35 }); show(noSnap, tX - 0.1, { y: 8, d: 0.4 });
+  hide(noSnap, T('f12', '再来一次') + 0.1, { y: 0, d: 0.3 }); to(file, T('f12', '再来一次') + 0.3, { opacity: 1, duration: 0.3 });
   const tK1 = T('f10b', '强行杀掉');
   log.line('<span class="r">kill -9</span>　（还没存快照）', tK1);
   kill(tK1); setMem(tK1 + 0.1, true, '0', '—');
@@ -130,6 +134,10 @@ scene('crash', ({ root, s, c0 }) => {
   const base = P.blk(world, 'dark mono', MX + 550, DY + 160, 200, 90, '', 24);
   base.innerHTML = `<div style="text-align:left"><div>base.rdb</div><div style="font-size:22px;color:${C.dusk50};font-weight:500">${fmt(D.aofLog.base)} 字节</div></div>`;
   show(base, T('f15', '快照'), { y: 10 });
+  // 开启时的那份快照：内存里的整张桶阵拷一份，落进 base.rdb（与 RDB 那一段同一个动作）
+  const snap2 = P.grid(world, MX + 30, MY + 70, 3, 1, { name: '开启 AOF 时的整份数据' }); snap2.img.style.transformOrigin = '0 0';
+  const tS15 = T('f15', '存成');
+  show(snap2.img, tS15 - 0.25, { y: 0, d: 0.2, a: 0.8 }); to(snap2.img, tS15, { x: 520, y: DY + 160 - (MY + 70), scale: 0.35, opacity: 0, duration: 1.3, ease: 'power2.in' });
   const incr = P.blk(world, 'line mono', MX + 760, DY + 160, 220, 90, '', 24);
   incr.innerHTML = `<div style="text-align:left"><div>incr.aof</div><div style="font-size:22px;color:${C.dusk50};font-weight:500">追加的命令</div></div>`;
   show(incr, T('f15b', '追加'), { y: 10 });
@@ -254,7 +262,7 @@ scene('crash', ({ root, s, c0 }) => {
     S('f13c', '快照之后', [100, 580, 1040, 370]),
     S('f13c', '都会丢', [1180, 570, 680, 120]),
     S('f15', '开启时', [600, 650, 520, 280]),
-    S('f15', '存成', [100, 580, 600, 370]),
+    S('f15', '快照', [MX + 530, DY + 140, 240, 130]),
     S('f15b', '之后', [860, 650, 320, 280]),
     S('f3b', '另存的一份', [100, 580, 1040, 370]),
     S('f8', '原样', [100, 580, 1040, 370]),
@@ -277,6 +285,7 @@ scene('crash', ({ root, s, c0 }) => {
     S('f4', '两种办法', [100, 120, 1040, 830]),
     S('f5', '快照', [130, 650, 500, 260]),
     S('f5', 'RDB', [1180, 120, 640, 160]),
+    [T('f5', 'RDB') + 1.4, [MX + 40, DY + 80, 440, 220]],   // 讲完名字，回到磁盘上 RDB 那一格
     S('f6', '全部数据', [100, 120, 1040, 830]),
     S('f7', '子进程', [1180, 300, 440, 200]),
     S('f7', '照常处理', [100, 120, 1040, 370]),

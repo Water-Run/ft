@@ -7,8 +7,8 @@ scene('open', ({ root, s, c0 }) => {
 
   /* ───── 第一屏：终端、五微秒、内存与磁盘 ───── */
   const term = P.term(world, 120, 150, 1000, 312);
-  const cmd = term.line('HGETALL user:2050', c0 + 0.15, { type: true, cps: 22, cursorUntil: T('o1', 'Alice') - 0.1 });
-  const tOut = T('o1', 'Alice') - 0.15;
+  const cmd = term.line('HGETALL user:2050', c0 + 0.15, { type: true, cps: 22, cursorUntil: T('o1', '拿到了') - 0.15 });
+  const tOut = T('o1', '拿到了') - 0.1;   // 「拿到了」时回复出来，「Alice」「42」时再依次衬底
   ['1) "name"', '2) "<span class="v">Alice</span>"', '3) "age"', '4) "<span class="v">42</span>"'].forEach((l, i) => term.line(l, tOut + i * 0.08));
   wipe(term.el, c0 + 0.05, { dir: 't', d: 0.5 });
   sfx('tick', tOut, { g: 0.5 });
@@ -19,8 +19,8 @@ scene('open', ({ root, s, c0 }) => {
   show(big, tRun - 0.2, { y: 0, d: 0.3 }); countTo(big.querySelector('.n5'), 0, us, tRun, Math.max(0.6, T('o2', '五微秒') - tRun), (v) => String(Math.round(v)));
   sfx('thud', T('o2', '五微秒'), { g: 0.7 });
   // 回复里的 Alice 与 42：依次衬一下底色
-  const hlA = h('div', 'mk', term.el); hlA.dataset.overlapOk = ''; px(hlA, 28, 24 + 2 * 48, 300, 46);
-  const hl42 = h('div', 'mk', term.el); hl42.dataset.overlapOk = ''; px(hl42, 28, 24 + 4 * 48, 300, 46);
+  const hlA = h('div', 'mk', term.el); hlA.dataset.overlapOk = ''; px(hlA, 28, 24 + 2 * 48, 936, 46);
+  const hl42 = h('div', 'mk', term.el); hl42.dataset.overlapOk = ''; px(hl42, 28, 24 + 4 * 48, 936, 46);
   show(hlA, T('o1', 'Alice'), { y: 0, d: 0.3 }); show(hl42, T('o1', '42'), { y: 0, d: 0.3 });
   const n1 = P.note(world, 1224, 330, '服务端执行这一条命令的时间');
   const n2 = P.note(world, 1224, 378, `5 次实测：${D.hgetallUs.join('、')} 微秒`, `color:${C.dusk50}`);
@@ -140,6 +140,7 @@ scene('open', ({ root, s, c0 }) => {
   /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
   const S = (id, w, r) => [w ? T(id, w) : T(id), r];
   P.spot(world, [
+    [c0 + 0.1, [100, 130, 1040, 352]],   // 开场第一眼：终端
     S('o9', '内存', [100, 200, 1720, 270]),
     S('o10', '找得回来', [1460, 130, 460, 640]),
     [T('o2', '五微秒') + 0.2, [1190, 300, 640, 150]],

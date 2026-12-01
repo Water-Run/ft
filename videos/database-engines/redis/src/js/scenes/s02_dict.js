@@ -61,18 +61,23 @@ scene('dict', ({ root, s, c0 }) => {
   const path3 = [pr, pm[1], pl[3]];
   path3.forEach((e, i) => { to(e, T('a1b', '少读') + 0.2 + i * 0.35, { background: C.red, color: C.midnight, borderColor: C.red, duration: 0.25 }); });
   const tA2 = T('a2', '页');
-  to(bt, tA2, { opacity: 0.25, duration: 0.5 }); to(diskTag, tA2, { opacity: 0.25, duration: 0.5 }); to(reads, tA2, { opacity: 0.25, duration: 0.5 });
+  // 「数据在内存里」时 B 树退场，「按页来组织」时内存里的 4096 个键铺开
+  const tA2m = Math.min(T('a2', '内存'), tA2 - 1.2);
+  [bt, diskTag, reads].forEach((e) => to(e, tA2m, { opacity: 0, duration: 0.5 }));   // 「数据在内存里」：磁盘上的 B 树整个退场
   // 内存里：4096 个键平铺成一片，等着放进哈希表
   const kf2 = h('canvas', 'abs', world); kf2.width = 896; kf2.height = 224; px(kf2, GX, 300);
   { const c = kf2.getContext('2d'); for (let i = 0; i < 4096; i++) { c.fillStyle = i === 2049 ? C.red : C.dusk50; c.fillRect((i % 128) * 7, Math.floor(i / 128) * 7, 5, 5); } }
   const kf2i = freeze(kf2); kf2i.className = 'abs'; kf2i.dataset.name = '内存里的 4096 个键';
-  wipe(kf2i, tA2 + 0.9, { dir: 'l', d: 0.8 });
-  const kf2L = P.txt(world, GX, 540, '4,096 个键', 'nw', `font-size:28px;color:${C.dusk30}`); show(kf2L, tA2 + 1.1, { y: 8 });
+  wipe(kf2i, tA2 - 0.1, { dir: 'l', d: 0.8 });
+  const kf2L = P.txt(world, GX, 540, '4,096 个键', 'nw', `font-size:28px;color:${C.dusk30}`); show(kf2L, tA2 + 0.2, { y: 8 });
   keyed(kf2L).at(T('a6', '字典'), { html: '要放进名字里说的「字典」' });
+  // 「名字里说的字典」：回到 01 章的名字，Remote Dictionary Server 里的 Dictionary
+  const dictN = P.txt(world, GX, 200, `Remote <span style="color:${C.redSoft}">Dictionary</span> Server`, 'nw', `font-size:56px;font-weight:800;color:${C.dusk30}`);
+  show(dictN, T('a6', '字典') - 0.4, { x: -16, y: 0, d: 0.5 });
 
   /* 哈希表：8192 个桶（a6–a7） */
   const tH = T('a6', '哈希表');
-  [bt, diskTag, reads, kf2i, kf2L].forEach((e, i) => exit(e, tH - 0.5 + i * 0.05, { y: -20, d: 0.4 }));
+  [kf2i, kf2L, dictN].forEach((e, i) => exit(e, tH - 0.5 + i * 0.05, { y: -20, d: 0.4 }));   // B 树已经用 opacity 退到 0，不再用 autoAlpha 收一次
   const CELL = 6, GAP = 1;
   const empty = P.grid(world, GX, 210, CELL, GAP, { empty: true, name: '8192 个桶（空）' });
   wipe(empty.img, tH - 0.1, { dir: 't', d: 0.8 }); sfx('whoosh', tH - 0.1, { g: 0.4 });
@@ -131,7 +136,7 @@ scene('dict', ({ root, s, c0 }) => {
       const x = 760 + i * 172;
       const e = P.blk(world, (hl && hl === k ? 'red' : 'dark') + ' mono', x, y, 152, 70, k, 22);
       const ar = P.line(ov, `M${x - 20} ${y + 35} L ${x - 3} ${y + 35}`, 'ink', { w: 2.5, arrow: true });
-      arrowIn(ar, t + 0.2 + i * 0.22, 0.25); slide(e, t + 0.3 + i * 0.22, { x: -20 });
+      arrowIn(ar, t + 0.1 + i * 0.18, 0.25); slide(e, t + 0.2 + i * 0.18, { x: -20, d: 0.4 });   // 六个键的链在退场（tLong + 1.5）之前走完入场
       els.push(e, ar);
     });
     return els;
@@ -240,6 +245,7 @@ scene('dict', ({ root, s, c0 }) => {
     S('a13', '不空的桶', [450, 650, 1400, 310]),
     S('a14', '6 个', [Math.min(lx - 170, 1500), ly - 110, 340, 220]),
     S('a14b', '只有她', [bx - 170, by - 110, 340, 220]),
+    S('a15', '用键', [450, 650, 1340, 280]),
     S('a15', '一两次', [600, 650, 560, 310]),
     [Tend('a15') + 0.3, null],
   ]);
