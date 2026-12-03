@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-已登记制作项目 41 部，已登记发布 33 部，其余 8 部；另有 171 个计划选题（可仅保留简报），见[片单](README.md)。
+已登记制作项目 42 部，已登记发布 33 部，其余 9 部；另有 170 个计划选题（可仅保留简报），见[片单](README.md)。
 
 此处核对结构化署名记录，未逐部观看成片；字段齐全不代表最终验收通过。模型名按原记录列出，不合并简称或猜测版本；一片可有多个模型，参与片数不能相加当成总片数。服务另列。
 
@@ -32,6 +32,7 @@
 | Claude Haiku 5.5 | 2 | 0 | [120 秒了解量化：让模型变小的方式和代价](in-seconds/quantization/README.md)、[96秒了解TTFT(首Token延迟)](in-seconds/ttft/README.md) |
 | GPT-6 Astra | 1 | 1 | [10 年代的电商网站管理后台是什么样的？OpenCart 1.5 时代典型网页管理后端](standalone/opencart-1-5-admin/README.md)、[道交法中的路权](standalone/traffic-law-right-of-way/README.md) |
 | GPT-6.1 Sol | 1 | 1 | [一个数据库引擎是如何实现的？——小而强大：SQLite](database-engines/sqlite/README.md)、[Lua源码全解析](source-code/lua-source/README.md) |
+| GPT-6.2 Astra | 0 | 2 | [100秒了解Windows沙盒: 系统自带的便携VM](in-seconds/windows-sandbox/README.md)、[PowerPC 时代的麦金塔](eras/powerpc-macintosh/README.md) |
 | GPT-6（型号未记录） | 2 | 0 | [200 秒了解 Lean 4：什么是形式化证明，以及它为什么可靠](in-seconds/lean4/README.md)、[10 年代的电商网站管理后台是什么样的？OpenCart 1.5 时代典型网页管理后端](standalone/opencart-1-5-admin/README.md) |
 | Grok 4.7 | 1 | 1 | [256 秒搞懂 SSH](in-seconds/ssh/README.md)、[128 秒关于 Tmux：是什么，怎么用，如何实现的](in-seconds/tmux/README.md) |
 | Claude Fable 5.1 | 1 | 0 | [垃圾回收的艺术](standalone/garbage-collection/README.md) |
@@ -39,7 +40,6 @@
 | DeepSeek（型号未记录） | 1 | 0 | [古代来的 Shell：Windows 批处理（.bat）](standalone/windows-batch/README.md) |
 | Gemini 4 Neon | 0 | 1 | [Lua源码全解析](source-code/lua-source/README.md) |
 | GPT-6.1-Terra | 1 | 0 | [96秒了解TTFT(首Token延迟)](in-seconds/ttft/README.md) |
-| GPT-6.2 Astra | 0 | 1 | [PowerPC 时代的麦金塔](eras/powerpc-macintosh/README.md) |
 | GPT-6.2-Sol | 1 | 0 | [192 秒了解虚拟机：第一类、第二类与进程虚拟机](in-seconds/virtual-machine-types/README.md) |
 | Kimi K2.8 | 0 | 1 | [道交法中的路权](standalone/traffic-law-right-of-way/README.md) |
 | Kimi K3.1 Pro | 1 | 0 | [100 秒速通 IPv4](in-seconds/ipv4/README.md) |
@@ -53,12 +53,13 @@
 |---|---|---|---|---|
 | [一个数据库引擎是如何实现的？——内存里的键值对：Redis](database-engines/redis/README.md) | 预览迭代 | WaterRun | Claude Opus 5.5：取证、实验、文案、配音试听、配乐小样、视觉设计、场景实现、配乐、混音、自查<br>Claude Fable 5.2：取证、文案 | MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Sincere_Adult |
 | [256 秒搞懂 SSH](in-seconds/ssh/README.md) | 已放弃 | WaterRun | MiniMax M3.1 Flash：事实测绘、实验、中文文案、视觉与配乐方向<br>Grok 4.7：视觉系统、配乐初稿、文案对抗审稿、英文翻译<br>Gemini 4 Argon：中文稿<br>Claude Opus 5.5：分镜、场景实现、配乐、音效与混音、封面、渲染与验收 | 网页抓取服务（模型未披露）：网页检索<br>MiniMax speech-2.8-hd：zh 配音 · Chinese (Mandarin)_Radio_Host |
+| [100秒了解Windows沙盒: 系统自带的便携VM](in-seconds/windows-sandbox/README.md) | 审稿 | WaterRun | GPT-6.2 Astra：取证、文案、视觉设计、配乐、HTML 实现 | MiniMax speech-2.8-hd：候选音色试听 |
 | [PowerPC 时代的麦金塔](eras/powerpc-macintosh/README.md) | 审稿 | WaterRun | GPT-6.2 Astra：取证、中文工作稿、视觉设计与关键帧、原创配乐小样、审片页实现与自查 | MiniMax speech-2.8-hd：中文旁白候选试读（o2–o4）<br>Whisper small：五段试读的语音转写核对 |
 | [Lua源码全解析](source-code/lua-source/README.md) | 审稿 | WaterRun | GPT-6.1 Sol：源码测绘、取证<br>Claude Opus 5.5：分集拟定、补充取证、文案、视觉设计、配乐<br>Gemini 4 Neon：文案审读 | 未登记 |
 | [道交法中的路权](standalone/traffic-law-right-of-way/README.md) | 审稿 | WaterRun | Kimi K2.8：第 5–6 稿润色<br>型号未记录（经 Codex 客户端）：取证、立项、第 7 稿<br>Claude Opus 5.5：补充取证、中文文案<br>GPT-6 Astra：提示组织、源稿核对、反馈整合<br>Gemini 4 Argon：第 1–2 轮文案讨论 | 未登记 |
 | [怎么打手枪？](standalone/pistol-shooting/README.md) | 取证 | WaterRun | 未登记 | 未登记 |
 | [两行代码，十年漏洞：Linux 内核 TCP 的致命缺陷](hot-topics/cve-2026-98432/README.md) | 已放弃 | WaterRun | 未登记 | 未登记 |
-| [200 秒了解正则表达式](in-seconds/regex/README.md) | 审稿 | WaterRun | Claude Opus 5.5：取证、文案、视觉设计、配乐 | MiniMax speech-2.8-hd：配音候选试听<br>Whisper small：读音回听 |
+| [200 秒了解正则表达式](in-seconds/regex/README.md) | 预览迭代 | WaterRun | Claude Opus 5.5：取证、文案、视觉设计、配乐、实现、混音 | MiniMax speech-2.8-hd：配音（male-qn-qingse-jingpin）<br>Whisper small：读音回听 |
 
 ## 已发布视频
 

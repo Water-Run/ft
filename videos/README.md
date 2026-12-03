@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-共 212 部：已成片 31，制作中 6，计划中 171，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
+共 212 部：已成片 31，制作中 7，计划中 170，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
 
 [Credit 盘点](CREDITS.md)：按模型汇总参与片目，列出各片分工、服务与交付前署名缺口。
 
@@ -50,12 +50,13 @@
 
 | 片 | 系列 | 阶段 | 下一步 | 规则 | 参与模型 |
 |---|---|---|---|---|---|
-| [一个数据库引擎是如何实现的？——内存里的键值对：Redis](database-engines/redis/) | [数据库引擎](database-engines/README.md) | 预览迭代 | 等策划者看 preview-r1 的意见；同意后正式渲染、调响度、出封面、check.js --final | 最新 | Claude Opus 5.5、Claude Fable 5.2 |
+| [一个数据库引擎是如何实现的？——内存里的键值对：Redis](database-engines/redis/) | [数据库引擎](database-engines/README.md) | 预览迭代 | 等策划者看 preview-r2 的意见；同意后正式渲染、调响度、出封面、check.js --final | 最新 | Claude Opus 5.5、Claude Fable 5.2 |
+| [100秒了解Windows沙盒: 系统自带的便携VM](in-seconds/windows-sandbox/) | [XX 秒速通](in-seconds/README.md) | 审稿 | 在 HTML 审片页确认中文稿，选择音色、配乐与视觉方向 | 最新 | GPT-6.2 Astra |
 | [PowerPC 时代的麦金塔](eras/powerpc-macintosh/) | [一个电子时代](eras/README.md) | 审稿 | WaterRun 审阅本地审片页，明确中文稿本并选择画面、音色与配乐 | 待同步 | GPT-6.2 Astra |
 | [Lua源码全解析](source-code/lua-source/) | [源码全解析](source-code/README.md) | 审稿 | 等 WaterRun 审读文案第 7 稿（review/script.zh.346de924….md）并明确确认；确认后用 Crisp_Girl（语速 1.15）合成全片，实测响度，做有声代表段，再铺开场景，用 covers.js 出封面 | 待同步 | GPT-6.1 Sol、Claude Opus 5.5、Gemini 4 Neon |
 | [道交法中的路权](standalone/traffic-law-right-of-way/) | — | 审稿 | 等 WaterRun 介入大改第 8 稿（第 2 轮 6 项问题待定） | 待同步 | Kimi K2.8、型号未记录（经 Codex 客户端）、Claude Opus 5.5、GPT-6 Astra、Gemini 4 Argon |
 | [怎么打手枪？](standalone/pistol-shooting/) | — | 取证 | 按独立片重新取证并写稿：完整介绍手枪射击；确定几分钟的成片长度与 3D 实现方案 | 待同步 | 未记录 |
-| [200 秒了解正则表达式](in-seconds/regex/) | [XX 秒速通](in-seconds/README.md) | 审稿 | 等策划者在审片页选定音色、配乐与视觉方向，并对第 1 稿给意见；文案确认后配全片 | 最新 | Claude Opus 5.5 |
+| [200 秒了解正则表达式](in-seconds/regex/) | [XX 秒速通](in-seconds/README.md) | 预览迭代 | 等策划者看 preview-r1 的意见，逐条处理后出 r2 | 最新 | Claude Opus 5.5 |
 
 ## 已放弃
 
@@ -308,7 +309,7 @@
 | 28 | 128秒有关大模型的缓存命中 | zh | 计划中 | `llm-cache-hits` |  |
 | 29 | 192秒速通现代密码学 | zh | 计划中 | `modern-crypto` |  |
 | 30 | 100秒搞明白SVN: 中心化的代码管理 | zh | 计划中 | `svn` | 2026-11-17 策划者新增（原话「100秒搞明白SVN: 中心化的代码管理」）；定长 100 秒。 |
-| 31 | 128秒了解Windows沙盒 | zh | 计划中 | `windows-sandbox` | 2026-11-19 策划者新增（原话「片单加一个 128秒了解Windows沙盒」）；定长 128 秒。 |
+| 31 | 100秒了解Windows沙盒: 系统自带的便携VM | zh | 制作中 | [`windows-sandbox`](in-seconds/windows-sandbox/) | 2026-12-03 由原定 128 秒改为 100 秒，沿用原集号；现代 Windows 视听风格。 |
 | 32 | 200 秒了解正则表达式 | zh | 制作中 | [`regex`](in-seconds/regex/) |  |
 
 ### 权限机制的设计
