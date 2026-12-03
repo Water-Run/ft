@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}} · 审片</title>
+<style>{{CSS}}</style></head><body>
+<header class="top"><div class="topin"><div class="brand"><i aria-hidden="true"></i>XX 秒速通 <span>/ 审片室</span></div><nav aria-label="本页导航"><a href="#film">样片</a><a href="#script">文案</a><a href="#voices">音色</a><a href="#music">配乐</a><a href="#frames">关键帧</a></nav></div></header>
+<main><div class="intro"><div><p class="kicker">Windows Sandbox</p><h1>Windows 沙盒</h1><p class="sub">系统自带的便携 VM</p></div><div class="edition"><strong>100<span> 秒</span></strong><p>中文初稿 · 待校对</p></div></div>
+<section id="film" aria-label="100 秒动态分镜">
+<div class="screen"><iframe title="Windows 沙盒动态分镜"></iframe></div>
+<div class="transport"><div><strong>动态分镜</strong><span>桌面操作 · 《开窗》与界面音 · 字幕，无旁白</span></div><audio id="clock" aria-label="播放或定位 100 秒分镜" controls preload="metadata" src="{{CLOCK}}"></audio></div>
+</section>
+<section id="script"><div class="sectionhead"><h2>旁白文案</h2><p>首稿全部为新增句。点句号可定位画面。</p></div>{{SCRIPT}}</section>
+<section id="voices"><div class="sectionhead"><h2>旁白音色</h2><p>五个候选以同一语速朗读同一段。</p></div><blockquote>{{SAMPLE}}</blockquote><div class="voices">{{VOICES}}</div></section>
+<section id="music"><div class="sectionhead"><h2>配乐小样</h2><p>每首约一分钟，包含引子、展开和收束。</p></div><div class="scores">{{MUSIC}}</div></section>
+<section id="frames"><div class="sectionhead"><h2>视觉方向</h2><p>两组画面取自同一句旁白，可点开放大。</p></div>{{FRAMES}}</section>
+<aside class="decision"><h2>本轮待定</h2><p>请按句号标注文案意见，并选一个音色、一首配乐和一个视觉方向。</p></aside>
+<footer>XX 秒速通　/　Windows 沙盒<span>GPL-3.0-or-later</span></footer></main>
+<dialog id="zoom"><button type="button" aria-label="关闭大图">关闭</button><img alt=""><p></p></dialog>
+<script type="application/json" id="filmSource">{{FILM}}</script><script>{{JS}}</script></body></html>

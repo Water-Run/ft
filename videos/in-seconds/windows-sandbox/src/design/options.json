@@ -1,0 +1,47 @@
+{
+  "voiceCues": [
+    "t1",
+    "t2"
+  ],
+  "model": "speech-2.8-hd",
+  "speed": 1.06,
+  "voices": [
+    [
+      "Chinese (Mandarin)_Warm_Bestie",
+      "暖声女声"
+    ],
+    [
+      "Chinese (Mandarin)_Southern_Young_Man",
+      "南方青年"
+    ],
+    [
+      "Chinese (Mandarin)_Wise_Women",
+      "沉静女声"
+    ],
+    [
+      "male-qn-daxuesheng-jingpin",
+      "青年男声"
+    ],
+    [
+      "Chinese (Mandarin)_Mature_Woman",
+      "成熟女声"
+    ]
+  ],
+  "music": [
+    [
+      "window",
+      "开窗",
+      "电钢琴与玻璃泛音，一对短音在左右声道应答。"
+    ],
+    [
+      "layers",
+      "叠层",
+      "低音脉冲托住错开的拨弦，两条声部逐渐相接。"
+    ],
+    [
+      "after",
+      "留影",
+      "慢拍的柔音键盘与长音弦垫，尾段只留钢琴。"
+    ]
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "slug": "windows-sandbox",
+  "languages": [
+    "zh"
+  ],
+  "titles": {
+    "zh": "100秒了解Windows沙盒: 系统自带的便携VM"
+  },
+  "voices": {
+    "zh": "zh-CN-YunyangNeural"
+  },
+  "rates": {
+    "zh": "+6%"
+  },
+  "asr_prompts": {
+    "zh": "以下是普通话的讲解。"
+  },
+  "render": {
+    "fps": 60,
+    "mb": 2
+  },
+  "audio": {
+    "music": "tools/music.py",
+    "music_db": -12,
+    "duck_db": 7,
+    "sfx_db": -9
+  },
+  "check": {
+    "duration": [
+      99.9,
+      100.1
+    ],
+    "caption_width": {
+      "zh": 26,
+      "en": 44
+    },
+    "max_cue_seconds": 6,
+    "min_font": 24,
+    "margin": 60,
+    "still_seconds": 2.5,
+    "camera": true,
+    "style": {
+      "flat": true,
+      "no_radius": true,
+      "no_emoji": true,
+      "palette": [
+        "132E4C",
+        "E9F3FA",
+        "005FB8",
+        "5D7489",
+        "FFFFFF"
+      ],
+      "fonts": [
+        "Sans SC",
+        "Inter",
+        "Mono"
+      ]
+    },
+    "pace": {
+      "en": {
+        "fast": 4
+      }
+    },
+    "sfx": {
+      "per_seconds": 2.5,
+      "kinds": 6,
+      "scene_per_seconds": 4,
+      "max_gap": 6
+    }
+  },
+  "layout": 2,
+  "license": "GPL-3.0-or-later",
+  "stage": "review",
+  "next": "在 HTML 审片页确认中文稿，选择音色、配乐与视觉方向",
+  "credits": {
+    "planner": "WaterRun",
+    "models": [
+      {
+        "name": "GPT-6.2 Astra",
+        "roles": [
+          "取证",
+          "文案",
+          "视觉设计",
+          "配乐",
+          "HTML 实现"
+        ]
+      }
+    ],
+    "services": [
+      {
+        "name": "MiniMax speech-2.8-hd",
+        "roles": [
+          "候选音色试听"
+        ]
+      }
+    ],
+    "repository": "https://github.com/Water-Run/ft"
+  },
+  "review": {
+    "required": true,
+    "reviewer": "WaterRun"
+  }
+}
