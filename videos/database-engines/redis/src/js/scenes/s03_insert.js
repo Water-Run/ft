@@ -16,6 +16,11 @@ scene('insert', ({ root, s, c0 }) => {
   const cmdX = (col) => 120 + 32 + col * 18, cmdY = 130 + 24 + 42;
   const u1 = P.box(world, cmdX(16 + 15), cmdY, 4 * 18, 8, `background:${C.red}`), u2 = P.box(world, cmdX(16 + 26), cmdY, 3 * 18, 8, `background:${C.red}`);
   wipe(u1, T('b2', 'name'), { dir: 'l', d: 0.3 }); wipe(u2, T('b2', 'age'), { dir: 'l', d: 0.3 });
+  // 写下的两个字段：各成一块，Redis 建对象时收进去
+  const fN = P.blk(world, 'dark mono', 120, 330, 340, 90, 'name → Alice', 32), fA = P.blk(world, 'dark mono', 500, 330, 300, 90, 'age → 42', 32);
+  [fN, fA].forEach((e) => { e.style.background = C.dusk70; e.style.color = C.white; });
+  slide(fN, T('b2', 'name'), { y: -30, d: 0.4 }); slide(fA, T('b2', 'age'), { y: -30, d: 0.4 });
+  [fN, fA].forEach((e, i) => to(e, T('b3', '对象') - 0.5 + i * 0.08, { x: 300 - i * 200, autoAlpha: 0, scale: 0.6, duration: 0.5, ease: 'power2.in' }));
 
   /* 桶阵缩略：Alice 的那一格（上一章带过来） */
   const g = P.grid(world, 1250, 130, 3, 1, { name: '8192 个桶' });
@@ -24,13 +29,13 @@ scene('insert', ({ root, s, c0 }) => {
   const cell = P.box(world, bx - 2, by - 2, 4, 4, `background:${C.red}`);
   const ring = P.ring(world, bx, by, 8);
   show(g.img, c0 + 0.2, { y: 0, a: 0.75 }); appear(cell, c0 + 0.2); show(ring, c0 + 0.4, { y: 0, s: 2, d: 0.4 });
-  const gL = P.txt(world, 1250, 400, `${B.alice} 号桶`, 'mono', `font-size:26px;color:${C.redSoft}`); show(gL, c0 + 0.5, { y: 8 });
+  const gL = P.txt(world, 1250, 400, `${B.alice} 号桶`, 'mono', `font-size:28px;color:${C.redSoft}`); show(gL, c0 + 0.5, { y: 8 });
 
   /* 对象：对象头（类型、编码…）+ 内嵌的键名，指向值 */
   const OY = 330;
   const obj = h('div', 'abs', world); px(obj, 120, OY);
   const oHead = P.blk(obj, 'dark', 0, 0, 520, 96, '', 26);
-  oHead.innerHTML = `<div style="text-align:left;line-height:1.35"><div style="font-size:26px;color:${C.dusk50};font-weight:500">对象头 · 16 字节</div><div class="mono" style="font-size:24px">type=hash  encoding=listpack</div></div>`;
+  oHead.innerHTML = `<div style="text-align:left;line-height:1.35"><div style="font-size:28px;color:${C.dusk30};font-weight:500">对象头 · 16 字节</div><div class="mono" style="font-size:27px">type=hash  encoding=listpack</div></div>`;
   const oKey = P.blk(obj, 'line mono', 530, 0, 290, 96, 'user:2050', 34);
   const oPtr = P.blk(obj, 'dark mono', 830, 0, 170, 96, 'ptr →', 30);
   obj.dataset.name = 'Alice 的对象';
@@ -61,7 +66,7 @@ scene('insert', ({ root, s, c0 }) => {
   const hlBox = (from, to_) => P.box(world, 120 + lp.spans[from].offsetLeft - 3, BY - 3, lp.spans[to_].offsetLeft + lp.sz - lp.spans[from].offsetLeft + 6, Math.round(lp.sz * 1.08) + 6, `border:3px solid ${C.white};border-radius:4px`);
   [2, 3, 4, 5].forEach((k, j) => {
     const p = seg[k];
-    const hl = hlBox(p.from, p.from + p.len - 1); hl.style.background = 'rgba(255,255,255,0.3)';
+    const hl = hlBox(p.from, p.from + p.len - 1); hl.style.borderWidth = '4px';
     show(hl, tItems[j], { y: 0, d: 0.2 }); hide(hl, tJoin, { y: 0, d: 0.3 });
     const its = lp.spans.slice(p.from, p.from + p.len);
     to(its, tItems[j], { y: -12, duration: 0.25, ease: 'power2.out' }); to(its, tJoin, { y: 0, duration: 0.3 });
@@ -71,12 +76,21 @@ scene('insert', ({ root, s, c0 }) => {
   show(joined, tJoin + 0.2, { y: 0, d: 0.3 }); hide(joined, Tend('b7') + 0.5, { y: 0, d: 0.4 });
   // 每一项前面的那个字节（b9）：84 = 短字符串、长 4；85 = 长 5；83 = 长 3；2a 01 = 小整数 42
   const tHd = T('b9', '每一项');
+  const cols0 = lp.spans.map((e) => e.style.background);
+  // 「长度」：每个类型字节管着后面几个字节，框出来
+  [[7, 4], [13, 5], [20, 3]].forEach(([i0, n], j) => {
+    const a = lp.spans[i0], b = lp.spans[i0 + n - 1];
+    const rg = P.box(world, 120 + a.offsetLeft - 2, BY - 2, b.offsetLeft + lp.sz - a.offsetLeft + 4, Math.round(lp.sz * 1.08) + 4, `border:3px solid ${C.yellow};border-radius:4px`); rg.dataset.overlapOk = '';
+    fromTo(rg, T('b9', '长度') + j * 0.15, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }); to(rg, T('b10', '小整数') - 0.2, { autoAlpha: 0, duration: 0.4 });
+  });
   const HEAD = [[6, '84', '字符串，长 4'], [12, '85', '字符串，长 5'], [19, '83', '字符串，长 3']];
   const hdEls = [];
   HEAD.forEach(([i, b, what], j) => {
     const sp = lp.spans[i];
     const mark = P.box(world, 120 + sp.offsetLeft - 3, BY - 3, lp.sz + 6, Math.round(lp.sz * 1.08) + 6, `border:3px solid ${C.yellow};border-radius:4px`);
     show(mark, tHd + j * 0.25, { y: 0, s: 1.4, d: 0.35 });
+    tl.fromTo(sp, { backgroundColor: cols0[i] }, { backgroundColor: C.yellow, color: C.midnight, duration: 0.3, immediateRender: false }, tHd + j * 0.25);
+    tl.to(sp, { backgroundColor: cols0[i], color: C.white, duration: 0.5 }, T('b10', '小整数') - 0.2);
     const ex = P.txt(world, 120, 690 + j * 52, `<span class="mono" style="color:${C.yellow}">${b}</span>　${what}`, 'nw', `font-size:30px;color:${C.dusk10}`);
     show(ex, tHd + 0.2 + j * 0.25, { x: -12, y: 0 });
     hdEls.push(mark, ex);
@@ -87,27 +101,32 @@ scene('insert', ({ root, s, c0 }) => {
   show(m42, tSm, { y: 0, s: 1.4, d: 0.35 });
   const ex42 = P.txt(world, 120, 690 + 3 * 52, `<span class="mono" style="color:${C.redSoft}">2a</span>　就是 42：0x2a = 42，数值直接写在这个字节里`, 'nw', `font-size:30px;color:${C.dusk10}`);
   show(ex42, tSm + 0.2, { x: -12, y: 0 }); sfx('blip', tSm, { g: 0.4 });
-  const bits = P.txt(world, 120, 690 + 4 * 52, '<span class="mono" style="color:#fff">0x2a = 0 0101010</span>　开头是 0：后 7 位就是数值', 'nw', `font-size:28px;color:${C.dusk30}`);
+  const exBg = P.box(world, 106, 690 + 3 * 52 - 6, 860, 2 * 52 + 4, `background:${C.dusk90};border-radius:8px`); exBg.dataset.overlapOk = ''; world.insertBefore(exBg, world.firstChild);
+  wipe(exBg, tSm - 0.1, { dir: 'l', d: 0.5 }); hdEls.push(exBg);
+  const bits = P.txt(world, 120, 690 + 4 * 52, '<span class="mono" style="color:#fff">0x2a = 0 0101010</span>　开头是 0：后 7 位就是数值', 'nw', `font-size:30px;color:${C.dusk30}`);
   show(bits, T('b10', '直接编码'), { x: -12, y: 0 });
-  const backlen = P.txt(world, 1000, 690, '每项末尾还有一个字节记这一项的长度，倒着读时用', 'wrap', `font-size:26px;color:${C.dusk50};width:760px`);
+  '00101010'.split('').forEach((bit, i) => { const e = P.blk(world, 'mono', 1120 + i * 54, 690 + 3 * 52 - 4, 48, 52, bit, 28); e.style.background = i === 0 ? C.dusk70 : (bit === '1' ? C.yellow : C.dusk90); e.style.color = bit === '1' && i ? C.midnight : C.white; show(e, T('b10', '直接编码') + 0.1 + i * 0.08, { y: -14, d: 0.25 }); hide(e, T('b11', '字段少') - 0.3 + i * 0.02, { y: 0, d: 0.3 }); });   // listpack 的注解出来之前先收
+  const backlen = P.txt(world, 1000, 690, '每项末尾还有一个字节记这一项的长度，倒着读时用', 'wrap', `font-size:28px;color:${C.dusk30};width:760px`);
   show(backlen, T('b9', '长度'), { y: 8 });
   keyed(backlen).at(T('b11', '紧凑格式'), { html: `写入 4,096 个用户后，used_memory 多了 ${fmt(D.mem.after - D.mem.before)} 字节` });
   // 紧凑格式的名字与条件（b11）
   const tCp = T('b11', '字段少') + 0.2;
-  const lpName = P.gloss(world, 1000, 770, 780, 'listpack', '这种紧凑格式的名字：几项挨着写进一段连续内存。哈希的字段不超过 512 个、每个值不超过 64 字节时用它。', 'listpack');
+  const lpName = P.gloss(world, 1000, 770, 840, 'listpack', '这种紧凑格式的名字：几项挨着写进一段连续内存。<br>哈希的字段不超过 512 个、每个值不超过 64 字节时用它。', 'listpack');
   show(lpName, tCp - 0.2, { x: -16, y: 0 });
   // 整段值是一块连续的内存：下面衬一条红线
   const whole = P.box(world, 120, BY + Math.round(lp.sz * 1.08) + 46, lp.width, 6, `background:${C.red}`); wipe(whole, T('b11', 'Redis'), { dir: 'l', d: 0.8 });
+  const slab = P.box(world, 108, BY - 12, lp.width + 24, Math.round(lp.sz * 1.08) + 24, `background:${C.dusk90};border-radius:8px`); slab.dataset.overlapOk = '';
+  world.insertBefore(slab, world.firstChild); wipe(slab, T('b11', '紧凑格式') - 0.2, { dir: 'l', d: 0.6 });
 
   /* 代价：字段名每个用户都要存一遍（b12–b12b） */
   const tCost = T('b12', '字段名') - 0.5;
-  [...hdEls, m42, ex42, bits, backlen, lpName, typeHl, whole].forEach((e, i) => hide(e, tCost - 0.2 + (i % 5) * 0.03, { y: 0, d: 0.3 }));
+  [...hdEls, m42, ex42, bits, backlen, lpName, typeHl, whole, slab].forEach((e, i) => hide(e, tCost - 0.2 + (i % 5) * 0.03, { y: 0, d: 0.3 }));
   // 其他用户的值：name、50 字节的演示名字、age、年龄；name、age 两段与 Alice 的一样
   const others = [['user:2049', 50], ['user:2051', 50], ['user:2052', 50]];
   const rowsO = [];
   others.forEach(([k, n], j) => {
     const y = 690 + j * 72;
-    const kl = P.txt(world, 120, y + 12, k, 'mono', `font-size:28px;color:${C.dusk30}`);
+    const kl = P.txt(world, 120, y + 12, k, 'mono', `font-size:30px;color:${C.dusk30}`);
     const r = h('div', 'abs nw', world); px(r, 320, y);
     const blkS = (w, txt, bg, fg) => { const e = h('span', '', r, txt); css(e, { display: 'inline-block', width: w + 'px', height: '52px', lineHeight: '52px', textAlign: 'center', background: bg, color: fg || C.white, marginRight: '8px', borderRadius: '3px', font: '600 26px Mono' }); return e; };
     blkS(6 * 20, 'name', C.red, C.midnight); blkS(52 * 20, `User${k.slice(5).padStart(5, '0')}-abc…MN（50 字节）`, C.dusk); blkS(5 * 20, 'age', C.red, C.midnight); blkS(2 * 20 + 20, String(18 + (parseInt(k.slice(5)) % 63)), C.dusk);
@@ -116,7 +135,7 @@ scene('insert', ({ root, s, c0 }) => {
   });
   // Alice 自己的 name、age 两段也标红
   [2, 4].forEach((k) => { const p = seg[k]; for (let i = p.from; i < p.from + p.len; i++) to(lp.spans[i], T('b12', '每个用户'), { background: C.red, color: C.midnight, duration: 0.3 }); });
-  const mongo = P.txt(world, 120, 912, 'MongoDB 一集：Alice 的文档 47 字节，其中 13 字节是字段名', 'nw', `font-size:26px;color:${C.dusk30}`);
+  const mongo = P.txt(world, 120, 912, 'MongoDB 一集：Alice 的文档 47 字节，其中 13 字节是字段名', 'nw', `font-size:28px;color:${C.dusk30}`);
   show(mongo, T('b12b', 'MongoDB'), { y: 8 });
   // MongoDB：47 字节的文档里，13 字节是字段名（S03）
   const mw = 470, mb1 = P.box(world, 1000, 912, Math.round(mw * 34 / 47), 30, `background:${C.dusk70};border-radius:4px 0 0 4px`);
@@ -135,12 +154,15 @@ scene('insert', ({ root, s, c0 }) => {
   const SX = 960, SW = 800, part1 = Math.round(SW * (55 - 27) / 55);
   const s1 = P.box(world, SX, 720, part1, 64, `background:${C.dusk70};border-radius:6px 0 0 6px`);
   const s2 = P.box(world, SX + part1 + 4, 720, SW - part1 - 4, 64, `background:${C.redDeep};border-radius:0 6px 6px 0`);
-  const s1L = P.txt(world, SX, 796, '对象与键名', 'nw', `font-size:26px;color:${C.dusk30}`);
-  const s2L = P.txt(world, SX + part1 + 4, 796, '值 27 字节', 'nw', `font-size:26px;color:${C.dusk30}`);
+  const s1L = P.txt(world, SX, 796, '对象与键名', 'nw', `font-size:28px;color:${C.dusk30}`);
+  const s2L = P.txt(world, SX + part1 + 4, 796, '值 27 字节', 'nw', `font-size:28px;color:${C.dusk30}`);
   wipe(s1, T('b13', '对象'), { dir: 'l', d: 0.5 }); show(s1L, T('b13', '对象') + 0.2, { y: 8 });
   wipe(s2, T('b13', '键名') + 0.2, { dir: 'l', d: 0.5 }); show(s2L, T('b13', '键名') + 0.4, { y: 8 });
   const tot = P.txt(world, SX, 850, '55 字节', 'num', `font-size:64px;color:${C.white}`);
   slam(tot, T('b13', '55'), { from: 1.3 }); sfx('thud', T('b13', '55'), { g: 0.45 });
+  const tHome = Tend('b13') + 0.4;
+  [s1, s2].forEach((e) => { e.style.transformOrigin = '0 0'; to(e, tHome, { x: bx - SX - (e === s2 ? part1 + 4 : 0), y: by - 720, scale: 0.02, opacity: 0, duration: 0.9, ease: 'power2.in' }); });
+  tl.fromTo(ring, { scale: 2.4 }, { scale: 1, duration: 0.5, ease: 'power2.out', immediateRender: false }, tHome + 0.8);
 
   /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
   const S = (id, w, r) => [w ? T(id, w) : T(id), r];

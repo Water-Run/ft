@@ -5,7 +5,7 @@ const C = {
   red: '#ff4438', redDeep: '#8a221c', redSoft: '#fd736a', sky: '#80dbff', yellow: '#dcff1e', violet: '#c795e3', white: '#ffffff',
 };
 // 桶里键数 0…6 的颜色：越亮键越多；0 是空桶
-const SHADE = ['#16313d', '#3a5563', '#6b808a', '#98a7ae', '#c4cdd1', '#e3e7e9', '#ffffff'];
+const SHADE = ['#14303c', '#7d929b', '#b3c1c7', '#dbe3e6', '#f0f4f5', '#ffffff', '#ffffff'];
 const D = window.DATA, B = D.buckets;
 const fmt = (n) => Number(n).toLocaleString('en-US');
 const median = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
@@ -43,8 +43,8 @@ const P = {
   grid(parent, x, y, cell, gap, opt = {}) {
     const cols = opt.cols || 128, n = opt.n || B.size, rows = Math.ceil(n / cols);
     const w = cols * (cell + gap) - gap, hh = rows * (cell + gap) - gap;
-    const cv = h('canvas', 'abs', parent); cv.width = w; cv.height = hh; px(cv, x, y);
-    const c = cv.getContext('2d');
+    const cv = h('canvas', 'abs', parent); cv.width = w * 2; cv.height = hh * 2; px(cv, x, y, w, hh);
+    const c = cv.getContext('2d'); c.scale(2, 2);
     const counts = opt.counts || [...B.counts].map(Number);
     for (let i = 0; i < n; i++) {
       const k = opt.empty ? 0 : counts[i];
@@ -52,7 +52,7 @@ const P = {
       c.fillRect((i % cols) * (cell + gap), Math.floor(i / cols) * (cell + gap), cell, cell);
     }
     const img = freeze(cv); img.className = 'abs';
-    img.style.background = C.midnight;   // 格子之间的缝垫午夜蓝：聚光底板垫在桶阵下面时，空桶（颜色接近底板）仍看得清
+    img.style.background = C.midnight;   // 格子之间的缝垫午夜蓝
     if (opt.name) img.dataset.name = opt.name;
     return { img, w, h: hh, x, y, cell, gap, cols, at: (i) => [x + (i % cols) * (cell + gap) + cell / 2, y + Math.floor(i / cols) * (cell + gap) + cell / 2] };
   },
@@ -87,10 +87,11 @@ const P = {
 // 高亮一格：小方框随时刻亮起
 P.ring = (parent, cx, cy, r, color = C.red, w = 3) => P.box(parent, cx - r, cy - r, 2 * r, 2 * r, `border:${w}px solid ${color};border-radius:2px`);
 
-// 聚光底板：旁白讲到哪一块，那一块背后亮起一块暮蓝平涂底板（垫在所有内容下面），焦点随旁白在各块之间移动。
-// steps：[[时刻, [x, y, w, h] | null], …]。矩形只是「找哪一块」的提示：所有场景建好之后，把时间线拨到这一步，
-// 取中心落在提示框里、此刻真正看得见的元素（有字、有底色或边框的块），底板按它们的外接框加留白贴合；一个也看不见就不亮。
-// 相邻两步贴合出的框几乎相同时底板不闪；切换是 0.25 秒的交叉淡变。画面只由 t 决定（构建期一次算定）。
+// 焦点：旁白讲到哪一块，画面上其余的内容退淡（经验规则 F29「暂时不讲的部分退淡」），讲到的那一块保持原样。不加底板、不画框。
+// steps：[[时刻, [x, y, w, h] | null], …]。矩形只是「指哪一块」的提示：所有场景建好之后，把时间线拨到这一步的几个时刻，
+// 取中心落在提示框里、此刻真正看得见的元素作焦点；这一步里新出现的元素也算焦点（不让刚进场的东西一出来就是暗的）。
+// 与焦点相交的文字一并算进去（不把一行字压暗一半）。一个焦点也没有、或者焦点之外没有别的内容时，不退淡。
+// 退淡层是一张 SVG：全屏午夜蓝半透明，焦点处挖空；切换 0.35 秒交叉淡变。画面只由 t 决定（构建期一次算定）。
 let SPOTQ = null;
 P.spot = (world, steps) => {
   if (!SPOTQ) {
@@ -103,63 +104,92 @@ P.spot = (world, steps) => {
   SPOTQ.push({ world, st });
 };
 function spotResolve() {
-  const PAD = 28, X0 = 36, X1 = 1880, Y0 = 40, Y1 = 950, FADE = 0.25;
+  const PAD = 12, FADE = 0.35, DIM = 0.36;
   const opaque = (c) => c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c);
   for (const { world, st } of SPOTQ) {
     const cands = [];
     for (const e of world.querySelectorAll('*')) {
-      if (!(e instanceof HTMLElement) || e.dataset.name === '聚光底板') continue;
+      if (!(e instanceof HTMLElement)) continue;
       const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       const cs = getComputedStyle(e);
       const deco = opaque(cs.backgroundColor) || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0;
       if (!own && !deco && e.tagName !== 'IMG') continue;
       const b = box(e);
-      if (b.w < 2 || b.h < 2 || b.w > 1800) continue;   // 2 像素的分隔线也算：整行的焦点要连同分隔线一起
-      cands.push([e, b]);
+      if (b.w < 2 || b.h < 2 || b.w > 1800) continue;
+      cands.push({ e, b, text: own, deco });
     }
-    // 只读 GSAP 写在元素上的行内样式（autoAlpha），不调 getComputedStyle：拨一次时间线就整页重算样式，几百步会很慢
-    const seen = (e, min = 0.35) => {
+    // 只读 GSAP 写在元素上的行内样式，不调 getComputedStyle（拨一次时间线就整页重算样式，会很慢）
+    const seen = (e) => {
       let a = 1;
       for (let n = e; n && n !== world; n = n.parentElement) {
         if (n.style.visibility === 'hidden' || n.style.display === 'none') return false;
         if (n.style.opacity !== '') a *= parseFloat(n.style.opacity);
+        if (/100%/.test(n.style.clipPath || '')) return false;   // 擦入之前整块被裁掉
       }
-      return a > min;
+      return a > 0.3;
     };
-    // 这一步要指的东西可能晚一点才出现：在本步与下一步之间多取几个时刻，取第一个找得到内容的时刻，底板在那之前 0.5 秒开始淡入
-    const starts = st.map((s) => s[0]);
-    const fit = (s, tm) => {
-      tl.time(tm, false);
-      const [x, y, w, hh] = s[1];
-      let u = null;
-      for (const [e, b] of cands) {
-        if (b.cx < x || b.cx > x + w || b.cy < y || b.cy > y + hh || !seen(e)) continue;
-        u = u ? { x: Math.min(u.x, b.x), y: Math.min(u.y, b.y), r: Math.max(u.r, b.r), b: Math.max(u.b, b.b) } : { x: b.x, y: b.y, r: b.r, b: b.b };
-      }
-      if (!u) return null;
-      const r = [Math.max(X0, u.x - PAD), Math.max(Y0, u.y - PAD * 0.8), Math.min(X1, u.r + PAD), Math.min(Y1, u.b + PAD * 0.8)];
-      return [r[0], r[1], r[2] - r[0], r[3] - r[1]].map(Math.round);
+    // 此刻的位置：布局位置加上沿途各层的 GSAP 位移
+    const at = (c) => {
+      let dx = 0, dy = 0;
+      for (let n = c.e; n && n !== world; n = n.parentElement) { dx += +gsap.getProperty(n, 'x') || 0; dy += +gsap.getProperty(n, 'y') || 0; }
+      return { x: c.b.x + dx, y: c.b.y + dy, r: c.b.r + dx, b: c.b.b + dy };
     };
-    const rects = st.map((s, i) => {
+    const hit = (a, b) => a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b;
+    const inside = (p, a) => p.x >= a.x - 2 && p.r <= a.r + 2 && p.y >= a.y - 2 && p.b <= a.b + 2;
+    const veils = st.map((s, i) => {
       if (!s[1]) return null;
-      const nx = st[i + 1] ? st[i + 1][0] : s[0] + 4;
-      const tries = [Math.min(s[0] + 0.8, (s[0] + nx) / 2)];
-      for (let tm = s[0] + 1.6; tm < nx - 0.3; tm += 0.8) tries.push(tm);
-      for (const tm of tries) { const r = fit(s, tm); if (r) { starts[i] = tm === tries[0] ? s[0] : Math.max(s[0], tm - 0.5); return r; } }
-      return null;
+      const t0 = s[0], t1 = st[i + 1] ? st[i + 1][0] : t0 + 4;
+      const ts = t1 - t0 < 1.2 ? [t0 + Math.min(0.5, (t1 - t0) / 2)] : [t0 + 0.4, (t0 + t1) / 2, t1 - 0.3];
+      const [x, y, w, hh] = s[1], R = { x, y, r: x + w, b: y + hh };
+      const holes = new Map(), others = [];
+      const add = (c, r) => { const u = holes.get(c); holes.set(c, u ? { x: Math.min(u.x, r.x), y: Math.min(u.y, r.y), r: Math.max(u.r, r.r), b: Math.max(u.b, r.b) } : r); };
+      tl.time(t0 - 0.05, false);
+      const before = new Set(cands.filter((c) => seen(c.e)));
+      ts.forEach((tm, k) => {
+        tl.time(tm, false);
+        for (const c of cands) {
+          if (!seen(c.e)) continue;
+          const r = at(c), cx = (r.x + r.r) / 2, cy = (r.y + r.b) / 2;
+          if (cx >= R.x && cx <= R.r && cy >= R.y && cy <= R.b) add(c, r);          // 提示框里的
+          else if (!before.has(c)) add(c, r);                                       // 这一步里新出现的
+          else if (k === 0) others.push([c, r]);
+        }
+      });
+      if (!holes.size) return null;
+      // 焦点在一个看得见的框（面板、终端、卡片）里面：整个框都算焦点，不在框里挖出一块块亮斑
+      tl.time(ts[0], false);
+      const boxes = cands.filter((c) => c.deco && seen(c.e)).map((c) => at(c)).filter((r) => (r.r - r.x) * (r.b - r.y) < 0.45 * 1920 * 1080);
+      for (const [c, u] of [...holes]) {
+        let best = null;
+        for (const r of boxes) if (r.x <= u.x + 1 && r.y <= u.y + 1 && r.r >= u.r - 1 && r.b >= u.b - 1 && (r.r - r.x) * (r.b - r.y) > (u.r - u.x) * (u.b - u.y) * 1.05) if (!best || (r.r - r.x) * (r.b - r.y) > (best.r - best.x) * (best.b - best.y)) best = r;
+        if (best) holes.set(c, { x: best.x, y: best.y, r: best.r, b: best.b });
+      }
+      // 与焦点相交的文字一并算进焦点
+      for (let pass = 0; pass < 2; pass++) for (const [c, r] of others) if (!holes.has(c) && c.text && [...holes.values()].some((u) => hit(u, r))) add(c, r);
+      // 焦点之外还剩什么：剩下的都在焦点里面（或只剩空的框）就不退淡
+      const hs = [...holes.values()];
+      const rest = others.filter(([c, r]) => !holes.has(c) && !hs.some((u) => inside(r, u)));
+      if (!rest.length) return null;
+      return hs.map((u) => [u.x - PAD, u.y - PAD, u.r - u.x + 2 * PAD, u.b - u.y + 2 * PAD].map(Math.round));
     });
     tl.time(0, false);
-    const same = (a, b) => a && b && a.every((v, k) => Math.abs(v - b[k]) <= 10);
+    const key = (v) => v && v.map((r) => r.join(',')).sort().join(';');
     for (let i = 0; i < st.length; i++) {
-      const r = rects[i];
-      if (!r || same(r, rects[i - 1])) continue;
-      let j = i + 1; while (j < st.length && same(rects[j], r)) j++;
-      const t0 = starts[i], t1 = j < st.length ? starts[j] : null;
-      const e = h('div', 'abs', null); px(e, r[0], r[1], r[2], r[3]); css(e, { background: C.dusk, borderRadius: '16px' });   // 暮蓝：浅灰小字（#8a99a0）与浅红字在上面对比度仍不低于 4.5
-      e.dataset.name = '聚光底板'; e.dataset.overlapOk = '';
-      world.insertBefore(e, world.firstChild);
-      tl.fromTo(e, { autoAlpha: 0 }, { autoAlpha: 1, duration: FADE, ease: 'none', immediateRender: true }, t0);
-      if (t1 != null) tl.to(e, { autoAlpha: 0, duration: FADE, ease: 'none' }, t1);
+      const v = veils[i];
+      if (!v || key(v) === key(veils[i - 1])) continue;
+      let j = i + 1; while (j < st.length && key(veils[j]) === key(v)) j++;
+      const t0 = st[i][0], t1 = j < st.length ? st[j][0] : null;
+      const id = 'vm' + (++OV_SEQ);
+      const sv = svg('svg', { class: 'abs', viewBox: '0 0 1920 1080', width: 1920, height: 1080 }, null);
+      sv.style.cssText += ';left:0;top:0;pointer-events:none';
+      const m = svg('mask', { id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1920, height: 1080 }, svg('defs', {}, sv));
+      svg('rect', { x: 0, y: 0, width: 1920, height: 1080, fill: '#fff' }, m);
+      for (const r of v) svg('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: '#000' }, m);
+      svg('rect', { x: 0, y: 0, width: 1920, height: 1080, fill: C.midnight, 'fill-opacity': DIM, mask: `url(#${id})` }, sv);
+      sv.dataset.name = '退淡'; sv.dataset.overlapOk = '';
+      world.appendChild(sv);
+      tl.fromTo(sv, { autoAlpha: 0 }, { autoAlpha: 1, duration: FADE, ease: 'none', immediateRender: true }, t0);
+      if (t1 != null) tl.to(sv, { autoAlpha: 0, duration: FADE, ease: 'none' }, t1);
     }
   }
 }

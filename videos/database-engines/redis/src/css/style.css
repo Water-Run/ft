@@ -28,17 +28,17 @@ body { font-family: "Inter", "Sans SC"; color: var(--white); }
 .crumb b { color: var(--dusk10); font-weight: 600; }
 
 /* 注解：左侧红竖线，第一句是定义 */
-.gloss { position: absolute; border-left: 4px solid var(--red); padding: 6px 0 6px 18px; font-size: 28px; line-height: 1.45; color: var(--dusk10); white-space: normal; }
-.gloss b { color: var(--white); font-weight: 700; margin-right: 10px; }
+.gloss { position: absolute; border-left: 5px solid var(--red); padding: 4px 0 4px 22px; font-size: 30px; line-height: 1.5; color: var(--dusk10); white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
+.gloss b { display: block; color: var(--white); font-weight: 800; font-size: 34px; margin-bottom: 4px; }
 
 /* 面板：内存（实线）与磁盘（虚线） */
-.panel { position: absolute; border: 2px solid var(--dusk70); border-radius: 10px; }
-.panel.disk { border-style: dashed; border-color: var(--dusk90); }
+.panel { position: absolute; background: var(--dusk9); border: 3px solid var(--dusk90); border-radius: 10px; }
+.panel.disk { border-style: dashed; border-color: var(--dusk70); }
 .panel > .ttl { position: absolute; left: 28px; top: 18px; font-size: 30px; font-weight: 700; color: var(--dusk10); white-space: nowrap; }
 .panel.disk > .ttl { color: var(--dusk50); }
 
 /* 终端（redis-cli） */
-.term { position: absolute; background: var(--dusk9); border: 2px solid var(--dusk90); border-radius: 10px; padding: 24px 32px; font: 500 32px/1.5 "Mono", "Sans SC"; color: var(--dusk10); white-space: pre; overflow: hidden; }
+.term { position: absolute; background: #102a36; border: 2px solid #102a36; border-radius: 8px; padding: 24px 32px; font: 500 32px/1.5 "Mono", "Sans SC"; color: var(--dusk10); white-space: pre; overflow: hidden; }
 .term .p { color: var(--dusk50); } .term .c { color: var(--white); } .term .v { color: var(--yellow); } .term .r { color: var(--red-soft); } .term .d { color: var(--dusk50); }
 .tline { display: block; position: relative; z-index: 1; }   /* 终端里的衬底（.mk）垫在字下面 */
 .term { isolation: isolate; }
@@ -49,18 +49,18 @@ body { font-family: "Inter", "Sans SC"; color: var(--white); }
 .tag.red { background: var(--red); color: var(--midnight); }
 .tag.sky { background: var(--sky); color: var(--midnight); }
 .tag.violet { background: var(--violet); color: var(--midnight); }
-.tag.dark { background: var(--dusk); color: var(--white); border: 2px solid var(--dusk70); }
+.tag.dark { background: var(--dusk90); color: var(--white); border: 2px solid var(--dusk90); }
 .res { position: absolute; padding: 10px 22px; border-radius: 8px; font-weight: 700; font-size: 34px; white-space: nowrap; }
 .res.red { background: var(--red); color: var(--midnight); }
-.res.dark { background: var(--dusk); color: var(--white); border: 2px solid var(--dusk70); }
+.res.dark { background: var(--dusk90); color: var(--white); border: 2px solid var(--dusk90); }
 .res.sky { background: var(--sky); color: var(--midnight); }
 
 /* 块：命令、步骤、引擎 */
 .blk { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 8px; font-weight: 700; white-space: nowrap; }
-.blk.dark { background: var(--dusk); border: 2px solid var(--dusk70); color: var(--white); }
+.blk.dark { background: var(--dusk90); border: 2px solid var(--dusk90); color: var(--white); }
 .blk.red { background: var(--red); color: var(--midnight); }
 .blk.line { border: 3px solid var(--red); color: var(--white); }
-.blk.ghost { border: 2px dashed var(--dusk70); color: var(--dusk30); }
+.blk.ghost { border: 3px dashed var(--dusk70); color: var(--dusk30); }
 .blk.sky { background: var(--sky); color: var(--midnight); }
 .blk.violet { background: var(--violet); color: var(--midnight); }
 .blk.mono { font-family: "Mono", "Sans SC"; font-weight: 600; }

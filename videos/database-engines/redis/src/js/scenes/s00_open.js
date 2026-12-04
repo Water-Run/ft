@@ -23,7 +23,7 @@ scene('open', ({ root, s, c0 }) => {
   const hl42 = h('div', 'mk', term.el); hl42.dataset.overlapOk = ''; px(hl42, 28, 24 + 4 * 48, 936, 46);
   show(hlA, T('o1', 'Alice'), { y: 0, d: 0.3 }); show(hl42, T('o1', '42'), { y: 0, d: 0.3 });
   const n1 = P.note(world, 1224, 330, '服务端执行这一条命令的时间');
-  const n2 = P.note(world, 1224, 378, `5 次实测：${D.hgetallUs.join('、')} 微秒`, `color:${C.dusk50}`);
+  const n2 = P.note(world, 1224, 378, `5 次实测：${D.hgetallUs.join('、')} 微秒`, `color:${C.dusk30}`);
   show(n1, T('o2', '五微秒') + 0.35); show(n2, T('o2', '五微秒') + 0.5);
 
   const mem = P.panel(world, 120, 520, 1000, 400, '内存');
@@ -33,9 +33,14 @@ scene('open', ({ root, s, c0 }) => {
   const ring = P.ring(world, ax, ay, 8);
   const lead = P.line(ov, `M${ax + 8} ${ay} L 840 ${ay}`, 'red', { w: 2 });
   const atag = P.tag(world, 'red', 850, ay - 22, 'user:2050');
-  const rdb = P.blk(world, 'ghost', 1260, 640, 500, 120, `<span class="mono" style="font-size:30px">dump.rdb</span><span style="font-size:26px;margin-left:16px;color:${C.dusk50}">${fmt(D.rdbSize)} 字节</span>`, 30);
+  const rdb = P.blk(world, 'ghost', 1260, 640, 500, 120, `<span class="mono" style="font-size:30px">dump.rdb</span><span style="font-size:28px;margin-left:16px;color:${C.dusk30}">${fmt(D.rdbSize)} 字节</span>`, 30);
   const tMem = T('o3', '磁盘') - 0.6;
-  wipe(mem, tMem - 0.3, { dir: 'l', d: 0.5 }); wipe(g.img, tMem - 0.15, { dir: 'l', d: 0.6 });
+  const tAsk = T('o1', '要') - 0.1;
+  wipe(mem, tAsk, { dir: 'l', d: 0.5 }); wipe(g.img, tAsk + 0.15, { dir: 'l', d: 0.6 });
+  // 请求：一块写着命令的天蓝小块从终端落进 Alice 那一格
+  const ask = P.txt(world, 0, 0, 'HGETALL user:2050', 'mono', `font-size:28px;font-weight:700;background:${C.sky};color:${C.midnight};padding:8px 16px;border-radius:6px`);
+  const a0 = T('o1', '2050 号') + 0.1, a1 = Math.max(a0 + 0.8, T('o1', '拿到了') - 0.25);
+  F((t) => { const k = clamp((t - a0) / (a1 - a0)); const on = t > a0 && t < a1 + 0.15; ask.style.opacity = on ? 1 : 0; if (!on) return; const e = ease.io3(k); ask.style.left = (lerp(420, ax, e) - 130) + 'px'; ask.style.top = (lerp(440, ay, e) - 24) + 'px'; });
   wipe(disk, tMem, { dir: 'l', d: 0.5 }); show(rdb, tMem + 0.25, { y: 12 });
   to(disk, T('o3', '磁盘') + 0.45, { opacity: 0.45, duration: 0.5 }); to(rdb, T('o3', '磁盘') + 0.45, { opacity: 0.45, duration: 0.5 });
   const tA = T('o4', 'Alice');
@@ -73,7 +78,7 @@ scene('open', ({ root, s, c0 }) => {
   const hex = D.rdbEntry.hex.match(/../g);
   const rows = [hex.slice(0, 13), hex.slice(13, 26), hex.slice(26)];
   const hexEls = rows.map((r, i) => P.txt(world, 1020, LY + i * 60, r.join(' '), 'mono', `font-size:36px;color:${C.dusk10}`));
-  const hexNote = P.note(world, 1020, LY + 196, 'dump.rdb 里 Alice 那一项', `color:${C.dusk50}`);
+  const hexNote = P.note(world, 1020, LY + 196, 'dump.rdb 里 Alice 那一项', `color:${C.dusk30}`);
   const tD = T('o6', '磁盘');
   show(dskT, tD - 0.2, { x: -20, y: 0 }); slide(slow, tD + 0.2, { y: -16 }); show(dskState, tD, { y: 10 });
   hexEls.forEach((e, i) => wipe(e, tD + 0.15 + i * 0.12, { dir: 'l', d: 0.5 })); show(hexNote, tD + 0.6);
@@ -98,6 +103,7 @@ scene('open', ({ root, s, c0 }) => {
   const CACHE = ['键缓存', '缓冲池', '页缓存', '页缓存', '', '缓存'];
   const X0 = 300, W = 200, G = 10;
   const tE = T('o7', '前六集'), tDisk = T('o7', '磁盘'), tCache = T('o8', '缓存');
+  tl.fromTo(dskBand, { backgroundColor: C.dusk70 }, { backgroundColor: C.dusk, duration: 1.0, immediateRender: false }, tDisk - 0.1);   // 「都把数据放在磁盘上」：磁盘那一层亮一下
   ENG.forEach((e, i) => {
     const x = X0 + i * (W + G), last = i === 6;
     const hd = P.txt(world, x, 158, e, 'nw', `width:${W}px;text-align:center;font-size:${e.length > 8 ? 28 : 31}px;font-weight:700;color:${last ? C.redSoft : C.white}`);
@@ -105,11 +111,22 @@ scene('open', ({ root, s, c0 }) => {
       show(hd, tE + i * 0.1, { y: 14 });
       const db = P.blk(world, 'dark', x + 10, 560, W - 20, 150, '数据', 30);
       db.style.background = C.dusk70; db.style.border = 'none';
-      wipe(db, tDisk + i * 0.08, { dir: 'b', d: 0.45 });
-      if (CACHE[i]) { const cb = P.blk(world, 'ghost', x + 30, 290, W - 60, 90, CACHE[i], 28); cb.style.borderStyle = 'solid'; cb.style.borderColor = C.dusk50; show(cb, tCache + i * 0.08, { y: -12 }); }
+      wipe(db, Math.min(tDisk, tE + 0.5) + i * 0.08, { dir: 'b', d: 0.45 });   // 列名一出来，各列的数据块就落在磁盘那一层（不留两条空带）
+      if (CACHE[i]) {
+        const cb = P.blk(world, 'ghost', x + 30, 290, W - 60, 90, CACHE[i], 28); cb.style.borderStyle = 'solid'; cb.style.borderColor = C.dusk50; show(cb, tCache + i * 0.08, { y: -12 });
+        // 读过的数据：从磁盘那一块复制一份上来，暂存在缓存里（原件还在磁盘上）
+        const cp = P.box(world, x + 40, 480, W - 80, 70, `background:${C.dusk50};border-radius:6px`); cp.dataset.overlapOk = '';
+        const tCp = T('o8', '读过的数据') - 0.2 + i * 0.12;
+        fromTo(cp, tCp, { autoAlpha: 0, y: 0 }, { autoAlpha: 0.9, duration: 0.15 });
+        to(cp, tCp + 0.15, { y: -170, duration: 0.6, ease: 'power2.inOut' });
+        to(cp, tCp + 0.75, { autoAlpha: 0, duration: 0.3 });
+        tl.fromTo(cb, { backgroundColor: 'rgba(138,153,160,0)' }, { backgroundColor: 'rgba(138,153,160,0.35)', duration: 0.3, immediateRender: false }, tCp + 0.7);
+      }
     } else {
       const tR = T('o9', 'Redis');
       show(hd, tR, { y: 14 });
+      // 「则不然」：前六集那六列退到背景里，只看 Redis 这一列
+      [...world.querySelectorAll('.blk')].filter((e) => !e.classList.contains('red') && parseFloat(e.style.top) >= 280 && parseFloat(e.style.left) < x).forEach((e) => to(e, tR + 0.1, { opacity: 0.4, duration: 0.5 }));
       const red = P.blk(world, 'red', x + 10, 250, W - 20, 170, '数据', 32);
       slide(red, T('o9', '内存'), { y: 250, d: 0.7, ease: 'power3.out' }); sfx('pop', T('o9', '内存') + 0.4, { g: 0.6 });
       const copy = P.blk(world, 'ghost', x + 10, 560, W - 20, 150, '另存的<br>一份', 28);

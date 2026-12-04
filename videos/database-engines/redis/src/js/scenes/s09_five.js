@@ -14,43 +14,58 @@ scene('five', ({ root, s, c0 }) => {
   rows.forEach(([q, id, w], i) => {
     const y = Y0 + i * RH;
     const line = P.box(world, QX, y + RH - 14, 1680, 2, `background:${C.dusk90}`);
+    const band = P.box(world, QX - 20, y + 4, 1720, RH - 22, `background:${C.dusk};border-radius:10px`); band.dataset.overlapOk = '';
+    world.insertBefore(band, world.firstChild);
+    const nx = rows[i + 1] ? T(rows[i + 1][1], rows[i + 1][2]) - 0.1 : Tend('h7') + 0.4;
+    fromTo(band, T(id, w) - 0.1, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }); to(band, nx, { autoAlpha: 0, duration: 0.4 });
+    const qBg = P.box(world, QX - 14, y + 20, 300, 74, `background:${C.dusk90};border-radius:8px`); qBg.dataset.overlapOk = '';
     const qe = P.txt(world, QX, y + 30, q, 'nw', `font-size:44px;font-weight:800`);
     const step = Math.min(0.7, (tHead - T('h1', '回头看')) / 5.5);
-    wipe(line, T('h1', '回头看') + i * step, { dir: 'l', d: 0.6 }); show(qe, T('h1', '回头看') + 0.1 + i * step, { x: -16, y: 0, a: 0.6 }); to(qe, tHead + i * 0.1, { opacity: 1, duration: 0.3 });
+    wipe(line, T('h1', '回头看') + i * step, { dir: 'l', d: 0.6 }); wipe(qBg, L.cues.h1b.start + i * 0.12, { dir: 'l', d: 0.4 }); show(qe, T('h1', '回头看') + 0.1 + i * step, { x: -16, y: 0, a: 0.6 }); to(qe, tHead + i * 0.1, { opacity: 1, duration: 0.3 });
     const t = T(id, w);
-    fromTo(qe, t, { color: C.white }, { color: C.redSoft, duration: 0.3 });
-    to(qe, t + 2.2, { color: C.white, duration: 0.6 });
+    tl.fromTo(qBg, { backgroundColor: C.dusk90 }, { backgroundColor: C.red, duration: 0.3, immediateRender: false }, t);
+    tl.fromTo(qe, { color: C.white }, { color: C.midnight, duration: 0.3, immediateRender: false }, t);
+    tl.to(qBg, { backgroundColor: C.dusk90, duration: 0.5 }, t + 2.2); tl.to(qe, { color: C.white, duration: 0.5 }, t + 2.2);
   });
   // 一、桶阵 + 字节
   const t1 = T('h2', '哈希表');
-  const g = P.grid(world, AX, Y0 + 6, 1, 1, { name: '桶阵缩略' });
+  // 桶阵的一角：Alice 那一格（第 3271 号桶）前后的 560 个桶，格子放大到看得清，Alice 那一格标红
+  const g0 = B.alice - 40 * 7 - 20, cnt = [...B.counts].map(Number).slice(g0, g0 + 560);
+  const g = P.grid(world, AX, Y0 + 6, 7, 2, { name: '桶阵的一角', cols: 40, n: 560, counts: cnt, color: (i, k) => (g0 + i === B.alice ? C.red : SHADE[Math.min(k, 6)]) });
   show(g.img, t1, { y: 0 });
-  const lp = P.txt(world, AX + 300, Y0 + 36, '27 字节：<span style="color:#fff">name · Alice · age · 42</span>，一项挨着一项', 'nw', `font-size:30px;color:${C.dusk30}`);
-  show(lp, T('h2', '一段字节') - 0.3, { x: -12, y: 0 });
+  const ITEMS = [['name', 140, C.dusk70], ['Alice', 160, C.red], ['age', 120, C.dusk70], ['42', 90, C.red]];
+  let ix = AX + 40 * 9 + 36;
+  const lpEls = ITEMS.map(([t1, w1, bg], k) => { const e = P.blk(world, 'mono', ix, Y0 + 22, w1, 80, t1, 34); e.style.background = bg; e.style.color = bg === C.red ? C.midnight : C.white; ix += w1 + 4; show(e, T('h2', '小的值') - 0.2 + k * 0.15, { y: -12, d: 0.3 }); return e; });
+  const lpBg = P.box(world, AX + 40 * 9 + 20, Y0 + 8, ix - AX - 40 * 9 - 20 + 16, 108, `background:${C.dusk50};border-radius:8px`); lpBg.dataset.overlapOk = ''; lpEls[0].before(lpBg);
+  wipe(lpBg, T('h2', '一段字节') - 0.2, { dir: 'l', d: 0.5 });
+  // 「紧凑地」：四项依次亮白（白底时字换成深色，退回一半再换回）
+  lpEls.forEach((e, k) => { const t = T('h2', '紧凑') + k * 0.12, bg = e.style.background, fg = e.style.color; tl.fromTo(e, { backgroundColor: C.white }, { backgroundColor: bg, duration: 1.0, immediateRender: false }, t); tl.set(e, { color: C.midnight }, t); tl.set(e, { color: fg }, t + 0.5); });
+  const lp = P.txt(world, ix + 30, Y0 + 44, '27 字节', 'nw', `font-size:30px;color:${C.dusk10}`);
+  show(lp, T('h2', '一段字节') + 0.3, { x: -12, y: 0 });
   // 二、键 → 那一格
   const t2 = T('h3', '用键找');
-  const k = P.blk(world, 'line mono', AX, Y0 + RH + 30, 260, 64, 'user:2050', 28);
-  const arr = P.txt(world, AX + 280, Y0 + RH + 36, '→ 算一次哈希 →', 'nw', `font-size:30px;color:${C.dusk30}`);
-  const b = P.blk(world, 'red mono', AX + 560, Y0 + RH + 30, 240, 64, `${B.alice} 号桶`, 28);
+  const k = P.blk(world, 'line mono', AX, Y0 + RH + 22, 260, 80, 'user:2050', 34);
+  const arr = P.txt(world, AX + 300, Y0 + RH + 40, '→ 算一次哈希 →', 'nw', `font-size:34px;color:${C.dusk10}`);
+  const b = P.blk(world, 'red mono', AX + 560, Y0 + RH + 22, 240, 80, `${B.alice} 号桶`, 34);
   show(k, t2, { x: -12, y: 0 }); show(arr, t2 + 0.2, { x: -12, y: 0 }); show(b, T('h3', '就到'), { x: -12, y: 0 });
   // 三、2a → 2b；删
   const t3 = T('h4', '原地');
-  const o1 = P.blk(world, 'dark mono', AX, Y0 + 2 * RH + 30, 90, 64, '2a', 30);
-  const o2 = P.blk(world, 'red mono', AX + 150, Y0 + 2 * RH + 30, 90, 64, '2b', 30);
-  const oa = P.txt(world, AX + 100, Y0 + 2 * RH + 40, '→', 'nw', `font-size:34px;color:${C.dusk30}`);
-  const del = P.blk(world, 'ghost mono', AX + 320, Y0 + 2 * RH + 30, 300, 64, 'DEL · 释放', 28);
+  const o1 = P.blk(world, 'dark mono', AX, Y0 + 2 * RH + 22, 110, 80, '2a', 38);
+  const o2 = P.blk(world, 'red mono', AX + 196, Y0 + 2 * RH + 22, 110, 80, '2b', 38);
+  const oa = P.txt(world, AX + 132, Y0 + 2 * RH + 36, '→', 'nw', `font-size:40px;color:${C.dusk10}`);
+  const del = P.blk(world, 'red mono', AX + 380, Y0 + 2 * RH + 22, 320, 80, 'DEL · 释放', 34);
   show(o1, t3, { y: 10 }); show(oa, t3 + 0.15, { y: 0 }); show(o2, t3 + 0.3, { y: 10 }); show(del, T('h4', '删除'), { x: -12, y: 0 });
   // 四、一条主线程
   const t4 = T('h5', '一个线程');
-  const lane = P.box(world, AX, Y0 + 3 * RH + 62, 820, 4, `background:${C.dusk50}`);
+  const lane = P.box(world, AX, Y0 + 3 * RH + 60, 880, 6, `background:${C.dusk50}`);
   wipe(lane, t4, { dir: 'l', d: 0.6 });
   const cols = [C.white, C.sky, C.violet, C.white, C.white, C.sky, C.violet, C.sky, C.white];
-  cols.forEach((c, i) => { const e = P.box(world, AX + i * 90, Y0 + 3 * RH + 40, 76, 48, `background:${c};border-radius:4px`); show(e, T('h5', '逐条执行') - 0.3 + i * 0.06, { y: 0, s: 1.3, d: 0.2 }); });
-  const mx = P.txt(world, AX + 860, Y0 + 3 * RH + 40, 'MULTI · WATCH', 'mono', `font-size:28px;color:${C.dusk30}`); show(mx, T('h5', '逐条执行') + 0.6, { x: -12, y: 0 });
+  cols.forEach((c, i) => { const e = P.box(world, AX + i * 98, Y0 + 3 * RH + 30, 84, 66, `background:${c};border-radius:5px`); show(e, T('h5', '逐条执行') - 0.3 + i * 0.06, { y: 0, s: 1.3, d: 0.2 }); });
+  const mx = P.txt(world, AX + 920, Y0 + 3 * RH + 40, 'MULTI · WATCH', 'mono', `font-size:34px;color:${C.dusk10}`); show(mx, T('h5', '逐条执行') + 0.6, { x: -12, y: 0 });
   // 五、两种文件
   const t5 = T('h7', '快照');
-  const f1 = P.blk(world, 'dark mono', AX, Y0 + 4 * RH + 30, 280, 64, 'dump.rdb', 28);
-  const f2 = P.blk(world, 'line mono', AX + 320, Y0 + 4 * RH + 30, 280, 64, 'incr.aof', 28);
+  const f1 = P.blk(world, 'dark mono', AX, Y0 + 4 * RH + 22, 280, 80, 'dump.rdb', 34);
+  const f2 = P.blk(world, 'line mono', AX + 320, Y0 + 4 * RH + 22, 280, 80, 'incr.aof', 34); f2.style.background = C.redDeep; f1.style.background = C.dusk90;
   show(f1, t5, { y: 10 }); show(f2, T('h7', '命令日志'), { y: 10 });
 
   /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */

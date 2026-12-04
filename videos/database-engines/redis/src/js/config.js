@@ -17,12 +17,12 @@ window.ENGINE = {
       const q = inner.querySelector('.q'), no = inner.querySelector('.no');
       slide(no, t0 + 0.18, { x: -60, d: 0.5, ease: 'power3.out' });
       const hold = t1 - t0;
-      show(q, t0 + hold * 0.3, { y: 24, d: 0.3 });
+      show(q, t0 + Math.min(0.8, hold * 0.16), { y: 24, d: 0.3 });
       // 全片章目：本章标红（观众知道自己在第几章）
       const toc = h('div', 'toc', inner);
       for (const x of L.scenes) if (x.chap) h('span', x === s ? 'on' : '', toc, x.chap[0] + ' ' + x.chap[1]);
-      show(toc, t0 + hold * 0.48, { y: 40, d: 0.3 });
-      tl.fromTo(q, { backgroundColor: 'rgba(255,68,56,0)', color: C.dusk10 }, { backgroundColor: 'rgba(255,68,56,1)', color: C.midnight, duration: 0.2, immediateRender: false }, t0 + hold * 0.78);
+      show(toc, t0 + hold * 0.36, { y: 40, d: 0.3 });
+      tl.fromTo(q, { backgroundColor: 'rgba(255,68,56,0)', color: C.dusk10 }, { backgroundColor: 'rgba(255,68,56,1)', color: C.midnight, duration: 0.2, immediateRender: false }, t0 + hold * 0.66);
       fromTo(inner, t0, { scale: 1 }, { scale: 1.02, duration: t1 - t0, ease: 'none' });
       wipeOut(card, t1, { dir: 'r', d: 0.42 });
       sfx('whoosh', t0, { g: 0.55 }); sfx('thud', t0 + 0.3, { g: 0.5 });
