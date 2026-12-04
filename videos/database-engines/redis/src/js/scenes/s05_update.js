@@ -2,6 +2,7 @@
 // 主画面还是那 27 个字节（上一章的那一条）；地址与 MEMORY USAGE 取自改前改后的回显（U01）。
 scene('update', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
+  P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   const ov = overlay(world);
   P.crumb(world, s, '', c0 + 0.1);
 
@@ -30,6 +31,11 @@ scene('update', ({ root, s, c0 }) => {
   const i42_ = D.listpack.parts[5].from;
   lp.spans.forEach((e, i) => { if (i === i42_) return; to(e, T('d4', '一个字节') - 0.4, { opacity: 0.35, duration: 0.4 }); to(e, T('d6', 'InnoDB') - 0.4, { opacity: 1, duration: 0.4 }); });
   hide(slab, T('d6', 'InnoDB') - 0.4, { y: 0, d: 0.4 });
+
+  // 「把年龄改成 43」：先指出要改的是哪一项（age 与 42 两段垫一块底），讲到「原来的位置」时收回
+  { const pa = D.listpack.parts[4], p42 = D.listpack.parts[5], x0 = 120 + lp.spans[pa.from].offsetLeft, x1 = 120 + lp.spans[p42.from + p42.len - 1].offsetLeft + lp.sz;
+    const ageBg = P.box(world, x0 - 8, BY - 8, x1 - x0 + 16, Math.round(lp.sz * 1.08) + 16, `background:${C.yellow};border-radius:6px`); ageBg.dataset.overlapOk = '';
+    lp.el.before(ageBg); wipe(ageBg, T('d1', '年龄') - 0.1, { dir: 'l', d: 0.45 }); hide(ageBg, T('d3', '原来的位置') - 0.4, { y: 0, d: 0.4 }); sfx1('tick', T('d1', '年龄'), { g: 0.4 }); }
 
   /* 只有年龄那一个字节变了：2a → 2b */
   const i42 = D.listpack.parts[5].from, sp = lp.spans[i42];

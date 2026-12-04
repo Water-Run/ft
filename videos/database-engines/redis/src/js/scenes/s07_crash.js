@@ -2,6 +2,7 @@
 // 主画面：上面是进程的内存（那张桶阵），下面是磁盘（一个个文件）；中间那层「操作系统」在讲 AOF 落盘时出现。
 scene('crash', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
+  P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   const ov = overlay(world);
   P.crumb(world, s, '', c0 + 0.1);
 
@@ -53,11 +54,13 @@ scene('crash', ({ root, s, c0 }) => {
   show(slotR, tTwo, { y: 14 }); show(slotA, tTwo + 0.15, { y: 14 });
   const n1s = P.txt(world, MX + 230, DY + 140, '①', 'num', `font-size:64px;color:${C.dusk30}`), n2s = P.txt(world, MX + 710, DY + 140, '②', 'num', `font-size:64px;color:${C.dusk30}`);
   slam(n1s, tTwo + 0.1, { from: 1.4 }); slam(n2s, tTwo + 0.3, { from: 1.4 });
+  sfx1('thud', tTwo + 0.1, { g: 0.4 }); sfx1('pop', tTwo + 0.3, { g: 0.35 });   // 两种办法
   [slotR, slotA].forEach((e, i) => { tl.fromTo(e, { backgroundColor: 'rgba(45,71,84,0)' }, { backgroundColor: 'rgba(45,71,84,1)', duration: 0.4, immediateRender: false }, tTwo + 0.1 + i * 0.15); tl.to(e, { backgroundColor: 'rgba(45,71,84,0)', duration: 0.5 }, tTwo + 1.6); });
   hide(n1s, T('f5', '快照') - 0.3, { y: 0, d: 0.3 }); hide(n2s, T('f14', '命令日志') - 0.3, { y: 0, d: 0.3 });
   // 要找回：从磁盘那一份读回内存（虚线箭头 + 问号）
   const back0 = P.line(ov, `M${MX + MW - 120} ${DY - 4} L ${MX + MW - 120} ${MY + MH + 6}`, 'red', { w: 3, arrow: true }); back0.setAttribute('stroke-dasharray', '8 8');
   arrowIn(back0, tBack, 0.5); const bq = P.txt(world, MX + MW - 100, MY + MH + 40, '?', 'num', `font-size:52px;color:${C.redSoft}`); slam(bq, T('f3b', '另存的一份'), { from: 1.5 });
+  sfx1('pop', T('f3b', '另存的一份'), { g: 0.4 });
   hide(back0, tTwo - 0.2, { y: 0, d: 0.3 }); hide(bq, tTwo - 0.2, { y: 0, d: 0.3 });
   to(disk, tTwo + 0.6, { borderColor: C.dusk90, duration: 0.4 });
 
@@ -75,6 +78,7 @@ scene('crash', ({ root, s, c0 }) => {
   show(file, tW - 0.3, { y: 10 });
   const sz = file.querySelector('.sz');
   countTo(sz, 0, D.rdbSize, tW, 1.6, (v) => fmt(Math.round(v)) + ' 字节');
+  sfx1('thud', tW + 1.6, { g: 0.4, p: -0.3 });   // 快照写完
   // 整张桶阵的一份拷贝落进文件
   const snap = P.grid(world, MX + 30, MY + 70, 3, 1, { name: '快照：整份数据' });
   const tS6 = T('f6', '每隔一段时间');
@@ -89,6 +93,7 @@ scene('crash', ({ root, s, c0 }) => {
   const tCh = T('f7', '子进程');
   hide(gl, tCh - 0.5, { y: 0, d: 0.3 });   // 子进程那一块要用这块地方：RDB 的注解先收
   slide(child, tCh - 0.2, { x: 40 });
+  sfx1('whoosh', tCh - 0.2, { g: 0.3, p: 0.4 });   // fork 出子进程
   const c1 = P.line(ov, `M${MX + MW + 4} ${MY + 200} C 1160 ${MY + 200}, 1160 385, 1196 385`, 'red', { w: 2.5, arrow: true });
   const c2 = P.line(ov, `M1380 444 C 1380 600, 700 560, ${MX + 260} ${DY + 156}`, 'red', { w: 2.5, arrow: true });
   arrowIn(c1, tCh, 0.4); arrowIn(c2, tCh + 0.3, 0.6);
@@ -103,6 +108,7 @@ scene('crash', ({ root, s, c0 }) => {
   const hx = P.txt(world, 1200, 150, rdbHex.slice(0, 14).join(' ') + '\n' + rdbHex.slice(14).join(' '), 'mono', `font-size:25px;line-height:1.5;color:${C.yellow}`);
   const hxL = P.txt(world, 1200, 250, `dump.rdb 里偏移 ${fmt(D.rdbEntry.offset)} 处`, 'nw', `font-size:27px;color:${C.dusk30}`);
   wipe(hx, tB - 0.2, { dir: 'l', d: 0.6 }); show(hxL, tB + 0.2, { y: 8 });
+  sfx1('tick', tB - 0.2, { g: 0.35 });
   // 默认的存快照规则（P03）
   const tRule = T('f9', '按默认配置');
   [child, busy, hx, hxL].forEach((e) => hide(e, tRule - 0.4, { y: 0, d: 0.3 })); [c1, c2].forEach((e) => hide(e, tRule - 0.4, { y: 0, d: 0.3 }));
@@ -120,6 +126,7 @@ scene('crash', ({ root, s, c0 }) => {
   [...ruleEls, ruleL].forEach((e) => hide(e, tX - 0.4, { y: 0, d: 0.3 }));
   const log = P.term(world, 1200, 140, 600, 420); log.el.style.fontSize = '26px';
   wipe(log.el, tX - 0.3, { dir: 'l', d: 0.5 });
+  sfx1('tick', tX - 0.3, { g: 0.35, p: 0.4 });   // 实验记录
   const exA = log.line('<span class="d">实验一</span>', tX - 0.1);
   setMem(tX - 0.15, true, '0', '—'); setMem(tX + 0.3, true, '1,024', '—'); setMem(tX + 0.7, true, '2,048', '—'); setMem(tX + 1.1, true, '3,072', '—'); setMem(tX + 1.5, false, '4,096', '42');
   log.line('写入 4,096 个用户', tX);
@@ -158,6 +165,7 @@ scene('crash', ({ root, s, c0 }) => {
   fromTo(back2.img, T('f13', '42') - 0.9, { autoAlpha: 0, y: DY + 160 - (MY + 70), scale: 0.35 }, { autoAlpha: 0.8, y: 0, scale: 1, duration: 0.8, ease: 'power2.out' }); to(back2.img, T('f13', '42') - 0.1, { autoAlpha: 0, duration: 0.3 });
   log.line('重启 → age <span class="v">42</span>', T('f13', '42'));
   const strike = P.box(world, 1232, 140 + 24 + 6 * 39 + 19, 300, 3, `background:${C.red}`); strike.dataset.overlapOk = ''; wipe(strike, T('f13c', '只靠快照'), { dir: 'l', d: 0.4 });
+  sfx1('error', T('f13c', '只靠快照'), { g: 0.4 });   // 只靠快照：43 丢了
   const tline = P.txt(world, 1200, 600, '快照 ─── <span style="text-decoration:line-through;color:#fd736a">改成 43</span> ─── 被杀', 'nw', `font-size:30px;color:${C.dusk10};background:${C.dusk90};padding:10px 18px;border-radius:8px`); show(tline, T('f13c', '都会丢'), { y: 8 });
 
   /* D. 命令日志 AOF：开启时先存快照，之后每条修改命令追加到末尾（f14–f16） */
@@ -173,6 +181,7 @@ scene('crash', ({ root, s, c0 }) => {
   const base = P.blk(world, 'dark mono', MX + 550, DY + 160, 200, 90, '', 24);
   base.innerHTML = `<div style="text-align:left"><div>base.rdb</div><div style="font-size:26px;color:${C.dusk30};font-weight:500">${fmt(D.aofLog.base)} 字节</div></div>`;
   show(base, T('f15', '快照'), { y: 10 });
+  sfx1('thud', T('f15', '快照'), { g: 0.4, p: -0.2 });   // 开启 AOF：先存一份快照 base.rdb
   tl.fromTo(slotA, { backgroundColor: 'rgba(45,71,84,0)' }, { backgroundColor: 'rgba(45,71,84,1)', duration: 0.3, immediateRender: false }, T('f15', '开启时'));
   tl.to(slotA, { backgroundColor: 'rgba(45,71,84,0)', duration: 0.6 }, T('f15', '快照') - 0.2);
   tl.fromTo(base, { backgroundColor: C.yellow }, { backgroundColor: C.dusk, duration: 1.2, immediateRender: false }, T('f15', '存成') + 1.1);
@@ -183,6 +192,7 @@ scene('crash', ({ root, s, c0 }) => {
   const incr = P.blk(world, 'line mono', MX + 760, DY + 160, 220, 90, '', 24);
   incr.innerHTML = `<div style="text-align:left"><div>incr.aof</div><div style="font-size:26px;color:${C.dusk10};font-weight:500">追加的命令</div></div>`;
   show(incr, T('f15b', '追加'), { y: 10 });
+  sfx1('pop', T('f15b', '追加'), { g: 0.4, p: 0.2 });
   incr.style.background = C.dusk90;
   for (let i = 0; i < 3; i++) { const c = P.box(world, MX + 640, MY + MH - 60, 70, 44, `background:${C.yellow};border-radius:5px`); c.dataset.overlapOk = ''; const t = T('f15b', '每执行') + i * 0.45; fromTo(c, t, { autoAlpha: 0, x: 0, y: 0 }, { autoAlpha: 1, duration: 0.1 }); to(c, t + 0.1, { x: 180, y: DY + 190 - (MY + MH - 60), duration: 0.6, ease: 'power2.in' }); to(c, t + 0.7, { autoAlpha: 0, duration: 0.15 }); }
   // incr 里多出来的那一条，就是命令本身（P06）
@@ -203,12 +213,14 @@ scene('crash', ({ root, s, c0 }) => {
   tl.fromTo(base, { backgroundColor: C.sky }, { backgroundColor: C.dusk, duration: 1.0, immediateRender: false }, tRp);
   tl.fromTo(incr, { backgroundColor: C.yellow }, { backgroundColor: C.dusk90, duration: 1.0, immediateRender: false }, T('f16', '执行一遍'));
   arrowIn(up1, tRp, 0.5); show(n1, tRp + 0.2, { y: 8 }); arrowIn(up2, T('f16', '执行一遍'), 0.5); show(n2, T('f16', '执行一遍') + 0.2, { y: 8 });
+  sfx1('tick', tRp, { g: 0.4 }); sfx1('tick', T('f16', '执行一遍'), { g: 0.4 });   // 重启：先读快照，再执行日志
 
   /* E. 两次实验：改 43 立刻杀；不停加一中途杀（f18a–f19b） */
   const tE = T('f18a', '43') - 0.3;
   [aofLine, aofL, n1, n2].forEach((e) => hide(e, tE - 0.3, { y: 0, d: 0.3 })); [ap, up1, up2].forEach((e) => hide(e, tE - 0.3, { y: 0, d: 0.3 }));
   const log2 = P.term(world, 1200, 140, 600, 420); log2.el.style.fontSize = '26px';
   wipe(log2.el, tE - 0.2, { dir: 'l', d: 0.5 });
+  sfx1('tick', tE - 0.2, { g: 0.35, p: 0.4 });
   log2.line('<span class="d">实验三（开着 AOF）</span>', tE);
   setMem(tE + 0.2, false, '4,096', '43');
   log2.line('HSET … age <span class="v">43</span>', tE + 0.2);
@@ -225,6 +237,7 @@ scene('crash', ({ root, s, c0 }) => {
   log2.line(`客户端最后收到：<span class="v">${D.crashCounter[0]}</span>`, T('f19', '33287') - 0.4);
   const ctr = P.txt(world, 1500, 600, '0', 'num', `font-size:56px;color:${C.yellow}`);
   show(ctr, tX4 + 0.2, { y: 8 }); countTo(ctr, 0, D.crashCounter[0], tX4 + 0.2, Math.max(0.8, tK4 - tX4 - 0.2), (v) => String(Math.round(v)));
+  sfx1('tick', tX4 + 0.2, { g: 0.35 });
   const ctrL = P.txt(world, 1500, 676, 'counter', 'mono', `font-size:27px;color:${C.dusk30}`); show(ctrL, tX4 + 0.3, { y: 8 });
   keyed(ctrL).at(T('f19b', '重启'), { html: '重启后仍是这个数' });
   to(ctr, T('f19', '33287'), { color: C.white, duration: 0.3 });
@@ -235,6 +248,7 @@ scene('crash', ({ root, s, c0 }) => {
   const tR4 = T('f19b', '重启');
   restart(tR4); log2.line(`重启 → counter <span class="v">${D.crashCounter[1]}</span>`, T('f19b', '这个数'));
   const same = P.res(world, 1200, 600, '一条不少', 'red'); slam(same, T('f19b', '这个数') + 0.3, { from: 1.3 });
+  sfx1('chime', T('f19b', '这个数') + 0.3, { g: 0.6 });   // 重启后还是最后回复的那个数
 
   /* F. 交给操作系统的还在；每秒才落盘；断电可能丢一秒（f20–f24b） */
   const tO = T('f20', '操作系统') - 0.2;
@@ -244,6 +258,7 @@ scene('crash', ({ root, s, c0 }) => {
   os.style.borderColor = C.sky;
   const osL = P.txt(world, MX + 28, MY + MH + 50, '操作系统 · 缓冲', 'nw', `font-size:30px;font-weight:700;color:${C.sky}`);
   wipe(os, tO, { dir: 'l', d: 0.5 }); show(osL, tO + 0.2, { x: -12, y: 0 });
+  sfx1('whoosh', tO, { g: 0.3 });   // 操作系统的缓冲
   // 命令一条条从进程交给操作系统（小方块），每隔一秒整批落到磁盘
   const pkts = [];
   for (let i = 0; i < 8; i++) { const p = P.box(world, MX + 380 + i * 60, MY + MH + 40, 40, 40, `background:${C.yellow};border-radius:4px`); pkts.push(p); }
@@ -273,6 +288,7 @@ scene('crash', ({ root, s, c0 }) => {
   const pwL = P.txt(world, 1200, 560, '最后一秒左右', 'num', `font-size:52px;color:${C.redSoft}`);
   const pwS = P.txt(world, 1200, 630, '按文档：everysec 遇到断电，可能丢 1 秒的数据', 'wrap', `font-size:28px;color:${C.dusk30};width:600px`);
   slam(pwL, T('f23', '最后一秒'), { from: 1.3 }); show(pwS, T('f23', '最后一秒') + 0.3, { y: 8 });
+  sfx1('thud', T('f23', '最后一秒'), { g: 0.45 });
   // always：每条命令都先写进磁盘
   const tAl = T('f24', '每条修改命令');
   const alw = P.txt(world, 1200, 740, '<span class="mono" style="color:#fff">appendfsync always</span><br>每条命令先 fsync 再回复', 'wrap', `font-size:28px;color:${C.dusk30};width:600px`);
@@ -313,6 +329,7 @@ scene('crash', ({ root, s, c0 }) => {
   const kl = P.box(world, killX - 1.5, RY - 20, 3, 3 * 120 + 10, `background:${C.red}`);
   const klL = P.tag(world, 'red', killX - 50, RY + 360, '出事');
   wipe(kl, T('f25', '找得回来'), { dir: 't', d: 0.5 }); show(klL, T('f25', '找得回来') + 0.3, { y: 8 });
+  sfx1('chime', T('f25', '找得回来'), { g: 0.55 });   // 回答开场的问题
   tl.fromTo(mem, { backgroundColor: 'rgba(22,51,65,0)' }, { backgroundColor: 'rgba(22,51,65,1)', duration: 0.4, immediateRender: false }, T('f25', '找得回来') - 0.2);
   tl.to(mem, { backgroundColor: 'rgba(22,51,65,0)', duration: 0.6 }, T('f25b', '哪个时刻'));
   const lostLeg = P.txt(world, RX, RY + 420, '<span style="color:#ff4438">■</span> 找不回来的那一段', 'nw', `font-size:28px;color:${C.dusk30}`);

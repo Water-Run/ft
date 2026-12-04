@@ -3,6 +3,7 @@
 // 各引擎有哪些机制取自前六集的旁白（FACTS S19）；画面上的字节：第一集那一行按第一集讲的字段排（S14），Alice 的 27 字节是真实回显（L03）。
 scene('finale', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
+  P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   const ov = overlay(world);
   const crumbEl = P.crumb(world, s, '', c0 + 0.1); crumbEl.style.top = '30px';   // 七列的列名在 y=100，页顶小字往上让一点
 
@@ -10,6 +11,7 @@ scene('finale', ({ root, s, c0 }) => {
   const term = P.term(world, 120, 140, 1100, 160); term.el.style.fontSize = '28px';
   const tQ = T('z1', '查询') - 0.5;
   wipe(term.el, tQ, { dir: 'l', d: 0.5 });
+  sfx1('tick', tQ, { g: 0.35 });
   term.line('<span class="p">mysql&gt;</span> <span class="c">SELECT * FROM users WHERE name = \'alice\';</span>', tQ + 0.1);
   term.line('| 1 | <span class="v">alice</span> | 30 |　<span class="d">1 row in set (0.007 sec)</span>', T('z1', 'alice'));
   const ep1 = P.tag(world, 'dark', 1260, 140, '第一集 · MyISAM'); show(ep1, tQ + 0.2, { x: -12, y: 0 });
@@ -36,11 +38,13 @@ scene('finale', ({ root, s, c0 }) => {
   const n16 = P.txt(world, RX + 16 * (SZ + 2) + 3 * 8 + 40, RY - 24, '16', 'num', `font-size:96px;color:${C.white}`);
   const n27 = P.txt(world, RX + lp.width + 40, RY + 126, '27', 'num', `font-size:96px;color:${C.redSoft}`);
   slam(n16, tRow - 0.5, { from: 1.3 });
+  sfx1('thud', tRow - 0.5, { g: 0.4 });   // 16 个字节
   const l27 = P.txt(world, RX, RY + 216, 'Redis 内存里 Alice 的值：27 个字节', 'nw', `font-size:28px;color:${C.dusk30}`);
   const tLp = T('z2b', '27 个字节');
   // 「这一集的 Alice」时 27 个字节一个个排出来，「27 个字节」时写上长度
   const tLp0 = Math.min(T('z2b', 'Alice') - 0.1, tLp - 1.0);
   appear(lp.el, tLp0 - 0.05); lp.spans.forEach((e, i) => show(e, tLp0 + i * ((tLp - tLp0) / 27), { y: -12, d: 0.3 })); show(l27, tLp, { y: 8 }); slam(n27, tLp + 0.2, { from: 1.3 });
+  sfx1('thud', tLp + 0.2, { g: 0.45 });   // 27 个字节
   // 第一集的那句话：三个文件
   const tRule = T('z3', '那一集');
   const FILES = ['.frm', '.MYD', '.MYI'];
@@ -49,6 +53,7 @@ scene('finale', ({ root, s, c0 }) => {
   to(fEls[1], tRule + 1.0, { background: C.redDeep, duration: 0.3 });
   const eng = P.box(world, 1240, 186, 540, 128, `background:${C.dusk70};border-radius:10px`); eng.dataset.overlapOk = ''; world.insertBefore(eng, world.firstChild);
   wipe(eng, T('z3', '实现一个引擎') - 0.1, { dir: 'l', d: 0.5 }); exit(eng, T('z4', 'MyISAM') - 0.9, { y: -30, d: 0.35 });
+  sfx1('pop', T('z3', '实现一个引擎'), { g: 0.4 });
   const fL = P.txt(world, 1260, 312, '一张表，三个文件', 'nw', `font-size:28px;color:${C.dusk30}`); show(fL, tRule + 0.4, { y: 8 });
   const rules = P.txt(world, 1260, 360, '＋ 读写的规则', 'nw', `font-size:40px;font-weight:800;color:${C.redSoft}`);
   show(rules, T('z3b', '读写的规则'), { y: 12 });
@@ -63,6 +68,7 @@ scene('finale', ({ root, s, c0 }) => {
   const dskBand = P.box(world, 120, 380, 1680, 470, `background:${C.dusk}`);
   const memL = P.txt(world, 140, 230, '内存', 'lab'), dskL = P.txt(world, 140, 400, '磁盘', 'lab');
   wipe(memBand, tM, { dir: 'l', d: 0.6 }); wipe(dskBand, tM + 0.1, { dir: 'l', d: 0.6 }); show(memL, tM + 0.3, { x: -12, y: 0 }); show(dskL, tM + 0.4, { x: -12, y: 0 });
+  sfx1('whoosh', tM, { g: 0.35 });   // 内存、磁盘两层铺开
   const ENG = ['MyISAM', 'InnoDB', 'PostgreSQL', 'SQLite', 'ClickHouse', 'MongoDB', 'Redis'];
   // 按列高亮：讲到哪个引擎，它那一列（跨内存、磁盘两层）亮起；块建在两层之后、机制格之前，所以垫在机制格下面
   const X0c = 290, Wc = 180, Gc = 10;
@@ -105,6 +111,7 @@ scene('finale', ({ root, s, c0 }) => {
   const chip = (eng, k, lab, t) => {
     const i = ENG.indexOf(eng);
     const e = P.blk(world, 'dark', colX(i) + 12, 800 - (k + 1) * 74, W - 24, 62, lab, 26);
+    sfx1('tick', t, { g: 0.28, p: (colX(i) + W / 2 - 960) / 1400 });   // 机制一格格落进各列
     slide(e, t, { y: 30, d: 0.4 }); (chips[eng] = chips[eng] || []).push(e); return e;
   };
   chip('MyISAM', 0, '表锁', T('z4', '一把表锁'));
@@ -177,6 +184,7 @@ scene('finale', ({ root, s, c0 }) => {
   cells16.forEach(([lab, n], j) => { for (let i = 0; i < n; i++) { const e = h('span', 'byte', row16b, j === 2 ? ('alice'[i] || '␣') : (j === 3 ? '30' : '&nbsp;')); css(e, { width: SZ + 'px', background: j === 2 ? C.dusk : C.dusk90, marginRight: (i === n - 1 ? 10 : 2) + 'px', fontSize: '30px', lineHeight: '56px' }); } });
   const lp2 = P.bytes(world, 120, 300, { size: SZ, labels: false });
   wipe(row16b, tB, { dir: 'l', d: 0.6 }); appear(lp2.el, tB + 0.15); lp2.spans.forEach((e, i) => show(e, tB + 0.2 + i * 0.02, { y: -10, d: 0.3 }));
+  sfx1('whoosh', tB, { g: 0.3 });
   // 摊开来看：一道光扫过两行字节
   const sw = P.box(world, 120, 196, 120, 8, `background:${C.red};border-radius:2px`);   // 字节下面走过的一条红线
   const s0 = T('z14', '都是字节'), s1 = Math.max(s0 + 1.2, T('z14', '规则') - 0.1);
@@ -186,6 +194,7 @@ scene('finale', ({ root, s, c0 }) => {
   F((t) => { const k = clamp((t - s0) / (s1 - s0)); sw.style.opacity = t > s0 && t < s1 + 0.2 ? 1 : 0; const row = k < 0.5 ? 0 : 1, kk = (k % 0.5) * 2; sw.style.top = (262 + row * 100) + 'px'; sw.style.left = (120 + kk * (row ? 1400 : 880)) + 'px'; });
   const rule2 = P.txt(world, 1200, 210, '＋ 读写的规则', 'nw', `font-size:44px;font-weight:800;color:${C.redSoft}`);
   show(rule2, T('z14', '规则'), { x: -16, y: 0 });
+  sfx1('chime', T('z14', '规则'), { g: 0.55 });
   // 没讲到的引擎：第八列，空着，等这五个问题
   const tNew = T('z16', '没有讲到的引擎');
   const eighth = P.blk(world, 'ghost', colX(7) + 6, 450, W - 12, 400, '', 40); eighth.style.borderColor = C.white; eighth.style.background = C.dusk90;

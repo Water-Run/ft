@@ -2,6 +2,7 @@
 // 主画面：右边的桶阵与左边 Bob 的终端；按键查是一条直线，按名字查是扫过整张表的一道光。
 scene('find', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
+  P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   const ov = overlay(world);
   P.crumb(world, s, '', c0 + 0.1);
 

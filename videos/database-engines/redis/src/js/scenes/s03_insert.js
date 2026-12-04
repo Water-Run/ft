@@ -2,6 +2,7 @@
 // 主画面是 Alice 那 27 个真实字节（L03）：从桶里那一格拉出对象，再从对象拉出字节条，之后一直在场，标注一层层叠上去。
 scene('insert', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
+  P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   const ov = overlay(world);
   P.crumb(world, s, '', c0 + 0.1);
 

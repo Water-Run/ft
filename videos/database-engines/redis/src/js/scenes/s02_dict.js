@@ -2,6 +2,7 @@
 // 主画面是右边那张 8192 个桶的格阵（按真实桶号排成 128 × 64，K07）：先空着，算出 Alice 的桶号后点亮那一格，再一批批写满。
 scene('dict', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
+  P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   const ov = overlay(world);
   P.crumb(world, s, '', c0 + 0.1);
 
@@ -17,6 +18,7 @@ scene('dict', ({ root, s, c0 }) => {
   hide(vCur, T('a4', '4096') - 0.3, { y: 0, d: 0.4 });
   const ga = P.res(world, 900, 140, '8.12 GA · 2026-11-22', 'red'); ga.style.fontSize = '38px';
   tl.set(ga, { color: C.white }, T('a0', '发布') + 0.8); tl.to(ga, { backgroundColor: C.dusk, duration: 0.6 }, T('a0', '发布') + 0.8); slide(ga, T('a0', '2026'), { x: -20 });
+  sfx1('pop', T('a0', '2026'), { g: 0.4, p: 0.2 });   // 版本与发布日期
   const labV = P.txt(world, 900, 206, '实验：8.12.0 源码编译，只用核心服务端', 'nw', `font-size:28px;color:${C.dusk30}`); show(labV, T('a0', '发布') + 0.3, { y: 8 });
   exit(ga, T('a1', 'B 树') - 0.6, { y: -20, d: 0.4 }); exit(labV, T('a1', 'B 树') - 0.55, { y: -20, d: 0.4 });
 
@@ -39,10 +41,12 @@ scene('dict', ({ root, s, c0 }) => {
   { const c = kf.getContext('2d'); for (let i = 0; i < 4096; i++) { c.fillStyle = i === 2049 ? C.red : C.dusk50; c.fillRect((i % 64) * 10, Math.floor(i / 64) * 10, 7, 7); } }
   const kfi = freeze(kf); kfi.className = 'abs'; kfi.dataset.name = '4096 个键';
   wipe(kfi, tK, { dir: 't', d: Math.max(1.2, T('a5', '键名') - tK) });          // 按 user:1、user:2 … 的顺序一行行写进来
+  sfx1('tick', tK, { g: 0.35, p: -0.3 });   // 键一行行写进来
   exit(kfi, Tend('a5') + 0.15, { y: -30, d: 0.4 });
   // Alice 那一点放大，引线连到左边的 user:2050
   const aDot = P.box(world, 1040 + 1 * 10 - 8, 250 + 32 * 10 - 8, 22, 22, `background:${C.red};border-radius:2px`);
   show(aDot, T('a5', 'user:2050'), { y: 0, s: 2.4, d: 0.4 }); exit(aDot, Tend('a5') + 0.15, { y: -30, d: 0.4 });
+  sfx1('blip', T('a5', 'user:2050'), { g: 0.4 });
   const aLead = P.line(ov, `M${1040 + 6} ${250 + 32 * 10 + 4} L 470 ${290 + 5 * 56 + 22}`, 'red', { w: 2 });
   draw(aLead, T('a5', 'user:2050') + 0.3, 0.5); hide(aLead, Tend('a5') + 0.15, { y: 0, d: 0.3 });
   const kname = P.tag(world, 'dark', 1040, 900, '键名：user:<编号>'); show(kname, T('a5', '键名') + 0.2, { y: 10 }); exit(kname, Tend('a5') + 0.15, { y: -20, d: 0.4 });
@@ -50,6 +54,7 @@ scene('dict', ({ root, s, c0 }) => {
   const tAk = T('a5', 'user:2050');
   to(aliceKey, tAk, { color: C.redSoft, duration: 0.3 });
   const aTag = P.tag(world, 'red', 330, 290 + 5 * 56 - 2, 'Alice'); slide(aTag, tAk + 0.1, { x: -20 });
+  sfx1('pop', tAk + 0.1, { g: 0.4, p: -0.4 });
 
   /* 右上：磁盘上的数据库用 B 树，为的是少读页（a1–a2） */
   const GX = 880, GY = 300;
@@ -80,6 +85,7 @@ scene('dict', ({ root, s, c0 }) => {
   { const c = kf2.getContext('2d'); for (let i = 0; i < 4096; i++) { c.fillStyle = i === 2049 ? C.red : C.dusk50; c.fillRect((i % 128) * 7, Math.floor(i / 128) * 7, 5, 5); } }
   const kf2i = freeze(kf2); kf2i.className = 'abs'; kf2i.dataset.name = '内存里的 4096 个键';
   wipe(kf2i, tA2 - 0.1, { dir: 'l', d: 0.8 });
+  sfx1('whoosh', tA2 - 0.1, { g: 0.3 });   // B 树铺开
   const kf2L = P.txt(world, GX, 540, '4,096 个键', 'nw', `font-size:30px;color:${C.dusk30}`); show(kf2L, tA2 + 0.2, { y: 8 });
   keyed(kf2L).at(T('a6', '字典'), { html: '要放进名字里说的「字典」' });
   // 「名字里说的字典」：回到 01 章的名字，Remote Dictionary Server 里的 Dictionary
@@ -104,6 +110,7 @@ scene('dict', ({ root, s, c0 }) => {
   show(zoomCell, tBk - 0.2, { y: 0, s: 2 }); draw(zl, tBk, 0.35); show(zoomBig, tBk + 0.2, { x: -12, y: 0 });
   const nB = P.txt(world, GX + 300, 128, '8,192 个', 'num', `font-size:52px;color:${C.white}`);
   show(nB, tBk + 0.4, { x: -12, y: 0 }); countTo(nB, 0, 8192, tBk + 0.4, 1.6, (v) => fmt(Math.round(v)) + ' 个');
+  sfx1('thud', tBk + 0.4, { g: 0.4 });   // 8,192 个桶
 
   /* 算桶号：user:2050 → SipHash → 64 位哈希值 → 取低 13 位 → 第 3271 号桶（a8–a10） */
   const tP0 = T('a8', '哈希值') - 0.8;
@@ -226,6 +233,7 @@ scene('dict', ({ root, s, c0 }) => {
   const tMax = T('a14', '6 个');
   const r6b = P.ring(world, lx, ly, 9, C.white); show(r6b, tMax - 0.2, { y: 0, s: 2, d: 0.4 });
   const maxTag = P.tag(world, 'dark', lx > 1500 ? lx - 280 : lx + 16, ly - 50, `${lb} 号桶 · 6 个键`); slide(maxTag, tMax, { x: -16 });
+  sfx1('pop', tMax, { g: 0.4, p: 0.4 });
   to(bars[3 * 6], tMax, { background: C.white, duration: 0.3 });
   // 只有一个键的桶最多：那一条亮起来；比对一两次就够，两个键的那一条也亮
   to(bars[3 * 1], T('a15', '用键查找'), { background: C.red, duration: 0.3 }); to(bars[3 * 2], T('a15', '一两次'), { background: C.redSoft, duration: 0.3 });
@@ -234,6 +242,7 @@ scene('dict', ({ root, s, c0 }) => {
   hide(maxTag, tOne - 0.6, { y: 0, d: 0.3 }); hide(r6b, tOne - 0.6, { y: 0, d: 0.3 });
   tl.fromTo(aRing, { scale: 2.2 }, { scale: 1, duration: 0.5, ease: 'power2.out', immediateRender: false }, tOne - 0.4);
   const aT2 = P.tag(world, 'red', bx + 16, by - 50, `${B.alice} 号桶 · 只有 user:2050`); slide(aT2, tOne - 0.2, { x: -16 });
+  sfx1('pop', tOne - 0.2, { g: 0.4, p: 0.4 });
   const once = P.res(world, 1480, 652, '比对 1 次', 'red'); once.style.fontSize = '44px'; once.style.padding = '12px 30px'; slam(once, T('a15', '一两次'), { from: 1.3 }); sfx('thud', T('a15', '一两次'), { g: 0.45 });
   // 收尾：Alice 的那一格带到下一章（下一章从这一格放大）
   to(aliceKey, Tend('a15') + 0.3, { opacity: 0.5, duration: 0.6 });

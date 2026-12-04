@@ -2,6 +2,7 @@
 // 主画面：桶阵与右边的终端（回显取自 out_06_delete.txt，D01–D04）。
 scene('delete', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
+  P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   const ov = overlay(world);
   P.crumb(world, s, '', c0 + 0.1);
 

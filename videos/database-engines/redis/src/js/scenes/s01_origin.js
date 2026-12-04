@@ -2,6 +2,7 @@
 // 顶部一条 2007–2011 的时间轴贯穿全章，播放头随故事走，事件一个个钉上去；下面的板子在原地接续（F29）。
 scene('origin', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
+  P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   const ov = overlay(world);
   P.crumb(world, s, '', c0 + 0.1);
 

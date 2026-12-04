@@ -2,6 +2,7 @@
 // 三屏在原地接续：内存那块桶阵从第一屏带到第二屏；第二屏的两栏收成第三屏的两层。
 scene('open', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
+  P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   const ov = overlay(world);
   const us = median(D.hgetallUs);
 
@@ -148,6 +149,7 @@ scene('open', ({ root, s, c0 }) => {
   const tc = h('div', 'titlecard', root, `<div class="part">PART 7</div><div class="series">一个数据库引擎是如何实现的？</div><div class="sub">内存里的键值对：Redis</div>`);
   const tT = L.cues.oT.start;
   wipe(tc, tT, { dir: 'b', d: 0.6 }); sfx('whoosh', tT, { g: 0.5 });
+  tl.set(world, { autoAlpha: 0 }, tT + 0.65);   // 片名卡刷满之后，底下的内容收起（不再压在片名卡下面）
   const [pt, se, sb] = tc.children;
   slide(pt, tT + 0.25, { x: -40, d: 0.5, ease: 'power3.out' }); show(se, tT + 0.4, { y: 20 }); show(sb, tT + 0.7, { y: 20 }); sfx('thud', tT + 0.5, { g: 0.6 });
   fromTo(se, tT + 1.1, { scale: 1 }, { scale: 1.015, duration: s.end - tT - 1.1, ease: 'none' }); se.style.transformOrigin = '0 50%';

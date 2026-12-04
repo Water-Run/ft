@@ -1,6 +1,7 @@
 // 09 五个问题：一问一行，每一行带上它在前面几章里的那个画面的缩影（桶阵、那一格、2a → 2b、一条主线程、两种文件）。
 scene('five', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
+  P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   P.crumb(world, s, '', c0 + 0.1);
   const QX = 120, AX = 640, Y0 = 200, RH = 140;
   const rows = [
@@ -21,9 +22,13 @@ scene('five', ({ root, s, c0 }) => {
     const qBg = P.box(world, QX - 14, y + 20, 300, 74, `background:${C.dusk90};border-radius:8px`); qBg.dataset.overlapOk = '';
     const qe = P.txt(world, QX, y + 30, q, 'nw', `font-size:44px;font-weight:800`);
     const step = Math.min(0.7, (tHead - T('h1', '回头看')) / 5.5);
-    wipe(line, T('h1', '回头看') + i * step, { dir: 'l', d: 0.6 }); wipe(qBg, L.cues.h1b.start + i * 0.12, { dir: 'l', d: 0.4 }); show(qe, T('h1', '回头看') + 0.1 + i * step, { x: -16, y: 0, a: 0.6 }); to(qe, tHead + i * 0.1, { opacity: 1, duration: 0.3 });
+    wipe(line, T('h1', '回头看') + i * step, { dir: 'l', d: 0.6 }); wipe(qBg, T('h1', '回头看') + i * step, { dir: 'l', d: 0.4 }); show(qe, T('h1', '回头看') + 0.1 + i * step, { x: -16, y: 0, a: 0.6 }); to(qe, tHead + i * 0.1, { opacity: 1, duration: 0.3 });
+    // 「一个引擎必须回答的」：五个问题的底块依次亮一下再退回（点到这五问）
+    tl.fromTo(qBg, { backgroundColor: C.dusk30 }, { backgroundColor: C.dusk90, duration: 0.8, immediateRender: false }, T('h1b', '引擎') + i * 0.14);
+    if (i === 0) sfx1('tick', T('h1b', '引擎'), { g: 0.35, p: -0.4 });
     const t = T(id, w);
     tl.fromTo(qBg, { backgroundColor: C.dusk90 }, { backgroundColor: C.red, duration: 0.3, immediateRender: false }, t);
+    sfx1('pop', t, { g: 0.45, p: -0.4 });   // 讲到哪一问，哪一问亮红
     tl.fromTo(qe, { color: C.white }, { color: C.midnight, duration: 0.3, immediateRender: false }, t);
     tl.to(qBg, { backgroundColor: C.dusk90, duration: 0.5 }, t + 2.2); tl.to(qe, { color: C.white, duration: 0.5 }, t + 2.2);
   });
@@ -33,6 +38,7 @@ scene('five', ({ root, s, c0 }) => {
   const g0 = B.alice - 40 * 7 - 20, cnt = [...B.counts].map(Number).slice(g0, g0 + 560);
   const g = P.grid(world, AX, Y0 + 6, 7, 2, { name: '桶阵的一角', cols: 40, n: 560, counts: cnt, color: (i, k) => (g0 + i === B.alice ? C.red : SHADE[Math.min(k, 6)]) });
   show(g.img, t1, { y: 0 });
+  sfx1('tick', t1, { g: 0.35 });
   const ITEMS = [['name', 140, C.dusk70], ['Alice', 160, C.red], ['age', 120, C.dusk70], ['42', 90, C.red]];
   let ix = AX + 40 * 9 + 36;
   const lpEls = ITEMS.map(([t1, w1, bg], k) => { const e = P.blk(world, 'mono', ix, Y0 + 22, w1, 80, t1, 34); e.style.background = bg; e.style.color = bg === C.red ? C.midnight : C.white; ix += w1 + 4; show(e, T('h2', '小的值') - 0.2 + k * 0.15, { y: -12, d: 0.3 }); return e; });
@@ -48,6 +54,7 @@ scene('five', ({ root, s, c0 }) => {
   const arr = P.txt(world, AX + 300, Y0 + RH + 40, '→ 算一次哈希 →', 'nw', `font-size:34px;color:${C.dusk10}`);
   const b = P.blk(world, 'red mono', AX + 560, Y0 + RH + 22, 240, 80, `${B.alice} 号桶`, 34);
   show(k, t2, { x: -12, y: 0 }); show(arr, t2 + 0.2, { x: -12, y: 0 }); show(b, T('h3', '就到'), { x: -12, y: 0 });
+  sfx1('blip', T('h3', '就到'), { g: 0.4 });
   // 三、2a → 2b；删
   const t3 = T('h4', '原地');
   const o1 = P.blk(world, 'dark mono', AX, Y0 + 2 * RH + 22, 110, 80, '2a', 38);
@@ -55,10 +62,12 @@ scene('five', ({ root, s, c0 }) => {
   const oa = P.txt(world, AX + 132, Y0 + 2 * RH + 36, '→', 'nw', `font-size:40px;color:${C.dusk10}`);
   const del = P.blk(world, 'red mono', AX + 380, Y0 + 2 * RH + 22, 320, 80, 'DEL · 释放', 34);
   show(o1, t3, { y: 10 }); show(oa, t3 + 0.15, { y: 0 }); show(o2, t3 + 0.3, { y: 10 }); show(del, T('h4', '删除'), { x: -12, y: 0 });
+  sfx1('thud', t3 + 0.3, { g: 0.35 }); sfx1('tick', T('h4', '删除'), { g: 0.4 });
   // 四、一条主线程
   const t4 = T('h5', '一个线程');
   const lane = P.box(world, AX, Y0 + 3 * RH + 60, 880, 6, `background:${C.dusk50}`);
   wipe(lane, t4, { dir: 'l', d: 0.6 });
+  sfx1('tick', T('h5', '逐条执行') - 0.3, { g: 0.35 });
   const cols = [C.white, C.sky, C.violet, C.white, C.white, C.sky, C.violet, C.sky, C.white];
   cols.forEach((c, i) => { const e = P.box(world, AX + i * 98, Y0 + 3 * RH + 30, 84, 66, `background:${c};border-radius:5px`); show(e, T('h5', '逐条执行') - 0.3 + i * 0.06, { y: 0, s: 1.3, d: 0.2 }); });
   const mx = P.txt(world, AX + 920, Y0 + 3 * RH + 40, 'MULTI · WATCH', 'mono', `font-size:34px;color:${C.dusk10}`); show(mx, T('h5', '逐条执行') + 0.6, { x: -12, y: 0 });
@@ -67,6 +76,7 @@ scene('five', ({ root, s, c0 }) => {
   const f1 = P.blk(world, 'dark mono', AX, Y0 + 4 * RH + 22, 280, 80, 'dump.rdb', 34);
   const f2 = P.blk(world, 'line mono', AX + 320, Y0 + 4 * RH + 22, 280, 80, 'incr.aof', 34); f2.style.background = C.redDeep; f1.style.background = C.dusk90;
   show(f1, t5, { y: 10 }); show(f2, T('h7', '命令日志'), { y: 10 });
+  sfx1('tick', t5, { g: 0.35 }); sfx1('tick', T('h7', '命令日志'), { g: 0.35 });
 
   /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
   const S = (id, w, r) => [w ? T(id, w) : T(id), r];

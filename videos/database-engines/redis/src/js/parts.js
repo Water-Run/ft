@@ -10,13 +10,16 @@ const D = window.DATA, B = D.buckets;
 const fmt = (n) => Number(n).toLocaleString('en-US');
 const median = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
+// 音效：同名的音效相隔不到 0.12 秒的只登记一次（成组的小动作只响一声）
+const SFXT = {};
+const sfx1 = (name, t, o = {}) => { const a = SFXT[name] || (SFXT[name] = []); if (a.some((x) => Math.abs(x - t) < 0.12)) return; a.push(t); sfx(name, t, o); };
 const P = {
   // 绝对定位的一块字
   txt(parent, x, y, html, cls = '', style = '') { const e = h('div', 'abs ' + cls, parent, html); px(e, x, y); if (style) e.style.cssText += ';' + style; return e; },
   label(parent, x, y, s, style = '') { return P.txt(parent, x, y, s, 'lab', style); },
   note(parent, x, y, s, style = '') { return P.txt(parent, x, y, s, 't-note nw', style); },
   // 页顶：章号 · 章名 · 小节（随章节卡之后出现）
-  crumb(parent, s, sec, t) { const e = h('div', 'crumb', parent, `<b>${s.chap[0]} ${s.chap[1]}</b>${sec ? ' · ' + sec : ''}`); show(e, t, { y: -10, d: 0.5 }); return e; },
+  crumb(parent, s, sec, t) { const e = h('div', 'crumb', parent.classList.contains('world') ? parent.parentElement : parent, `<b>${s.chap[0]} ${s.chap[1]}</b>${sec ? ' · ' + sec : ''}`); show(e, t, { y: -10, d: 0.5 }); return e; },
   // 术语注解：第一句是定义
   gloss(parent, x, y, w, word, def, key) { const e = h('div', 'gloss', parent, `<b>${word}</b>${def}`); px(e, x, y, w); e.dataset.gloss = key || word; return e; },
   panel(parent, x, y, w, hh, title, disk) { const e = h('div', 'panel' + (disk ? ' disk' : ''), parent, title ? `<div class="ttl">${title}</div>` : ''); px(e, x, y, w, hh); return e; },
@@ -33,7 +36,7 @@ const P = {
       line(html, t, o = {}) {
         const ln = h('div', 'tline', el);
         if (o.type) { const pre = o.prompt === false ? '' : api.prompt; ln.innerHTML = ''; appear(ln, t); const end = typeText(ln, pre + `<span class="c">${html}</span>`, t, o.cps || 26, { cursorUntil: o.cursorUntil != null ? o.cursorUntil : t + 99, sfxGain: 0.5 }); ln._end = end; }
-        else { ln.innerHTML = html; appear(ln, t); }
+        else { ln.innerHTML = html; appear(ln, t); if (o.sfx !== false && !(api._lastBlip > t - 0.3 && api._lastBlip < t + 0.3)) { sfx('blip', t, { g: 0.32, p: (x + w / 2 - 960) / 1400 }); api._lastBlip = t; } }   // 终端整行出现的输出：一声短促的 blip（同一批输出只响一次）
         return ln;
       },
     };
@@ -92,13 +95,19 @@ P.ring = (parent, cx, cy, r, color = C.red, w = 3) => P.box(parent, cx - r, cy -
 // 取中心落在提示框里、此刻真正看得见的元素作焦点；这一步里新出现的元素也算焦点（不让刚进场的东西一出来就是暗的）。
 // 与焦点相交的文字一并算进去（不把一行字压暗一半）。一个焦点也没有、或者焦点之外没有别的内容时，不退淡。
 // 退淡层是一张 SVG：全屏午夜蓝半透明，焦点处挖空；切换 0.35 秒交叉淡变。画面只由 t 决定（构建期一次算定）。
-let SPOTQ = null;
-P.spot = (world, steps) => {
-  if (!SPOTQ) {
-    SPOTQ = [];
-    const p = Promise.resolve().then(() => Promise.all(window.PENDING.filter((x) => x !== p))).then(spotResolve);
+// 所有场景建好之后要做的事（退淡、镜头取景）：排成一队，在同一个承诺里依次执行（两个承诺互相等会卡死）
+let AFTERQ = null;
+P.after = (fn, order = 0) => {
+  if (!AFTERQ) {
+    AFTERQ = [];
+    const p = Promise.resolve().then(() => Promise.all(window.PENDING.filter((x) => x !== p))).then(() => { for (const [f] of AFTERQ.sort((a, b) => a[1] - b[1])) f(); });
     window.PENDING.push(p);
   }
+  AFTERQ.push([fn, order]);
+};
+let SPOTQ = null;
+P.spot = (world, steps) => {
+  if (!SPOTQ) { SPOTQ = []; P.after(spotResolve); }
   const st = [];
   for (const s of steps.filter((x) => x && Number.isFinite(x[0])).sort((a, b) => a[0] - b[0])) if (!st.length || s[0] - st[st.length - 1][0] >= 0.4) st.push(s);
   SPOTQ.push({ world, st });
@@ -173,6 +182,7 @@ function spotResolve() {
       return hs.map((u) => [u.x - PAD, u.y - PAD, u.r - u.x + 2 * PAD, u.b - u.y + 2 * PAD].map(Math.round));
     });
     tl.time(0, false);
+    world._focus = st.map((x, i) => ({ t0: x[0], t1: st[i + 1] ? st[i + 1][0] : Infinity, holes: veils[i] }));   // 镜头取景用
     const key = (v) => v && v.map((r) => r.join(',')).sort().join(';');
     for (let i = 0; i < st.length; i++) {
       const v = veils[i];
@@ -192,4 +202,101 @@ function spotResolve() {
       if (t1 != null) tl.to(sv, { autoAlpha: 0, duration: FADE, ease: 'none' }, t1);
     }
   }
+}
+
+// 镜头：按每一段旁白里画面上实际在场的内容取景（docs/guides/scenes.md 第 3 节）。
+// 所有场景建好之后，沿时间线每 0.25 秒拨一次，量出此刻看得见、且已经停稳的元素的外接框；以旁白的句首为候选的换站时刻，
+// 用动态规划把本章分成几站：每站取这一站里出现过的全部内容的外接框，放大到填满字幕条以上的可读区（不超过 ZMAX 倍，不小于 1 倍），
+// 换站的代价让镜头少动。镜头只在站与站之间移动（句首前约一秒起步、句首稍后到站），停在一站时不缩放、不漂移。
+// o.zmax：本章放大的上限；o.hold：[[起, 止]] 这段时间不换站；o.skip：选择器，量外接框时跳过的元素。画面只由 t 决定（构建期一次算定）。
+P.frame = (cam, world, s, o = {}) => {
+  P.after(() => camResolve(world, cam, s, o), 1);   // 在退淡之后
+  return cam;
+};
+const CAM = { TOP: 112, BOT: 948, PADX: 60, PADY: 46, ZMAX: 1.45, LEAD: 1.0, MIN: 6, MOVE: 2.5 };
+function camResolve(world, cam, s, o) {
+  const ZMAX = o.zmax || CAM.ZMAX, c0 = s.start + (s.chap ? s.lead - 0.35 : 0.1);
+  const opaque = (c) => c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c);
+  const cands = [];
+  tl.time(c0 + 0.5, false); for (const fn of FF) fn(c0 + 0.5);   // 先把本章拨到前台（别的章此刻 display:none，量不出大小）
+  for (const e of world.querySelectorAll('*')) {
+    if (!(e instanceof HTMLElement)) continue;
+    if (e.closest('[data-bleed]') || (o.skip && e.closest(o.skip))) continue;
+    const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    const cs = getComputedStyle(e);
+    const deco = opaque(cs.backgroundColor) || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0;
+    if (!own && !deco && e.tagName !== 'IMG') continue;
+    const b = box(e, world);
+    if (b.w < 2 || b.h < 2 || b.w > 1840 || b.h > 1000) continue;
+    cands.push({ e, b });
+  }
+  const seen = (e) => {
+    let a = 1;
+    for (let n = e; n && n !== world; n = n.parentElement) {
+      if (n.style.visibility === 'hidden' || n.style.display === 'none') return false;
+      if (n.style.opacity !== '') a *= parseFloat(n.style.opacity);
+      if (/100%/.test(n.style.clipPath || '')) return false;
+    }
+    return a > 0.12;
+  };
+  const at = (c, fresh) => {
+    if (fresh) c.b = box(c.e, world);   // F() 可能改了 left/top
+    let dx = 0, dy = 0;
+    for (let n = c.e; n && n !== world; n = n.parentElement) { dx += +gsap.getProperty(n, 'x') || 0; dy += +gsap.getProperty(n, 'y') || 0; }
+    return [c.b.x + dx, c.b.y + dy, c.b.r + dx, c.b.b + dy];
+  };
+  // 采样：每 0.25 秒，只算停稳的元素（与前一帧或后一帧的位置差不到 3 像素），飞行途中的不算
+  const uni = (a, b) => (!a ? b : !b ? a : [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
+  const DT = 0.25, t0 = c0 + 0.1, t1 = s.end - 0.2, ts = [];
+  for (let t = t0; t < t1; t += DT) ts.push(t);
+  const snap = ts.map((t) => { tl.time(t, false); for (const fn of FF) fn(t); const m = new Map(); for (const c of cands) if (seen(c.e)) m.set(c, at(c, true)); return m; });
+  const near = (a, b) => b && Math.abs(a[0] - b[0]) < 3 && Math.abs(a[1] - b[1]) < 3;
+  const U = snap.map((m, k) => {
+    let u = null;
+    for (const [c, r] of m) {
+      if (!near(r, snap[k - 1] && snap[k - 1].get(c)) && !near(r, snap[k + 1] && snap[k + 1].get(c))) continue;
+      const q = [Math.max(0, r[0]), Math.max(0, r[1]), Math.min(1920, r[2]), Math.min(1080, r[3])];
+      if (q[2] <= q[0] || q[3] <= q[1]) continue;
+      u = u ? [Math.min(u[0], q[0]), Math.min(u[1], q[1]), Math.max(u[2], q[2]), Math.max(u[3], q[3])] : q;
+    }
+    // 这一刻有退淡：取景只算焦点（退淡挖空的那几块），不在讲的内容可以在画面边上被切掉一些
+    const f = (world._focus || []).find((x) => ts[k] >= x.t0 && ts[k] < x.t1);
+    if (f && f.holes && u && o.focus) {
+      let v = null;
+      for (const r of f.holes) v = uni(v, [Math.max(0, r[0]), Math.max(0, r[1]), Math.min(1920, r[0] + r[2]), Math.min(1080, r[1] + r[3])]);
+      if (v) u = v;
+    }
+    return u;
+  });
+  if (window.CAMDBG === s.id || /camdbg=/.test(location.search) && location.search.includes('camdbg=' + s.id)) window.CAMU = { ts, U, snap: snap.map((m) => [...m].map(([c, r]) => [c.e.className + '|' + (c.e.textContent || '').slice(0, 20), r.map(Math.round)])) };
+  tl.time(0, false); for (const fn of FF) fn(0);
+  const AW = 1920 - 2 * CAM.PADX, AH = CAM.BOT - CAM.TOP - 2 * CAM.PADY;
+  const zOf = (u) => Math.max(1, Math.min(ZMAX, AW / (u[2] - u[0]), AH / (u[3] - u[1])));
+  // 候选的换站时刻：本章各句的句首（离章首、章尾都不太近），不落在 o.hold 的区间里
+  const cues = L.order.map((id) => L.cues[id]).filter((c) => !c.silent && c.start > t0 + CAM.MIN && c.start < t1 - CAM.MIN);
+  const held = (t) => (o.hold || []).some(([a, b]) => t > a && t < b);
+  const B = [t0, ...cues.map((c) => c.start).filter((t) => !held(t)), t1];
+  const idx = (t) => Math.max(0, Math.min(ts.length, Math.round((t - t0) / DT)));
+  const frameOf = (i, j) => { let u = null; for (let k = idx(i === 0 ? B[0] : B[i] - CAM.LEAD); k < idx(B[j]); k++) u = uni(u, U[k]); return u; };
+  const cost = (i, j) => { const u = frameOf(i, j); const z = u ? zOf(u) : 1; return (B[j] - B[i]) / (z * z); };
+  const n = B.length - 1, best = new Array(n + 1).fill(Infinity), prev = new Array(n + 1).fill(-1);
+  best[0] = 0;
+  for (let j = 1; j <= n; j++) for (let i = 0; i < j; i++) {
+    if (B[j] - B[i] < CAM.MIN && !(i === 0 && j === n)) continue;
+    const v = best[i] + cost(i, j) + (i > 0 ? CAM.MOVE : 0);
+    if (v < best[j]) { best[j] = v; prev[j] = i; }
+  }
+  const cuts = []; for (let j = n; j > 0; j = prev[j]) cuts.unshift([prev[j], j]);
+  const view = (u) => { if (!u) return { x: 960, y: 540, z: 1 }; const z = zOf(u); return { x: (u[0] + u[2]) / 2, y: (u[1] + u[3]) / 2 + (540 - (CAM.TOP + CAM.BOT) / 2) / z, z }; };
+  const vs = cuts.map(([i, j]) => view(frameOf(i, j)));
+  const keys = [];
+  for (let k = 1; k < cuts.length; k++) {
+    const a = vs[k - 1], b = vs[k];
+    if (Math.abs(a.z - b.z) < 0.04 && Math.hypot(a.x - b.x, a.y - b.y) < 30) { vs[k] = a; continue; }   // 差得很少就不动
+    const tB = B[cuts[k][0]];
+    keys.push([tB - CAM.LEAD, b, CAM.LEAD + 0.3, { ease: 'power2.inOut', sfx: false }]);
+  }
+  cam.track(s.start, vs[0], keys);
+  (window.CAMCUE = window.CAMCUE || []).push({ scene: s.id, cues: L.order.map((id) => L.cues[id]).filter((c) => !c.silent && c.end > t0 && c.start < t1).map((c) => { let u = null; for (let k = idx(c.start); k < idx(c.end); k++) u = uni(u, U[k]); return { id: c.id, t: +c.start.toFixed(1), u: u && u.map(Math.round), z: u ? +zOf(u).toFixed(2) : null }; }) });
+  (window.CAMLOG = window.CAMLOG || []).push({ scene: s.id, stations: cuts.map(([i], k) => ({ t: +B[i].toFixed(2), ...Object.fromEntries(Object.entries(vs[k]).map(([kk, v]) => [kk, +v.toFixed(3)])) })) });
 }
