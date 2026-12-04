@@ -115,7 +115,7 @@ scene('finale', ({ root, s, c0 }) => {
     slide(e, t, { y: 30, d: 0.4 }); (chips[eng] = chips[eng] || []).push(e); return e;
   };
   chip('MyISAM', 0, '表锁', T('z4', '一把表锁'));
-  const mNo = P.txt(world, colX(0) + 12, 560, '不记日志<br>没有事务', 'wrap', `font-size:27px;color:${C.dusk10};width:${W - 24}px;text-align:center;line-height:1.5`);
+  const mNo = P.txt(world, colX(0) + 12, 560, '不记日志<br>没有事务', 'wrap', `font-size:28px;color:${C.dusk10};width:${W - 24}px;text-align:center;line-height:1.5`);
   show(mNo, T('z4', '不记日志'), { y: 8 });
   const tMore = T('z5', '后面五集');
   ['InnoDB', 'PostgreSQL', 'SQLite', 'ClickHouse', 'MongoDB'].forEach((e, j) => {

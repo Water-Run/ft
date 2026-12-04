@@ -208,14 +208,15 @@ function spotResolve() {
 // 所有场景建好之后，沿时间线每 0.25 秒拨一次，量出此刻看得见、且已经停稳的元素的外接框；以旁白的句首为候选的换站时刻，
 // 用动态规划把本章分成几站：每站取这一站里出现过的全部内容的外接框，放大到填满字幕条以上的可读区（不超过 ZMAX 倍，不小于 1 倍），
 // 换站的代价让镜头少动。镜头只在站与站之间移动（句首前约一秒起步、句首稍后到站），停在一站时不缩放、不漂移。
-// o.zmax：本章放大的上限；o.hold：[[起, 止]] 这段时间不换站；o.skip：选择器，量外接框时跳过的元素。画面只由 t 决定（构建期一次算定）。
+// o.zmax：本章放大的上限；o.hold：[[起, 止]] 这段时间不换站；o.skip：选择器，量外接框时跳过的元素；
+// o.top：可读区的上沿（页顶另有不随镜头动的东西时，例如 01 章的时间轴）；o.plain：[[起, 止]] 这段时间镜头回到原位（1 倍、不平移，画面与不随镜头动的层对齐）。画面只由 t 决定（构建期一次算定）。
 P.frame = (cam, world, s, o = {}) => {
   P.after(() => camResolve(world, cam, s, o), 1);   // 在退淡之后
   return cam;
 };
 const CAM = { TOP: 112, BOT: 948, PADX: 60, PADY: 46, ZMAX: 1.45, LEAD: 1.0, MIN: 6, MOVE: 2.5 };
 function camResolve(world, cam, s, o) {
-  const ZMAX = o.zmax || CAM.ZMAX, c0 = s.start + (s.chap ? s.lead - 0.35 : 0.1);
+  const ZMAX = o.zmax || CAM.ZMAX, TOP = o.top || CAM.TOP, c0 = s.start + (s.chap ? s.lead - 0.35 : 0.1);
   const opaque = (c) => c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c);
   const cands = [];
   tl.time(c0 + 0.5, false); for (const fn of FF) fn(c0 + 0.5);   // 先把本章拨到前台（别的章此刻 display:none，量不出大小）
@@ -266,28 +267,32 @@ function camResolve(world, cam, s, o) {
       for (const r of f.holes) v = uni(v, [Math.max(0, r[0]), Math.max(0, r[1]), Math.min(1920, r[0] + r[2]), Math.min(1080, r[1] + r[3])]);
       if (v) u = v;
     }
+    if ((o.plain || []).some(([a, b]) => ts[k] >= a && ts[k] < b)) u = [0, 0, 1920, 1080];
     return u;
   });
   if (window.CAMDBG === s.id || /camdbg=/.test(location.search) && location.search.includes('camdbg=' + s.id)) window.CAMU = { ts, U, snap: snap.map((m) => [...m].map(([c, r]) => [c.e.className + '|' + (c.e.textContent || '').slice(0, 20), r.map(Math.round)])) };
   tl.time(0, false); for (const fn of FF) fn(0);
-  const AW = 1920 - 2 * CAM.PADX, AH = CAM.BOT - CAM.TOP - 2 * CAM.PADY;
+  const AW = 1920 - 2 * CAM.PADX, AH = CAM.BOT - TOP - 2 * CAM.PADY;
   const zOf = (u) => Math.max(1, Math.min(ZMAX, AW / (u[2] - u[0]), AH / (u[3] - u[1])));
   // 候选的换站时刻：本章各句的句首（离章首、章尾都不太近），不落在 o.hold 的区间里
   const cues = L.order.map((id) => L.cues[id]).filter((c) => !c.silent && c.start > t0 + CAM.MIN && c.start < t1 - CAM.MIN);
   const held = (t) => (o.hold || []).some(([a, b]) => t > a && t < b);
-  const B = [t0, ...cues.map((c) => c.start).filter((t) => !held(t)), t1];
+  const isPlain = (t) => (o.plain || []).some(([a, b]) => t >= a && t < b);
+  const B = [...new Set([t0, ...cues.map((c) => c.start).filter((t) => !held(t)), ...(o.plain || []).map(([a]) => a).filter((a) => a > t0 && a < t1), t1])].sort((a, b) => a - b).filter((t, k, a) => k === 0 || t - a[k - 1] > 0.3 || isPlain(t) !== isPlain(a[k - 1]));
   const idx = (t) => Math.max(0, Math.min(ts.length, Math.round((t - t0) / DT)));
   const frameOf = (i, j) => { let u = null; for (let k = idx(i === 0 ? B[0] : B[i] - CAM.LEAD); k < idx(B[j]); k++) u = uni(u, U[k]); return u; };
   const cost = (i, j) => { const u = frameOf(i, j); const z = u ? zOf(u) : 1; return (B[j] - B[i]) / (z * z); };
   const n = B.length - 1, best = new Array(n + 1).fill(Infinity), prev = new Array(n + 1).fill(-1);
   best[0] = 0;
   for (let j = 1; j <= n; j++) for (let i = 0; i < j; i++) {
-    if (B[j] - B[i] < CAM.MIN && !(i === 0 && j === n)) continue;
-    const v = best[i] + cost(i, j) + (i > 0 ? CAM.MOVE : 0);
+    if (B[j] - B[i] < CAM.MIN && !(i === 0 && j === n) && !isPlain(B[i])) continue;
+    if (o.plain && isPlain(B[i]) !== isPlain(B[j] - 0.01)) continue;   // 回原位的一段不与别的段合成一站
+    const v = best[i] + cost(i, j) + (i > 0 ? (o.move != null ? o.move : CAM.MOVE) : 0);
     if (v < best[j]) { best[j] = v; prev[j] = i; }
   }
+  if (!Number.isFinite(best[n])) throw new Error('镜头取景无解：' + s.id);
   const cuts = []; for (let j = n; j > 0; j = prev[j]) cuts.unshift([prev[j], j]);
-  const view = (u) => { if (!u) return { x: 960, y: 540, z: 1 }; const z = zOf(u); return { x: (u[0] + u[2]) / 2, y: (u[1] + u[3]) / 2 + (540 - (CAM.TOP + CAM.BOT) / 2) / z, z }; };
+  const view = (u) => { if (!u || (u[0] <= 0 && u[1] <= 0 && u[2] >= 1920 && u[3] >= 1080)) return { x: 960, y: 540, z: 1 }; const z = zOf(u); return { x: (u[0] + u[2]) / 2, y: (u[1] + u[3]) / 2 + (540 - (TOP + CAM.BOT) / 2) / z, z }; };
   const vs = cuts.map(([i, j]) => view(frameOf(i, j)));
   const keys = [];
   for (let k = 1; k < cuts.length; k++) {

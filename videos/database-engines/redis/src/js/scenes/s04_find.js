@@ -26,7 +26,7 @@ scene('find', ({ root, s, c0 }) => {
   const want = P.res(world, bx > 1500 ? bx - 330 : bx + 20, by + 24, 'user:2050 · Alice', 'red');
   slide(want, T('c1', '数据'), { y: -16, d: 0.4 }); exit(want, T('c2', '哈希值') - 0.2, { y: -16, d: 0.35 });
   // 请求从 Bob 的终端走到服务端的那一格
-  const req = P.txt(world, 0, 0, 'HGETALL', 'mono', `font-size:27px;font-weight:700;background:${C.sky};color:${C.midnight};padding:8px 14px;border-radius:6px`);
+  const req = P.txt(world, 0, 0, 'HGETALL', 'mono', `font-size:28px;font-weight:700;background:${C.sky};color:${C.midnight};padding:8px 14px;border-radius:6px`);
   const q0 = T('c1b', 'HGETALL') + 0.2, q1 = Math.max(q0 + 1.2, T('c2', '哈希值') - 0.1);
   // 请求一发出，整张桶阵压暗，只留它要去的那一格：用键找只看这一格（c1b–c3）
   to(g.img, (q0 + q1) / 2 - 0.3, { opacity: 0.4, duration: 0.6 });   // 请求飞到一半时压暗，落进那一格 to(g.img, Tend('c3') + 0.3, { opacity: 1, duration: 0.6 });
@@ -51,7 +51,7 @@ scene('find', ({ root, s, c0 }) => {
   // 读出的字节流回终端
   const lp = { el: P.txt(world, 1060, 590, '读出 27 字节：<span style="color:#fff">name · Alice · age · 42</span>', 'nw', `font-size:30px;color:${C.dusk30}`) };
   show(lp.el, t4 - 0.2, { x: -12, y: 0 });
-  const lpL = P.txt(world, 1060, 636, 'Alice 的值', 'nw', `font-size:27px;color:${C.dusk30}`); show(lpL, t4, { y: 8 });
+  const lpL = P.txt(world, 1060, 636, 'Alice 的值', 'nw', `font-size:28px;color:${C.dusk30}`); show(lpL, t4, { y: 8 });
   // 五微秒：四步合起来
   const t5 = T('c4', '五微秒');
   const brk = P.box(world, SX, SY + 170, 3 * SG + SW, 16, `border:4px solid ${C.red};border-top:none;border-radius:0 0 6px 6px`);

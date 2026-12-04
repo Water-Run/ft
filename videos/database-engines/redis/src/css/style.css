@@ -45,7 +45,7 @@ body { font-family: "Inter", "Sans SC"; color: var(--white); }
 .term .mk { position: absolute; z-index: 0; border-radius: 3px; background: #3b4714; }
 
 /* 标签、结果块 */
-.tag { position: absolute; font: 600 26px "Mono", "Sans SC"; padding: 6px 14px; border-radius: 6px; white-space: nowrap; }
+.tag { position: absolute; font: 600 28px "Mono", "Sans SC"; padding: 6px 14px; border-radius: 6px; white-space: nowrap; }
 .tag.red { background: var(--red); color: var(--midnight); }
 .tag.sky { background: var(--sky); color: var(--midnight); }
 .tag.violet { background: var(--violet); color: var(--midnight); }
@@ -71,7 +71,7 @@ body { font-family: "Inter", "Sans SC"; color: var(--white); }
 
 /* 时间轴 */
 .lane-name { position: absolute; font-size: 34px; font-weight: 700; white-space: nowrap; }
-.axis-tick { position: absolute; font: 500 26px "Mono"; color: var(--dusk50); white-space: nowrap; }
+.axis-tick { position: absolute; font: 500 28px "Mono"; color: var(--dusk50); white-space: nowrap; }
 
 /* 章节卡：整屏 */
 .chapter { position: absolute; inset: 0; background: var(--dusk); }

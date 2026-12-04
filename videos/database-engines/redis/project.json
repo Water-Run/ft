@@ -9,7 +9,7 @@
     "zh": "一个数据库引擎是如何实现的？——内存里的键值对：Redis"
   },
   "stage": "preview",
-  "next": "等策划者看 preview-r5 的意见（版面是否逐章重排放大待定）；同意后正式渲染、调响度、出封面、check.js --final",
+  "next": "重跑全片预演出 preview-r6（上次因本机内存告急被停）；等策划者看 r6 的意见；同意后正式渲染、调响度、出封面、check.js --final",
   "credits": {
     "planner": "WaterRun",
     "models": [

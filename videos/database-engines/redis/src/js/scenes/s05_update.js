@@ -15,7 +15,7 @@ scene('update', ({ root, s, c0 }) => {
 
   /* 27 个字节与地址 */
   const BY = 400;
-  const lp = P.bytes(world, 120, BY, { size: 52 });
+  const lp = P.bytes(world, 120, BY, { size: 58 });   // r6：52 → 58，字节条横贯画面
   appear(lp.el, c0 + 0.25); lp.spans.forEach((sp, i) => show(sp, c0 + 0.3 + i * 0.02, { y: -10, d: 0.3 }));
   lp.labels.forEach((e, i) => show(e, c0 + 0.6 + i * 0.04, { y: 8 }));
   const addr = P.txt(world, 120, BY - 70, 'Value at <span style="color:#dcff1e">0x7f3751a12580</span>', 'mono', `font-size:30px;color:${C.dusk30}`);

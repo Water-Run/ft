@@ -125,7 +125,7 @@ scene('dict', ({ root, s, c0 }) => {
   const tPick = T('a8b', '哪个桶');
   draw(conn[2], tPick - 0.6, 0.25); show(stepEls[3], tPick - 0.45, { y: -10 });
   draw(conn[3], tPick - 0.2, 0.25); slam(stepEls[4], tPick, { from: 1.25 }); sfx('pop', tPick, { g: 0.5 });
-  const mod = P.txt(world, PX, 890, '8,192 = 2¹³，低 13 位正好是桶号', 'nw', `font-size:27px;color:${C.dusk30}`);
+  const mod = P.txt(world, PX, 890, '8,192 = 2¹³，低 13 位正好是桶号', 'nw', `font-size:28px;color:${C.dusk30}`);
   show(mod, tPick + 0.3, { y: 8 });
   const [bx, by] = empty.at(B.alice);
   const aCell = P.box(world, bx - CELL / 2, by - CELL / 2, CELL, CELL, `background:${C.red}`);
@@ -216,7 +216,7 @@ scene('dict', ({ root, s, c0 }) => {
     const n = dist[k] || 0, hh = n ? Math.max(3, Math.round(Math.sqrt(n / 5000) * HMAX)) : 0;
     const x = HX + k * 190;
     const bar = P.box(world, x, BASE - hh, 140, hh + 2, `background:${k === 0 ? C.dusk90 : SHADE[Math.min(k, 6)]};border-radius:3px`);
-    const lab = P.txt(world, x, BASE + 10, `${k} 个键的桶`, 'nw', `font-size:27px;color:${C.dusk30}`);
+    const lab = P.txt(world, x, BASE + 10, `${k} 个键的桶`, 'nw', `font-size:28px;color:${C.dusk30}`);
     const val = P.txt(world, x, BASE + 40, fmt(n), 'num', `font-size:34px;color:${k === 1 ? C.white : C.dusk30}`);
     countTo(val, 0, n, T('a13', '不空的桶') + 0.2, 2.2);
     bars.push(bar, lab, val);

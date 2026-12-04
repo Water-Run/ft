@@ -36,7 +36,7 @@ scene('insert', ({ root, s, c0 }) => {
   const OY = 330;
   const obj = h('div', 'abs', world); px(obj, 120, OY);
   const oHead = P.blk(obj, 'dark', 0, 0, 520, 96, '', 26);
-  oHead.innerHTML = `<div style="text-align:left;line-height:1.35"><div style="font-size:28px;color:${C.dusk30};font-weight:500">对象头 · 16 字节</div><div class="mono" style="font-size:27px">type=hash  encoding=listpack</div></div>`;
+  oHead.innerHTML = `<div style="text-align:left;line-height:1.35"><div style="font-size:28px;color:${C.dusk30};font-weight:500">对象头 · 16 字节</div><div class="mono" style="font-size:28px">type=hash  encoding=listpack</div></div>`;
   const oKey = P.blk(obj, 'line mono', 530, 0, 290, 96, 'user:2050', 34);
   const oPtr = P.blk(obj, 'dark mono', 830, 0, 170, 96, 'ptr →', 30);
   obj.dataset.name = 'Alice 的对象';

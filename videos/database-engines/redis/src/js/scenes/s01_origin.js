@@ -2,23 +2,25 @@
 // 顶部一条 2007–2011 的时间轴贯穿全章，播放头随故事走，事件一个个钉上去；下面的板子在原地接续（F29）。
 scene('origin', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
-  P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
+  const cam = makeCamera(world);
+  // 时间轴单独一层，不随镜头动；镜头只给下面的板子取景（可读区从时间轴下沿起）。最后一段有从轴上连到卡片的线，镜头回原位
+  const band = h('div', 'world', root);
   const ov = overlay(world);
   P.crumb(world, s, '', c0 + 0.1);
 
   /* ───── 时间轴 ───── */
   const AX0 = 200, AX1 = 1720, AY = 168, Y0 = 2007, Y1 = 2012;
   const ax = (y, m = 1) => AX0 + ((y - Y0) + (m - 1) / 12) / (Y1 - Y0) * (AX1 - AX0);
-  const axis = P.box(world, AX0, AY - 2, AX1 - AX0, 8, `background:${C.dusk90};border-radius:4px`);
-  const past = P.box(world, AX0, AY - 2, 0, 8, `background:${C.red};border-radius:4px`);
+  const axis = P.box(band, AX0, AY - 2, AX1 - AX0, 8, `background:${C.dusk90};border-radius:4px`);
+  const past = P.box(band, AX0, AY - 2, 0, 8, `background:${C.red};border-radius:4px`);
   wipe(axis, c0 + 0.15, { dir: 'l', d: 0.9 });
   for (let y = Y0; y < Y1; y++) {
-    const tk = P.box(world, ax(y) - 2, AY - 14, 4, 34, `background:${C.dusk70}`);
-    const lb = P.txt(world, ax(y) + 12, AY + 20, String(y), 'mono', `font-size:32px;font-weight:600;color:${C.dusk10}`);
+    const tk = P.box(band, ax(y) - 2, AY - 14, 4, 34, `background:${C.dusk70}`);
+    const lb = P.txt(band, ax(y) + 12, AY + 20, String(y), 'mono', `font-size:32px;font-weight:600;color:${C.dusk10}`);
     show(tk, c0 + 0.2 + (y - Y0) * 0.08, { y: 0 }); show(lb, c0 + 0.25 + (y - Y0) * 0.08, { y: 8 });
   }
-  const head = P.box(world, 0, AY - 18, 4, 40, `background:${C.red}`);
-  const dot = P.box(world, -13, AY - 11, 26, 26, `background:${C.red};border-radius:50%`);
+  const head = P.box(band, 0, AY - 18, 4, 40, `background:${C.red}`);
+  const dot = P.box(band, -13, AY - 11, 26, 26, `background:${C.red};border-radius:50%`);
   const headAt = []; // [t, x]
   const moveHead = (t, x) => headAt.push([t, x]);
   // 事件：钉在轴上，名字写在上方
@@ -26,8 +28,8 @@ scene('origin', ({ root, s, c0 }) => {
   let lastPin = null;
   const pin = (t, y, m, s1, up = true, keep = false) => {
     const x = ax(y, m);
-    const p = P.box(world, x - 8, AY - 6, 16, 16, `background:${C.white};border-radius:50%`);
-    const lb = P.txt(world, x - 8, up ? AY - 56 : AY + 60, s1, 'nw', `font-size:30px;font-weight:600;color:${C.white}`);
+    const p = P.box(band, x - 8, AY - 6, 16, 16, `background:${C.white};border-radius:50%`);
+    const lb = P.txt(band, x - 8, up ? AY - 56 : AY + 60, s1, 'nw', `font-size:30px;font-weight:600;color:${C.white}`);
     if (x > 1500) { lb.style.left = ''; lb.style.right = (1920 - x - 6) + 'px'; }
     show(p, t, { y: 0, s: 1.8, d: 0.4 }); show(lb, t + 0.1, { y: up ? 8 : -8 });
     if (lastPin && !lastPin.keep) hide(lastPin.lb, t, { y: 0, d: 0.3 });
@@ -120,6 +122,11 @@ scene('origin', ({ root, s, c0 }) => {
   const readTag = P.tag(world, 'sky', 1500, STAGE_Y + 124 + 4 * 52 - 6, '最近 N 条'); slide(readTag, tLast, { x: 20 });
   const pull = P.line(ov, `M504 ${STAGE_Y + 300} L 636 ${STAGE_Y + 300}`, 'sky', { w: 3, arrow: true });
   arrowIn(pull, tLast + 0.2, 0.5);
+  // 站长再看一次：又取一批（最近几行再亮一次，三块记录沿着「取」的箭头流回去）
+  const tAgain = tLast + 1.5;
+  tl.fromTo(lastBg, { backgroundColor: 'rgba(128,219,255,.7)' }, { backgroundColor: 'rgba(128,219,255,.22)', duration: 1.0, immediateRender: false }, tAgain);
+  sfx1('tick', tAgain, { g: 0.35, p: 0.3 });
+  for (let i = 0; i < 3; i++) { const q = P.box(world, 636, STAGE_Y + 290, 22, 22, `background:${C.sky};border-radius:3px`); const t = tAgain + 0.2 + i * 0.25; appear(q, t); fromTo(q, t, { x: 0 }, { x: -120, duration: 0.5, ease: 'power2.in' }); vanish(q, t + 0.5); }
   // 撑不住：负载条涨满
   const loadBg = P.box(world, 160, STAGE_Y + 380, 340, 26, `background:${C.dusk9};border:2px solid ${C.dusk70};border-radius:6px`);
   const load = P.box(world, 162, STAGE_Y + 382, 0, 22, `background:${C.dusk50};border-radius:4px`);
@@ -182,7 +189,7 @@ scene('origin', ({ root, s, c0 }) => {
   for (let i = 0; i < 4; i++) { const w = P.box(world, 1100, lineY(3 + (i % 2)) - 8, 64, 40, `background:${C.yellow};border-radius:4px`); w.dataset.overlapOk = ''; const t = T('r9b', '平时的写入') + i * 0.35; fromTo(w, t, { autoAlpha: 0, x: 0, y: 0 }, { autoAlpha: 1, duration: 0.1 }); to(w, t + 0.1, { x: 220, y: STAGE_Y + 300 - lineY(3 + (i % 2)), duration: 0.5, ease: 'power2.in' }); to(w, t + 0.6, { autoAlpha: 0, duration: 0.15 }); }
   const noDisk = P.tag(world, 'dark', 1200, STAGE_Y + 580, 'set、lpush：只改内存'); show(noDisk, T('r9b', '不碰磁盘'), { y: 10 });
   const quote = P.txt(world, 160, STAGE_Y + 480, '“in a 300 line so of code trow-away there was already most of Redis main ideas”', 'nw', `font-size:30px;color:${C.dusk10};font-style:italic`);
-  const quoteBy = P.txt(world, 160, STAGE_Y + 524, '— antirez，2017', 'nw', `font-size:27px;color:${C.dusk30}`);
+  const quoteBy = P.txt(world, 160, STAGE_Y + 524, '— antirez，2017', 'nw', `font-size:28px;color:${C.dusk30}`);
   show(quote, T('r11', '主要想法') - 0.3, { y: 12 }); show(quoteBy, T('r11', '主要想法'), { y: 8 });
 
   /* ───── D. 用 C 重写：Redis 这个名字、一个键对应一个值（r12–r15c） ───── */
@@ -293,7 +300,7 @@ scene('origin', ({ root, s, c0 }) => {
   const mBar = P.box(world, BX, BY + 90, BW * 0.62, 56, `background:${C.dusk70};border-radius:6px`);
   const mEnd = P.box(world, BX + BW * 0.62, BY + 90, BW * 0.38, 56, `border:2px dashed ${C.dusk70};border-left:none;border-radius:0 6px 6px 0`);
   const mV = P.txt(world, BX + BW + 20, BY + 96, '试过的配置都达不到', 'nw', `font-size:30px;color:${C.dusk30}`);
-  const by2 = P.txt(world, 160, BY + 170, 'antirez 在 Hacker News 上的回复，2009-02-27', 'nw', `font-size:27px;color:${C.dusk30}`);
+  const by2 = P.txt(world, 160, BY + 170, 'antirez 在 Hacker News 上的回复，2009-02-27', 'nw', `font-size:28px;color:${C.dusk30}`);
   const tR1 = T('r20b', '一万次');
   show(rL, T('r20b', '他当时说'), { x: -12, y: 0 }); wipe(rBar, T('r20b', 'Redis'), { dir: 'l', d: Math.max(0.7, tR1 - T('r20b', 'Redis')) }); show(rV, tR1 + 0.3, { x: -12, y: 0 });
   const tM1 = T('r20c', 'MySQL');
@@ -326,7 +333,7 @@ scene('origin', ({ root, s, c0 }) => {
   const big2L = P.txt(world, 1146, STAGE_Y + 378, 'CPU 时间', 'nw', `font-size:32px;color:${C.dusk30}`);
   slam(big1, T('r22', '五千万'), { from: 1.3 }); show(big1L, T('r22', '五千万') + 0.25, { y: 8 }); sfx('thud', T('r22', '五千万'), { g: 0.45 });
   slam(big2, T('r23', '35'), { from: 1.3 }); show(big2L, T('r23', '35') + 0.25, { y: 8 }); sfx('thud', T('r23', '35'), { g: 0.45 });
-  const srcF = P.txt(world, 160, STAGE_Y + 430, 'antirez 在 redis-db 邮件列表的帖子，2009-06-27', 'nw', `font-size:27px;color:${C.dusk30}`);
+  const srcF = P.txt(world, 160, STAGE_Y + 430, 'antirez 在 redis-db 邮件列表的帖子，2009-06-27', 'nw', `font-size:28px;color:${C.dusk30}`);
   show(srcF, tI + 0.8, { y: 8 });
 
   /* ───── G. 2010 年前后（r26、r25） ───── */
@@ -353,6 +360,8 @@ scene('origin', ({ root, s, c0 }) => {
   [[ax(2010, 3), 390], [ax(2009, 11), 920], [ax(2011, 11), 1480]].forEach(([x, cx], i) => { const ln = P.line(ov, `M${x} ${AY + 12} L ${cx} ${STAGE_Y + 156}`, 'mute', { w: 2 }); draw(ln, T('r25', 'Instagram') + 0.9 + i * 0.6, 0.5); });
   const now = P.txt(world, 160, STAGE_Y + 420, '用的人越来越多', 'nw', `font-size:30px;color:${C.dusk10};font-weight:600`);
   show(now, T('r25', 'Instagram') + 2.6, { y: 10 });
+
+  P.frame(cam, world, s, { top: 286, move: 1, plain: [[T('r25', 'Instagram') - 1.5, s.end]] });   // 镜头：按每段在场的内容取景（parts.js 的 P.frame）
 
   // 播放头：按登记的时刻依次移动（每段显式给出起止）
   headAt.sort((a, b) => a[0] - b[0]);
