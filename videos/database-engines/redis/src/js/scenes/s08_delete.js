@@ -6,18 +6,18 @@ scene('delete', ({ root, s, c0 }) => {
   const ov = overlay(world);
   P.crumb(world, s, '', c0 + 0.1);
 
-  const g = P.grid(world, 120, 150, 5, 1, { name: '8192 个桶', iso: true });   // 768 × 384：右边留出够宽的终端，最长的命令一行排下
+  const g = P.board(world, 120, 150, { s: 4, name: '8192 个桶' });   // 669 × 349：右边留出够宽的终端，最长的命令一行排下
   show(g.img, c0 + 0.2, { y: 0 });
   const [bx, by] = g.at(B.alice);
-  const aCell = P.box(world, bx - 2.5, by - 2.5, 5, 5, `background:${C.red}`); appear(aCell, c0 + 0.2);
+  const aCell = P.box(world, bx - 3, by - 3, 6, 6, `background:${C.red}`); appear(aCell, c0 + 0.2);
   const ring = P.ring(world, bx, by, 10); show(ring, c0 + 0.4, { y: 0, s: 2, d: 0.4 });
   const where = P.tag(world, 'red', bx + 18, by - 50, `user:2050 · ${B.alice} 号桶`); slide(where, T('g1', 'user:2050') + 0.3, { x: -16 }); hide(where, T('g3', '释放'), { y: 0, d: 0.3 });
   const term = P.term(world, 920, 150, 910, 600); term.el.style.fontSize = '25px'; term.el.style.whiteSpace = 'pre-wrap';
   wipe(term.el, c0 + 0.15, { dir: 'l', d: 0.5 });
 
   /* DEL（g1–g3） */
-  const tDel = T('g1', 'DEL') - 0.3;
-  term.line('DEL user:2050', tDel, { type: true, cps: 26, cursorUntil: T('g3', '删除') - 0.1 });
+  const tDel = Math.min(T('g1', 'DEL') - 0.3, L.cues.g1.start + 0.8);   // 章节卡一结束就开始敲，不让终端空着
+  term.line('DEL user:2050', tDel, { type: true, cps: 16, cursorUntil: T('g3', '删除') - 0.1 });
   term.line('(integer) <span class="v">1</span>', Tend('g1') + 0.1);
   const tGone = T('g3', '删除');
   to(g.img, T('g1', 'user:2050'), { opacity: 0.35, duration: 0.5 }); to(g.img, T('g3', '释放') + 0.4, { opacity: 1, duration: 0.6 });
@@ -35,13 +35,13 @@ scene('delete', ({ root, s, c0 }) => {
   tl.to(obj, { backgroundColor: C.red, color: C.midnight, duration: 0.25 }, L.cues.g3.start);
   to(obj, free - 0.2, { opacity: 0, scale: 0.6, duration: 0.4 }); lp.spans.forEach((sp, i) => to(sp, free - 0.2 + i * 0.012, { opacity: 0, y: 20, duration: 0.3 }));
   hide(lp.el, free + 0.5, { y: 0, d: 0.2 });
-  const freed = P.txt(world, 440, 652, '55 字节还给了内存', 'nw', `font-size:30px;color:${C.dusk10}`); show(freed, free + 0.2, { y: 8 });
+  const freed = P.txt(world, 440, 652, '55 字节还给了内存', 'nw', `font-size:30px;color:${C.dusk10}`); show(freed, free - 0.25, { y: 8 });
   term.line('DBSIZE', tGone + 0.6, { type: true, cps: 30, cursorUntil: tGone + 1.0 });
   term.line('(integer) <span class="v">4095</span>', tGone + 1.0);
 
   /* 过期（g4–g6） */
   const tEx = T('g4', '过期时间') - 0.3;
-  hide(freed, tEx - 0.3, { y: 0, d: 0.3 });   // obj 已经淡到 0，不再收一次（autoAlpha 会在倒放时留下 hidden）
+  hide(freed, tEx + 0.05, { y: 0, d: 0.3 });   // obj 已经淡到 0，不再收一次（autoAlpha 会在倒放时留下 hidden）
   term.line('EXPIRE user:2050 2', tEx, { type: true, cps: 30, cursorUntil: tEx + 0.8 });
   term.line('(integer) 1　<span class="d">2 秒后到期</span>', tEx + 0.8);
   // 一个带倒计时的键
@@ -69,11 +69,11 @@ scene('delete', ({ root, s, c0 }) => {
     show(e, t0, { y: 0, s: 1.8, d: 0.25 }); hide(e, t0 + 1.4, { y: 0, d: 0.3 }); probe.push(e);
   }
   const actL = P.txt(world, 120, 790, '② 定期抽查：每轮每个库挑 20 个带过期时间的键', 'nw', `font-size:30px;font-weight:700;color:${C.yellow}`);
-  show(actL, tAct + 0.3, { y: 8 });
+  show(actL, tAct - 0.2, { y: 8 });
 
   /* 内存上限（g8b–g10） */
   const tM = L.cues.g8b.start - 0.2;
-  [lazyL, actL].forEach((e) => hide(e, tM - 0.3, { y: 0, d: 0.3 }));
+  hide(lazyL, tM - 0.3, { y: 0, d: 0.3 }); hide(actL, tM + 0.3, { y: 0, d: 0.3 });   // ② 这一行字多，留到内存条出来之后
   const MB = P.box(world, 120, 650, 760, 46, `background:${C.dusk9};border:2px solid ${C.dusk70};border-radius:6px`);
   const fill = P.box(world, 122, 652, 0, 42, `background:${C.dusk30};border-radius:4px`);
   const lim = P.box(world, 120 + 720, 630, 4, 86, `background:${C.red}`);
@@ -91,11 +91,11 @@ scene('delete', ({ root, s, c0 }) => {
   term.line('CONFIG SET maxmemory-policy allkeys-lru', tEv - 0.8, { type: true, cps: 50, cursorUntil: tEv });
   term.line(`evicted_keys:<span class="v">${D.evicted}</span>　DBSIZE <span class="v">3633</span>`, tEv + 0.6);
   const ev = [], r2 = seeded(23);
-  const evCv = h('canvas', 'abs', world); evCv.width = g.w; evCv.height = g.h; px(evCv, g.x, g.y);
-  const ctx = evCv.getContext('2d'); ctx.fillStyle = SHADE[0];
+  const evCv = h('canvas', 'abs', world); evCv.width = g.w * 2; evCv.height = g.h * 2; px(evCv, g.x, g.y, g.w, g.h);   // 2 倍画布要按原尺寸显示，否则淘汰的格子会落到桶阵外面
+  const ctx = evCv.getContext('2d'); ctx.scale(2, 2); ctx.fillStyle = BOARD.empty;
   const cnt = [...B.counts].map(Number);
   let n = 0;
-  while (n < D.evicted) { const b = Math.floor(r2() * 8192); if (cnt[b] > 0) { cnt[b]--; n++; if (cnt[b] === 0) ctx.fillRect((b % 128) * 6, Math.floor(b / 128) * 6, 5, 5); } }
+  while (n < D.evicted) { const b = Math.floor(r2() * 8192); if (cnt[b] > 0) { cnt[b]--; n++; if (cnt[b] === 0) { const [ex, ey, es] = g.rect(b); ctx.fillRect(ex - g.x, ey - g.y, es, es); } } }
   const evImg = freeze(evCv); evImg.className = 'abs'; evImg.dataset.name = '淘汰之后的桶';
   fromTo(evImg, tEv, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: 'power1.inOut' });
   to(fill, tEv + 0.3, { width: 640, background: C.dusk50, duration: 0.8 });

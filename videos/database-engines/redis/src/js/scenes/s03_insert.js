@@ -10,7 +10,7 @@ scene('insert', ({ root, s, c0 }) => {
   const term = P.term(world, 120, 130, 980, 150);
   term.el.style.fontSize = '30px';
   wipe(term.el, c0 + 0.1, { dir: 'l', d: 0.5 });
-  const tCmd = T('b1', 'HSET') - 0.6;
+  const tCmd = Math.min(T('b1', 'HSET') - 0.6, L.cues.b1.start + 0.3);
   term.line('HSET user:2050 name Alice age 42', tCmd, { type: true, cps: 24, cursorUntil: T('b2', 'name') - 0.2 });
   term.line('(integer) <span class="v">2</span>', T('b2', '两个字段'));
   // 命令里的两个字段名：下面衬一条（等宽 30px，每字 18px）
@@ -24,13 +24,13 @@ scene('insert', ({ root, s, c0 }) => {
   [fN, fA].forEach((e, i) => to(e, T('b3', '对象') - 0.5 + i * 0.08, { x: 300 - i * 200, autoAlpha: 0, scale: 0.6, duration: 0.5, ease: 'power2.in' }));
 
   /* 桶阵缩略：Alice 的那一格（上一章带过来） */
-  const g = P.grid(world, 1250, 130, 3, 1, { name: '8192 个桶', iso: true });
+  const g = P.board(world, 1250, 130, { s: 3, name: '8192 个桶' });   // 541 × 285
   g.img.style.opacity = 0.75;
   const [bx, by] = g.at(B.alice);
-  const cell = P.box(world, bx - 2, by - 2, 4, 4, `background:${C.red}`);
+  const cell = P.box(world, bx - 3, by - 3, 6, 6, `background:${C.red}`);
   const ring = P.ring(world, bx, by, 8);
   show(g.img, c0 + 0.2, { y: 0, a: 0.75 }); appear(cell, c0 + 0.2); show(ring, c0 + 0.4, { y: 0, s: 2, d: 0.4 });
-  const gL = P.txt(world, 1250, 400, `${B.alice} 号桶`, 'mono', `font-size:28px;color:${C.redSoft}`); show(gL, c0 + 0.5, { y: 8 });
+  const gL = P.txt(world, 1250, 430, `${B.alice} 号桶`, 'mono', `font-size:28px;color:${C.redSoft}`); show(gL, c0 + 0.5, { y: 8 });
 
   /* 对象：对象头（类型、编码…）+ 内嵌的键名，指向值 */
   const OY = 330;
@@ -106,7 +106,7 @@ scene('insert', ({ root, s, c0 }) => {
   wipe(exBg, tSm - 0.1, { dir: 'l', d: 0.5 }); hdEls.push(exBg);
   const bits = P.txt(world, 120, 690 + 4 * 52, '<span class="mono" style="color:#fff">0x2a = 0 0101010</span>　开头是 0：后 7 位就是数值', 'nw', `font-size:30px;color:${C.dusk30}`);
   show(bits, T('b10', '直接编码'), { x: -12, y: 0 });
-  '00101010'.split('').forEach((bit, i) => { const e = P.blk(world, 'mono', 1120 + i * 54, 690 + 3 * 52 - 4, 48, 52, bit, 28); e.style.background = i === 0 ? C.dusk70 : (bit === '1' ? C.yellow : C.dusk90); e.style.color = bit === '1' && i ? C.midnight : C.white; show(e, T('b10', '直接编码') + 0.1 + i * 0.08, { y: -14, d: 0.25 }); hide(e, T('b11', '字段少') - 0.3 + i * 0.02, { y: 0, d: 0.3 }); });   // listpack 的注解出来之前先收
+  '00101010'.split('').forEach((bit, i) => { const e = P.blk(world, 'mono', 1120 + i * 54, 690 + 3 * 52 - 4, 48, 52, bit, 28); e.style.background = i === 0 ? C.dusk70 : (bit === '1' ? C.yellow : C.dusk90); e.style.color = bit === '1' && i ? C.midnight : C.white; show(e, T('b10', '直接编码') + i * 0.04, { y: -14, d: 0.25 }); hide(e, T('b11', '字段少') - 0.3 + i * 0.02, { y: 0, d: 0.3 }); });   // listpack 的注解出来之前先收
   const backlen = P.txt(world, 1000, 690, '每项末尾还有一个字节记这一项的长度，倒着读时用', 'wrap', `font-size:28px;color:${C.dusk30};width:760px`);
   show(backlen, T('b9', '长度'), { y: 8 });
   keyed(backlen).at(T('b11', '紧凑格式'), { html: `写入 4,096 个用户后，used_memory 多了 ${fmt(D.mem.after - D.mem.before)} 字节` });
@@ -131,7 +131,7 @@ scene('insert', ({ root, s, c0 }) => {
     const r = h('div', 'abs nw', world); px(r, 320, y);
     const blkS = (w, txt, bg, fg) => { const e = h('span', '', r, txt); css(e, { display: 'inline-block', width: w + 'px', height: '52px', lineHeight: '52px', textAlign: 'center', background: bg, color: fg || C.white, marginRight: '8px', borderRadius: '3px', font: '600 26px Mono' }); return e; };
     blkS(6 * 20, 'name', C.red, C.midnight); blkS(52 * 20, `User${k.slice(5).padStart(5, '0')}-abc…MN（50 字节）`, C.dusk); blkS(5 * 20, 'age', C.red, C.midnight); blkS(2 * 20 + 20, String(18 + (parseInt(k.slice(5)) % 63)), C.dusk);
-    show(kl, tCost + j * 0.15, { x: -12, y: 0 }); wipe(r, tCost + 0.05 + j * 0.15, { dir: 'l', d: 0.5 });
+    show(kl, tCost + 0.2 + j * 0.15, { x: -12, y: 0 }); wipe(r, tCost + 0.25 + j * 0.15, { dir: 'l', d: 0.5 });   // 等上面一层的注解退干净再进场
     rowsO.push(kl, r);
   });
   // Alice 自己的 name、age 两段也标红
@@ -146,7 +146,7 @@ scene('insert', ({ root, s, c0 }) => {
   /* 这个键一共占多少（b13）：对象与键名 + 值 = 55 字节 */
   const tSum = T('b13', '55') - 0.6;
   const tOut3 = Math.min(tSum, T('b13', '对象')) - 0.5;
-  rowsO.forEach((e, i) => hide(e, tOut3 + (i % 4) * 0.03, { y: 0, d: 0.3 })); [mongo, mb1, mb2, u1, u2].forEach((e) => hide(e, tOut3, { y: 0, d: 0.3 }));
+  rowsO.forEach((e, i) => hide(e, tOut3 + (i % 4) * 0.03, { y: 0, d: 0.3 })); [u1, u2].forEach((e) => hide(e, tOut3, { y: 0, d: 0.3 })); [mongo, mb1, mb2].forEach((e) => hide(e, tSum - 0.2, { y: 0, d: 0.3 }));   // MongoDB 的对照留到下一句的终端出来之前
   const mu = P.term(world, 120, 690, 760, 150);
   mu.el.style.fontSize = '30px';
   wipe(mu.el, tSum, { dir: 'l', d: 0.4 });

@@ -7,6 +7,8 @@ const C = {
 // 桶里键数 0…6 的颜色：越亮键越多；0 是空桶
 // 第 9 稿：空桶压近底色、一个键的桶用中灰，降低「空 / 一个键」这组最多的对比（原来像雪花噪点），键多的桶更亮、更醒目
 const SHADE = ['#10293a', '#4f6670', '#8a99a0', '#d9d9d9', '#ffffff', '#ffffff', '#ffffff'];
+// 内存板：板色、空桶、键数 0…6 的颜色（越亮键越多）
+const BOARD = { fill: '#0b1f29', empty: '#1d4150', shade: ['#1d4150', '#5c707a', '#8a99a0', '#b9c2c6', '#d9d9d9', '#ffffff', '#ffffff'] };
 const D = window.DATA, B = D.buckets;
 const fmt = (n) => Number(n).toLocaleString('en-US');
 const median = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
@@ -36,36 +38,46 @@ const P = {
       prompt: '<span class="p">127.0.0.1:6379&gt;</span> ',
       line(html, t, o = {}) {
         const ln = h('div', 'tline', el);
-        if (o.type) { const pre = o.prompt === false ? '' : api.prompt; ln.innerHTML = ''; appear(ln, t); const end = typeText(ln, pre + `<span class="c">${html}</span>`, t, o.cps || 26, { cursorUntil: o.cursorUntil != null ? o.cursorUntil : t + 99, sfxGain: 0.5 }); ln._end = end; }
+        if (o.type) { const pre = o.prompt === false ? '' : api.prompt; ln.innerHTML = pre; const cmd = h('span', '', ln); appear(ln, t); const end = typeText(cmd, `<span class="c">${html}</span>`, t, o.cps || 26, { cursorUntil: o.cursorUntil != null ? o.cursorUntil : t + 99, sfxGain: 0.5 }); ln._end = end; }   // 提示符由终端自己打出，整行先在；人敲的只有命令
         else { ln.innerHTML = html; appear(ln, t); if (o.sfx !== false && !(api._lastBlip > t - 0.3 && api._lastBlip < t + 0.3)) { sfx('blip', t, { g: 0.32, p: (x + w / 2 - 960) / 1400 }); api._lastBlip = t; } }   // 终端整行出现的输出：一声短促的 blip（同一批输出只响一次）
         return ln;
       },
     };
     return api;
   },
-  // 桶阵：opt.cols（缺省 128）、opt.n（画多少个桶，缺省 8192）、opt.counts（每个桶的键数数组）、opt.color(i, k)、opt.empty
-  grid(parent, x, y, cell, gap, opt = {}) {
-    const cols = opt.cols || 128, n = opt.n || B.size, rows = Math.ceil(n / cols);
-    const w = cols * (cell + gap) - gap, hh = rows * (cell + gap) - gap;
-    // iso：在同一块地方画等轴测的桶阵（柱高 = 键数），宽高都不超过平面格阵的范围，水平居中；返回的接口相同（img、at…）
-    if (opt.iso) {
-      const sI = Math.min(w / 167, (hh - 10) / 106.6);
-      const fw = Math.ceil((128 + 64) * 0.866 * sI + 8);
-      const f = P.field(parent, x + Math.round((w - fw) / 2), y, { s: sI, hz: sI * 1.5, maxK: 6, counts: opt.counts, empty: opt.empty, name: opt.name });
-      return { img: f.img, w, h: f.h, x, y, cell, gap, cols, at: (i) => f.at(i), iso: f };
-    }
+  // 内存板（平面 2D）：8192 个桶按真实桶号排 128 × 64；每 16 列、8 行留一道宽缝，把整张表分成 16 × 8 块。
+  // 画在 canvas 上再冻结成 <img>（docs/guides/scenes.md 第 8 节）；动画只对整张图做补间、裁剪与交叉淡变。
+  // opt：s 每格边长（像素）、gap 格子之间的缝（缺省 1）、seam 分块的宽缝（缺省 s ≥ 5 时 4，否则 2）、pad 板边留白（缺省 s ≥ 5 时 14，否则 8）、bw 边框宽（缺省 3 / 2）、
+  //      cols / rows（缺省 128 / 64；只画一角时另给）、counts（每个桶的键数，缺省 B.counts）、empty（全空）、cells（false 时只画板）、disk（虚线框的磁盘板）、
+  //      color(i, k)（缺省按键数取 BOARD.shade，Alice 那一格标红）、alice（false 时不标红）、hi（另外标红的桶号数组）、name
+  // 返回 { img, x, y, w, h, s, at(i), rect(i), inner, corner }：at 给出第 i 号桶的中心、rect 给出它的方块 [x, y, s, s]（父层坐标）；inner 是格子区的外接框
+  board(parent, x, y, opt = {}) {
+    const s = opt.s || 6, gap = opt.gap != null ? opt.gap : 1, big = s >= 5;
+    const seam = opt.seam != null ? opt.seam : (big ? 4 : 2), pad = opt.pad != null ? opt.pad : (big ? 14 : 8), bw = opt.bw != null ? opt.bw : (big ? 3 : 2);
+    const cols = opt.cols || 128, rows = opt.rows || 64, BC = 16, BR = 8;
+    const counts = opt.counts || [...B.counts].map(Number);
+    const gw = cols * (s + gap) - gap + Math.max(0, Math.ceil(cols / BC) - 1) * seam, gh = rows * (s + gap) - gap + Math.max(0, Math.ceil(rows / BR) - 1) * seam;
+    const w = gw + 2 * pad, hh = gh + 2 * pad, rad = big ? 10 : 8;
     const cv = h('canvas', 'abs', parent); cv.width = w * 2; cv.height = hh * 2; px(cv, x, y, w, hh);
     const c = cv.getContext('2d'); c.scale(2, 2);
-    const counts = opt.counts || [...B.counts].map(Number);
-    for (let i = 0; i < n; i++) {
-      const k = opt.empty ? 0 : counts[i];
-      c.fillStyle = opt.color ? opt.color(i, k) : SHADE[Math.min(k, 6)];
-      c.fillRect((i % cols) * (cell + gap), Math.floor(i / cols) * (cell + gap), cell, cell);
+    const rr = (x0, y0, w0, h0, r) => { c.beginPath(); c.moveTo(x0 + r, y0); c.arcTo(x0 + w0, y0, x0 + w0, y0 + h0, r); c.arcTo(x0 + w0, y0 + h0, x0, y0 + h0, r); c.arcTo(x0, y0 + h0, x0, y0, r); c.arcTo(x0, y0, x0 + w0, y0, r); c.closePath(); };
+    rr(0, 0, w, hh, rad); c.fillStyle = opt.fill || BOARD.fill; c.fill();
+    c.lineWidth = bw; c.strokeStyle = opt.disk ? C.dusk70 : C.dusk90; if (opt.disk) c.setLineDash([bw * 3.4, bw * 2.6]);
+    rr(bw / 2, bw / 2, w - bw, hh - bw, rad); c.stroke(); c.setLineDash([]);
+    const xy = (i) => { const gx = i % cols, gy = Math.floor(i / cols); return [pad + gx * (s + gap) + Math.floor(gx / BC) * seam, pad + gy * (s + gap) + Math.floor(gy / BR) * seam]; };
+    if (opt.cells !== false) {
+      const red = new Set([...(opt.alice === false ? [] : [B.alice]), ...(opt.hi || [])]);
+      for (let i = 0; i < cols * rows; i++) {
+        const k = opt.empty ? 0 : counts[i], [cx, cy] = xy(i);
+        c.fillStyle = opt.color ? opt.color(i, k) : (red.has(i) && k > 0 ? C.red : BOARD.shade[Math.min(k, 6)]);
+        c.fillRect(cx, cy, s, s);
+      }
     }
     const img = freeze(cv); img.className = 'abs';
-    img.style.background = C.midnight;   // 格子之间的缝垫午夜蓝
     if (opt.name) img.dataset.name = opt.name;
-    return { img, w, h: hh, x, y, cell, gap, cols, at: (i) => [x + (i % cols) * (cell + gap) + cell / 2, y + Math.floor(i / cols) * (cell + gap) + cell / 2] };
+    const rect = (i) => { const [cx, cy] = xy(i); return [x + cx, y + cy, s, s]; };
+    const at = (i) => { const [cx, cy] = xy(i); return [x + cx + s / 2, y + cy + s / 2]; };
+    return { img, x, y, w, h: hh, s, gap, cols, rows, at, rect, inner: { x: x + pad, y: y + pad, w: gw, h: gh }, corner: { nw: [x, y], ne: [x + w, y], sw: [x, y + hh], se: [x + w, y + hh] } };
   },
   // 写入前 n 个键之后每个桶的键数（按 user:1 … user:4096 的写入顺序）；mod 为桶数（4096 时取低 12 位）
   countsAfter(n, mod = 8192) { const a = new Array(mod).fill(0); for (let i = 0; i < n; i++) a[B.order[i] % mod]++; return a; },
@@ -97,6 +109,8 @@ const P = {
 
 // 高亮一格：小方框随时刻亮起
 P.ring = (parent, cx, cy, r, color = C.red, w = 3) => P.box(parent, cx - r, cy - r, 2 * r, 2 * r, `border:${w}px solid ${color};border-radius:2px`);
+// 同一只方框，画在 SVG 叠加层里（压在内存板之上）：cx, cy 为格子中心，r 为半边长
+P.ringSvg = (ov, cx, cy, r, color = 'red', w = 3) => P.line(ov, `M${cx - r} ${cy - r} h${2 * r} v${2 * r} h${-2 * r} Z`, color, { w });
 
 // 焦点：旁白讲到哪一块，画面上其余的内容退淡（经验规则 F29「暂时不讲的部分退淡」），讲到的那一块保持原样。不加底板、不画框。
 // steps：[[时刻, [x, y, w, h] | null], …]。矩形只是「指哪一块」的提示：所有场景建好之后，把时间线拨到这一步的几个时刻，
@@ -314,57 +328,3 @@ function camResolve(world, cam, s, o) {
   (window.CAMLOG = window.CAMLOG || []).push({ scene: s.id, stations: cuts.map(([i], k) => ({ t: +B[i].toFixed(2), ...Object.fromEntries(Object.entries(vs[k]).map(([kk, v]) => [kk, +v.toFixed(3)])) })) });
 }
 
-// ── 等轴测桶阵（与封面候选 1 同一种画法，第 9 稿起作全片的主画面）──
-// 8192 个桶按真实桶号排 128 × 64，柱高 = 桶里的键数（B.counts）；平涂三面（顶面、左侧面、右侧面各一种明度），不用阴影与渐变。
-// 画在 canvas 上再冻结成 <img>（docs/guides/scenes.md 第 8 节）；动画只对整张图做补间、裁剪与交叉淡变。
-// opt：s 每格的边长（像素）、hz 每个键的柱高（像素）、counts（缺省 B.counts）、empty（全空）、cells（false 时只画底座）、
-//      slab 底座厚度（像素，0 不画）、slabColor、alice（Alice 那一格标红，缺省 true）、hi（另外标红的桶号数组）、shade（键数 → 顶面颜色）
-// 返回 { img, x, y, w, h, at(i, keys) }：at 给出第 i 号桶顶面中心在父层里的坐标（keys 为柱高按几个键算，缺省取实际键数）
-const ISO_SHADE = ['#173644', '#5c707a', '#8a99a0', '#b9c2c6', '#d9d9d9', '#ffffff', '#ffffff'];
-const isoMix = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.round(v * k); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
-P.field = (parent, x, y, opt = {}) => {
-  const s = opt.s || 6, hz = opt.hz != null ? opt.hz : s * 1.5, cols = 128, rows = 64, slab = opt.slab != null ? opt.slab : Math.round(s * 1.6);
-  const counts = opt.counts || [...B.counts].map(Number);
-  const maxK = opt.maxK != null ? opt.maxK : (opt.empty || opt.cells === false ? 0 : Math.max(...counts));   // maxK 相同的两张图，底座对得齐
-  const pad = 4, ox = rows * 0.866 * s + pad, oy = maxK * hz + pad + 2;
-  const w = Math.ceil((cols + rows) * 0.866 * s + 2 * pad), hh = Math.ceil((cols + rows) * 0.5 * s + oy + slab + pad);
-  const P3 = (gx, gy, z = 0) => [ox + (gx - gy) * 0.866 * s, oy + (gx + gy) * 0.5 * s - z];
-  const cv = h('canvas', 'abs', parent); cv.width = w * 2; cv.height = hh * 2; px(cv, x, y, w, hh);
-  const c = cv.getContext('2d'); c.scale(2, 2);
-  const poly = (pts, fill) => { c.beginPath(); c.moveTo(...pts[0]); for (const p of pts.slice(1)) c.lineTo(...p); c.closePath(); c.fillStyle = fill; c.fill(); };
-  const prism = (gx, gy, gw, gd, z0, z1, top, l, r) => {
-    if (z1 - z0 > 0.01) {
-      poly([P3(gx, gy + gd, z1), P3(gx + gw, gy + gd, z1), P3(gx + gw, gy + gd, z0), P3(gx, gy + gd, z0)], l);
-      poly([P3(gx + gw, gy, z1), P3(gx + gw, gy + gd, z1), P3(gx + gw, gy + gd, z0), P3(gx + gw, gy, z0)], r);
-    }
-    poly([P3(gx, gy, z1), P3(gx + gw, gy, z1), P3(gx + gw, gy + gd, z1), P3(gx, gy + gd, z1)], top);
-  };
-  const sc = opt.slabColor || C.dusk;
-  if (slab) prism(-0.8, -0.8, cols + 1.6, rows + 1.6, -slab, 0, sc, isoMix(sc, 0.72), isoMix(sc, 0.52));
-  const red = new Set([...(opt.alice === false ? [] : [B.alice]), ...(opt.hi || [])]);
-  const shade = opt.shade || ISO_SHADE;
-  if (opt.cells !== false) {
-    const g = 0.14, cells = [];
-    for (let i = 0; i < cols * rows; i++) cells.push(i);
-    cells.sort((a, b) => ((a % cols) + Math.floor(a / cols)) - ((b % cols) + Math.floor(b / cols)) || (a % cols) - (b % cols));
-    for (const i of cells) {
-      const gx = i % cols, gy = Math.floor(i / cols), k = opt.empty ? 0 : counts[i];
-      const isRed = red.has(i) && k > 0;
-      const top = isRed ? C.red : shade[Math.min(k, 6)];
-      const zt = k ? k * hz : 0.6;
-      prism(gx + g, gy + g, 1 - 2 * g, 1 - 2 * g, 0, zt, top, isRed ? '#c9352b' : isoMix(top, 0.72), isRed ? C.redDeep : isoMix(top, 0.5));
-    }
-  }
-  const img = freeze(cv); img.className = 'abs';
-  if (opt.name) img.dataset.name = opt.name;
-  const at = (i, keys) => { const gx = i % cols, gy = Math.floor(i / cols), k = keys != null ? keys : (opt.empty ? 0 : counts[i]); const [px_, py_] = P3(gx + 0.5, gy + 0.5, k ? k * hz : 0); return [x + px_, y + py_]; };
-  // 底座四个角（顶面），便于在桶阵旁边对齐标签：nw 是第 0 号桶那一角
-  const corner = { nw: P3(-0.8, -0.8), ne: P3(cols + 0.8, -0.8), sw: P3(-0.8, rows + 0.8), se: P3(cols + 0.8, rows + 0.8) };
-  for (const k in corner) corner[k] = [x + corner[k][0], y + corner[k][1]];
-  return { img, x, y, w, h: hh, s, hz, at, corner };
-};
-// 桶阵上的一个菱形标记（顶面那一格的外框，SVG）：cx, cy 为格子中心，s 为格边长，k 为放大倍数
-P.diamond = (ov, cx, cy, s, k = 2.6, color = 'red', w = 3) => {
-  const dx = 0.866 * s * k, dy = 0.5 * s * k;
-  return P.line(ov, `M${cx} ${cy - dy} L${cx + dx} ${cy} L${cx} ${cy + dy} L${cx - dx} ${cy} Z`, color, { w });
-};

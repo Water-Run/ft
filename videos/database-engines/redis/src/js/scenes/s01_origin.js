@@ -26,13 +26,13 @@ scene('origin', ({ root, s, c0 }) => {
   // 事件：钉在轴上，名字写在上方
   // 新的事件钉上去时，前一个事件的名字收起（只留圆点），免得轴上的字挤在一起；靠右的名字向左排
   let lastPin = null;
-  const pin = (t, y, m, s1, up = true, keep = false) => {
+  const pin = (t, y, m, s1, up = true, keep = false, left = false, pre = 0) => {
     const x = ax(y, m);
     const p = P.box(band, x - 8, AY - 6, 16, 16, `background:${C.white};border-radius:50%`);
     const lb = P.txt(band, x - 8, up ? AY - 56 : AY + 60, s1, 'nw', `font-size:30px;font-weight:600;color:${C.white}`);
-    if (x > 1500) { lb.style.left = ''; lb.style.right = (1920 - x - 6) + 'px'; }
+    if (x > 1500 && !left) { lb.style.left = ''; lb.style.right = (1920 - x - 6) + 'px'; }   // left：靠右的事件名也贴着圆点向左排
     show(p, t, { y: 0, s: 1.8, d: 0.4 }); show(lb, t + 0.1, { y: up ? 8 : -8 });
-    if (lastPin && !lastPin.keep) hide(lastPin.lb, t, { y: 0, d: 0.3 });
+    if (lastPin && !lastPin.keep) hide(lastPin.lb, t - pre, { y: 0, d: 0.3 });   // pre：与新名字同侧且挨得近时，上一条先收
     lastPin = { lb, keep };
     return lb;
   };
@@ -41,7 +41,7 @@ scene('origin', ({ root, s, c0 }) => {
   const clear = (els, t) => els.forEach((e, i) => exit(e, t + (i % 8) * 0.03, { y: -24, d: 0.35 }));
 
   /* ───── A. 一个网站：别的网站接入，实时看到访客（r0–r3b） ───── */
-  const tA = T('r0', '网站');
+  const tA = Math.min(T('r0', '网站'), c0 + 0.3);   // 章节卡一撤，网站面板就在（不留只有时间轴的一帧）
   moveHead(c0 + 0.6, ax(2007, 1));
   const site = P.panel(world, 640, STAGE_Y, 860, 470, ''); site.style.background = C.dusk;
   const siteBar = P.box(world, 640, STAGE_Y, 860, 56, `background:${C.dusk90};border-radius:10px 10px 0 0`);
@@ -54,14 +54,14 @@ scene('origin', ({ root, s, c0 }) => {
   // 列头与访客行：每来一次访问，末尾追加一行
   const COLS = [[680, '访客'], [860, '页面'], [1170, '来源']];
   const colH = COLS.map(([x, s1]) => P.txt(world, x, STAGE_Y + 76, s1, 'nw', `font-size:28px;color:${C.dusk30};font-weight:600`));
-  // 访客记录从「运营着这个网站」起就一条条进来（实时），r3c 时列头依次指认
+  // 访客记录从面板一出现就一条条进来（实时）：面板不空着等旁白；r3c 时列头依次指认
   const POST = [['#2201', '/blog/hello', '搜索引擎'], ['#2202', '/photos', '直接打开']];
   const PRE = [['#2185', '/', '搜索引擎'], ['#2186', '/blog/hello', '直接打开'], ['#2187', '/photos', '某论坛'], ['#2188', '/about', '搜索引擎'], ['#2189', '/blog/redis', '友情链接'], ['#2190', '/', '直接打开'], ['#2191', '/blog/hello', '某博客'], ['#2192', '/contact', '搜索引擎']];
   const ROWS = [...PRE, ['#2193', '/blog/hello', '搜索引擎'], ['#2194', '/about', '直接打开'], ['#2195', '/blog/hello', '某论坛'], ['#2196', '/photos', '搜索引擎'], ['#2197', '/', '友情链接'], ['#2198', '/blog/redis', '某博客'], ['#2199', '/blog/hello', '搜索引擎'], ['#2200', '/contact', '直接打开'], ...POST];
   const rowEls = ROWS.map((r) => { const e = h('div', 'abs nw', world); r.forEach((v, j) => { const c = h('span', 'abs nw', e, v); css(c, { left: (COLS[j][0] - 680) + 'px', fontSize: '28px', fontFamily: j === 1 ? 'Mono' : 'Inter', color: C.dusk10 }); }); px(e, 680, 0); return e; });
   // 行的位置由 t 算出：第 k 行在 tk 时刻出现在底部，此后每来一行就上移一格；最多显示 6 行
   const tRow0 = T('r3c', '谁在访问') - 0.3;
-  const tE0 = T('r1', '西西里') + 0.5, np = PRE.length, sp = Math.max(0.6, (tRow0 - tE0) / np);
+  const tE0 = tA + 0.6, np = PRE.length, sp = Math.max(0.6, (tRow0 - tE0) / np);   // 面板刷出来之后紧接着第一行就进来
   const nMain = ROWS.length - POST.length;
   const rowT = ROWS.map((_, k) => (k >= nMain ? [T('r4', '追加'), T('r4', '记录') + 0.2][k - nMain] : k < np ? tE0 + k * sp : tRow0 + ((k - np) < 3 ? (k - np) * 0.55 : 1.65 + (k - np - 2) * 0.9)));
   // 新来的那一行：底色亮一下再退
@@ -95,10 +95,10 @@ scene('origin', ({ root, s, c0 }) => {
   const who = P.blk(world, 'line', 160, STAGE_Y + 520, 520, 92, '', 30);
   who.innerHTML = `<span style="font-weight:700">Salvatore Sanfilippo</span>`;
   const handle = P.txt(world, 700, STAGE_Y + 548, '网名 antirez', 'nw', `font-size:30px;color:${C.dusk30}`);
-  slide(who, T('r3b', 'Salvatore'), { y: 40 }); show(handle, T('r3b', 'Salvatore') + 0.4, { x: -10, y: 0 }); sfx('pop', T('r3b', 'Salvatore'), { g: 0.4 });
+  slide(who, T('r3b', 'Salvatore'), { y: 40 }); show(handle, T('r3b', 'Salvatore') + 0.15, { x: -10, y: 0 }); sfx('pop', T('r3b', 'Salvatore'), { g: 0.4 });
 
   /* ───── B. 访问记录存在 MySQL：追加、取最近一批，撑不住（r6–r7） ───── */
-  const tB = Tend('r3b') + 0.15;
+  const tB = Math.min(Tend('r3b') + 0.8, L.cues.r6.start + 0.1);
   clear([who, handle, place, ...sites], tB); sites.forEach((e) => hide(e._l, tB, { y: 0, d: 0.3 }));
   const my = P.blk(world, 'dark', 160, STAGE_Y + 120, 340, 230, '', 34);
   my.innerHTML = `<div><div style="font-size:40px;font-weight:800">MySQL</div><div style="font-size:28px;color:${C.dusk30};margin-top:8px;font-weight:500">访问记录</div></div>`;
@@ -146,7 +146,7 @@ scene('origin', ({ root, s, c0 }) => {
   const tP = T('r8', 'Tcl');
   moveHead(tC + 0.1, ax(2009, 2));
   pin(tP, 2009, 2, '2009-02 · Tcl 原型', false);
-  const code = P.term(world, 160, STAGE_Y + 10, 1000, 440);
+  const code = P.term(world, 460, STAGE_Y + 10, 1000, 440);   // 这一句只有它：先居中，「三百行」时让到左边
   code.el.style.fontSize = '28px';
   const CODE = [
     ['# LVDB - LLOOGG Memory DB', 'd', 1],
@@ -159,8 +159,10 @@ scene('origin', ({ root, s, c0 }) => {
     ['proc cmd_save {fd argv} {', 'save', 279],
     ['set ::listensocket [socket -server accept 6379]', '', 314],
   ];
-  const codeEls = CODE.map(([s1, k, n], i) => code.line(`<span class="d">${String(n).padStart(3)}  </span>${k === 'd' ? `<span class="d">${esc(s1)}</span>` : esc(s1)}`, tP + 0.3 + i * 0.07));
-  wipe(code.el, Math.min(tP, T('r8', '脚本语言') - 0.1), { dir: 'l', d: 0.5 });
+  const tCode = tC + 0.4;   // 上一段收完，代码板紧接着刷出来，代码行跟着进（板子里不留空）
+  const codeEls = CODE.map(([s1, k, n], i) => code.line(`<span class="d">${String(n).padStart(3)}  </span>${k === 'd' ? `<span class="d">${esc(s1)}</span>` : esc(s1)}`, tCode + 0.25 + i * 0.07));
+  wipe(code.el, tCode, { dir: 'l', d: 0.5 });
+  to(code.el, T('r8b', '三百行') - 0.4, { x: -300, duration: 0.5, ease: 'power2.inOut' });
   const lines = P.txt(world, 1180, STAGE_Y + 30, '319', 'num', `font-size:120px;color:${C.white}`);
   const linesL = P.txt(world, 1190, STAGE_Y + 160, '行 · lmdb.tcl', 'nw', `font-size:30px;color:${C.dusk30}`);
   slam(lines, T('r8b', '三百行'), { from: 1.3 }); show(linesL, T('r8b', '三百行') + 0.2, { y: 10 });
@@ -200,7 +202,7 @@ scene('origin', ({ root, s, c0 }) => {
   const cTo = P.blk(world, 'red', 460, STAGE_Y + 20, 200, 120, 'C', 52);
   const cArrow = P.line(ov, `M370 ${STAGE_Y + 80} L 450 ${STAGE_Y + 80}`, 'ink', { w: 3, arrow: true });
   const tCr = T('r12', '用 C');
-  show(cBlk, tCr - 0.3, { x: -20, y: 0 }); arrowIn(cArrow, tCr, 0.4); slam(cTo, tCr + 0.25, { from: 1.4 }); sfx('thud', tCr + 0.25, { g: 0.5 });
+  show(cBlk, Math.min(tCr - 0.3, tD + 0.45), { x: -20, y: 0 }); arrowIn(cArrow, tCr, 0.4); slam(cTo, tCr + 0.25, { from: 1.4 }); sfx('thud', tCr + 0.25, { g: 0.5 });
   const name = P.txt(world, 760, STAGE_Y + 34, '', 't-big nw');
   name.innerHTML = `<span style="color:${C.redSoft}">Re</span>mote <span style="color:${C.redSoft}">Di</span>ctionary <span style="color:${C.redSoft}">S</span>erver`;
   const tN = T('r13b', 'Remote');
@@ -224,24 +226,27 @@ scene('origin', ({ root, s, c0 }) => {
   const kL = P.txt(world, 170, STAGE_Y + 440, '键', 'nw', `font-size:30px;color:${C.dusk30}`), vL = P.txt(world, 730, STAGE_Y + 440, '值', 'nw', `font-size:30px;color:${C.dusk30}`);
   const tK = T('r15b', '每个键');
   slide(kB, tK - 0.1, { x: -40 }); show(kL, tK + 0.1, { y: 8 }); arrowIn(kv, T('r15b', '对应'), 0.4); slide(vB, T('r15b', '一个值'), { x: 40 }); show(vL, T('r15b', '一个值') + 0.2, { y: 8 });
-  const gl = P.gloss(world, 1330, STAGE_Y + 310, 480, '键值数据库', '按键存取值的数据库：<br>给一个键，拿回对应的那个值；<br>不按表、行、列组织数据。');
-  show(gl, T('r15c', '键值数据库') - 0.2, { x: -16, y: 0 });
+  const gl = P.gloss(world, 1330, STAGE_Y + 310, 480, '键值数据库', '给一个键，拿回对应的那个值；<br>不按表、行、列组织数据。');
+  show(gl, T('r15b', '字典') + 0.4, { x: -16, y: 0 });   // 定义卡与键框一起出现（多停 1.6 秒），旁白说到「键值数据库」时它已在场多时
 
   /* ───── E. 2009-02-25 公开：写明的代价与回报（r16–r20c） ───── */
-  const tE = Tend('r15c') + 0.15;
+  const tE = L.cues.r16.start + 0.35;   // 定义卡留到下一句开头再收
   clear([cBlk, cTo, name, red, cn, kB, vB, kL, vL, gl], tE); [cArrow, kv].forEach((e) => hide(e, tE, { y: 0, d: 0.3 }));
   moveHead(tE + 0.1, ax(2009, 2.8));
   pin(T('r16', '2 月 25 日'), 2009, 2.8, '02-25 · 第一个测试版');
   const tRm = T('r15', '早期的说明文件');
   // r16 这一句画面上不只剩时间轴：公开那天的日期与项目页的第一句（H21）
   const betaD = P.txt(world, 160, STAGE_Y + 40, '2009-02-25', 'num', `font-size:120px;color:${C.white}`);
-  const betaT = P.txt(world, 166, STAGE_Y + 190, '第一个测试版公开 · Google Code 项目页', 'nw', `font-size:40px;color:${C.dusk10}`);
-  const betaQ = P.txt(world, 166, STAGE_Y + 268, '“Redis is a key-value database. It is similar to memcached but the dataset is not volatile …”', 'nw', `font-size:30px;color:${C.dusk30};font-style:italic`);
+  const betaT = P.txt(world, 166, STAGE_Y + 190, '第一个测试版公开', 'nw', `font-size:40px;color:${C.dusk10}`);
+  const betaP = P.panel(world, 880, STAGE_Y + 20, 880, 300, 'Google Code 项目页');
+  const betaQ = P.txt(world, 912, STAGE_Y + 100, '“Redis is a key-value database. It is similar to memcached but the dataset is not volatile …”', 'wrap', `font-size:32px;color:${C.dusk10};font-style:italic;width:816px;line-height:1.5`);
   const tBeta = T('r16', '2 月 25 日');
-  slide(betaD, tBeta - 0.2, { x: -30, y: 0 }); show(betaT, T('r16', '测试版') - 0.3, { y: 10, d: 0.4 }); show(betaQ, T('r16', '测试版'), { y: 10, d: 0.4 });
-  clear([betaD, betaT, betaQ], tRm - 0.3);
+  // 日期等上一段收掉再进（否则与还在淡出的 Tcl→C 叠在一起）
+  slide(betaD, Math.max(tBeta - 0.2, tE + 0.3), { x: -30, y: 0 });
+  show(betaT, tBeta + 0.1, { y: 10, d: 0.4 }); wipe(betaP, tBeta + 0.2, { dir: 'l', d: 0.5 }); show(betaQ, tBeta + 0.5, { y: 10, d: 0.4 });   // 引文跟着面板一起出现（面板不空着，英文也能多停一会儿）
+  clear([betaD, betaT, betaP, betaQ], tRm - 0.3);
   pin(tRm, 2009, 3.7, '03-22 · 第一次提交', false);
-  const rm = P.term(world, 160, STAGE_Y + 10, 1600, 150);
+  const rm = P.term(world, 160, STAGE_Y + 230, 1600, 150);   // 这一句只有它：先摆在舞台正中，讲到项目主页时再上移让位
   rm.el.style.whiteSpace = 'pre-wrap';
   rm.el.style.fontSize = '30px';
   rm.line('<span class="d">README</span>  redis is a <span class="v">very simple database</span> implementing a dictionary where keys are associated with values', tRm + 0.1);
@@ -252,6 +257,7 @@ scene('origin', ({ root, s, c0 }) => {
   const pg = P.term(world, 160, STAGE_Y + 180, 1600, 230);
   pg.el.style.fontSize = '30px'; pg.el.style.whiteSpace = 'pre-wrap';
   const tPg = T('r17', '项目主页');
+  to(rm.el, tPg - 0.45, { top: STAGE_Y + 10, duration: 0.55, ease: 'power2.inOut' });
   pg.line('<span class="d">项目主页 · 2009-02</span>', tPg + 0.1);
   pg.line('…the whole dataset is taken in memory and from time to time and/or when a number of', tPg + 0.2);
   pg.line('changes to the dataset are performed it is written asynchronously on disk.', tPg + 0.25);
@@ -304,10 +310,10 @@ scene('origin', ({ root, s, c0 }) => {
   const tR1 = T('r20b', '一万次');
   show(rL, T('r20b', '他当时说'), { x: -12, y: 0 }); wipe(rBar, T('r20b', 'Redis'), { dir: 'l', d: Math.max(0.7, tR1 - T('r20b', 'Redis')) }); show(rV, tR1 + 0.3, { x: -12, y: 0 });
   const tM1 = T('r20c', 'MySQL');
-  show(mL, tM1 - 0.2, { x: -12, y: 0 }); wipe(mBar, tM1, { dir: 'l', d: 0.6 }); show(mEnd, T('r20c', '达不到'), { y: 0, d: 0.4 }); show(mV, T('r20c', '达不到') + 0.1, { x: -12, y: 0 }); show(by2, tM1 + 0.6, { y: 8 });
+  show(mL, tM1 - 0.2, { x: -12, y: 0 }); wipe(mBar, tM1, { dir: 'l', d: 0.6 }); show(mEnd, T('r20c', '达不到'), { y: 0, d: 0.4 }); show(mV, tM1 + 0.5, { x: -12, y: 0 }); show(by2, tM1 + 0.6, { y: 8 });
 
   /* ───── F. 同年 6 月，自己换上：八天约五千万条命令，CPU 35 分钟（r21–r23） ───── */
-  const tF = Tend('r20c') + 0.15;
+  const tF = L.cues.r21.start + 0.65;
   clear([rm.el, pg.el, rL, rBar, rV, mL, mBar, mEnd, mV, by2, ...marks], tF);
   moveHead(tF + 0.1, ax(2009, 6.6));
   pin(T('r21', '6 月'), 2009, 6.6, '06-19 · 换用 Redis');
@@ -323,7 +329,7 @@ scene('origin', ({ root, s, c0 }) => {
   const lCpu = info.line('<span class="v">34:23</span>  ./redis-server redis.conf', tI + 0.6);
   const swapM = P.blk(world, 'dark', 1140, STAGE_Y + 40, 420, 130, 'MySQL', 48);
   const swapR = P.blk(world, 'red', 1140, STAGE_Y + 40, 420, 130, 'Redis', 48);
-  slide(swapM, T('r21', 'MySQL') - 0.2, { x: 30 });
+  slide(swapM, Math.min(T('r21', 'MySQL') - 0.2, tF + 0.4), { x: 30 });
   const tSw = T('r21', '换成了');
   to(swapM, tSw, { y: 150, opacity: 0, duration: 0.5, ease: 'power2.in' }); slide(swapR, tSw + 0.15, { y: -60, d: 0.5 }); sfx('pop', tSw + 0.3, { g: 0.4 });
   exit(swapR, T('r22', '五千万') - 0.5, { y: -30, d: 0.35 });
@@ -332,36 +338,40 @@ scene('origin', ({ root, s, c0 }) => {
   const big2 = P.txt(world, 1140, STAGE_Y + 250, '35 分钟', 'num', `font-size:92px;color:${C.redSoft}`);
   const big2L = P.txt(world, 1146, STAGE_Y + 378, 'CPU 时间', 'nw', `font-size:32px;color:${C.dusk30}`);
   slam(big1, T('r22', '五千万'), { from: 1.3 }); show(big1L, T('r22', '五千万') + 0.25, { y: 8 }); sfx('thud', T('r22', '五千万'), { g: 0.45 });
-  slam(big2, T('r23', '35'), { from: 1.3 }); show(big2L, T('r23', '35') + 0.25, { y: 8 }); sfx('thud', T('r23', '35'), { g: 0.45 });
+  slam(big2, T('r23', '35'), { from: 1.3 }); show(big2L, T('r23', 'CPU') + 0.1, { y: 8 }); sfx('thud', T('r23', '35'), { g: 0.45 });   // 先出「CPU 时间」，数字随「35」砸下
   const srcF = P.txt(world, 160, STAGE_Y + 430, 'antirez 在 redis-db 邮件列表的帖子，2009-06-27', 'nw', `font-size:28px;color:${C.dusk30}`);
   show(srcF, tI + 0.8, { y: 8 });
 
   /* ───── G. 2010 年前后（r26、r25） ───── */
-  const tG = Tend('r23') + 0.15;
+  const tG = L.cues.r26.start + 0.4;   // 「35 分钟」留到下一句开头
   clear([info.el, big1, big1L, big2, big2L, srcF], tG);
   moveHead(tG + 0.1, ax(2010, 3));
-  const tV = T('r26', 'VMware');
-  pin(tV, 2010, 3, '2010-03 · VMware', true, true);
+  const tV = L.cues.r26.start + 0.75;   // 上一段退场后出卡（这一句前半段在说 2010 年，VMware 三个字在后面）
+  pin(tV, 2010, 3, '2010-03 · VMware', true, true, false, 0.3);   // 与「06-19 · 换用 Redis」同在轴上方且首尾相接：上一条先收
   const tGh = T('r25', 'GitHub');
   pin(tGh, 2009, 11, '2009-11 · GitHub', false, true);
-  pin(T('r25', 'Instagram'), 2011, 11, '约 2011 · Instagram', false, true);
+  pin(T('r25', 'Instagram'), 2011, 11, '约 2011<br>Instagram', false, true, true);
   moveHead(T('r25', 'Instagram'), ax(2011, 11));
   // 轴下方：用到的人越来越多（GitHub、Instagram 的两张卡）
-  const g1 = P.blk(world, 'dark', 660, STAGE_Y + 160, 520, 150, '', 30);
+  const g1 = P.blk(world, 'dark', 160, STAGE_Y + 160, 520, 150, '', 30);
   g1.innerHTML = `<div><div style="font-size:36px;font-weight:800">GitHub</div><div style="font-size:28px;color:${C.dusk30};font-weight:500;margin-top:6px">Resque：基于 Redis 的后台任务库</div></div>`;
   const g2 = P.blk(world, 'dark', 1220, STAGE_Y + 160, 520, 150, '', 30);
   g2.innerHTML = `<div><div style="font-size:36px;font-weight:800">Instagram</div><div style="font-size:28px;color:${C.dusk30};font-weight:500;margin-top:6px">主信息流建在 Redis 上</div></div>`;
-  const vm = P.blk(world, 'line', 160, STAGE_Y + 160, 460, 150, '', 30);
+  const vm = P.blk(world, 'line', 660, STAGE_Y + 160, 460, 150, '', 30);   // 这一句只有它：先居中、放大；GitHub 与 Instagram 进场时缩回原大小，三张卡按时间顺序排（连线不交叉）
   vm.innerHTML = `<div><div style="font-size:36px;font-weight:800">VMware</div><div style="font-size:28px;color:${C.dusk30};font-weight:500;margin-top:6px">2010 · 全职开发</div></div>`;
-  vm.style.background = C.redDeep; vm.querySelector('div > div:last-child').style.cssText += ';color:#ffffff;font-weight:700';
-  tl.fromTo(vm, { backgroundColor: C.red }, { backgroundColor: C.redDeep, duration: 0.9, immediateRender: false }, T('r26', '全职'));
+  vm.style.background = C.redDeep; vm.querySelectorAll('div')[2].style.cssText += ';color:#ffffff;font-weight:700';
+  gsap.set(vm, { scale: 1.25 });
+  // 「全职」：卡片轻轻一跳（不换底色：亮红底上的字对比度不够）
+  tl.to(vm, { scale: 1.36, duration: 0.16, ease: 'power2.out' }, T('r26', '全职')); tl.to(vm, { scale: 1.25, duration: 0.4, ease: 'power2.inOut' }, T('r26', '全职') + 0.16); sfx('pop', T('r26', '全职'), { g: 0.4 });
   slide(vm, tV, { y: 40 }); slide(g1, tGh, { y: 40 }); slide(g2, T('r25', 'Instagram'), { y: 40 });
-  const home = P.txt(world, 160, STAGE_Y + 330, '照旧在西西里的家里写代码', 'nw', `font-size:28px;color:${C.dusk30}`); show(home, T('r26', '全职') + 0.8, { y: 8 });
-  [[ax(2010, 3), 390], [ax(2009, 11), 920], [ax(2011, 11), 1480]].forEach(([x, cx], i) => { const ln = P.line(ov, `M${x} ${AY + 12} L ${cx} ${STAGE_Y + 156}`, 'mute', { w: 2 }); draw(ln, T('r25', 'Instagram') + 0.9 + i * 0.6, 0.5); });
+  to(vm, tGh - 0.5, { scale: 1, duration: 0.6, ease: 'power2.inOut' });
+  const home = P.txt(world, 660, STAGE_Y + 350, '照旧在西西里的家里写代码', 'nw', `font-size:28px;color:${C.dusk30}`); show(home, T('r26', '全职') + 0.8, { y: 8 });
+  // 轴上的三个点到三张卡：同族弧线，各自绕开轴下的年份与事件名；卡片落位后依次画出（GitHub → VMware → Instagram）
+  [[ax(2009, 11), `M${ax(2009, 11)} ${AY + 12} C 980 186, 820 270, 390 ${STAGE_Y + 156}`, tGh + 0.4], [ax(2010, 3), `M${ax(2010, 3)} ${AY + 12} C 1010 ${AY + 12}, 940 270, 920 ${STAGE_Y + 156}`, tGh + 0.7], [ax(2011, 11), `M${ax(2011, 11)} ${AY + 12} C 1600 190, 1530 280, 1480 ${STAGE_Y + 156}`, T('r25', 'Instagram') + 0.45]].forEach(([, d, t]) => { const ln = P.line(ov, d, 'mute', { w: 2 }); draw(ln, t, 0.5); });
   const now = P.txt(world, 160, STAGE_Y + 420, '用的人越来越多', 'nw', `font-size:30px;color:${C.dusk10};font-weight:600`);
-  show(now, T('r25', 'Instagram') + 2.6, { y: 10 });
+  show(now, T('r25', 'Instagram') + 1.7, { y: 10 });
 
-  P.frame(cam, world, s, { top: 286, move: 1, plain: [[T('r25', 'Instagram') - 1.5, s.end]] });   // 镜头：按每段在场的内容取景（parts.js 的 P.frame）
+  P.frame(cam, world, s, { top: 286, move: 1, plain: [[L.cues.r26.start, s.end]] });   // 镜头：按每段在场的内容取景；最后两段回原位（卡片与从轴上连下来的线对齐）
 
   // 播放头：按登记的时刻依次移动（每段显式给出起止）
   headAt.sort((a, b) => a[0] - b[0]);
@@ -390,17 +400,17 @@ scene('origin', ({ root, s, c0 }) => {
     S('r7', '撑了一阵', [140, 370, 440, 250]),
     S('r11', '他后来说', [140, 280, 1040, 480]),
     S('r11', '三百行', [1160, 280, 640, 220]),
-    S('r15', '很简单', [180, 90, 1560, 180]),
+    S('r15', '很简单', [140, 500, 1640, 190]),
     S('r20', '可以接受', [100, 720, 1720, 230]),
     S('r1', '运营', [620, 270, 900, 500]),
     S('r5', '站长', [140, 380, 420, 360]),
     S('r9b', '不碰磁盘', [1170, 850, 620, 100]),
     S('r12', '这就是', [740, 420, 820, 120]),
     S('r15b', '一个值', [700, 590, 640, 200]),
-    S('r16', '公开', [600, 90, 720, 180]),
+    S('r16', '公开', [860, 280, 920, 340]),
     S('r19', '数据', [140, 535, 1640, 40]),   // 第一行（不含整块终端的中心）
     S('r19', '写到磁盘上', [140, 470, 1640, 380]),
-    S('r26', '全职', [140, 610, 720, 130]),
+    [L.cues.r26.start, null],   // 2010 年这一句只有一张卡：不做退淡（上一句的退淡层在句首收掉）
     S('r0', '网站', [620, 270, 900, 500]),
     S('r1', '2007', [180, 100, 1560, 130]),
     S('r1', '西西里', [1240, 260, 600, 110]),
@@ -412,7 +422,7 @@ scene('origin', ({ root, s, c0 }) => {
     S('r5', '最近', [1100, 500, 600, 240]),   // 来源一列与「最近 N 条」
     S('r7', '撑了一阵', [140, 620, 440, 160]),
     S('r7', '扩展不下去', [140, 380, 1400, 420]),
-    S('r8', 'Tcl', [140, 280, 1040, 480]),
+    S('r8', 'Tcl', [440, 280, 1040, 480]),
     S('r8b', '三百行', [1160, 280, 640, 220]),
     S('r9', '内存', [1170, 530, 600, 180]),
     S('r9b', '收到命令', [1170, 700, 600, 200]),
@@ -422,8 +432,8 @@ scene('origin', ({ root, s, c0 }) => {
     S('r14', '远程', [740, 420, 820, 120]),
     S('r15b', '每个键', [140, 590, 1180, 200]),
     S('r15c', '键值数据库', [1300, 580, 480, 230]),
-    S('r16', '2 月', [180, 100, 1560, 160]),
-    S('r15', '说明文件', [100, 250, 1720, 260]),
+    S('r16', '2 月', [140, 280, 1720, 340]),
+    S('r15', '说明文件', [100, 480, 1720, 240]),
     S('r17', '项目主页', [140, 450, 1640, 290]),
     S('r19', '改动攒够了', [140, 595, 1640, 250]),
     S('r20', '可能会丢', [100, 440, 1720, 310]),
@@ -433,8 +443,8 @@ scene('origin', ({ root, s, c0 }) => {
     S('r21', 'Redis', [1100, 280, 740, 460]),
     S('r22', '五千万', [1110, 290, 720, 220]),
     S('r23', '35', [1110, 520, 720, 220]),
-    S('r26', 'VMware', [140, 430, 360, 360]),
-    S('r25', 'GitHub', [500, 430, 620, 220]),
+    // r26 这一句只有一张卡，不做退淡
+    S('r25', 'GitHub', [140, 430, 500, 220]),
     S('r25', 'Instagram', [1120, 430, 620, 220]),
     [T('r25', 'Instagram') + 2.4, [140, 100, 1640, 760]],
   ]);

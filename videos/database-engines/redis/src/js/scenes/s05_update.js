@@ -33,8 +33,8 @@ scene('update', ({ root, s, c0 }) => {
   hide(slab, T('d6', 'InnoDB') - 0.4, { y: 0, d: 0.4 });
 
   // 「把年龄改成 43」：先指出要改的是哪一项（age 与 42 两段垫一块底），讲到「原来的位置」时收回
-  { const pa = D.listpack.parts[4], p42 = D.listpack.parts[5], x0 = 120 + lp.spans[pa.from].offsetLeft, x1 = 120 + lp.spans[p42.from + p42.len - 1].offsetLeft + lp.sz;
-    const ageBg = P.box(world, x0 - 8, BY - 8, x1 - x0 + 16, Math.round(lp.sz * 1.08) + 16, `background:${C.yellow};border-radius:6px`); ageBg.dataset.overlapOk = '';
+  let ageBg; { const pa = D.listpack.parts[4], p42 = D.listpack.parts[5], x0 = 120 + lp.spans[pa.from].offsetLeft, x1 = 120 + lp.spans[p42.from + p42.len - 1].offsetLeft + lp.sz;
+    ageBg = P.box(world, x0 - 8, BY - 8, x1 - x0 + 16, Math.round(lp.sz * 1.08) + 16, `background:${C.yellow};border-radius:6px`); ageBg.dataset.overlapOk = '';
     lp.el.before(ageBg); wipe(ageBg, T('d1', '年龄') - 0.1, { dir: 'l', d: 0.45 }); hide(ageBg, T('d3', '原来的位置') - 0.4, { y: 0, d: 0.4 }); sfx1('tick', T('d1', '年龄'), { g: 0.4 }); }
 
   /* 只有年龄那一个字节变了：2a → 2b */
@@ -87,15 +87,21 @@ scene('update', ({ root, s, c0 }) => {
   ver(120 + 2 * (CW + CG), CY + 60, '43', 'red', tR + 0.15, '内存里的那个字节');
   const none = P.blk(world, 'ghost', 120 + 2 * (CW + CG), CY + 150, 150, 74, '—', 36); show(none, T('d8', '旧版本'), { y: 10 });
 
+  /* 上半部分（终端 + 27 个字节）先摆在画面正中；讲到别的引擎时上移，给下面三栏让位 */
+  const top = h('div', 'abs', world); px(top, 0, 0); world.insertBefore(top, ov.nextSibling);
+  [slab, ageBg, term.el, addr, addr2, mem, lp.el, ...lp.labels, mark, nb, lab43, old, oldL, others].forEach((e) => top.appendChild(e));
+  gsap.set(top, { y: 170 }); to(top, Tend('d5') + 0.1, { y: 0, duration: 0.6, ease: 'power2.inOut' });
+
   /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
   const S = (id, w, r) => [w ? T(id, w) : T(id), r];
   P.spot(world, [
     S('d6', '旧版本', [100, 800, 1280, 120]),
-    S('d1', 'HSET', [100, 110, 920, 190]),
-    S('d1', '43', [100, 310, 1720, 200]),
-    S('d3', '原来的位置', [100, 310, 1720, 80]),
-    S('d4', '一个字节', [x42 - 160, 380, 360, 160]),
-    S('d5', '覆盖', [x42 - 120, 520, 620, 100]),
+    S('d1', 'HSET', [100, 280, 920, 190]),
+    S('d1', '43', [100, 480, 1720, 200]),
+    S('d3', '原来的位置', [100, 480, 1720, 80]),
+    S('d4', '一个字节', [x42 - 160, 550, 360, 160]),
+    S('d5', '覆盖', [x42 - 120, 690, 620, 100]),
+    [Tend('d5') + 0.05, null],
     S('d6', 'InnoDB', [100, 680, 580, 280]),
     S('d6', 'PostgreSQL', [100 + CW + CG, 680, 580, 280]),
     S('d7', '正在读', [100, 820, 1280, 100]),

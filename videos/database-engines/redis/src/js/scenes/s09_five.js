@@ -23,26 +23,31 @@ scene('five', ({ root, s, c0 }) => {
     const qe = P.txt(world, QX, y + 30, q, 'nw', `font-size:44px;font-weight:800`);
     const step = Math.min(0.7, (tHead - T('h1', '回头看')) / 5.5);
     wipe(line, T('h1', '回头看') + i * step, { dir: 'l', d: 0.6 }); wipe(qBg, T('h1', '回头看') + i * step, { dir: 'l', d: 0.4 }); show(qe, T('h1', '回头看') + 0.1 + i * step, { x: -16, y: 0, a: 0.6 }); to(qe, tHead + i * 0.1, { opacity: 1, duration: 0.3 });
-    // 「一个引擎必须回答的」：五个问题的底块依次亮一下再退回（点到这五问）
-    tl.fromTo(qBg, { backgroundColor: C.dusk30 }, { backgroundColor: C.dusk90, duration: 0.8, immediateRender: false }, T('h1b', '引擎') + i * 0.14);
-    if (i === 0) sfx1('tick', T('h1b', '引擎'), { g: 0.35, p: -0.4 });
+    // 「一个引擎必须回答的」：五个问题连同底块依次轻跳一下（点到这五问）；底色不动，白字任何一帧都看得清
+    const tSweep = T('h1b', '引擎') + i * 0.14;
+    [qBg, qe].forEach((e) => { tl.to(e, { y: -10, duration: 0.16, ease: 'power2.out' }, tSweep); tl.to(e, { y: 0, duration: 0.24, ease: 'power2.in' }, tSweep + 0.16); });
+    sfx1('tick', tSweep, { g: 0.3, p: -0.4 });
     const t = T(id, w);
-    tl.fromTo(qBg, { backgroundColor: C.dusk90 }, { backgroundColor: C.red, duration: 0.3, immediateRender: false }, t);
-    sfx1('pop', t, { g: 0.45, p: -0.4 });   // 讲到哪一问，哪一问亮红
-    tl.fromTo(qe, { color: C.white }, { color: C.midnight, duration: 0.3, immediateRender: false }, t);
-    tl.to(qBg, { backgroundColor: C.dusk90, duration: 0.5 }, t + 2.2); tl.to(qe, { color: C.white, duration: 0.5 }, t + 2.2);
+    sfx1('pop', t, { g: 0.45, p: -0.4 });   // 讲到哪一问，哪一问瞬间亮红并跳一下（颜色不渐变，中间帧也看得清）
+    tl.set(qBg, { backgroundColor: C.red }, t); tl.set(qe, { color: C.midnight }, t);
+    tl.fromTo(qBg, { scale: 1.08 }, { scale: 1, duration: 0.3, ease: 'back.out(2)', immediateRender: false }, t);
+    tl.set(qBg, { backgroundColor: C.dusk90 }, t + 2.5); tl.set(qe, { color: C.white }, t + 2.5);
   });
   // 一、桶阵 + 字节
   const t1 = T('h2', '哈希表');
-  // 桶阵的一角：Alice 那一格（第 3271 号桶）前后的 560 个桶，格子放大到看得清，Alice 那一格标红
-  const g0 = B.alice - 40 * 7 - 20, cnt = [...B.counts].map(Number).slice(g0, g0 + 560);
-  const g = P.grid(world, AX, Y0 + 6, 7, 2, { name: '桶阵的一角', cols: 40, n: 560, counts: cnt, color: (i, k) => (g0 + i === B.alice ? C.red : SHADE[Math.min(k, 6)]) });
+  // 内存板的一角：第 17–32 行、第 64–95 列（两块 16 × 8，共 512 个桶），Alice 那一格（第 3271 号桶）标红
+  const g0 = 17 * 128 + 64, cnt = [];
+  for (let r = 17; r < 32; r++) for (let c = 64; c < 96; c++) cnt.push(+B.counts[r * 128 + c]);
+  const aLocal = (25 - 17) * 32 + (71 - 64);
+  const g = P.board(world, AX, Y0 + 8, { s: 5, seam: 3, pad: 7, bw: 2, cols: 32, rows: 16, counts: cnt, name: '内存板的一角', color: (i, k) => (i === aLocal ? C.red : BOARD.shade[Math.min(k, 6)]) });   // 208 × 112
   show(g.img, t1, { y: 0 });
+  const [ax9, ay9] = g.at(aLocal);
+  const gRing = P.ring(world, ax9, ay9, 9); show(gRing, t1 + 0.2, { y: 0, s: 2, d: 0.35 });
   sfx1('tick', t1, { g: 0.35 });
   const ITEMS = [['name', 140, C.dusk70], ['Alice', 160, C.red], ['age', 120, C.dusk70], ['42', 90, C.red]];
-  let ix = AX + 40 * 9 + 36;
+  let ix = AX + g.w + 30;
   const lpEls = ITEMS.map(([t1, w1, bg], k) => { const e = P.blk(world, 'mono', ix, Y0 + 22, w1, 80, t1, 34); e.style.background = bg; e.style.color = bg === C.red ? C.midnight : C.white; ix += w1 + 4; show(e, T('h2', '小的值') - 0.2 + k * 0.15, { y: -12, d: 0.3 }); return e; });
-  const lpBg = P.box(world, AX + 40 * 9 + 20, Y0 + 8, ix - AX - 40 * 9 - 20 + 16, 108, `background:${C.dusk50};border-radius:8px`); lpBg.dataset.overlapOk = ''; lpEls[0].before(lpBg);
+  const lpBg = P.box(world, AX + g.w + 14, Y0 + 8, ix - AX - g.w - 14 + 16, 108, `background:${C.dusk50};border-radius:8px`); lpBg.dataset.overlapOk = ''; lpEls[0].before(lpBg);
   wipe(lpBg, T('h2', '一段字节') - 0.2, { dir: 'l', d: 0.5 });
   // 「紧凑地」：四项依次亮白（白底时字换成深色，退回一半再换回）
   lpEls.forEach((e, k) => { const t = T('h2', '紧凑') + k * 0.12, bg = e.style.background, fg = e.style.color; tl.fromTo(e, { backgroundColor: C.white }, { backgroundColor: bg, duration: 1.0, immediateRender: false }, t); tl.set(e, { color: C.midnight }, t); tl.set(e, { color: fg }, t + 0.5); });
