@@ -24,7 +24,7 @@ scene('insert', ({ root, s, c0 }) => {
   [fN, fA].forEach((e, i) => to(e, T('b3', '对象') - 0.5 + i * 0.08, { x: 300 - i * 200, autoAlpha: 0, scale: 0.6, duration: 0.5, ease: 'power2.in' }));
 
   /* 桶阵缩略：Alice 的那一格（上一章带过来） */
-  const g = P.grid(world, 1250, 130, 3, 1, { name: '8192 个桶' });
+  const g = P.grid(world, 1250, 130, 3, 1, { name: '8192 个桶', iso: true });
   g.img.style.opacity = 0.75;
   const [bx, by] = g.at(B.alice);
   const cell = P.box(world, bx - 2, by - 2, 4, 4, `background:${C.red}`);

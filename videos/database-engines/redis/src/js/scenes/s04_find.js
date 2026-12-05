@@ -19,7 +19,7 @@ scene('find', ({ root, s, c0 }) => {
   css(outBg, { background: C.dusk90 }); px(outBg, 10, 24 + 48, 836, 4 * 48); wipe(outBg, tOut + 0.2, { dir: 't', d: 0.4 }); hide(outBg, T('c4', '五微秒') + 0.6, { y: 0, d: 0.4 });
 
   /* 桶阵 */
-  const g = P.grid(world, 1060, 140, 5, 1, { name: '8192 个桶' });
+  const g = P.grid(world, 1060, 140, 5, 1, { name: '8192 个桶', iso: true });
   show(g.img, c0 + 0.2, { y: 0 });
   const [bx, by] = g.at(B.alice);
   const cell = P.box(world, bx - 2.5, by - 2.5, 5, 5, `background:${C.red}`); appear(cell, c0 + 0.2);

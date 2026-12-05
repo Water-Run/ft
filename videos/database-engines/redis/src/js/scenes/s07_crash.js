@@ -10,11 +10,11 @@ scene('crash', ({ root, s, c0 }) => {
   const mem = P.panel(world, MX, MY, MW, MH, 'Redis 进程 · 内存');
   const disk = P.panel(world, MX, DY, MW, DH, '磁盘', true);
   wipe(mem, c0 + 0.1, { dir: 'l', d: 0.5 }); wipe(disk, c0 + 0.25, { dir: 'l', d: 0.5 });
-  const g = P.grid(world, MX + 30, MY + 70, 3, 1, { name: '内存里的桶阵' });
+  const g = P.grid(world, MX + 30, MY + 70, 3, 1, { name: '内存里的桶阵', iso: true });
   show(g.img, c0 + 0.4, { y: 0 });
   const [bx, by] = g.at(B.alice);
   const aCell = P.box(world, bx - 1.5, by - 1.5, 3, 3, `background:${C.red}`); appear(aCell, c0 + 0.4);
-  const empty = P.grid(world, MX + 30, MY + 70, 3, 1, { empty: true, name: '空的桶阵' });
+  const empty = P.grid(world, MX + 30, MY + 70, 3, 1, { empty: true, name: '空的桶阵', iso: true });
   const keysN = P.txt(world, MX + 580, MY + 90, '4,096', 'num', `font-size:64px;color:${C.white}`);
   const keysL = P.txt(world, MX + 580, MY + 170, '个键', 'nw', `font-size:30px;color:${C.dusk30}`);
   const ageV = P.txt(world, MX + 780, MY + 90, '42', 'num', `font-size:64px;color:${C.yellow}`);
@@ -56,7 +56,9 @@ scene('crash', ({ root, s, c0 }) => {
   slam(n1s, tTwo + 0.1, { from: 1.4 }); slam(n2s, tTwo + 0.3, { from: 1.4 });
   sfx1('thud', tTwo + 0.1, { g: 0.4 }); sfx1('pop', tTwo + 0.3, { g: 0.35 });   // 两种办法
   [slotR, slotA].forEach((e, i) => { tl.fromTo(e, { backgroundColor: 'rgba(45,71,84,0)' }, { backgroundColor: 'rgba(45,71,84,1)', duration: 0.4, immediateRender: false }, tTwo + 0.1 + i * 0.15); tl.to(e, { backgroundColor: 'rgba(45,71,84,0)', duration: 0.5 }, tTwo + 1.6); });
-  hide(n1s, T('f5', '快照') - 0.3, { y: 0, d: 0.3 }); hide(n2s, T('f14', '命令日志') - 0.3, { y: 0, d: 0.3 });
+  // 第 9 稿：讲快照的四十秒里，第二个空槽不留着一个「②」干等：编号收起、空槽退淡，讲到命令日志时再亮回来
+  hide(n1s, T('f5', '快照') - 0.3, { y: 0, d: 0.3 }); hide(n2s, T('f5', '快照') - 0.3, { y: 0, d: 0.3 });
+  to(slotA, T('f5', '快照') + 0.4, { opacity: 0.3, duration: 0.5 }); to(slotA, T('f14', '命令日志') - 0.4, { opacity: 1, duration: 0.4 });
   // 要找回：从磁盘那一份读回内存（虚线箭头 + 问号）
   const back0 = P.line(ov, `M${MX + MW - 120} ${DY - 4} L ${MX + MW - 120} ${MY + MH + 6}`, 'red', { w: 3, arrow: true }); back0.setAttribute('stroke-dasharray', '8 8');
   arrowIn(back0, tBack, 0.5); const bq = P.txt(world, MX + MW - 100, MY + MH + 40, '?', 'num', `font-size:52px;color:${C.redSoft}`); slam(bq, T('f3b', '另存的一份'), { from: 1.5 });
@@ -80,7 +82,7 @@ scene('crash', ({ root, s, c0 }) => {
   countTo(sz, 0, D.rdbSize, tW, 1.6, (v) => fmt(Math.round(v)) + ' 字节');
   sfx1('thud', tW + 1.6, { g: 0.4, p: -0.3 });   // 快照写完
   // 整张桶阵的一份拷贝落进文件
-  const snap = P.grid(world, MX + 30, MY + 70, 3, 1, { name: '快照：整份数据' });
+  const snap = P.grid(world, MX + 30, MY + 70, 3, 1, { name: '快照：整份数据', iso: true });
   const tS6 = T('f6', '每隔一段时间');
   tl.fromTo(mem, { backgroundColor: 'rgba(22,51,65,0)' }, { backgroundColor: 'rgba(22,51,65,1)', duration: 0.35, immediateRender: false }, T('f6', '全部数据') - 0.2);
   tl.to(mem, { backgroundColor: 'rgba(22,51,65,0)', duration: 0.5 }, T('f7', '子进程') - 0.3);
@@ -150,7 +152,7 @@ scene('crash', ({ root, s, c0 }) => {
   const ageHl = P.box(world, MX + 766, MY + 82, 120, 84, `background:${C.yellow};border-radius:8px`); ageHl.dataset.overlapOk = ''; world.insertBefore(ageHl, world.firstChild);
   fromTo(ageHl, T('f12', '43'), { autoAlpha: 0 }, { autoAlpha: 0.9, duration: 0.15 }); to(ageHl, T('f12', '43') + 0.25, { autoAlpha: 0, duration: 1.0 });
   tl.fromTo(ageV, { color: C.midnight }, { color: C.yellow, duration: 1.0, immediateRender: false }, T('f12', '43') + 0.25);
-  const snap3 = P.grid(world, MX + 30, MY + 70, 3, 1, { name: '实验二：SAVE 存下的整份数据' }); snap3.img.style.transformOrigin = '0 0';
+  const snap3 = P.grid(world, MX + 30, MY + 70, 3, 1, { name: '实验二：SAVE 存下的整份数据', iso: true }); snap3.img.style.transformOrigin = '0 0';
   show(snap3.img, tX2 + 0.3, { y: 0, d: 0.2, a: 0.8 }); to(snap3.img, tX2 + 0.55, { y: DY + 160 - (MY + 70), scale: 0.35, opacity: 0, duration: 1.1, ease: 'power2.in' });
   const t43 = T('f12', '43');
   setMem(t43, false, '4,096', '43');
@@ -161,7 +163,7 @@ scene('crash', ({ root, s, c0 }) => {
   restart(tR2); setMem(T('f13', '42') - 0.1, false, '4,096', '42');
   tl.fromTo(file, { backgroundColor: C.sky }, { backgroundColor: C.dusk, duration: 1.0, immediateRender: false }, T('f13', '42') - 0.9);
   tl.fromTo(file, { backgroundColor: C.yellow }, { backgroundColor: C.dusk, duration: 1.2, immediateRender: false }, T('f13c', '只靠快照'));
-  const back2 = P.grid(world, MX + 30, MY + 70, 3, 1, { name: '从 dump.rdb 读回的数据' }); back2.img.style.transformOrigin = '0 0';
+  const back2 = P.grid(world, MX + 30, MY + 70, 3, 1, { name: '从 dump.rdb 读回的数据', iso: true }); back2.img.style.transformOrigin = '0 0';
   fromTo(back2.img, T('f13', '42') - 0.9, { autoAlpha: 0, y: DY + 160 - (MY + 70), scale: 0.35 }, { autoAlpha: 0.8, y: 0, scale: 1, duration: 0.8, ease: 'power2.out' }); to(back2.img, T('f13', '42') - 0.1, { autoAlpha: 0, duration: 0.3 });
   log.line('重启 → age <span class="v">42</span>', T('f13', '42'));
   const strike = P.box(world, 1232, 140 + 24 + 6 * 43.5 + 22, 330, 3, `background:${C.red}`); strike.dataset.overlapOk = ''; wipe(strike, T('f13c', '只靠快照'), { dir: 'l', d: 0.4 });
@@ -186,7 +188,7 @@ scene('crash', ({ root, s, c0 }) => {
   tl.to(slotA, { backgroundColor: 'rgba(45,71,84,0)', duration: 0.6 }, T('f15', '快照') - 0.2);
   tl.fromTo(base, { backgroundColor: C.yellow }, { backgroundColor: C.dusk, duration: 1.2, immediateRender: false }, T('f15', '存成') + 1.1);
   // 开启时的那份快照：内存里的整张桶阵拷一份，落进 base.rdb（与 RDB 那一段同一个动作）
-  const snap2 = P.grid(world, MX + 30, MY + 70, 3, 1, { name: '开启 AOF 时的整份数据' }); snap2.img.style.transformOrigin = '0 0';
+  const snap2 = P.grid(world, MX + 30, MY + 70, 3, 1, { name: '开启 AOF 时的整份数据', iso: true }); snap2.img.style.transformOrigin = '0 0';
   const tS15 = T('f15', '存成');
   show(snap2.img, tS15 - 0.25, { y: 0, d: 0.2, a: 0.8 }); to(snap2.img, tS15, { x: 520, y: DY + 160 - (MY + 70), scale: 0.35, opacity: 0, duration: 1.3, ease: 'power2.in' });
   const incr = P.blk(world, 'line mono', MX + 760, DY + 160, 220, 90, '', 24);

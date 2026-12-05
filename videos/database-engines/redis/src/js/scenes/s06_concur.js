@@ -33,7 +33,7 @@ scene('concur', ({ root, s, c0 }) => {
   const endSeg = (g, t) => g.els.forEach((e, i) => hide(e, t + (i % 6) * 0.02, { y: 0, d: 0.35 }));
 
   /* A. 一个线程，命令排成一队（e0–e6） */
-  const gA = seg(T('e0', 'Alice') - 0.3, Tend('e1') + 0.6);
+  const gA = seg(T('e0', '修改年龄') - 0.1, Tend('e1') + 0.6);   // 第一块命令出现时播放头才出现
   const tSet = T('e0', '修改年龄'), tGet = T('e0', 'Bob 正好来读');
   const aSet = blk(gA, 'a', tSet, 'HSET age 43', 'line', 210, { slide: true });
   const bGet = blk(gA, 'b', tGet, 'HGET age', 'sky', 170, { slide: true });
@@ -62,11 +62,12 @@ scene('concur', ({ root, s, c0 }) => {
   const fast = P.txt(world, LX + 30, 760, '简单的命令：几微秒', 'nw', `font-size:30px;color:${C.dusk10}`);
   const fastBlocks = [];
   const tFast = T('e7', '几微秒');
-  for (let i = 0; i < 14; i++) { const e = P.box(world, LX + 40 + i * 70, LY.m - 24, 56, 48, `background:${i % 3 === 1 ? C.sky : (i % 3 === 2 ? C.violet : C.dusk10)};border-radius:4px`); show(e, tFast - 0.4 + i * 0.05, { y: 0, s: 1.4, d: 0.2 }); fastBlocks.push(e); }
+  const tFast0 = Math.min(tFast - 0.4, L.cues.e7.start - 0.05);   // 句首就开始落块，不让泳道空着
+  for (let i = 0; i < 14; i++) { const e = P.box(world, LX + 40 + i * 70, LY.m - 24, 56, 48, `background:${i % 3 === 1 ? C.sky : (i % 3 === 2 ? C.violet : C.dusk10)};border-radius:4px`); show(e, tFast0 + i * 0.05, { y: 0, s: 1.4, d: 0.2 }); fastBlocks.push(e); }
   show(fast, tFast, { y: 8 });
   sfx1('pop', tFast - 0.3, { g: 0.35 });   // 一串命令落上主线程
   // 命令一条接一条从右边流进主线程（位置只由 t 算出）
-  F((t) => { const sh = clamp((t - tFast + 0.4) / Math.max(1, tBig - tFast)) * 360; fastBlocks.forEach((e, i) => { e.style.left = (LX + 40 + i * 70 + 360 - sh) + 'px'; }); });
+  F((t) => { const sh = clamp((t - tFast0) / Math.max(1, tBig - tFast0)) * 360; fastBlocks.forEach((e, i) => { e.style.left = (LX + 40 + i * 70 + 360 - sh) + 'px'; }); });
   const tBig = T('e9', '慢了');
   [fast, ...fastBlocks].forEach((e, i) => hide(e, tBig - 0.3 + (i % 6) * 0.02, { y: 0, d: 0.3 }));
   // 秒轴 0.0–0.6
@@ -289,8 +290,9 @@ scene('concur', ({ root, s, c0 }) => {
   const zh = P.txt(world, 120, 850, '支持回滚，会明显影响 Redis 的简单与性能', 'nw', `font-size:30px;color:${C.dusk10}`); show(zh, T('e30b', '它就'), { y: 8 });
 
   // 播放头：只在 A、D、E、F 四段出现
-  const ph = P.box(world, 0, LY.a - 60, 3, LY.m - LY.a + 100, `background:${C.red}`);
-  const phHead = P.box(world, -8, LY.a - 72, 19, 14, `background:${C.red}`);
+  // 第 9 稿：播放头改用中性的灰（红色只给正在讲的那一样），细一些，不与命令块抢眼
+  const ph = P.box(world, 0, LY.a - 60, 2, LY.m - LY.a + 100, `background:${C.dusk50}`);
+  const phHead = P.box(world, -6, LY.a - 70, 14, 10, `background:${C.dusk50}`);
   // 播放头垫在命令块与标签下面：它扫过时不压住正在读的字
   world.insertBefore(ph, world.firstChild); world.insertBefore(phHead, world.firstChild);
   F((t) => {

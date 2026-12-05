@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "85dee5ae05bea96b954ae424118a72df4eca2c0e0526fd98e4673c14332246dd",
+      "content_sha256": "21e9a9eee7d8af6bf0540d3a0239cdb8b589a2640629bc619e8e0afea6443b97",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-11-29T23:35:00+08:00",
-      "evidence": "review/NOTES.md「明确确认」：第 8 稿交审后 WaterRun 会话原话「可以出preview了」"
+      "confirmed_at": "2026-12-05T11:41:00+08:00",
+      "evidence": "review/NOTES.md「明确确认」：第 9 稿交审后 WaterRun 会话原话「允许」"
     }
   }
 }

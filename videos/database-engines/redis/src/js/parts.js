@@ -5,7 +5,8 @@ const C = {
   red: '#ff4438', redDeep: '#8a221c', redSoft: '#fd736a', sky: '#80dbff', yellow: '#dcff1e', violet: '#c795e3', white: '#ffffff',
 };
 // 桶里键数 0…6 的颜色：越亮键越多；0 是空桶
-const SHADE = ['#14303c', '#7d929b', '#b3c1c7', '#dbe3e6', '#f0f4f5', '#ffffff', '#ffffff'];
+// 第 9 稿：空桶压近底色、一个键的桶用中灰，降低「空 / 一个键」这组最多的对比（原来像雪花噪点），键多的桶更亮、更醒目
+const SHADE = ['#10293a', '#4f6670', '#8a99a0', '#d9d9d9', '#ffffff', '#ffffff', '#ffffff'];
 const D = window.DATA, B = D.buckets;
 const fmt = (n) => Number(n).toLocaleString('en-US');
 const median = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
@@ -46,6 +47,13 @@ const P = {
   grid(parent, x, y, cell, gap, opt = {}) {
     const cols = opt.cols || 128, n = opt.n || B.size, rows = Math.ceil(n / cols);
     const w = cols * (cell + gap) - gap, hh = rows * (cell + gap) - gap;
+    // iso：在同一块地方画等轴测的桶阵（柱高 = 键数），宽高都不超过平面格阵的范围，水平居中；返回的接口相同（img、at…）
+    if (opt.iso) {
+      const sI = Math.min(w / 167, (hh - 10) / 106.6);
+      const fw = Math.ceil((128 + 64) * 0.866 * sI + 8);
+      const f = P.field(parent, x + Math.round((w - fw) / 2), y, { s: sI, hz: sI * 1.5, maxK: 6, counts: opt.counts, empty: opt.empty, name: opt.name });
+      return { img: f.img, w, h: f.h, x, y, cell, gap, cols, at: (i) => f.at(i), iso: f };
+    }
     const cv = h('canvas', 'abs', parent); cv.width = w * 2; cv.height = hh * 2; px(cv, x, y, w, hh);
     const c = cv.getContext('2d'); c.scale(2, 2);
     const counts = opt.counts || [...B.counts].map(Number);
@@ -305,3 +313,58 @@ function camResolve(world, cam, s, o) {
   (window.CAMCUE = window.CAMCUE || []).push({ scene: s.id, cues: L.order.map((id) => L.cues[id]).filter((c) => !c.silent && c.end > t0 && c.start < t1).map((c) => { let u = null; for (let k = idx(c.start); k < idx(c.end); k++) u = uni(u, U[k]); return { id: c.id, t: +c.start.toFixed(1), u: u && u.map(Math.round), z: u ? +zOf(u).toFixed(2) : null }; }) });
   (window.CAMLOG = window.CAMLOG || []).push({ scene: s.id, stations: cuts.map(([i], k) => ({ t: +B[i].toFixed(2), ...Object.fromEntries(Object.entries(vs[k]).map(([kk, v]) => [kk, +v.toFixed(3)])) })) });
 }
+
+// ── 等轴测桶阵（与封面候选 1 同一种画法，第 9 稿起作全片的主画面）──
+// 8192 个桶按真实桶号排 128 × 64，柱高 = 桶里的键数（B.counts）；平涂三面（顶面、左侧面、右侧面各一种明度），不用阴影与渐变。
+// 画在 canvas 上再冻结成 <img>（docs/guides/scenes.md 第 8 节）；动画只对整张图做补间、裁剪与交叉淡变。
+// opt：s 每格的边长（像素）、hz 每个键的柱高（像素）、counts（缺省 B.counts）、empty（全空）、cells（false 时只画底座）、
+//      slab 底座厚度（像素，0 不画）、slabColor、alice（Alice 那一格标红，缺省 true）、hi（另外标红的桶号数组）、shade（键数 → 顶面颜色）
+// 返回 { img, x, y, w, h, at(i, keys) }：at 给出第 i 号桶顶面中心在父层里的坐标（keys 为柱高按几个键算，缺省取实际键数）
+const ISO_SHADE = ['#173644', '#5c707a', '#8a99a0', '#b9c2c6', '#d9d9d9', '#ffffff', '#ffffff'];
+const isoMix = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.round(v * k); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+P.field = (parent, x, y, opt = {}) => {
+  const s = opt.s || 6, hz = opt.hz != null ? opt.hz : s * 1.5, cols = 128, rows = 64, slab = opt.slab != null ? opt.slab : Math.round(s * 1.6);
+  const counts = opt.counts || [...B.counts].map(Number);
+  const maxK = opt.maxK != null ? opt.maxK : (opt.empty || opt.cells === false ? 0 : Math.max(...counts));   // maxK 相同的两张图，底座对得齐
+  const pad = 4, ox = rows * 0.866 * s + pad, oy = maxK * hz + pad + 2;
+  const w = Math.ceil((cols + rows) * 0.866 * s + 2 * pad), hh = Math.ceil((cols + rows) * 0.5 * s + oy + slab + pad);
+  const P3 = (gx, gy, z = 0) => [ox + (gx - gy) * 0.866 * s, oy + (gx + gy) * 0.5 * s - z];
+  const cv = h('canvas', 'abs', parent); cv.width = w * 2; cv.height = hh * 2; px(cv, x, y, w, hh);
+  const c = cv.getContext('2d'); c.scale(2, 2);
+  const poly = (pts, fill) => { c.beginPath(); c.moveTo(...pts[0]); for (const p of pts.slice(1)) c.lineTo(...p); c.closePath(); c.fillStyle = fill; c.fill(); };
+  const prism = (gx, gy, gw, gd, z0, z1, top, l, r) => {
+    if (z1 - z0 > 0.01) {
+      poly([P3(gx, gy + gd, z1), P3(gx + gw, gy + gd, z1), P3(gx + gw, gy + gd, z0), P3(gx, gy + gd, z0)], l);
+      poly([P3(gx + gw, gy, z1), P3(gx + gw, gy + gd, z1), P3(gx + gw, gy + gd, z0), P3(gx + gw, gy, z0)], r);
+    }
+    poly([P3(gx, gy, z1), P3(gx + gw, gy, z1), P3(gx + gw, gy + gd, z1), P3(gx, gy + gd, z1)], top);
+  };
+  const sc = opt.slabColor || C.dusk;
+  if (slab) prism(-0.8, -0.8, cols + 1.6, rows + 1.6, -slab, 0, sc, isoMix(sc, 0.72), isoMix(sc, 0.52));
+  const red = new Set([...(opt.alice === false ? [] : [B.alice]), ...(opt.hi || [])]);
+  const shade = opt.shade || ISO_SHADE;
+  if (opt.cells !== false) {
+    const g = 0.14, cells = [];
+    for (let i = 0; i < cols * rows; i++) cells.push(i);
+    cells.sort((a, b) => ((a % cols) + Math.floor(a / cols)) - ((b % cols) + Math.floor(b / cols)) || (a % cols) - (b % cols));
+    for (const i of cells) {
+      const gx = i % cols, gy = Math.floor(i / cols), k = opt.empty ? 0 : counts[i];
+      const isRed = red.has(i) && k > 0;
+      const top = isRed ? C.red : shade[Math.min(k, 6)];
+      const zt = k ? k * hz : 0.6;
+      prism(gx + g, gy + g, 1 - 2 * g, 1 - 2 * g, 0, zt, top, isRed ? '#c9352b' : isoMix(top, 0.72), isRed ? C.redDeep : isoMix(top, 0.5));
+    }
+  }
+  const img = freeze(cv); img.className = 'abs';
+  if (opt.name) img.dataset.name = opt.name;
+  const at = (i, keys) => { const gx = i % cols, gy = Math.floor(i / cols), k = keys != null ? keys : (opt.empty ? 0 : counts[i]); const [px_, py_] = P3(gx + 0.5, gy + 0.5, k ? k * hz : 0); return [x + px_, y + py_]; };
+  // 底座四个角（顶面），便于在桶阵旁边对齐标签：nw 是第 0 号桶那一角
+  const corner = { nw: P3(-0.8, -0.8), ne: P3(cols + 0.8, -0.8), sw: P3(-0.8, rows + 0.8), se: P3(cols + 0.8, rows + 0.8) };
+  for (const k in corner) corner[k] = [x + corner[k][0], y + corner[k][1]];
+  return { img, x, y, w, h: hh, s, hz, at, corner };
+};
+// 桶阵上的一个菱形标记（顶面那一格的外框，SVG）：cx, cy 为格子中心，s 为格边长，k 为放大倍数
+P.diamond = (ov, cx, cy, s, k = 2.6, color = 'red', w = 3) => {
+  const dx = 0.866 * s * k, dy = 0.5 * s * k;
+  return P.line(ov, `M${cx} ${cy - dy} L${cx + dx} ${cy} L${cx} ${cy + dy} L${cx - dx} ${cy} Z`, color, { w });
+};

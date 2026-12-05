@@ -6,7 +6,7 @@ scene('delete', ({ root, s, c0 }) => {
   const ov = overlay(world);
   P.crumb(world, s, '', c0 + 0.1);
 
-  const g = P.grid(world, 120, 150, 5, 1, { name: '8192 个桶' });   // 768 × 384：右边留出够宽的终端，最长的命令一行排下
+  const g = P.grid(world, 120, 150, 5, 1, { name: '8192 个桶', iso: true });   // 768 × 384：右边留出够宽的终端，最长的命令一行排下
   show(g.img, c0 + 0.2, { y: 0 });
   const [bx, by] = g.at(B.alice);
   const aCell = P.box(world, bx - 2.5, by - 2.5, 5, 5, `background:${C.red}`); appear(aCell, c0 + 0.2);
