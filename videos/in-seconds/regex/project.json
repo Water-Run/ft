@@ -86,7 +86,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "preview",
-  "next": "等策划者看 preview-r1 的意见，逐条处理后出 r2",
+  "next": "等策划者看 preview-r2 的意见（含「正则」读音是否读成「政策」、配乐听感），逐条处理后出正式片",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -98,6 +98,17 @@
           "视觉设计",
           "配乐",
           "实现",
+          "混音"
+        ]
+      },
+      {
+        "name": "MiniMax M4",
+        "roles": [
+          "文案（第 3 稿）",
+          "事实核查",
+          "视觉设计",
+          "实现",
+          "配乐",
           "混音"
         ]
       }

@@ -5,7 +5,7 @@ scene('open', ({ root, s }) => {
   const cam = makeCamera(world, 1920, VH);
   const LINES = [DATA.text, '会议改到 2026-12-15，地点不变', '合同 2026-01-09 签署，2027-01-08 到期', '截止日期：2026-12-31'];
   const LIT = '2026-11-28';
-  const tType = s.start + 0.3, tLit = Q(T('o1', '写死')), tAsk = Q(T('o2', '日期')), tRe = Q(T('o3', '日期')), tAll = Q(T('o3', '样')), tName = Q(T('o4', '正则'));
+  const tType = s.start + 0.3, tLit = Q(T('o1', '写死')), tAsk = Q(T('o2', '日期')), tRe = Q(T('o3', '日期')), tAll = Q(T('o3', '样'));
 
   // 编辑器面板
   const pan = h('div', 'panel', world); px(pan, 140, 140, 1640, 640);
@@ -47,10 +47,6 @@ scene('open', ({ root, s }) => {
   classAt(tgR, 'on', tRe - 0.25);
   keyed(res).at(tLit, { html: tr('1 处', '1 of 1') }).at(tAsk, { html: tr('1 处', '1 of 1') }).at(tAll, { html: tr('6 处', '1 of 6') });
   sfx('pop', tLit, { g: 0.6, p: 0.3 }); sfx('tick', tRe - 0.25, { g: 0.8, p: 0.4 }); sfx('chime', tAll, { g: 0.6 });
-  // 正则表达式的注解：挂在查找框下方
-  const gl = h('div', 'gloss', world, tr('<b>正则表达式</b>（regular expression）：用一串符号描述一类文字长什么样，再拿它去找', '<b>Regular expression</b>: a string of symbols that describes what a kind of text looks like')); px(gl, 160, 806, 1600);
-  gl.dataset.gloss = tr('正则表达式', 'regular expression');
-  wipe(gl, tName, { dir: 'l', d: 0.5 });
   const tip = txt(world, 't-s mute', tr('「.*」：按正则查找', '“.*”: search by regex'), 1480, 156);
   show(tip, tRe - 0.2, { y: -8, d: 0.3 });
 
@@ -66,12 +62,13 @@ scene('open', ({ root, s }) => {
   px(soup, 40, 20); css(soup, { font: '500 30px/1.9 "Mono"', color: '#ECE9E2', opacity: 0.045, whiteSpace: 'pre' }); soup.dataset.overlapOk = '1'; soup.dataset.bleed = '1';
   const big = txt(cardEl, 'pat', `${hls(DATE)}<span class="tk-anchor">g</span>`, 112, 132); css(big, { fontSize: '128px' });
   const dx0 = 192, cwT = 76;
-  const dt = tape(cardEl, DATA.text, { from: 12, to: 22, x: dx0, y: 378, cw: cwT, fs: 60, state: () => spansState(DATE, [[12, 22]]) });
+  // 卡片下半截收紧：片名下面留出一行给「正则表达式」的注解，与片名保持 30 像素以上的间距（片名卡会缓慢推近 2%）
+  const dt = tape(cardEl, DATA.text, { from: 12, to: 22, x: dx0, y: 346, cw: cwT, fs: 60, state: () => spansState(DATE, [[12, 22]]) });
   [['\\d{4}', 0, 4], ['-', 4, 5], ['\\d{2}', 5, 7], ['-', 7, 8], ['\\d{2}', 8, 10]].forEach(([p, a]) => {
-    const l = txt(cardEl, 'pat', hl(p), dx0 + a * cwT + 6, 490); css(l, { fontSize: '26px' });
+    const l = txt(cardEl, 'pat', hl(p), dx0 + a * cwT + 6, 458); css(l, { fontSize: '26px' });
   });
-  const t1 = txt(cardEl, 'sans', tr('<span style="font:800 128px Inter;letter-spacing:-4px;color:var(--quant)">200</span> 秒了解', '<span style="font:800 128px Inter;color:var(--quant)">200</span> seconds'), 112, 572); css(t1, { font: '700 60px "Sans SC"' });
-  const t2 = txt(cardEl, 't-1 sans', tr('正则表达式', 'Regular Expressions'), 100, 712);
+  const t1 = txt(cardEl, 'sans', tr('<span style="font:800 128px Inter;letter-spacing:-4px;color:var(--quant)">200</span> 秒了解', '<span style="font:800 128px Inter;color:var(--quant)">200</span> seconds'), 112, 528); css(t1, { font: '700 60px "Sans SC"' });
+  const t2 = txt(cardEl, 't-1 sans', tr('正则表达式', 'Regular Expressions'), 100, 664);
   [soup, big, t1, t2].forEach((e) => { e.dataset.overlapOk = '1'; });
   wipe(cardEl, tCard, { dir: 'b', d: 0.45 }); sfx('whoosh', tCard - 0.05, { g: 0.7 });
   vanish(world, tCard + 0.5);                              // 片名卡盖满之后撤掉底下的编辑器
@@ -81,6 +78,12 @@ scene('open', ({ root, s }) => {
   slide(t1, tCard + 0.45, { x: -60, d: 0.45 });
   // 片名卡停留：整张卡极慢推近 2%（卡片自己的动作）
   fromTo(cardEl, tCard + 0.5, { scale: 1 }, { scale: 1.02, duration: Math.max(0.5, s.end + XF - tCard - 0.5), ease: 'none', transformOrigin: '30% 50%', immediateRender: false });
+  // 正则表达式的注解：o4 一开口就出现在编辑器下方；片名卡盖上来时往下挪到片名下面，留在画面上直到本场结束
+  const gl = h('div', 'gloss', root, tr('<b>正则表达式</b>（regular expression）：用一串符号描述一类文字长什么样，再拿它去找', '<b>Regular expression</b>: a string of symbols that describes what a kind of text looks like')); px(gl, 160, 806, 1600);
+  gl.dataset.gloss = tr('正则表达式', 'regular expression');
+  wipe(gl, Q(T('o4')), { dir: 'l', d: 0.5 });
+  to(gl, tCard, { y: 98, duration: 0.5, ease: 'power2.inOut' });
+  fadeOutAt(gl, s.end - 0.3, 0.3);
 
   drift(cam, s, 1);
 });

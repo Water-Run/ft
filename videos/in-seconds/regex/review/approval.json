@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "ae8918091b8a780803923563f5a51005d290489491f5f5c703ab4ec78a5f038d",
+      "content_sha256": "c38b4f7f3ac221d7c8b5db0275a0939cd6a14a9d61493e8b5d939449ff2235ed",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-12-01T18:00:00+08:00",
-      "evidence": "review/NOTES.md「明确确认」：第 2 稿交审后 WaterRun 会话原话「可以出Preview了」；h12 拆分为只改断句的调整，见「定稿后的调整」"
+      "confirmed_at": "2026-12-05T23:47:33+08:00",
+      "evidence": "review/NOTES.md「明确确认」：2026-12-05 WaterRun 会话原话「授权你自己进行修改, 无需和我确认, 只要确保事实核查」——校对者授权制作方 MiniMax M4 自行修改并定稿第 3 稿；第 3 稿未经其逐句审阅，事实核查由制作方负责"
     }
   }
 }

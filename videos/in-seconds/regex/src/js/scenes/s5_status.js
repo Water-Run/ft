@@ -13,7 +13,7 @@ scene('status', ({ root, s, c0 }) => {
   slam(perl, tPerl, { from: 1.25, d: 0.4 }); sfx('thud', tPerl, { g: 0.6, p: -0.5 }); show(perlSub, tPerl + 0.2, { d: 0.3 });
   const ecma = quote(world, 150, 450, 560, 'The form and functionality of regular expressions is modelled after the regular expression facility in the Perl 5 programming language.',
     tr('正则表达式的形式与功能，照 Perl 5 语言的正则设计。', ''), 'ECMA-262 (JavaScript) · §22.2');
-  ecma.querySelector('.en').style.fontSize = '28px'; ecma.querySelector('.zh').style.fontSize = '28px'; ecma.querySelector('.by').style.fontSize = '24px';
+  ecma.querySelector('.en').style.fontSize = '30px'; ecma.querySelector('.zh').style.fontSize = '30px'; ecma.querySelector('.by').style.fontSize = '26px';
   wipe(ecma, Q(T('s1', '本事')), { dir: 'l', d: 0.6 }); sfx('tick', Q(T('s1', '本事')), { g: 0.5, p: -0.4 });
   // 右栏：六处写法
   const S = (c, x) => `<span style="color:var(--${c})">${esc(x)}</span>`;
@@ -27,11 +27,11 @@ scene('status', ({ root, s, c0 }) => {
   ];
   const ov = overlay(world);
   const rows = ROWS.map(([name, code, t], i) => {
-    const y = 236 + i * 104;
-    const r = h('div', 'abs', world); px(r, 780, y, 1000, 84); css(r, { borderLeft: '4px solid #3A3C48', paddingLeft: '24px' });
-    const n = h('div', 'abs', r, name); px(n, 24, 0); css(n, { font: '600 26px "Inter"', color: 'var(--mute)' });
-    const c = h('div', 'abs mono', r, code); px(c, 24, 34); css(c, { fontSize: '30px', color: 'var(--ink)' });
-    const p = path(ov, `M 560 300 C 680 300, 660 ${y + 42}, 776 ${y + 42}`, 'line', { w: 2, arrow: false });
+    const y = 232 + i * 108;
+    const r = h('div', 'abs', world); px(r, 780, y, 1000, 96); css(r, { borderLeft: '4px solid #3A3C48', paddingLeft: '24px' });
+    const n = h('div', 'abs', r, name); px(n, 24, 0); css(n, { font: '600 28px "Inter"', color: 'var(--mute)' });
+    const c = h('div', 'abs mono', r, code); px(c, 24, 38); css(c, { fontSize: '34px', color: 'var(--ink)' });
+    const p = path(ov, `M 560 300 C 680 300, 660 ${y + 48}, 776 ${y + 48}`, 'line', { w: 2, arrow: false });
     p.setAttribute('stroke', '#3A3C48');
     draw(p, t - 0.15, 0.4); slide(r, t, { x: -40, d: 0.45 }); sfx(i % 2 ? 'tick' : 'pop', t, { g: 0.5, p: 0.3 + 0.08 * i });
     return r;
@@ -39,11 +39,15 @@ scene('status', ({ root, s, c0 }) => {
   // Larry Wall：这些「正则」和真正的正则只沾一点边
   const wall = quote(world, 150, 450, 560, 'what we call “regular expressions”, which are <mark>only marginally related to real regular expressions</mark>.',
     tr('我们所说的「正则表达式」，<span class="zm">和真正的正则表达式只沾一点边</span>。', ''), 'Larry Wall · Perl 的作者 · 2002');
-  wall.querySelector('.en').style.fontSize = '30px'; wall.querySelector('.zh').style.fontSize = '30px'; wall.querySelector('.by').style.fontSize = '24px';
+  wall.querySelector('.en').style.fontSize = '30px'; wall.querySelector('.zh').style.fontSize = '30px'; wall.querySelector('.by').style.fontSize = '26px';
   exit(ecma, tWall - 0.2, { x: -60, d: 0.35 });
   wipe(wall, tWall + 0.1, { dir: 'l', d: 0.6 }); sfx('tick', tWall + 0.1, { g: 0.6 });
   rows.forEach((r) => to(r, tReal, { opacity: 0.45, duration: 0.5 })); sfx('tick', tReal, { g: 0.45, p: 0.4 });
   wall.querySelectorAll('mark, .zm').forEach((m) => to(m, tReal, { color: '#FF6AA8', duration: 0.3 }));
+  // 「真正的正则」是什么：数学上的正则只有三种运算（WK、H3）
+  const real = h('div', 'lab', world, tr('真正的正则：只有<br><b class="tk-alt">或</b>、<b class="tk-lit">接着</b>、<b class="tk-quant">零次或多次</b> 三种运算', 'real regular expressions: only <b class="tk-alt">or</b>, <b class="tk-lit">then</b>, <b class="tk-quant">zero or more</b>'));
+  px(real, 150, box(wall, world).b + 26, 560); css(real, { whiteSpace: 'normal', lineHeight: '1.45' });
+  wipe(real, tWall + 0.95, { dir: 'l', d: 0.5 }); sfx('tick', tWall + 0.95, { g: 0.4, p: -0.4 });   // s4 一开口就写出来，留够读的时间
   gauge(s.start + 0.05, DATE, null, tr('处处都认', 'everywhere'));
   drift(cam, s, 1);
 });

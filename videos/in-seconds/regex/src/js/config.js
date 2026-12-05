@@ -44,23 +44,25 @@ window.ENGINE = {
       fromTo(left, sec, { scale: 1 }, { keyframes: [{ scale: 1.25, duration: 0.1, ease: 'power2.out' }, { scale: 1, duration: 0.3, ease: 'power2.inOut' }], transformOrigin: '0% 50%', immediateRender: false });
       sfx('tick', sec, { g: 0.8, p: -0.6 });
     }
-    // ── 右上：仪表。内容由 GAUGE 决定；换内容时整块从 0.35 不透明淡到 1 ──
+    // ── 右上：仪表。内容由 GAUGE 决定；分四段（正则、处数、单位、附注），哪一段换了内容，只有那一段从 0.35 不透明淡到 1，没换的不动 ──
     const right = h('div', 'hud-r', hud);
+    const parts = [h('span', 'g-pat', right), h('span', 'g-n', right), h('span', 'g-u', right), h('span', 'g-note', right)];
     window.HUD = { left, right };
-    let lastK = null;
+    const htmlOf = (k) => { const [, pat, n, note] = GAUGE[k]; return [pat ? '<span class="tk-slash">/</span>' + hl(pat) + '<span class="tk-slash">/</span>' : '', n == null ? '' : `<b>${n}</b>`, n == null ? '' : tr('处', n === 1 ? 'match' : 'matches'), note || '']; };
+    const chg = [];                                        // chg[k][i]：到第 k 个关键帧为止，第 i 段最近一次换内容的时刻
+    const changedAt = (k, i) => {
+      if (!chg[k]) { const row = [0, 1, 2, 3].map(() => GAUGE[0][0]); for (let j = 1; j <= k; j++) { const a = htmlOf(j - 1), b = htmlOf(j); for (let i = 0; i < 4; i++) if (a[i] !== b[i]) row[i] = GAUGE[j][0]; } chg[k] = row; }
+      return chg[k][i];
+    };
+    const last = [null, null, null, null];
     F((t) => {
       let k = -1;
       for (let i = 0; i < GAUGE.length; i++) if (GAUGE[i][0] <= t) k = i;
-      if (k !== lastK) {
-        lastK = k;
-        if (k < 0) { right.innerHTML = ''; return; }
-        const [, pat, n, note] = GAUGE[k];
-        right.innerHTML = `<span class="g-pat">${pat ? '<span class="tk-slash">/</span>' + hl(pat) + '<span class="tk-slash">/</span>' : ''}</span>` +
-          (n == null ? '' : `<span class="g-n"><b>${n}</b>${tr('处', n === 1 ? 'match' : 'matches')}</span>`) + (note ? `<span class="g-n">${note}</span>` : '');
-      }
-      let a = 1;
-      if (k >= 0) a = 0.35 + 0.65 * clamp((t - GAUGE[k][0]) / 0.25);
-      right.style.opacity = a.toFixed(3);
+      const html = k < 0 ? ['', '', '', ''] : htmlOf(k);
+      html.forEach((v, i) => {
+        if (v !== last[i]) { parts[i].innerHTML = v; last[i] = v; }
+        parts[i].style.opacity = (!v ? 0 : 0.35 + 0.65 * clamp((t - changedAt(k, i)) / 0.25)).toFixed(3);
+      });
     });
   },
   after() {

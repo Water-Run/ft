@@ -47,7 +47,7 @@ body { font-family: "Inter", "Sans SC"; color: var(--ink); }
 .t-4 { font-weight: 700; font-size: 42px; line-height: 1.2; }
 .t-b { font-weight: 500; font-size: 36px; line-height: 1.35; }
 .t-n { font-weight: 500; font-size: 30px; line-height: 1.35; }
-.t-s { font-weight: 500; font-size: 26px; line-height: 1.35; }
+.t-s { font-weight: 500; font-size: 28px; line-height: 1.35; }
 .pat { font-family: "Mono"; font-weight: 500; letter-spacing: -.01em; }
 
 /* 字带：一行文字，一格一个字符 */
@@ -64,7 +64,7 @@ body { font-family: "Inter", "Sans SC"; color: var(--ink); }
 /* 面板与卡片：细线框，不用圆角 */
 .panel { position: absolute; background: var(--panel); border: 2px solid var(--line); }
 .card { position: absolute; border: 2px solid #3A3C48; background: var(--panel); padding: 28px 36px; white-space: normal; }
-.card .k { font: 500 24px "Mono"; color: var(--mute); }
+.card .k { font: 500 26px "Mono"; color: var(--mute); }
 .card .en { font: 600 40px/1.25 "Inter"; color: var(--ink); margin-top: 10px; }
 .card .zh { font: 500 30px/1.4 "Sans SC"; color: var(--mute); margin-top: 10px; }
 .quote { position: absolute; white-space: normal; }
@@ -72,9 +72,9 @@ body { font-family: "Inter", "Sans SC"; color: var(--ink); }
 .quote .zh { font: 500 34px/1.45 "Sans SC"; color: var(--mute); margin-top: 18px; }
 .quote .by { font: 500 28px "Mono"; color: var(--mute); margin-top: 22px; }
 .quote mark, .quote .zm { background: none; color: inherit; }             /* 讲到时再变粉：hl(...) 由场景补间 */
-.gloss { position: absolute; font: 500 28px/1.4 "Sans SC"; color: var(--mute); white-space: normal; }
+.gloss { position: absolute; font: 500 30px/1.4 "Sans SC"; color: var(--mute); white-space: normal; }
 .gloss b { color: var(--ink); font-weight: 700; }
-.lab { position: absolute; font: 500 28px "Sans SC"; color: var(--mute); }
+.lab { position: absolute; font: 500 30px "Sans SC"; color: var(--mute); }
 .lab b { color: var(--ink); font-weight: 700; }
 
 /* 编辑器的查找框 */
@@ -110,7 +110,9 @@ body { font-family: "Inter", "Sans SC"; color: var(--ink); }
 .hud-r { position: absolute; right: 64px; top: 40px; display: flex; align-items: baseline; gap: 16px; z-index: 40; white-space: nowrap; }
 .hud-r .g-pat { font: 500 32px "Mono"; }
 .hud-r .g-n { font: 500 24px "Sans SC"; color: var(--mute); }
-.hud-r .g-n b { font: 600 44px "Mono"; color: var(--ink); margin-right: 6px; }
+.hud-r .g-n b { font: 600 44px "Mono"; color: var(--ink); }
+.hud-r .g-u { font: 500 24px "Sans SC"; color: var(--mute); margin-left: -10px; }
+.hud-r .g-note { font: 500 24px "Sans SC"; color: var(--mute); }
 
 /* 字幕 */
 #caption { bottom: 30px; height: 60px; z-index: 50; }
