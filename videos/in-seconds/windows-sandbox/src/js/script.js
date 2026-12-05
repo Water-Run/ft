@@ -55,17 +55,18 @@
     },
     // ── 历史 ──
     {
-      id: 'history', at: 75.25, chap: null, lead: 0.5, tail: 0.15,
+      id: 'history', at: 74.5, chap: null, lead: 0.5, tail: 0.15,
       cues: [
         ['h1', '2018 年 12 月，微软在预览版里公布了沙盒。', { gap: 0.4, tts: '二零一八年十二月，微软在预览版里公布了沙盒。' }],
         ['h2', '2019 年随 Windows 10 1903 推出，同年有了配置文件。', { gap: 0.4, tts: '二零一九年，随 Windows 10 一九零三推出，同年有了配置文件。' }],
-        ['h3', 'Windows 11 24H2 又加了命令行工具 wsb。', { gap: 0.3, tts: 'Windows 11 二十四 H 二，又加了命令行工具 W S B。' }],
+        ['h3', 'Windows 11 24H2 又加了命令行工具 wsb。', { gap: 0.6, tts: 'Windows 11 二十四 H 二，又加了命令行工具 W S B。' }],
+        ['c1', '下次再遇到来路不明的软件，先放进沙盒里试。', { gap: 0.3 }],
       ],
     },
     {
-      id: 'outro', at: 92.5, chap: null, lead: 0.15, tail: 0.15,
+      id: 'outro', at: 94.5, chap: null, lead: 0.15, tail: 0.15,
       cues: [
-        ['z1', null, { pause: 7, gap: 0, credits: true }],
+        ['z1', null, { pause: 5, gap: 0, credits: true }],
       ],
     },
   ];

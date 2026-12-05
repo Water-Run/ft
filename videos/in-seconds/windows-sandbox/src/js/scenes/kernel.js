@@ -93,15 +93,22 @@ scene('kernel', ({ root, s }) => {
   const L1 = legend(GX[0], 920, 'ico-dll.png', null, '不会改动'), L2 = legend(GX[0] + 230, 920, 'ico-dll.png', '#C42B1C', '会改动');
   // 讲到「主机上的系统文件」：文件格托上一张卡片
   const hostCard = h('div', 'card', world); px(hostCard, GX[0] - 14, GY - 12, COLS * P + 16, 286); hostCard.dataset.name = '主机的系统文件卡片';
-  world.insertBefore(hostCard, world.firstChild.nextSibling);
+  world.insertBefore(hostCard, mica.nextSibling);            // 放在云母底之上、文件格之下
   fromTo(hostCard, Q(T('k5') - 0.05), { autoAlpha: 0, scale: 0.96 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: FLUENT }); sfx('pop', Q(T('k5') - 0.05), { g: 0.35, p: -0.5 });
   // 框选不会改动的那一大片（Windows 的蓝色选框）
   const tPick = Q(T('k5', '大多数') - 0.1);
   const pick = blk(world, '', GX[0] - 8, GY - 8, COLS * P + 8, ROWS * P + 8); css(pick, { background: 'rgba(0, 120, 212, .3)', outline: '2px solid #0078D4' }); pick.dataset.name = '框选';
-  world.insertBefore(pick, world.firstChild.nextSibling);
+  world.insertBefore(pick, hostCard.nextSibling);
   fromTo(pick, tPick, { autoAlpha: 0, width: 10, height: 10 }, { autoAlpha: 1, width: COLS * P + 8, height: ROWS * P + 8, duration: 0.8, ease: 'power2.inOut' });
   fout(pick, tShare + 0.6, { d: 0.3 }); sfx('tick', tPick, { g: 0.4, p: -0.5 });
-  hostT.forEach((e, i) => { if (!MUT.has(i)) fromTo(e, tPick + 0.5 + (i % COLS) * 0.04, { scale: 1 }, { keyframes: [{ scale: 1.15, duration: 0.15 }, { scale: 1, duration: 0.25 }], immediateRender: false }); });
+  // 被框住的文件逐列铺上选中的蓝底（资源管理器里选中文件的样子）；会改动的那几个不选
+  hostT.forEach((e, i) => {
+    if (MUT.has(i)) return;
+    const c = i % COLS, r = Math.floor(i / COLS);
+    const sel = blk(world, '', GX[0] + c * P - 2, GY + r * P - 2, 68, 68); css(sel, { background: 'rgba(0, 120, 212, .32)', outline: '2px solid #0078D4', outlineOffset: '-2px', borderRadius: '4px' }); sel.dataset.name = '选中';
+    fromTo(sel, tPick + 0.15 + c * 0.09, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 });
+    fout(sel, tShare + 0.7, { d: 0.35 });
+  });
   fin(L1, tLeg, { from: { y: 8 } }); fin(L2, tLeg + 0.1, { from: { y: 8 } }); sfx('pop', tLeg, { g: 0.4, p: -0.5 });
   const band = h('div', 'card', world); px(band, 800, GY, 320, ROWS * P - 4); band.dataset.name = '共用';
   glyph(band, 0xE71B, 136, 70, 48, 'var(--ac)');
@@ -117,7 +124,9 @@ scene('kernel', ({ root, s }) => {
   sfx('tick', tShare + 0.3, { g: 0.4, p: 0.4 }); sfx('tick', tShare + 0.55, { g: 0.35, p: 0.5 });
   // k6：少数会改动的：干净的副本落进空位
   const tMut = Q(T('k6') - 0.1), tCopy = Q(T('k6', '干净') - 0.3);
-  for (const i of MUT) fromTo(hostT[i], tMut, { scale: 1 }, { keyframes: [{ scale: 1.2, duration: 0.15 }, { scale: 1, duration: 0.25 }], immediateRender: false });
+  // 会改动的几个：红框加粗，提示「这几个要单独处理」
+  for (const i of MUT) fromTo(hostT[i], tMut, { outlineWidth: '4px' }, { outlineWidth: '7px', duration: 0.3, ease: FLUENT });
+  const mutTip = txt(world, 'tip', '这 5 个会改动', GX[0] + 330, 568); css(mutTip, { color: '#C42B1C' }); fin(mutTip, tMut + 0.1, { from: { y: 8 } }); fout(mutTip, Q(T('k7') - 0.2));
   sfx('tick', tMut, { g: 0.5, p: -0.5 });
   [...MUT].forEach((i, k) => {
     const c = i % COLS, r = Math.floor(i / COLS);

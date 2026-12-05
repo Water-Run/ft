@@ -4,7 +4,7 @@
 
 ## 状态
 
-2026-12-05：按策划者看过 preview-r1 后的要求改为第 3 稿，交出 preview-r2（`out/zh/preview-r2.mp4`，960×540、30fps，不入库）。第 3 稿由 WaterRun 授权制作方自行改定后直接出预览，WaterRun 没有逐句看过；出正式片之前仍须过目。本轮制作方 Claude Opus 5.5。署名与阶段见 [project.json](project.json)。
+2026-12-05：按策划者看过 preview-r1、preview-r2 的意见改为第 3 稿，交出 preview-r3（`out/zh/preview-r3.mp4`，960×540、30fps，不入库）。意见与改法见 [review/NOTES.md](review/NOTES.md)。第 3 稿由 WaterRun 授权制作方自行改定后直接出预览，WaterRun 没有逐句看过；出正式片之前仍须过目。本轮制作方 Claude Opus 5.5。署名与阶段见 [project.json](project.json)。
 
 渲染依赖本机的 Windows 素材：先在 Windows 11 上运行 `tools/grab-win.ps1`，取得 `src/win/`（不入库）。
 
@@ -50,6 +50,7 @@
 - **功能**在主机桌面上演：两个来路不明的文件、撒满又收回的担心；片名写在打开的沙盒桌面上；复制进去、装软件、解压出照片并用「照片」打开；关窗弹出确认框、删除；重开只剩虚线空位。
 - **上手**：设置里的版本表、固件开关（示意）、「Windows 功能」滚到沙盒并勾选、重启、开始菜单搜索打开、记事本写 .wsb、双击启动（断网、带出文件夹映射到桌面）。
 - **原理**放慢，每句一步：先问「为什么碰不到主机」（一个程序想走过去），再给两边各自的内核、硬件虚拟化与中间的墙（程序被挡回）；再问「Windows 从哪来」，划掉「另装一份」，用真实的 .dll/.sys 图标排出主机的系统文件，框选大多数直接共用、会改动的 5 个换成干净副本，拼成映像收进沙盒，给出 30 MB → 约 500 MB；最后演一遍「用过 → 关掉 → 从干净映像重新启动」。
+- **收场**（c1）：时间轴收起，开头那两个来路不明的文件回到桌面，放进任务栏上的沙盒，沙盒打开、它们已在里面；片尾是「关于」窗口里的名单，最后光标关上它。
 - **历史**：一条时间轴（2018.12 公布 · 2019.02 配置文件 · 2019 1903 · 2022 22H2 · 2024 24H2），讲到的节点下方换上大卡片与版本号，24H2 打开终端照录 `wsb --help`，最后是本机的沙盒应用版本。
 - **镜头**不动：屏幕就是一块固定的桌面。原理一段从沙盒窗口里的桌面铺开到全屏，历史与片尾淡入。
 
@@ -63,7 +64,8 @@
 powershell -ExecutionPolicy Bypass -File videos/in-seconds/windows-sandbox/tools/grab-win.ps1   # 取本机素材到 src/win/（不入库）
 node kit/tools/tts.js videos/in-seconds/windows-sandbox
 node kit/tools/check.js videos/in-seconds/windows-sandbox
-node kit/tools/preview.js videos/in-seconds/windows-sandbox --lang zh --mix --round r2 --scale 0.5 --fps 30
+node kit/tools/preview.js videos/in-seconds/windows-sandbox --lang zh --mix --round r3 --scale 0.5 --fps 30
+node videos/in-seconds/windows-sandbox/tools/hudcheck.js                      # 常驻层有没有压住窗口
 ```
 
 `tools/capture-win.ps1` 截取本机的「Windows 功能」、沙盒窗口与关闭确认框作仿制的对照（会启动一次沙盒，结束时用 `wsb stop` 关掉）。`tools/voice-pick.js` 生成选声页。源码从 [src/index.html](src/index.html) 进入：[parts.js](src/js/parts.js) 是仿 Windows 11 的部件，场景在 `src/js/scenes/`（open 功能、setup 上手、kernel 原理、history 历史与片尾）。本片可编辑材料按 GPL-3.0-or-later 提供；`src/win/` 里的微软素材不在其列。

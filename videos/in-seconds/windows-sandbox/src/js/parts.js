@@ -18,7 +18,8 @@ const winOpen = (e, t, o = {}) => fromTo(e, t, { autoAlpha: 0, scale: o.s || 0.9
 const winClose = (e, t, o = {}) => fromTo(e, t, { autoAlpha: 1, scale: 1, y: 0 }, { autoAlpha: 0, scale: o.s || 0.94, y: o.y || 0, duration: o.d || 0.2, ease: 'power2.in', immediateRender: false });
 const fin = (e, t, o = {}) => fromTo(e, t, { autoAlpha: 0, ...(o.from || {}) }, { autoAlpha: o.a != null ? o.a : 1, x: 0, y: 0, scale: 1, duration: o.d || 0.3, ease: o.ease || 'power2.out' });
 const fout = (e, t, o = {}) => to(e, t, { autoAlpha: 0, duration: o.d || 0.25, ease: 'power2.in', ...(o.to || {}) });
-const pop = (e, t, o = {}) => fromTo(e, t, { autoAlpha: 0, scale: o.s || 0.6 }, { autoAlpha: 1, scale: 1, duration: o.d || 0.35, ease: 'back.out(1.8)' });
+// 出现：Windows 11 的减速曲线，不回弹
+const pop = (e, t, o = {}) => fromTo(e, t, { autoAlpha: 0, scale: Math.max(0.85, o.s || 0.9) }, { autoAlpha: 1, scale: 1, duration: o.d || 0.3, ease: FLUENT });
 function classSpans(e, cls, spans) {
   let last = null;
   F((t) => { const on = spans.some(([a, b]) => t >= a && t < b); if (on !== last) { e.classList.toggle(cls, on); last = on; } });
@@ -87,7 +88,7 @@ function win(parent, o) {
 
 // ── Windows 沙盒的窗口（仿制）：深色标题栏「Windows Sandbox」，里面是一台 Windows 11 的桌面（壁纸、回收站、Edge、任务栏）──
 // 状态：boot（启动时整块黑）→ 桌面；dim + 确认框（关闭时）。I(x, y)：画面坐标换成窗里桌面的坐标
-const SB = { x: 380, y: 80, w: 1300, h: 770 };
+const SB = { x: 380, y: 130, w: 1300, h: 730 };     // 顶部留给分段标签与沙盒状态，窗口不压在它们下面
 function sandboxWin(parent, G, o = {}) {
   const e = h('div', 'sbx', parent); px(e, G.x, G.y, G.w, G.h); e.dataset.name = 'Windows 沙盒窗口';
   const tb = h('div', 'tbar', e);
@@ -128,7 +129,12 @@ function cursorOn(parent, t0, x0, y0, keys, o = {}) {
   let cx = x0, cy = y0;
   set(e, 0, { x: x0, y: y0, autoAlpha: 0 });
   fromTo(e, t0, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 });
-  for (const [t, x, y, d = 0.5] of keys) { tl.fromTo(e, { x: cx, y: cy }, { x, y, duration: d, ease: 'power2.inOut', immediateRender: false }, t); cx = x; cy = y; }
+  // 光标每段尽量走满 0.4 秒，不瞬移；但不能伸进下一段（两段补间重叠时画面会依赖播放历史）
+  keys.forEach(([t, x, y, d = 0.5], i) => {
+    const next = keys[i + 1] ? keys[i + 1][0] : Infinity;
+    const dur = Math.min(Math.max(0.4, d), next - t - 0.01);
+    tl.fromTo(e, { x: cx, y: cy }, { x, y, duration: dur, ease: 'power2.inOut', immediateRender: false }, t); cx = x; cy = y;
+  });
   if (o.out) fout(e, o.out, { d: 0.2 });
   return e;
 }
@@ -138,10 +144,9 @@ function ring(parent, t, x, y) {
   fromTo(r, t + 0.04, { scale: 0.3, autoAlpha: 1 }, { scale: 1.2, autoAlpha: 0, duration: 0.4, ease: 'power2.out', immediateRender: false });
   return r;
 }
-function click(parent, t, x, y, o = {}) {
-  ring(parent, t, x, y);
+function click(parent, t, x, y, o = {}) {        // 只有点击声；Windows 本身不画点击的涟漪
   if (o.sfx !== false) sfx('tick', t, { g: o.g != null ? o.g : 0.7, p: clamp((x - 960) / 1200, -1, 1) });
-  if (o.double) { ring(parent, t + 0.16, x, y); if (o.sfx !== false) sfx('tick', t + 0.16, { g: 0.5, p: clamp((x - 960) / 1200, -1, 1) }); }
+  if (o.double) { if (o.sfx !== false) sfx('tick', t + 0.16, { g: 0.5, p: clamp((x - 960) / 1200, -1, 1) }); }
 }
 function keys(parent, combo, x, y, t, out) {
   const e = h('div', 'keys', parent, combo.map((k) => `<b>${k}</b>`).join('<span>+</span>')); px(e, x, y); e.dataset.name = combo.join('+');

@@ -30,7 +30,7 @@ body { font-family: "SegUIVar", "YaHeiUI"; color: var(--tx); }
 .taskbar { position: absolute; left: 0; top: 870px; width: 1920px; height: 98px; background: #EEF3F9; border-top: 1px solid #DCE3EA; }
 .dico { position: absolute; width: 168px; height: 150px; border-radius: 6px; }
 .dico img { position: absolute; left: 36px; top: 6px; width: 96px; height: 96px; }
-.dico .lb { position: absolute; left: 0; top: 104px; width: 168px; text-align: center; font: 400 26px/34px "SegUIVar", "YaHeiUI"; color: #FFF; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 2px rgba(0, 0, 0, .9); }
+.dico .lb { position: absolute; left: 0; top: 104px; width: 168px; text-align: center; font: 400 26px/34px "SegUIVar", "YaHeiUI"; color: #FFF; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
 .dico.sel { background: rgba(255, 255, 255, .28); outline: 2px solid rgba(255, 255, 255, .55); outline-offset: -2px; }
 
 /* 窗口（Windows 11：8px 圆角、标题栏 64px、大投影） */
