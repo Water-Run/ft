@@ -1,141 +1,107 @@
-/* 本片的视觉系统「两张桌面」：浅色的主机桌面上开一扇沙盒窗口。取自 Windows 11 的浅色界面：浅蓝底、白色窗面、强调蓝。平涂，不用阴影、渐变、模糊。
-   - 墨蓝 --ink：主机，以及一直留在主机上的东西（主机的文件、主机的内核）。
-   - 强调蓝 --ac：沙盒，以及只属于这一次沙盒的东西（窗口里的桌面、沙盒的内核、干净副本）。
-   - 白 --paper：窗口、对话框的窗面。--bg：主机桌面的底色。--dim：次要文字。
-   - 圆角 8px 取自 Windows 11 自己的窗口与按钮（README「设计」写明理由，check.style 相应关闭 no_radius）。
-   - 字：中文 Sans SC；拉丁文字与数字 Inter；配置文件与路径 Mono。
-   对比度：--ink 在 --paper 上 13.9:1，在 --bg 上 12.4:1；--ac 在 --paper 上 6.3:1，可作字色；--paper 在 --ac 上 6.3:1；--dim 在 --paper 上 5.0:1，在 --bg 上 4.5:1。 */
+/* 本片的视觉系统：仿真 Windows 11（浅色主题，200% 缩放）。
+   素材取自本机（tools/grab-win.ps1、tools/capture-win.ps1，放在不入库的 src/win/）：默认壁纸、系统图标、Segoe UI Variable 字体，
+   以及真实的 Windows 沙盒窗口截图（标题栏、桌面、任务栏、关闭确认框按原尺寸裁出来用）。其余界面按 Windows 11 的样式仿制。
+   颜色取 Windows 11 浅色主题的系统色：强调蓝 #005FB8、正文 #1A1A1A、次要 #616161、窗面 #F3F3F3 / #FFFFFF、描边 #E5E5E5。
+   2026-12-05 策划者要求「所有的素材, 能用真的用真的 界面也是仿真的来」「动画也是Win11风格 界面也是」，所以本片关闭平涂、调色板限制（README「设计」）。 */
+@font-face { font-family: "SegUIVar"; src: url("../win/SegUIVar.ttf"); font-weight: 100 900; }
+@font-face { font-family: "FluentIcons"; src: url("../win/SegoeIcons.ttf"); }
+@font-face { font-family: "YaHeiUI"; src: local("Microsoft YaHei UI"); font-weight: 400; }
+@font-face { font-family: "YaHeiUI"; src: local("Microsoft YaHei UI Bold"); font-weight: 700; }
+@font-face { font-family: "Consolas"; src: local("Consolas"); }
 :root {
-  --ink: #132E4C;
-  --paper: #FFFFFF;
-  --bg: #E9F3FA;
-  --ac: #005FB8;
-  --dim: #5D7489;
-  --ac-1: color-mix(in srgb, var(--ac) 12%, var(--paper));   /* 选中态、浅高亮 */
-  --ac-2: color-mix(in srgb, var(--ac) 26%, var(--paper));   /* 壁纸上的大形 */
-  --ac-3: color-mix(in srgb, var(--ac) 72%, var(--ink));     /* 沙盒桌面上的深一层 */
-  --ink-1: color-mix(in srgb, var(--ink) 10%, var(--paper)); /* 灰条、未选中的格 */
-  --ink-2: color-mix(in srgb, var(--ink) 22%, var(--paper));
+  --ac: #005FB8; --ac-2: #003E92; --ac-l: #E0ECF8;
+  --tx: #1A1A1A; --tx2: #5D5D5D; --tx3: #8A8A8A;
+  --mica: #F3F3F3; --card: #FFFFFF; --card2: #FBFBFB; --stroke: #E5E5E5; --stroke2: #D1D1D1;
+  --dark: #202020; --ok: #0F7B0F; --bad: #C42B1C;
+  --sh: 0 32px 64px rgba(0, 0, 0, .28), 0 2px 21px rgba(0, 0, 0, .22);
+  --sh2: 0 8px 16px rgba(0, 0, 0, .14);
 }
-body { font-family: "Inter", "Sans SC"; color: var(--ink); }
-#bg { background: var(--bg); }
+body { font-family: "SegUIVar", "YaHeiUI"; color: var(--tx); }
+#bg { background: #0A1A33; }
 .scene { overflow: hidden; }
 .world { position: absolute; left: 0; top: 0; width: 1920px; height: 968px; white-space: nowrap; }
-.mono { font-family: "Mono", "Sans SC"; }
-.ink { color: var(--ink); } .paper { color: var(--paper); } .ac { color: var(--ac); } .dim { color: var(--dim); }
 .blk { position: absolute; }
-.bg-ink { background: var(--ink); } .bg-paper { background: var(--paper); } .bg-ac { background: var(--ac); } .bg-bg { background: var(--bg); }
-.r8 { border-radius: 8px; } .r4 { border-radius: 4px; }
+.code, .mono { font-family: "Consolas", "YaHeiUI"; }
+.fi { font-family: "FluentIcons"; font-style: normal; font-weight: 400; }
 
-/* 字号阶梯：片名 150 / 主陈述 96 / 次级 60 / 小标题 44 / 正文 38 / 注解 30（全片最小 28） */
-.t-1 { font-weight: 900; font-size: 150px; line-height: 1; letter-spacing: -.02em; }
-.t-2 { font-weight: 900; font-size: 96px; line-height: 1.05; letter-spacing: -.01em; }
-.t-3 { font-weight: 700; font-size: 60px; line-height: 1.1; }
-.t-4 { font-weight: 700; font-size: 44px; line-height: 1.15; }
-.t-b { font-weight: 500; font-size: 38px; line-height: 1.3; }
-.t-n { font-weight: 500; font-size: 30px; line-height: 1.3; }
+/* 桌面 */
+.wall { position: absolute; left: 0; top: 0; width: 1920px; height: 968px; background: url("../win/wall-light.jpg") center / cover; }
+.crop { position: absolute; background-image: url("../win/shot-sandbox.png"); background-repeat: no-repeat; }
+.taskbar { position: absolute; left: 0; top: 870px; width: 1920px; height: 98px; background: #EEF3F9; border-top: 1px solid #DCE3EA; }
+.dico { position: absolute; width: 168px; height: 150px; border-radius: 6px; }
+.dico img { position: absolute; left: 36px; top: 6px; width: 96px; height: 96px; }
+.dico .lb { position: absolute; left: 0; top: 104px; width: 168px; text-align: center; font: 400 26px/34px "SegUIVar", "YaHeiUI"; color: #FFF; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 2px rgba(0, 0, 0, .9); }
+.dico.sel { background: rgba(255, 255, 255, .28); outline: 2px solid rgba(255, 255, 255, .55); outline-offset: -2px; }
 
-/* ── 主机桌面 ── */
-.wall { position: absolute; left: 0; top: 0; width: 1920px; height: 968px; overflow: hidden; background: var(--bg); }
-.wall .petal { position: absolute; border-radius: 50%; }
-.taskbar { position: absolute; left: 0; top: 904px; width: 1920px; height: 64px; background: var(--paper); }
-.tb-ico { position: absolute; top: 8px; width: 48px; height: 48px; border-radius: 6px; }
-.tb-ico svg { position: absolute; left: 6px; top: 6px; width: 36px; height: 36px; }
-.tb-ico.on { background: var(--ac-1); }
-.tb-run { position: absolute; left: 18px; top: 52px; width: 12px; height: 4px; border-radius: 2px; background: var(--ac); }
+/* 窗口（Windows 11：8px 圆角、标题栏 64px、大投影） */
+.win { position: absolute; background: var(--mica); border-radius: 8px; overflow: hidden; box-shadow: var(--sh); outline: 1px solid rgba(0, 0, 0, .12); }
+.win .bar { position: absolute; left: 0; top: 0; right: 0; height: 64px; }
+.win .bar img { position: absolute; left: 24px; top: 16px; width: 32px; height: 32px; }
+.win .bar .ti { position: absolute; left: 72px; top: 14px; font: 400 25px/36px "SegUIVar", "YaHeiUI"; color: var(--tx); }
+.win .ctl { position: absolute; top: 0; width: 92px; height: 64px; text-align: center; font: 400 24px/64px "FluentIcons"; color: var(--tx); }
+.win .body { position: absolute; left: 0; top: 64px; right: 0; bottom: 0; }
+.card { position: absolute; background: var(--card); border-radius: 8px; outline: 1px solid var(--stroke); outline-offset: -1px; }
+.btn { position: absolute; height: 64px; border-radius: 8px; font: 400 26px/62px "SegUIVar", "YaHeiUI"; text-align: center; background: var(--card); color: var(--tx); outline: 1px solid var(--stroke2); outline-offset: -1px; }
+.btn.pri { background: var(--ac); color: #FFF; outline-color: var(--ac-2); }
+.t-h { font: 600 40px/52px "SegUIVar", "YaHeiUI"; color: var(--tx); }
+.t-b { font: 400 28px/40px "SegUIVar", "YaHeiUI"; color: var(--tx); }
+.t-s { font: 400 26px/36px "SegUIVar", "YaHeiUI"; color: var(--tx2); }
 
-/* 桌面图标：图形 88px，下面一行名字 */
-.dico { position: absolute; width: 184px; height: 140px; border-radius: 8px; }
-.dico svg { position: absolute; left: 48px; top: 6px; width: 88px; height: 88px; }
-.dico .lb { position: absolute; left: 0; top: 96px; width: 184px; text-align: center; font: 500 30px/40px "Inter", "Sans SC"; color: var(--ink); }
-.dico.onblue .lb { color: var(--paper); }
-.dico.sel { background: var(--ac-2); }
-.dico.onblue.sel { background: var(--ac-3); }
+/* 沙盒窗口：标题栏与里面的桌面、任务栏都是真实截图 */
+.sbx { position: absolute; border-radius: 8px; overflow: hidden; box-shadow: var(--sh); background: #000; }
+.sbx .tbar { position: absolute; left: 0; top: 0; right: 0; height: 64px; background: #202020; }
+.sbx .desk { position: absolute; left: 0; top: 64px; right: 0; bottom: 78px; background-image: url("../win/shot-sandbox.png"); background-position: 0 -64px; }
+.sbx .itb { position: absolute; left: 0; right: 0; bottom: 0; height: 78px; background: #EEF3F9; }
+.sbx .boot { position: absolute; left: 0; top: 64px; right: 0; bottom: 0; background: #000; }
+.sbx .dim { position: absolute; left: 0; top: 64px; right: 0; bottom: 0; background: #191919; }
 
-/* 图标的着色 */
-.f-ink { fill: var(--ink); } .f-ac { fill: var(--ac); } .f-paper { fill: var(--paper); } .f-bg { fill: var(--bg); }
-.f-ac1 { fill: var(--ac-1); } .f-ac2 { fill: var(--ac-2); } .f-ink1 { fill: var(--ink-1); } .f-ink2 { fill: var(--ink-2); } .f-dim { fill: var(--dim); }
-.s-ink { stroke: var(--ink); fill: none; } .s-ac { stroke: var(--ac); fill: none; } .s-paper { stroke: var(--paper); fill: none; }
+/* 光标、点击、按键 */
+.cursor { position: absolute; left: 0; top: 0; width: 38px; height: 56px; z-index: 40; }
+.ring { position: absolute; left: 0; top: 0; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(0, 95, 184, .28); z-index: 39; }
+.keys { position: absolute; display: flex; gap: 12px; align-items: center; z-index: 41; font: 600 30px/1 "SegUIVar"; color: var(--tx); }
+.keys b { display: block; padding: 12px 20px; background: var(--card); border-radius: 8px; box-shadow: 0 2px 0 #C8C8C8, var(--sh2); font-weight: 600; }
+.tip { position: absolute; padding: 10px 18px; background: #F9F9F9; color: var(--tx); border-radius: 8px; font: 400 26px/36px "SegUIVar", "YaHeiUI"; box-shadow: var(--sh2); outline: 1px solid var(--stroke); }
 
-/* ── 窗口：白色窗面、52px 标题栏、8px 圆角 ── */
-.win { position: absolute; background: var(--paper); border-radius: 8px; overflow: hidden; }
-.win.edge { outline: 2px solid var(--ink-2); outline-offset: -2px; }
-.win .bar { position: absolute; left: 0; top: 0; right: 0; height: 52px; background: var(--paper); }
-.win .bar .ti { position: absolute; left: 60px; top: 9px; font: 500 28px/34px "Inter", "Sans SC"; color: var(--ink); }
-.win .bar .ap { position: absolute; left: 16px; top: 12px; width: 28px; height: 28px; }
-.win .bar .ctl { position: absolute; top: 0; width: 64px; height: 52px; }
-.win .bar .ctl svg { position: absolute; left: 22px; top: 16px; width: 20px; height: 20px; }
-.win .body { position: absolute; left: 0; top: 52px; right: 0; bottom: 0; }
-.btn { position: absolute; height: 56px; border-radius: 6px; font: 500 30px/56px "Inter", "Sans SC"; text-align: center; background: var(--ink-1); color: var(--ink); }
-.btn.pri { background: var(--ac); color: var(--paper); }
+/* 注解：Windows 11 的提示卡片 */
+.note { position: absolute; padding: 18px 24px; background: rgba(252, 252, 252, .94); border-radius: 8px; box-shadow: var(--sh2); outline: 1px solid var(--stroke); font: 400 28px/40px "SegUIVar", "YaHeiUI"; color: var(--tx); white-space: normal; }
+.note b { font-weight: 600; color: var(--ac); }
 
-/* 沙盒窗口里的桌面 */
-.inner { position: absolute; background: var(--ac); overflow: hidden; }
-.inner .itb { position: absolute; left: 0; bottom: 0; width: 100%; height: 52px; background: var(--paper); }
-.netchip { position: absolute; top: 8px; height: 36px; padding: 0 14px 0 46px; border-radius: 6px; font: 500 28px/36px "Inter", "Sans SC"; color: var(--ink); background: var(--ink-1); }
-.netchip svg { position: absolute; left: 10px; top: 4px; width: 28px; height: 28px; }
-.netchip.off { background: var(--ink); color: var(--paper); }
+/* 进度、开关、复选框 */
+.prog { position: absolute; height: 8px; border-radius: 4px; background: var(--stroke); overflow: hidden; }
+.prog i { position: absolute; left: 0; top: 0; height: 8px; width: 0; background: var(--ac); border-radius: 4px; }
+.chk { position: absolute; width: 30px; height: 30px; border: 2px solid #333; background: #FFF; }
+.chk.on::after { content: "\E73E"; position: absolute; left: 3px; top: 2px; font: 400 22px/1 "FluentIcons"; color: #1A1A1A; }
 
-/* 光标、按键、提示 */
-.cursor { position: absolute; left: 0; top: 0; width: 40px; height: 56px; z-index: 40; }
-.ring { position: absolute; left: 0; top: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 4px solid var(--ac); z-index: 39; }
-.keys { position: absolute; display: flex; gap: 10px; align-items: center; font: 700 32px/1 "Inter"; color: var(--ink); z-index: 41; }
-.keys b { display: block; padding: 12px 18px; background: var(--paper); border-radius: 8px; outline: 3px solid var(--ink); outline-offset: -3px; font-weight: 700; }
-.keys i { font-style: normal; font-weight: 700; }
-.tip { position: absolute; padding: 10px 18px; background: var(--ink); color: var(--paper); border-radius: 6px; font: 500 30px/40px "Inter", "Sans SC"; }
+/* 记事本、终端 */
+.code { position: absolute; font-size: 28px; line-height: 40px; color: var(--tx); white-space: pre; }
+.term { position: absolute; background: #0C0C0C; border-radius: 8px; overflow: hidden; box-shadow: var(--sh); }
+.term .code { color: #CCCCCC; font-size: 26px; line-height: 36px; }
 
-/* 列表、开关、进度 */
-.row { position: absolute; height: 72px; border-radius: 6px; }
-.row .nm { position: absolute; left: 76px; top: 13px; font: 500 34px/46px "Inter", "Sans SC"; color: var(--ink); }
-.chk { position: absolute; left: 18px; top: 18px; width: 36px; height: 36px; border-radius: 6px; outline: 3px solid var(--ink); outline-offset: -3px; background: var(--paper); }
-.chk.on { background: var(--ac); outline-color: var(--ac); }
-.chk svg { position: absolute; left: 4px; top: 4px; width: 28px; height: 28px; }
-.gbar { position: absolute; height: 18px; border-radius: 9px; background: var(--ink-1); }
-.prog { position: absolute; height: 12px; border-radius: 6px; background: var(--ink-1); overflow: hidden; }
-.prog i { position: absolute; left: 0; top: 0; height: 12px; width: 0; background: var(--ac); border-radius: 6px; }
-.toggle { position: absolute; width: 112px; height: 56px; border-radius: 28px; background: var(--ink-2); }
-.toggle i { position: absolute; left: 8px; top: 8px; width: 40px; height: 40px; border-radius: 50%; background: var(--paper); }
+/* 原理图 */
+.tile { position: absolute; width: 64px; height: 64px; }
+.tile img { width: 64px; height: 64px; }
+.disk { position: absolute; height: 16px; border-radius: 8px; background: var(--stroke); overflow: hidden; }
+.disk i { position: absolute; left: 0; top: 0; height: 16px; background: var(--ac); border-radius: 8px; }
 
-/* 配置文件 */
-.code { position: absolute; font: 500 28px/38px "Mono", "Sans SC"; color: var(--ink); white-space: pre; }
-.code .tg { color: var(--dim); }
-.code .v { color: var(--ac); font-weight: 700; }
-.hl { position: absolute; height: 38px; background: var(--ac-1); border-radius: 4px; }
-
-/* 注解：一段说明贴在它讲的那一块旁边 */
-.note { position: absolute; font: 500 30px/40px "Inter", "Sans SC"; color: var(--ink); white-space: normal; }
-.note b { font-weight: 700; color: var(--ac); }
-.note.onink { color: var(--paper); }
-.note.onink b { color: var(--paper); }
-.note.dim { color: var(--dim); }
-
-/* 原理图：两列叠层、系统文件格 */
-.lay { position: absolute; border-radius: 8px; }
-.lay .lt { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); font: 700 38px/1.2 "Inter", "Sans SC"; }
-.tile { position: absolute; width: 56px; height: 56px; border-radius: 6px; }
-.tile.imm { background: var(--ink); }
-.tile.mut { background: var(--paper); outline: 5px solid var(--ink); outline-offset: -5px; }
-.tile.ref { background: var(--ink); }
-.tile.cpy { background: var(--ac); }
-.tile.slot { background: var(--paper); outline: 3px dashed var(--ink-2); outline-offset: -3px; }
-.disk { position: absolute; height: 56px; border-radius: 6px; background: var(--ink-1); overflow: hidden; }
-.disk i { position: absolute; left: 0; top: 0; height: 56px; background: var(--ac); }
-
-/* 常驻层：字幕带、秒尺、剩余秒数、右上角的沙盒状态 */
-.band { position: absolute; left: 0; top: 968px; width: 1920px; height: 112px; background: var(--ink); }
+/* 常驻层：字幕带、秒尺、剩余秒数、分段标签、右上角的沙盒状态 */
+.band { position: absolute; left: 0; top: 968px; width: 1920px; height: 112px; background: #101820; }
 .band svg { position: absolute; left: 0; top: 0; }
-.hud-l { position: absolute; left: 64px; top: 36px; display: flex; align-items: baseline; color: var(--ink); }
-.hud-l .n { font: 800 46px "Mono"; letter-spacing: -.02em; }
-.hud-l .u { font: 700 30px "Inter", "Sans SC"; margin-left: 10px; }
-.hud-r { position: absolute; left: 1500px; top: 28px; width: 360px; height: 84px; border-radius: 8px; background: var(--paper); }
-.hud-r svg { position: absolute; left: 18px; top: 20px; width: 44px; height: 44px; }
-.hud-r .a { position: absolute; left: 78px; top: 8px; font: 700 30px/36px "Inter", "Sans SC"; color: var(--ink); }
-.hud-r .b { position: absolute; left: 78px; top: 44px; font: 500 28px/34px "Inter", "Sans SC"; color: var(--dim); }
+.f-paper { fill: #FFFFFF; } .f-dim { fill: #5A6878; }
+.hud-l { position: absolute; left: 40px; top: 28px; display: flex; align-items: baseline; padding: 8px 18px; border-radius: 8px; background: rgba(249, 249, 249, .9); box-shadow: var(--sh2); color: var(--tx); }
+.hud-l .n { font: 600 40px/1 "SegUIVar"; font-variant-numeric: tabular-nums; }
+.hud-l .u { font: 400 26px "YaHeiUI"; margin-left: 8px; }
+.tabs { position: absolute; left: 660px; top: 28px; width: 600px; height: 64px; border-radius: 8px; background: rgba(249, 249, 249, .9); box-shadow: var(--sh2); }
+.tabs div { position: absolute; top: 0; width: 150px; height: 64px; text-align: center; font: 400 28px/62px "YaHeiUI"; color: var(--tx2); }
+.tabs div.on { color: var(--tx); font-weight: 700; }
+.tabs i { position: absolute; top: 52px; height: 5px; width: 40px; border-radius: 3px; background: var(--ac); }
+.hud-r { position: absolute; left: 1480px; top: 28px; width: 400px; height: 84px; border-radius: 8px; background: rgba(249, 249, 249, .9); box-shadow: var(--sh2); }
+.hud-r img { position: absolute; left: 18px; top: 18px; width: 48px; height: 48px; }
+.hud-r .a { position: absolute; left: 80px; top: 8px; font: 600 26px/34px "SegUIVar", "YaHeiUI"; color: var(--tx); }
+.hud-r .b { position: absolute; left: 80px; top: 42px; font: 400 26px/34px "SegUIVar", "YaHeiUI"; color: var(--tx2); }
 .hud-r .b.live { color: var(--ac); }
 
 #caption { bottom: 30px; height: 60px; z-index: 50; }
-#caption span { font-size: 40px; font-weight: 500; color: var(--paper); font-family: "Inter", "Sans SC"; }
-#caption em { font-style: normal; font-weight: 800; color: var(--paper); }
-.toggle.on { background: var(--ac); }
-.hud-l.oninv { color: var(--paper); }
-.row.hot { background: var(--ac-1); }
+#caption span { font: 400 40px "SegUIVar", "YaHeiUI"; color: #FFFFFF; }
+#caption em { font-style: normal; font-weight: 700; }
+.hot { background: #CCE8FF; }
+.dimtx { color: var(--tx3) !important; }

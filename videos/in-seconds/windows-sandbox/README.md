@@ -4,7 +4,9 @@
 
 ## 状态
 
-2026-12-05：第 2 稿已由 WaterRun 确认，全片配音完成，交出 preview-r1（`out/zh/preview-r1.mp4`，960×540、30fps，不入库）。本轮由 Claude Opus 5.5 担任制作方，兼做补充取证与改稿；首稿、取证与审片页由 GPT-6.2 Astra 完成。下一步等策划者看预览给意见。署名与阶段见 [project.json](project.json)。
+2026-12-05：按策划者看过 preview-r1 后的要求改为第 3 稿，交出 preview-r2（`out/zh/preview-r2.mp4`，960×540、30fps，不入库）。第 3 稿由 WaterRun 授权制作方自行改定后直接出预览，WaterRun 没有逐句看过；出正式片之前仍须过目。本轮制作方 Claude Opus 5.5。署名与阶段见 [project.json](project.json)。
+
+渲染依赖本机的 Windows 素材：先在 Windows 11 上运行 `tools/grab-win.ps1`，取得 `src/win/`（不入库）。
 
 ## 简报
 
@@ -21,36 +23,47 @@
 
 同日确认第 2 稿（「确认，按此稿配音」），音色要求「做HTML我选择」，在选声页上选定「V1 暖声女声」。
 
+看过 preview-r1 后的原话（依次）：
+
+> Windows 11 Windows沙盒 包括壁纸等 都使用真实的 直接从我电脑取得各个素材资源 用真实的 所有
+> 稿件要体现历史和简单原理 不用和我确认自己改给我新版本preview
+> 原理不是更qian 是现在有点跟不上
+> 功能 上手 原理 历史书 ／ 没有书
+> 是所有的素材, 能用真的用真的 界面也是仿真的来
+> 动画也是Win11风格 界面也是
+> 不要用截图 直接取素材 取不到模仿
+
+据此：全片按「功能 → 上手 → 原理 → 历史」四段；素材取本机的真实文件，取不到的按 Windows 11 仿制，不用截图；原理一段放慢、逐步推进；补上历史。这些要求优先于系列与仓库的缺省做法（平涂、自定调色板、只用仓库字体、配乐与音效全部合成），对应的 `check.style` 项为本片关闭，见「设计」。
+
 沿用片单中尚未开工的 Windows 沙盒条目，由原订 128 秒调整为 100 秒，只做中文。面向会复制文件、试装软件，第一次用沙盒的 Windows 用户。核心问题是「怎样试用一个工具，关窗后哪些东西会留下？」标题中的「便携」落在免备镜像、随用随开的体验上。
 
 第 2 稿的路线：开头问试装在哪里；版本、虚拟化、勾选功能、打开；窗口里的 Windows 有自己的内核，却不用另下一份 Windows——共用主机的系统文件、只给会改动的备干净副本，装好约 500 MB；复制进去试装、解出照片，关窗删除，重开全新；最后用配置文件断网、映射文件夹，只读的改不了、可写的关窗后还在，结尾回答「关窗之后留下什么」。内存调度与完整配置语法留给延伸阅读。[事实与出处](research/FACTS.md)
 
 ## 设计
 
-第 2 轮（2026-12-05）推翻了首稿的「动态分镜」：首稿每句换一张静态卡片，像幻灯片。现在全片放在**同一张主机桌面**上（经验规则 F29）：
+第 3 轮（2026-12-05）：**仿真 Windows 11**，200% 缩放的浅色主题，界面文字与真机同大。
 
-- **桌面是常驻的主画面。** 左列是主机上的文件（文档、安装包、样片.zip，后来加上「素材」「带出」两个文件夹），底部是任务栏。沙盒窗口在右侧开、关、重开，三次会话各是一扇窗，右上角的仪表读出沙盒状态与这一次会话的运行时长。
-- **颜色只有两种含义。** 墨蓝 = 主机和留在主机上的东西；强调蓝 = 沙盒和只属于这一次沙盒的东西（窗里的桌面、沙盒的内核、干净副本）。
-- **开场**：安装包落到桌面，「发布者：未知」，一把文件撒满桌面再收回（只是担心）；片名是一扇从开始按钮里打开的窗，收进右上角成为仪表。
-- **启用**：版本表、固件开关（示意）、「Windows 功能」里勾选、整屏暗下去重启、开始菜单打开；步骤在桌面上累积。
-- **原理（kernel）**：窗口里的蓝色桌面铺满全屏，拆成两列叠层（桌面 / 内核 / 硬件虚拟化），中间升起一道墙；随后整组上移，下半演示 32 格系统文件：墨蓝格直接共用、5 个会改动的格换成蓝色干净副本，拼成的映像收进沙盒的桌面，再给出 30 MB → 约 500 MB 的磁盘条；讲完收回窗口。
-- **试装**：框选、Ctrl+C、Ctrl+V，装好、解出照片并在看图窗口里打开；关窗确认删除，东西一件件消失；重开只剩虚线空位，主机上的原件还在。
-- **边界**：会话 2 圈出「网络已连接」；记事本里写 .wsb，会话 3 断网启动；两条虚线把主机的「素材」「带出」映射进沙盒；只读的一边「拒绝访问」，可写的一边照片沿映射线回到主机，关窗后仍在；最后打开主机上的「带出」。
-- **镜头**不动：桌面是一块固定的屏幕，变化来自窗口与对象自己的动作（docs/guides/scenes.md 第 3 节）。各场景建了固定的镜头。
+- **素材**全部取自本机（[MATERIALS](research/MATERIALS.md)）：默认壁纸、系统与应用的 256 像素图标、Segoe UI Variable 与 Segoe Fluent Icons、`wsb --help` 的输出、系统提示音。截图只作仿制的对照，不上画面。
+- **界面**按 Windows 11 仿制：云母与亚克力的半透明底、8px 圆角、窗口投影、居中的任务栏与托盘、深色标题栏的「Windows Sandbox」窗口、深色的关闭确认框（文字照录真机）、经典样式的「Windows 功能」对话框、设置、开始菜单、记事本、终端。
+- **动画**用 Windows 11 的动效：窗口从 0.9 倍放大淡入（减速曲线）、关闭时缩小淡出，开始菜单从下方滑上，沙盒启动时先黑屏再出桌面，重启画面是转圈的点。
+- **结构**：顶部一排「功能 · 上手 · 原理 · 历史」标签，指示条随段落滑动；右上角是沙盒状态（第几次会话、运行多久、是否断网）。
+- **功能**在主机桌面上演：两个来路不明的文件、撒满又收回的担心；片名写在打开的沙盒桌面上；复制进去、装软件、解压出照片并用「照片」打开；关窗弹出确认框、删除；重开只剩虚线空位。
+- **上手**：设置里的版本表、固件开关（示意）、「Windows 功能」滚到沙盒并勾选、重启、开始菜单搜索打开、记事本写 .wsb、双击启动（断网、带出文件夹映射到桌面）。
+- **原理**放慢，每句一步：先问「为什么碰不到主机」（一个程序想走过去），再给两边各自的内核、硬件虚拟化与中间的墙（程序被挡回）；再问「Windows 从哪来」，划掉「另装一份」，用真实的 .dll/.sys 图标排出主机的系统文件，框选大多数直接共用、会改动的 5 个换成干净副本，拼成映像收进沙盒，给出 30 MB → 约 500 MB；最后演一遍「用过 → 关掉 → 从干净映像重新启动」。
+- **历史**：一条时间轴（2018.12 公布 · 2019.02 配置文件 · 2019 1903 · 2022 22H2 · 2024 24H2），讲到的节点下方换上大卡片与版本号，24H2 打开终端照录 `wsb --help`，最后是本机的沙盒应用版本。
+- **镜头**不动：屏幕就是一块固定的桌面。原理一段从沙盒窗口里的桌面铺开到全屏，历史与片尾淡入。
 
-取自 Windows 11 的 8px 圆角是对象自己的视觉语汇，本片 `check.style.no_radius` 因此关闭（标准第 2 节允许，理由即此）；阴影、渐变、模糊仍禁用。字号：片名 150、主陈述 60、正文 38、注解与文件名 30，全片最小 28。
+为策划者的要求关闭的检查：`check.style` 的 `flat`（Windows 11 的投影、亚克力与开始徽标的渐变）、`no_radius`（8px 圆角）、`palette`（壁纸、图标与系统色）、`fonts`（Windows 字体，界面文字里的「Microsoft」也会被这条规则拦下）。字号、对比度、静止、重叠等其余检查照旧。
 
-**声音**：音色由策划者在选声页上选定 V1 暖声女声（MiniMax `Chinese (Mandarin)_Warm_Bestie`，语速 1.06）。配乐沿用审片页的《开窗》方向重写为 `tools/music.py`：120 拍/分，Dmaj9 → Gmaj7 → Bm7 → Asus2，电钢琴两音应答贯穿；启用段加拨弦，原理段加低音最满，边界段加极轻的反拍，片尾收回主和弦。音效 120 余个、8 种，按动作含义分配（点击 tick、出现 pop、窗口 whoosh、结论 chime、拒绝访问 error）。
+**声音**：旁白 V1 暖声女声（MiniMax `Chinese (Mandarin)_Warm_Bestie`）。配乐 `tools/music.py`《开窗》，120 拍/分，四段各自的层次：原理一段收拢、铺底为主。混入三声本机的系统提示音（确认框、删除、重启回来）。程序合成的音效 120 余个。
 
 ## 复现
 
-在仓库根目录使用已安装的 Node、Chrome、Python、ffmpeg 与 npm 依赖；配音用仓库既有的 MiniMax 凭据配置，下次构建复用缓存。
-
 ```sh
-node kit/tools/tts.js videos/in-seconds/windows-sandbox          # 已确认的第 2 稿
+powershell -ExecutionPolicy Bypass -File videos/in-seconds/windows-sandbox/tools/grab-win.ps1   # 取本机素材到 src/win/（不入库）
+node kit/tools/tts.js videos/in-seconds/windows-sandbox
 node kit/tools/check.js videos/in-seconds/windows-sandbox
-node kit/tools/preview.js videos/in-seconds/windows-sandbox --lang zh --mix --round r1 --scale 0.5 --fps 30
-node videos/in-seconds/windows-sandbox/tools/voice-pick.js       # 选声页 out/audition/voices.html
+node kit/tools/preview.js videos/in-seconds/windows-sandbox --lang zh --mix --round r2 --scale 0.5 --fps 30
 ```
 
-源码从 [src/index.html](src/index.html) 进入：[script.js](src/js/script.js) 是文案，[parts.js](src/js/parts.js) 是图标、窗口、光标与全片时刻表，[desk.js](src/js/scenes/desk.js) 是桌面上的五段，[kernel.js](src/js/scenes/kernel.js) 是原理一段，[music.py](tools/music.py) 是配乐。首稿的审片页工具（`tools/audition.js`、`src/design/review.*`）随第 2 稿删除，见 git 历史。本片可编辑材料按 GPL-3.0-or-later 随仓库提供。
+`tools/capture-win.ps1` 截取本机的「Windows 功能」、沙盒窗口与关闭确认框作仿制的对照（会启动一次沙盒，结束时用 `wsb stop` 关掉）。`tools/voice-pick.js` 生成选声页。源码从 [src/index.html](src/index.html) 进入：[parts.js](src/js/parts.js) 是仿 Windows 11 的部件，场景在 `src/js/scenes/`（open 功能、setup 上手、kernel 原理、history 历史与片尾）。本片可编辑材料按 GPL-3.0-or-later 提供；`src/win/` 里的微软素材不在其列。

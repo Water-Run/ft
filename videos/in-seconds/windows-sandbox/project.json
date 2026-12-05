@@ -50,21 +50,9 @@
     "still_seconds": 2.5,
     "camera": true,
     "style": {
-      "flat": true,
+      "flat": false,
       "no_radius": false,
-      "no_emoji": true,
-      "palette": [
-        "132E4C",
-        "E9F3FA",
-        "005FB8",
-        "5D7489",
-        "FFFFFF"
-      ],
-      "fonts": [
-        "Sans SC",
-        "Inter",
-        "Mono"
-      ]
+      "no_emoji": true
     },
     "pace": {
       "en": {
@@ -81,7 +69,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "preview",
-  "next": "策划者看 preview-r1（out/zh/preview-r1.mp4）并给意见；读音待人耳核对多音字清单",
+  "next": "策划者看 preview-r2（out/zh/preview-r2.mp4）；第 3 稿正式成片前仍须 WaterRun 过目",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -96,7 +84,7 @@
         "name": "Claude Opus 5.5",
         "roles": [
           "补充取证",
-          "第 2 稿文案",
+          "第 2、3 稿文案",
           "视觉与场景",
           "配乐与音效"
         ]

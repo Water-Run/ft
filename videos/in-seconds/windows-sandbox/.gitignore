@@ -1,0 +1,2 @@
+# 从本机 Windows 取得的微软素材（壁纸、图标、字体），不随本仓库分发；由 tools/grab-win.ps1 重新取得
+src/win/

@@ -12,32 +12,32 @@
 | 配置 | [Use and configure Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-configure-using-wsb-file)，ms.date 2026-03-29 |
 | 内核团队 | [Windows Sandbox（Windows OS Platform Blog）](https://techcommunity.microsoft.com/blog/windowsosplatform/windows-sandbox/301849) 与 [Windows Sandbox - Config Files](https://techcommunity.microsoft.com/blog/windowsosplatform/windows-sandbox---config-files/354902) |
 
-## 逐句与画面
+## 逐句与画面（第 3 稿）
 
 | 句号或画面 | 经核对的陈述及适用条件 | 依据 |
 |---|---|---|
-| o1、桌面上的「发布者：未知」与撒满桌面又收回的文件 | 沙盒的用途之一是运行不可信的应用、首次试用新软件，免去在主机上安装再卸载。撒满桌面的文件是「担心弄乱电脑」的示意，没有发生。 | 总览：Running Untrusted Applications；Testing or demoing new software for the first time |
-| o2、片名 | 沙盒是用完即弃的虚拟机（disposable virtual machine）；所需的一切随受支持的 Windows 版本提供（Part of Windows）。「便携」指不必另备、维护一台虚拟机的系统安装。 | 总览：首段与 Part of Windows |
-| e1、版本表 | 专业版、企业版、教育版（含专业教育版/SE）支持；家庭版目前不支持。 | 总览：Windows edition and licensing requirements，及 Home 注记 |
-| e2、固件开关（示意）、「硬件虚拟化」注解 | 先决条件之一是在 BIOS 中启用虚拟化。注解的定义为自拟：CPU 自带的一组功能，让一台电脑能同时运行彼此隔离的系统；与总览「Uses hardware-based virtualization for kernel isolation」一致。 | 安装：Prerequisites；总览：Secure |
-| e3、「Windows 功能」对话框、重启 | 搜索「Turn Windows Features on or off」，选中 Windows Sandbox，确定，按提示重启。对话框里其他行画成灰条，不写名称。 | 安装：Installation 第 3 步 |
-| e4、开始菜单、窗口里的新桌面 | 从开始菜单找到并打开；启动只需几秒；每次运行都像全新安装的 Windows 一样干净。 | 安装：第 4 步；总览：Efficient、Pristine |
-| k1–k2、两列叠层与中间的墙、「内核」注解 | 沙盒依靠 Microsoft 虚拟机监控程序运行一个独立的内核，与主机隔离；基于硬件虚拟化。「内核」的定义为自拟的通用说法：操作系统最底层的部分，管理进程、内存和硬件。 | 总览：Secure |
-| k3、划掉的安装镜像 | 不需要另外下载或存放一份 Windows 来启动沙盒。 | 架构：Dynamically generated image（「without needing to download or store an extra copy of Windows」） |
-| k4–k6、系统文件格、「映像」注解 | 大多数系统文件不会改动，可直接与沙盒共用；少数会改动的文件不能共用，基础映像里放它们的干净副本；两部分合起来就是一套能启动的完整 Windows。格子的数目（32 格中 5 格）只是示意，不代表实际比例。 | 架构：Dynamically generated image |
-| k7、磁盘条 | 安装前，动态基础映像是 30 MB 的压缩包；安装后约占 500 MB 磁盘。 | 架构：Dynamically generated image 末段 |
-| t1 | 默认开启剪贴板重定向，可以在主机上复制文件、粘贴进沙盒窗口。 | 配置：默认属性 Clipboard redirection 及 Important 第 2 条 |
-| t2 | 可以在沙盒里安装应用、打开文件；主机上已装的软件在沙盒里没有，需要在里面单独安装。 | 配置：「You have the freedom to open files, install applications…」；总览第 2 段 |
-| t3、关闭确认框（示意） | 关闭沙盒时弹出对话框，确认删除沙盒中的全部内容。对话框文字为示意，不是逐字照录。 | 配置：「When you're finished experimenting, close the sandbox. A dialog box prompts you to confirm the deletion of all sandbox content.」 |
-| t4、重开后的空位 | 关闭会删除全部软件、文件与状态；每次启动都是新的实例。主机上的原件不受影响。 | 总览第 2 段、Disposable |
-| b1、「网络已连接 / 已断开」、配置文件 | 网络默认开启；可用 .wsb 配置文件的 `<Networking>Disable</Networking>` 关闭。配置文件是 XML，扩展名 .wsb，双击即按其设置启动。同一时间只能运行一个沙盒，所以画面上先关掉会话 2 再按配置文件启动。 | 配置：Networking、Create a configuration file；总览：「doesn't allow multiple instances」 |
-| b2、两条映射线、「映射」注解 | `<MappedFolders>` 把主机上的文件夹共享给沙盒；不写 SandboxFolder 时映射到沙盒用户的桌面。路径 `C:\素材`、`C:\带出` 是示意。 | 配置：Mapped folders（HostFolder、SandboxFolder） |
-| b3、「素材（只读）」与「拒绝访问」 | `ReadOnly` 为 true 时，沙盒对该文件夹只有读权限；读出压缩包、解出照片放到沙盒自己的桌面是允许的。「拒绝访问」提示为示意。 | 配置：Mapped folders（ReadOnly） |
-| b4–b5 | 可写的映射文件夹里，会话中的修改在沙盒关闭后保留；它就是主机上的那个文件夹。 | 配置：Mapped folders 的 Note |
-| 右上角的会话计时 | 只是画面里的读数，按旁白节奏走，不代表真实耗时。 | — |
+| o1、桌面上的「发布者：未知」与撒满又收回的文件 | 沙盒的用途之一是运行不可信的应用、首次试用新软件，免去在主机上安装再卸载。撒满桌面的文件是「担心弄乱电脑」的示意。 | 总览：Running Untrusted Applications；Testing or demoing new software |
+| o2、片名 | 沙盒是用完即弃的虚拟机（disposable VM）；所需的一切随受支持的 Windows 版本提供。「便携」指不必另备、维护一台虚拟机的系统安装。 | 总览：首段、Part of Windows |
+| f1 | 默认开启剪贴板重定向，可从主机复制文件粘贴进沙盒；可以在里面安装应用、打开文件。 | 配置：默认属性 Clipboard redirection；「You have the freedom to open files, install applications…」 |
+| f2、确认框 | 关闭时弹出对话框确认删除全部内容；关闭会删除全部软件、文件与状态，每次启动都是新的实例。确认框的文字照录本机（2026-12-05，Windows 沙盒应用 0.8.114.0）上的原文：「是否确定要关闭 Windows 沙盒?关闭 Windows 沙盒后，其所有内容都将被放弃并永久丢失。」窗口标题为「Windows Sandbox」，启动时窗里先是黑屏。 | 配置：close the sandbox… confirm the deletion；总览第 2 段；本机截图（research/_src/reference/，不入库） |
+| s1 | 专业版、企业版、教育版支持；家庭版目前不支持。 | 总览：Windows edition and licensing requirements |
+| s2、固件开关（示意）、「硬件虚拟化」注解 | 先决条件之一是在 BIOS 中启用虚拟化。注解为自拟定义，与「Uses hardware-based virtualization for kernel isolation」一致。 | 安装：Prerequisites；总览：Secure |
+| s3、「Windows 功能」对话框 | 搜索「Turn Windows Features on or off」，选中 Windows Sandbox，确定，按提示重启。对话框按本机的样式仿制；列表前五项名称照录本机，「Windows 沙盒」以下三项按 Windows 11 中文版的功能名，未在本机逐项核对。 | 安装：Installation 第 3 步 |
+| s4 | 从开始菜单打开；启动只需几秒。 | 安装：第 4 步；总览：Efficient |
+| s5、记事本与「网络已断开」 | 网络默认开启，可用 .wsb 的 `<Networking>Disable</Networking>` 关闭；`<MappedFolders>` 共享主机文件夹，不写 SandboxFolder 时映射到沙盒桌面；ReadOnly 缺省为 false。双击 .wsb 即按其设置启动。同一时间只能运行一个沙盒，所以画面先关上会话 3。 | 配置：Networking、Mapped folders、Create a configuration file；总览：multiple instances |
+| k1–k3、两列叠层与墙、「内核」注解 | 沙盒依靠 Microsoft 虚拟机监控程序运行独立的内核，与主机隔离；基于硬件虚拟化。「内核」为自拟的通用定义。 | 总览：Secure |
+| k4–k7、系统文件格、「映像」注解 | 不需要另外下载或存放一份 Windows；大多数系统文件不会改动，可直接共用；少数会改动的文件，基础映像里放干净副本；两部分合起来是一套能启动的完整 Windows。格子数目（32 格中 5 格）只是示意。图标是本机的 .dll、.sys、.iso 图标。 | 架构：Dynamically generated image |
+| k8 | 安装前，动态基础映像是 30 MB 的压缩包；安装后约占 500 MB 磁盘。 | 架构：Dynamically generated image 末段 |
+| k9 | 每次运行都像全新安装一样干净；基础映像里是干净副本。「所以总是全新的」把两条连起来，是本片的概括。 | 总览：Pristine、第 2 段；架构 |
+| h1、卡片「首次公布」 | 2018 年 12 月 18 日，Windows 内核团队发文介绍 Windows Sandbox，要求 Windows 10 专业版或企业版的预览版 18305 及以后。 | [内核团队，Windows Sandbox](https://techcommunity.microsoft.com/blog/windowsosplatform/windows-sandbox/301849)（2018-12-18） |
+| h2、卡片「正式提供」「.wsb 配置文件」 | 2019 年 2 月 21 日，团队发文介绍配置文件，可在预览版 18342 使用；安装文档要求 Windows 10 1903 或更高。1903 的发布历史从 2019 年 5 月开始（版本号 18362）。 | [Config Files](https://techcommunity.microsoft.com/blog/windowsosplatform/windows-sandbox---config-files/354902)（2019-02-21）；安装：Installation 第 1 步；[Windows 10 release information](https://learn.microsoft.com/en-us/windows/release-health/release-information)：Version 1903 |
+| 时间轴「2022 · 22H2」 | Windows 11 22H2 起，在沙盒内发起的重启会保留数据。 | 总览：Note |
+| h3、终端 | Windows 11 24H2 起提供命令行工具。终端里的输出照录本机 `wsb --help`（2026-12-05）。 | [Windows Sandbox command line](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-cli)；本机输出 src/win/wsb-help.txt（不入库） |
+| 时间轴右侧「本机 0.8.114」 | 本机 `Get-AppxPackage MicrosoftWindows.WindowsSandbox` 的版本为 0.8.114.0（2026-12-05）。 | 本机读数 |
+| 右上角的会话计时 | 画面里的读数，按旁白节奏走，不代表真实耗时。 | — |
 
 ## 文案边界
 
-- Windows 11 22H2 起，在沙盒内部发起的重启会保留数据；片中只演示关闭整个窗口并确认的情形。
-- 没有采纳内存节省比例、直接映射（direct map）、vGPU 与 24H2 起收件箱应用不可用等细节。
-- 「500 MB」只陈述映像本身，不与完整 Windows 的体积作数值比较（没有取证）。
+- 片中只演示关闭整个窗口并确认的情形；没有采纳内存共享（direct map）、vGPU 等细节。
+- 「500 MB」只陈述映像本身，不与完整 Windows 的体积作数值比较。
+- 任务管理器能否显示虚拟化状态，没有找到微软文档出处，所以 s2 用固件设置的示意画面。
