@@ -2,11 +2,11 @@
   "schema": 1,
   "languages": {
     "zh": {
-      "status": "pending",
-      "content_sha256": "f618ecab9894fb924613d5d9b9d2f6bd2c5e1de9feb2470c41caf56360863a25",
+      "status": "approved",
+      "content_sha256": "33bb4a815c61b64baa1c1a2c072b06df47dc98f3e99d7944428c44ed6579043f",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2026-12-05T10:09:00+08:00",
+      "evidence": "review/NOTES.md#2026-12-05-第-2-稿确认"
     }
   }
 }

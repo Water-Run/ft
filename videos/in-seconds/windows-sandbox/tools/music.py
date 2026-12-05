@@ -1,94 +1,113 @@
-"""本片原创配乐。三首分别用二音应答、错拍拨弦和慢拍键盘展开。"""
-import os
-import json
-from pathlib import Path
-import subprocess
-import sys
-
+"""本片原创配乐《开窗》：120 拍/分，一小节 2 秒，与画面的 0.25 秒网格同拍。
+电钢琴的两音应答贯穿全片；按场景加减层次：开场只有铺底与应答，启用一段加入八分音符的拨弦，
+原理一段（kernel）加入低音、拨弦最满，试装与边界两段保持中等密度、边界加一层极轻的节拍，片尾收回到铺底与应答，停在主和弦上。
+和声四小节一轮：Dmaj9 → Gmaj7 → Bm7 → Asus2。所有音由程序合成，随机数不参与。"""
 import numpy as np
 
-FADE = (0.15, 1.4)
-# MIDI 音高，每小节的和弦音在根音上叠加。
-SCORES = {
-    "window": (120, [50, 55, 47, 52], [0, 4, 7, 14], [(0, 7), (1.5, 14), (3, 11)]),
-    "layers": (96, [45, 53, 48, 55], [0, 3, 7, 10], [(0.5, 12), (1.25, 7), (2.5, 15), (3.25, 10)]),
-    "after": (72, [53, 50, 46, 48], [0, 5, 9, 12], [(0, 9), (2.5, 5)]),
+FADE = (0.4, 2.5)
+BPM = 120
+BEAT = 60 / BPM
+BAR = 4 * BEAT
+CHORDS = [[50, 57, 61, 64], [43, 55, 59, 62], [47, 54, 57, 62], [45, 52, 57, 59]]
+ROOTS = [38, 43, 47, 45]
+# 应答动机：（拍位，和弦里第几个音，八度）
+MOTIF = [(0, 3, 12), (1.5, 2, 12), (3, 1, 24)]
+LEVEL = {
+    "open":     dict(pad=0.7, key=1.0, pulse=0.0, bass=0.0, hat=0.0),
+    "enable":   dict(pad=0.8, key=0.85, pulse=0.45, bass=0.25, hat=0.0),
+    "kernel":   dict(pad=1.0, key=0.75, pulse=0.8, bass=0.75, hat=0.0),
+    "trial":    dict(pad=0.85, key=0.9, pulse=0.55, bass=0.55, hat=0.0),
+    "boundary": dict(pad=0.9, key=0.85, pulse=0.75, bass=0.7, hat=0.5),
+    "outro":    dict(pad=1.0, key=0.8, pulse=0.0, bass=0.3, hat=0.0),
 }
 
+
 def compose(ctx):
-    sr, samples, length = ctx["sr"], ctx["n"], ctx["total"]
-    name = ctx.get("audio", {}).get("direction", "window")
-    bpm, roots, intervals, motif = SCORES[name]
-    beat = 60 / bpm
-    stereo = np.zeros((2, samples), dtype=np.float32)
+    sr, n, total = ctx["sr"], ctx["n"], ctx["total"]
+    scenes = ctx["scenes"]
+    out = np.zeros((2, n), dtype=np.float32)
+    cache = {}
 
-    def note(start, duration, midi, gain, pan, timbre):
-        first = round(start * sr)
-        count = min(samples - first, round(duration * sr))
-        if count <= 0:
-            return
-        time = np.arange(count, dtype=np.float32) / sr
-        phase = 2 * np.pi * 440 * 2 ** ((midi - 69) / 12) * time
+    def level(t, layer):
+        cur = scenes[0]
+        for s in scenes:
+            if s["start"] <= t:
+                cur = s
+        a = LEVEL.get(cur["id"], LEVEL["trial"])[layer]
+        # 进入新场景的第一秒，从上一场的电平过渡过来
+        i = scenes.index(cur)
+        if i > 0 and t - cur["start"] < 1.0:
+            b = LEVEL.get(scenes[i - 1]["id"], LEVEL["trial"])[layer]
+            k = (t - cur["start"]) / 1.0
+            a = b + (a - b) * k
+        return a
+
+    def tone(midi, dur, timbre):
+        key = (midi, round(dur, 3), timbre)
+        if key in cache:
+            return cache[key]
+        m = int(dur * sr)
+        t = np.arange(m, dtype=np.float32) / sr
+        f = 440.0 * 2 ** ((midi - 69) / 12)
+        ph = 2 * np.pi * f * t
         if timbre == "pad":
-            wave = np.sin(phase) + .18 * np.sin(phase * 1.003)
-            env = np.minimum(1, time / .36) * np.exp(-time / (duration * 1.5))
-        elif timbre == "reed":
-            wave = np.sin(phase) + .22 * np.sin(phase * 3) + .08 * np.sin(phase * 5)
-            env = np.minimum(1, time / .09) * np.exp(-time / .75)
-        else:
-            ratio = 3.01 if name == "window" else 2
-            wave = np.sin(phase + (.68 * np.exp(-time / .13)) * np.sin(phase * ratio))
-            env = np.minimum(1, time / .012) * np.exp(-time / (.33 if name == "layers" else .66))
-        env *= np.minimum(1, np.maximum(0, duration - time) / .14)
-        signal = gain * env * wave
-        stereo[0, first:first+count] += signal * np.sqrt((1-pan)/2)
-        stereo[1, first:first+count] += signal * np.sqrt((1+pan)/2)
+            w = np.sin(ph) + 0.35 * np.sin(ph * 1.004) + 0.12 * np.sin(ph * 2.0)
+            env = np.minimum(1, t / 0.6) * np.minimum(1, (dur - t) / 0.8)
+        elif timbre == "key":     # 电钢琴：轻微的调频，起音清楚
+            w = np.sin(ph + 0.9 * np.exp(-t / 0.18) * np.sin(ph * 3.0))
+            env = np.minimum(1, t / 0.006) * np.exp(-t / 0.9)
+        elif timbre == "pulse":   # 拨弦：短促
+            w = np.sin(ph + 0.5 * np.exp(-t / 0.05) * np.sin(ph * 2.0))
+            env = np.minimum(1, t / 0.004) * np.exp(-t / 0.16)
+        elif timbre == "bass":
+            w = np.sin(ph) + 0.25 * np.sin(ph * 2)
+            env = np.minimum(1, t / 0.02) * np.exp(-t / 0.7)
+        else:                     # hat：高频的短音，用几个不成谐的正弦叠出来
+            w = sum(np.sin(2 * np.pi * fr * t) for fr in (7040, 8371, 9956, 11840)) / 4
+            env = np.minimum(1, t / 0.001) * np.exp(-t / 0.025)
+        env *= np.minimum(1, np.maximum(0, dur - t) / 0.03)
+        cache[key] = (w * env).astype(np.float32)
+        return cache[key]
 
-    for bar in range(int(np.ceil(length / (4 * beat)))):
-        start = bar * 4 * beat
-        section = start / length
-        root = roots[bar % len(roots)]
-        for i, step in enumerate(intervals):
-            if i < 3 or .32 <= section < .82:
-                note(start+.035*i, beat*4.3, root+step, .10, -.55+i*.32, "pad")
-        if .18 <= section < .82:
-            accents = (0, 2.5) if name == "layers" else (0,)
-            for offset in accents:
-                note(start+offset*beat, beat*1.7, root-12, .20, 0, "reed")
-        for i, (offset, step) in enumerate(motif):
-            if (section < .14 or section > .84) and i > 1:
+    def put(t0, midi, dur, gain, pan, timbre):
+        if gain <= 0.001:
+            return
+        a = int(t0 * sr)
+        if a >= n:
+            return
+        sig = tone(midi, dur, timbre)[: n - a] * gain
+        out[0, a:a + len(sig)] += sig * np.sqrt((1 - pan) / 2)
+        out[1, a:a + len(sig)] += sig * np.sqrt((1 + pan) / 2)
+
+    bars = int(np.ceil(total / BAR)) + 1
+    outro = next((s for s in scenes if s["id"] == "outro"), None)
+    for b in range(bars):
+        t0 = b * BAR
+        if t0 >= total:
+            break
+        last = outro is not None and t0 >= outro["start"] + 2 * BAR
+        ci = 0 if last else b % 4
+        ch, root = CHORDS[ci], ROOTS[ci]
+        # 铺底：一小节一个和弦
+        for i, m in enumerate(ch):
+            put(t0 + 0.02 * i, m, BAR + 0.4, 0.07 * level(t0, "pad"), -0.5 + i * 0.33, "pad")
+        # 应答：左右声道一来一回
+        for j, (beat, idx, octv) in enumerate(MOTIF):
+            if last and j > 0:
                 continue
-            note(start+offset*beat, beat*2.6, root+12+step, .22, (-.32,.42,0,.18)[i], "key")
-            if .48 <= section < .76:
-                note(start+(offset+.5)*beat, beat*1.8, root+step+12, .071, .55, "reed")
-    return stereo
-
-def demo(name, seconds, target, actions=()):
-    sr = 32000
-    samples = int(sr * seconds)
-    track = compose({"sr":sr, "n":samples, "total":seconds, "audio":{"direction":name}})
-    # 原创界面音：切换窗口是柔和的滑音，确认、复制与解压落在不同的音程。
-    notes = {"chime": (659, 988, .42), "tick": (1320, 990, .06), "pop": (600, 380, .15),
-             "blip": (440, 660, .13), "thud": (184, 106, .20), "whoosh": (220, 440, .34)}
-    for event in actions:
-        low, high, dur = notes[event["name"]]
-        t = np.arange(int(sr*dur)) / sr
-        tone = np.sin(2*np.pi*(low*t+(high-low)*t*t/(2*dur)))
-        if event["name"] == "chime":
-            tone = .65*np.sin(2*np.pi*low*t) + .35*np.sin(2*np.pi*high*t)
-        signal = tone * event["gain"] * .52 * np.minimum(1, t/.008) * np.exp(-5*t/dur)
-        at = round(event["time"]*sr)
-        pan = event["pan"]
-        track[:,at:at+len(t)] += np.outer([np.sqrt((1-pan)/2),np.sqrt((1+pan)/2)],signal)
-    ramp = np.minimum(1, np.arange(samples) / (.15*sr)) * np.minimum(1, np.arange(samples)[::-1] / (1.4*sr))
-    track *= .65 * ramp / np.max(np.abs(track))
-    subprocess.run([os.environ.get("LVS_FFMPEG") or "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-                    "-f", "f32le", "-ar", str(sr), "-ac", "2", "-i", "pipe:0", "-c:a", "libmp3lame",
-                    "-b:a", "112k", str(target)], input=track.T.astype("<f4").tobytes(), check=True)
-
-if __name__ == "__main__":
-    out = Path(sys.argv[1])
-    out.mkdir(parents=True, exist_ok=True)
-    for name in SCORES:
-        demo(name, 60, out / (name + ".mp3"))
-    demo("window", 100, out / "timeline.mp3", json.load(sys.stdin))
+            tt = t0 + beat * BEAT
+            put(tt, ch[idx] + octv - 12, 1.6, 0.16 * level(tt, "key"), (-0.35, 0.4, 0.0)[j], "key")
+        # 拨弦：八分音符，沿和弦音上下
+        pat = [0, 1, 2, 3, 2, 1, 2, 3]
+        for k in range(8):
+            tt = t0 + k * BEAT / 2
+            put(tt, ch[pat[k]] + 12, 0.3, (0.07 if k % 2 == 0 else 0.05) * level(tt, "pulse"), 0.25 if k % 2 else -0.25, "pulse")
+        # 低音：一、三拍
+        for beat in (0, 2.5):
+            tt = t0 + beat * BEAT
+            put(tt, root, 0.9, 0.22 * level(tt, "bass"), 0.0, "bass")
+        # 极轻的节拍：反拍
+        for k in range(4):
+            tt = t0 + (k + 0.5) * BEAT
+            put(tt, 0, 0.06, 0.05 * level(tt, "hat"), 0.3, "hat")
+    return out
