@@ -58,7 +58,7 @@
     {"slug": "differential-driveshaft", "series": "fuel-vehicle-tech", "title": {"zh": "差速器与传动轴"}},
     {"slug": "metro-design", "series": "design-languages", "title": {"zh": "Metro"}, "note": "Microsoft · Windows Phone 7 的设计语言"},
     {"slug": "spectrum", "series": "design-languages", "title": {"zh": "Spectrum", "en": "Spectrum"}, "status": "planned"},
-    {"slug": "carbon", "series": "design-languages", "title": {"zh": "Carbon Design"}, "note": "IBM · Carbon Design System"},
+    {"slug": "carbon", "series": "design-languages", "title": {"zh": "Carbon Design"}, "note": "IBM · Carbon Design System", "status": "in-progress"},
     {"slug": "material-3", "series": "design-languages", "title": {"zh": "Material 3"}, "note": "Google · Material Design"},
     {"slug": "fluent-2", "series": "design-languages", "title": {"zh": "Fluent 2"}, "note": "Microsoft · Fluent 2 Web。2026-11-07 策划者在 11W4 周安排中称本集为「FluentDesign」。"},
     {"slug": "ant-design", "series": "design-languages", "title": {"zh": "Ant Design"}, "note": "Ant Group · 企业级中后台设计体系"},
