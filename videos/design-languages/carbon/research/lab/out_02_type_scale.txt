@@ -1,0 +1,21 @@
+step  1 size 12 increment -
+step  2 size 14 increment 2
+step  3 size 16 increment 2
+step  4 size 18 increment 2
+step  5 size 20 increment 2
+step  6 size 24 increment 4
+step  7 size 28 increment 4
+step  8 size 32 increment 4
+step  9 size 36 increment 4
+step 10 size 42 increment 6
+step 11 size 48 increment 6
+step 12 size 54 increment 6
+step 13 size 60 increment 6
+step 14 size 68 increment 8
+step 15 size 76 increment 8
+step 16 size 84 increment 8
+step 17 size 92 increment 8
+steps=17
+min=12
+max=92
+matches_published=true

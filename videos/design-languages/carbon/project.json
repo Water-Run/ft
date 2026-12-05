@@ -1,0 +1,142 @@
+{
+  "slug": "carbon",
+  "layout": 2,
+  "license": "GPL-3.0-or-later",
+  "languages": [
+    "zh"
+  ],
+  "titles": {
+    "zh": "Carbon Design"
+  },
+  "stage": "review",
+  "next": "策划者确认文案并选定配音、配乐与视觉；确认后配全片",
+  "credits": {
+    "planner": "WaterRun",
+    "models": [
+      {
+        "name": "MiniMax M4",
+        "roles": [
+          "取证",
+          "文案",
+          "视觉设计",
+          "关键帧",
+          "配音试听",
+          "配乐小样",
+          "审片页"
+        ]
+      }
+    ],
+    "services": [
+      {
+        "name": "MiniMax speech-2.8-hd",
+        "roles": [
+          "配音试听 · Chinese (Mandarin)_Straightforward_Boy",
+          "配音试听 · Chinese (Mandarin)_Pure-hearted_Boy"
+        ]
+      },
+      {
+        "name": "音频理解工具 connector__matrix__audios_understand（模型未披露）",
+        "roles": [
+          "试听文件与配乐小样的听感核对"
+        ]
+      }
+    ],
+    "repository": "https://github.com/Water-Run/ft"
+  },
+  "voices": {
+    "zh": "zh-CN-YunyangNeural"
+  },
+  "rates": {
+    "zh": "+0%"
+  },
+  "tts": {
+    "engine": "minimax",
+    "model": "speech-2.8-hd",
+    "voice": {
+      "zh": "Chinese (Mandarin)_Straightforward_Boy"
+    },
+    "speed": {
+      "zh": 1.05
+    }
+  },
+  "asr_prompts": {
+    "zh": "以下是普通话的讲解。"
+  },
+  "review": {
+    "required": true,
+    "reviewer": "WaterRun"
+  },
+  "render": {
+    "fps": 60,
+    "mb": 4
+  },
+  "audio": {
+    "music": "tools/music.py",
+    "mood": "pulse",
+    "music_db": -21,
+    "duck_db": 9,
+    "sfx_db": -8
+  },
+  "check": {
+    "caption_width": {
+      "zh": 26,
+      "en": 44
+    },
+    "max_cue_seconds": 6,
+    "min_font": 22,
+    "margin": 60,
+    "still_seconds": 3,
+    "camera": true,
+    "style": {
+      "flat": true,
+      "no_radius": true,
+      "palette": [
+        "000000",
+        "001141",
+        "001D6C",
+        "002D9C",
+        "0043CE",
+        "0050E6",
+        "009D9A",
+        "0F62FE",
+        "1192E8",
+        "161616",
+        "198038",
+        "24A148",
+        "262626",
+        "292929",
+        "333333",
+        "393939",
+        "42BE65",
+        "4589FF",
+        "474747",
+        "525252",
+        "6F6F6F",
+        "78A9FF",
+        "8A3FFC",
+        "8D8D8D",
+        "A6C8FF",
+        "A8A8A8",
+        "C6C6C6",
+        "D02670",
+        "D0E2FF",
+        "DA1E28",
+        "E0E0E0",
+        "E8E8E8",
+        "EDF5FF",
+        "F1C21B",
+        "F4F4F4",
+        "FA4D56",
+        "FF832B",
+        "FF8389",
+        "FFFFFF"
+      ],
+      "fonts": [
+        "IBM Plex Sans",
+        "IBM Plex Sans SC",
+        "IBM Plex Mono"
+      ],
+      "no_emoji": true
+    }
+  }
+}

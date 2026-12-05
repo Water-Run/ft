@@ -1,0 +1,1 @@
+# 第三方字体：由 tools/fetch_fonts.py 下载并校验，放在仓库的 assets/fonts/（本机依赖目录，根 .gitignore 已忽略），不入库

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Carbon Design · 关键帧</title>
+<!--
+  设计探索页：一套视觉方向的 8 张关键帧（k=1…8）。
+  看单张：node kit/tools/look.js videos/design-languages/carbon --url "/design/keyframes.html?k=1" --size 1920x1080
+  k=1 标题 · 2 按钮与令牌 · 3 时间线 · 4 网格 · 5 字号阶梯 · 6 四套主题的令牌 · 7 构件 · 8 收束
+  颜色、字号阶梯、构件名单、版本日期都读自 ../js/data.js；排版按 Carbon 的视频网格（8 栏、30 px 一档、边距 60）
+  与字号阶梯（整体 ×2，中文取 95%）。部件按令牌与规范数值重绘，是示意，不是真实产品界面的截图。
+-->
+<style>
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/IBMPlexSans-Light.ttf"); font-weight: 300; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/IBMPlexSans-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/IBMPlexSans-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "IBM Plex Sans SC"; src: url("/fonts/IBMPlexSansSC-Light.ttf"); font-weight: 300; }
+@font-face { font-family: "IBM Plex Sans SC"; src: url("/fonts/IBMPlexSansSC-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "IBM Plex Sans SC"; src: url("/fonts/IBMPlexSansSC-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-Regular.ttf"); font-weight: 400; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+body { font-family: "IBM Plex Sans", "IBM Plex Sans SC"; font-weight: 400; color: var(--text-primary); -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+#bg, #frame { position: absolute; inset: 0; }
+#bg { background: var(--background); }
+.t-white, .t-g10, .t-g90, .t-g100 { color: var(--text-primary); }   /* 主题作用域里重新取色：否则会沿用 body 上已经算好的浅色主题字色 */
+.abs { position: absolute; white-space: nowrap; }
+.t { font-size: var(--fs); }
+.cjk { font-size: calc(var(--fs) * .95); }
+.mono { font-family: "IBM Plex Mono", "IBM Plex Sans SC"; }
+.light { font-weight: 300; }
+.sb { font-weight: 600; }
+.sec { color: var(--text-secondary); }
+.on { color: var(--interactive); }
+sub { font-size: .75em; }
+
+/* 字幕条：y 960–1080，$layer-01 */
+#caption { position: absolute; left: 0; right: 0; top: 960px; height: 120px; background: var(--layer-01); border-top: 2px solid var(--border-subtle-00); display: flex; align-items: center; justify-content: center; }
+#caption span { font-size: 38px; line-height: 60px; white-space: nowrap; color: var(--text-primary); }
+
+/* 章节页眉：片名、章节、进度 */
+.hd-name { font-weight: 600; }
+.hd-chap { color: var(--text-secondary); }
+.hd-bars i { position: absolute; top: 0; width: 60px; height: 4px; background: var(--border-subtle-01); }
+.hd-bars i.on { background: var(--interactive); }
+
+/* 按钮：高 120（30 × 4）或 90（30 × 3），左内边距 30 */
+.btn { display: block; border: 2px solid transparent; text-align: left; padding: 0 30px; }
+.btn-primary { background: var(--button-primary); color: var(--white); }
+.btn-secondary { background: var(--button-secondary); color: var(--white); }
+.btn-tertiary { background: transparent; border-color: var(--button-tertiary); color: var(--button-tertiary); }
+.sw { border: 2px solid var(--border-subtle-01); }
+.tag { display: inline-block; height: 60px; line-height: 60px; padding: 0 30px; background: var(--border-subtle-00); color: var(--text-primary); }
+
+/* 网格示意 */
+.band { background: var(--highlight); }
+.rline { background: var(--border-subtle-00); }
+
+/* 构件示意 */
+.field { background: var(--field-01); border-bottom: 2px solid var(--border-strong-01); }
+.tbl .tr { display: flex; height: 60px; line-height: 58px; border-bottom: 2px solid var(--border-subtle-01); }
+.tbl .th { background: var(--layer-01); font-weight: 600; }
+.tbl .tr span { flex: 1 1 0; padding: 0 15px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="frame"></div>
+  <div id="caption"><span></span></div>
+</div>
+<script src="../js/data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.CARBON;
+  var K = parseInt(new URLSearchParams(location.search).get('k') || '1', 10);
+
+  // ── 令牌 → CSS 变量：四套主题各一组，.t-主题 作用域里覆盖 ──
+  function themeCss(t) {
+    var s = '.t-' + t + '{', o = C.themes[t].tokens, b = C.buttons[t];
+    Object.keys(o).forEach(function (k) { s += '--' + k + ':' + o[k].value + ';'; });
+    Object.keys(b).forEach(function (k) { s += '--' + k + ':' + b[k].value + ';'; });
+    return s + '}';
+  }
+  var css = '';
+  Object.keys(C.palette).forEach(function (k) { css += ':root{--' + k.replace('.', '-') + ':' + C.palette[k] + '}'; });
+  ['white', 'g10', 'g90', 'g100'].forEach(function (t) { css += themeCss(t); });
+  C.scale.sizes.forEach(function (s) { css += '.s' + s + '{--fs:' + s * 2 + 'px}'; });   // 字号阶梯整体 ×2
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  document.body.className = 't-white';
+
+  // ── 版面助手：视频网格 8 栏、栏距 240、栏宽 120、边距 60；30 px 一档 ──
+  function col(k) { return 60 + 240 * k; }
+  function el(x, y, cls, html, style) { return '<div class="abs ' + (cls || '') + '" style="left:' + x + 'px;top:' + y + 'px;' + (style || '') + '">' + (html || '') + '</div>'; }
+  function tx(x, y, cls, html, lh, style) { return el(x, y, 't ' + cls, html, 'line-height:' + lh + 'px;' + (style || '')); }
+  function chip(x, y, cls, html, lh) { return tx(x, y, cls, html, lh, 'background:var(--background);padding-right:15px'); }
+  function btn(kind, label, o) {
+    o = o || {};
+    var h = o.h || 120;
+    return '<div class="btn btn-' + kind + ' t ' + (o.s || 's20') + ' cjk" style="width:' + (o.w || 150) + 'px;height:' + h + 'px;line-height:' + (h - 4) + 'px">' + label + '</div>';
+  }
+  function header(no, title, idx) {
+    var bars = '', i;
+    for (i = 0; i < 7; i++) bars += '<i class="' + (i <= idx ? 'on' : '') + '" style="left:' + (1350 + 75 * i) + 'px"></i>';
+    return tx(60, 60, 's16 hd-name', 'Carbon Design', 60) +
+      '<div class="abs t s16 cjk hd-chap" style="right:630px;top:60px;line-height:60px"><span class="mono">' + no + '</span> ' + title + '</div>' +
+      '<div class="abs hd-bars" style="left:0;top:88px;width:1920px;height:4px">' + bars + '</div>' +
+      el(60, 120, '', '', 'width:1800px;height:2px;background:var(--border-subtle-00)');
+  }
+  function themePanel(theme, x, y, h, name, v, zh) {
+    var s = '<div class="abs t-' + theme + '" style="left:' + x + 'px;top:' + y + 'px;width:840px;height:' + h + 'px;background:var(--background);border:2px solid var(--border-subtle-01)">' +
+      tx(30, 30, (zh ? 's16 cjk sec' : 'mono s16 sec'), name, 60) + el(345, Math.round((h / 2 - 60) / 15) * 15, '', btn('tertiary', '按钮'));
+    if (v) s += el(30, h - 120, 'sw', '', 'width:60px;height:60px;background:var(--button-tertiary)') +
+      tx(120, h - 130, 'mono s16', '$button-tertiary', 40) + tx(120, h - 90, 'mono s16 sec', v, 40);
+    return s + '</div>';
+  }
+
+  // ── 1 标题 ──
+  function k1() {
+    return tx(60, 60, 's16 cjk sec', '设计语言与视觉规范', 60) +
+      tx(60, 270, 's92 light', 'Carbon Design', 210) +
+      el(60, 510, '', '', 'width:240px;height:4px;background:var(--interactive)') +
+      tx(60, 570, 's28 cjk', 'IBM 的开源设计系统', 90);
+  }
+
+  // ── 2 按钮与令牌：同一个名字，两套主题里两个值 ──
+  function k2() {
+    return themePanel('white', 60, 150, 480, '浅色界面', C.buttons.white['button-tertiary'].value, true) +
+      themePanel('g100', 1020, 150, 480, '深色界面', C.buttons.g100['button-tertiary'].value, true) +
+      el(60, 690, '', '<span class="mono t s24">color: $button-tertiary;</span>', 'width:1800px;height:120px;line-height:120px;text-align:center;background:var(--layer-01)');
+  }
+
+  // ── 3 时间线 ──
+  function k3() {
+    var h = header('01', '来历', 0);
+    h += tx(60, 150, 's16 cjk sec', 'Carbon 的基础', 40) + tx(60, 195, 's42 cjk light', 'IBM 设计语言', 120);
+    h += '<div class="abs" style="left:60px;top:345px;display:flex;gap:30px">' + ['色彩', '字号阶梯', '网格'].map(function (t) { return '<div class="tag t s16 cjk">' + t + '</div>'; }).join('') + '</div>';
+    var ev = [
+      { c: 0, y: '2015', t: '第一行代码', d: '2015-06-10' },
+      { c: 1, y: '2017', t: 'Plex 开源', d: '2017-10-03' },
+      { c: 2, y: '2019', t: '第 10 版 · 16 栏', d: '2019-03-29' },
+      { c: 4, y: '2022', t: '第 11 版 · 明暗模式', d: '2022-03-31 成为主版本' },
+      { c: 6, y: '2024', t: 'Plex 简体中文', d: '2024-12-03' },
+    ];
+    h += el(60, 660, '', '', 'width:1800px;height:2px;background:var(--border-strong-01)');
+    ev.forEach(function (e) {
+      var x = col(e.c);
+      h += tx(x, 540, 's32 light', e.y, 90) + el(x, 630, '', '', 'width:4px;height:60px;background:var(--interactive)') +
+        tx(x, 720, 's16 cjk sec', e.t, 60) + tx(x, 780, 'mono s16 sec', e.d, 40);
+    });
+    return h;
+  }
+
+  // ── 4 网格：整幅画面就是一张 8 栏 × 32 行的视频网格 ──
+  function k4() {
+    var g = C.grid.video, h = '', i;
+    for (i = 0; i < g.columns; i++) h += el(col(i), g.topPad, 'band', '', 'width:' + g.content + 'px;height:' + g.contentH + 'px');
+    for (i = 0; i <= g.rows; i++) h += el(g.pad, g.topPad + i * g.step, 'rline', '', 'width:' + (g.width - 2 * g.pad) + 'px;height:1px');
+    h += header('03', '网格', 2);
+    h += '<div class="abs t mono s16" style="right:60px;top:150px;line-height:60px;background:var(--background);padding-left:15px">1920 × 1080 · 8 栏 · 32 行</div>';
+    h += tx(60, 270, 's92 light', 'Carbon Design', 210);
+    h += chip(60, 540, 's16 cjk sec', '栏宽 120 · 栏距 120 · 边距 60 · 每 30 px 一档', 60);
+    // 放大镜：一格 30 px，里面 4 × 4 个 7.5 px
+    h += el(1500, 630, '', '', 'width:30px;height:30px;border:2px solid var(--interactive)');
+    h += el(1514, 660, '', '', 'width:2px;height:30px;background:var(--interactive)');
+    var s = '<div class="abs" style="left:1500px;top:690px;width:240px;height:240px;background:var(--background);border:2px solid var(--interactive)">';
+    for (i = 1; i < 16; i++) {
+      var strong = i % 4 === 0 ? 'border-strong-01' : 'border-subtle-01';
+      s += '<i class="abs" style="left:' + (i * 15 - (i % 4 === 0 ? 1 : 0)) + 'px;top:0;width:1px;height:240px;background:var(--' + strong + ')"></i>';
+      s += '<i class="abs" style="left:0;top:' + (i * 15 - (i % 4 === 0 ? 1 : 0)) + 'px;width:240px;height:1px;background:var(--' + strong + ')"></i>';
+    }
+    s += '</div>';
+    h += s + '<div class="abs t mono s16" style="right:450px;top:720px;line-height:40px;background:var(--background);padding-left:15px">30 px = 7.5 px × 4</div>' +
+      '<div class="abs t s16 cjk sec" style="right:450px;top:770px;line-height:40px;background:var(--background);padding-left:15px">放大 2 倍</div>';
+    return h;
+  }
+
+  // ── 5 字号阶梯：17 级 A 排在同一条基线上 ──
+  function k5() {
+    var h = header('04', '字体', 3);
+    h += tx(60, 150, 'mono s20', 'X<sub>n</sub> = X<sub>n−1</sub> + { INT[(n − 2) / 4] + 1 } × 2', 60);
+    h += '<div class="abs t mono s16 sec" style="right:60px;top:150px;line-height:60px">12 → 92 px · 17 级</div>';
+    h += '<div id="stair" class="abs" style="left:0;top:0;width:0;height:0"></div>';
+    h += '<div class="abs" style="left:60px;top:750px;width:240px;height:120px;border:2px solid var(--border-subtle-01);padding:0 30px;line-height:116px"><span class="t s48">Ag</span></div>';
+    h += '<div class="abs" style="left:360px;top:750px;width:300px;height:120px;border:2px solid var(--border-subtle-01);padding:0 30px;line-height:116px"><span class="t s48 cjk">汉字</span></div>';
+    h += tx(60, 890, 'mono s16', '96 px', 40) + tx(360, 890, 'mono s16', '91.2 px', 40) + tx(690, 790, 'mono s16 sec', '行高 120', 40);
+    h += tx(1020, 750, 's20 cjk sb', '中文、日文、韩文', 60) + tx(1020, 820, 's16 cjk sec', '字号取默认的 95%，行高不变。', 60);
+    return h;
+  }
+  function stair() {
+    var host = document.getElementById('stair'), sizes = C.scale.sizes, base = 540, i, x;
+    // 基线在行框顶下方多少 em：量一次
+    var probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;left:0;top:0;font-size:100px;line-height:normal;visibility:hidden';
+    probe.innerHTML = 'A<i style="display:inline-block;width:0;height:0"></i>';
+    host.appendChild(probe);
+    var ratio = (probe.lastChild.getBoundingClientRect().top - probe.getBoundingClientRect().top) / 100;
+    probe.remove();
+    var items = sizes.map(function (s) {
+      var d = document.createElement('div');
+      d.className = 'abs';
+      d.style.cssText = 'font-size:' + s * 2 + 'px;line-height:normal;top:' + (base - ratio * s * 2) + 'px;left:0;visibility:hidden';
+      d.textContent = 'A';
+      host.appendChild(d);
+      return d;
+    });
+    var w = items.map(function (d) { return d.getBoundingClientRect().width; });
+    var sum = w.reduce(function (a, b) { return a + b; }, 0), gap = 30;
+    [30, 37.5, 45, 52.5, 60].forEach(function (g) { if (sum + g * (sizes.length - 1) <= 1800) gap = g; });
+    var xs = [];
+    x = 60;
+    items.forEach(function (d, i) {
+      d.style.left = x + 'px'; d.style.visibility = 'visible'; xs.push(x);
+      host.insertAdjacentHTML('beforeend', tx(x, base - ratio * sizes[i] * 2 - 40, 'mono s14 sec', String(sizes[i]), 30));
+      x += w[i] + gap;
+    });
+    for (i = 0; i < 4; i++) {
+      var a = xs[4 * i], b = xs[4 * i + 3] + w[4 * i + 3], line = 'background:var(--border-strong-01)';
+      host.insertAdjacentHTML('beforeend',
+        el(a, base + 30, '', '', 'width:' + (b - a) + 'px;height:2px;' + line) +
+        el(a, base + 15, '', '', 'width:2px;height:15px;' + line) + el(b - 2, base + 15, '', '', 'width:2px;height:15px;' + line) +
+        '<div class="abs t mono s16 sec" style="left:' + a + 'px;top:' + (base + 45) + 'px;width:' + (b - a) + 'px;line-height:40px;text-align:center">+' + (2 + 2 * i) + '</div>');
+    }
+  }
+
+  // ── 6 令牌：四套主题，同一个名字取不同的值 ──
+  function k6() {
+    var h = header('05', '色彩与令牌', 4), toks = ['background', 'layer-01', 'layer-02', 'text-primary', 'text-secondary', 'link-primary'];
+    ['white', 'g10', 'g90', 'g100'].forEach(function (t, i) {
+      var th = C.themes[t];
+      h += '<div class="abs t-' + t + '" style="left:' + col(i * 2) + 'px;top:150px;width:360px;height:690px;background:var(--background);border:2px solid var(--border-subtle-01)">' +
+        tx(30, 30, 's24 sb', th.name, 60);
+      toks.forEach(function (k, j) {
+        var y = 120 + j * 90, tk = th.tokens[k];
+        h += tx(30, y, 'mono s14', '$' + k, 40) +
+          el(30, y + 45, 'sw', '', 'width:36px;height:36px;background:' + tk.value) +
+          tx(90, y + 45, 'mono s14 sec', tk.ref || tk.value, 36);
+      });
+      h += '</div>';
+    });
+    h += tx(60, 870, 's16 cjk sec', '令牌写的是角色，不是具体的颜色：同一个名字，在四套主题里取不同的值。', 60);
+    return h;
+  }
+
+  // ── 7 构件：四个示意 + 41 个稳定构件 ──
+  function k7() {
+    var h = header('06', '构件', 5);
+    h += el(60, 150, '', btn('primary', '保存', { h: 90, s: 's16' }) + '<div style="height:30px"></div>' + btn('secondary', '取消', { h: 90, s: 's16' }) + '<div style="height:30px"></div>' + btn('tertiary', '重置', { h: 90, s: 's16' }));
+    h += '<div class="abs" style="left:540px;top:150px;width:360px"><div class="t s16 cjk sec" style="line-height:40px;margin-bottom:15px">名称</div><div class="field t s16" style="height:90px;line-height:88px;padding:0 30px">Carbon</div></div>';
+    var rows = [['名称', '类型'], ['按钮', '操作'], ['输入框', '表单'], ['表格', '数据'], ['弹窗', '反馈']];
+    h += '<div class="abs tbl" style="left:1020px;top:150px;width:360px">' + rows.map(function (r, i) { return '<div class="tr' + (i ? '' : ' th') + '"><span class="t s16 cjk">' + r[0] + '</span><span class="t s16 cjk">' + r[1] + '</span></div>'; }).join('') + '</div>';
+    h += '<div class="abs" style="left:1500px;top:150px;width:360px;height:330px;background:var(--layer-01);border:2px solid var(--border-subtle-01)">' +
+      tx(30, 30, 's20 cjk sb', '确认', 60) + tx(30, 120, 's16 cjk', '确定要保存吗？', 60) +
+      '<div class="abs" style="left:30px;top:210px;display:flex;gap:30px">' + btn('primary', '确定', { h: 90, s: 's16', w: 135 }) + btn('secondary', '取消', { h: 90, s: 's16', w: 135 }) + '</div></div>';
+    ['Button', 'Text input', 'Data table', 'Modal'].forEach(function (t, i) { h += tx(col(i * 2), 495, 'mono s16 sec', t, 40); });
+    h += '<div class="abs t s16 cjk sec" style="right:60px;top:535px;line-height:60px">四个构件按令牌与规范数值重绘，是示意</div>';
+    h += tx(60, 535, 's20 cjk sb', '41 个稳定构件', 60);
+    C.components.forEach(function (n, i) { h += tx(col(Math.floor(i / 11) * 2), 600 + (i % 11) * 30, 's14' + (n === 'Button' ? ' sb on' : ' sec'), n, 30); });
+    return h;
+  }
+
+  // ── 8 收束：回到那个按钮 ──
+  function k8() {
+    var h = header('07', '收束', 6);
+    h += themePanel('white', 60, 150, 330, 'White') + themePanel('g100', 1020, 150, 330, 'Gray 100');
+    [['$button-tertiary', '颜色来自令牌'], ['30 × 4 = 120', '尺寸落在网格上'], ['20 px × 2', '文字取自字体阶梯'], ['Button', '41 个构件里的一个']].forEach(function (b, i) {
+      var x = col(i * 2);
+      h += el(x, 600, '', '', 'width:360px;height:2px;background:var(--border-strong-01)') + tx(x, 630, 'mono s20', b[0], 90) + tx(x, 735, 's16 cjk sec', b[1], 60);
+    });
+    return h;
+  }
+
+  var CAPS = {
+    1: '一套设计语言，怎样变成能直接用的规则？',
+    2: '代码里写的，却是同一个名字。',
+    3: '2015 年 6 月，Carbon 提交了第一行代码。',
+    4: '这部片子的画面，就排在这张网格上。',
+    5: '一路加到 92 像素，一共 17 级。',
+    6: '名字不变，值跟着主题换。',
+    7: '目前稳定的有 41 个。',
+    8: '固定的规则把界面绑在一起，',
+  };
+  function render() {
+    var f = [k1, k2, k3, k4, k5, k6, k7, k8][K - 1] || k1;
+    document.getElementById('frame').innerHTML = f();
+    document.querySelector('#caption span').textContent = CAPS[K] || '';
+    if (K === 5) stair();
+    document.body.dataset.ready = '1';
+  }
+  var faces = ['300 40px "IBM Plex Sans"', '400 40px "IBM Plex Sans"', '600 40px "IBM Plex Sans"', '300 40px "IBM Plex Sans SC"', '400 40px "IBM Plex Sans SC"', '600 40px "IBM Plex Sans SC"', '400 40px "IBM Plex Mono"'];
+  Promise.all(faces.map(function (f) { return document.fonts.load(f, 'A字0'); })).then(render, render);
+})();
+</script>
+</body>
+</html>
