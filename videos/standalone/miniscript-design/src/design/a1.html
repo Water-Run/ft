@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>方向 A · 标题</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="design.css">
+<style>
+  /* 片名卡：手册封面的版式——白纸、细线、衬线标题（深青）与副标题（青） */
+  .wm { position: absolute; left: 100px; top: 262px; font-family: var(--serif); font-weight: 700; font-size: 168px; line-height: 1.1; color: var(--teal); letter-spacing: -0.01em; white-space: nowrap; }
+  .hr { position: absolute; left: 100px; top: 508px; width: 930px; height: 2px; background: var(--teal); }
+  .sub { position: absolute; left: 100px; font-family: var(--serif); font-weight: 600; font-size: 84px; line-height: 1.15; white-space: nowrap; }
+  .sub.c { top: 548px; color: var(--cyan); }
+  .sub.t { top: 666px; color: var(--teal); }
+</style>
+</head>
+<body class="desk">
+<div id="stage"></div>
+<script src="design.js"></script>
+<script>
+D.ready(() => {
+  const S = document.getElementById('stage');
+  D.put(S, D.el('div', 'paper'), 140, 110, 1130, 800).innerHTML =
+    '<div class="wm">MiniScript</div><div class="hr"></div><div class="sub c">最简单的编程语言</div><div class="sub t">语法设计和实现</div>';
+  D.put(S, D.minnie(256), 980, 92);          // 龙猫坐在纸的右上角，位置同官网页首的标志
+  // 开场的两行代码：第二行的 print 和括号之间多一个空格
+  function line(y, on) {
+    const s = D.el('div', 'strip'); s.style.setProperty('--th', '110px'); s.style.setProperty('--fs', '40px');
+    s.appendChild(D.el('span', '', 'print')); s.appendChild(D.gap(on)); s.appendChild(D.el('span', '', '(2 + 1) * 2'));
+    return D.put(S, s, 1330, y);
+  }
+  line(400, false); line(530, true);
+  D.lab(S, 1330, 690, '只差一个空格', 'acc');
+});
+</script>
+</body>
+</html>

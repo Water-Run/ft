@@ -1,0 +1,334 @@
+== 运行时间 ==
+2026-12-05T12:23:07Z
+== 解释器 ==
+MiniScript 2.0.0
+
+──────── p1：最小的一条调用语句
+代码（p1.ms）:
+    print "Hi"
+不带 -d 运行:
+    Hi
+    （退出码 0）
+带 -d 运行（照录）:
+    Reading source file: research/_src/build/t/p1.ms
+    Parsing 1 lines...
+    Disassembly:
+    
+    @main() [function 0]:
+    Local var registers: 4
+    Constants (1):
+       0. Hi
+    Global refs (1):
+       g0. print
+    Instructions (7):
+    0000:  20010000 | GLOADV  r1, g0
+    0001:  03020000 | LOAD    r2, k0
+    0002:  30000001 | ARGBLK  1
+    0003:  31020000 | ARG     r2
+    0004:  34000301 | CALL    r0, r3, r1
+    0005:  3E000000 | ERRCHK  r0
+    0006:  35000000 | RETURN 
+    
+    Found 1 functions:
+      @main: 7 instructions, 1 constants, MaxRegs=4
+    
+    Executing @main with VM...
+    (Running with computed-goto dispatch)
+    @main 0000: GLOADV  r1, g0     r0:null, r1:null, r2:null
+    @main 0001: LOAD    r2, k0     r0:null, r1:print=function(s="", delimiter="
+    "), r2:null
+    @main 0002: ARGBLK  1     r0:null, r1:print=function(s="", delimiter="
+    "), r2:Hi
+    Hi
+    @main 0005: ERRCHK  r0     r0:null, r1:print=function(s="", delimiter="
+    "), r2:Hi
+    @main 0006: RETURN      r0:null, r1:print=function(s="", delimiter="
+    "), r2:Hi
+    
+    VM execution complete. Result in r0:
+    null
+
+──────── p2：贯穿例子：函数是值，赋给变量，再带参数调用
+代码（p2.ms）:
+    double = function(x)
+        return x * 2
+    end function
+    
+    print double(21)
+不带 -d 运行:
+    42
+    （退出码 0）
+带 -d 运行（照录）:
+    Reading source file: research/_src/build/t/p2.ms
+    Parsing 5 lines...
+    Disassembly:
+    
+    @main() [function 0]:
+    Local var registers: 6
+    Constants (1):
+       0. double=function(x)
+    Global refs (2):
+       g0. double
+       g1. print
+    Instructions (13):
+    0000:  09010000 | FUNCREF r1, k0
+    0001:  21010000 | GSTORE  r1, g0
+    0002:  20010001 | GLOADV  r1, g1
+    0003:  20020000 | GLOADV  r2, g0
+    0004:  02030015 | LOAD    r3, 21
+    0005:  30000001 | ARGBLK  1
+    0006:  31030000 | ARG     r3
+    0007:  34040402 | CALL    r4, r4, r2
+    0008:  30000001 | ARGBLK  1
+    0009:  31040000 | ARG     r4
+    0010:  34000501 | CALL    r0, r5, r1
+    0011:  3E000000 | ERRCHK  r0
+    0012:  35000000 | RETURN 
+    
+    double(x) [function 1]:
+    Local var registers: 4
+    Constants (1):
+       0. x
+    Instructions (6):
+    0000:  0B010000 | NAME    r1, k0
+    0001:  06020100 | LOADC   r2, r1, k0
+    0002:  02030002 | LOAD    r3, 2
+    0003:  0F000203 | MUL     r0, r2, r3
+    0004:  35000000 | RETURN 
+    0005:  35000000 | RETURN 
+    
+    Found 2 functions:
+      @main: 13 instructions, 1 constants, MaxRegs=6
+      double: 6 instructions, 1 constants, MaxRegs=4
+    
+    Executing @main with VM...
+    (Running with computed-goto dispatch)
+    @main 0000: FUNCREF r1, k0     r0:null, r1:null, r2:null
+    @main 0001: GSTORE  r1, g0     r0:null, r1:double=function(x), r2:null
+    @main 0002: GLOADV  r1, g1     r0:null, r1:double=function(x), r2:null
+    @main 0003: GLOADV  r2, g0     r0:null, r1:print=function(s="", delimiter="
+    "), r2:null
+    @main 0004: LOAD    r3, 21     r0:null, r1:print=function(s="", delimiter="
+    "), r2:double=function(x)
+    @main 0005: ARGBLK  1     r0:null, r1:print=function(s="", delimiter="
+    "), r2:double=function(x)
+    double 0000: NAME    r1, k0     r0:null, r1:21, r2:null
+    double 0001: LOADC   r2, r1, k0     r0:null, r1:21, r2:null
+    double 0002: LOAD    r3, 2     r0:null, r1:21, r2:21
+    double 0003: MUL     r0, r2, r3     r0:null, r1:21, r2:21
+    double 0004: RETURN      r0:42, r1:21, r2:21
+    @main 0008: ARGBLK  1     r0:null, r1:print=function(s="", delimiter="
+    "), r2:double=function(x)
+    42
+    @main 0011: ERRCHK  r0     r0:null, r1:print=function(s="", delimiter="
+    "), r2:double=function(x)
+    @main 0012: RETURN      r0:null, r1:print=function(s="", delimiter="
+    "), r2:double=function(x)
+    
+    VM execution complete. Result in r0:
+    null
+
+──────── p3：一行全是常量的算式：编译时就算好了，指令里直接是 14
+代码（p3.ms）:
+    print 2 + 3 * 4
+不带 -d 运行:
+    14
+    （退出码 0）
+带 -d 运行（照录）:
+    Reading source file: research/_src/build/t/p3.ms
+    Parsing 1 lines...
+    Disassembly:
+    
+    @main() [function 0]:
+    Local var registers: 4
+    Constants (0):
+    Global refs (1):
+       g0. print
+    Instructions (7):
+    0000:  20010000 | GLOADV  r1, g0
+    0001:  0202000E | LOAD    r2, 14
+    0002:  30000001 | ARGBLK  1
+    0003:  31020000 | ARG     r2
+    0004:  34000301 | CALL    r0, r3, r1
+    0005:  3E000000 | ERRCHK  r0
+    0006:  35000000 | RETURN 
+    
+    Found 1 functions:
+      @main: 7 instructions, 0 constants, MaxRegs=4
+    
+    Executing @main with VM...
+    (Running with computed-goto dispatch)
+    @main 0000: GLOADV  r1, g0     r0:null, r1:null, r2:null
+    @main 0001: LOAD    r2, 14     r0:null, r1:print=function(s="", delimiter="
+    "), r2:null
+    @main 0002: ARGBLK  1     r0:null, r1:print=function(s="", delimiter="
+    "), r2:14
+    14
+    @main 0005: ERRCHK  r0     r0:null, r1:print=function(s="", delimiter="
+    "), r2:14
+    @main 0006: RETURN      r0:null, r1:print=function(s="", delimiter="
+    "), r2:14
+    
+    VM execution complete. Result in r0:
+    null
+
+──────── p4：if：比较的结果放进寄存器，再按它跳转
+代码（p4.ms）:
+    x = 7
+    if x > 5 then
+        print "big"
+    else
+        print "small"
+    end if
+不带 -d 运行:
+    big
+    （退出码 0）
+带 -d 运行（照录）:
+    Reading source file: research/_src/build/t/p4.ms
+    Parsing 6 lines...
+    Disassembly:
+    
+    @main() [function 0]:
+    Local var registers: 5
+    Constants (2):
+       0. big
+       1. small
+    Global refs (2):
+       g0. x
+       g1. print
+    Instructions (20):
+    0000:  02010007 | LOAD    r1, 7
+    0001:  21010000 | GSTORE  r1, g0
+    0002:  1F010000 | GLOADC  r1, g0
+    0003:  02020005 | LOAD    r2, 5
+    0004:  24000201 | LT      r0, r2, r1
+    0005:  2D000007 | BRFALSE r0, 7
+    0006:  20010001 | GLOADV  r1, g1
+    0007:  03020000 | LOAD    r2, k0
+    0008:  30000001 | ARGBLK  1
+    0009:  31020000 | ARG     r2
+    0010:  34030301 | CALL    r3, r3, r1
+    0011:  3E030000 | ERRCHK  r3
+    0012:  23000006 | JUMP    6
+    0013:  20010001 | GLOADV  r1, g1
+    0014:  03020001 | LOAD    r2, k1
+    0015:  30000001 | ARGBLK  1
+    0016:  31020000 | ARG     r2
+    0017:  34030401 | CALL    r3, r4, r1
+    0018:  3E030000 | ERRCHK  r3
+    0019:  35000000 | RETURN 
+    
+    Found 1 functions:
+      @main: 20 instructions, 2 constants, MaxRegs=5
+    
+    Executing @main with VM...
+    (Running with computed-goto dispatch)
+    @main 0000: LOAD    r1, 7     r0:null, r1:null, r2:null
+    @main 0001: GSTORE  r1, g0     r0:null, r1:7, r2:null
+    @main 0002: GLOADC  r1, g0     r0:null, r1:7, r2:null
+    @main 0003: LOAD    r2, 5     r0:null, r1:7, r2:null
+    @main 0004: LT      r0, r2, r1     r0:null, r1:7, r2:5
+    @main 0005: BRFALSE r0, 7     r0:1, r1:7, r2:5
+    @main 0006: GLOADV  r1, g1     r0:1, r1:7, r2:5
+    @main 0007: LOAD    r2, k0     r0:1, r1:print=function(s="", delimiter="
+    "), r2:5
+    @main 0008: ARGBLK  1     r0:1, r1:print=function(s="", delimiter="
+    "), r2:big
+    big
+    @main 0011: ERRCHK  r3     r0:1, r1:print=function(s="", delimiter="
+    "), r2:big
+    @main 0012: JUMP    6     r0:1, r1:print=function(s="", delimiter="
+    "), r2:big
+    @main 0019: RETURN      r0:1, r1:print=function(s="", delimiter="
+    "), r2:big
+    
+    VM execution complete. Result in r0:
+    1
+
+──────── p5：for：由 NEXT 与 ITERGET 两条指令推进循环
+代码（p5.ms）:
+    for i in range(3, 1)
+        print i
+    end for
+不带 -d 运行:
+    3
+    2
+    1
+    （退出码 0）
+带 -d 运行（照录）:
+    Reading source file: research/_src/build/t/p5.ms
+    Parsing 3 lines...
+    Disassembly:
+    
+    @main() [function 0]:
+    Local var registers: 6
+    Constants (0):
+    Global refs (3):
+       g0. range
+       g1. i
+       g2. print
+    Instructions (20):
+    0000:  20010000 | GLOADV  r1, g0
+    0001:  02020003 | LOAD    r2, 3
+    0002:  02030001 | LOAD    r3, 1
+    0003:  30000002 | ARGBLK  2
+    0004:  31020000 | ARG     r2
+    0005:  31030000 | ARG     r3
+    0006:  34000401 | CALL    r0, r4, r1
+    0007:  0201FFFF | LOAD    r1, -1
+    0008:  2F010000 | NEXT    r1, r0
+    0009:  23000009 | JUMP    9
+    0010:  3D020001 | ITERGET r2, r0, r1
+    0011:  21020001 | GSTORE  r2, g1
+    0012:  20030002 | GLOADV  r3, g2
+    0013:  1F040001 | GLOADC  r4, g1
+    0014:  30000001 | ARGBLK  1
+    0015:  31040000 | ARG     r4
+    0016:  34050503 | CALL    r5, r5, r3
+    0017:  3E050000 | ERRCHK  r5
+    0018:  23FFFFF5 | JUMP    -11
+    0019:  35000000 | RETURN 
+    
+    Found 1 functions:
+      @main: 20 instructions, 0 constants, MaxRegs=6
+    
+    Executing @main with VM...
+    (Running with computed-goto dispatch)
+    @main 0000: GLOADV  r1, g0     r0:null, r1:null, r2:null
+    @main 0001: LOAD    r2, 3     r0:null, r1:range=function(from=0, to=0, step), r2:null
+    @main 0002: LOAD    r3, 1     r0:null, r1:range=function(from=0, to=0, step), r2:3
+    @main 0003: ARGBLK  2     r0:null, r1:range=function(from=0, to=0, step), r2:3
+    @main 0007: LOAD    r1, -1     r0:[3, 2, 1], r1:range=function(from=0, to=0, step), r2:3
+    @main 0008: NEXT    r1, r0     r0:[3, 2, 1], r1:-1, r2:3
+    @main 0010: ITERGET r2, r0, r1     r0:[3, 2, 1], r1:0, r2:3
+    @main 0011: GSTORE  r2, g1     r0:[3, 2, 1], r1:0, r2:3
+    @main 0012: GLOADV  r3, g2     r0:[3, 2, 1], r1:0, r2:3
+    @main 0013: GLOADC  r4, g1     r0:[3, 2, 1], r1:0, r2:3
+    @main 0014: ARGBLK  1     r0:[3, 2, 1], r1:0, r2:3
+    3
+    @main 0017: ERRCHK  r5     r0:[3, 2, 1], r1:0, r2:3
+    @main 0018: JUMP    -11     r0:[3, 2, 1], r1:0, r2:3
+    @main 0008: NEXT    r1, r0     r0:[3, 2, 1], r1:0, r2:3
+    @main 0010: ITERGET r2, r0, r1     r0:[3, 2, 1], r1:1, r2:3
+    @main 0011: GSTORE  r2, g1     r0:[3, 2, 1], r1:1, r2:2
+    @main 0012: GLOADV  r3, g2     r0:[3, 2, 1], r1:1, r2:2
+    @main 0013: GLOADC  r4, g1     r0:[3, 2, 1], r1:1, r2:2
+    @main 0014: ARGBLK  1     r0:[3, 2, 1], r1:1, r2:2
+    2
+    @main 0017: ERRCHK  r5     r0:[3, 2, 1], r1:1, r2:2
+    @main 0018: JUMP    -11     r0:[3, 2, 1], r1:1, r2:2
+    @main 0008: NEXT    r1, r0     r0:[3, 2, 1], r1:1, r2:2
+    @main 0010: ITERGET r2, r0, r1     r0:[3, 2, 1], r1:2, r2:2
+    @main 0011: GSTORE  r2, g1     r0:[3, 2, 1], r1:2, r2:1
+    @main 0012: GLOADV  r3, g2     r0:[3, 2, 1], r1:2, r2:1
+    @main 0013: GLOADC  r4, g1     r0:[3, 2, 1], r1:2, r2:1
+    @main 0014: ARGBLK  1     r0:[3, 2, 1], r1:2, r2:1
+    1
+    @main 0017: ERRCHK  r5     r0:[3, 2, 1], r1:2, r2:1
+    @main 0018: JUMP    -11     r0:[3, 2, 1], r1:2, r2:1
+    @main 0008: NEXT    r1, r0     r0:[3, 2, 1], r1:2, r2:1
+    @main 0009: JUMP    9     r0:[3, 2, 1], r1:3, r2:1
+    @main 0019: RETURN      r0:[3, 2, 1], r1:3, r2:1
+    
+    VM execution complete. Result in r0:
+    [3, 2, 1]

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>方向 A · 信息最密的一帧</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="design.css">
+<style>
+  .board { transform: perspective(3200px) rotateX(10deg); transform-origin: 50% 45%; }
+  .arrow { width: 6px; height: 92px; background: var(--teal); }
+  .arrow::after { content: ""; position: absolute; left: -13px; top: 92px; border: 16px solid transparent; border-top: 22px solid var(--teal); border-bottom: 0; }
+  .bars .bar { position: absolute; left: 700px; }
+</style>
+</head>
+<body class="desk">
+<div id="stage"></div>
+<script src="design.js"></script>
+<script>
+D.ready(() => {
+  const S = document.getElementById('stage');
+  D.put(S, D.chrome('07', '指令和寄存器'), 120, 70);
+  D.put(S, D.minnie(96), 1716, 56);
+  const B = D.put(S, D.el('div', 'board'), 0, 0, 1920, 1080);
+
+  // 左边：源代码 → 终端里的真实输出
+  const src = D.el('div', 'strip'); src.style.setProperty('--th', '130px'); src.style.setProperty('--fs', '64px'); src.textContent = 'print "Hi"';
+  D.put(B, src, 120, 260, 456);
+  D.put(B, D.el('div', 'arrow'), 236, 440);
+  D.lab(B, 300, 478, '编成 7 条指令', 'plain');
+  const out = D.term(['Hi'], { size: 56 }); D.put(B, out, 120, 610, 456);
+
+  // 右边：反汇编里的七条指令（out_07_pipeline.txt 的 p1），每条 32 位：左 8 格是操作类型
+  const INS = [
+    ['0000', '20010000', 'GLOADV', '  r1, g0'], ['0001', '03020000', 'LOAD', '    r2, k0'], ['0002', '30000001', 'ARGBLK', '  1'],
+    ['0003', '31020000', 'ARG', '     r2'], ['0004', '34000301', 'CALL', '    r0, r3, r1'], ['0005', '3E000000', 'ERRCHK', '  r0'], ['0006', '35000000', 'RETURN', ''],
+  ];
+  INS.forEach((a, i) => { const b = D.bar(a[0], a[1], ['', a[2], a[3], '']); D.put(B, b, 700, 300 + i * 64); });
+  // 第一条指令上方的两段：操作类型 8 位、操作数 24 位
+  D.brk(B, 806, 258, 138, 'up'); D.brk(B, 951, 258, 410, 'up');
+  D.lab(B, 875, 206, '操作类型 8 位', '', 'c'); D.lab(B, 1156, 206, '操作数 24 位', '', 'c');
+
+  // 下面：寄存器架，第 2 条指令执行完的值。调试输出固定只打出前三个寄存器（cs/VM.cs:1273-1277）
+  D.put(B, D.rack([['r0', 'null', 250], ['r1', 'print=function(…)', 520], ['r2', 'Hi', 250]]), 700, 776);
+  D.lab(B, 700, 916, '第 2 条指令执行完的时候', 'plain');
+});
+</script>
+</body>
+</html>

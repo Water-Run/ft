@@ -1,0 +1,37 @@
+== 取证时间 ==
+2026-12-05T12:22:23Z
+
+== 系统 ==
+MINGW64_NT-10.0-26340 3.6.9-b4195d69.x86_64 x86_64
+shell: bash 5.3.15(1)-release
+
+== 工具 ==
+g++.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0
+gcc.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0
+v24.21.0
+Python 3.14.10
+
+== MiniScript 2.0 源码（JoeStrout/miniscript2，main） ==
+commit de22c278ff85dcc6388f459f2acdd307ec86109c
+提交时间 2026-12-04T14:43:29-07:00
+标题 Make RawData.copyFrom more tolerant of empty RawDatas.
+git archive --format=tar HEAD 的 SHA-256:
+3a73dbcebdcd6bf690ab3d5045a25ea54063352f898b1d2a01e70f5dd38b06b0
+受版本管理的文件数: 306
+许可文件开头:
+MIT License
+
+Copyright (c) 2025 JoeStrout
+
+== MiniScript 1.6.2 源码（JoeStrout/miniscript，标签 v1.6.2） ==
+commit 9134d7fc58029c978ccfe8a96c1304c64d0e34be
+提交时间 2024-02-19T11:04:57-07:00
+标题 Updated README with correct build instructions; updated libs included with command-line MiniScript.
+标签: v1.6.2
+git archive --format=tar HEAD 的 SHA-256:
+bc6a9eae322192cfd8dd9274f9b483eb7ef915c8dce9be94605be2e6254cd675
+受版本管理的文件数: 99
+许可文件开头:
+MIT License
+
+Copyright (c) 2019 JoeStrout

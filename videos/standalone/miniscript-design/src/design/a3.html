@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>方向 A · 图解</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="design.css">
+<style>
+  .board { transform: perspective(3200px) rotateX(10deg); transform-origin: 50% 45%; }
+  .harrow { height: 6px; background: var(--teal); }
+  .harrow::after { content: ""; position: absolute; right: -22px; top: -13px; border: 16px solid transparent; border-left: 22px solid var(--teal); border-right: 0; }
+  .legend { display: flex; align-items: center; gap: 14px; font-size: 30px; color: var(--mute); }
+  .legend .tab { display: inline-block; width: 14px; height: 38px; border-radius: 4px; }
+  .legend .tab.on { background: var(--accent); box-shadow: 0 2px 0 #c96a22; }
+  .legend .tab.off { border: 3px dashed #8f8f8f; }
+  .code { font-family: var(--mono); font-size: 30px; line-height: 1.4; background: var(--code-bg); color: var(--code); border-radius: 8px; padding: 18px 30px; box-shadow: var(--lift); white-space: pre; }
+  .row.t1 { --th: 110px; --fs: 64px; }
+  .row.t2 { --th: 100px; --fs: 54px; }
+  .ttl { font-size: 36px; line-height: 1.2; color: var(--teal); }
+</style>
+</head>
+<body class="desk">
+<div id="stage"></div>
+<script src="design.js"></script>
+<script>
+D.ready(() => {
+  const S = document.getElementById('stage');
+  D.put(S, D.chrome('06', '实现：一张优先级表'), 120, 70);
+  D.put(S, D.minnie(96), 1716, 56);
+  const B = D.put(S, D.el('div', 'board'), 0, 0, 1920, 1080);
+
+  // 图例：记号牌左侧的小片表示它前面有没有空格
+  const lg = D.el('div', 'legend');
+  lg.innerHTML = '<i class="tab on"></i>前面有空格<span style="width:26px"></span><i class="tab off"></i>前面没有空格';
+  D.put(B, lg, 120, 172);
+  // f 的定义（out_05_call.txt 的 b1）
+  D.put(B, D.el('div', 'code'), 1226, 76).textContent = 'f = function(x)\n    print "f 收到 " + x\nend function';
+
+  // 从一排记号牌里取出第 a 到第 b 块的位置（相对舞台），在下面画括线
+  const under = (r, rowX, y, a, b, cls, text, tcls) => {
+    const L = rowX + r.children[a].offsetLeft, R = rowX + r.children[b].offsetLeft + r.children[b].offsetWidth;
+    D.brk(B, L, y, R - L, cls);
+    if (text) D.lab(B, (L + R) / 2, y + 24, text, tcls, 'c');
+  };
+
+  // 上面：f -5 单独成一条语句。开关打开，减号被认作参数的负号
+  D.put(B, D.el('div', 'ttl'), 120, 222).textContent = '语句的最外层';
+  D.put(B, D.sw(true), 120, 322);
+  const r1 = D.put(B, D.row([D.tile('f', { hollow: true }), D.tile('-', { flag: true }), D.tile('5', { hollow: true })], 22), 330, 316);
+  r1.classList.add('t1');
+  D.brk(B, 330 + r1.children[0].offsetLeft - 36, 292, r1.children[2].offsetLeft + r1.children[2].offsetWidth - r1.children[0].offsetLeft + 36, 'up');
+  under(r1, 330, 452, 1, 2, 'acc', '参数：-5', 'acc');
+  under(r1, 330, 452, 0, 0, '', '函数 f');
+  D.put(B, D.el('div', 'harrow'), 830, 368, 150);
+  D.put(B, D.term(['f 收到 -5'], { size: 34 }), 1000, 314, 860);
+
+  // 下面：同样的写法放进 print 的参数里。开关关上，按减法处理
+  D.put(B, D.el('div', 'ttl'), 120, 588).textContent = '放进 print 的参数里';
+  D.put(B, D.sw(false), 120, 688);
+  const r2 = D.put(B, D.row([D.tile('print', { w: 186, hollow: true }), D.tile('f', { flag: true }), D.tile('-', { flag: true }), D.tile('5', { hollow: true })], 14), 330, 646);
+  r2.classList.add('t2');
+  under(r2, 330, 770, 1, 1, 'acc', '不带参数', 'acc');
+  under(r2, 330, 770, 2, 3, '', '减法', 'plain');
+  under(r2, 330, 856, 1, 3, 'acc', 'print 的第一条参数', 'acc');
+  D.put(B, D.el('div', 'harrow'), 940, 693, 50);
+  D.put(B, D.term(['f 收到 ', "error: Type error: can't apply '-' to null and number"], { size: 34, cls: 'wrap' }), 1010, 646, 850);
+});
+</script>
+</body>
+</html>

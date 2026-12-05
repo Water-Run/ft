@@ -1,0 +1,37 @@
+== 运行时间 ==
+2026-12-05T12:23:10Z
+== 解释器 ==
+MiniScript 2.0.0
+
+== 取材 ==
+测试目录来自 JoeStrout/miniscript2 标签 v2.0.0 的 tests/
+testSuite.txt 的 SHA-256: d44edb28fe5d28bda6eb03a97201536ad79fa12964d30a097fc25ca853e0e7bc
+testSuite.txt 的行数: 8370
+
+== 在本片目录直接运行 --test（当前目录没有 tests/） ==
+Running unit tests...
+Unit tests complete.
+Running integration tests...
+Error: Could not open file tests/testSuite.txt
+Could not read test file: tests/testSuite.txt
+Some integration tests failed.
+Integration tests complete.
+（退出码 0）
+
+== 在拷贝的 tests/ 旁运行 --test ==
+输出总行数: 6
+--- 开头 12 行 ---
+Running unit tests...
+Unit tests complete.
+Running integration tests...
+Integration tests: 914 passed, 0 failed, 914 total
+Integration tests complete.
+(exit 0)
+--- 结尾 15 行 ---
+Running unit tests...
+Unit tests complete.
+Running integration tests...
+Integration tests: 914 passed, 0 failed, 914 total
+Integration tests complete.
+(exit 0)
+说明: 上面的 passed / failed 是解释器自己打印的汇总行，原样照录。

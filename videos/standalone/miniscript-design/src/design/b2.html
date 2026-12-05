@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>方向 B · 信息最密的一帧</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="design.css">
+<style>
+  .board { transform: perspective(3200px) rotateX(10deg); transform-origin: 50% 45%; }
+  .row.tk { --th: 104px; --fs: 60px; }
+  .glab { display: flex; align-items: center; gap: 12px; font-size: 30px; color: var(--mute); white-space: nowrap; transform: translateX(-50%); }
+  .glab i { display: inline-block; width: 16px; height: 16px; border-radius: 3px; }
+  .glab.on { color: var(--ink); }
+  .glab.on i { background: var(--accent); }
+  .glab.off i { border: 3px dashed #8f8f8f; }
+  .lane { position: absolute; left: 120px; font-size: 34px; line-height: 1.2; color: var(--teal); }
+</style>
+</head>
+<body class="desk">
+<div id="stage"></div>
+<script src="design.js"></script>
+<script>
+D.ready(() => {
+  const S = document.getElementById('stage');
+  D.put(S, D.chrome('03', '空格的代价'), 120, 70);
+  D.put(S, D.minnie(96), 1716, 56);
+  const B = D.put(S, D.el('div', 'board'), 0, 0, 1920, 1080);
+
+  const under = (r, rowX, y, a, b, cls, text, tcls) => {
+    const L = rowX + r.children[a].offsetLeft, R = rowX + r.children[b].offsetLeft + r.children[b].offsetWidth;
+    D.brk(B, L, y, R - L, cls);
+    if (text) D.lab(B, (L + R) / 2, y + 22, text, tcls, 'c');
+  };
+  // 一行代码切成记号牌；print 和括号之间那一格，有、没有空格只差在这里
+  function lane(y, on, dimTail) {
+    const kids = [D.tile('print', { w: 240 }), D.gap(on)];
+    ['(', '2', '+', '1', ')', '*', '2'].forEach((t, i) => kids.push(D.tile(t, { dim: dimTail && i >= 5 })));
+    const r = D.put(B, D.row(kids, 18), 120, y); r.classList.add('tk');
+    const gx = 120 + r.children[1].offsetLeft + r.children[1].offsetWidth / 2;
+    const g = D.el('div', 'glab ' + (on ? 'on' : 'off')); g.innerHTML = '<i></i>' + (on ? '空一格' : '没有空格');
+    D.put(B, g, gx, y - 54);
+    return r;
+  }
+
+  // 上面一行：括号紧跟 print，是一次普通的调用，得 3；后面的乘 2 没有东西可乘
+  const r1 = lane(250, false, true);
+  under(r1, 120, 368, 0, 6, '', '调用 print，得 3');
+  under(r1, 120, 368, 7, 8, 'acc', '没有东西可乘', 'acc');
+  D.put(B, D.term([{ t: '3', cls: 'big' }, { t: "Runtime Error: Uncaught Type error: can't apply '*' to null and number", cls: 'dim' }], { size: 30, cls: 'wrap' }), 1260, 250, 540);
+
+  // 下面一行：print 和括号之间空一格，括号里整个是第一条参数，得 6
+  const r2 = lane(700, true, false);
+  under(r2, 120, 818, 2, 8, 'acc', '整个是第一条参数：6', 'acc');
+  D.put(B, D.term([{ t: '6', cls: 'big' }], { size: 56 }), 1260, 700, 540);
+});
+</script>
+</body>
+</html>

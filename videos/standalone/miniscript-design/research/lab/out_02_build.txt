@@ -1,0 +1,32 @@
+== 编译时间 ==
+2026-12-05T12:22:24Z
+
+== 编译器 ==
+g++.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0
+
+== 源码提交 ==
+de22c278ff85dcc6388f459f2acdd307ec86109c Make RawData.copyFrom more tolerant of empty RawDatas.
+
+== 参数 ==
+CXXFLAGS=-std=gnu++11 -O3 -DNDEBUG -Wall -Wextra -Iresearch/_src/miniscript2/cpp/core -Iresearch/_src/miniscript2/generated -Iresearch/_src/miniscript2/cpp
+并行数=8
+源文件数: 52（cpp/core: 15，generated: 37）
+
+== 编译（各文件的诊断合并计数） ==
+用时: 31 秒
+目标文件数: 52 / 52
+诊断行数（带文件名与行号的告警）: 4
+其中 error: 0   warning: 3
+告警种类:
+      2 [-Wunused-but-set-variable=]
+      1 [-Wmaybe-uninitialized]
+      1 [-Wcast-function-type]
+
+== 链接 ==
+链接用时: 1 秒
+可执行文件字节数: 3338012
+可执行文件 SHA-256: 17a0874cf0fe3e195306916d12a84400bd5b2665dd81ce4b98f6ea7b4158c16b
+
+== 自报版本 ==
+MiniScript 2.0.0
+Build: C++ (goto) version, built Dec  5 2026 20:22:31

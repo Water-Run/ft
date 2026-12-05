@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>方向 C · 信息最密的一帧</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="design.css">
+<style>
+  .scene { perspective: 4200px; perspective-origin: 50% 45%; }
+  .panel { width: 390px; height: 540px; padding: 26px 28px; }
+  .panel .no { font-family: var(--mono); font-weight: 800; font-size: 56px; line-height: 1; }
+  .panel .nm { font-size: 38px; font-weight: 700; line-height: 1.2; margin-top: 10px; }
+  .panel .sb { font-size: 28px; line-height: 1.2; opacity: 0.75; margin-top: 4px; height: 34px; }
+  .panel .bd { position: absolute; left: 28px; top: 196px; width: 334px; height: 316px; }
+  .chev { position: absolute; width: 0; height: 0; border: 22px solid transparent; border-left: 30px solid var(--term); border-right: 0; }
+  .down { position: absolute; width: 6px; height: 40px; background: var(--term); }
+  .down::after { content: ""; position: absolute; left: -13px; top: 40px; border: 16px solid transparent; border-top: 22px solid var(--term); border-bottom: 0; }
+  .strip.in { position: static; display: inline-flex; height: 64px; padding: 0 18px; font-size: 28px; }
+  .nt { font-size: 26px; line-height: 1.2; opacity: 0.8; }
+</style>
+</head>
+<body class="dark">
+<div id="stage"></div>
+<script src="design.js"></script>
+<script>
+D.ready(() => {
+  const S = document.getElementById('stage');
+  D.put(S, D.chrome('05', '实现：从源代码到运行', true), 120, 70);
+  D.put(S, D.el('div', 'paperchip'), 1730, 76).appendChild(D.minnie(104));
+  const SC = D.put(S, D.el('div', 'scene'), 0, 0, 1920, 1080);
+
+  // 四个工位排成一排，往远处退。贯穿的例子是 print double(21)（out_07_pipeline.txt 的 p2）
+  const ST = [['1', '切成记号', '词法分析'], ['2', '排成树', '语法分析'], ['3', '编成指令', ''], ['4', '执行指令', '虚拟机']];
+  const P = ST.map((s, i) => {
+    const p = D.el('div', 'panel');
+    p.style.left = (120 + i * 432) + 'px'; p.style.top = '250px';
+    p.style.transform = 'translate3d(0, 0, ' + (-150 * i) + 'px) rotateY(-24deg)';
+    p.innerHTML = '<div class="no">' + s[0] + '</div><div class="nm">' + s[1] + '</div><div class="sb">' + s[2] + '</div><div class="bd"></div>';
+    SC.appendChild(p);
+    if (i) D.put(S, D.el('div', 'chev'), 120 + i * 432 - 44, 508);
+    return p.querySelector('.bd');
+  });
+
+  // ① 源代码进来，被切成一个个记号；记号牌左侧的小片表示它前面有空格
+  const src = D.el('div', 'strip in'); src.textContent = 'print double(21)'; P[0].appendChild(src);
+  D.put(P[0], D.el('div', 'down'), 164, 92);
+  D.put(P[0], D.row([D.tile('print', { hollow: true, cls: 'd' }), D.tile('double', { flag: true, cls: 'd' })], 14), 0, 170).classList.add('s');
+  D.put(P[0], D.row([D.tile('(', { flag: true, cls: 'd' }), D.tile('21', { flag: true, cls: 'd' }), D.tile(')', { hollow: true, cls: 'd' })], 14), 24, 250).classList.add('s');
+
+  // ② 记号排成一棵树（连线先画，压在框的下面）
+  P[1].insertAdjacentHTML('afterbegin', '<svg class="abs" style="left:0;top:0;width:334px;height:270px;overflow:visible" viewBox="0 0 334 270"><path d="M167 56 L62 100 M167 56 L266 100 M266 156 L127 200 M266 156 L259 200" fill="none" stroke="#44cc44" stroke-width="3"/></svg>');
+  const bx = (x, y, t) => { const e = D.el('div', 'box'); e.textContent = t; D.put(P[1], e, x, y); };
+  bx(112, 0, '调用'); bx(10, 100, 'print'); bx(214, 100, '调用'); bx(60, 200, 'double'); bx(226, 200, '21');
+
+  // ③ 树编成 32 位的指令：@main 的前 5 条，左 8 格是操作类型
+  ['09010000', '21010000', '20010001', '20020000', '02030015'].forEach((h, i) => {
+    const b = D.bar('', h, ['', '', '']); b.classList.add('d', 's'); D.put(P[2], b, 0, 14 + i * 42);
+  });
+  D.put(P[2], D.el('div', 'nt'), 0, 240).textContent = '主程序 13 条指令';
+
+  // ④ 虚拟机按寄存器执行，输出 42
+  D.put(P[3], D.rack([['r0', 'null'], ['r1', 'print'], ['r2', 'double']]), 0, 30).classList.add('s');
+  D.put(P[3], D.el('div', 'out'), 0, 160).textContent = '42';
+});
+</script>
+</body>
+</html>

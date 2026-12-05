@@ -1,0 +1,56 @@
+== 登记时间 ==
+2026-12-05T12:22:59Z
+
+== 发布包 ==
+来源: https://github.com/JoeStrout/miniscript2/releases/download/v2.0.0/miniscript-win.zip
+字节数: 1408948
+SHA-256: 8a410ed0c59c968b421846a992bc5cac23ffb9f3b8f7c4ab7c45f970244013f4
+包内文件:
+     143383  miniscript-win/CommandLine.pdf
+       1066  miniscript-win/LICENSE
+    1967616  miniscript-win/miniscript.exe
+        627  miniscript-win/examples/dogYears.ms
+      25240  miniscript-win/examples/textAdventure.ms
+      13269  miniscript-win/examples/therapist.ms
+      45200  miniscript-win/examples/superstartrek.ms
+       2553  miniscript-win/examples/pigDice.ms
+        187  miniscript-win/examples/countdown.ms
+       9693  miniscript-win/examples/tetris.ms
+       3519  miniscript-win/examples/acey-deucey.ms
+      13903  miniscript-win/lib/grfon.ms
+      19150  miniscript-win/lib/stringUtil.ms
+       6050  miniscript-win/lib/vt.ms
+       1046  miniscript-win/lib/importUtil.ms
+       5775  miniscript-win/lib/tsv.ms
+       5602  miniscript-win/lib/mapUtil.ms
+      32675  miniscript-win/lib/mathUtil.ms
+      16205  miniscript-win/lib/listUtil.ms
+       5141  miniscript-win/lib/qa.ms
+      10942  miniscript-win/lib/matrixUtil.ms
+      16082  miniscript-win/lib/json.ms
+       4095  miniscript-win/lib/dateTime.ms
+        991  miniscript-win/README.txt
+     472854  miniscript-win/MiniScript-Manual.pdf
+     211813  miniscript-win/NewInMS2.pdf
+
+== 可执行文件 ==
+SHA-256: d23ec71e97c14991cb1cd3991349818b2164f3330aecefed23fc00acb6e9c7be
+字节数: 1967616
+自报版本:
+MiniScript 2.0.0
+Build: C++ (goto) version, built Oct 22 2026 14:45:34
+
+== 与源码标签的对应 ==
+v2.0.0 标签: a5a546a9960430aab31eb713f65bfe4a46b37c05
+标签提交时间: 2026-10-23T09:13:36-07:00
+main 最新提交: de22c278ff85dcc6388f459f2acdd307ec86109c（在 v2.0.0 之后 28 次提交）
+
+== 对照：本机从 main 编译的那一份读脚本文件 ==
+脚本 a.ms 的内容:
+  | print "Hello from file"
+官方发布包（退出码 0）:
+  | Hello from file
+本机编译（main @ de22c27，MinGW g++ -O3）:
+research/lab/03_release.sh: line 41:  1191 Segmentation fault         "$LOCAL" "$T/a.ms" > "$T/out.txt" 2>&1
+  退出码 139；输出为空: 是
+说明: 退出码 139 在 bash 里表示进程死于段错误（128+11）。本机这一份用 -c 直接给代码时能正常运行（见 out_05_call.txt 之前的试跑没有留档，故本片的实验一律用官方发布包）。

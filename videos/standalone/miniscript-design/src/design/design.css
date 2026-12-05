@@ -1,0 +1,127 @@
+/* 关键帧静页共用的样式。视觉材料取自 MiniScript 官网样式表、手册封面与官网标志，出处在 research/MATERIALS.md。
+   这里只放三个方向共用的颜色、字体与部件；各帧的版面写在自己的页面里。 */
+:root {
+  --desk: #d0d0d0;        /* 官网页面底色 */
+  --paper: #f8f8f8;       /* 官网白框 */
+  --edge: #808080;        /* 官网白框的描边 */
+  --ink: #222222;         /* 官网正文色 */
+  --mute: #505050;        /* 次要的字 */
+  --code-bg: #dddddd;     /* 官网行内代码的底 */
+  --code: #006600;        /* 官网行内代码的字：主色 */
+  --term-bg: #002200;     /* 官网终端的底 */
+  --term: #44cc44;        /* 官网终端的字：主色在深底上的样子 */
+  --accent: #ff9040;      /* 官网标题下的细线：强调色 */
+  --teal: #004c65;        /* 手册封面的标题与细线 */
+  --cyan: #0092c9;        /* 手册封面的副标题（比原色 #00a3da 略深，大字对比度 3.4:1） */
+  --sans: "Sans SC";
+  --mono: "Mono";
+  --serif: "Serif SC";
+  --lift: 0 3px 0 #bdbdbd, 0 6px 0 #aaaaaa, 0 16px 22px rgba(64, 64, 64, 0.26);        /* 记号牌的厚度与投影 */
+  --lift-dark: 0 3px 0 #001600, 0 6px 0 #000e00, 0 16px 24px rgba(64, 64, 64, 0.34);    /* 终端板的厚度与投影 */
+}
+html, body { width: 1920px; height: 1080px; overflow: hidden; margin: 0; }
+body { position: relative; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+body.desk { background: var(--desk); }
+body.dark { background: var(--term-bg); color: var(--term); }
+.abs { position: absolute; }
+.row { display: flex; align-items: center; }
+.mono { font-family: var(--mono); }
+.note { font-size: 30px; line-height: 1.3; color: var(--mute); }
+
+/* 纸：官网的白框 */
+.paper { position: absolute; background: var(--paper); border: 1px solid var(--edge); border-radius: 10px; box-shadow: 0 2px 0 rgba(64, 64, 64, 0.2), 26px 46px 70px rgba(64, 64, 64, 0.32); }
+
+/* 章节标题：手册的深青衬线字，下面一条官网的橙色细线 */
+.chrome { position: absolute; display: flex; align-items: baseline; gap: 22px; padding-bottom: 14px; border-bottom: 2px solid var(--accent); }
+.chrome .num { font-family: var(--serif); font-weight: 700; font-size: 64px; line-height: 1; color: var(--teal); }
+.chrome .ttl { font-family: var(--serif); font-weight: 600; font-size: 48px; line-height: 1; color: var(--teal); }
+.chrome.dark .num, .chrome.dark .ttl { color: var(--term); }
+.minnie { position: absolute; display: block; }
+
+/* 记号牌：官网行内代码的样子（浅灰底、深绿等宽字），有厚度 */
+.row { --th: 96px; --fs: 52px; }
+.tile { position: relative; display: flex; align-items: center; justify-content: center; height: var(--th); padding: 0 0.5em; background: var(--code-bg); color: var(--code); font-family: var(--mono); font-size: var(--fs); line-height: 1; border-radius: 8px; box-shadow: var(--lift); white-space: pre; }
+.tile.hollow, .tile.flag { margin-left: 34px; }
+.tile.hollow::before, .tile.flag::before { content: ""; position: absolute; left: -26px; top: 16%; width: 14px; height: 68%; border-radius: 4px; }
+.tile.flag::before { background: var(--accent); box-shadow: 0 2px 0 #c96a22; }
+.tile.hollow::before { border: 3px dashed #8f8f8f; }
+.tile.dim { opacity: 0.45; }
+
+/* 空格格：橙色实心是「这里有一个空格」，虚线空心是「这里没有空格」 */
+.gap { display: block; width: 36px; height: var(--th); border-radius: 8px; border: 3px dashed #8f8f8f; }
+.gap.on { border: 0; background: var(--accent); box-shadow: 0 2px 0 #c96a22; }
+
+/* 代码条：一整行代码，同记号牌 */
+.strip { position: absolute; display: flex; align-items: center; gap: 20px; height: var(--th); padding: 0 30px; background: var(--code-bg); color: var(--code); font-family: var(--mono); font-size: var(--fs); line-height: 1; border-radius: 8px; box-shadow: var(--lift); white-space: pre; }
+.strip .gap { height: calc(var(--th) - 20px); }
+
+/* 终端板：官网 pre.terminal 的配色，里面是真实的运行输出 */
+.term { font-family: var(--mono); font-size: 36px; line-height: 1.4; background: var(--term-bg); color: var(--term); border-radius: 8px; padding: 22px 34px; box-shadow: var(--lift-dark); white-space: pre; }
+.term .big { font-size: 1.5em; line-height: 1.2; }
+.term .dim { opacity: 0.72; }
+.term.wrap { white-space: pre-wrap; }       /* 板子不够宽时，像终端窗口一样折行 */
+.term.inline { position: static; display: inline-block; font-size: inherit; padding: 0.35em 0.7em; box-shadow: none; }
+
+/* 指令条：左起 8 格是操作类型，其余 24 格是操作数；实心是 1，空心是 0 */
+.bar { display: flex; align-items: center; gap: 20px; height: 56px; }
+.bar .addr { font-family: var(--mono); font-size: 28px; color: var(--mute); width: 80px; }
+.bar .bits { display: flex; gap: 2px; padding: 7px 8px; background: #ececec; border-radius: 6px; box-shadow: 0 2px 0 #c6c6c6, 0 4px 0 #b6b6b6; }
+.bar .c { display: block; width: 15px; height: 40px; border-radius: 3px; border: 2px solid #8a8a8a; background: #ffffff; }
+.bar .c.op { border-color: var(--code); }
+.bar .c.one { background: var(--ink); border-color: var(--ink); }
+.bar .c.op.one { background: var(--code); border-color: var(--code); }
+.bar .c.last8 { margin-right: 9px; }
+.bar .mn { font-family: var(--mono); font-size: 34px; line-height: 1; color: var(--ink); white-space: pre; }
+.bar .mn b { font-weight: 800; }
+
+/* 寄存器架：终端板上的一排格子 */
+.rack { display: flex; background: var(--term-bg); border-radius: 8px; padding: 16px 14px; box-shadow: var(--lift-dark); }
+.cell { min-width: 236px; padding: 8px 28px 16px; border-right: 2px solid rgba(68, 204, 68, 0.35); }
+.cell:last-child { border-right: 0; }
+.cell .r { font-family: var(--mono); font-size: 28px; line-height: 1.2; color: var(--term); opacity: 0.7; }
+.cell .v { font-family: var(--mono); font-size: 34px; line-height: 1.25; color: var(--term); margin-top: 6px; white-space: pre; }
+
+/* 开关：只对语句最外层的表达式打开 */
+.sw { position: relative; width: 148px; height: 68px; border-radius: 34px; background: var(--accent); box-shadow: 0 3px 0 #c96a22, 0 6px 0 #ad5a18, 0 12px 16px rgba(64, 64, 64, 0.28); }
+.sw::after { content: ""; position: absolute; top: 7px; right: 7px; width: 54px; height: 54px; border-radius: 50%; background: #fff8f2; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25); }
+.sw.off { background: #a9a9a9; box-shadow: 0 3px 0 #8c8c8c, 0 6px 0 #787878, 0 12px 16px rgba(64, 64, 64, 0.28); }
+.sw.off::after { right: auto; left: 7px; background: #f0f0f0; }
+
+/* 括线与标签：指认一串记号是一个整体 */
+.brk { position: absolute; height: 18px; border: 3px solid var(--teal); border-top: 0; border-radius: 0 0 8px 8px; }
+.brk.acc { border-color: var(--accent); }
+.brk.up { border: 3px solid var(--teal); border-bottom: 0; border-radius: 8px 8px 0 0; }
+.lab { position: absolute; font-size: 32px; line-height: 1.2; color: var(--teal); white-space: nowrap; }
+.lab.acc { color: var(--ink); background: var(--accent); border-radius: 6px; padding: 2px 16px; box-shadow: 0 2px 0 #c96a22; }
+.lab.plain { color: var(--ink); }
+.lab small { font-size: 26px; color: var(--mute); }
+
+/* 标签片：行内代码样式的名字 */
+.chip { display: inline-block; font-family: var(--mono); font-size: 0.9em; line-height: 1.3; padding: 0.12em 0.45em; border-radius: 6px; background: var(--code-bg); color: var(--code); white-space: pre; }
+
+/* 深色（终端）里的部件：底是官网终端的 #002200，线与字用 #44cc44，记号牌换成深绿板 */
+.tile.d { background: #0b3d0b; color: var(--term); box-shadow: 0 3px 0 #072807, 0 6px 0 #051c05, 0 14px 20px rgba(0, 0, 0, 0.5); }
+.tile.d.hollow::before { border-color: var(--term); opacity: 0.75; }
+.row.s { --th: 60px; --fs: 26px; }
+.row.s .tile.hollow, .row.s .tile.flag { margin-left: 24px; }
+.row.s .tile.hollow::before, .row.s .tile.flag::before { left: -18px; width: 10px; }
+.panel { position: absolute; background: #012b01; border: 3px solid var(--term); border-radius: 14px; box-shadow: 0 4px 0 #011a01, 0 8px 0 #010f01, 0 26px 36px rgba(0, 0, 0, 0.5); }
+.map { display: flex; gap: 14px; }
+.map span { font-size: 28px; line-height: 1.2; padding: 6px 18px; border: 3px solid var(--term); border-radius: 10px; color: var(--term); white-space: nowrap; }
+.map span.on { background: var(--accent); border-color: var(--accent); color: var(--ink); font-weight: 700; }
+.paperchip { position: absolute; background: var(--paper); border-radius: 18px; padding: 18px; box-shadow: 0 4px 0 #b9b9b9, 0 8px 0 #a6a6a6, 0 22px 30px rgba(0, 0, 0, 0.5); }
+.paperchip .minnie { position: static; display: block; }
+.bar.d .bits { background: #0b3d0b; box-shadow: none; }
+.bar.d .c { background: transparent; border-color: var(--term); }
+.bar.d .c.one { background: var(--term); border-color: var(--term); }
+.bar.s { height: 30px; gap: 0; }
+.bar.s .addr { display: none; }
+.bar.s .c { width: 7px; height: 18px; border-width: 1px; border-radius: 1px; }
+.bar.s .mn { display: none; }
+.rack.s { padding: 8px; display: inline-flex; }
+.rack.s .cell { min-width: 0; padding: 4px 12px 8px; }
+.rack.s .r { font-size: 26px; }
+.rack.s .v { font-size: 26px; margin-top: 2px; }
+.out { display: inline-block; font-family: var(--mono); font-size: 40px; line-height: 1.2; color: var(--term); background: #0b3d0b; border-radius: 8px; padding: 8px 24px; }
+.box { position: absolute; display: flex; align-items: center; justify-content: center; height: 56px; padding: 0 18px; border: 3px solid var(--term); border-radius: 10px; color: var(--term); font-family: var(--mono); font-size: 28px; line-height: 1; white-space: pre; }
+.tline { position: absolute; font-size: 36px; line-height: 1.3; color: var(--term); white-space: nowrap; }

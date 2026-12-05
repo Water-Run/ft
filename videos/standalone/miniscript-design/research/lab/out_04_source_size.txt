@@ -1,0 +1,135 @@
+== 取材 ==
+MiniScript 2.0.0 源码: JoeStrout/miniscript2 标签 v2.0.0（cs/ 下 33 个 .cs 文件）
+MiniScript 1.6.2 源码: JoeStrout/miniscript 标签 v1.6.2
+
+== MiniScript 2.0.0：cs/ 各文件的行数 ==
+     874  App.cs
+     995  Assembler.cs
+    1242  AST.cs
+     342  Bytecode.cs
+     287  CodeEmitter.cs
+    2723  CodeGenerator.cs
+    1666  CoreIntrinsics.cs
+     442  DateTimeUtils.cs
+     275  Disassembler.cs
+     153  ErrorTypes.cs
+     132  FuncDef.cs
+      39  GCInterfaces.cs
+     617  GCItems.cs
+     496  GCManager.cs
+     504  GCSet.cs
+     323  Globals.cs
+     656  Interpreter.cs
+     195  Intrinsic.cs
+     182  IntrinsicAPI.cs
+     259  IOHelper.cs
+      89  LangConstants.cs
+     455  Lexer.cs
+     351  Parselet.cs
+     907  Parser.cs
+      68  PRNG.cs
+    2657  ShellIntrinsics.cs
+     347  StringUtils.cs
+    1883  UnitTests.cs
+    1730  Value.cs
+      38  ValueError.cs
+     226  VarMap.cs
+    3083  VM.cs
+     261  VMVis.cs
+   24497  合计
+
+== MiniScript 2.0.0：按阶段分组 ==
+     455  词法分析（Lexer.cs 455）
+    1347  语法分析（Pratt 解析器与优先级表）（Parser.cs 907，Parselet.cs 351，LangConstants.cs 89）
+    1242  抽象语法树（AST.cs 1242）
+    3142  代码生成（CodeGenerator.cs 2723，CodeEmitter.cs 287，FuncDef.cs 132）
+    1612  字节码、汇编器与反汇编器（Bytecode.cs 342，Assembler.cs 995，Disassembler.cs 275）
+    3309  虚拟机（VM.cs 3083，VarMap.cs 226）
+    1656  垃圾回收（GCInterfaces.cs 39，GCItems.cs 617，GCManager.cs 496，GCSet.cs 504）
+    1768  值与类型（Value.cs 1730，ValueError.cs 38）
+    2832  内建函数与字符串工具（CoreIntrinsics.cs 1666，Intrinsic.cs 195，IntrinsicAPI.cs 182，DateTimeUtils.cs 442，StringUtils.cs 347）
+    4990  解释器外壳、全局表与命令行宿主（Interpreter.cs 656，Globals.cs 323，App.cs 874，ShellIntrinsics.cs 2657，IOHelper.cs 259，PRNG.cs 68，ErrorTypes.cs 153）
+    1883  内置测试（UnitTests.cs 1883）
+     261  虚拟机可视化工具（VMVis.cs 261）
+
+== MiniScript 2.0.0：语言与实现的词表（从源码文本数出） ==
+  关键字（Lexer.cs 里 if (text == "…") 的分支）: 21 个
+    and or not while for in if then else break continue function return new isa self super locals outer globals end
+  优先级（LangConstants.cs 的 enum Precedence，含 NONE 与 PRIMARY 两端）: 15 级
+    NONE = 0 < ASSIGNMENT < OR < AND < NOT < EQUALITY < COMPARISON < ISA < SUM < PRODUCT < UNARY_MINUS < POWER < CALL < ADDRESS_OF < PRIMARY
+  记号类型（enum TokenType）: 58 种
+  操作码（enum Opcode，不含计数的 OP__COUNT）: 63 个
+    NOOP LOAD_rA_rB LOAD_rA_iBC LOAD_rA_kBC LOADNULL_rA LOADV_rA_rB_kC LOADC_rA_rB_kC LOADV_rA_rB_rC LOADC_rA_rB_rC FUNCREF_iA_iBC ASSIGN_rA_rB_kC NAME_rA_kBC CHKNAME_rA_kBC ADD_rA_rB_rC SUB_rA_rB_rC MUL_rA_rB_rC DIV_rA_rB_rC MOD_rA_rB_rC POW_rA_rB_rC AND_rA_rB_rC OR_rA_rB_rC NOT_rA_rB LIST_rA_iBC MAP_rA_iBC PUSH_rA_rB INDEX_rA_rB_rC IDXSET_rA_rB_rC SLICE_rA_rB_rC LOCALS_rA OUTER_rA GLOBALS_rA GLOADC_rA_iBC GLOADV_rA_iBC GSTORE_rA_iBC LSTORE_rA_kBC JUMP_iABC LT_rA_rB_rC LT_rA_rB_iC LE_rA_rB_rC LE_rA_rB_iC EQ_rA_rB_rC EQ_rA_rB_iC NE_rA_rB_rC NE_rA_rB_iC BRTRUE_rA_iBC BRFALSE_rA_iBC BRERR_rA_iBC NEXT_rA_rB ARGBLK_iABC ARG_rA ARG_iABC CALLF_iA_iBC CALL_rA_rB_rC RETURN NEW_rA_rB ISA_rA_rB_rC METHFIND_rA_rB_rC SETRFIND_rA_rB_rC IDXGET_rA_rB_rC SETSELF_rA CALLIFREF_rA ITERGET_rA_rB_rC ERRCHK_rA
+  抽象语法树节点类（AST.cs 里名字以 Node 结尾的 class）: 27 个
+  登记的解析器（Parser.cs 的 RegisterPrefix / RegisterInfix 调用）: 前缀 16 处，中缀 19 处
+
+== MiniScript 2.0.0：C++ 一侧 ==
+  转译产物 generated/*.g.cpp: 31 个文件，17252 行
+  转译产物 generated/*.g.h:   32 个文件，10723 行
+  手写的 cpp/core（.cpp 与 .h，不含 test_ 前缀）: 34 个文件，7658 行
+       926  CS_String.h
+       812  value.cpp
+       757  value.h
+       730  unicodeUtil.cpp
+       702  StringStorage.cpp
+       531  value_string.cpp
+       443  CS_Dictionary.h
+       323  value_map.cpp
+       313  CS_List.h
+       310  keyboard.cpp
+       281  value_list.cpp
+       189  unicodeUtil.h
+       176  cstr_arena.h
+       145  dispatch_macros.h
+       128  StringStorage.h
+       110  CS_Math.h
+       102  keyboard.h
+       100  core_includes.h
+        99  layer_defs.h
+        59  value_string.h
+        58  CS_String.cpp
+        55  value_map.h
+        51  interrupt.cpp
+        39  value_list.h
+        37  interrupt.h
+        30  hashing.cpp
+        28  hashing.h
+        24  vm_error.cpp
+        24  vm_error.h
+        21  CS_value_util.h
+        20  host_api.cpp
+        13  CS_List.cpp
+        13  CS_Math.cpp
+         9  CS_value_util.cpp
+
+== MiniScript 1.6.2：C# 实现（MiniScript-cs/） ==
+      39  Miniscript.cs
+     188  MiniscriptErrors.cs
+     326  MiniscriptInterpreter.cs
+    1713  MiniscriptIntrinsics.cs
+      43  MiniscriptKeywords.cs
+     434  MiniscriptLexer.cs
+    1320  MiniscriptParser.cs
+    1126  MiniscriptTAC.cs
+    1274  MiniscriptTypes.cs
+      54  MiniscriptUnitTest.cs
+     177  Program.cs
+    6694  合计
+  三地址码操作（MiniscriptTAC.cs 里 TAC.Line 的 enum Op）: 33 个
+    Noop AssignA AssignImplicit APlusB AMinusB ATimesB ADividedByB AModB APowB AEqualB ANotEqualB AGreaterThanB AGreatOrEqualB ALessThanB ALessOrEqualB AisaB AAndB AOrB BindAssignA CopyA NewA NotA GotoA GotoAifB GotoAifTrulyB GotoAifNotB PushParam CallFunctionA CallIntrinsicA ReturnA ElemBofA ElemBofIterA LengthOfA
+  Keywords.all（MiniscriptKeywords.cs 列出的保留字）: 20 个
+    break continue else end for function if in isa new null then repeat return while and or not true false
+
+== MiniScript 1.6.2：C++ 实现（MiniScript-cpp/src/，含命令行宿主与第三方 editline、whereami） ==
+  语言核心 MiniScript-cpp/src/MiniScript/: 32 个文件，10086 行
+      1269  MiniscriptIntrinsics.cpp
+      1217  MiniscriptParser.cpp
+       974  MiniscriptTypes.cpp
+       877  UnicodeUtil.cpp
+       791  MiniscriptTAC.cpp
+       570  SimpleString.h
+       468  SimpleVector.h
+       417  MiniscriptLexer.cpp
+       399  Dictionary.h
+       353  MiniscriptTypes.h
+  其中宿主（main.cpp 等）: 2283 行；第三方 editline 与 whereami: 4066 行

@@ -1,0 +1,226 @@
+== 运行时间 ==
+2026-12-05T12:23:00Z
+== 解释器 ==
+MiniScript 2.0.0
+Build: C++ (goto) version, built Oct 22 2026 14:45:34
+
+================ A. 调用语句的四种写法 ================
+
+──────── a1.ms：调用是整条语句，括号省略
+代码:
+····print·"Hello"
+输出（退出码 0）:
+    Hello
+
+──────── a2.ms：加括号也对
+代码:
+····print("Hello")
+输出（退出码 0）:
+    Hello
+
+──────── a3.ms：字符串前不留空格也行
+代码:
+····print"Hello"
+输出（退出码 0）:
+    Hello
+
+──────── a4.ms：不是语句根的调用要括号：ceil 在 print 的参数里
+代码:
+····print·ceil(2.5)
+输出（退出码 0）:
+    3
+
+──────── a5.ms：去掉 ceil 的括号
+代码:
+····print·ceil·2.5
+输出（退出码 0）:
+    Compiler Error: Expected end of line, got: 2.5 [a5.ms line 1]
+
+──────── a6.ms：贯穿例子：函数是值，赋给变量；调用时传 21
+代码:
+····double·=·function(x)
+····→   return·x·*·2
+····end·function
+····
+····print·double(21)
+输出（退出码 0）:
+    42
+
+──────── a7.ms：贯穿例子改成不给 double 括号
+代码:
+····double·=·function(x)
+····→   return·x·*·2
+····end·function
+····
+····print·double·21
+输出（退出码 0）:
+    Compiler Error: Expected end of line, got: 21 [a7.ms line 5]
+
+================ B. 减号：减法还是负号（f 在语句的最外层） ================
+
+──────── b1.ms：f 与 -5 之间留空格、- 与 5 之间不留：调用 f，传 -5
+代码:
+····f·=·function(x)
+····→   print·"f·收到·"·+·x
+····end·function
+····
+····f·-5
+输出（退出码 0）:
+    f 收到 -5
+
+──────── b2.ms：两边都留空格：先调用 f，再减 5
+代码:
+····f·=·function(x)
+····→   print·"f·收到·"·+·x
+····end·function
+····
+····f·-·5
+输出（退出码 0）:
+    f 收到 
+    Runtime Error: Uncaught Type error: can't apply '-' to null and number [b2.ms line 5]
+
+──────── b3.ms：f 与 - 之间不留空格
+代码:
+····f·=·function(x)
+····→   print·"f·收到·"·+·x
+····end·function
+····
+····f-·5
+输出（退出码 0）:
+    f 收到 
+    Runtime Error: Uncaught Type error: can't apply '-' to null and number [b3.ms line 5]
+
+──────── b4.ms：都不留空格
+代码:
+····f·=·function(x)
+····→   print·"f·收到·"·+·x
+····end·function
+····
+····f-5
+输出（退出码 0）:
+    f 收到 
+    Runtime Error: Uncaught Type error: can't apply '-' to null and number [b4.ms line 5]
+
+──────── b5.ms：写上括号
+代码:
+····f·=·function(x)
+····→   print·"f·收到·"·+·x
+····end·function
+····
+····f(-5)
+输出（退出码 0）:
+    f 收到 -5
+
+──────── b6.ms：同样的 f -5 放进 print 的参数：不是语句的最外层，按减法
+代码:
+····f·=·function(x)
+····→   print·"f·收到·"·+·x
+····end·function
+····
+····print·f·-5
+输出（退出码 0）:
+    f 收到 
+    error: Type error: can't apply '-' to null and number
+
+──────── b7.ms：同样的 f -5 放在等号右边：也不是语句的最外层，按减法
+代码:
+····f·=·function(x)
+····→   print·"f·收到·"·+·x
+····end·function
+····
+····x·=·f·-5
+····print·x
+输出（退出码 0）:
+    f 收到 
+    error: Type error: can't apply '-' to null and number
+
+================ C. 方括号与圆括号 ================
+
+──────── c1.ms：push 与 [ 之间留空格：[ 开始一个列表参数
+代码:
+····l·=·[1,·2,·3]
+····l.push·[0]
+····print·l
+输出（退出码 0）:
+    [1, 2, 3, [0]]
+
+──────── c2.ms：不留空格：[0] 是下标
+代码:
+····l·=·[1,·2,·3]
+····l.push[0]
+····print·l
+输出（退出码 0）:
+    [1, 2, 3, null]
+
+──────── c3.ms：print 与 ( 之间留空格：括号里是整个第一条参数
+代码:
+····print·(2·+·1)·*·2
+输出（退出码 0）:
+    6
+
+──────── c4.ms：不留空格：先调用 print(2 + 1)，剩下的 * 2 接在后面
+代码:
+····print(2·+·1)·*·2
+输出（退出码 0）:
+    3
+    Runtime Error: Uncaught Type error: can't apply '*' to null and number [c4.ms line 1]
+
+──────── c5.ms：方法调用后留空格再加括号：括号里是整个第一条参数
+代码:
+····s·=·{"show":·function(x)
+····→   print·"show·收到·"·+·x
+····end·function}
+····s.show·(2·+·1)·*·2
+输出（退出码 0）:
+    show 收到 6
+
+──────── c6.ms：不留空格：先调用 show(2 + 1)，剩下的 * 2 接在后面
+代码:
+····s·=·{"show":·function(x)
+····→   print·"show·收到·"·+·x
+····end·function}
+····s.show(2·+·1)·*·2
+输出（退出码 0）:
+    show 收到 3
+    Runtime Error: Uncaught Type error: can't apply '*' to null and number [c6.ms line 4]
+
+================ D. 断行与分号 ================
+
+──────── d1.ms：逗号结尾，语句跨四行
+代码:
+····speech·=·["Four·score·and·seven·years·ago",
+····→   "brought·forth·on·this·continent",
+····→   "a·new·nation"]
+····print·speech.len
+····print·speech[-1]
+输出（退出码 0）:
+    3
+    a new nation
+
+──────── d2.ms：二元运算符结尾，下一行接着
+代码:
+····total·=·1·+
+····→   2·+
+····→   3
+····print·total
+输出（退出码 0）:
+    6
+
+──────── d3.ms：分号把三条语句写在一行
+代码:
+····x·=·5;·print·x·*·2;·print·"done"
+输出（退出码 0）:
+    10
+    done
+
+──────── d4.ms：缩进随意：不缩进与乱缩进是同一个程序
+代码:
+····for·i·in·range(3,·1)
+····print·i
+····→   →   end·for
+····→   →   →   print·"Liftoff!"
+输出（退出码 0）:
+    3
+    2
+    1
+    Liftoff!

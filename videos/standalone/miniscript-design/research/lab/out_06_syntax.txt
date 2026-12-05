@@ -1,0 +1,398 @@
+== 运行时间 ==
+2026-12-05T12:29:34Z
+== 解释器 ==
+MiniScript 2.0.0
+
+================ E. 代码块：关键字开始，end 加关键字结束 ================
+
+──────── e1：块形式的 if，else if 链只要一个 end if
+代码:
+    x = 7
+    if x > 10 then
+        print "big"
+    else if x > 5 then
+        print "medium"
+    else
+        print "small"
+    end if
+输出:
+    medium
+
+──────── e2：单行形式：then 后面直接跟一条语句，可以带 else
+代码:
+    x = 7
+    if x > 5 then print "one-line if" else print "no"
+输出:
+    one-line if
+
+──────── e3：三种控制结构：for、while，加上 break 与 continue
+代码:
+    for i in range(1, 5)
+        if i == 3 then continue
+        print i
+    end for
+    
+    n = 0
+    while true
+        n = n + 1
+        if n >= 3 then break
+    end while
+    print "n = " + n
+输出:
+    1
+    2
+    4
+    5
+    n = 3
+
+================ F. 函数是值 ================
+
+──────── f1：函数字面量赋给变量；默认参数；不带参数的调用不加括号
+代码:
+    triple = function(n=1)
+        return n * 3
+    end function
+    
+    print triple
+    print triple(5)
+输出:
+    3
+    15
+
+──────── f2：函数放进列表：写 @ 取函数本身，不写 @ 是调用它
+代码:
+    double = function(x)
+        return x * 2
+    end function
+    inc = function(x)
+        return x + 1
+    end function
+    
+    funcs = [@double, @inc, @double]
+    print funcs[0](10)
+    print funcs[1](10)
+    print double
+输出:
+    20
+    11
+    error: Type error: can't apply '*' to null and number
+
+================ G. map 与点语法：存储的还是算出来的，读的人不用知道 ================
+
+──────── g1：x 存的是数，magnitude 存的是函数；读的时候写法一样
+代码:
+    point = {"x": 3, "y": 4}
+    point.magnitude = function
+        return sqrt(self.x ^ 2 + self.y ^ 2)
+    end function
+    
+    print point.x
+    print point.magnitude
+    print point["magnitude"]
+输出:
+    3
+    5
+    point.magnitude=function()
+
+──────── g2：给 magnitude 加上括号（带了参数的调用形式）
+代码:
+    point = {"x": 3, "y": 4}
+    point.magnitude = function
+        return sqrt(self.x ^ 2 + self.y ^ 2)
+    end function
+    
+    print point.magnitude()
+输出:
+    5
+
+================ H. 没有类：map 加 new、self、super ================
+
+──────── h1：论文里的 Listing 2：基类是一个 map
+代码:
+    Shape = {"sides": 0, "color": "blue"}
+    Shape.degrees = function()
+        return 180 * (self.sides - 2)
+    end function
+    Shape.name = function()
+        return self.sides + "-sided shape"
+    end function
+    Shape.describe = function(caps=false)
+        s = "a "+self.color+" "+self.name
+        if caps then s = s.upper
+        print s
+    end function
+    Shape.sides = 3
+    print Shape.degrees
+    Shape.describe true
+输出:
+    180
+    A BLUE 3-SIDED SHAPE
+
+──────── h2：论文里的 Listing 3：派生与实例化
+代码:
+    Shape = {"sides": 0, "color": "blue"}
+    Shape.degrees = function()
+        return 180 * (self.sides - 2)
+    end function
+    Shape.name = function()
+        return self.sides + "-sided shape"
+    end function
+    Shape.describe = function(caps=false)
+        s = "a "+self.color+" "+self.name
+        if caps then s = s.upper
+        print s
+    end function
+    Shape.sides = 3
+    
+    Square = new Shape
+    Square.sides = 4
+    Square.name = "square"
+    Square.describe = function(capitalize=false)
+        super.describe capitalize
+        print " (my favorite shape)"
+    end function
+    mySquare = new Square
+    mySquare.color = "yellow"
+    print mySquare.degrees
+    mySquare.describe
+输出:
+    360
+    a yellow square
+     (my favorite shape)
+
+──────── h3：isa 沿 __isa 链查找
+代码:
+    Animal = {"legs": 4}
+    Dog = new Animal
+    Dog.barks = true
+    rex = new Dog
+    print rex isa Dog
+    print rex isa Animal
+    print rex isa list
+    print rex.legs
+    print rex.barks
+输出:
+    1
+    1
+    0
+    4
+    1
+
+================ I. 类型：true 与 false 就是 1 和 0 ================
+
+──────── i1：info(x).type 报出各个值的类型
+代码:
+    triple = function
+        return 3
+    end function
+    
+    print info(42).type
+    print info("hi").type
+    print info([1, 2]).type
+    print info({"a": 1}).type
+    print info(@triple).type
+    print info(null).type
+    print info(err("oops")).type
+    print info(1 + null).type
+    print info(true).type
+输出:
+    number
+    string
+    list
+    map
+    funcRef
+    null
+    error
+    error
+    number
+
+──────── i2：逻辑运算不是非真即假：0.5 and 1
+代码:
+    print 0.5 and 1
+    print 0.5 or 1
+    print not 0.25
+    print 2 and 1
+    print true + true
+输出:
+    0.5
+    1
+    0.75
+    1
+    2
+
+──────── i3：v2.0.0 里 true 不是关键字：true = 5 能通过编译，但之后读到的 true 仍是 1
+代码:
+    print true
+    true = 5
+    print true
+    print info(true).type
+    print false
+输出:
+    1
+    1
+    number
+    0
+
+================ J. 同一个运算符用在四种数据上 ================
+
+──────── j1：加号：数字相加，字符串、列表、map 拼接
+代码:
+    print 1 + 2
+    print "ab" + "cd"
+    print [1, 2] + [3]
+    print {"a": 1} + {"b": 2}
+输出:
+    3
+    abcd
+    [1, 2, 3]
+    {"a": 1, "b": 2}
+
+──────── j2：乘号：数字相乘，字符串与列表重复
+代码:
+    print 3 * 4
+    print "ab" * 3
+    print [0, 1] * 2
+    print "ab" * 2.5
+输出:
+    12
+    ababab
+    [0, 1, 0, 1]
+    ababa
+
+──────── j3：减号用在字符串上：从结尾截掉
+代码:
+    print "hello" - "llo"
+    print "hello" - "x"
+    print [1, 2, 3] - 2
+输出:
+    he
+    hello
+    error: Type error: can't apply '-' to list and number
+
+──────── j4：下标与切片：负数从末尾数，两端可以省略
+代码:
+    s = "MiniScript"
+    print s[0]
+    print s[4]
+    print s[-1]
+    print s[0:4]
+    print s[4:]
+    print s[:-4]
+    print s[-6:-4]
+输出:
+    M
+    S
+    t
+    Mini
+    Script
+    MiniSc
+    Sc
+
+──────── j5：链式比较
+代码:
+    print 1 < 2 < 3
+    print 1 < 2 > 3
+    print 3 == 3 != 4
+输出:
+    1
+    0
+    1
+
+──────── j6：乘方从右往右算
+代码:
+    print 2^3^2
+    print (2^3)^2
+输出:
+    512
+    64
+
+================ K. 字符串与数字的写法 ================
+
+──────── k1：只有双引号；字符串里的引号写成两个；换行用 char(10)
+代码:
+    print "He said ""hi""."
+    print "line one" + char(10) + "line two"
+    print "ab" * 0.5
+输出:
+    He said "hi".
+    line one
+    line two
+    a
+
+──────── k2：数字：小数点前要有数字，科学记数法
+代码:
+    print .5
+    print 2.5e3
+    print 1E-12
+    print 10 / 4
+    print 10 % 3
+输出:
+    0.5
+    2500
+    1E-12
+    2.5
+    1
+
+──────── k3：从排版软件里粘贴进来的乘号、减号与引号
+代码:
+    print 3 × 4
+输出:
+    Compiler Error: invalid character '×' (U+00D7 multiplication sign); use '*' instead [k3.ms line 1]
+
+──────── k4：全角的减号（U+2212）
+代码:
+    print 3 − 4
+输出:
+    Compiler Error: invalid character '−' (U+2212 minus sign); use '-' instead [k4.ms line 1]
+
+================ L. 变量默认是局部的 ================
+
+──────── l1：函数里读得到外面的变量；赋值只改自己的局部变量
+代码:
+    count = 0
+    
+    bump = function
+        localCount = count + 1
+        return localCount
+    end function
+    
+    print bump
+    print count
+输出:
+    1
+    0
+
+──────── l2：要改外面的，写 globals
+代码:
+    count = 0
+    
+    bump = function
+        globals.count = count + 1
+        return count
+    end function
+    
+    bump
+    bump
+    print count
+输出:
+    2
+
+================ M. 论文与手册里的原例 ================
+
+──────── m1：论文里的例子：print、ceil、rnd 都是函数，只有 ceil 要括号
+代码:
+    print ceil(rnd * 10)
+输出:
+    7
+
+──────── m2：手册里的倒计时例子（把 wait 换成不等待）
+代码:
+    for i in range(10, 8)
+        print i + "..."
+    end for
+    print "Boom!"
+输出:
+    10...
+    9...
+    8...
+    Boom!

@@ -1,0 +1,41 @@
+== 运行时间 ==
+2026-12-05T12:23:11Z
+== 解释器 ==
+MiniScript 2.0.0
+
+== not 低于比较与算术：先算右边，再取反 ==
+  print not 0.5 == 0.5         => 0|    （not (0.5 == 0.5) = 0；若 not 先算，(not 0.5) == 0.5 得 1）
+  print not 1 + 1              => 0|    （not (1 + 1) = 0）
+  print (not 1) + 1            => 1|    （加括号：1）
+
+== isa 高于 == ==
+  print 1 isa number == 1      => 1|    （(1 isa number) == 1 = 1）
+  print 1 isa number != 1      => 0|    （(1 isa number) != 1 = 0）
+
+== and 低于 == ==
+  print 2 and 1 == 1           => 1|    （2 and (1 == 1) = 1）
+
+== 一元负号低于乘方 ==
+  print -2^2                   => -4|    （-(2^2) = -4）
+  print (-2)^2                 => 4|    （4）
+
+== 乘高于加 ==
+  print 2 + 3 * 4              => 14|    （14）
+  print (2 + 3) * 4            => 20|    （20）
+
+== 同级的比较可以连写 ==
+  print 1 < 2 < 3              => 1|    （1）
+  print 1 < 2 > 3              => 0|    （0）
+  print 3 == 3 != 4            => 1|    （1）
+
+== 乘方从右往左 ==
+  print 2^3^2                  => 512|    （512）
+  print (2^3)^2                => 64|    （64）
+
+== @ 高于调用 ==
+  double = function(x); return x * 2; end function; print @double(21) => 42|    （取到函数再调用：42）
+  double = function(x); return x * 2; end function; print info(@double).type => funcRef|    （funcRef）
+
+== 点号与下标最紧 ==
+  m = {"a": [10, 20]}; print m.a[1] => 20|    （20）
+  s = "abc"; print s.len + 1   => 4|    （4）

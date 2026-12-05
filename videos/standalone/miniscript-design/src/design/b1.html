@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>方向 B · 标题</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="design.css">
+<style>
+  /* 并排的标题：两条代码一上一下，橙色虚线对准那个多出来的空格，片名在中间 */
+  .wm { font-family: var(--serif); font-weight: 700; font-size: 150px; line-height: 1.05; color: var(--teal); letter-spacing: -0.01em; white-space: nowrap; }
+  .rule { height: 4px; background: var(--accent); }
+  .sub { font-size: 60px; line-height: 1.2; color: var(--ink); white-space: nowrap; }
+  .guide { width: 0; border-left: 5px dashed var(--accent); }
+</style>
+</head>
+<body class="desk">
+<div id="stage"></div>
+<script src="design.js"></script>
+<script>
+D.ready(() => {
+  const S = document.getElementById('stage');
+  function line(y, on) {
+    const s = D.el('div', 'strip'); s.style.setProperty('--th', '170px'); s.style.setProperty('--fs', '88px'); s.style.gap = '24px';
+    s.appendChild(D.el('span', '', 'print'));
+    const g = D.gap(on); g.style.width = '52px'; s.appendChild(g);
+    s.appendChild(D.el('span', '', '(2 + 1) * 2'));
+    return D.put(S, s, 120, y);
+  }
+  const up = line(150, false); line(760, true);
+  // 虚线穿过两行里同一个位置：上面没有空格，下面有一个
+  const gx = 120 + up.children[1].offsetLeft + 26;
+  D.put(S, D.el('div', 'guide'), gx - 2, 330, 5, 424);
+  D.put(S, D.el('div', 'wm'), 560, 380).textContent = 'MiniScript';
+  D.put(S, D.el('div', 'rule'), 560, 566, 806);
+  D.put(S, D.el('div', 'sub'), 560, 604).textContent = '最简单的编程语言：语法设计和实现';
+  D.lab(S, gx + 44, 696, '只差一个空格', 'acc');
+  D.put(S, D.minnie(200), 1640, 150);
+});
+</script>
+</body>
+</html>

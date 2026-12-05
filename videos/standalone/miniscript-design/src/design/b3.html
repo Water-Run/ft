@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>方向 B · 图解</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="design.css">
+<style>
+  .board { transform: perspective(3200px) rotateX(10deg); transform-origin: 50% 45%; }
+  .row.tk { --th: 90px; --fs: 48px; }
+  .head { font-size: 30px; line-height: 1.2; color: var(--teal); white-space: nowrap; }
+  .head.c { transform: translateX(-50%); }
+  .tok { font-size: 30px; }
+  .tag { display: inline-block; font-size: 38px; line-height: 1.2; padding: 6px 22px; border: 3px solid var(--teal); border-radius: 10px; color: var(--teal); background: var(--paper); white-space: nowrap; }
+  .tag.sub { border-color: var(--ink); color: var(--ink); }
+</style>
+</head>
+<body class="desk">
+<div id="stage"></div>
+<script src="design.js"></script>
+<script>
+D.ready(() => {
+  const S = document.getElementById('stage');
+  D.put(S, D.chrome('03', '空格的代价'), 120, 70);
+  D.put(S, D.minnie(96), 1716, 56);
+  const B = D.put(S, D.el('div', 'board'), 0, 0, 1920, 1080);
+
+  D.put(B, D.el('div', 'head'), 120, 178).textContent = '写法';
+  D.put(B, D.el('div', 'head c'), 406, 178).textContent = '减号前';
+  D.put(B, D.el('div', 'head c'), 541, 178).textContent = '减号后';
+  D.put(B, D.el('div', 'head'), 940, 178).textContent = '运行结果';
+
+  // 四种写法（out_05_call.txt 的 b1–b4）：f 在语句的最外层，减号前后的空格决定它是负号还是减法
+  const ROWS = [
+    [true, false, 'STRONG_NEGATE', ['f 收到 -5'], '调用 f'],
+    [true, true, 'MINUS', ['f 收到 ', "Runtime Error: Uncaught Type error: can't apply '-' to null and number"], '减法'],
+    [false, true, 'MINUS', ['f 收到 ', "Runtime Error: Uncaught Type error: can't apply '-' to null and number"], '减法'],
+    [false, false, 'MINUS', ['f 收到 ', "Runtime Error: Uncaught Type error: can't apply '-' to null and number"], '减法'],
+  ];
+  ROWS.forEach((r, i) => {
+    const y = 236 + i * 172;
+    const row = D.put(B, D.row([D.tile('f'), D.gap(r[0], 30), D.tile('-'), D.gap(r[1], 30), D.tile('5')], 14), 300, y + 30);
+    row.classList.add('tk');
+    D.put(B, D.el('div', 'chip tok'), 650, y + 56).textContent = r[2];
+    const lines = r[3].map((t, k) => ({ t, cls: k ? 'dim' : '' }));
+    D.put(B, D.term(lines, { size: 28, cls: 'wrap' }), 940, y, 720);
+    const tag = D.put(B, D.el('div', 'tag' + (i ? ' sub' : '')), 1700, y + 44); tag.textContent = r[4];
+  });
+});
+</script>
+</body>
+</html>

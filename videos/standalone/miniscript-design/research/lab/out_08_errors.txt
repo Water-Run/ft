@@ -1,0 +1,117 @@
+== 运行时间 ==
+2026-12-05T12:23:08Z
+== 解释器 ==
+MiniScript 2.0.0
+
+================ X. 编译错误 ================
+
+──────── x1：if 块没有写完就到了文件末尾
+代码:
+    x = 1
+    if x then
+        print "a"
+输出（退出码 0）:
+    Compiler Error: unexpected end of file [x1.ms line 3]
+
+──────── x2：漏写 then
+代码:
+    x = 1
+    if x > 0
+        print "a"
+    end if
+输出（退出码 0）:
+    Compiler Error: got EOL where Keyword(then) is required [x2.ms line 2]
+
+──────── x3：用 end while 关闭 if 块
+代码:
+    x = 1
+    if x then
+        print "a"
+    end while
+输出（退出码 0）:
+    Compiler Error: got Keyword(while) where Keyword(if) is required [x3.ms line 4]
+
+──────── x4：行尾多出东西
+代码:
+    print 1 2
+输出（退出码 0）:
+    Compiler Error: Expected end of line, got: 2 [x4.ms line 1]
+
+================ Y. 运行时错误 ================
+
+──────── y1：用到没定义的名字
+代码:
+    print nosuch
+输出（退出码 0）:
+    Runtime Error: Undefined Identifier: 'nosuch' is unknown in this context [y1.ms line 1]
+
+──────── y2：参数给多了
+代码:
+    print range(1, 2, 3, 4)
+输出（退出码 0）:
+    Runtime Error: Too many arguments: got 4, expected 3 [y2.ms line 1]
+
+──────── y3：调用一个不是函数的值
+代码:
+    x = 5
+    x(1)
+输出（退出码 0）:
+    Runtime Error: Can't invoke type 'number' as a function with arguments [y3.ms line 2]
+
+================ Z. 错误是值（2.0 新增） ================
+
+──────── z1：类型不对的运算得到一个错误值；print 把它印出来
+代码:
+    print 1 + null
+    print [1, 2] + 3
+    print 1 < "42"
+输出（退出码 0）:
+    error: Type error: can't apply '+' to number and null
+    error: Type error: can't apply '+' to list and number
+    error: Type error: can't compare number and string
+
+──────── z2：错误值存进变量以后可以查看
+代码:
+    e = 1 + null
+    print e isa error
+    print e.message
+输出（退出码 0）:
+    1
+    Type error: can't apply '+' to number and null
+
+──────── z3：e or 备用值
+代码:
+    e = 1 + null
+    print e or 99
+输出（退出码 0）:
+    99
+
+──────── z4：错误值会一路传递
+代码:
+    e = 1 + null
+    f = e + 5
+    print f isa error
+    print f.message
+输出（退出码 0）:
+    1
+    Type error: can't apply '+' to number and null
+
+──────── z5：自己造一个错误，外面再包一层，带上原因
+代码:
+    cause = err("disk full")
+    e = err("could not save game", cause)
+    print e.message
+    print e.inner.message
+输出（退出码 0）:
+    could not save game
+    disk full
+
+──────── z6：错误值单独成一句时程序停下
+代码:
+    e = err("boom")
+    print "before"
+    1 + null
+    print "after"
+输出（退出码 0）:
+    before
+    Runtime Error: Uncaught Type error: can't apply '+' to number and null [z6.ms line 3]

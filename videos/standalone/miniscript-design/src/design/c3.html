@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>方向 C · 图解</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="design.css">
+<style>
+  .row.tk { --th: 100px; --fs: 56px; }
+  .row.tk2 { --th: 90px; --fs: 50px; }
+  .cut { width: 0; height: 124px; border-left: 4px dashed var(--term); }
+  .down { position: absolute; width: 6px; height: 60px; background: var(--term); }
+  .down::after { content: ""; position: absolute; left: -13px; top: 60px; border: 16px solid transparent; border-top: 22px solid var(--term); border-bottom: 0; }
+  .legend { display: flex; align-items: center; gap: 14px; font-size: 32px; color: var(--term); white-space: nowrap; }
+  .legend .tab { display: inline-block; width: 14px; height: 40px; border-radius: 4px; }
+  .legend .tab.on { background: var(--accent); box-shadow: 0 2px 0 #c96a22; }
+  .legend .tab.off { border: 3px dashed var(--term); }
+  .chip.d { background: #0b3d0b; color: var(--term); font-size: 32px; }
+  .why { font-size: 34px; line-height: 1.2; color: var(--term); white-space: nowrap; }
+</style>
+</head>
+<body class="dark">
+<div id="stage"></div>
+<script src="design.js"></script>
+<script>
+D.ready(() => {
+  const S = document.getElementById('stage');
+  D.put(S, D.chrome('05', '实现：切成记号', true), 120, 70);
+  // 全程的小地图：现在在第一个工位
+  const map = D.put(S, D.el('div', 'map'), 860, 84);
+  ['切成记号', '排成树', '编成指令', '执行指令'].forEach((t, i) => map.appendChild(D.el('span', i ? '' : 'on', t)));
+  D.put(S, D.el('div', 'paperchip'), 1730, 76).appendChild(D.minnie(104));
+
+  // 源代码从浅色的桌面进来（开场的第二行），在记号的边界处被切开
+  const src = D.el('div', 'strip'); src.style.setProperty('--th', '130px'); src.style.setProperty('--fs', '60px'); src.style.gap = '22px';
+  src.appendChild(D.el('span', '', 'print')); src.appendChild(D.gap(true)); src.appendChild(D.el('span', '', '(2 + 1) * 2'));
+  D.put(S, src, 120, 220);
+  const [p, g, q] = src.children;
+  const x0 = 150, x2 = x0 + p.offsetWidth + 22 + g.offsetWidth + 22, ch = q.offsetWidth / 11;
+  // 切口落在 print 之后，以及括号里每个记号之间
+  [x0 + p.offsetWidth, x2 + ch, x2 + 2 * ch, x2 + 4 * ch, x2 + 6 * ch, x2 + 7 * ch, x2 + 9 * ch].forEach((ex) => D.put(S, D.el('div', 'cut'), ex - 2, 223));
+  D.put(S, D.el('div', 'down'), 300, 386);
+
+  // 切出来的记号牌：每个带一个标记，橙色表示它前面有空格
+  const r = D.put(S, D.row([D.tile('print', { hollow: true, cls: 'd' }), D.tile('(', { flag: true, cls: 'd' }), D.tile('2', { flag: true, cls: 'd' }), D.tile('+', { flag: true, cls: 'd' }),
+    D.tile('1', { flag: true, cls: 'd' }), D.tile(')', { hollow: true, cls: 'd' }), D.tile('*', { flag: true, cls: 'd' }), D.tile('2', { flag: true, cls: 'd' })], 18), 120, 500);
+  r.classList.add('tk');
+  D.put(S, D.el('div', 'tline'), 120, 650).textContent = '每个记号带一个标记：它前面有没有空格';
+  const lg = D.el('div', 'legend'); lg.innerHTML = '<i class="tab on"></i>前面有空格<span style="width:30px"></span><i class="tab off"></i>前面没有空格';
+  D.put(S, lg, 120, 712);
+
+  // 减号有两种记号（cs/LangConstants.cs 的 STRONG_NEGATE 与 MINUS）
+  const r1 = D.put(S, D.row([D.tile('-', { flag: true, cls: 'd' })], 0), 120, 820); r1.classList.add('tk2');
+  D.put(S, D.el('div', 'chip d'), 290, 846).textContent = 'STRONG_NEGATE';
+  D.put(S, D.el('div', 'why'), 600, 842).textContent = '只可能是负号';
+  const r2 = D.put(S, D.row([D.tile('-', { hollow: true, cls: 'd' })], 0), 940, 820); r2.classList.add('tk2');
+  D.put(S, D.el('div', 'chip d'), 1110, 846).textContent = 'MINUS';
+  D.put(S, D.el('div', 'why'), 1280, 842).textContent = '普通的减号';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>方向 C · 标题</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="design.css">
+<style>
+  /* 终端里的片名：官网 pre.terminal 的配色，字是代码用的等宽体，后面跟一个光标块 */
+  .ver { font-family: var(--mono); font-size: 40px; line-height: 1.2; opacity: 0.8; }
+  .wmline { display: flex; align-items: center; gap: 30px; }
+  .wm { font-family: var(--mono); font-weight: 800; font-size: 230px; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
+  .cur { flex: none; width: 104px; height: 196px; background: var(--term); }
+  .sub { font-size: 80px; line-height: 1.2; font-weight: 700; white-space: nowrap; }
+</style>
+</head>
+<body class="dark">
+<div id="stage"></div>
+<script src="design.js"></script>
+<script>
+D.ready(() => {
+  const S = document.getElementById('stage');
+  D.put(S, D.el('div', 'ver'), 120, 96).textContent = 'MiniScript 2.0.0';
+  // 片名与光标块排在同一行里，光标自然跟在最后一个字后面，不用量字宽
+  const line = D.put(S, D.el('div', 'wmline'), 120, 290);
+  const wm = D.el('div', 'wm'); wm.textContent = 'MiniScript';
+  line.appendChild(wm); line.appendChild(D.el('div', 'cur'));
+  D.put(S, D.el('div', 'sub'), 120, 610).textContent = '最简单的编程语言：语法设计和实现';
+  // 龙猫贴在一张白纸上：从浅色的桌面世界进来时带着的东西
+  D.put(S, D.el('div', 'paperchip'), 1560, 590).appendChild(D.minnie(256));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "slug": "miniscript-design",
+  "layout": 2,
+  "license": "GPL-3.0-or-later",
+  "languages": [
+    "zh"
+  ],
+  "titles": {
+    "zh": "MiniScript：最简单的编程语言：语法设计和实现"
+  },
+  "stage": "review",
+  "next": "审片页已交出（out/audition/index.html）；等策划者定画面方向、配音、配乐和待定问题 1–5 → 按答案改稿、重新导出 → 文案确认后合成全片配音",
+  "credits": {
+    "planner": "WaterRun",
+    "models": [
+      { "name": "GLM-5.4", "roles": ["立项", "取证", "实验", "事实表", "文案第 1 稿", "关键帧", "配音候选与配乐小样", "审片页"] }
+    ],
+    "services": [
+      { "name": "WebSearch、WebFetch（模型未披露）", "roles": ["网页检索"] }
+    ],
+    "repository": "https://github.com/Water-Run/ft"
+  },
+  "voices": {
+    "zh": "zh-CN-YunyangNeural"
+  },
+  "rates": {
+    "zh": "+0%"
+  },
+  "asr_prompts": {
+    "zh": "以下是普通话的讲解，介绍 MiniScript 语言的语法设计与解释器实现，会用到 Pratt 解析器、字节码、虚拟机、寄存器、三地址码等术语。"
+  },
+  "review": {
+    "required": true,
+    "reviewer": "WaterRun"
+  },
+  "render": {
+    "fps": 60,
+    "mb": 4
+  },
+  "audio": {
+    "music": "pulse",
+    "music_db": -21,
+    "duck_db": 9,
+    "sfx_db": -8
+  },
+  "check": {
+    "duration": [480, 720],
+    "caption_width": {
+      "zh": 26,
+      "en": 44
+    },
+    "max_cue_seconds": 6,
+    "min_font": 22,
+    "margin": 60,
+    "still_seconds": 3,
+    "camera": true,
+    "style": {
+      "flat": false,
+      "no_emoji": true
+    }
+  }
+}

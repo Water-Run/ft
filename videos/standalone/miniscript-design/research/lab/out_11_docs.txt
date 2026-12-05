@@ -1,0 +1,71 @@
+== 登记时间 ==
+2026-12-05T12:23:13Z
+
+== 下载的文件与校验和 ==
+  7929de1e9f7579e4      8130 字节  miniscript-org-home.html
+  278c2e07c0dbec9b      4322 字节  miniscript-org-cmdline.html
+  daa5950afcf022af     44590 字节  miniscript-org-news.html
+  6a7c073f196fc440      3396 字节  miniscript-org-books.html
+  16e404b9e76ade29     20672 字节  luminaryapps-why-miniscript.html
+  6c60daadc7ca2076    135671 字节  devto-roadmap-2026.html
+  c6e16288dfbac6fb    188086 字节  Strout_iSTEM-Ed2021.pdf
+  1ab6fe8a93f5f211     62211 字节  MiniScript-QuickRef.pdf
+  6c2da96d16682dde     17655 字节  MiniScript-Release-Notes.txt
+  b38e11fce84a3416    472854 字节  miniscript2 标签 v2.0.0 的 docs/MiniScript-Manual.pdf
+
+== 手册（docs/MiniScript-Manual.pdf，v2.0.0 标签） ==
+页数: 36
+--- 封面（第 1 页）原文 ---
+  | MiniScript Manual
+  | MiniScript
+  | Manual
+  | Learn to read, write, and speak
+  | the world's easiest computer language
+  | Joe Strout
+  | MiniScript Maker
+  | Version 2.0
+  | Tuesday, September 29, 2026
+  |                               -1-
+--- 第 4 页开头 ---
+  | MiniScript Manual
+  | Welcome to MiniScript
+  | a high-level, object-oriented language
+  | that is easy to read and write
+  | MiniScript is a modern scripting language designed to be clean, simple, and easy to learn. It
+  | was designed from the ground up by borrowing only the best ideas from other languages
+  | such as Python, Lua, Basic, and C#. If you know pretty much any other programming
+  | language, you’ll pick up MiniScript almost immediately.
+  | And if you’ve never written a line of code in your life, don’t panic! MiniScript is the
+  | friendliest and most fun way to get started. It’s much easier than you probably expect.
+  | Important: MiniScript is designed as an embedded programming language. That means
+  | you will usually use it inside some other program, such as a video game, or the command-
+
+== 一页速查表（miniscript.org/files/MiniScript-QuickRef.pdf） ==
+页数: 1
+  | 1:Welcome to MiniScript!                        Data Types                                      Functions
+  | 4:language that is easy to read and write.                                                      including parameters with optional
+  | 85:                                                       MiniScript QuickRef version 1.5
+
+== 官网首页（miniscript.org） ==
+  | Welcome to MiniScript!
+  | This is the home page for MiniScript, a clean, simple language for embedding or learning to program.
+  | MiniScript is modern, elegant, easy to learn, and easy to embed in your own C# or C++ projects. (And elsewhere — there are unofficial ports to TypeScript, Kotlin, and more.)
+  | It's also open-source and has been under continuous development since 2016.
+  | Announcing MiniScript 2.0!
+  | Version 2.0 of the MiniScript language is officially released!
+  | MiniScript is written and maintained by Joe Strout, with help from the community. Got questions or comments? Send mail to support@miniscript.org.
+
+== 官网新闻页与命令行页 ==
+  | Announcing MiniScript 2.0!
+  | In the biggest development since MiniScript's first release in 2017, today is the official release of version 2.0 of the language, along with command-line builds for all desktop platforms. MS2 is fast -- up to 45X faster than MS1, and includes some cool new la
+  | Complete rewrite of both the MiniScript core, and the command-line host. See https://github.com/JoeStrout/miniscript2/blob/main/docs/NewInMS2.md What's New in MiniScript 2.0 for details.
+  | First public release for Mac, Windows, and Linux.
+
+== 发布说明（miniscript.org/files/MiniScript-Release-Notes.txt）开头 ==
+  | Version 1.0: Apr 27, 2017
+  | =========================
+  | Initial release.
+
+== 仓库文档里的性能说法（标签 v2.0.0） ==
+  | research/_src/miniscript2-v2.0.0/README.md:5:MiniScript 2.0 is developed in C# and transpiled to C++ for production performance. The VM uses 32-bit fixed-width instructions and supports computed-goto dispatch on supported compilers.  Thanks to a performance-first design throughout, MiniScript 2 is up to **45X faster** than M
+  | research/_src/miniscript2-v2.0.0/docs/NewInMS2.md:12:MiniScript 2 is *dramatically* faster than MS1.  Across our benchmark suite the C++ build of 2.0 runs 5-50x faster than 1.6.2 depending on the workload, averaging around 25x; the C# build averages about 3x faster.  Beyond that, 2.0 adds real error handling,
