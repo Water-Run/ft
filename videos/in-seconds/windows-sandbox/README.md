@@ -4,7 +4,7 @@
 
 ## 状态
 
-2026-12-05：策划者看过 preview-r3 后说「改简化简化 出成片吧」，按意见修改后出了正式成片（1080p60，见「交付」）。等策划者看成片；看过并明确同意之前不登记交付、不发布。本轮制作方 Claude Opus 5.5。署名与阶段见 [project.json](project.json)。
+2026-12-05：正式成片已由策划者发布到哔哩哔哩（见「发布」），交付与发布一起登记；成片与制作源码自此冻结，只追加反馈记录。本轮制作方 Claude Opus 5.5。署名与阶段见 [project.json](project.json)。
 
 渲染依赖本机的 Windows 素材：先在 Windows 11 上运行 `tools/grab-win.ps1`，取得 `src/win/`（不入库）。
 
@@ -92,4 +92,16 @@ node videos/in-seconds/windows-sandbox/tools/hudcheck.js                      # 
 **Credit 核对**：依据本会话与 review/NOTES.md 的记录——策划 WaterRun；GPT-6.2 Astra 做首稿取证、文案与审片页；Claude Opus 5.5 做补充取证、第 2、3 稿文案、视觉与场景、配乐与音效；配音 MiniMax speech-2.8-hd · Chinese (Mandarin)_Warm_Bestie。从成片 97.5 秒抽帧核对：名单、分工、「开源视频 · GPL-3.0-or-later」与 `github.com/Water-Run/ft` 完整可见。仅旁白版与无配乐版的片尾画面与主混音版同源（同一 `video.mp4` 封装），未逐个抽帧。
 
 **开源交付与第三方权利**：本片文案、场景源码、配乐脚本、取证与工具脚本按 GPL-3.0-or-later 随仓库提供。画面中的壁纸、系统与应用图标、Segoe UI Variable / Segoe Fluent Icons 字体、雅黑与 Consolas（系统字体）、混入的三声系统提示音是微软的材料，不在 GPL 之内，也不入库：由 `tools/grab-win.ps1` 在 Windows 11 上重新取得，用途与出处记在 [MATERIALS](research/MATERIALS.md)；在成片中用于指明讲解对象（[第三方许可 · 商标](../../../docs/reference/third-party.md#商标)）。再分发成片时这部分按商标与合理使用的规则自行判断。旁白由 MiniMax 合成，发布前按其服务条款确认用途。
+
+## 发布
+
+| 平台 | 链接 | 发布时间 | 标题 | 语言 |
+|---|---|---|---|---|
+| 哔哩哔哩 | [BV1LBkYzyE48](https://www.bilibili.com/video/BV1LBkYzyE48) | 2026-12-05 19:04:45 | 100秒了解Windows沙盒: 系统自带的便携VM | 中文 |
+
+策划者 2026-12-05 在会话里回报「已经发布」并给出链接；标题、发布时间、UP 主（WaterRun）、所在合集「速通教学」取自该视频的公开页面（2026-12-05 读取），页面显示时长 01:41（成片实测 100.00 秒）。策划者没有另写对成片的意见、直接发布，按 [发布与收尾](../../../docs/guides/release.md#1-交付) 交付与发布一起登记。简介写了仓库地址 `https://github.com/Water-Run/ft`，没有写 GPL-3.0-or-later（成片片尾有）。YouTube：未核。
+
+## 评价与复盘
+
+（待收集）
 

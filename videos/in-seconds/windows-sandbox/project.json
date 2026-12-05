@@ -68,8 +68,8 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "accept",
-  "next": "策划者看正式成片（out/windows-sandbox-zh-1080p60.mp4）；同意后登记交付",
+  "stage": "released",
+  "next": "收集评价与评论，记进 docs/log/feedback.md",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -103,5 +103,20 @@
   "review": {
     "required": true,
     "reviewer": "WaterRun"
-  }
+  },
+  "delivery": {
+    "date": "2026-12-05",
+    "duration": {
+      "zh": 100.0
+    }
+  },
+  "release": [
+    {
+      "platform": "bilibili",
+      "url": "https://www.bilibili.com/video/BV1LBkYzyE48",
+      "date": "2026-12-05",
+      "title": "100秒了解Windows沙盒: 系统自带的便携VM",
+      "lang": "zh"
+    }
+  ]
 }
