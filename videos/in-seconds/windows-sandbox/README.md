@@ -4,7 +4,7 @@
 
 ## 状态
 
-2026-12-05：按策划者看过 preview-r1、preview-r2 的意见改为第 3 稿，交出 preview-r3（`out/zh/preview-r3.mp4`，960×540、30fps，不入库）。意见与改法见 [review/NOTES.md](review/NOTES.md)。第 3 稿由 WaterRun 授权制作方自行改定后直接出预览，WaterRun 没有逐句看过；出正式片之前仍须过目。本轮制作方 Claude Opus 5.5。署名与阶段见 [project.json](project.json)。
+2026-12-05：策划者看过 preview-r3 后说「改简化简化 出成片吧」，按意见修改后出了正式成片（1080p60，见「交付」）。等策划者看成片；看过并明确同意之前不登记交付、不发布。本轮制作方 Claude Opus 5.5。署名与阶段见 [project.json](project.json)。
 
 渲染依赖本机的 Windows 素材：先在 Windows 11 上运行 `tools/grab-win.ps1`，取得 `src/win/`（不入库）。
 
@@ -65,7 +65,31 @@ powershell -ExecutionPolicy Bypass -File videos/in-seconds/windows-sandbox/tools
 node kit/tools/tts.js videos/in-seconds/windows-sandbox
 node kit/tools/check.js videos/in-seconds/windows-sandbox
 node kit/tools/preview.js videos/in-seconds/windows-sandbox --lang zh --mix --round r3 --scale 0.5 --fps 30
+node videos/in-seconds/windows-sandbox/tools/blink.js                         # 一闪而过的元素（可见不到 1.2 秒）
+node kit/tools/render.js videos/in-seconds/windows-sandbox --lang zh --gpu 1 --encoder auto --workers 4
+node kit/tools/audio.js videos/in-seconds/windows-sandbox && node kit/tools/finish.js videos/in-seconds/windows-sandbox --lang zh && node kit/tools/covers.js videos/in-seconds/windows-sandbox
 node videos/in-seconds/windows-sandbox/tools/hudcheck.js                      # 常驻层有没有压住窗口
 ```
 
 `tools/capture-win.ps1` 截取本机的「Windows 功能」、沙盒窗口与关闭确认框作仿制的对照（会启动一次沙盒，结束时用 `wsb stop` 关掉）。`tools/voice-pick.js` 生成选声页。源码从 [src/index.html](src/index.html) 进入：[parts.js](src/js/parts.js) 是仿 Windows 11 的部件，场景在 `src/js/scenes/`（open 功能、setup 上手、kernel 原理、history 历史与片尾）。本片可编辑材料按 GPL-3.0-or-later 提供；`src/win/` 里的微软素材不在其列。
+
+## 交付
+
+2026-12-05 正式成片（中文），由提交 `ff25dc1` 之后的源码渲染（本节所在的提交即对应源码）。文件在本机 `out/`，不入库：
+
+| 文件 | 规格 | SHA-256 前 16 位 |
+|---|---|---|
+| `windows-sandbox-zh-1080p60.mp4`（主混音） | 1920×1080、60fps、100.00 秒、−15.6 LUFS、真峰值 −1.5 dBTP | `7504ef8abd25ef43` |
+| `windows-sandbox-zh-1080p60-voice-only.mp4`（仅旁白） | 同上 | `bc75b700e1af8c06` |
+| `windows-sandbox-zh-1080p60-no-music.mp4`（无配乐） | 同上 | `0e0d586f97e139b1` |
+| `windows-sandbox-zh.srt` | 21 条字幕 | `d937e09b35273011` |
+| 封面 `cover-zh-16x9`、`cover-zh-4x3`（JPG 与 2 倍 PNG） | 仿 Windows 11，单独排版 | — |
+
+**检查**：`check.js --final` 全部通过（署名、文案确认、经验规则复核、源码规则、场景、时长、全片扫描、片尾名单、音效覆盖、交付物）；成片上 `finish.js` 的静止检测（≥3 秒）与空画面检查均为「无」。制作方另做：`hudcheck.js`（常驻层遮挡 0 组）、`blink.js`（可见不到 1.2 秒的只剩 6 处有意的过渡）、`overlap.js`、逐帧闪烁检测（无闪现帧），并从成片 MP4 抽帧核对片名、关窗确认框、版本表、原理段、收场与片尾名单。
+
+**仍未解决（经验规则记为 open）**：F04、F27 制作方没有以正常速度连续观看成片，只看了静帧；F06 没有试听配乐、音效与混入的系统提示音，只做了数值自检；F12 没有 ASR 回听与人耳核对，多音字（去处、重启、下载、少数、干净、还）与 h2「Windows 10，一九零三版」的读法待策划者听。
+
+**Credit 核对**：依据本会话与 review/NOTES.md 的记录——策划 WaterRun；GPT-6.2 Astra 做首稿取证、文案与审片页；Claude Opus 5.5 做补充取证、第 2、3 稿文案、视觉与场景、配乐与音效；配音 MiniMax speech-2.8-hd · Chinese (Mandarin)_Warm_Bestie。从成片 97.5 秒抽帧核对：名单、分工、「开源视频 · GPL-3.0-or-later」与 `github.com/Water-Run/ft` 完整可见。仅旁白版与无配乐版的片尾画面与主混音版同源（同一 `video.mp4` 封装），未逐个抽帧。
+
+**开源交付与第三方权利**：本片文案、场景源码、配乐脚本、取证与工具脚本按 GPL-3.0-or-later 随仓库提供。画面中的壁纸、系统与应用图标、Segoe UI Variable / Segoe Fluent Icons 字体、雅黑与 Consolas（系统字体）、混入的三声系统提示音是微软的材料，不在 GPL 之内，也不入库：由 `tools/grab-win.ps1` 在 Windows 11 上重新取得，用途与出处记在 [MATERIALS](research/MATERIALS.md)；在成片中用于指明讲解对象（[第三方许可 · 商标](../../../docs/reference/third-party.md#商标)）。再分发成片时这部分按商标与合理使用的规则自行判断。旁白由 MiniMax 合成，发布前按其服务条款确认用途。
+

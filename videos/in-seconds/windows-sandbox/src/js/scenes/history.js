@@ -39,8 +39,7 @@ scene('history', ({ root, s }) => {
   // 讲到的每一个节点，下方换上一张大卡片
   const FEAT = [
     ['app-sbapp.png', '首次公布', 'Windows 10 专业版、企业版 · 预览版 18305', T('h1') + 0.3, T('h2') - 0.2, null, '18305', T('h1', '预览版')],
-    ['ico-settings.png', '正式提供', 'Windows 10 1903 · 2019 年', T('h2') + 0.05, T('h2', '配置文件') - 0.25, null, '1903', T('h2', '一九零三')],
-    ['ico-wsb.png', '.wsb 配置文件', '预览版 18342 起 · 用 XML 写启动设置', T('h2', '配置文件'), T('h3') - 0.55, '<Configuration>\n  <Networking>Disable</Networking>\n</Configuration>', '18342', T('h2', '配置文件') + 0.4],
+    ['ico-wsb.png', '正式提供', 'Windows 10 1903 · 同年有了配置文件（预览版 18342）', T('h2') + 0.05, T('h3') - 0.55, '<Configuration>\n  <Networking>Disable</Networking>\n</Configuration>', '1903', T('h2', '一九零三')],
   ];
   FEAT.forEach(([icon, title, sub, a, b, code, big, tb]) => {
     const c = h('div', 'abs', world); px(c, 340, 500, 1240, 340); css(c, { background: 'rgba(249,249,249,.94)', borderRadius: '8px', boxShadow: 'var(--sh)' }); c.dataset.name = title;
@@ -68,31 +67,29 @@ scene('history', ({ root, s }) => {
   const tTyped = typeText(cmd, 'PS C:\\&gt; <span style="color:#F9F1A5">wsb</span> --help', tT + 0.3, 30, { cursorUntil: tT + 1.2 });
   OUT.forEach((l, i) => { const e = txt(tm, 'code', esc(l), 24, 108 + i * 36); e.dataset.name = l.trim(); fin(e, tTyped + 0.15 + i * 0.07, { d: 0.12 }); });
   sfx('blip', tTyped + 0.15, { g: 0.4 });
-  const hlC = blk(tm, '', 16, 108 + 2 * 36 + 34, 1208, 4 * 36); css(hlC, { background: 'rgba(0, 120, 212, .28)', borderRadius: '4px' }); tm.insertBefore(hlC, tm.firstChild.nextSibling);
-  fin(hlC, Q(T('h3', '命令行') + 0.9)); sfx('tick', Q(T('h3', '命令行') + 0.9), { g: 0.4 });
-  // 本机：沙盒现在是一个单独更新的应用（版本号读自本机 Get-AppxPackage）
-  const now = h('div', 'card', world); px(now, 1600, 490, 260, 200); now.dataset.name = '本机的版本';
-  pic(now, 'app-sbapp.png', 24, 22, 56, 56);
-  const nt = txt(now, 't-s', '本机', 92, 32); const nv = txt(now, '', '0.8.114', 24, 96); css(nv, { font: '600 40px/52px "SegUIVar"' });
-  const nk = txt(now, 't-s', 'Windows 沙盒应用', 24, 148); fin(nk, Q(Tend('h3') + 0.6), { from: { y: 8 } }); sfx('tick', Q(Tend('h3') + 0.6), { g: 0.35, p: 0.7 });
-  winOpen(now, Q(Tend('h3') - 0.3), { y: 20 }); sfx('pop', Q(Tend('h3') - 0.3), { g: 0.45, p: 0.7 });
-  // c1 收场：时间轴、终端收起；开头那两个来路不明的文件回到桌面，一个个放进任务栏上的沙盒
+  const hlC = blk(tm, '', 16, 108 + 2 * 36 + 34, 1208, 4 * 36); css(hlC, { background: '#1F3A5F', borderRadius: '4px' }); tm.insertBefore(hlC, tm.firstChild.nextSibling);
+  // 先指「命令行接口」这一句，再指它能做的几件事（启动、列出、共享、停止）
+  const hlA = blk(tm, '', 16, 108 + 34, 1208, 36); css(hlA, { background: '#1F3A5F', borderRadius: '4px' }); tm.insertBefore(hlA, tm.firstChild.nextSibling);
+  const tA = Q(T('h3', '命令行') + 0.6), tB2 = Q(Tend('h3') - 0.4);
+  fin(hlA, tA); fout(hlA, tB2); fin(hlC, tB2); sfx('tick', tA, { g: 0.4 }); sfx('tick', tB2, { g: 0.4 });
+  // c1 收场：时间轴、终端收起；开头那两个来路不明的文件回到桌面；沙盒打开，把它们放进去，停留到片尾
   const tC = Q(T('c1') - 0.25);
-  winClose(card, tC, { s: 0.96 }); winClose(tm, tC + 0.05, { s: 0.96 }); winClose(now, tC + 0.1, { s: 0.96 }); sfx('whoosh', tC, { g: 0.35 });
-  const fExe = dico(world, 'ico-exe.png', '安装包.exe', 16, 450), fZip = dico(world, 'ico-zip.png', '样片.zip', 16, 610);
-  fin(fExe, Q(T('c1', '来路') - 0.1), { from: { y: -24 } }); fin(fZip, Q(T('c1', '来路') - 0.1) + 0.12, { from: { y: -24 } }); sfx('pop', Q(T('c1', '来路') - 0.1), { g: 0.5, p: -0.8 });
-  const tIn = Q(T('c1', '沙盒') - 0.2), TB = [1249 - 84, 919 - 50];
-  [[fExe, 450], [fZip, 610]].forEach(([e, y], i) => {
-    fromTo(e, tIn + i * 0.18, { x: 0, y: 0, scale: 1, autoAlpha: 1 }, { x: TB[0] - 16, y: TB[1] - y, scale: 0.35, autoAlpha: 0, duration: 0.55, ease: 'power3.in', immediateRender: false });
-  });
-  sfx('whoosh', tIn, { g: 0.4, p: 0.2 });
-  const tOn = tIn + 0.75;
-  classSpans(htb.items.sandbox, 'hot', [[tOn, 999]]); fromTo(htb.items.run, tOn, { opacity: 0 }, { opacity: 1, duration: 0.25 }); sfx('chime', tOn, { g: 0.4, p: 0.3 });
-  // 沙盒打开，两个文件已经在里面了
+  winClose(card, tC, { s: 0.96 }); winClose(tm, tC + 0.05, { s: 0.96 }); sfx('whoosh', tC, { g: 0.35 });
   const Wc = sandboxWin(world, SB);
-  winOpen(Wc.el, tOn + 0.15, { s: 0.9, y: 40, origin: '50% 100%' }); Wc.ready(tOn + 0.45); sfx('whoosh', tOn + 0.15, { g: 0.35 });
-  const ie = dico(Wc.desk, 'ico-exe.png', '安装包.exe', ...Wc.I(600, 214)), iz = dico(Wc.desk, 'ico-zip.png', '样片.zip', ...Wc.I(600, 374));
-  fin(ie, tOn + 0.6, { from: { scale: 0.92 } }); fin(iz, tOn + 0.7, { from: { scale: 0.92 } }); sfx('pop', tOn + 0.6, { g: 0.45 });
+  const tW = Q(T('c1', '先') - 0.3);
+  set(Wc.boot, 0, { autoAlpha: 0 }); winOpen(Wc.el, tW, { s: 0.9, y: 40, origin: '50% 100%' }); sfx('whoosh', tW, { g: 0.35 });
+  classSpans(htb.items.sandbox, 'hot', [[tW, 999]]); fromTo(htb.items.run, tW, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+  const tF = Q(T('c1') + 0.2), tIn = Q(Math.max(T('c1', '放进'), tW + 0.6));
+  [['ico-exe.png', '安装包.exe', 450, 214], ['ico-zip.png', '样片.zip', 610, 374]].forEach(([src, n, y0, y1], i) => {
+    const f = dico(world, src, n, 16, y0);
+    fin(f, tF + i * 0.12, { from: { y: -24 } });
+    const tt = tIn + i * 0.15;
+    fromTo(f, tt, { x: 0, y: 0 }, { x: 600 - 16, y: y1 - y0, duration: 0.6, ease: 'power2.inOut', immediateRender: false });
+    set(f, tt + 0.6, { autoAlpha: 0 });
+    const g = dico(Wc.desk, src, n, ...Wc.I(600, y1)); fromTo(g, tt + 0.6, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 });
+    sfx('pop', tt + 0.6, { g: 0.45 - i * 0.1 });
+  });
+  sfx('pop', tF, { g: 0.5, p: -0.8 }); sfx('whoosh', tIn, { g: 0.35 });
   top();
 });
 
@@ -121,9 +118,11 @@ scene('outro', ({ root, s }) => {
     const a = txt(card, 't-s', k, 32, y); css(a, { fontSize: '26px' });
     const b = txt(card, last ? 'mono' : '', v, 32, y + 38); css(b, { font: last ? '400 30px/42px "Consolas"' : '600 34px/46px "SegUIVar", "YaHeiUI"', color: last ? 'var(--ac)' : 'var(--tx)' });
   });
-  fin(card, t0 + 0.2, { from: { y: 12 }, d: 0.4 }); sfx('tick', t0 + 0.3, { g: 0.4, p: 0.4 });
+  // 名单分两拍：先策划与模型，再服务与开源仓库，各留两秒以上
+  [...card.children].forEach((e, i) => { const second = i >= 2 * 3; fin(e, second ? t0 + 1.6 : t0 + 0.2, { from: { x: 12 }, d: 0.35 }); });
+  fin(card, t0 + 0.1, { d: 0.3 }); sfx('tick', t0 + 0.2, { g: 0.4, p: 0.4 }); sfx('tick', t0 + 1.6, { g: 0.4, p: 0.4 });
   // 读名单的这几秒里，光标慢慢移到关闭按钮，最后关上窗口，回到桌面
-  const XB = [300 + 1320 - 46, 130 + 32], tX = s.end - 0.9;
+  const XB = [300 + 1320 - 46, 130 + 32], tX = s.end - 1.1;
   cursorOn(fx, t0 + 1.2, 1760, 860, [[t0 + 1.4, XB[0], XB[1] + 4, tX - t0 - 1.6]], { out: s.end - 0.3 });
   click(fx, tX, ...XB);
   winClose(cw.el, tX + 0.1, { s: 0.96, d: 0.25 });

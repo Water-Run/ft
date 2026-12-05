@@ -1,3 +1,61 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>Windows 沙盒</title><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/style.css"></head>
-<body><main id="stage"><div id="bg"></div><div class="layout"><div class="copy"><div class="eyebrow">100 秒了解</div><h1 class="heading english">Windows<small>沙盒</small></h1><p class="deck">系统自带的便携 VM</p></div><div class="art"><div class="heroart"><i class="sheet back"></i><i class="sheet middle"></i><div class="sheet front"><div class="folds"><i></i><i></i><i></i></div></div></div></div></div></main></body></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Windows 沙盒 · 封面</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  /* 投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200。与正片同一套仿 Windows 11 的样式与本机素材（壁纸、沙盒图标、字体）。
+     左边一块亚克力卡片写片名，右边是沙盒窗口；底部约 15% 不放文字（平台在那里叠时长与标题）。4:3 是重新排布，不是裁切。 */
+  html, body, #stage { width: var(--W); height: var(--H); }
+  .r169 { --W: 1920px; --H: 1080px; }
+  .r43 { --W: 1600px; --H: 1200px; }
+  #stage { overflow: hidden; background: url("win/wall-light.jpg") center / cover; font-family: "SegUIVar", "YaHeiUI"; color: var(--tx); }
+  .abs { position: absolute; white-space: nowrap; }
+  .panel { background: rgba(249, 249, 249, .86); backdrop-filter: blur(40px); border-radius: 16px; box-shadow: var(--sh); }
+  .kick { font: 600 76px "SegUIVar", "YaHeiUI"; color: var(--ac); }
+  .t1 { font: 600 230px/1 "SegUIVar", "YaHeiUI"; letter-spacing: -.01em; }
+  .t2 { font: 700 230px/1 "YaHeiUI"; }
+  .sub { font: 400 66px "SegUIVar", "YaHeiUI"; color: var(--tx2); }
+  .sw { border-radius: 12px; overflow: hidden; box-shadow: var(--sh); background: url("win/wall-dark.jpg") center / cover; }
+  .sw .tb { position: absolute; left: 0; top: 0; right: 0; height: 64px; background: #202020; }
+  .sw .tb img { position: absolute; left: 20px; top: 16px; width: 32px; height: 32px; }
+  .sw .tb b { position: absolute; left: 68px; top: 13px; font: 400 26px/36px "SegUIVar"; color: #FFF; }
+  .sw .big { position: absolute; }
+  /* 16:9 */
+  .r169 .panel { left: 60px; top: 60px; width: 1060px; height: 800px; }
+  .r169 .kick { left: 116px; top: 110px; }
+  .r169 .t1 { left: 104px; top: 230px; }
+  .r169 .t2 { left: 104px; top: 470px; }
+  .r169 .sub { left: 116px; top: 740px; }
+  .r169 .sw { left: 1170px; top: 140px; width: 690px; height: 620px; }
+  .r169 .sw .big { left: 185px; top: 160px; width: 320px; height: 320px; }
+  /* 4:3 */
+  .r43 .panel { left: 60px; top: 60px; width: 1480px; height: 560px; }
+  .r43 .kick { left: 116px; top: 104px; }
+  .r43 .t1 { left: 104px; top: 220px; font-size: 200px; }
+  .r43 .t2 { left: 1000px; top: 220px; font-size: 200px; }
+  .r43 .sub { left: 116px; top: 480px; }
+  .r43 .sw { left: 300px; top: 660px; width: 1000px; height: 340px; }
+  .r43 .sw .big { left: 400px; top: 84px; width: 210px; height: 210px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs panel"></div>
+  <div class="abs kick">100 秒了解</div>
+  <div class="abs t1">Windows</div>
+  <div class="abs t2">沙盒</div>
+  <div class="abs sub">系统自带的便携 VM</div>
+  <div class="abs sw"><div class="tb"><img src="win/app-sbapp.png"><b>Windows Sandbox</b></div><img class="big" src="win/app-sbapp.png"></div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search), wide = q.get('r') !== '43';
+  document.documentElement.className = (wide ? 'r169' : 'r43') + ' ' + (q.get('lang') || 'zh');
+  const imgs = [...document.images].map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))).filter(Boolean);
+  Promise.all([document.fonts.load('600 40px "SegUIVar"', 'W'), document.fonts.load('700 40px "YaHeiUI"', '沙盒'), document.fonts.ready, ...imgs])
+    .then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>

@@ -40,8 +40,9 @@ scene('kernel', ({ root, s }) => {
   };
   const hK = kern(HX, '主机的 Windows 内核', false), sK = kern(SX, '沙盒自己的 Windows 内核', true);
   const tKn = Q(T('k2', '内核') - 0.2);
-  fromTo(hK, tKn - 0.3, { autoAlpha: 0, y: -24 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: FLUENT });
-  fromTo(sK, tKn, { autoAlpha: 0, y: -24 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: FLUENT }); sfx('thud', tKn, { g: 0.7, p: 0.4 }); sfx('tick', tKn - 0.3, { g: 0.4, p: -0.4 });
+  const tHK = Q(T('k2') + 0.1);                                // 念 k2 时先给出主机的内核，再给出沙盒自己的
+  fromTo(hK, tHK, { autoAlpha: 0, y: -24 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: FLUENT });
+  fromTo(sK, tKn, { autoAlpha: 0, y: -24 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: FLUENT }); sfx('thud', tKn, { g: 0.7, p: 0.4 }); sfx('tick', tHK, { g: 0.4, p: -0.4 });
   const gK = note(up, '<b>内核</b>：操作系统最底层的部分，管理进程、内存和硬件。这里两边各有一个', SX, 700, CW, '内核');
   fin(gK, Q(Tend('k2') - 0.2), { from: { y: 10 } });
   // k3：硬件虚拟化在下面托着，中间升起一道墙；程序再走一次，被挡回去
@@ -97,10 +98,7 @@ scene('kernel', ({ root, s }) => {
   fromTo(hostCard, Q(T('k5') - 0.05), { autoAlpha: 0, scale: 0.96 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: FLUENT }); sfx('pop', Q(T('k5') - 0.05), { g: 0.35, p: -0.5 });
   // 框选不会改动的那一大片（Windows 的蓝色选框）
   const tPick = Q(T('k5', '大多数') - 0.1);
-  const pick = blk(world, '', GX[0] - 8, GY - 8, COLS * P + 8, ROWS * P + 8); css(pick, { background: 'rgba(0, 120, 212, .3)', outline: '2px solid #0078D4' }); pick.dataset.name = '框选';
-  world.insertBefore(pick, hostCard.nextSibling);
-  fromTo(pick, tPick, { autoAlpha: 0, width: 10, height: 10 }, { autoAlpha: 1, width: COLS * P + 8, height: ROWS * P + 8, duration: 0.8, ease: 'power2.inOut' });
-  fout(pick, tShare + 0.6, { d: 0.3 }); sfx('tick', tPick, { g: 0.4, p: -0.5 });
+  sfx('tick', tPick, { g: 0.4, p: -0.5 });
   // 被框住的文件逐列铺上选中的蓝底（资源管理器里选中文件的样子）；会改动的那几个不选
   hostT.forEach((e, i) => {
     if (MUT.has(i)) return;
@@ -178,7 +176,8 @@ scene('kernel', ({ root, s }) => {
   fromTo(sMini, tGone, { autoAlpha: 1, scale: 1 }, { keyframes: [{ autoAlpha: 0.2, scale: 0.94, duration: 0.25, ease: 'power2.in' }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: FLUENT, delay: Math.max(0.3, tNew - tGone - 0.7) }], immediateRender: false });
   sfx('whoosh', tGone, { g: 0.35, p: 0.4 }); sfx('chime', tNew, { g: 0.4, p: 0.4 });
   const again = txt(sMini, 'tip', '从干净的映像重新启动', 330, 24); pop(again, tNew - 0.2, { s: 0.8 });
-  const fresh = glyph(sMini, 0xE73E, 680, 150, 48, '#FFFFFF'); pop(fresh, Q(Tend('k9') + 0.3), { s: 0.4 }); sfx('pop', Q(Tend('k9') + 0.3), { g: 0.4, p: 0.5 });
-  fromTo(bootR, Q(Tend('k9') + 1.2), { scale: 1 }, { keyframes: [{ scale: 1.03, duration: 0.2 }, { scale: 1, duration: 0.3 }], immediateRender: false });
+  // 讲完：主机一侧回到全亮，两边并排收住
+  const tBack = Q(Tend('k9') + 0.1);
+  [hMini, hK, base, wall, probe].forEach((e) => to(e, tBack, { autoAlpha: 1, duration: 0.45 })); sfx('tick', tBack, { g: 0.35, p: -0.4 });
   top();
 });

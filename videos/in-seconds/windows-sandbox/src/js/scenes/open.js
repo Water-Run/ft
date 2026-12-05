@@ -24,7 +24,7 @@ scene('open', ({ root, s }) => {
   const tip = txt(world, 'tip', '发布者：未知', 212, 498); tip.dataset.gloss = '来路不明';
   fin(tip, Q(T('o1', '来路') - 0.1), { from: { y: 6 } }); fout(tip, Q(Tend('o1') + 0.1));
   const rnd = seeded(11), junk = ['ico-txt.png', 'ico-dll.png', 'ico-sys.png', 'ico-jpg.png', 'ico-folder.png', 'ico-txt.png', 'ico-dll.png', 'ico-zip.png', 'ico-txt.png', 'ico-sys.png', 'ico-jpg.png', 'ico-dll.png'];
-  const ex = 100, ey = 500, tB = Q(T('o1', '弄乱') - 0.15), tR = Q(Tend('o1') + 0.05);
+  const ex = 100, ey = 500, tB = Q(T('o1', '弄乱') - 0.15), tR = Q(T('o2') + 0.4);
   junk.forEach((src, i) => {
     const x = 470 + (i % 6) * 230 + rnd() * 70, y = 150 + Math.floor(i / 6) * 330 + rnd() * 180;
     const j = pic(world, src, x, y, 88, 88); j.dataset.name = '弄乱的文件';
@@ -46,49 +46,40 @@ scene('open', ({ root, s }) => {
   fin(k3, Q(T('o2', '一台')), { from: { x: -12 } });
   winClose(card, Q(T('f1') - 0.35), { s: 0.96 });
 
-  // f1：复制进去，装软件、解压。一个词一个动作，按键提示与弹出的窗口错开，不叠在一起
+  // f1：复制进去，装软件、解压。每一步留够时间：按键提示约 1 秒，安装窗口约 1.2 秒
   const [ax, ay] = [600, 214], [bx, by] = [600, 374], [cx, cy] = [780, 214], [dx, dy] = [780, 374];   // 窗里桌面上的位置（画面坐标）
   const D = (x, y) => W1.I(x, y);
   const cExe = dico(W1.desk, 'ico-exe.png', '安装包.exe', ...D(ax, ay));
   const cZip = dico(W1.desk, 'ico-zip.png', '样片.zip', ...D(bx, by));
   const app = dico(W1.desk, 'ico-exe.png', '解压软件', ...D(cx, cy));
   const pho = dico(W1.desk, 'ico-jpg.png', '照片.jpg', ...D(dx, dy));
-  const tSel = Q(Tend('o2') + 0.2), tCopy = Q(T('f1') + 0.05), tPaste = Q(T('f1', '复制') + 0.1), tInst = Q(T('f1', '装软件') - 0.1), tUnz = Q(T('f1', '解压'));
-  const selR = h('div', 'abs', world); px(selR, 10, 444, 182, 320); css(selR, { background: 'rgba(0, 95, 184, .25)', outline: '1px solid #0078D4' }); selR.dataset.name = '框选';
-  world.insertBefore(selR, host.bin);
-  fromTo(selR, tSel, { autoAlpha: 0, width: 10, height: 10 }, { autoAlpha: 1, width: 182, height: 320, duration: 0.3, ease: 'power2.out' });
-  fout(selR, tSel + 0.45, { d: 0.2 });
-  classSpans(host.exe, 'sel', [[tSel + 0.2, tPaste + 0.4]]); classSpans(host.zip, 'sel', [[tSel + 0.25, tPaste + 0.4]]);
-  keys(fx, ['Ctrl', 'C'], 210, 640, tCopy, tPaste - 0.1);
-  keys(fx, ['Ctrl', 'V'], 860, 690, tPaste, tInst - 0.1);
-  fin(cExe, tPaste + 0.1, { from: { scale: 0.92 } }); fin(cZip, tPaste + 0.2, { from: { scale: 0.92 } }); sfx('pop', tPaste + 0.1, { g: 0.6 }); sfx('pop', tPaste + 0.2, { g: 0.5 });
+  const tSel = Q(Tend('o2') - 0.2), tCopy = Q(tSel + 0.3), tPaste = Q(T('f1', '复制') + 0.1), tInst = Q(T('f1', '装软件') - 0.1), tUnz = Q(T('f1', '解压') + 0.3);
+  classSpans(host.exe, 'sel', [[tSel, tPaste + 0.6]]); classSpans(host.zip, 'sel', [[tSel + 0.05, tPaste + 0.6]]); sfx('tick', tSel, { g: 0.4, p: -0.8 });
+  keys(fx, ['Ctrl', 'C'], 210, 640, tCopy, Q(T('f1', '复制') + 0.3));
+  keys(fx, ['Ctrl', 'V'], 860, 690, tPaste, tPaste + 1.1);
+  fin(cExe, tPaste + 0.2, { from: { scale: 0.92 } }); fin(cZip, tPaste + 0.3, { from: { scale: 0.92 } }); sfx('pop', tPaste + 0.2, { g: 0.6 }); sfx('pop', tPaste + 0.3, { g: 0.5 });
   click(fx, tInst, ax + 84, ay + 50, { double: true });
   const inst = win(world, { x: 1040, y: 470, w: 560, h: 200, title: '安装 - 解压软件', icon: 'ico-exe.png', noMax: true });
   const ipt = txt(inst.body, 't-s', '正在安装…', 32, 20);
   const ip = h('div', 'prog', inst.body); px(ip, 32, 86, 496); ip.dataset.name = '安装进度';
   const ipi = h('i', '', ip);
   winOpen(inst.el, tInst + 0.2); sfx('pop', tInst + 0.2, { g: 0.4, p: 0.3 });
-  fromTo(ipi, tInst + 0.3, { width: 0 }, { width: 496, duration: Math.max(0.4, tUnz - tInst - 0.6), ease: 'power1.inOut' });
-  winClose(inst.el, tUnz - 0.25);
-  fin(app, tUnz - 0.2, { from: { scale: 0.92 } }); sfx('chime', tUnz - 0.2, { g: 0.3 });
-  click(fx, tUnz, bx + 84, by + 50, { double: true });
-  fromTo(pho, tUnz + 0.25, { autoAlpha: 0, scale: 0.6, x: bx - dx, y: by - dy }, { autoAlpha: 1, scale: 1, x: 0, y: 0, duration: 0.45, ease: FLUENT }); sfx('pop', tUnz + 0.3, { g: 0.7 });
-  // 照片在「照片」应用里打开
-  const tView = Q(T('f1', '随便试'));
-  const pv = win(world, { x: 1030, y: 230, w: 600, h: 440, title: '照片.jpg', icon: 'app-photos.png', bg: '#F9F9F9' });
-  const pim = h('div', 'abs', pv.body); px(pim, 16, 8, 568, 352); css(pim, { background: 'url("win/photo.jpg") center / cover', borderRadius: '4px' }); pim.dataset.name = '照片';
-  winOpen(pv.el, tView); sfx('whoosh', tView, { g: 0.35, p: 0.4 });
-  winClose(pv.el, Q(T('f2') - 0.1));
+  fromTo(ipi, tInst + 0.3, { width: 0 }, { width: 496, duration: Math.max(0.5, tUnz - tInst - 0.55), ease: 'power1.inOut' });
+  winClose(inst.el, tUnz - 0.15);
+  fin(app, tUnz - 0.1, { from: { scale: 0.92 } }); sfx('chime', tUnz - 0.1, { g: 0.3 });
+  click(fx, tUnz + 0.2, bx + 84, by + 50, { double: true });
+  fromTo(pho, tUnz + 0.45, { autoAlpha: 0, scale: 0.6, x: bx - dx, y: by - dy }, { autoAlpha: 1, scale: 1, x: 0, y: 0, duration: 0.45, ease: FLUENT }); sfx('pop', tUnz + 0.5, { g: 0.7 });
 
   // f2：关窗，确认框，删除；再打开是全新的
   const tX = Q(T('f2', '关掉') - 0.1), tOk = Q(T('f2', '删掉') - 0.25), tRe = Q(T('f2', '再打开') - 0.1);
   const XB = [SB.x + SB.w - 66, SB.y + 32];
+  fin(W1.xbg, tX - 0.2, { d: 0.12 }); fout(W1.xbg, tX + 0.35, { d: 0.15 });   // 光标停到 × 上：红底
   click(fx, tX, ...XB);
   fromTo(W1.dim, tX + 0.1, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 });
   set(W1.desk, tX + 0.26, { autoAlpha: 0 });                  // 确认框弹出时，窗里的桌面已经被深色盖住
   const dlg = closeDialog(W1);
   winOpen(dlg.el, tX + 0.15, { s: 1.05, d: 0.25 }); sfx('pop', tX + 0.15, { g: 0.5 });
-  click(fx, tOk, ...dlg.ok);
+  click(fx, tOk, ...dlg.ok); press(dlg.okEl, tOk);
   winClose(W1.el, M.s1x, { s: 0.94, d: 0.22 }); sfx('thud', M.s1x, { g: 0.5 });
   click(fx, tRe, ...TBS);
   const W2 = sandboxWin(world, SB);
@@ -102,13 +93,11 @@ scene('open', ({ root, s }) => {
     fout(g, Q(Tend('f2') + 1.2) + i * 0.06, { d: 0.4 });
   });
   sfx('tick', Q(T('f2', '全新') + 0.1), { g: 0.5 });
-  const fresh = h('div', 'abs', world); px(fresh, SB.x - 6, SB.y - 6, SB.w + 12, SB.h + 12); css(fresh, { outline: '6px solid #0078D4', outlineOffset: '-6px', borderRadius: '12px' }); fresh.dataset.name = '全新';
-  fin(fresh, Q(Tend('f2') + 0.3), { from: { scale: 1.02 } }); fout(fresh, s.end - 0.9);
   winClose(W2.el, s.end - 0.6);                               // 段末先把窗口关好，下一段从同一张空桌面开始
   // 光标
-  cursorOn(fx, 1.0, 900, 520, [[tDrop + 0.2, 100, 500, 0.7], [M.title - 0.8, TBS[0], TBS[1] - 6, 0.6], [tSel - 0.35, 12, 448, 0.3], [tSel, 190, 760, 0.3],
-    [tCopy + 0.1, 700, 520, Math.max(0.3, tPaste - tCopy - 0.2)], [tPaste + 0.25, ax + 84, ay + 50, Math.max(0.25, tInst - tPaste - 0.3)], [tInst + 0.3, bx + 84, by + 50, Math.max(0.3, tUnz - tInst - 0.4)],
-    [Q(T('f2')) - 0.3, ...XB, 0.45], [tX + 0.3, ...dlg.ok, Math.max(0.3, tOk - tX - 0.4)], [tOk + 0.25, TBS[0], TBS[1] - 6, Math.max(0.3, tRe - tOk - 0.35)]], { out: M.s2 + 0.4 });
+  cursorOn(fx, 1.0, 900, 520, [[tDrop + 0.2, 100, 500, 0.7], [M.title - 0.8, TBS[0], TBS[1] - 6, 0.6], [tSel - 0.4, 100, 580, 0.4],
+    [tCopy + 0.1, 700, 520, Math.max(0.3, tPaste - tCopy - 0.2)], [tPaste + 0.25, ax + 84, ay + 50, Math.max(0.25, tInst - tPaste - 0.3)], [tInst + 0.3, bx + 84, by + 50, Math.max(0.4, tUnz - tInst - 0.2)],
+    [tX - 0.65, ...XB, 0.5], [tX + 0.3, ...dlg.ok, Math.max(0.3, tOk - tX - 0.4)], [tOk + 0.25, TBS[0], TBS[1] - 6, Math.max(0.3, tRe - tOk - 0.35)]], { out: M.s2 + 0.4 });
   click(fx, M.title - 0.15, TBS[0], TBS[1]);
   top();
 });

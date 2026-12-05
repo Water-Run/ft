@@ -14,44 +14,44 @@ scene('setup', ({ root, s }) => {
   fromTo(tb.items.sandbox, M.enabled + 0.1, { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.3, ease: FLUENT, immediateRender: false }); sfx('pop', M.enabled + 0.1, { g: 0.6 });
   F((t) => { tb.items.run.style.opacity = (t < s.start + 0.2) || (t >= M.s3 - 0.6) ? 1 : 0; });
 
-  // s1：哪些版本带着沙盒（设置 · 系统信息）
-  const st = win(world, { x: 480, y: 130, w: 1000, h: 620, title: '设置', icon: 'ico-settings.png' });
+  // s1：哪些版本带着沙盒（设置 · 系统信息）。念到「自带」，三行变绿；念到「没有」，家庭版变红
+  const st = win(world, { x: 420, y: 130, w: 1120, h: 700, title: '设置', icon: 'ico-settings.png' });
   const sh = txt(st.body, 't-h', '系统 › 系统信息', 40, 24);
-  const card = h('div', 'card', st.body); px(card, 40, 104, 920, 430); card.dataset.name = '版本';
+  const card = h('div', 'card', st.body); px(card, 40, 104, 1040, 510); card.dataset.name = '版本';
   const ch = txt(card, 't-b', '带有 Windows 沙盒的版本', 32, 20); ch.style.fontWeight = 600;
   const EDS = [['Windows 11 专业版', 1, '专业版'], ['Windows 11 企业版', 1, '企业版'], ['Windows 11 教育版', 1, '教育版'], ['Windows 11 家庭版', 0, '家庭版']];
-  const t1 = Q(T('s1') - 0.2);
+  const t1 = Q(T('s1') - 0.2), tYes = Q(T('s1', '自带')), tNo = Q(T('s1', '没有'));
   winOpen(st.el, t1); sfx('pop', t1, { g: 0.4 });
   EDS.forEach(([n, ok, w], i) => {
-    const r = blk(card, '', 16, 84 + i * 84, 888, 76); css(r, { background: 'var(--card2)', borderRadius: '6px', outline: '1px solid var(--stroke)' }); r.dataset.name = n;
-    const nm = txt(r, 't-b', n, 24, 18);
-    const mk = glyph(r, ok ? 0xE73E : 0xE711, 820, 22, 32, ok ? 'var(--ok)' : 'var(--bad)'); mk.dataset.name = ok ? '有' : '没有';
+    const r = blk(card, '', 16, 80 + i * 104, 1008, 92); css(r, { background: 'var(--card2)', borderRadius: '6px', outline: '1px solid var(--stroke)' }); r.dataset.name = n;
+    const nm = txt(r, '', n, 28, 22); css(nm, { font: '400 34px/48px "SegUIVar", "YaHeiUI"' });
+    const mk = glyph(r, ok ? 0xE73E : 0xE711, 930, 28, 36, ok ? 'var(--ok)' : 'var(--bad)'); mk.dataset.name = ok ? '有' : '没有';
     const tt = Q(T('s1', w) - 0.15);
-    fin(r, tt, { from: { x: 24 } }); sfx('tick', tt, { g: 0.4, p: 0.3 });
-    pop(mk, ok ? Q(T('s1', '自带')) + i * 0.08 : Q(T('s1', '没有')), { s: 0.4 });
-    if (!ok) classSpans(nm, 'dimtx', [[Q(T('s1', '没有')), 999]]);
+    fin(r, tt, { from: { x: 40 }, d: 0.25 }); sfx('tick', tt, { g: 0.4, p: 0.3 });
+    const tm = ok ? tYes + i * 0.08 : tNo;
+    fin(mk, tm, { from: { scale: 0.85 }, d: 0.2 });
+    fromTo(r, tm, { backgroundColor: '#FBFBFB' }, { backgroundColor: ok ? '#DFF6DD' : '#FDE7E9', duration: 0.12, immediateRender: false });
   });
-  sfx('pop', Q(T('s1', '自带')), { g: 0.5 }); sfx('tick', Q(T('s1', '没有')), { g: 0.6 });
-  winClose(st.el, Q(Tend('s1') + 0.1));
+  sfx('pop', tYes, { g: 0.5 }); sfx('tick', tNo, { g: 0.6 });
+  winClose(st.el, Q(T('s2') + 0.15));
 
   // s2：硬件虚拟化（固件设置，示意）
-  const fw = h('div', 'abs', world); px(fw, 360, 200, 760, 360); css(fw, { background: '#0A0A0A', borderRadius: '8px', boxShadow: 'var(--sh)' }); fw.dataset.name = '固件设置';
+  const fw = h('div', 'abs', world); px(fw, 220, 200, 760, 360); css(fw, { background: '#0A0A0A', borderRadius: '8px', boxShadow: 'var(--sh)' }); fw.dataset.name = '固件设置';
   const fh = txt(fw, 'mono', '固件设置（示意）', 36, 30); css(fh, { color: '#BBBBBB', fontSize: '28px' });
   const fr = txt(fw, '', 'CPU 虚拟化', 36, 150); css(fr, { font: '400 40px/52px "SegUIVar", "YaHeiUI"', color: '#FFFFFF' });
   const tg = blk(fw, '', 480, 150, 112, 52); css(tg, { borderRadius: '26px', outline: '2px solid #CCCCCC', outlineOffset: '-2px' }); tg.dataset.name = '开关';
   const kn = blk(tg, '', 12, 12, 28, 28); css(kn, { borderRadius: '50%', background: '#CCCCCC' });
   const tgl = txt(fw, '', '已开启', 610, 156); css(tgl, { font: '400 32px/40px "YaHeiUI"', color: '#FFFFFF' });
-  const t2 = Q(T('s2') - 0.35), tOn = Q(T('s2', '开启'));
+  const t2 = Q(T('s2') + 0.4), tOn = Q(Math.max(T('s2', '开启'), T('s2') + 0.9));
   winOpen(fw, t2); sfx('pop', t2, { g: 0.4, p: -0.3 });
   fromTo(kn, tOn, { x: 0, backgroundColor: '#CCCCCC' }, { x: 60, backgroundColor: '#FFFFFF', duration: 0.25, ease: FLUENT });
   fromTo(tg, tOn, { backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: '#4CC2FF', duration: 0.2 });
   fin(tgl, tOn + 0.1); sfx('pop', tOn, { g: 0.7 });
-  const g1 = note(world, '<b>硬件虚拟化</b>：CPU 自带的一组功能，让一台电脑能同时运行彼此隔离的系统', 360, 590, 760, '硬件虚拟化');
-  fin(g1, Q(T('s2', '硬件')), { from: { y: 10 } });
-  winClose(fw, Q(T('s3') - 0.15)); fout(g1, Q(T('s3') - 0.15));
+  const g1 = note(world, '<b>硬件虚拟化</b>：CPU 里让多个系统互相隔离、同时运行的功能', 220, 590, 740, '硬件虚拟化');
+  fin(g1, Q(Math.max(T('s2', '硬件'), t2 + 0.3)), { from: { y: 10 } });
 
   // s3：「启用或关闭 Windows 功能」（按本机对话框的样式仿制）：滚到「Windows 沙盒」，勾选，确定，重启
-  const fd = win(world, { x: 640, y: 124, w: 835, h: 740, title: 'Windows 功能', icon: 'ico-features.png', bg: '#F0F0F0', noMax: true });
+  const fd = win(world, { x: 1000, y: 124, w: 835, h: 740, title: 'Windows 功能', icon: 'ico-features.png', bg: '#F0F0F0', noMax: true });
   const fdh = txt(fd.body, '', '启用或关闭 Windows 功能', 24, 22); css(fdh, { font: '400 34px/46px "YaHeiUI"', color: '#1E3287' });
   const hp = glyph(fd.body, 0xE9CE, 760, 26, 34, '#1E64C8');
   const fdd = h('div', 'abs', fd.body, '若要启用一种功能，请选择其复选框。若要关闭一种功能，请清除其复选框。填充的框表示仅启用该功能的一部分。'); px(fdd, 24, 84, 780); css(fdd, { font: '400 25px/36px "YaHeiUI"', whiteSpace: 'normal' });
@@ -76,16 +76,16 @@ scene('setup', ({ root, s }) => {
   classSpans(sbRow, 'hot', [[tScroll + 1.0, 999]]);
   classSpans(sbChk, 'on', [[tChk, 999]]); sfx('tick', tChk, { g: 0.7, p: 0.3 });
   const SBY = 124 + 64 + 170 + 12 + 120;   // 滚动之后「Windows 沙盒」那一行的位置
-  const cx1 = 640 + 24 + 4 + 40 + 15, cy1 = SBY + 9 + 15;
+  const cx1 = 1000 + 24 + 4 + 40 + 15, cy1 = SBY + 9 + 15;
   sfx('tick', tChk, { g: 0.5 });
-  click(fx, tOk, 640 + 466 + 80, 124 + 64 + 596 + 32);
+  click(fx, tOk, 1000 + 466 + 80, 124 + 64 + 596 + 32); press(okB, tOk);
   // 重启：Windows 11 的重启画面（黑底、转圈的点、「正在重新启动」）
   const rb = blk(world, '', 0, 0, 1920, 968); rb.style.background = '#000'; rb.dataset.name = '重启';
   const spin = h('div', 'abs', rb); px(spin, 928, 400, 64, 64); spin.dataset.name = '转圈';
   for (let i = 0; i < 6; i++) { const d = blk(spin, '', 28, 0, 8, 8); css(d, { borderRadius: '50%', background: '#FFF', transformOrigin: '4px 32px' }); F((t) => { const a = ((t * 420 + i * 22 * (1 + 0.6 * Math.sin(t * 6))) % 360); d.style.transform = `rotate(${a.toFixed(1)}deg)`; }); }
   const rt = txt(rb, '', '正在重新启动', 0, 520); css(rt, { width: '1920px', textAlign: 'center', font: '400 34px/44px "YaHeiUI"', color: '#FFF' });
   fromTo(rb, tRb, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'power1.inOut' });
-  set(fd.el, tRb + 0.35, { autoAlpha: 0 });
+  set(fd.el, tRb + 0.5, { autoAlpha: 0 }); set(fw, tRb + 0.5, { autoAlpha: 0 }); set(g1, tRb + 0.5, { autoAlpha: 0 });
   fout(rb, M.enabled - 0.5, { d: 0.55 }); sfx('thud', tRb, { g: 0.5 }); sfx('chime', M.enabled, { g: 0.45 });
 
   // s4：开始菜单里搜「沙盒」，打开；几秒后是一张新桌面
@@ -98,12 +98,12 @@ scene('setup', ({ root, s }) => {
   pic(res, 'app-sbapp.png', 24, 20, 80, 80);
   const rn = txt(res, '', 'Windows Sandbox', 128, 22); css(rn, { font: '600 32px/42px "SegUIVar"' });
   const rk = txt(res, 't-s', '应用', 128, 66);
-  const t4 = Q(T('s4') - 0.5), tOpen = Q(T('s4', '打开'));
+  const t4 = M.menu, tOpen = M.open;
   click(fx, t4 - 0.1, 636 + 37, 919);
   fromTo(sm, t4, { autoAlpha: 0, y: 80 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: FLUENT }); sfx('whoosh', t4, { g: 0.4 });
   typeText(stx, '沙盒', t4 + 0.3, 10, { cursor: false });
   fin(res, t4 + 0.55, { from: { y: 8 } });
-  click(fx, tOpen, 960, 340);
+  click(fx, tOpen, 960, 396); press(res, tOpen);
   fromTo(sm, tOpen + 0.1, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: 80, duration: 0.2, ease: 'power2.in', immediateRender: false });
   const W3 = sandboxWin(world, SB);
   winOpen(W3.el, tOpen + 0.2, { s: 0.9, y: 40, origin: '50% 100%' }); sfx('whoosh', tOpen + 0.2, { g: 0.45 });
@@ -111,30 +111,30 @@ scene('setup', ({ root, s }) => {
 
   // s5：.wsb 配置文件。同一时间只能开一个沙盒：先关上这一个，再按配置文件启动
   const t5 = Q(T('s5') - 0.35);
-  winClose(W3.el, t5 - 0.2);                                 // 同一时间只能开一个沙盒：先关上这一个，再按配置文件启动
+  winClose(W3.el, t5 + 0.2);                                 // 同一时间只能开一个沙盒：先关上这一个，再按配置文件启动
   const np = win(world, { x: 420, y: 130, w: 900, h: 560, title: '试装.wsb - 记事本', icon: 'app-notepad.png', bg: '#FFFFFF' });
   const mb = txt(np.body, 't-s', '文件　　编辑　　查看', 24, 6); css(mb, { color: 'var(--tx)' });
   const CODE = ['<Configuration>', '  <Networking>Disable</Networking>', '  <MappedFolders>', '    <MappedFolder>', '      <HostFolder>C:\\带出</HostFolder>', '      <ReadOnly>false</ReadOnly>', '    </MappedFolder>', '  </MappedFolders>', '</Configuration>'];
   const tNet = Q(T('s5', '断网') - 0.1), tMap = Q(T('s5', '映射') - 0.1);
-  const lines = CODE.map((c, i) => { const e = txt(np.body, 'code', esc(c), 28, 64 + i * 42); e.dataset.name = c.trim(); fin(e, (i === 0 || i === 8 ? t5 + 0.1 : i === 1 ? tNet : tMap + (i - 2) * 0.06), { from: { x: -8 }, d: 0.2 }); return e; });
+  const lines = CODE.map((c, i) => { const e = txt(np.body, 'code', esc(c), 28, 64 + i * 42); e.dataset.name = c.trim(); fin(e, (i === 0 || i === 8 ? t5 + 0.5 : i === 1 ? Math.max(tNet, t5 + 0.6) : tMap + (i - 2) * 0.06), { from: { x: -8 }, d: 0.2 }); return e; });
   const hl1 = blk(np.body, '', 20, 64 + 42, 860, 42); css(hl1, { background: 'var(--ac-l)', borderRadius: '4px' }); np.body.insertBefore(hl1, np.body.firstChild);
   const hl2 = blk(np.body, '', 20, 64 + 4 * 42, 860, 84); css(hl2, { background: 'var(--ac-l)', borderRadius: '4px' }); np.body.insertBefore(hl2, np.body.firstChild);
   fin(hl1, tNet + 0.1); fout(hl1, tMap); fin(hl2, tMap + 0.3);
-  winOpen(np.el, t5); sfx('pop', t5, { g: 0.4, p: -0.5 }); sfx('tick', tNet, { g: 0.5 }); sfx('tick', tMap, { g: 0.5 });
+  winOpen(np.el, t5 + 0.35); sfx('pop', t5 + 0.35, { g: 0.4, p: -0.5 }); sfx('tick', tNet, { g: 0.5 }); sfx('tick', tMap, { g: 0.5 });
   const hOut = dico(world, 'ico-folder.png', '带出', 190, 290); pop(hOut, tMap + 0.2); sfx('pop', tMap + 0.2, { g: 0.5, p: -0.8 });
   const wsb = dico(world, 'ico-wsb.png', '试装.wsb', 190, 130); pop(wsb, t5 + 0.3);
   const tDbl = Q(T('s5', '配置文件') + 0.05);
   winClose(np.el, M.s4 - 0.6);
   click(fx, tDbl, 190 + 84, 130 + 50, { double: true });
   const W4 = sandboxWin(world, SB);
-  winOpen(W4.el, M.s4 - 0.5, { s: 0.9, y: 40, origin: '50% 100%' }); W4.ready(M.s4);
+  winOpen(W4.el, M.s4 - 0.65, { s: 0.9, y: 40, origin: '50% 100%' }); W4.ready(M.s4);
   const mOut = dico(W4.desk, 'ico-folder.png', '带出', 12, 324); pop(mOut, M.s4 + 0.1); sfx('pop', M.s4 + 0.1, { g: 0.6, p: 0.3 });
   W4.net.innerHTML = String.fromCodePoint(0xEB55); W4.net.dataset.name = '网络已断开';
   const off = txt(W4.desk, 'tip', '网络已断开', SB.w - 300, SB.h - 64 - 78 - 70); pop(off, M.s4 + 0.25, { s: 0.8 });
   const g2 = note(world, '<b>.wsb 配置文件</b>：XML 写成的启动设置；双击它，沙盒按这些设置启动', 420, 724, 900, '配置文件');
   fin(g2, Q(T('s5') + 0.2), { from: { y: 8 } }); fout(g2, M.s4 - 0.6);
   // 光标
-  cursorOn(fx, t4 - 0.9, 1400, 700, [[t4 - 0.6, 673, 919, 0.45], [tOpen - 0.45, 960, 340, 0.35], [t5 + 0.4, 274, 180, Math.max(0.4, tDbl - t5 - 0.6)]], { out: M.s4 });
-  cursorOn(fx, t3 + 0.1, 1300, 700, [[tScroll + 1.1, cx1 + 6, cy1 + 4, Math.max(0.3, tChk - tScroll - 1.2)], [tChk + 0.15, 640 + 466 + 86, 124 + 64 + 596 + 36, Math.max(0.3, tOk - tChk - 0.25)]], { out: tRb });
+  cursorOn(fx, t4 - 0.9, 1400, 700, [[t4 - 0.6, 673, 919, 0.45], [tOpen - 0.5, 960, 396, 0.4], [t5 + 0.4, 274, 180, Math.max(0.4, tDbl - t5 - 0.6)]], { out: M.s4 });
+  cursorOn(fx, t3 + 0.1, 1300, 700, [[tScroll + 1.1, cx1 + 6, cy1 + 4, Math.max(0.3, tChk - tScroll - 1.2)], [tChk + 0.15, 1000 + 466 + 86, 124 + 64 + 596 + 36, Math.max(0.3, tOk - tChk - 0.25)]], { out: tRb });
   top();
 });

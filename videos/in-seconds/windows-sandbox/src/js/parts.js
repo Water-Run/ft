@@ -14,12 +14,14 @@ const glyph = (parent, code, x, y, size, color) => { const e = h('i', 'abs fi', 
 
 // ── Windows 11 的动效：窗口打开时从 0.94 倍放大淡入（减速曲线），关闭时缩小淡出；开始菜单从下方滑上来 ──
 const FLUENT = 'expo.out';
-const winOpen = (e, t, o = {}) => fromTo(e, t, { autoAlpha: 0, scale: o.s || 0.94, y: o.y || 0, transformOrigin: o.origin || '50% 50%' }, { autoAlpha: 1, scale: 1, y: 0, duration: o.d || 0.35, ease: FLUENT });
+const winOpen = (e, t, o = {}) => { fromTo(e, t, { scale: o.s || 0.94, y: o.y || 0, transformOrigin: o.origin || '50% 50%' }, { scale: 1, y: 0, duration: o.d || 0.4, ease: FLUENT }); fromTo(e, t, { autoAlpha: 0 }, { autoAlpha: 1, duration: (o.d || 0.4) * 0.9, ease: 'power1.out' }); };   // 缩放用减速曲线，透明度匀一些，不一下子蹦出来
 const winClose = (e, t, o = {}) => fromTo(e, t, { autoAlpha: 1, scale: 1, y: 0 }, { autoAlpha: 0, scale: o.s || 0.94, y: o.y || 0, duration: o.d || 0.2, ease: 'power2.in', immediateRender: false });
 const fin = (e, t, o = {}) => fromTo(e, t, { autoAlpha: 0, ...(o.from || {}) }, { autoAlpha: o.a != null ? o.a : 1, x: 0, y: 0, scale: 1, duration: o.d || 0.3, ease: o.ease || 'power2.out' });
 const fout = (e, t, o = {}) => to(e, t, { autoAlpha: 0, duration: o.d || 0.25, ease: 'power2.in', ...(o.to || {}) });
 // 出现：Windows 11 的减速曲线，不回弹
 const pop = (e, t, o = {}) => fromTo(e, t, { autoAlpha: 0, scale: Math.max(0.85, o.s || 0.9) }, { autoAlpha: 1, scale: 1, duration: o.d || 0.3, ease: FLUENT });
+// 按下：按钮暗一下再回来（Windows 11 的按钮按下时变暗）
+const press = (e, t) => fromTo(e, t, { filter: 'brightness(1)' }, { keyframes: [{ filter: 'brightness(0.8)', duration: 0.1 }, { filter: 'brightness(1)', duration: 0.3 }], immediateRender: false });
 function classSpans(e, cls, spans) {
   let last = null;
   F((t) => { const on = spans.some(([a, b]) => t >= a && t < b); if (on !== last) { e.classList.toggle(cls, on); last = on; } });
@@ -94,6 +96,7 @@ function sandboxWin(parent, G, o = {}) {
   const tb = h('div', 'tbar', e);
   pic(tb, 'app-sbapp.png', 20, 16, 32, 32);
   const ti = txt(tb, '', 'Windows Sandbox', 68, 13); css(ti, { font: '400 25px/36px "SegUIVar"', color: '#FFFFFF' });
+  const xbg = blk(tb, '', G.w - 110, 0, 92, 64); css(xbg, { background: '#C42B1C' }); set(xbg, 0, { autoAlpha: 0 });   // 关闭按钮的悬停：红底
   [0xE712, 0xE921, 0xE922, 0xE8BB].forEach((c, i) => { const b = glyph(tb, c, G.w - 340 + i * 88, 20, 24, '#FFFFFF'); });
   const desk = h('div', 'abs', e); px(desk, 0, 64, G.w, G.h - 64); css(desk, { background: 'url("win/wall-dark.jpg") center / cover', overflow: 'hidden' }); desk.dataset.name = '沙盒里的桌面';
   const bin = dico(desk, 'ico-bin.png', '回收站', 12, 12);
@@ -106,7 +109,7 @@ function sandboxWin(parent, G, o = {}) {
   const I = (x, y) => [x - G.x, y - G.y - 64];
   // 启动完成：黑屏退去，桌面这时才出现
   const ready = (t) => { fout(boot, t - 0.1, { d: 0.3 }); fromTo(desk, t - 0.1, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }); };
-  return { el: e, desk, boot, dim, bin, edge, net: itb.items.net, itb, I, G, ready };
+  return { el: e, desk, boot, dim, bin, edge, net: itb.items.net, itb, I, G, ready, xbg };
 }
 // 关闭沙盒时的确认框（仿制，深色；文字照录真机上的对话框）
 function closeDialog(sbw) {
@@ -119,7 +122,7 @@ function closeDialog(sbw) {
   const foot = blk(d, '', 0, 196, w, 144); foot.style.background = '#202020'; foot.style.borderRadius = '0 0 8px 8px';
   const ok = h('div', 'btn', foot, '确定'); px(ok, 40, 40, 450); css(ok, { background: '#4CC2FF', color: '#000000', outline: 'none' });
   const no = h('div', 'btn', foot, '取消'); px(no, 510, 40, 450); css(no, { background: '#373737', color: '#FFFFFF', outline: 'none' });
-  return { el: d, ok: [G.x + (G.w - w) / 2 + 40 + 225, G.y + 64 + (G.h - 64 - hh) / 2 + 196 + 40 + 32] };
+  return { el: d, okEl: ok, ok: [G.x + (G.w - w) / 2 + 40 + 225, G.y + 64 + (G.h - 64 - hh) / 2 + 196 + 40 + 32] };
 }
 
 // ── 光标（Windows 的白色箭头，仿制）、点击、按键 ──
@@ -167,10 +170,12 @@ const SC = (id) => L.scenes.find((s) => s.id === id);
 // ── 时刻表：同一个事件在画面、仪表、音效里只算一次 ──
 const M = {
   title: Q(T('o2', '沙盒') - 0.2),            // 片名：沙盒窗口打开
-  s1: Q(T('o2', '沙盒') + 0.4),               // 会话 1 的桌面出现
+  s1: Q(T('o2', '沙盒') + 0.8),               // 会话 1 的桌面出现（启动时的黑屏约一秒）
   s1x: Q(T('f2', '删掉') + 0.15),             // 会话 1：确认删除，窗口关上
   s2: Q(T('f2', '全新') - 0.1),               // 会话 2：重新打开后的桌面
-  enabled: Q(T('s3', '重启') + 1.3),          // 重启回来，沙盒已启用
-  s3: Q(T('s4', '几秒') + 0.2),               // 会话 3：从开始菜单打开
-  s4: Q(T('s5', '配置文件') + 0.6),           // 会话 4：按配置文件启动（断网、映射）
+  enabled: Q(T('s3', '重启') + 1.9),          // 重启回来，沙盒已启用（黑屏留够一秒多）
+  s4: Q(T('s5', '配置文件') + 0.8),           // 会话 4：按配置文件启动（断网、映射）
 };
+M.menu = Q(Math.max(T('s4') - 0.3, M.enabled + 0.15));          // 开始菜单弹出
+M.open = Q(Math.max(T('s4', '打开'), M.menu + 1.7));            // 点开搜索结果（结果先留够时间）
+M.s3 = Q(Math.max(T('s4', '几秒') + 0.2, M.open + 1.1));         // 会话 3：从开始菜单打开

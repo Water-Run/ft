@@ -104,4 +104,4 @@ body { font-family: "SegUIVar", "YaHeiUI"; color: var(--tx); }
 #caption span { font: 400 40px "SegUIVar", "YaHeiUI"; color: #FFFFFF; }
 #caption em { font-style: normal; font-weight: 700; }
 .hot { background: #CCE8FF; }
-.dimtx { color: var(--tx3) !important; }
+.dimtx { color: var(--tx2) !important; }

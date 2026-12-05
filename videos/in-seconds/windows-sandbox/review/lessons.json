@@ -4,219 +4,219 @@
   "items": {
     "F01": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：o1（0:00）提出「试来路不明的软件，又怕弄乱电脑」，f1–f2（0:09–0:19）给出沙盒的做法与「关窗即删」，c1（1:30）收回到同一个问题；按 sheets.js cue 总览逐句核对"
     },
     "F02": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：同一组「安装包.exe、样片.zip、照片.jpg」从功能段走到收场；原理段每句一步（k1 提问 → k2–k3 内核与隔离 → k4 提问 → k5–k7 共用与副本 → k8–k9）；逐句总览核对"
     },
     "F03": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：版本与家庭版在 s1 交代；「虚拟机」在 o2 片名句交代；500 MB 只陈述映像本身、不与完整 Windows 比较（FACTS 文案边界）"
     },
     "F04": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "blink.js 量出可见不到 1.2 秒的只剩 6 处有意的过渡（启动黑屏、进度条、换段淡出），像素静止通过；但制作方没有以正常速度连续观看成片，「看得懂」须由策划者判断",
       "evidence": ""
     },
     "F05": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：每个动作对应一步操作或一步机制（复制粘贴、安装、确认删除、勾选、重启、文件格共用与副本、映像收进沙盒）；按 sheets.js every 2 与关键帧原尺寸核对"
     },
     "F06": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "制作方没有试听配乐、音效与系统提示音；只做了数值自检（旁白 −21 dB，配乐低约 8 dB，无削波，成片 −15.6 LUFS）",
       "evidence": ""
     },
     "F07": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：画面路径只有 C:\\带出、C:\\>（示意）；托盘时间为固定的 12:05；wsb --help 输出无本机信息；逐屏核对关键帧与字幕"
     },
     "F08": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "check.js --final 核对成片、字幕、封面、源码与署名一致（见 README「交付」）"
     },
     "F09": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "review/NOTES.md 逐条照录策划者原话（preview-r1、r2、r3 三轮），制作方的判断与改法分开写"
     },
     "F10": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：不引用其他各集，全片自成一集"
     },
     "F11": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：「Windows Sandbox」标题栏、.wsb 的 XML 与 wsb --help 的英文部分都有中文：配置文件有「.wsb 配置文件」注解，终端输出本身是中文说明"
     },
     "F12": {
       "rev": 3,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "没有 ASR 回听（本机未装 faster-whisper），也没有人耳核对；多音字清单（去处、重启、下载、少数、干净、还）与 h2「Windows 10，一九零三版」的读法待策划者听",
       "evidence": ""
     },
     "F13": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：对象是观众熟悉的 Windows；历史段（1:15–1:30）给出 2018 公布、2019 推出、24H2 命令行"
     },
     "F14": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：片尾 z1（1:35–1:40）无旁白，名单只在画面上；校对稿无制作指令"
     },
     "F15": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：画面没有制作说明；唯一的「示意」标在重建的固件设置上（标准要求）"
     },
     "F16": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：壁纸、图标、字体、提示音取自本机 Windows 11，界面仿 Windows 11"
     },
     "F17": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "五个音色读同一段已确认的旁白（out/audition/voices.html），策划者在选声页选定 V1 暖声女声"
     },
     "F18": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：功能=桌面与沙盒窗口；上手=设置、功能对话框、开始菜单、记事本；原理=两列叠层与文件格；历史=时间轴与终端"
     },
     "F19": {
       "rev": 4,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "overlap.js --min 0.4 只剩两处有意的（删除线、问号贴图标）与列表框裁切；hudcheck.js 常驻层遮挡 0 组；中间帧按关键帧原尺寸看过"
     },
     "F20": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：图形都对应讲解对象：桌面文件、沙盒窗口、内核、硬件、隔离墙、系统文件格（.dll/.sys）与副本"
     },
     "F21": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "本片的仿 Windows 11 视觉与配乐为本片做，不沿用其他片子"
     },
     "F22": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "scan.js GLOSS 通过；硬件虚拟化、内核、映像、配置文件、映射（上手段注解）在第一次出现时有注解"
     },
     "F23": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：原理段是一段连续推进的过程（程序被墙挡回、文件格逐列选中、副本落位、映像收进沙盒、重新启动）"
     },
     "F24": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "镜头不动；hudcheck.js 0 组；scan.js CUT、CAPZONE 无错误"
     },
     "F25": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：画面上的字是对象自己的（文件名、版本名、配置文件、命令输出）；结论由对象的状态变化做出"
     },
     "F26": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "制作方主动改了三稿（review/NOTES.md），每次改句后通读整段并更新 FACTS"
     },
     "F27": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "制作方只能看静帧：按 sheets.js 每 2 秒与逐句总览、关键帧原尺寸通看；没有以观众身份连续播放成片，交策划者看",
       "evidence": ""
     },
     "F28": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：原理段先问题（k1、k4），再演示（文件格），最后起名（映像注解）"
     },
     "F29": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：功能、上手两段始终在同一张桌面；原理段从沙盒窗口铺开，各步在同一张图上推进"
     },
     "F30": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "出现与消失都带过渡；flicker 检测（build/flicker.py，逐帧）没有闪现帧；换段时任务栏图标改为淡出"
     },
     "F31": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "注解第一句即定义：硬件虚拟化（CPU 里让多个系统隔离运行的功能）、内核、映像、配置文件"
     },
     "F32": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：例子（安装包、样片、照片、C:\\带出）与普遍机制分句讲"
     },
     "F33": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "n/a",
+      "note": "「XX 秒速通」每集面向入门观众、单独可看，本集不依赖前几集讲过的概念",
       "evidence": ""
     },
     "F34": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "卡片、对话框、窗口内的内容按关键帧原尺寸核对左右留白；overlap.js 无 EDGE 贴边（有意的除外）"
     },
     "F35": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：功能段只讲能做什么（试装、关窗即删、带出结果），上手段只讲怎么用"
     },
     "F36": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 windows-sandbox-zh-1080p60.mp4（2026-12-05）：以观众熟悉的 Windows 界面为参照，旁白口语，无路标句"
     }
   },
   "history": []

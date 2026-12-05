@@ -68,8 +68,8 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "preview",
-  "next": "策划者看 preview-r3（out/zh/preview-r3.mp4）；第 3 稿正式成片前仍须 WaterRun 过目",
+  "stage": "accept",
+  "next": "策划者看正式成片（out/windows-sandbox-zh-1080p60.mp4）；同意后登记交付",
   "credits": {
     "planner": "WaterRun",
     "models": [

@@ -61,7 +61,7 @@ window.ENGINE = {
     const R = Object.fromEntries(L.scenes.map((s) => [s.id, document.getElementById('sc-' + s.id)]));
     const op = SC('open'), su = SC('setup'), k = SC('kernel'), hi = SC('history'), ou = SC('outro');
     const D = { x: SB.x, y: SB.y + 64, w: SB.w, h: SB.h - 64 };       // 沙盒窗口里桌面的范围
-    const a0 = k.start - 0.35, a1 = a0 + 0.65;
+    const a0 = k.start - 0.35, a1 = a0 + 0.85;
     let last = null;
     F((t) => {
       const vis = {
@@ -80,6 +80,7 @@ window.ENGINE = {
       if (key === last) return; last = key;
       for (const id in R) R[id].style.display = vis[id] ? '' : 'none';
       R.kernel.style.clipPath = clip;
+      R.kernel.style.opacity = t >= a0 && t < a0 + 0.3 ? ((t - a0) / 0.3).toFixed(3) : '';   // 先在窗口里淡入，再铺开：两张壁纸的裁切不一样，直接换会跳一下
     });
     // 历史与片尾淡入（盖在上一场上面）
     fromTo(R.history, hi.start, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: 'power2.out' });
