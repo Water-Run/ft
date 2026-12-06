@@ -1,4 +1,5 @@
-/* 关键帧页面的版式：颜色与字号取自 style.css 的视觉系统（Aqua 蓝白），这里只写这一页的排法。 */
+/* 关键帧页面的版式：颜色与字号取自 style.css 的视觉系统（Aqua 蓝白），这里只写这一页的排法。
+   压在壁纸上的字分两种：深蓝处用白字（默认），浅处用深蓝黑字（.dk）。哪一行用哪种，由 main.js 按壁纸在该处的实际颜色逐行判定。 */
 html, body { background: var(--wall); }
 #gl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 #labels { position: absolute; inset: 0; pointer-events: none; }
@@ -10,25 +11,37 @@ html, body { background: var(--wall); }
 /* 标签默认压在壁纸上：白字。带 .on 的压在白色台面上：深蓝黑字 */
 .lb { position: absolute; white-space: nowrap; color: var(--on); text-shadow: 0 1px 3px rgba(6,30,90,.45); }
 .lb .t { font-weight: 800; font-size: 40px; line-height: 1.15; letter-spacing: 0; }
-.lb .s { font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--on); margin-top: 2px; }
-.lb.on { color: var(--ink); text-shadow: none; }
+.lb .s { font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--on-soft); margin-top: 2px; }
+.lb .t.dk, .lb .s.dk { color: var(--ink); text-shadow: none; }
+.lb.on .t { color: var(--ink); text-shadow: none; }
 .lb.on .s { color: var(--ink-soft); }
 .lb.on.blue .t { color: var(--ppc-ink); }
 .lb.on.accent .t { color: var(--hot-ink); }
 .lb.accent.big .t { color: var(--hot-hi); }
+.lb.accent.big .t.dk { color: var(--hot-wall); }
 .lb.big .t { font-size: 56px; font-weight: 800; }
 .lb.year .t { font: 800 52px "Inter"; }
-.lb.name .t { font-size: 30px; font-weight: 700; }
+.lb.name .t { font-size: 28px; font-weight: 700; }
 .lb.num .t { font: 800 38px "Inter"; }
 .lb.num .s { font: 500 28px "Inter"; }
-.lb.small .t { font-size: 30px; }
+.lb.small .t { font-size: 28px; }
 .lb.small .s { font-size: 28px; }
 
-.title { position: absolute; left: var(--M); top: 300px; font-weight: 800; font-size: 132px; line-height: 1.12; letter-spacing: 0; color: var(--on); text-shadow: 0 2px 10px rgba(6,30,90,.35); }
-.title small { display: block; font: 500 44px "Inter", "Sans SC"; color: var(--on-soft); letter-spacing: .04em; margin-top: 26px; }
-.heading { position: absolute; left: var(--M); top: 84px; font-weight: 800; font-size: 76px; line-height: 1.1; letter-spacing: 0; color: var(--on); text-shadow: 0 2px 10px rgba(6,30,90,.35); }
+/* 标题帧：年份在左上角，「PowerPC」大字在上，「时代的麦金塔」小一号在下——两行都落在壁纸的深蓝角里 */
+.title { position: absolute; left: var(--M); top: 60px; color: var(--on); text-shadow: 0 2px 10px rgba(6,30,90,.35); }
+.title small { display: block; font: 500 34px/1.3 "Inter", "Sans SC"; color: var(--on-soft); letter-spacing: .04em; }
+.title .ln { font-weight: 800; letter-spacing: 0; }
+.title .ln.a { font-size: 132px; line-height: 1.12; }
+.title .ln.b { font-size: 86px; line-height: 1.35; }
+.title .ln.dk, .title small.dk { color: var(--ink); text-shadow: none; }
+
+/* 带标题栏的帧：主标题在左上角的深蓝里（白字），说明行靠右排在浅色带上（深蓝黑字） */
+.heading { position: absolute; left: var(--M); top: 60px; font-weight: 800; font-size: 76px; line-height: 1.1; letter-spacing: 0; color: var(--on); text-shadow: 0 2px 10px rgba(6,30,90,.35); }
 .heading.sm { font-size: 60px; }
-.heading small { display: block; font-weight: 500; font-size: 34px; color: var(--on-soft); margin-top: 12px; letter-spacing: 0; text-shadow: 0 1px 3px rgba(6,30,90,.45); }
-.mark { position: absolute; right: var(--M); top: 84px; font-size: 28px; color: var(--on-soft); text-shadow: 0 1px 3px rgba(6,30,90,.45); }
-.dir { position: absolute; right: var(--M); bottom: 56px; font-size: 28px; color: var(--on-soft); text-shadow: 0 1px 3px rgba(6,30,90,.45); }
-.dir.on { color: var(--ink-soft); text-shadow: none; }
+.heading.dk { color: var(--ink); text-shadow: none; }
+.deck { position: absolute; right: var(--M); top: 64px; font-weight: 500; font-size: 34px; line-height: 1.3; letter-spacing: 0; color: var(--on-soft); text-shadow: 0 1px 3px rgba(6,30,90,.45); }
+.deck.dk { color: var(--ink); text-shadow: none; }
+
+/* 只给审片看的两行戳记：示意模型声明与方向，成片里没有 */
+.stamps { position: absolute; left: var(--M); bottom: 56px; display: flex; gap: 48px; font-size: 28px; line-height: 1.3; color: var(--on-soft); text-shadow: 0 1px 3px rgba(6,30,90,.45); }
+.stamps .dk { color: var(--ink); text-shadow: none; }

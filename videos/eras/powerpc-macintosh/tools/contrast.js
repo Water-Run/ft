@@ -9,7 +9,8 @@
 //   同一个锚点上的几行（年份、机型、处理器）是一段注解，行距不按这条量，只查字形有没有叠在一起；
 //   重叠的量法同 kit/tools/inspect.js：行框上下各收 14% 当字形范围，重叠超过 20% 才算重叠。
 // 留边 60px 是本脚本自己的下限（版心 120px 的一半），不是仓库标准里的数。
-// 右下角的方向戳带 data-review-only，只给审片看、成片里没有：它不按「伸进字幕条」算，但照样量对比度与留边，并单独列出。
+// 左下角的两行戳记（示意模型声明与方向）带 data-review-only，只给审片看、成片里没有：它们不按「伸进字幕条」算，但照样量对比度与留边，并单独列出。
+// 开头还会核对 src/js/keys/wall.js 的壁纸取色函数与页面实际像素是否一致（标签的字色靠它判定）。
 const path = require('path');
 const VIDEO = path.resolve(__dirname, '..'), REPO = path.resolve(VIDEO, '..', '..', '..');
 process.argv.splice(2, 0, VIDEO);          // kit 的公共库从命令行找视频目录，这里显式传入
@@ -69,6 +70,26 @@ const overlap = (a, b) => { const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y)
   const { browser, page, logs } = await openPage(base, { url: '/keys.html?k=' + LIST[0], width: 1920, height: 1080, ready: false });
   const cdp = await page.createCDPSession();
   let bad = 0, total = 0, layout = 0, worst = { k: Infinity };
+  // 壁纸取色函数与页面实际像素核对：两边不一致，标签的字色就会选错
+  await page.waitForFunction(() => document.body.dataset.ready === '1', { timeout: 60000 });
+  const grid = await page.evaluate(async () => {
+    const m = await import('./js/keys/wall.js');
+    const pts = [];
+    for (let y = 30; y < 1080; y += 60) for (let x = 30; x < 1920; x += 60) pts.push([x, y, m.wallColor(x + 0.5, y + 0.5)]);   // 浏览器按像素中心取色
+    for (const k of ['gl', 'labels', 'lines']) document.getElementById(k).style.visibility = 'hidden';
+    return pts;
+  });
+  const wallShot = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 1920, height: 1080, scale: 1 } });
+  await page.evaluate(() => { for (const k of ['gl', 'labels', 'lines']) document.getElementById(k).style.visibility = ''; });
+  const wim = decode(Buffer.from(wallShot.data, 'base64'));
+  let dev = 0, at = '';
+  for (const p of grid) {
+    const o = (p[1] * wim.w + p[0]) * wim.ch;
+    const d = Math.max(Math.abs(wim.px[o] - p[2][0]), Math.abs(wim.px[o + 1] - p[2][1]), Math.abs(wim.px[o + 2] - p[2][2]));
+    if (d > dev) { dev = d; at = p[0] + ',' + p[1]; }
+  }
+  const wallBad = dev > 3;
+  console.log('壁纸取色函数与实际像素的最大偏差 ' + dev.toFixed(1) + '（' + at + '）' + (wallBad ? '  ✗ 与 style.css 的 --wall 不一致' : ''));
   for (const id of LIST) {
     await page.goto(base + '/keys.html?k=' + id, { waitUntil: 'load', timeout: 180000 });
     await page.waitForFunction(() => document.body.dataset.ready === '1', { timeout: 60000 });
@@ -89,7 +110,7 @@ const overlap = (a, b) => { const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y)
       for (const b of bds) { const k = contrast(p.slice(0, 3).map((v, i) => a * v + (1 - a) * b.rgb[i]), b.rgb); if (k < min) { min = k; minBg = b; } }
       total++; if (min < worst.k) worst = { k: min, id, text: t.text };
       const ok = min >= need; if (!ok) { bad++; problems.push('对比度不足 ' + min.toFixed(1) + ':1（需 ≥' + need + '）「' + t.text + '」 字色 ' + t.col + ' 最不利底色 ' + hex(minBg.rgb) + where); }
-      rows.push('  ' + String(Math.round(t.fs)).padStart(3) + 'px ' + (ok ? ' ' : '✗') + min.toFixed(1).padStart(5) + ':1  底 ' + bds.map((b) => hex(b.rgb) + ' ' + Math.round(b.share * 100) + '%').join('、') + '  「' + t.text + '」');
+      rows.push('  ' + String(Math.round(t.fs)).padStart(3) + 'px ' + (ok ? ' ' : '✗') + min.toFixed(1).padStart(5) + ':1 ' + where + '  底 ' + bds.map((b) => hex(b.rgb) + ' ' + Math.round(b.share * 100) + '%').join('、') + '  「' + t.text + '」');
       if (t.fs < 28) problems.push('字号 ' + t.fs + 'px 小于 28「' + t.text + '」' + where);
       if (t.x < 60 || t.x + t.w > 1860) problems.push('贴近左右边缘（留边 <60px）「' + t.text + '」' + where);
       if (t.y + t.h > CAP_TOP) {
@@ -117,5 +138,5 @@ const overlap = (a, b) => { const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y)
   if (logs.length) console.log('\n页面日志：\n  ' + [...new Set(logs)].slice(0, 30).join('\n  '));
   console.log('\n共 ' + total + ' 段文字；最低对比度 ' + worst.k.toFixed(1) + ':1（' + worst.id + '「' + worst.text + '」）；对比度不达标 ' + bad + ' 处；版面问题 ' + (layout - bad) + ' 处');
   await browser.close(); server.close();
-  process.exit(layout ? 1 : 0);
+  process.exit(layout || wallBad ? 1 : 0);
 })().catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });

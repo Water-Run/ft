@@ -1,20 +1,26 @@
 /* 本片的视觉系统：Aqua 蓝白（Mac OS X，2001–2006）。结构性样式在 base.css。
    取的是那个年代的界面语汇：蓝色壁纸、白色高光的台面与水润的形体、柔和的阴影、圆润的边角。
-   壁纸是自绘的近似，不是苹果的原图；字体用仓库自带的 Noto Sans SC 与 Inter 近似当年的黑体与 Lucida Grande。
+   壁纸是本片 2026-11-18 版 src/design/frames.css 里 .aqua 的那一份（自绘的近似，不是苹果的原图），按策划者 2026-12-06 的要求换回；
+   字体用仓库自带的 Noto Sans SC 与 Inter 近似当年的黑体与 Lucida Grande。
    渐变、高光与圆角与 docs/standards.md 第 2 节「要避开的」有重合，属于讲解对象自己的视觉语汇，理由见 README「设计」。 */
 :root {
-  /* 底：蓝色壁纸。上浅下深，小字所在的底部最深。两处亮斑压淡：白字压在最亮处也有 5:1 以上的对比度 */
-  --wall-top: #1e69c6;
-  --wall-mid: #185bb5;
-  --wall-bot: #10489f;
-  --wall: radial-gradient(120% 60% at 50% 108%, rgba(6,32,96,.4) 0%, rgba(6,32,96,0) 70%),
-          radial-gradient(70% 46% at 78% 30%, rgba(120,195,255,.12) 0%, rgba(120,195,255,0) 100%),
-          radial-gradient(60% 40% at 16% 52%, rgba(120,195,255,.08) 0%, rgba(120,195,255,0) 100%),
-          linear-gradient(180deg, var(--wall-top) 0%, var(--wall-mid) 56%, var(--wall-bot) 100%);
-  /* 字色：压在壁纸上的用白，压在白色台面与窗口上的用深蓝黑 */
+  /* 底：Mac OS X 的 Aqua 蓝壁纸——左上深蓝，一道斜光过渡到右下近白，右侧一团深蓝椭圆，左下一道浅弧。
+     字色要跟着底色走：深蓝处用白字，浅处用深蓝黑字（关键帧由 src/js/keys/main.js 逐行判定，见 keys.css） */
+  --wall-deep: #19538d;
+  --wall-mid: #75beda;
+  --wall-light: #f0faff;
+  --wall-arc: #d6f7ff;
+  --wall-arc2: #76c5ec;
+  --wall-ell: #1157a4;
+  --wall-ell2: #64baeb;
+  --wall-ell3: #d9fbff;
+  --wall: radial-gradient(ellipse 96% 100% at 22% 153%, transparent 59%, var(--wall-arc) 60%, var(--wall-arc2) 64%, transparent 76%),
+          radial-gradient(ellipse 83% 100% at 127% 68%, var(--wall-ell) 45%, var(--wall-ell2) 57%, var(--wall-ell3) 65%, transparent 76%),
+          linear-gradient(135deg, var(--wall-deep), var(--wall-mid) 53%, var(--wall-light));
+  /* 字色：压在壁纸深蓝处的用白，压在壁纸浅处、白色台面与窗口上的用深蓝黑 */
   --on: #ffffff;
-  --on-soft: #ffffff;        /* 副行与小字也用实心白：壁纸上最亮处，九成二的白只有 4.4:1 */
-  --ink: #0b1f44;
+  --on-soft: #ffffff;
+  --ink: #071226;
   --ink-soft: #4a5a78;
   /* 中性色 */
   --stage: #f5f8fb;            /* 白色台面 */
@@ -26,35 +32,38 @@
   --ppc-deep: #1290d6;         /* 压在白底上的小部件 */
   --ppc-ink: #0a6fb8;          /* 压在白底上的 PowerPC 字 */
   --hot: #ff8a33;
-  --hot-hi: #ffc48f;           /* 压在壁纸上的橘色字：只够 56px 以上的大字 */
+  --hot-hi: #ffc48f;           /* 压在壁纸深蓝处的橘色字：只够 56px 以上的大字 */
+  --hot-wall: #7c2d12;         /* 压在壁纸浅处的橘色字：只够 56px 以上的大字 */
   --hot-ink: #b53c0b;          /* 压在白底上的橘色字：加深一档，白底上 5.1:1 */
   --M: 120px;                  /* 版心边距 */
 }
-body { font-family: "Inter", "Sans SC"; color: var(--on); }
+body { font-family: "Inter", "Sans SC"; color: var(--ink); }
 #bg { background: var(--wall); }
 /* world 是镜头拍摄的那块「大画布」，内容可以排到 1920×1080 之外。里面的文字默认不自动换行：
    放在画布右侧的块可用宽度为负，会被挤成一字一行；要换行就显式写 <br>，或给块定宽并设 white-space: normal */
 .world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; white-space: nowrap; }
-.rule { position: absolute; height: 4px; background: var(--on); transform-origin: 0 50%; }
+.rule { position: absolute; height: 4px; background: var(--ink); transform-origin: 0 50%; }
 
 /* 字号阶梯：对比要强。1080p 下正文 38px 起，注解不小于 28px */
 .d-1 { font-weight: 800; font-size: 168px; line-height: 1.04; letter-spacing: 0; }
 .d-2 { font-weight: 800; font-size: 96px; line-height: 1.1; letter-spacing: 0; }
 .t-body { font-weight: 500; font-size: 38px; line-height: 1.4; }
-.t-note { font-weight: 500; font-size: 28px; line-height: 1.35; color: var(--on-soft); }
+.t-note { font-weight: 500; font-size: 28px; line-height: 1.35; color: var(--ink-soft); }
 .mono { font-family: "Mono", "Sans SC"; font-weight: 500; white-space: pre; }
-.accent { color: var(--hot-hi); }
+.accent { color: var(--hot-ink); }
 
-/* 章节卡：整屏壁纸，编号用橘色大字 */
-.chapter { position: absolute; inset: 0; background: var(--wall); color: var(--on); padding: 300px var(--M) 0; }
+/* 章节卡：整屏深蓝（壁纸里那两种深蓝），白字，编号用橘色大字 */
+.chapter { position: absolute; inset: 0; background: linear-gradient(135deg, var(--wall-deep), var(--wall-ell) 62%, #2869aa); color: var(--on); padding: 300px var(--M) 0; }
 .chapter .no { font: 500 64px "Mono"; color: var(--hot-hi); }
 .chapter .ti { font-weight: 800; font-size: 150px; line-height: 1.08; margin-top: 18px; letter-spacing: 0; }
 
-/* 字幕：白字压在壁纸上，带一圈很淡的深蓝阴影 */
+/* 字幕：默认深蓝黑字，压在壁纸的浅色带上；底色深的场景在 after() 里给 #caption 加 .deep 换成白字 */
 #caption { bottom: 52px; height: 60px; z-index: 50; }
-#caption span { font-size: 40px; font-weight: 500; color: var(--on); text-shadow: 0 1px 3px rgba(6,30,90,.5); }
+#caption span { font-size: 40px; font-weight: 500; color: var(--ink); }
 .en #caption span { font-size: 36px; }
-#caption em { font-style: normal; font-weight: 800; color: var(--on); }
+#caption em { font-style: normal; font-weight: 800; color: var(--hot-ink); }
+#caption.deep span { color: var(--on); text-shadow: 0 1px 3px rgba(6,30,90,.5); }
+#caption.deep em { color: var(--hot-hi); }
 
 /* 片尾名单 */
 .credits { white-space: normal; width: 1500px; columns: 2; column-gap: 120px; }

@@ -3,7 +3,7 @@
 // 读：src/js/script.js（文案唯一源稿）、out/audition/voice/voices.json、out/audition/music/music.json、shots/page__keys_html_k_*.png
 // 写：out/audition/index.html、out/audition/keys/*.png（out/ 不入库）
 // 这一页只用来选定方向：文案、配音、配乐都还没有确认；配音只是试听，小样不是全片配乐。
-// 页面外观与关键帧用同一套视觉语言（Aqua 蓝白，2026-12-06 策划者选定）：蓝色壁纸、半透明菜单栏、条纹标题栏的窗口、凝胶按钮。
+// 页面外观与关键帧用同一套视觉语言（Aqua 蓝白，2026-12-06 策划者选定）：Mac OS X 的 Aqua 蓝壁纸、条纹菜单栏与标题栏、凝胶按钮。
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const VIDEO = path.resolve(__dirname, '..'), REPO = path.resolve(VIDEO, '..', '..', '..');
 const OUT = path.join(VIDEO, 'out', 'audition');
@@ -93,15 +93,15 @@ H.push('<!doctype html>');
 H.push('<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">');
 H.push('<title>审片页 · PowerPC 时代的麦金塔</title>');
 H.push('<style>');
-H.push(':root{--ink:#0b1f44;--mute:#4a5a78;--blue:#0a6fb8;--line:#c3d0e6;--field:#b9c6dc}');
+H.push(':root{--ink:#0b1f44;--mute:#4a5a78;--blue:#1157a4;--line:#c3d0e6;--field:#b9c6dc}');
 H.push('*{box-sizing:border-box}html{scroll-padding-top:44px}');
-H.push('body{margin:0;color:var(--ink);font:15px/1.7 "Lucida Grande","Lucida Sans Unicode","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:radial-gradient(120% 60% at 50% 108%,rgba(6,32,96,.4) 0%,rgba(6,32,96,0) 70%),radial-gradient(70% 46% at 78% 30%,rgba(120,195,255,.2) 0%,rgba(120,195,255,0) 100%),radial-gradient(60% 40% at 16% 52%,rgba(120,195,255,.13) 0%,rgba(120,195,255,0) 100%),linear-gradient(180deg,#1e69c6 0%,#185bb5 56%,#10489f 100%);background-attachment:fixed}');
-H.push('#menubar{position:sticky;top:0;z-index:20;height:34px;display:flex;align-items:center;padding:0 16px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 1px 0 rgba(0,20,70,.2),0 2px 10px rgba(0,20,70,.2);font-size:14px}');
-H.push('#menubar b{font-weight:700;margin-right:12px}#menubar a{color:var(--ink);text-decoration:none;padding:3px 11px;border-radius:5px}#menubar a:hover{color:#fff;background:linear-gradient(180deg,#8cc4fb 0%,#4b98f0 50%,#2f86ee 51%,#3f8ff0 100%)}#menubar span{margin-left:auto;color:var(--mute);font-size:13px}');
+H.push('body{margin:0;color:var(--ink);font:15px/1.7 "Lucida Grande","Lucida Sans Unicode","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:radial-gradient(ellipse 96% 100% at 22% 153%,transparent 59%,#d6f7ff 60%,#76c5ec 64%,transparent 76%),radial-gradient(ellipse 83% 100% at 127% 68%,#1157a4 45%,#64baeb 57%,#d9fbff 65%,transparent 76%),linear-gradient(135deg,#19538d,#75beda 53%,#f0faff);background-attachment:fixed}');
+H.push('#menubar{position:sticky;top:0;z-index:20;height:34px;display:flex;align-items:center;padding:0 16px;background:repeating-linear-gradient(180deg,#eef0f4 0 2px,#f9fafd 2px 4px);border-bottom:2px solid #7193aa;box-shadow:0 2px 10px rgba(19,57,84,.25);font-size:14px}');
+H.push('#menubar b{font-weight:700;margin-right:12px}#menubar a{color:var(--ink);text-decoration:none;padding:3px 11px;border-radius:5px}#menubar a:hover{color:#092c50;background:linear-gradient(180deg,#dbfbff,#68b7f3 50%,#377dab 52%,#88cefb)}#menubar span{margin-left:auto;color:var(--mute);font-size:13px}');
 H.push('main{max-width:1040px;margin:0 auto;padding:0 24px 40px}');
-H.push('header{padding:52px 4px 6px;color:#fff;text-shadow:0 1px 3px rgba(6,30,90,.5)}header h1{font-size:38px;line-height:1.25;margin:0 0 10px;font-weight:700;letter-spacing:.01em}header p{margin:0 0 10px;max-width:48em}header .meta{color:rgba(255,255,255,.92);font-size:14px}header a{color:#fff}');
-H.push('.win{margin-top:26px;background:#fff;border-radius:9px;box-shadow:0 24px 64px rgba(0,18,66,.45),0 2px 6px rgba(0,18,66,.3)}');
-H.push('.win>.bar{position:relative;height:26px;display:flex;align-items:center;justify-content:center;border-radius:9px 9px 0 0;background:repeating-linear-gradient(180deg,#f5f5f5 0 1px,#e1e1e1 1px 2px);border-bottom:1px solid #b9b9b9;font-size:13px;font-weight:700;color:#3c3c3c}');
+H.push('header{margin-top:40px;padding:26px 30px 18px;color:#fff;border:1px solid #0d3f78;border-radius:12px;background:linear-gradient(135deg,#19538d,#1157a4 60%,#2869aa);box-shadow:0 16px 30px rgba(19,57,84,.38)}header h1{font-size:34px;line-height:1.25;margin:0 0 8px;font-weight:700;letter-spacing:.01em}header p{margin:0 0 8px;max-width:48em}header .meta{color:rgba(255,255,255,.92);font-size:14px}header a{color:#fff}');
+H.push('.win{margin-top:26px;background:#fff;border:1px solid #728d9f;border-radius:12px;box-shadow:0 16px 30px rgba(19,57,84,.38),0 2px 6px rgba(19,57,84,.25)}');
+H.push('.win>.bar{position:relative;height:26px;display:flex;align-items:center;justify-content:center;border-radius:11px 11px 0 0;background:repeating-linear-gradient(180deg,#eef0f4 0 2px,#f9fafd 2px 4px);border-bottom:1px solid #7193aa;font-size:13px;font-weight:700;color:#324651}');
 H.push('.win>.bar i{position:absolute;top:7px;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 1px rgba(0,0,0,.2)}');
 H.push('.win>.bar i:nth-of-type(1){left:10px;background:radial-gradient(circle at 50% 28%,#ffb9b0,#ea4b40 62%,#c9352b)}.win>.bar i:nth-of-type(2){left:28px;background:radial-gradient(circle at 50% 28%,#ffe08a,#f2b722 62%,#d49a10)}.win>.bar i:nth-of-type(3){left:46px;background:radial-gradient(circle at 50% 28%,#a5efa0,#3cc043 62%,#279a2e)}');
 H.push('.win>.body{padding:16px 24px 22px}.win p{margin:8px 0}.win h3{font-size:17px;margin:22px 0 6px}.win h3 small{color:var(--mute);font-weight:400;margin-left:8px;font-size:13px}.win ol{margin:8px 0;padding-left:22px}.win li{margin:6px 0}');
@@ -109,15 +109,15 @@ H.push('.flow{background:#fff;border:1px solid var(--field);border-radius:5px;pa
 H.push('.cue em{font-style:normal;color:var(--blue);font-weight:700}.cue.weak{background:#ffe6d0;border-bottom:2px solid #f08a3c}.cue.sum{border-bottom:1px dashed #5a6b8a}.cue.cut{background:#fff3b8}.legend,.heard{color:var(--mute);font-size:14px}');
 H.push('.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.keys figure{margin:0}.keys img{width:100%;border-radius:6px;display:block;box-shadow:0 8px 20px rgba(0,18,66,.35),0 0 0 1px rgba(0,18,66,.4)}.keys figcaption{font-size:13px;color:var(--mute);margin-top:8px}');
 H.push('.opt{border:1px solid var(--line);border-radius:7px;padding:14px 18px;margin:12px 0;background:#fbfcfe}.opt h3{margin-top:0}.tag{display:inline-block;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 9px;margin-right:6px;background:#fff}');
-H.push('.player{display:flex;align-items:center;gap:12px;margin:10px 0 4px}.pp{position:relative;flex:none;width:38px;height:38px;border-radius:50%;border:1px solid #2a6fd0;cursor:pointer;background:radial-gradient(circle at 50% 28%,#d6eaff 0%,#86bff8 40%,#3d8dee 54%,#2a7be6 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 3px rgba(0,30,90,.4)}');
-H.push('.pp::before{content:"";position:absolute;left:14px;top:11px;border-left:14px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;filter:drop-shadow(0 1px 0 rgba(0,40,110,.5))}.player.on .pp::before{left:12px;top:11px;width:4px;height:16px;border:0;border-left:4px solid #fff;border-right:4px solid #fff}');
-H.push('.track{flex:1;height:14px;border-radius:7px;overflow:hidden;cursor:pointer;background:linear-gradient(180deg,#cdd2da,#eef0f3);box-shadow:inset 0 1px 2px rgba(0,20,70,.35),0 1px 0 #fff}.fill{height:100%;width:0;background:repeating-linear-gradient(135deg,#3d8dee 0 8px,#8cc4fb 8px 16px)}.time{flex:none;min-width:92px;text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}');
+H.push('.player{display:flex;align-items:center;gap:12px;margin:10px 0 4px}.pp{position:relative;flex:none;width:38px;height:38px;border-radius:50%;border:1px solid #246082;cursor:pointer;background:linear-gradient(180deg,#dbfbff,#68b7f3 50%,#377dab 52%,#88cefb);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 3px rgba(19,57,84,.4)}');
+H.push('.pp::before{content:"";position:absolute;left:14px;top:11px;border-left:14px solid #092c50;border-top:8px solid transparent;border-bottom:8px solid transparent}.player.on .pp::before{left:12px;top:11px;width:4px;height:16px;border:0;border-left:4px solid #092c50;border-right:4px solid #092c50}');
+H.push('.track{flex:1;height:14px;border-radius:7px;overflow:hidden;cursor:pointer;background:linear-gradient(180deg,#cdd2da,#eef0f3);box-shadow:inset 0 1px 2px rgba(0,20,70,.35),0 1px 0 #fff}.fill{height:100%;width:0;background:repeating-linear-gradient(135deg,#377dab 0 8px,#88cefb 8px 16px)}.time{flex:none;min-width:92px;text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}');
 H.push('fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}legend{font-weight:700;padding:0;margin-bottom:6px}.pick{display:inline-block;margin:0 8px 8px 0}.pick input{position:absolute;opacity:0;width:1px;height:1px}');
 H.push('.pick span{display:inline-block;padding:5px 15px;border-radius:999px;border:1px solid #a9b7cf;cursor:pointer;color:var(--ink);background:linear-gradient(180deg,#ffffff 0%,#f1f4f9 50%,#e3e9f2 100%);box-shadow:inset 0 1px 0 #fff,0 1px 1px rgba(0,20,70,.18)}');
-H.push('.pick input:checked+span{color:#fff;border-color:#2a6fd0;text-shadow:0 1px 1px rgba(0,40,110,.55);background:linear-gradient(180deg,#b9dcff 0%,#7fbaf7 46%,#3d8dee 50%,#2a7be6 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(0,30,90,.35)}.pick input:focus-visible+span{outline:3px solid rgba(80,160,255,.7);outline-offset:2px}');
-H.push('textarea{width:100%;min-height:110px;font:inherit;padding:8px 10px;border:1px solid #7fb0ec;border-radius:5px;outline:0;box-shadow:0 0 0 3px rgba(80,160,255,.35),inset 0 1px 2px rgba(0,20,70,.12)}');
-H.push('.btn{font:inherit;font-weight:700;color:#fff;border:1px solid #2a6fd0;border-radius:999px;padding:7px 24px;cursor:pointer;text-shadow:0 1px 1px rgba(0,40,110,.55);background:linear-gradient(180deg,#b9dcff 0%,#7fbaf7 46%,#3d8dee 50%,#2a7be6 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,30,90,.4)}.btn:active{background:linear-gradient(180deg,#5fa4ee 0%,#3d8dee 50%,#2a7be6 100%)}');
-H.push('pre#result{background:#fff;border:1px solid var(--field);border-radius:5px;padding:10px 12px;white-space:pre-wrap;box-shadow:inset 0 1px 2px rgba(0,20,70,.12)}footer{color:rgba(255,255,255,.92);font-size:13px;text-align:center;padding:30px 0 8px;text-shadow:0 1px 3px rgba(6,30,90,.5)}');
+H.push('.pick input:checked+span{color:#092c50;border-color:#246082;background:linear-gradient(180deg,#dbfbff,#68b7f3 50%,#377dab 52%,#88cefb);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 2px rgba(19,57,84,.35)}.pick input:focus-visible+span{outline:3px solid rgba(88,153,194,.7);outline-offset:2px}');
+H.push('textarea{width:100%;min-height:110px;font:inherit;padding:8px 10px;border:1px solid #5899c2;border-radius:5px;outline:0;box-shadow:0 0 0 3px rgba(88,153,194,.35),inset 0 1px 2px rgba(19,57,84,.12)}');
+H.push('.btn{font:inherit;font-weight:700;color:#092c50;border:1px solid #246082;border-radius:999px;padding:7px 24px;cursor:pointer;background:linear-gradient(180deg,#dbfbff,#68b7f3 50%,#377dab 52%,#88cefb);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 3px rgba(19,57,84,.4)}.btn:active{background:linear-gradient(180deg,#68b7f3,#377dab 60%,#88cefb)}');
+H.push('pre#result{background:#fff;border:1px solid var(--field);border-radius:5px;padding:10px 12px;white-space:pre-wrap;box-shadow:inset 0 1px 2px rgba(0,20,70,.12)}footer{color:var(--ink);font-size:13px;text-align:center;padding:30px 0 8px}');
 H.push('</style></head><body>');
 H.push('<nav id="menubar"><b>审片页</b><a href="#script">文案</a><a href="#keys">画面</a><a href="#voice">配音</a><a href="#music">配乐</a><a href="#questions">待定问题</a><a href="#pick">我的选择</a><span>PowerPC 时代的麦金塔</span></nav>');
 H.push('<main>');
@@ -150,8 +150,8 @@ win('script', '一、文案全文（第 1 稿，尚未确认）', s1);
 
 // 二、关键帧
 const s2 = [];
-s2.push('<p>九个画面都是 three.js 画的示意模型，不是实物照片；没有用苹果标志和产品照片。每张图右下角写着方向与用途。数字只取自本片的 FACTS。</p>');
-s2.push('<p><b>视觉语言：Aqua 蓝白</b>（Mac OS X，2001–2006），按策划者 2026-12-06 的要求选定：蓝色壁纸、白色台面、水润的柱体、橘色的 3 GHz 线。PowerPC 用水蓝，英特尔用铝色（与 Mac Pro 的机箱同一种材质）。壁纸是自绘的近似，没有用苹果的原图。</p>');
+s2.push('<p>九个画面都是 three.js 画的示意模型，不是实物照片；没有用苹果标志和产品照片。每张图左下角写着方向与用途（成片里没有这一行）。数字只取自本片的 FACTS。</p>');
+s2.push('<p><b>视觉语言：Aqua 蓝白</b>（Mac OS X，2001–2006），按策划者 2026-12-06 的要求选定：蓝色壁纸、白色台面、水润的柱体、橘色的 3 GHz 线。PowerPC 用水蓝，英特尔用铝色（与 Mac Pro 的机箱同一种材质）。壁纸取自本片 2026-11-18 那一版用过的 Aqua 蓝（左上深蓝、右下近白、右侧一团深蓝），是自绘的近似，没有用苹果的原图。</p>');
 for (const d of DIRS) {
   s2.push('<h3>方向 ' + d.id + ' · ' + esc(d.name) + '</h3><p>' + esc(d.desc) + '</p><div class="keys">');
   for (const k of d.keys) s2.push('<figure><img src="keys/' + k[0] + '.png" alt="方向 ' + d.id + ' ' + k[1] + '"><figcaption><b>' + k[1] + '</b>：' + esc(k[2]) + '</figcaption></figure>');

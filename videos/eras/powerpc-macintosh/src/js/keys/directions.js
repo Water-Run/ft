@@ -17,7 +17,7 @@ const RULE = css('--rule');        // 台面上的细线
 const GHZ = 3.2;                  // 1 GHz = 3.2 个单位高（1 单位 = 10 厘米）；最矮的柱（2.0 GHz）也比最高的机器高
 const TOP = 3 * GHZ;              // 3 GHz 顶面的高度
 const Y0 = 0.06;                  // 底板的上表面
-const TITLE = { html: 'PowerPC<br>时代的麦金塔', sub: '1994 – 2006' };
+const TITLE = { a: 'PowerPC', b: '时代的麦金塔', sub: '1994 – 2006' };
 
 const put = (o, x, y, z, ry) => { o.position.set(x, y || 0, z || 0); if (ry) o.rotation.y = ry; return o; };
 const L = (at, text, o) => Object.assign({ at: at, text: text }, o || {});
@@ -134,12 +134,13 @@ function A1(stage) {
 function A2(stage) {
   const g = group(stage);
   const ZC = -4.6;
-  slab(g, -5.4, 23.6, -6.6, 3.0);
-  rule(g, -5.4, 23.6, -2.6);
-  rule(g, -5.4, 23.6, 2.6);
+  const XR = 19.0;                 // Mac Pro 与它的 3.0 GHz 柱：壁纸右侧有一道深蓝到浅蓝的过渡带，字压在上面两种字色都不够，这一组要落在过渡带左侧的浅色带上
+  slab(g, -5.4, XR + 2.4, -6.6, 3.0);
+  rule(g, -5.4, XR + 2.4, -2.6);
+  rule(g, -5.4, XR + 2.4, 2.6);
   g.add(put(g5(), -3.1, Y0, 0));
-  g.add(put(macpro(), 21.2, Y0, 0));
-  const COLS = [[2.0, PPC, 2.4], [3.2, ALU, 3.9], [2.5, PPC, 7.2], [3.6, ALU, 8.7], [2.7, PPC, 11.6], [3.0, ALU, 18.0]];
+  g.add(put(macpro(), XR, Y0, 0));
+  const COLS = [[2.0, PPC, 2.4], [3.2, ALU, 3.9], [2.5, PPC, 7.2], [3.6, ALU, 8.7], [2.7, PPC, 11.6], [3.0, ALU, XR - 2.4]];
   for (const c of COLS) pillar(g, c[0], c[1], c[2], ZC, 1.0);
   g.add(ceiling(0.9, 19.5, ZC - 1.5, ZC + 1.5, TOP, HOT));
   const top = (ghz) => ghz * GHZ + Y0;
@@ -151,16 +152,16 @@ function A2(stage) {
     labels: [
       L([-3.1, 0, 3.0], '2003', { cls: 'year', align: 'c', dy: 14 }),
       L([-3.1, 0, 3.0], 'Power Mac G5', { cls: 'name', align: 'c', dy: 76 }),
-      L([21.2, 0, 3.0], '2006', { cls: 'year', align: 'c', dy: 14 }),
-      L([21.2, 0, 3.0], 'Mac Pro', { cls: 'name', align: 'c', dy: 76 }),
+      L([XR, 0, 3.0], '2006', { cls: 'year', align: 'c', dy: 14 }),
+      L([XR, 0, 3.0], 'Mac Pro', { cls: 'name', align: 'c', dy: 76 }),
       L([2.4, 3.4, ZC + 0.5], '主频（GHz）', { cls: 'small', align: 'r', dx: -40, v: 'm', line: true }),
       L([2.4, 0, ZC + 0.9], '2.0', { sub: '2003', cls: 'num blue', align: 'c', dy: 70 }),   // 数值标签整体落到底板前缘之下，不压边线
       L([7.2, 0, ZC + 0.9], '2.5', { sub: '2004 · +25%', cls: 'num blue', align: 'c', dy: 70 }),
       L([11.6, 0, ZC + 0.9], '2.7', { sub: '2005', cls: 'num blue', align: 'c', dy: 70 }),
       L([4.4, top(3.2) + 0.3, ZC], '3.2', { sub: '2003', cls: 'num', dx: 14, v: 'b' }),
       L([9.2, top(3.6) - 0.5, ZC], '3.6', { sub: '2004 · +12.5%', cls: 'num', dx: 14, v: 'm' }),
-      L([17.5, top(3.0) + 0.2, ZC], '3.0', { sub: '2006', cls: 'num', dx: -14, v: 'b', align: 'r' }),   // 放到柱顶左侧：右侧紧挨着右上角的声明
-      L([0.9, TOP, ZC + 1.5], '3 GHz', { cls: 'accent big', align: 'r', dx: -24, v: 't', dy: 14 }),   // 放到顶面左端的下方，不贴着图例
+      L([XR - 2.9, top(3.0) + 0.2, ZC], '3.0', { sub: '2006', cls: 'num', dx: -14, v: 'b', align: 'r' }),   // 放到柱顶左侧：右侧紧挨着右上角的声明
+      L([19.5, TOP, ZC + 1.5], '3 GHz', { cls: 'accent big', align: 'l', dx: 24, v: 'm' }),   // 放到顶面右端的右侧：那里是壁纸的浅色带，深橘字才够；左端在深浅交界处，两种橘色都不够
     ],
   };
 }
@@ -177,7 +178,7 @@ function A3(stage) {
     [imac('#2b9bb3'), X(1998.35), 1.2, '1998', 'iMac', 'PowerPC G3', -14],
     [g4(), X(2000.1), 0, '1999', 'Power Mac G4', 'PowerPC G4', 14],
     [g5(), X(2002.7), 0, '2003', 'Power Mac G5', 'PowerPC G5'],
-    [macpro(), X(2007.1), 0, '2006', 'Mac Pro', 'Intel Xeon'],
+    [macpro(), X(2006.0), 0, '2006', 'Mac Pro', 'Intel Xeon'],   // 2006 年的机器站在 2006 的位置上（原来为了排开站到了 2007.1，那里的壁纸字压不住）
   ];
   const labels = [];
   for (const it of ITEMS) {
@@ -188,8 +189,8 @@ function A3(stage) {
   }
   g.add(ceiling(X(2002.0), X(2008.8), -3.3, 3.0, TOP, HOT));
   labels.push(L([X(2002.0), TOP, 3.0], '3 GHz', { cls: 'accent big', align: 'r', dx: -22, v: 'm' }));
-  labels.push(L([X(1994.2), 0.9, 0], '第一次换处理器', { sub: '68000 → PowerPC', align: 'c', v: 'b', dy: -64, line: true }));
-  labels.push(L([X(2007.1), 5.3, 0], '第二次换处理器', { sub: 'PowerPC → 英特尔', align: 'c', v: 'b', dy: -40, line: true }));
+  labels.push(L([X(1994.2), 0.9, 0], '第一次换处理器', { sub: '68000 → PowerPC', align: 'c', v: 'b', dx: 120, dy: -50, line: true }));   // 右移并略降：正上方是壁纸深浅交界的斜带，引线斜着连到机器上
+  labels.push(L([X(2006.0), 5.3, 0], '第二次换处理器', { sub: 'PowerPC → 英特尔', align: 'c', v: 'b', dy: -40, line: true }));
   return {
     cam: { pos: [16.2, 8.0, 58], target: [16.2, 3.4, -0.6], fov: 24 },
     shadow: { center: [16, 0, 0], half: 22 },
@@ -242,7 +243,6 @@ function B2(stage) {
     shadow: { center: [0, 0, 0], half: 9 },
     heading: { html: '四个热区，九个风扇', sub: 'Power Mac G5 机箱内部，散热片已取下' },
     mark: '方向 B · 解剖台 · 信息最密',
-    dirCls: 'on',
     labels: [
       L([0.58, Y0 + 3.45, -0.75], 'PowerPC G5', { sub: '处理器', dx: 300, dy: -66, v: 'm', line: true }),   // 夹在「热区 1」与「热区 2」之间
       L([-1.5, Y0 + 3.9, 0.55], '散热片', { dx: -130, dy: 50, align: 'r', v: 'm', line: true }),
@@ -312,7 +312,7 @@ function C2(stage) {
   const X = [-12.4, -6.2, 0, 6.2, 12.4];
   const ITEMS = [
     [pm6100(), 0, '1994', 'Power Macintosh 6100', 'PowerPC 601'],
-    [imac('#2b9bb3'), 1.45, '1998', 'iMac', 'PowerPC G3 · 233 MHz', 24],   // 这一组标签整体右移一点：处理器一行较长，离左边「6100」的机型名太近
+    [imac('#2b9bb3'), 1.45, '1998', 'iMac', 'PowerPC G3 · 233 MHz', 20],   // 这一组标签整体右移一点：处理器一行较长，离左边「6100」的机型名太近
     [g4(), 0, '1999', 'Power Mac G4', 'PowerPC G4'],
     [g5(), 0, '2003', 'Power Mac G5', 'PowerPC G5 · 2.0 GHz'],
     [macpro(), 0, '2006', 'Mac Pro', 'Intel Xeon · 3.0 GHz'],
@@ -327,7 +327,7 @@ function C2(stage) {
     labels.push(L([X[i], 0, 3.0], it[4], { cls: 'small', align: 'c', dy: 118, dx: it[5] || 0 }));
   });
   return {
-    cam: { pos: [0, 5.6, 49], target: [0, 3.3, 0], fov: 24 },
+    cam: { pos: [1.83, 5.6, 53.8], target: [1.83, 3.3, 0], fov: 24 },   // 镜头略退并右移：最右一组的标签要落在壁纸右侧过渡带的左边，五组标签之间也才排得开
     shadow: { center: [0, 0, 0], half: 19 },
     heading: { html: '五台机器，十二年', sub: '玻璃柜按年份排开，标签写年份、机型与处理器' },
     mark: '方向 C · 展柜 · 信息最密',
@@ -355,14 +355,14 @@ function C3(stage) {
     });
     const arch = M(new THREE.TorusGeometry(2.3, 0.08, 12, 48, Math.PI), std(PPC, { roughness: 0.45 }), x, 1.0 + 0.45, -0.3);
     g.add(arch);
-    labels.push(L([x, 5.8, 0], s[0], { cls: 'year', align: 'c', v: 'b', dy: -16 }));
+    labels.push(L([x, 0, 2.0], s[0], { cls: 'year', align: 'c', dy: 14 }));   // 年份与换处理器一行都排在展台下方：展台上方在壁纸的深浅交界带里，白字与深蓝黑字都不够
     labels.push(L([x, 1.0 + 2.9, -0.3], s[2], { cls: 'blue', align: 'c', v: 'b' }));
-    labels.push(L([x, 0, 2.0], s[1], { cls: 'name', align: 'c', dy: 16 }));
+    labels.push(L([x, 0, 2.0], s[1], { cls: 'name', align: 'c', dy: 76 }));
   });
   return {
-    cam: { pos: [0, 4.5, 39.5], target: [0, 2.6, 0], fov: 24 },   // 镜头略退，展台两端离画面边缘留出边距
+    cam: { pos: [0.5, 4.5, 41.6], target: [0.5, 2.6, 0], fov: 24 },   // 镜头略退并右移：展台两端离画面边缘留出边距，最右一组的标签落在壁纸过渡带的左边
     shadow: { center: [0, 0, 0], half: 15 },
-    heading: { html: '三次换处理器，同一个办法', sub: '旧程序由兼容层翻译，在新机器上继续运行' },
+    heading: { html: '三次换处理器，同一个办法', sub: '旧程序由兼容层翻译，在新机器上继续运行', cls: 'sm' },   // 76px 时标题右端伸进了壁纸的浅色区，白字不够；60px 才整行留在深蓝里
     mark: '方向 C · 展柜 · 图解',
     labels: labels,
   };
