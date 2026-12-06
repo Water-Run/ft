@@ -15,7 +15,7 @@ scene('vm', ({ root, s, c0 }) => {
 
   // 本场景的样式：行号列窄一点（深色，压在高亮条上也读得清）
   const st = document.createElement('style');
-  st.textContent = '.vm7 .code .ln{font-size:22px;width:1.85em;margin-right:4px;color:#3A3A3A}';
+  st.textContent = '.vm7 .code .ln{font-size:22px;width:2.6em;margin-right:26px;color:#3A3A3A}';
   document.head.appendChild(st);
   world.classList.add('vm7');
 
@@ -60,18 +60,60 @@ scene('vm', ({ root, s, c0 }) => {
   // 直接写在宿主里的字会被带子盖掉（元素级扫描看不到这种遮挡，所以另写了 bartext.js 探针）
   const monoS = (x, y, html, size, cls = '') => { const e = mono(x, y, '', size, cls); const sp = h('span', '', e, html); sp.style.position = 'relative'; return e; };
   const cblk = (x, y, w, lines) => code(world, { x, y, w, lines, kind: 'c', size: 30 });
-  // 深蓝带：此刻正在讲的那一行 / 那一格
-  const band = (el, t0, t1) => hl(el, t0, t1, { d: 0.22, out: 0.3 });
+  // 累计不透明度（自己与祖先相乘）：宿主还没实起来时不能亮带
+  const effOp = (el) => {
+    let o = 1;
+    for (let n = el; n && n.id !== 'stage'; n = n.parentElement) {
+      const v = parseFloat(n.style.opacity);
+      if (!isNaN(v)) o *= v;
+    }
+    return o;
+  };
+  // 深蓝带：此刻正在讲的那一行 / 那一格。
+  // 带与文字同帧切换：带一出现文字立刻转白，带一退文字立刻转回深蓝。
+  // 带自己淡入淡出的半路会出现「白字压半透明深蓝」（对比度 2~4:1）或「深蓝字压正在退的深蓝带」（同色压同色），两种都不合格。
+  // 宿主累计不透明度不到 0.6 时先不亮带：那时底色还压不住字。
+  // 同一行先后被讲到多次：所有时段取并集（否则后一次登记会盖掉前一次，那一段就没有高亮）
+  const BANDW = new Map();
+  const band = (el, t0, t1) => {
+    if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
+    if (!BANDW.has(el)) {
+      BANDW.set(el, []);
+      const b = el._bar;
+      F((t) => {
+        let w = false;
+        for (const [a, c] of BANDW.get(el)) if (t >= a && t < c) { w = true; break; }
+        const on = w && effOp(el) >= 0.6;
+        if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
+        const o = on ? '1' : '0';
+        if (b.style.opacity !== o) b.style.opacity = o;
+      });
+    }
+    BANDW.get(el).push([t0, t1 === undefined ? Infinity : t1]);
+    return el;
+  };
+  // 代码块换段：旧块先往左挪一点淡出，退干净之后新块才淡进来 ——
+  // 同一时刻右栏只有一块代码，两段代码不会互相压字；两段之间错开 0.30 秒。
+  const SLIDE = [];
+  F((t) => {
+    for (const s of SLIDE) {
+      const u = clamp((t - s.t0) / s.d);
+      s.el.style.transform = 'translateX(' + ((u * u * (3 - 2 * u)) * s.dx).toFixed(1) + 'px)';
+    }
+  });
+  const blockIn = (el, t) => { op(el, 0, 0); op(el, t - 0.02, 1, 0.30); };
+  const blockOut = (el, t) => { op(el, t - 0.32, 0, 0.30); SLIDE.push({ el, t0: t - 0.32, d: 0.30, dx: -14 }); };
   // 值格：方格 = 一个值格（TValue）。文字放在定位的 span 里，高亮条才垫得住。
   const vcell = (x, y, w, hh, val, type, name) => {
     const e = h('div', 'abs', world);
-    css(e, { left: x + 'px', top: y + 'px', width: w + 'px', height: hh + 'px', border: '2px solid var(--ink)', background: PAGE, textAlign: 'center', boxSizing: 'border-box', paddingTop: '10px', font: '500 44px/1.18 "Mono","Sans SC"', color: 'var(--navy)' });
+    // 三行（值 / 类型 / 名字）共 114px（行高 38px）：字装得进牌里，名字那行不再被牌子的下边框横切
+    css(e, { left: x + 'px', top: y + 'px', width: w + 'px', height: hh + 'px', border: '2px solid var(--ink)', background: PAGE, textAlign: 'center', boxSizing: 'border-box', paddingTop: Math.max(3, Math.round((hh - 114) / 2)) + 'px', font: '500 38px/1 "Mono","Sans SC"', color: 'var(--navy)' });
     const sp = h('span', '', e);
     sp.style.position = 'relative';
     // 空的格子只放一行够大、够深的编号标签（值与类型两行留白时，扫描会把这一行当成整格文字来量字号与对比度）
     const face = (v, ty) => (v === '' && ty === '')
       ? '<span style="font-size:30px;color:var(--dim)">' + esc(name) + '</span>'
-      : '<span style="font-size:44px">' + esc(v) + '</span><br><span style="font-size:26px;color:var(--dim)">' + esc(ty) + '</span><br><span style="font-size:26px;color:var(--faint)">' + esc(name) + '</span>';
+      : '<span style="font-size:38px">' + esc(v) + '</span><br><span style="font-size:26px;color:var(--dim)">' + esc(ty) + '</span><br><span style="font-size:26px;color:var(--faint)">' + esc(name) + '</span>';
     sp.innerHTML = face(val, type);
     return { el: e, txt: sp, set: (t, v, ty) => keyed(sp).at(t, { html: face(v, ty) }) };
   };
@@ -211,12 +253,12 @@ scene('vm', ({ root, s, c0 }) => {
   op(regR2.el, 0, 0); op(regR2.el, T('r22'), 1, 0.3);
   const baseLab = mono(300, 694, 'base', 30, 'ink');
   const baseArrow = wire(ov, [335, 730], [335, 756], { color: 'navy', w: 3 });
-  op(baseLab, 0, 0); op(baseLab, T('r21'), 1, 0.3);
-  op(baseArrow, 0, 0); op(baseArrow, T('r21'), 1, 0.3);
+  op(baseLab, 0, 0); op(baseLab, T('r21'), 1, 0.3); op(baseLab, T('r23'), 0.45, 0.3);
+  op(baseArrow, 0, 0); op(baseArrow, T('r21'), 1, 0.3); op(baseArrow, T('r23'), 0.45, 0.3);
   const aLab = mono(680, 694, 'A = 2', 30, 'ink');
   const aArrow = wire(ov, [715, 730], [715, 756], { color: 'navy', w: 3 });
-  op(aLab, 0, 0); op(aLab, T('r22'), 1, 0.3);
-  op(aArrow, 0, 0); op(aArrow, T('r22'), 1, 0.3);
+  op(aLab, 0, 0); op(aLab, T('r22'), 1, 0.3); op(aLab, T('r23'), 0.45, 0.3);
+  op(aArrow, 0, 0); op(aArrow, T('r22'), 1, 0.3); op(aArrow, T('r23'), 0.45, 0.3);
   const regBrk = brk(world, { x: 250, y: 898, w: 620, text: '当前函数的寄存器段', below: true });
   op(regBrk, 0, 0); op(regBrk, T('r20'), 1, 0.3);
 
@@ -229,7 +271,7 @@ scene('vm', ({ root, s, c0 }) => {
     [1225, 'vmfetch();'],
     [1238, 'vmdispatch (GET_OPCODE(i)) {'],
   ]);
-  op(B1.el, 0, 0); op(B1.el, T('r7'), 1, 0.4);
+  blockIn(B1.el, T('r7'));
   op(B1.rows[1], 0, 0); op(B1.rows[1], T('r7') + 2.2, 1, 0.3);
   op(B1.rows[3], 0, 0); op(B1.rows[3], T('r7') + 2.5, 1, 0.3);
   op(B1.rows[4], 0, 0); op(B1.rows[4], T('r12'), 1, 0.3);
@@ -267,7 +309,7 @@ scene('vm', ({ root, s, c0 }) => {
     [12, '#define vmdispatch(x)     goto *disptab[x];'],
     [19, 'static const void *const disptab[NUM_OPCODES] = {'],
   ]);
-  op(B2.el, 0, 0); op(B2.el, T('r15'), 1, 0.4);
+  blockIn(B2.el, T('r15'));
   op(B2.rows[1], 0, 0); op(B2.rows[1], T('r15'), 1, 0.3);
   op(B2.rows[2], 0, 0); op(B2.rows[2], T('r17'), 1, 0.3);
   op(B2.rows[3], 0, 0); op(B2.rows[3], T('r16'), 1, 0.3);
@@ -275,7 +317,7 @@ scene('vm', ({ root, s, c0 }) => {
     [1199, '#define vmdispatch(o)\tswitch(o)'],
     [1200, '#define vmcase(l)\tcase l:'],
   ]);
-  op(B3.el, 0, 0); op(B3.el, T('r18'), 1, 0.4);
+  blockIn(B3.el, T('r18'));
   op(B3.rows[1], 0, 0); op(B3.rows[1], T('r18') + 1.6, 1, 0.3);
   // 跳转表里的两项跳到处理代码（表项取自 ljumptab.h）
   const tabCell = cell(world, { x: CBX + 30, y: 608, w: 340, h: 56, text: '&&L_OP_MOVE', cls: 'solid' });
@@ -302,7 +344,7 @@ scene('vm', ({ root, s, c0 }) => {
     [1221, 'base = ci->func.p + 1;'],
     [1108, '#define RA(i)\t(base+GETARG_A(i))'],
   ]);
-  op(B4.el, 0, 0); op(B4.el, T('r19'), 1, 0.4);
+  blockIn(B4.el, T('r19'));
   sfx('blip', T('r19'), { g: 0.4 });
   band(B4.rows[1], T('r19'), T('r19') + 2.0);
   band(B4.rows[0], T('r19') + 2.0, T('r20'));
@@ -323,7 +365,7 @@ scene('vm', ({ root, s, c0 }) => {
     [971, 'if (tonumberns(v1, n1) && tonumberns(v2, n2)) {  \\'],
     [973, 'pc++; setfltvalue(s2v(ra), fop(L, n1, n2));  \\'],
   ]);
-  op(B5.el, 0, 0); op(B5.el, T('r23'), 1, 0.4);
+  blockIn(B5.el, T('r23'));
   op(B5.rows[1], 0, 0); op(B5.rows[1], T('r23') + 1.7, 1, 0.3);
   op(B5.rows[2], 0, 0); op(B5.rows[2], T('r24'), 1, 0.3);
   op(B5.rows[3], 0, 0); op(B5.rows[3], T('r25'), 1, 0.3);
@@ -343,6 +385,16 @@ scene('vm', ({ root, s, c0 }) => {
   band(regR0.el, T('r30') + 3.2, T('r31'));
   band(B5.rows[3], T('r31'), T('r31') + 1.5);
   band(B5.rows[5], T('r31') + 1.5, T('r31') + 2.8);
+  // 右栏一次只留正在讲的那两三行，其余退到背景（否则一屏三十多段字）
+  op(B5.rows[0], T('r24'), 0.45, 0.3);
+  op(B5.rows[1], T('r25'), 0.45, 0.3);
+  op(B5.rows[2], T('r26'), 0.45, 0.3);
+  op(B5.rows[3], T('r28'), 0.45, 0.3);
+  op(B5.rows[4], T('r28'), 0.45, 0.3);
+  op(B5.rows[3], T('r30') + 1.7, 1, 0.25);        // 又讲到整数快路那一行
+  op(B5.rows[5], T('r30') - 0.3, 0.45, 0.3);
+  op(B5.rows[5], T('r30') - 0.1, 1, 0.25);        // 又讲到浮点快路那一行
+  op(B5.rows[6], T('r30'), 0.45, 0.3);
   // 快路只认数字
   const fastNote = mono(CBX + 20, 600, '两个操作数都是数字才走快路', 28, 'ink');
   op(fastNote, 0, 0); op(fastNote, T('r30'), 1, 0.3);
@@ -356,15 +408,15 @@ scene('vm', ({ root, s, c0 }) => {
     [1566, 'TMS tm = (TMS)GET_ARG_C(i);'],
     [1569, 'Protect(luaT_trybinTM(L, s2v(ra), rb, result, tm));'],
   ]);
-  op(B6.el, 0, 0); op(B6.el, T('r32'), 1, 0.4);
+  blockIn(B6.el, T('r32'));
   op(B6.rows[1], 0, 0); op(B6.rows[1], T('r32') + 1.6, 1, 0.3);
   op(B6.rows[2], 0, 0); op(B6.rows[2], T('r32') + 1.6, 1, 0.3);
   const B7 = cblk(CBX + 20, 430, CBW - 40, [
-    [138, 'static int callbinTM (lua_State *L, const TValue *p1,'],
+    [138, 'static int callbinTM (lua_State *L,'],
     [140, 'const TValue *tm = luaT_gettmbyobj(L, p1, event);'],
     [141, 'if (notm(tm))'],
   ]);
-  op(B7.el, 0, 0); op(B7.el, T('r33'), 1, 0.4);
+  blockIn(B7.el, T('r33'));
   op(B7.rows[1], 0, 0); op(B7.rows[1], T('r33') + 1.4, 1, 0.3);
   const tmNote = mono(CBX + 20, 620, '先查第一个操作数，再查第二个', 28, 'ink');
   op(tmNote, 0, 0); op(tmNote, T('r33'), 1, 0.3);
@@ -374,17 +426,17 @@ scene('vm', ({ root, s, c0 }) => {
     [299, 'static int arith_add (lua_State *L) {'],
     [300, 'return arith(L, LUA_OPADD, "__add");'],
   ]);
-  op(B8.el, 0, 0); op(B8.el, T('r34'), 1, 0.4);
+  blockIn(B8.el, T('r34'));
   op(B8.rows[1], 0, 0); op(B8.rows[1], T('r34') + 1.3, 1, 0.3);
   op(B8.rows[3], 0, 0); op(B8.rows[3], T('r34') + 1.3, 1, 0.3);
   const B9 = cblk(CBX + 20, 232, CBW - 40, [
     [291, 'if (tonum(L, 1) && tonum(L, 2))'],
     [292, 'lua_arith(L, op);  /* result will be on the top */'],
   ]);
-  op(B9.el, 0, 0); op(B9.el, T('r35'), 1, 0.4);
+  blockIn(B9.el, T('r35'));
   op(B9.rows[1], 0, 0); op(B9.rows[1], T('r35') + 1.7, 1, 0.3);
   // "10" 被转成整数 10，再加 1，结果 11 写进 2 号寄存器
-  const convNote = mono(CBX + 20, 400, '"10" 转成整数 10，再加 1', 28, 'ink');
+  const convNote = mono(CBX + 20, 400, 's : string  →  10 : integer', 28, 'ink');
   op(convNote, 0, 0); op(convNote, T('r35'), 1, 0.3);
   sfx('pop', T('r32'), { g: 0.45 }); sfx('chime', T('r35', '11'), { g: 0.5 });
   band(B6.rows[0], T('r32'), T('r32') + 1.6);
@@ -407,12 +459,12 @@ scene('vm', ({ root, s, c0 }) => {
     [897, 'else if (tonumber(rb, &nb) && tonumber(rc, &nc)) {'],
     [898, 'setfltvalue(ra, luai_numadd(L, nb, nc));'],
   ]);
-  op(B10.el, 0, 0); op(B10.el, T('r36'), 1, 0.4);
+  blockIn(B10.el, T('r36'));
   op(B10.rows[1], 0, 0); op(B10.rows[1], T('r37'), 1, 0.3);
   op(B10.rows[2], 0, 0); op(B10.rows[2], T('r38'), 1, 0.3);
-  const v53 = monoS(CBX + 20, 420, 'Lua 5.3.6：ADD 自己把字符串转成数字', 30, 'ink');
+  const v53 = monoS(CBX + 20, 420, '5.3.6   ADD → string → number', 30, 'ink');
   op(v53, 0, 0); op(v53, T('r36'), 1, 0.3);
-  const v55 = monoS(CBX + 20, 480, 'Lua 5.4 以后：ADD 不再转换，交给字符串库', 30, 'ink');
+  const v55 = monoS(CBX + 20, 480, '5.4+   ADD → string.__add', 30, 'ink');
   op(v55, 0, 0); op(v55, T('r39'), 1, 0.3);
   sfx('blip', T('r36'), { g: 0.4 });
   band(B10.rows[0], T('r36'), T('r37'));
@@ -449,20 +501,21 @@ scene('vm', ({ root, s, c0 }) => {
     [1351, 'if (tagisempty(tag))'],
     [1352, 'Protect(luaV_finishget(L, rb, rc, ra, tag));'],
   ]);
-  op(B11.el, 0, 0); op(B11.el, T('r41'), 1, 0.4);
+  blockIn(B11.el, T('r41'));
   op(B11.rows[1], 0, 0); op(B11.rows[1], T('r42'), 1, 0.3);
   op(B11.rows[2], 0, 0); op(B11.rows[2], T('r42'), 1, 0.3);
   op(B11.rows[3], 0, 0); op(B11.rows[3], T('r43'), 1, 0.3);
   const fastGet = monoS(CBX + 20, 480, 'luaV_fastget(rb, key, s2v(ra), luaH_getshortstr, tag);', 30, 'ink');
   op(fastGet, 0, 0); op(fastGet, T('r42'), 1, 0.3);
-  const fastNote2 = mono(CBX + 20, 540, '在表里直接按键找', 28, 'ink');
+  const fastNote2 = mono(CBX + 20, 540, 'GETFIELD → T["type"]', 28, 'ink');
   op(fastNote2, 0, 0); op(fastNote2, T('r42'), 1, 0.3);
   const genNote = mono(CBX + 20, 600, '找不到 \u2192 luaV_finishget', 28, 'ink');
   op(genNote, 0, 0); op(genNote, T('r43'), 1, 0.3);
   sfx('blip', T('r41'), { g: 0.4 }); sfx('tick', T('r42'), { g: 0.4 }); sfx('tick', T('r43'), { g: 0.4 });
   band(B11.rows[0], T('r41'), T('r42'));
   band(fastGet, T('r42'), T('r43'));
-  band(B11.rows[3], T('r43'), T('r44'));
+  band(B11.rows[2], T('r43'), T('r43') + 1.2);   // r43 先亮「没找到」那一行：tag 是空的
+  band(B11.rows[3], T('r43') + 1.2, T('r44'));     // 再亮转去通用处理那一行
   band(fastGet, T('r44'), T('r44') + 2.1);
   band(B11.rows[2], T('r44') + 2.1, T('r45'));
   band(B11.rows[3], T('r45'), T('r45') + 2.0);
@@ -474,7 +527,7 @@ scene('vm', ({ root, s, c0 }) => {
   const gl = (t, term, text) => {
     const f = frame(world, { x: 900, y: 690, w: 940, h: 200 });
     h('div', 'head', f, term);
-    const e = gloss(world, { x: 924, y: 772, w: 892, term, text: '' });
+    const e = gloss(world, { x: 924, y: 784, w: 892, term, text: '' });
     e.innerHTML = esc(text);
     op(f, 0, 0); op(f, t, 1, 0.35);
     op(e, 0, 0); op(e, t, 1, 0.35);
@@ -490,17 +543,17 @@ scene('vm', ({ root, s, c0 }) => {
   gl(T('r32') + 2.2, '元方法', '写在元表里的另一个函数，比如 __add。操作数不是数字时就找它。');
 
   // ═══ 代码块换段 ═══
-  op(B1.el, T('r14'), 0, 0.35);
-  op(B2.el, T('r18'), 0, 0.35);
-  op(B3.el, T('r19'), 0, 0.35);
-  op(B4.el, T('r23'), 0, 0.35);
-  op(B5.el, T('r32'), 0, 0.35);
-  op(B6.el, T('r34'), 0, 0.35);
-  op(B7.el, T('r34'), 0, 0.35);
-  op(B8.el, T('r35'), 0, 0.35);
-  op(B9.el, T('r36'), 0, 0.35);
-  op(B10.el, T('r40'), 0, 0.35);
-  op(B11.el, Tend('r45') + 0.5, 0, 0.4);
+  blockOut(B1.el, T('r14'));
+  blockOut(B2.el, T('r18'));
+  blockOut(B3.el, T('r19'));
+  blockOut(B4.el, T('r23'));
+  blockOut(B5.el, T('r32'));
+  blockOut(B6.el, T('r34'));
+  blockOut(B7.el, T('r34'));
+  blockOut(B8.el, T('r35'));
+  blockOut(B9.el, T('r36'));
+  blockOut(B10.el, T('r40'));
+  // B11 一直留到本章结束：末帧右栏仍是实内容，不是一块淡掉的影子
   op(tmNote, T('r34'), 0, 0.3);
   op(fastNote, T('r32'), 0, 0.3);
   op(convNote, T('r36'), 0, 0.3);

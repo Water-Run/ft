@@ -18,6 +18,8 @@ if (!document.getElementById('map-style')) {
     '.m-bars i { position:absolute; background:#000080; }',
     '.m-row { position:absolute; box-sizing:border-box; background:#000080; color:#FFFFFF; font:500 28px/34px "Mono","Sans SC"; padding-left:14px; white-space:pre; }',
     '.m-bar { position:absolute; box-sizing:border-box; background:#000000; color:#FFFFFF; font:500 32px/64px "Mono","Sans SC"; padding-left:24px; white-space:nowrap; }',
+    '.m-tag { position:absolute; box-sizing:border-box; background:#000080; color:#FFFFFF; display:flex; align-items:center; justify-content:center; font:500 30px/1 "Inter","Sans SC"; border-radius:4px; }',
+    '.m-band { box-sizing:border-box; background:#000080; color:#FFFFFF; font:500 38px/64px "Inter","Sans SC"; padding-left:24px; white-space:nowrap; }',
   ].join('\n');
   document.head.appendChild(st);
 }
@@ -50,24 +52,46 @@ scene('map', ({ root, s, c0 }) => {
   const coreCells = DATA.files.core.map((n) => cellEl[n]);
 
   // 三种状态：ctx 还没讲到（退淡）→ lit 讲过了（浅紫）→ cur 正在讲（实心深蓝、白字）
+  // 底色、边框、字色、字重一次换到位：分别用补间会经过两者中间色，
+  // 白字压在半深蓝上只有 1.9:1（对比度不够）。这里都由 t 直接算出，正放倒放一致。
+  const FSTATE = new Map();
+  const S0 = { bg: PAGE, bd: RULE, fg: INK, fw: 400 };
+  const S_CUR = { bg: NAVY, bd: NAVY, fg: PAGE, fw: 700 };
+  const S_LIT = { bg: HL, bd: RULE, fg: NAVY, fw: 400 };
+  const S_CTX = { bg: CTX, bd: RULE, fg: INK, fw: 400 };
+  const pushState = (n, t, s) => {
+    let a = FSTATE.get(n);
+    if (!a) { a = []; FSTATE.set(n, a); }
+    a.push({ t, ...s });
+    a.sort((x, y) => x.t - y.t);
+  };
   const setState = (n, t, st) => {
-    const e = cellEl[n], nm = nmOf(n);
-    to(e, t, { backgroundColor: st === 'cur' ? NAVY : st === 'lit' ? HL : CTX, borderColor: st === 'cur' ? NAVY : RULE, duration: 0.3, ease: 'power1.inOut' });
-    to(nm, t, { opacity: st === 'ctx' ? 0.45 : 1, color: st === 'cur' ? PAGE : st === 'ctx' ? INK : NAVY, duration: 0.15, ease: 'power1.inOut' });
-    to(nm, t, { fontWeight: st === 'cur' ? 700 : 400, duration: 0.2 });
+    pushState(n, t, st === 'cur' ? S_CUR : st === 'lit' ? S_LIT : S_CTX);
+    to(nmOf(n), t, { opacity: st === 'ctx' ? 0.45 : 1, duration: 0.15 });
+    return n;
   };
   // 讲过的文件退回去一点，画面才不会越堆越满
   const settle = (list, t) => to(list.map(nmOf), t, { opacity: 0.45, duration: 0.6, ease: 'power1.out' });
   // 一组文件一个接一个地亮成实心深蓝（白字），停留到 tEnd 再一起退成 rest
   const sweep = (list, t0, dt, tEnd, rest) => {
     list.forEach((n, k) => {
-      const c = cellEl[n], nm = nmOf(n), tIn = t0 + k * dt;
-      to(c, tIn, { backgroundColor: NAVY, borderColor: NAVY, duration: 0.18, ease: 'power1.out' });
-      to(nm, tIn, { color: PAGE, opacity: 1, duration: 0.1 });
-      to(c, tEnd, { backgroundColor: rest, borderColor: RULE, duration: 0.35, ease: 'power1.inOut' });
-      to(nm, tEnd, { color: NAVY, opacity: rest === CTX ? 0.45 : 1, duration: 0.12 });
+      const nm = nmOf(n), tIn = t0 + k * dt;
+      pushState(n, tIn, S_CUR);
+      pushState(n, tEnd, { bg: rest, bd: RULE, fg: NAVY, fw: 400 });
+      to(nm, tIn, { opacity: rest === CTX ? 0.45 : 1, duration: 0.15 });
     });
   };
+  F((t) => {
+    for (const [n, evs] of FSTATE) {
+      let s = S0;
+      for (const e of evs) { if (t >= e.t) s = e; else break; }
+      const e = cellEl[n], nm = nmOf(n);
+      if (e.style.backgroundColor !== s.bg) e.style.backgroundColor = s.bg;
+      if (e.style.borderColor !== s.bd) e.style.borderColor = s.bd;
+      if (nm.style.color !== s.fg) nm.style.color = s.fg;
+      if (nm.style.fontWeight !== String(s.fw)) nm.style.fontWeight = String(s.fw);
+    }
+  });
 
   // ── 分组标签 ──
   const mkLab = (x, y, text) => {
@@ -95,16 +119,22 @@ scene('map', ({ root, s, c0 }) => {
     const b = h('i', '', bars); px(b, (i % 4) * 54, Math.floor(i / 4) * 12, 46, 11);
     barEls.push(b);
   }
-  // 卡片在 [a, b) 这段时间是实心深蓝的（白字），之后退成 rest
-  const cardOn = (a, b, rest) => {
-    to(card, a, { backgroundColor: NAVY, duration: 0.3, ease: 'power1.inOut' });
-    to([cardTitle, cardLines], a, { color: PAGE, duration: 0.15 });
-    to(card, b, { backgroundColor: rest || PAGE, duration: 0.3, ease: 'power1.inOut' });
-    to([cardTitle, cardLines], b, { color: '#5A5A5A', duration: 0.15 });
-  };
+  // 卡片在 [a, b) 这段时间是实心深蓝的（白字），之后退成 rest；底色与字色同时换
+  const CARD = [];
+  const cardOn = (a, b, rest) => { CARD.push({ a, b, rest: rest || PAGE }); CARD.sort((x, y) => x.a - y.a); };
+  F((t) => {
+    let bg = PAGE, fg = '#5A5A5A';
+    for (const c of CARD) {
+      if (t >= c.a && t < c.b) { bg = NAVY; fg = PAGE; }
+      else if (t >= c.b) { bg = c.rest; fg = '#5A5A5A'; }
+    }
+    if (card.style.backgroundColor !== bg) card.style.backgroundColor = bg;
+    if (cardTitle.style.color !== fg) cardTitle.style.color = fg;
+    if (cardLines.style.color !== fg) cardLines.style.color = fg;
+  });
 
   // ── 注解带（右下）──
-  const GX0 = 760, GW = 1040;
+  const GX0 = 770, GW = 1010;
   const glossAt = (y, term, text, t, dur) => {
     const g = gloss(world, { x: GX0, y, w: GW, term, text });
     show(g, t, { y: 0, d: 0.35 });
@@ -131,10 +161,20 @@ scene('map', ({ root, s, c0 }) => {
     fromTo(chip, t, { x: chx, y: chy }, { x: lx, y: ly, duration: d, ease: 'power2.inOut' });
     chx = lx; chy = ly;
   };
-  // 数据片停在实心深蓝的格子上时反白（白底深蓝字），否则深蓝底白字
+  // 数据片：显隐（讲内部结构时收起来）与反白，都由 t 直接算出
   const inv = [];
   const invOn = (a, b) => { inv.push([a, b]); };
+  const chipShow = [];   // 数据片在画面上的时段
+  const chipOn = (a, b) => chipShow.push([a, b]);
   F((t) => {
+    let vis = 0;
+    for (const [a, b] of chipShow) {
+      let k = 0;
+      if (t >= a && t < b) k = Math.min(1, (t - a) / 0.3);
+      else if (t >= b && t < b + 0.3) k = 1 - (t - b) / 0.3;
+      if (k > vis) vis = k;
+    }
+    chip.style.opacity = vis.toFixed(3);
     const v = inv.some(([a, b]) => t >= a && t < b);
     chip.style.background = v ? PAGE : NAVY;
     chip.style.color = v ? NAVY : PAGE;
@@ -164,14 +204,14 @@ scene('map', ({ root, s, c0 }) => {
   show([labCore, labLib], t2a, { y: 0, d: 0.35, stagger: 0.15 });
   sfx('blip', t2a, { g: 0.4 });
   to([labCore, labLib], T('m2', '属于'), { color: NAVY, duration: 0.35 });
-  to(coreCells.concat(libCells), t2b, { borderColor: NAVY, duration: 0.4 });
+  DATA.files.core.concat(DATA.files.lib).forEach((n) => pushState(n, t2b, { bg: PAGE, bd: NAVY, fg: INK, fw: 400 }));
 
   // m3：Makefile 把其中的 C 文件分成两组 —— 两道深蓝的粗框先后画出
   const ov = overlay(world);
   const rectCore = path(ov, 'M396,208 L1764,208 L1764,572 L396,572 Z', 'navy', { w: 6, arrow: false });
   const rectLib = path(ov, 'M116,614 L1764,614 L1764,800 L116,800 Z', 'navy', { w: 6, arrow: false });
   const t3a = T('m3', 'Makefile'), t3b = T('m3', '分成两组');
-  glossAt(812, 'Makefile', '构建脚本：规定哪些 C 文件编成库、哪些编成程序', t3a, 7);
+  glossAt(824, 'Makefile', '构建脚本：规定哪些 C 文件编成库、哪些编成程序', t3a, 7);
   sfx('tick', t3a, { g: 0.35 });
   draw(rectCore, t3a + 0.3, 0.9);
   draw(rectLib, t3b, 0.9);
@@ -190,7 +230,7 @@ scene('map', ({ root, s, c0 }) => {
   const t5a = T('m5', '28 行'), t5b = T('m5', 'lua 点 c'), t5c = T('m5', '核心文件');
   cardOn(t5a, t5b + 0.9, HL);
   sfx('pop', t5a, { g: 0.45 });
-  fromTo(chip, t5b, { x: chx, y: chy, opacity: 0 }, { x: chx, y: chy, opacity: 1, duration: 0.3 });
+  fromTo(chip, t5b, { x: chx, y: chy }, { x: chx, y: chy, duration: 0.3 });
   setState('lua.c', t5b, 'cur');
   invOn(t5b + 0.1, T('m6', '库') + 0.15);
   sfx('blip', t5b, { g: 0.5 });
@@ -243,7 +283,7 @@ scene('map', ({ root, s, c0 }) => {
     fadeIn(c, t9i + i * 0.08, { d: 0.25 });
     return c;
   });
-  const gIns = gloss(world, { x: GX0, y: 884, w: GW, term: '指令', text: '编译后的机器操作：存放在函数的 Proto 里，由虚拟机逐条取出执行' });
+  const gIns = gloss(world, { x: GX0, y: 896, w: GW, term: '指令', text: '编译后的机器操作：存放在函数的 Proto 里，由虚拟机逐条取出执行' });
   fadeIn(gIns, t9i + 0.1, { d: 0.4 });
 
   // m10：整个脚本已经变成一个函数，交回 lua.c 手里
@@ -266,6 +306,13 @@ scene('map', ({ root, s, c0 }) => {
     const k = t < t12b ? 0 : Math.min(28, Math.floor((t - t12b) / (t15 - t12b) * 28) + 1);
     barEls.forEach((b, i) => { b.style.background = waiting ? PAGE : t < t12b ? NAVY : i < k ? NAVY : RULE; });
   });
+  // m11–m12 的结论牌：把「一行都还没执行」与「调用之后才真正开始」写成两块实心深蓝的牌。
+  // 牌整块出现、整块退场：这段原本只有「卡片变深蓝」与「行条变白」两次变化，中间隔了 2.7 秒。
+  const band = (text) => { const e = h('div', 'abs m-band', world); px(e, GX0, 812, GW, 64); e.textContent = text; e.style.opacity = '0'; return e; };
+  const bA = band('28 行 · 一行都还没执行');
+  const bB = band('调用之后，程序才真正开始');
+  const bA0 = T('m11', '执行'), bSw = T('m12', '函数');
+  F((t) => { bA.style.opacity = t >= bA0 && t < bSw ? '1' : '0'; bB.style.opacity = t >= bSw && t < t12b ? '1' : '0'; });
 
   // m13：指令交给 lvm，一条一条地执行
   const t13a = T('m13', 'L V M');
@@ -291,12 +338,19 @@ scene('map', ({ root, s, c0 }) => {
   invOn(t14a + 1.05, t15 + 0.15);
   sfx('pop', t14d, { g: 0.45 });
   hudFile(t14d, 'ldo.c');
-  const doBar = h('div', 'abs m-bar', world, 'ldo.c：函数的调用与返回、出错时的跳转'); px(doBar, GX0, 820, 760, 64);
-  fadeIn(doBar, t14d, { d: 0.3 }); fadeOut(doBar, t15, { d: 0.3 });
+  // m14 讲的三件事，各写一块小牌（不逐字重复旁白）
+  const doTags = [['调用', T('m14', '调用')], ['返回', T('m14', '返回')], ['跳转', T('m14', '跳转')]].map(([w, t], i) => {
+    const e = h('div', 'abs m-tag', world, w);
+    px(e, GX0 + i * 150, 830, 130, 52);
+    fadeIn(e, t, { d: 0.25 });
+    return e;
+  });
+  doTags.forEach((e) => fadeOut(e, t15, { d: 0.3 }));
 
   // m15：四行输出，各自牵动了别的文件 —— 四行依次打出，都是实心深蓝的
   setState('ldo.c', t15, 'lit');
   settle(['lvm.c'], t15 + 0.8);
+  to(arc, t15, { opacity: 0, duration: 0.4 });   // 不再讲调用与返回：红箭头收走
   const outs = DATA.counter.out.map((line, i) => {
     const r = h('div', 'abs m-row', world, line.replace(/\t/g, '    ')); px(r, 120, 812 + i * 34, 620, 34);
     appear(r, t15 + i * 0.5);
@@ -307,8 +361,11 @@ scene('map', ({ root, s, c0 }) => {
 
   // m16：计数器的数住在一张表里，那是 ltable 的事 —— 其余三行退成浅紫
   const t16a = T('m16', '计数器'), t16t = T('m16', '表'), t16c = T('m16', 'L table');
+  // m16–m20 讲的是表、闭包、值这些内部结构，数据片先收起来（m21 讲程序与标准库时再拿出来）
+  chipOn(t5b, t16a);
+  chipKey.at(t16a, { html: '脚本' });
   [1, 2, 3].forEach((i) => rowSet(outs[i], t16a, false));
-  glossAt(812, '表', 'Lua 唯一的数据结构机制：整数下标与字段可以放在同一张表里', t16t, 6);
+  glossAt(824, '表', 'Lua 唯一的数据结构机制：整数下标与字段可以放在同一张表里', t16t, 6);
   setState('ltable.c', t16t, 'cur');
   sfx('tick', t16c, { g: 0.4 });
   hudFile(t16c, 'ltable.c');
@@ -317,7 +374,7 @@ scene('map', ({ root, s, c0 }) => {
   const t17a = T('m17', '函数'), t17b = T('m17', '接着走'), t17c = T('m17', 'L func');
   setState('ltable.c', t17a, 'lit');
   rowSet(outs[0], t17a, false);
-  glossAt(876, '闭包', '函数连同它从外层带走的变量引用：外层函数返回后仍然有效', t17c, 6.5);
+  glossAt(890, '闭包', '函数连同它从外层带走的变量引用：外层函数返回后仍然有效', t17c, 6.5);
   setState('lfunc.c', t17b, 'cur');
   sfx('tick', t17c, { g: 0.4 });
   hudFile(t17c, 'lfunc.c');
@@ -357,7 +414,8 @@ scene('map', ({ root, s, c0 }) => {
 
   // m21：lua.c 和标准库都不直接碰这些内部结构 —— 程序、标准库、内部结构，三块先后亮成实心深蓝
   const t21a = T('m21', 'lua 点 c'), t21b = T('m21', '标准库'), t21c = T('m21', '内部结构');
-  chipAt('lua.c', t21a, 1.0);
+  chipOn(t21a, Infinity);
+  chipAt('lua.c', t21a - 0.3, 0.3);
   setState('lua.c', t21a, 'cur');
   invOn(t21a + 1.1, T('m22', 'L API') + 0.15);
   sfx('blip', t21b, { g: 0.4 });
@@ -368,15 +426,16 @@ scene('map', ({ root, s, c0 }) => {
 
   // m22：它们只通过 lapi 留出的接口，和核心打交道 —— 只剩 lapi.c 是实心深蓝的，请求经它进到 lvm.c
   const t22 = T('m22'), t22a = T('m22', 'L API'), t22b = T('m22', '接口'), t22c = T('m22', '核心');
-  glossAt(812, 'C API', '宿主与核心之间唯一的公开入口：lapi.c 里的 lua_ 函数都走这一层', t22, 5);
+  glossAt(824, 'C API', '宿主与核心之间唯一的公开入口：lapi.c 里的 lua_ 函数都走这一层', t22, 5);
   setState('lua.c', t22a, 'lit');
   DATA.files.lib.forEach((n) => setState(n, t22a, 'lit'));
   sfx('blip', t22a, { g: 0.45 });
   hudFile(t22a, 'lapi.c');
   DATA.files.core.forEach((n) => { if (n !== 'lapi.c' && n !== 'lvm.c') setState(n, t22c, 'lit'); });
-  chipKey.at(t22b, { html: '请求' });
-  chipAt('lapi.c', t22b, 0.6);
-  invOn(t22b + 0.7, t22c + 0.95);
+  // m22 一开口就把徽标改成「请求」并移向 lapi.c，不再停在 lua.c
+  chipKey.at(t22, { html: '请求' });
+  chipAt('lapi.c', t22a, 0.6);
+  invOn(t22a + 0.7, t22c + 0.95);
   chipAt('lvm.c', t22c, 0.9);
   setState('lvm.c', t22c + 0.85, 'cur');
   invOn(t22c + 1.0, Infinity);

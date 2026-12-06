@@ -77,7 +77,7 @@
   "audio": {
     "music": "tools/music.py",
     "style": "rio",
-    "music_db": -21,
+    "music_db": -17,
     "duck_db": 9,
     "sfx_db": -8
   },

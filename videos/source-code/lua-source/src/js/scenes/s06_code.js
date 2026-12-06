@@ -42,19 +42,28 @@ scene('code', ({ root, s, c0 }) => {
     if (it.cmt) { const b = h('span', '', e); b.style.position = 'relative'; b.style.color = DIM; b.textContent = '  ' + it.cmt; }
     return e;
   };
+  // 累计不透明度（自己与祖先相乘）：宿主还没实起来时不能亮带
+  const effOp = (el) => {
+    let o = 1;
+    for (let n = el; n && n.id !== 'stage'; n = n.parentElement) {
+      const v = parseFloat(n.style.opacity);
+      if (!isNaN(v)) o *= v;
+    }
+    return o;
+  };
   // 多时间窗的高亮条：条与反白都只由 t 决定（同一元素可以亮多次）
+  // 带与文字同帧切换：带一出现文字立刻转白，带一退文字立刻转回深蓝 ——
+  // 带淡入淡出的半路会出现「白字压半透明深蓝」（对比度 2~4:1）或「深蓝字压正在退的深蓝带」（同色压同色），两种都不合格。
+  // 宿主累计不透明度不到 0.6 时先不亮带：那时底色还压不住字。
   const barWin = (el, wins, d = 0.25) => {
     if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
     const b = el._bar;
     F((t) => {
-      let o = 0;
-      for (const [a, e] of wins) {
-        if (t < a - d || t > e + d) continue;
-        o = Math.max(o, Math.min(1, (t - (a - d)) / d, (e + d - t) / d));
-      }
-      o = Math.round(Math.max(0, Math.min(1, o)) * 1000) / 1000;
-      if (b.style.opacity !== String(o)) b.style.opacity = String(o);
-      const on = wins.some(([a, e]) => t >= a + 0.1 && t < e - 0.1);
+      let w = false;
+      for (const [a, e] of wins) if (t >= a && t < e) { w = true; break; }
+      const o = w && effOp(el) >= 0.6 ? '1' : '0';
+      if (b.style.opacity !== o) b.style.opacity = o;
+      const on = o === '1';
       if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
     });
     return el;
@@ -72,7 +81,7 @@ scene('code', ({ root, s, c0 }) => {
     const f = frame(world, { x, y, w, h: hh });
     h('div', 'head', f, title);
     fadeIn(f, t, { d: 0.3 });
-    const g = gloss(world, { x: x + 24, y: y + 74, w: tw || (w - 48), term: term || title, text });
+    const g = gloss(world, { x: x + 24, y: y + 94, w: tw || (w - 48), term: term || title, text });
     fadeIn(g, t, { d: 0.4 });
     return { f, g };
   };
@@ -161,7 +170,7 @@ scene('code', ({ root, s, c0 }) => {
   const LW = { op: 280, A: 200, k: 180, B: 200, C: 200, Bx: 340, sJ: 340 };
   const L = {};
   ['op', 'A', 'k', 'B', 'C', 'Bx', 'sJ'].forEach((key) => {
-    const e = h('div', 'abs', world); px(e, 0, 304, LW[key]);
+    const e = h('div', 'abs', world); px(e, 0, 312, LW[key]);
     e.style.font = '400 30px/1.2 "Inter", "Sans SC"';
     e.style.textAlign = 'center';
     e.style.color = DIM;
@@ -260,7 +269,7 @@ scene('code', ({ root, s, c0 }) => {
   // 其余 25 位：先是一整块，讲到格式时才拆开
   const rest = mono(704, 304, '25 位', { size: 30, color: DIM, w: 120, center: true });
   fadeIn(rest, t25, { d: 0.3 });
-  fadeOut(rest, tABC, { d: 0.3 });
+  fadeOut(rest, tABC - 0.65, { d: 0.3 });
   // Bx 与 sJ 各是什么
   const bxNote = note(424, 356, '常量表下标', { w: 280, size: 28 });
   fadeIn(bxNote, tKx, { d: 0.35 });
@@ -312,11 +321,11 @@ scene('code', ({ root, s, c0 }) => {
   to(lA1.rows[6], tRowC, { color: NAVY, duration: 0.3 });
 
   // ═══ 底部：源码摘录（每块换的时候先退走，不叠字）════════
-  const SX = 130, SY = 760;
+  const SX = 130, SY = 790;
   const srcBlock = (x, y, w, lines, t0, lh, rowT) => {
     const c = code(world, { x, y, w, lines: lines.map((t) => [null, t]), kind: 'c', size: 30, ln: false });
-    c.el.style.lineHeight = lh || '1.12';
-    c.el.style.padding = '12px 0';
+    c.el.style.lineHeight = lh || '1.08';
+    c.el.style.padding = '5px 0';
     fromTo(c.el, t0, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' });
     c.rows.forEach((r, i) => fadeIn(r, rowT ? rowT[i] : t0 + 0.12 + i * 0.06, { d: 0.25 }));
     return c;
@@ -388,7 +397,7 @@ scene('code', ({ root, s, c0 }) => {
   });
 
   // ═══ 注解 ═══════════════════════════════════════════════
-  const gByte = titled(130, 430, 1000, 124, '字节码', tByte + 2.1, '字节码', '编译好的指令序列：每条指令是一个 32 位整数，解释器照着执行。', 950);
+  const gByte = titled(130, 430, 1000, 150, '字节码', tByte + 2.1, '字节码', '编译好的指令序列：每条指令是一个 32 位整数，解释器照着执行。', 950);
   fadeOut(gByte.f, tOp - 0.45, { d: 0.35 });
   fadeOut(gByte.g, tOp - 0.45, { d: 0.35 });
 
@@ -430,7 +439,7 @@ scene('code', ({ root, s, c0 }) => {
   swapAt(regCells[0].firstChild, 'R0 = 1', 'R0 = 8', tFlow + 0.45);
   past(regCells[1], tFlow23); past(regCells[3], tFlow23);
   past(regEq, tRvm + 1.2);
-  const gRvm = titled(130, 596, 1000, 124, '寄存器式虚拟机', tRvm - 0.3, '寄存器式虚拟机', '操作数就是寄存器编号：读哪几格、写哪一格。', 950);
+  const gRvm = titled(130, 596, 1000, 150, '寄存器式虚拟机', tRvm - 0.3, '寄存器式虚拟机', '操作数就是寄存器编号：读哪几格、写哪一格。', 950);
   regCells.forEach((e) => fadeOut(e, t40 - 0.6, { d: 0.3 }));
   fadeOut(regEq, t40 - 0.6, { d: 0.3 });
   to(w1, t40 - 0.6, { opacity: 0, duration: 0.3 }); to(w2, t40 - 0.6, { opacity: 0, duration: 0.3 });
@@ -439,6 +448,18 @@ scene('code', ({ root, s, c0 }) => {
 
   // ═══ 第 21 句起：Lua 4.0 的栈式指令 ═════════════════════
   dropListing(lA1, t40);
+  // 位条到这里已经没有意义了（讲的是 4.0 的指令），整块收走；
+  // 空出来的上半屏换成「寄存器式 vs 栈式」的对照，不留一排空灰条。
+  to(barSvg, t40, { opacity: 0, duration: 0.4 });
+  // 对照框放在字段标签（y=312）上方：框底 288 与标签之间留 24px，两行并排放在框里
+  const cmpF = frame(world, { x: 140, y: 140, w: 960, h: 148 });
+  h('div', 'head', cmpF, '同一条加法，两种指令');
+  const cmpA = h('div', 'abs', cmpF, '寄存器式　ADD 2 0 1');
+  px(cmpA, 24, 76); cmpA.style.font = '400 30px "Mono", "Sans SC"'; cmpA.style.color = NAVY;
+  const cmpB = h('div', 'abs', cmpF, '栈式　　　ADD');
+  px(cmpB, 420, 76); cmpB.style.font = '400 30px "Mono", "Sans SC"'; cmpB.style.color = NAVY;
+  fadeIn(cmpF, t40 + 0.4, { d: 0.35 });
+  fadeOut(cmpF, t31, { d: 0.35 });
   const l40 = listing(V40, t40 + 0.25, '4.0.1 · add.lua');
   const luaName = mono(140, 366, 'add.lua', { size: 28, color: NAVY });
   fadeIn(luaName, tSrc - 0.15, { d: 0.3 });

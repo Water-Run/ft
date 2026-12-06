@@ -55,16 +55,7 @@ scene('open', ({ root }) => {
   // o4：旁白说「打印出四行」——那四行正是这四个 print 打出来的：逐行点亮（按 t 直接算，正放倒放一致）
   const printRows = [15, 22, 24, 26];
   const tPrint = T('o4', '打印出'), tBarOut = T('o5') - 0.35;
-  printRows.forEach((r, k) => {
-    const b = h('i', 'bar', prog.rows[r]);
-    prog.rows[r].insertBefore(b, prog.rows[r].firstChild);
-    const t0 = tPrint + k * 0.4;
-    F((t) => {
-      const up = clamp((t - t0) / 0.25), dn = clamp((t - tBarOut) / 0.3);
-      b.style.opacity = (Math.min(up, 1) * (1 - dn)).toFixed(3);
-    });
-    bandOn(prog.rows[r], t0, tBarOut, 0.3);
-  });
+  printRows.forEach((r, k) => hl(prog.rows[r], tPrint + k * 0.4, tBarOut));
   // 每一行输出各自牵动的源码行：make_counter(40) 与 print；协程的创建、让出、恢复；pcall 与 error
   const groups = [
     [[15, T('o5') + 0.3], [9, T('o5', '计数器')]],
@@ -139,14 +130,16 @@ scene('open', ({ root }) => {
     if (blocks.length) show(blocks, t + 0.1, { y: 0, d: 0.25, stagger: 0.018 });
     // 随计数一起长出来的墨色长条：三万多行有多长，一眼看到
     let bar = null;
-    if (o.bar) { bar = h('div', 'blk', world); px(bar, 860, y + 102, 0, 48); F((t2) => { bar.style.width = (900 * clamp((t2 - t) / dur)).toFixed(1) + 'px'; }); }
+    if (o.bar) { bar = h('div', 'blk', world); px(bar, 860, y + 102, 0, 48); F((t2) => { bar.style.width = (900 * clamp((t2 - t) / (o.bdur || dur))).toFixed(1) + 'px'; }); }
     sfx('pop', t, { g: 0.6 });
     return { e, l, blocks, bar };
   };
   const s1 = sec(292, 34, '个 C 文件', T('o12'), { blocks: 34, per: 17 });
   const s2 = sec(506, 27, '个头文件', T('o12', '27'), { blocks: 27, per: 14, hollow: true });
-  const t3 = T('o13') + 0.15, t3end = T('o13', '32202') + 1.25;
-  const s3 = sec(720, 32202, '行', t3, { d: t3end - t3, linear: true, bar: true, lt: t3end - 0.15 });
+  // 三万多行：数字在旁白念出「32202」的那一刻到位（画面与旁白对得上），
+  // 墨色长条再往前长一点，画面不会在那一刻停住。
+  const t3 = T('o13') + 0.15, t3end = T('o13', '32202'), t3bar = t3end + 1.25;
+  const s3 = sec(720, 32202, '行', t3, { d: t3end - t3, linear: true, bar: true, bdur: t3bar - t3, lt: t3end + 0.25 });
   sfx('thud', t3end, { g: 0.5 });
   // 这一问：左边四行，右边三万多行
   outs.forEach((r, i) => hl(r, T('o14') + 0.1 + i * 0.12, T('o14') + 1.3 + i * 0.12, { d: 0.2, out: 0.4 }));

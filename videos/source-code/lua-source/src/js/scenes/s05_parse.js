@@ -23,6 +23,15 @@ scene('parse', ({ root }) => {
     s.segs.push({ t0, v1, d, v0 });
     s.segs.sort((a, b) => a.t0 - b.t0);
   };
+  // 累计不透明度（自己与祖先相乘）：宿主还没实起来时不能亮带
+  const effOp = (el) => {
+    let o = 1;
+    for (let n = el; n && n.id !== 'stage'; n = n.parentElement) {
+      const v = parseFloat(n.style.opacity);
+      if (!isNaN(v)) o *= v;
+    }
+    return o;
+  };
   // 高亮条：自己按 t 算不透明度，同一个元素可以反复点亮
   const BARS = new Map();
   const hot = (el, t0, t1 = Infinity) => {
@@ -45,17 +54,17 @@ scene('parse', ({ root }) => {
       if (v !== s.v) { s.v = v; el.style.opacity = v.toFixed(3); }
     }
     for (const [el, s] of BARS) {
-      let v = 0;
-      for (const [a, b] of s.win) {
-        if (t < a) continue;
-        const k = t <= b ? 1 : Math.max(0, 1 - (t - b) / 0.18);
-        if (k > v) v = k;
-      }
+      // 带与文字同帧切换：带一出现文字立刻转白，带一退文字立刻转回深蓝。
+      // 带自己淡退的半路会出现「深蓝字压正在退的深蓝带」（同色压同色），不合格。
+      // 宿主累计不透明度不到 0.6 时先不亮带：那时底色还压不住字。
+      let w = false;
+      for (const [a, b] of s.win) if (t >= a && t < b) { w = true; break; }
+      const v = w && effOp(el) >= 0.6 ? 1 : 0;
       if (v !== s.v) {
         s.v = v;
-        el.style.backgroundColor = v > 0 ? 'rgba(0,0,128,' + v.toFixed(3) + ')' : '';
+        el.style.backgroundColor = v > 0 ? 'rgba(0,0,128,1)' : '';
       }
-      const on = v > 0.5;
+      const on = v > 0;
       if (on !== s.on) { s.on = on; el.classList.toggle('hlon', on); }
     }
   });
@@ -106,7 +115,7 @@ scene('parse', ({ root }) => {
     const f = frame(parent, { x, y, w, h: hh, cls: '' });
     h('div', 'head', f, title);
     const bd = h('div', 'abs', f, '<span></span>');
-    px(bd, 24, 84, w - 48);
+    px(bd, 24, 92, w - 48);
     bd.style.whiteSpace = 'normal';
     bd.style.font = '400 28px/1.4 "Inter", "Sans SC"';
     bd.style.color = '#000000';
@@ -253,7 +262,7 @@ scene('parse', ({ root }) => {
   const chW = [0, 1, 2].map((i) => wire(ov, [chain[i].x + 250, 738], [chain[i + 1].x, 738], { color: 'red', w: 3 }));
   const chBack = wire(ov, [chain[3].x + 125, 790], [chain[2].x + 125, 790], { color: 'red', w: 3, bend: -60 });
   [chW, chBack].flat().forEach((e) => look(e, 0, 0, 0.01, 0));
-  const gDesc = card(world, 120, 540, 620, 190, '递归下降', '递归下降');
+  const gDesc = card(world, 120, 540, 610, 190, '递归下降', '递归下降');
   look(gDesc.f, 0, 0, 0.01, 0);
   gDesc.at(0, '顺着语法一层层调用下去：每读到一个更小的结构，就再调用一个函数');
   // 语法本身一层套着一层
@@ -322,7 +331,7 @@ scene('parse', ({ root }) => {
       [null, '  struct Proto **p;  /* functions defined inside the function */'],
     ],
   });
-  const gProto = card(world, 1280, 750, 540, 210, '函数原型', '函数原型');
+  const gProto = card(world, 1300, 750, 520, 210, '函数原型', '函数原型');
   look(protoL1.box, 0, 0, 0.01, 0);
   look(protoL2.box, 0, 0, 0.01, 0);
   look(protoCode.el, 0, 0, 0.01, 0);
@@ -335,7 +344,7 @@ scene('parse', ({ root }) => {
   look(protoL2.box, 753.8, 1, 0.3, 0);
   focus(protoL2.box, 753.9, 755.1);
   look(gProto.f, 754.2, 1, 0.3, 0);
-  gProto.at(754.2, '源码里的每一个函数，编译后成为它；类型名是 Proto');
+  gProto.at(754.2, '编译期写下的函数说明书：指令、常量与上值；类型名 Proto');
   look(protoCode.el, 755.4, 1, 0.3, 0);
   protoCode.rows.forEach((r, i) => look(r, 755.4 + i * 0.12, 1, 0.25, 0));
   focus(protoCode.rows[0], 755.5, 756.7);
@@ -357,7 +366,7 @@ scene('parse', ({ root }) => {
 
   // ═══ 六、寄存器（p30–p43）═══
   const RGX = 140, RGY = 790, CW = 122, CH = 128, GAP = 12;
-  const regLab = line(world, RGX, 700, 700, 'lab navy', 28);
+  const regLab = line(world, RGX, 730, 700, 'lab navy', 28);
   regLab.at(0, '解释器自己管理的栈');
   const regs = slots(world, { x: RGX, y: RGY, n: 4, w: CW, h: CH, gap: GAP, from: 0, cls: 'empty', idx: false });
   regs.cells.forEach((c) => look(c, 0, 0, 0.01, 0));
@@ -492,7 +501,7 @@ scene('parse', ({ root }) => {
   expCode.rows.forEach((r) => look(r, 0, 0, 0.01, 0));
   look(gExp.f, 0, 0, 0.01, 0);
   gExp.at(0, '编译器描述一个表达式此刻在哪、算完了没有的结构');
-  const ledger = line(world, PX, 672, 1000, 'mono ink', 30);
+  const ledger = line(world, PX, 688, 1000, 'mono ink', 30);
   look(ledger.box, 0, 0, 0.01, 0);
   look(expCode.el, 837.9, 1, 0.3, 0);
   expCode.rows.forEach((r, i) => look(r, 837.9 + i * 0.25, 1, 0.25, 0));
@@ -535,6 +544,15 @@ scene('parse', ({ root }) => {
   focus(regs.cells[1], 865.0, 866.4, mkReg, RGX + (CW + GAP) + 40, RGY - 24);
   ledger.at(866.5, 'expdesc  b : VLOCAL  ridx=1 · 已在寄存器里，不必写指令');
   focus(ledger.box, 866.6, 868.3);
+  // 记号走到哪儿，账本就跟到哪儿：加号一出现，账本改成「等右侧」
+  ledger.at(869.15, 'expdesc  b + … : 读到加号，等右侧');
+  focus(ledger.box, 869.2, 870.6);
+  ledger.at(870.65, 'expdesc  b + c … : 右边是 c，继续读');
+  focus(ledger.box, 870.7, 872.1);
+  ledger.at(872.15, 'expdesc  b + c * … : 右边还有一层');
+  focus(ledger.box, 872.2, 874.4);
+  ledger.at(874.45, 'expdesc  b + c * … : 查 lparser.c 的优先级表');
+  focus(ledger.box, 874.5, 882.6);
   // 接着是加号，加号后面是 c，c 后面是乘号
   tokFocus(3, 869.1, 870.4);
   tokFocus(4, 870.6, 871.9);

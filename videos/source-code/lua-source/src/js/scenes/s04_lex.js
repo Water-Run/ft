@@ -77,24 +77,16 @@ scene('lex', ({ root, s, c0 }) => {
     tf(e, t + 0.28, { scale: k }, { scale: 1, duration: 0.3, ease: 'power2.in' });
   };
 
-  // ── 深蓝高亮条：亮起与退回都由时刻直接算出（画面是 t 的纯函数）──
-  const BAR_D = 0.25, BAR_OUT = 0.3;
-  const barOp = (t, t0, t1) => {
-    if (t < t0) return 0;
-    if (t < t0 + BAR_D) return 1 - Math.pow(1 - (t - t0) / BAR_D, 2);
-    if (t < t1) return 1;
-    if (t < t1 + BAR_OUT) return 1 - Math.pow(1 - (t - t1) / BAR_OUT, 2);
-    return 0;
-  };
+  // ── 深蓝高亮条：亮起与退回都是阶跃（画面是 t 的纯函数）──
+  // 底色与字色必须同时换：淡入淡出会经过「半深蓝」，白字压在上面只有 2:1；
+  // 条退到一半时字已经变回灰色，灰字压在深蓝上同样只有 2:1。
   const barWin = (el, wins) => {
     if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
     const b = el._bar;
     F((t) => {
-      let o = 0;
-      for (const [a, e] of wins) o = Math.max(o, barOp(t, a, e));
-      o = Math.round(o * 1000) / 1000;
-      if (b.style.opacity !== String(o)) b.style.opacity = String(o);
-      const on = wins.some(([a, e]) => t >= a + 0.1 && t < e - 0.1);
+      let on = false;
+      for (const [a, e] of wins) if (t >= a && t < e) { on = true; break; }
+      if (b.style.opacity !== (on ? '1' : '0')) b.style.opacity = on ? '1' : '0';
       if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
     });
     return el;
@@ -331,7 +323,7 @@ scene('lex', ({ root, s, c0 }) => {
   // ══ A：三行源码与终端里的真实回显（x1–x6）══
   hudFile(T('x1'), 'c05_lex.lua');
   const SRC = [
-    { y: 190, html: '<span>local </span><span class="kw">while</span><span> = 1</span>' },
+    { y: 190, html: '<span>local </span><span class="kw"><span>while</span></span><span> = 1</span>' },
     { y: 330, html: '<span>local global = 5</span>' },
     { y: 470, html: '<span>local a = 1</span><span class="cm">--[[ 注释 ]]</span><span>+2</span>' },
   ];
@@ -387,7 +379,7 @@ scene('lex', ({ root, s, c0 }) => {
   const exSig = mkCode([
     [31, "/* mark for precompiled code ('<esc>Lua') */"],
     [32, '#define LUA_SIGNATURE\t"\\x1bLua"'],
-  ], 120, 176, 760);
+  ], 120, 176, 960);
   const exRead = mkCode([
     [1139, '  c = zgetc(p->z);  /* read first character */'],
     [1140, '  if (c == LUA_SIGNATURE[0]) {'],
@@ -402,7 +394,7 @@ scene('lex', ({ root, s, c0 }) => {
   focus(exSig, 1, T('x6') + 1.8, T('x7') + 0.1);
   focus(exRead, 0, T('x7') + 0.15, T('x8') + 0.4);
 
-  const firstLab = txt(world, 875, 430, '第一个字节', 'lx-mid');
+  const firstLab = txt(world, 576, 516, '第一个字节', 'lx-mid');
   const sigCell = cell(world, { x: 770, y: 470, w: 380, h: 140, text: '0x1B', cls: 'solid' });
   sigCell.style.fontSize = '64px';
   sigCell.dataset.name = '第一个字节';
@@ -473,17 +465,22 @@ scene('lex', ({ root, s, c0 }) => {
   const titled = (x, y, w, hh, title, term, text) => {
     const f = frame(world, { x, y, w, h: hh });
     h('div', 'head', f, title);
-    const g = gloss(f, { x: 24, y: hh - 76, w: w - 48, term, text });
+    // 注解下移到框底，并且只写一行：两行会顶出框外、压到字幕条
+    const g = gloss(f, { x: 24, y: hh - 60, w: w - 48, term, text });
     return { f, g };
   };
-  const gLex = titled(BX, 816, 830, 148, '词法分析', '词法分析', '把字符流切成记号的工作，是编译器读源码的第一道工序。');
-  const gTok = titled(980, 816, 800, 148, '记号', '记号', '切分字符流得到的每一个单位：一个种类，加上它附带的内容。');
+  const gLex = titled(BX, 816, 830, 148, '词法分析', '词法分析', '把字符流切成记号的工作。');
+  const gTok = titled(980, 816, 800, 148, '记号', '记号', '切分字符流得到的每一个单位。');
   fin(gLex.f, T('x16') + 0.2, 0.4);
   fin(gLex.g, T('x16') + 0.3, 0.4);
   fin(gTok.f, T('x17') + 0.2, 0.4);
   fin(gTok.g, T('x17') + 0.3, 0.4);
   const tokFrame = path(ov, 'M108,700 L1782,700 L1782,812 L108,812 Z', 'navy', { w: 3, arrow: false });
   draw(tokFrame, T('x16') + 0.4, 2.4);
+  // x16：旁白说「把字符流切成这些单位」——这几个单位一个一个被点出来。
+  // 整块换色才是画面上看得见的变化：只换字，静止检测看不出来。
+  [[0, 1.05, 'now'], [0, 1.80, 'done'], [1, 1.80, 'now'], [1, 2.55, 'done'], [2, 2.55, 'now'], [2, 3.30, 'done']]
+    .forEach(([i, d, st]) => clsState(chipEls[i], T('x16') + d, st));
   [['TK_LOCAL', 'local'], ['TK_WHILE', 'while'], ['TK_EQ', '='], ['TK_INT', '1']].forEach(([k, v], i) => {
     keyed(chipEls[i]).at(T('x17') + 0.5 + i * 0.12, { html: '<span class="t">' + k + '</span><br><span class="v">' + v + '</span>' });
   });
@@ -637,7 +634,7 @@ scene('lex', ({ root, s, c0 }) => {
   putTok(2, T('x30') + 0.2, 'TK_INT', '7');
   putTok(3, T('x30') + 0.8, 'TK_IDIV', '//');
   putTok(4, T('x30') + 1.4, 'TK_INT', '2');
-  const tm2 = term(world, { x: 1060, y: CY + 6, w: 700, size: 30 });
+  const tm2 = term(world, { x: 1180, y: CY + 6, w: 620, size: 30 });
   const o3 = tm2.out(OUT[3], T('x30') + 2.0, 'small');
   band(o3, T('x30') + 2.0, T('x31') - 0.2);
   fout(o3, T('x31') - 0.2, 0.35);
@@ -712,7 +709,7 @@ scene('lex', ({ root, s, c0 }) => {
   const exNumRes = mkCode([
     [45, '/* number of reserved words */'],
     [46, '#define NUM_RESERVED\t(cast_int(TK_WHILE-FIRST_RESERVED + 1))'],
-  ], 120, AY, 1200);
+  ], 120, AY, 1480);
   showCode(exNumRes, T('x37') + 0.2, 1);
   focus(exNumRes, 1, T('x37') + 0.7, T('x37') + 1.7);
   hideCode(exNumRes, T('x37') + 1.7);
@@ -864,6 +861,7 @@ scene('lex', ({ root, s, c0 }) => {
     [592, '    ls->lookahead.token = TK_EOS;  /* and discharge it */'],
     [593, '  }'],
   ], 120, AY, 1680);
+  hideCode(exCompat, T('x53') - 0.3);
   showCode(exNext, T('x53') + 0.2, 2);
   focus(exNext, 2, T('x53') + 0.6, T('x54') - 0.1);
   const lookCell = cell(world, { x: BX, y: ITY, w: 320, h: 84, text: '多看的那个记号' });
@@ -877,7 +875,7 @@ scene('lex', ({ root, s, c0 }) => {
     [603, '}'],
   ], 120, AY, 1680);
   showCode(exAhead, T('x54') + 0.2, 2);
-  hideCode(exNext, T('x54') - 0.05);
+  hideCode(exNext, T('x54') - 0.45);
   focus(exAhead, 2, T('x54') + 0.5, T('x55') + 3.6);
   clearToks(T('x46') + 0.3);
   putTok(0, T('x46') + 0.9, 'TK_LOCAL', 'local');

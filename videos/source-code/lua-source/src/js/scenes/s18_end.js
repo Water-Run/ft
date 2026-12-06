@@ -32,6 +32,26 @@ scene('end', ({ root, s, c0 }) => {
   // 文字包进定位的 span：宿主自带普通文字时，深蓝垫条才压不住它
   const inner = (e, html) => h('span', 'v', e, html);
 
+  /* 高亮：深蓝底与白字必须同帧切换。
+     hl() 的淡入淡出会经过中间态：条半透明时白字压不住底；条退淡了、字还没换回深蓝，深蓝字又压深蓝底。
+     所以这里不用补间：条的 opacity 与 .hlon（白字）都由 t 直接算，在同一帧一起换。
+     元素自己还没显实时，深蓝条也是半透明的（白字压不住），这时先不点亮。 */
+  /* 同一个块可以有几段亮起的时间（讲到它，后来又讲到它）：窗口攒在块身上，取并集。
+     早先每次高亮都当成独立一条，后一次把前一次盖掉：六块名牌在 z19–z21 段一次也没亮过，
+     画面只剩小字弹入，那 7 秒就被判成静止。 */
+  const HLW = new Map();
+  const hl = (el, t0, t1 = Infinity) => {
+    if (!el) return el;
+    if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
+    const w = HLW.get(el) || []; w.push([t0, t1]); HLW.set(el, w);
+    return el;
+  };
+  // 元素此刻的实际不透明度：把祖先链上的 opacity 乘起来
+  const visOf = (e) => { let v = 1, n = e; while (n && n.nodeType === 1) { const o = parseFloat(n.style.opacity); if (!isNaN(o)) v *= o; n = n.parentElement; } return v; };
+  // 高亮条的帧函数在场景建完之后才注册（见文件末尾）：visOf() 要读当帧的宿主不透明度，
+  // 而卡片的不透明度由下面 cards 的 F() 写。帧函数按注册顺序执行，先注册就会读到上一帧的值，
+  // 正放与倒放的结果不一样（并行渲染从任意时刻起步时更明显）。
+
   // ── 路线带：五站（站名 + 实现它的源文件）、站间箭头、上面一条轨道 ──
   const X0 = 120, XS = 1680, RAIL = 226, SW = 300, SH = 96;
   const STN = [['源码', 'counter.lua'], ['记号', 'llex.c'], ['指令', 'lparser.c lcode.c'], ['执行', 'lvm.c'], ['输出', 'lbaselib.c']];
@@ -42,7 +62,7 @@ scene('end', ({ root, s, c0 }) => {
   const stn = STN.map(([name, file], i) => {
     const e = h('div', 'abs', strip); px(e, i * 345, 14, SW, SH);
     e.style.border = '2px solid ' + RULE; e.style.background = PAGE;
-    const t = h('div', 'abs', e, '<span style="font-size:38px;color:' + NAVY + '">' + name + '</span><br><span style="font-family:\'Mono\',\'Sans SC\';font-size:24px;color:' + DIM + '">' + file + '</span>');
+    const t = h('div', 'abs', e, '<span style="font-size:38px;color:' + NAVY + '">' + name + '</span><br><span style="font-family:\'Mono\',\'Sans SC\';font-size:28px;color:' + DIM + '">' + file + '</span>');
     px(t, 22, 9); t.style.lineHeight = '1.18';
     const sps = t.querySelectorAll('span'); e._nm = sps[0]; e._fl = sps[1];
     return e;
@@ -143,12 +163,20 @@ scene('end', ({ root, s, c0 }) => {
     title(c, '快路', T('z7') + 0.05);
     HUD.push([T('z7'), 'lvm.c']);
     const fast = h('div', 'abs', c); px(fast, 40, 82, 310, 48); fast.style.background = NAVY;
+    const fastL = h('span', 'v', fast, '快路');
+    fastL.style.cssText = 'display:block;width:310px;text-align:center;font:500 30px/48px "Inter","Sans SC";color:' + PAGE;
     fadeIn(fast, T('z7', '快路'), { d: 0.3 }); sfx('blip', T('z7', '快路'), { g: 0.35 });
     const slow = h('div', 'abs', c); px(slow, 40, 266, 310, 48); slow.style.background = NAVY;
+    const slowL = h('span', 'v', slow, '后备');
+    slowL.style.cssText = 'display:block;width:310px;text-align:center;font:500 30px/48px "Inter","Sans SC";color:' + PAGE;
     fadeIn(slow, T('z7', '后备'), { d: 0.3 });
-    const mm = block(c, 28, 146, 334, 50, '整数 + 整数：跳过 MMBIN', { size: 28, color: NAVY });
+    // 框加宽到 344：28px 的字「整数 + 整数：跳过 MMBIN」墨迹 330px，334px 的框
+    // 垫条只有 330px，末尾字母会压在垫条外面（白字落到白底）
+    const mm = block(c, 24, 146, 344, 50, '整数 + 整数：跳过 MMBIN', { size: 28, color: NAVY });
     fadeIn(mm.e, T('z8') + 0.1, { d: 0.3 }); hl(mm.e, T('z8') + 0.1, T('z8', '跳过') + 0.4, { d: 0.22, out: 0.3 });
-    const sl = block(c, 28, 206, 334, 50, '字符串 + 数字：交给字符串库', { size: 28, color: NAVY });
+    // 「交给字符串库」12 个汉字 + 「 + 」在 28px 下有 368px，334px 的框装不下：
+    // 末尾「库」字会掉到白底上（高亮时白字压白底，读不出）。改成放得下的等义短句。
+    const sl = block(c, 24, 206, 344, 50, '字符串 + 数字：字符串库', { size: 28, color: NAVY });
     fadeIn(sl.e, T('z9') + 0.1, { d: 0.3 }); hl(sl.e, T('z9') + 0.1, T('z9', '字符串库') + 0.3, { d: 0.22, out: 0.3 });
     const tI = T('z8', '两个整数'), tS = T('z9', '字符串加数字');
     const d = svg('circle', { cx: 40, cy: 106, r: 9, fill: RED, opacity: 0 }, co);
@@ -262,7 +290,10 @@ scene('end', ({ root, s, c0 }) => {
     return b.e;
   });
   const t18 = T('z18') + 0.1, t18b = T('z18', '三万多') + 0.3;
-  const files = lab(world, 1240, 640, DATA.totals.c + ' 个 C 文件 · ' + DATA.totals.h + ' 个头文件', { color: DIM }); fadeIn(files, t18, { d: 0.3 });
+  // 「游戏」名牌在 x=1530：这一行折成两行（1240–1502），才不伸进那块牌里
+  const files = lab(world, 1240, 640, DATA.totals.c + ' 个 C 文件 · ' + DATA.totals.h + ' 个头文件', { color: DIM });
+  files.style.whiteSpace = 'normal'; files.style.width = '262px';
+  fadeIn(files, t18, { d: 0.3 });
   const numBox = h('div', 'abs', world); px(numBox, 1240, 740, 560, 130); numBox.style.background = NAVY;
   const num = txt(numBox, 24, 22, '0', 't-big'); num.style.color = PAGE; fadeIn(num, t18 + 0.2, { d: 0.25 });
   F((t) => { const v = fmtN(DATA.totals.lines * clamp((t - t18 - 0.3) / (t18b - t18 - 0.3))); if (v !== num._v) { num.textContent = v; num._v = v; } });
@@ -271,7 +302,10 @@ scene('end', ({ root, s, c0 }) => {
   run(T('z18') + 0.4, 1.6); sfx('drive', T('z18') + 0.4, { g: 0.3 });
   [qTag, q, ...zh.map((z) => z.e), ch1.e, ch2.e, cA, cB].forEach((e) => to(e, T('z16') - 0.1, { opacity: 0.3, duration: 0.4 }));
   const tX3 = T('z19') - 0.3;
-  [qTag, q, ...zh.map((z) => z.e), ch1.e, ch2.e, cA, cB, ...chips, src, files, numBox].forEach((e) => fadeOut(e, tX3, { d: 0.35 }));
+  [qTag, q, ...zh.map((z) => z.e), ch1.e, ch2.e, cA, cB, ...chips, src, files].forEach((e) => fadeOut(e, tX3, { d: 0.35 }));
+  // 白字先退、深蓝条后走：条还半透明的时候，白字压不住底
+  to(num, tX3, { autoAlpha: 0, duration: 0.2 }); to(numL, tX3, { autoAlpha: 0, duration: 0.2 });
+  fadeOut(numBox, tX3 + 0.2, { d: 0.3 });
 
   // ── 第四段（z19–z23）：撑起它的六样东西 ──
   const BX = (i) => 130 + i * 280, BX2 = (i) => 165 + i * 266, BW = 260, BH = 290, BY = 420;
@@ -312,7 +346,8 @@ scene('end', ({ root, s, c0 }) => {
     cs[1].style.background = HL; inG(5, [lc, ...cs, ll]);
   }
   const NAMES = ['标签值', '表', '解释循环', '栈', '跳转点', '虚拟栈'];
-  const tT = [T('z20', '标签值'), T('z20', '表'), T('z20', '解释循环'), T('z20', '栈'), T('z21', '跳转点'), T('z21', '虚拟栈')];
+  // 「一种表」里的「表」不能单独找：'表' 会先命中「标签值」里的「表」，那一句的高亮窗口就成了空的
+  const tT = [T('z20', '标签值'), T('z20', '种表'), T('z20', '解释循环'), T('z20', '栈'), T('z21', '跳转点'), T('z21', '虚拟栈')];
   const plates = ['lobject.c', 'ltable.c', 'lvm.c', 'lstate.c', 'ldo.c', 'lapi.c'].map((f, i) => {
     const e = txt(blocks[i], 0, 206, '', ''); px(e, 2, 206, BW - 4, 64);
     const sp = h('span', 'v', e, NAMES[i]);
@@ -435,13 +470,21 @@ scene('end', ({ root, s, c0 }) => {
   }
   const t29 = T('z29') + 0.1, t29b = T('z29', '三万多');
   const nBox = h('div', 'abs', world); px(nBox, 640, 790, 1160, 120); nBox.style.background = NAVY;
-  const n2 = txt(nBox, 60, 18, fmtN(DATA.totals.lines), 't-big'); n2.style.color = PAGE;
-  const n2L = lab(nBox, 60 + 6 * 57.6 + 24, 40, '行 C', { size: 38 }); n2L.style.color = PAGE;
-  fadeIn(nBox, t29, { d: 0.35 });
-  pop(n2, t29b, { from: 1.2, g: 0.5 }); fadeIn(n2L, t29b + 0.2, { d: 0.3 });
+  // 数字与「行 C」在 1160px 里居中：数字 345.6px + 间距 24 + 「行 C」75px，左边留 357
+  const n2 = txt(nBox, 357, 18, fmtN(DATA.totals.lines), 't-big'); n2.style.color = PAGE;
+  const n2L = lab(nBox, 727, 40, '行 C', { size: 38 }); n2L.style.color = PAGE;
+  // 条先摆到位，数字与条同时出现：白字必须压在实心深蓝上才读得出
+  fadeIn(nBox, t29b - 0.3, { d: 0.3 });
+  appear(n2, t29b);
+  fromTo(n2, t29b, { scale: 1.12 }, { scale: 1, duration: 0.35, ease: 'back.out(2.2)' });
+  sfx('pop', t29b + 0.05, { g: 0.5 });
+  fadeIn(n2L, t29b + 0.25, { d: 0.3 });
   lit(3, tP[1], tP[2] + 2.0);
   const tX6 = T('z30') - 0.45;
-  [...panels, topB, nBox].forEach((e) => fadeOut(e, tX6, { d: 0.35 }));
+  [...panels, topB].forEach((e) => fadeOut(e, tX6, { d: 0.35 }));
+  // 白字先退、深蓝条后走
+  to(n2, tX6, { autoAlpha: 0, duration: 0.2 }); to(n2L, tX6, { autoAlpha: 0, duration: 0.2 });
+  fadeOut(nBox, tX6 + 0.2, { d: 0.3 });
 
   // ── 第七段（z30–z34）：标志、宿主、这条路再走一遍 ──
   const S = 430, LX = 700, LY = 440;
@@ -477,6 +520,16 @@ scene('end', ({ root, s, c0 }) => {
   // ── 收尾：整屏淡出，把画面交给片尾名单 ──
   const tOut = s.end - 0.4;
   [strip, logo, host, hostHead, cH.e, cL.e, cmd3.row, p3, ...out3].forEach((e) => fadeOut(e, tOut, { d: 0.5 }));
+
+  F((t) => {
+    for (const [el, ws] of HLW) {
+      let on = false;
+      for (const [a, b] of ws) if (t >= a && t < b) { on = true; break; }
+      on = on && visOf(el) >= 0.85;
+      el._bar.style.opacity = on ? '1' : '0';
+      if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
+    }
+  });
 
   OPK.forEach((k) => k.sort((a, b) => a[0] - b[0]));
   HUD.sort((a, b) => a[0] - b[0]).forEach(([t, n]) => hudFile(t, n));

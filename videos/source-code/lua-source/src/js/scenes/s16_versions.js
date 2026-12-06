@@ -53,7 +53,8 @@ scene('versions', ({ root, s, c0 }) => {
     return e;
   };
   const codeRow = (x, y, text, w) => { const e = h('div', 'vs16code', world, esc(text)); px(e, x - 14, y, w, 36); return e; };
-  const past = (e, t) => to(e, t, { backgroundColor: PAST, color: NAVY, duration: 0.3 });
+  // 底色与字色必须同帧切换：深蓝底慢慢退成浅紫时，白字压浅紫、深蓝字压深蓝，两头都读不出
+  const past = (e, t) => to(e, t, { backgroundColor: PAST, color: NAVY, duration: 0 });
   // 指令列表：每一行一条，真实的助记符与操作数；solid 里的行次是实心深蓝的（正在讲的那条指令）
   const listing = (x, y, code, t0, step, solid, w) => code.map((it, i) => {
     const s = it.pc + '  ' + it.op + (it.args ? ' ' + it.args : '') + (it.cmt ? '  ' + it.cmt : '');
@@ -76,10 +77,16 @@ scene('versions', ({ root, s, c0 }) => {
   svg('path', { d: 'M0,0 L26,0 L13,13 Z', fill: NAVY }, ptr);
   px(ptr, XS[0] - 13, RY - 16);
 
-  const ptrTo = (t, v, d) => to(ptr, t, { left: (XS[ix(v)] - 13) + 'px', duration: d || 0.7, ease: 'power2.inOut' });
+  // 指针的位置只由 t 算出：同一个元素上叠多条 left 补间时，补间在第一次渲染时才读起点，
+  // 倒着 seek 会读到被写脏的起点（正放与倒放画面不一致）。这里只记下每次移动，位置在末尾的 F() 里算。
+  const PTR0 = XS[0] - 13;
+  const ptrSeq = [];
+  const ptrTo = (t, v, d) => { ptrSeq.push([t, XS[ix(v)] - 13, d || 0.7]); };
   const light = (v, t) => to(stops[ix(v)], t, { backgroundColor: NAVY, borderColor: NAVY, duration: 0.25 });
-  // 正在讲的那一代是亮的，其余退淡
-  const only = (vs, t) => VERS.forEach((v, i) => to(labels[i], t, { opacity: vs.indexOf(v) >= 0 ? 1 : 0.45, duration: 0.35 }));
+  // 正在讲的那一代是亮的，其余退淡。标签的不透明度只由末尾的 F() 写：这里若再用补间，
+  // 补间与 F() 会抢同一个属性，倒着 seek 时起点被写脏，画面就不是 t 的纯函数了。
+  const onlySeq = [];
+  const only = (vs, t) => { onlySeq.push([t, vs.slice()]); };
   const hideWire = (p, t) => to(p, t, { opacity: 0, duration: 0.3 });
 
   // ── 版本牌：正在讲的那一代是一块实心深蓝的牌（白字），随旁白换位 ──
@@ -108,7 +115,7 @@ scene('versions', ({ root, s, c0 }) => {
   fromTo(railRule, tRail, { width: 0 }, { width: 1680, duration: 2.4, ease: 'none' });
   stops.forEach((e, i) => fadeIn(e, tRail + 0.25 + i * 0.25, { d: 0.3 }));
   fadeIn(ptr, tRail + 2.2, { d: 0.35 });
-  labels.forEach((l, i) => fromTo(l, tLab, { autoAlpha: 0 }, { autoAlpha: i === 0 ? 1 : 0.45, duration: 0.4 }));
+  onlySeq.sort((a, b) => a[0] - b[0]);
 
   // ═══ h1：5.1 到 5.5 打印的四行，一字不差 ══════════════════
   const tH1 = T('h1');
@@ -153,8 +160,8 @@ scene('versions', ({ root, s, c0 }) => {
 
   // ═══ h3：「10」加 1，5.3 得 11.0，5.4 以后得 11 ═══════════
   const t3 = T('h3'), t3a = T('h3', '5点3'), t3b = T('h3', '5点4'), t3c = T('h3', '以后') + 0.45;
-  outLines.forEach(e => fadeOut(e, t3, { d: 0.3 }));
-  fadeOut(capName, t3, { d: 0.3 });
+  outLines.forEach(e => fadeOut(e, t3 - 0.3, { d: 0.3 }));
+  fadeOut(capName, t3 - 0.3, { d: 0.3 });
   const src3 = mono(150, 196, DATA.chapters.vm.src.slice(1, 4).join('\n'), { pre: true, size: 30 });
   fadeIn(src3, t3, { d: 0.3 });
   const cells3 = DATA.chapters.vm.runs.filter(r => !r.listing).map((run, k) => {
@@ -170,7 +177,7 @@ scene('versions', ({ root, s, c0 }) => {
 
   // ═══ h4：有空洞的表，5.4 和 5.5 量出的长度不同 ═════════════
   const t4 = T('h4'), t4a = T('h4', '5点4'), t4b = T('h4', '量出') + 0.3;
-  fadeOut(src3, t4, { d: 0.3 });
+  fadeOut(src3, t4 - 0.3, { d: 0.3 });
   cells3.forEach(c => fadeOut(c, t4, { d: 0.3 }));
   const src4 = mono(150, 208, DATA.chapters.table.src.slice(5, 8).join('\n'), { pre: true, size: 30 });
   fadeIn(src4, t4, { d: 0.3 });
@@ -333,7 +340,8 @@ scene('versions', ({ root, s, c0 }) => {
   const t10 = T('h10'), t10i = T('h10', '整数'), t10f = T('h10', '浮点');
   [fnBox, envCell, pcBox, coDisc, yCell, globT, gEnv].forEach(e => fadeOut(e, t10, { d: 0.3 }));
   globCells.forEach(e => fadeOut(e, t10, { d: 0.3 }));
-  hideWire(envW, t10); hideWire(pcW, t10); hideWire(yW, t10);
+  // yW 画完再收：它的描线（0.5 秒）还没走完淡出就开始了，两条补间会抢同一个不透明度（倒着渲染时线会闪回来）
+  hideWire(envW, t10); hideWire(pcW, t10); hideWire(yW, Math.max(t10, t9y + 0.75));
   ptrTo(t10, '5.3.6', 0.8); light('5.3.6', t10); only(['5.3.6'], t10);
   chipTo(t10, '5.3.6');
   const typeSrc = row(150, 196, DATA.chapters.value.src[7], 480, { sm: true });
@@ -416,7 +424,9 @@ scene('versions', ({ root, s, c0 }) => {
 
   // ═══ h14：和能分步完成的大回收 ═════════════════════════════
   const t14 = T('h14');
-  [gDecl, ...gCells, gT, ...arrOld, ...arrNew, arrOldT, arrNewT, noteOld, noteNew, gGlo].forEach(e => fadeOut(e, t14, { d: 0.3 }));
+  // global x 与新的一段在同一处，先把它退干净，别让两行字叠着
+  fadeOut(gDecl, t14 - 0.3, { d: 0.3 });
+  [...gCells, gT, ...arrOld, ...arrNew, arrOldT, arrNewT, noteOld, noteNew, gGlo].forEach(e => fadeOut(e, t14, { d: 0.3 }));
   hideWire(gW, t14);
   const majorT = row(150, 196, '增量 major GC', 400, { sm: true });
   fadeIn(majorT, t14, { d: 0.3 });
@@ -463,6 +473,7 @@ scene('versions', ({ root, s, c0 }) => {
   const tm = term(world, { x: 430, y: 196, w: 1040, size: 36 });
   const cmdRow = (text, t, cps) => {
     const r = h('div', 'cmd vs16cmd', tm.el); h('span', 'pr', r, '$ ');
+    r.style.color = PAGE;            // .term .cmd 的黑字压深蓝底读不出，这里自己写白字
     const c = h('span', 'v', r);
     typeText(c, esc(text), t, cps, { cursorUntil: t + text.length / cps + 0.3, sfx: false });
     return r;
@@ -490,14 +501,43 @@ scene('versions', ({ root, s, c0 }) => {
   past(luac, t17e + 0.9);
   sfx('error', t17e + 0.1, { g: 0.6 });
 
-  // ── 版本牌按时间表换位：同一代连续讲着不换牌 ──
+  // ── 指针：每段移动的起点取「那一刻指针真正在的位置」，段与段首尾相接 ──
+  ptrSeq.sort((a, b) => a[0] - b[0]);
+  const PTR_MOVES = [];
+  const ptrPos = (t) => {
+    let x = PTR0;
+    for (const m of PTR_MOVES) {
+      if (t < m.t) break;
+      const k = m.d > 0 ? Math.min(1, (t - m.t) / m.d) : 1;
+      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;   // power2.inOut
+      x = m.from + (m.target - m.from) * e;
+    }
+    return x;
+  };
+  for (const [t, target, d] of ptrSeq) PTR_MOVES.push({ t, target, d, from: ptrPos(t) });
+  F((t) => { const l = ptrPos(t).toFixed(2) + 'px'; if (ptr.style.left !== l) ptr.style.left = l; });
+
+  // ── 版本牌：同一时刻只留一块牌；牌一亮，标签立刻反白；牌一退，标签立刻回到深蓝 ──
+  // 牌与标签必须同帧切换：牌淡到一半时白字压不住底，牌退到一半时深蓝字又压深蓝底，谁也读不出。
   chipSeq.sort((a, b) => a[0] - b[0]);
-  chipSeq.forEach(([t, v], k) => {
-    if (k > 0 && chipSeq[k - 1][1] === v) return;
-    let nx = null;
-    for (let j = k + 1; j < chipSeq.length; j++) if (chipSeq[j][1] !== v) { nx = chipSeq[j][0]; break; }
-    fadeIn(chips[ix(v)], t, { d: 0.25 });
-    classAt(labels[ix(v)], 'on', t + 0.1, nx == null ? Infinity : nx + 0.08);
-    if (nx != null) fadeOut(chips[ix(v)], nx, { d: 0.25 });
+  const CHIP = [];
+  chipSeq.forEach(([t, v]) => { if (!CHIP.length || CHIP[CHIP.length - 1][1] !== v) CHIP.push([t, v]); });
+  chips.forEach((c) => { c.style.opacity = '0'; });
+  F((t) => {
+    let cur = null;
+    for (const [tt, v] of CHIP) { if (tt <= t) cur = v; else break; }
+    let vs = null;
+    for (const [tt, arr] of onlySeq) { if (tt <= t) vs = arr; else break; }
+    const k = Math.min(1, Math.max(0, (t - tLab) / 0.4));   // 标签在 h1 开头淡入
+    for (let i = 0; i < VERS.length; i++) {
+      const on = cur === VERS[i];
+      chips[i].style.opacity = on ? '1' : '0';
+      const lb = labels[i];
+      if (on !== lb._on) { lb._on = on; lb.classList.toggle('on', on); }
+      // 正在讲的那一代（牌在它身下）不许退淡；其余按 only() 记下的名单
+      const base = vs ? (vs.indexOf(VERS[i]) >= 0 ? 1 : 0.45) : (i === 0 ? 1 : 0.45);
+      const op = ((on ? 1 : base) * k).toFixed(3);
+      if (lb.style.opacity !== op) lb.style.opacity = op;
+    }
   });
 });

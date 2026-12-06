@@ -72,14 +72,11 @@ scene('recap', ({ root, s, c0 }) => {
       css(bar, { left: '0px', top: '0px', right: '0px', bottom: '0px' });
       host.insertBefore(bar, host.firstChild);
       const ps = Array.isArray(parts) ? parts : [parts];
+      // 深蓝底与白字必须同帧切换：条一旦半透明，白字压不住底；条退了字还没换，深蓝字又压深蓝底
       F((t) => {
-        let v = 0;
-        for (const [a, b] of host._win) {
-          const up = clamp((t - a) / 0.22), dn = b == null ? 0 : clamp((t - b) / 0.25);
-          v = Math.max(v, Math.min(up, 1) * (1 - dn));
-        }
-        bar.style.opacity = v.toFixed(3);
-        const on = v >= 0.6;
+        let on = false;
+        for (const [a, b] of host._win) if (t >= a && (b == null || t < b)) { on = true; break; }
+        bar.style.opacity = on ? '1' : '0';
         for (const p of ps) p.el.style.color = on ? PAGE : p.base;
       });
     }
@@ -108,8 +105,14 @@ scene('recap', ({ root, s, c0 }) => {
   const viewport = h('div', 'abs', wrap); px(viewport, 0, 0, CW, CH);
   viewport.style.clipPath = 'inset(62px 0px 0px 0px)';     // 标题条之下才是窗口；视口不动，代码在里面滚
   const scroller = h('div', 'abs', viewport); px(scroller, 0, 0, CW, 4000);
+  // 底沿渐隐：代码在窗口里滚动时，最下面那一行总会被切到一半。
+  // 盖一条渐变（只在滚动时显出来），那半行就化掉，不会留下一行被拦腰切断的字。
+  const fadeBot = h('div', 'abs', wrap); px(fadeBot, 0, CH - 46, CW, 46);
+  fadeBot.style.cssText = 'background:linear-gradient(to bottom, rgba(248,248,248,0) 0%, rgba(248,248,248,0.9) 76%, #F8F8F8 100%);pointer-events:none;'
+  // y=62：代码块从视口的标题条下沿开始，行高 39px 整除可见带（585=15×39），
+  // 上下沿始终落在行边界上，底沿不会切到半行字（原来 y=66，开头那一份差 4px）
   const cb = code(scroller, {
-    x: 0, y: 66, w: CW, kind: 'lua', size: 30,
+    x: 0, y: 62, w: CW, kind: 'lua', size: 30,
     lines: DATA.counter.src.map((t, i) => [i + 1, t]),
   });
   cb.el.style.background = 'transparent';
@@ -118,7 +121,7 @@ scene('recap', ({ root, s, c0 }) => {
   cb.el.style.lineHeight = '1.3';
   cb.rows.forEach((r) => {
     const ln = r.firstChild, tx = r.lastChild;
-    ln.style.color = '#505050'; ln.style.width = '1.6em'; ln.style.marginRight = '0.5em';
+    ln.style.color = '#505050'; ln.style.width = '1.6em'; ln.style.marginRight = '0.8em';
     tx.style.display = 'inline-block'; tx.style.verticalAlign = 'top';
     tx.style.width = '928px'; tx.style.whiteSpace = 'pre-wrap';
   });
@@ -133,6 +136,8 @@ scene('recap', ({ root, s, c0 }) => {
     return b;
   });
   const rowTop = cb.rows.map((r) => r.offsetTop);
+  // 每行的高度：折成两行的代码行是 78px，不是 39px（可见带 585 = 15×39，行高都是 39 的倍数）
+  const rowH = cb.rows.map((r) => r.offsetHeight);
   const fileName = mono(wrap, 18, 16, '02_counter.lua', { size: 34, color: NAVY });
   fileName.setAttribute('data-overlap-ok', '');   // 标题条压在滚动的代码之上，代码从它底下过
   // 标题栏右侧：这份文件的小地图 —— 一行一根；讲到哪一行，哪一根变深
@@ -253,13 +258,12 @@ scene('recap', ({ root, s, c0 }) => {
     STATES.push({ t, to: t, lines, key });
   });
   STATES.forEach((st, i) => { st.until = i + 1 < STATES.length ? STATES[i + 1].t : Infinity; });
+  // 条与白字同帧：整块亮、整块退（渐变的半路是「白字压半透明深蓝」或「深蓝字压正在亮的深蓝」，都读不出）
   const litOf = (t, line) => {
     let v = 0;
     for (const st of STATES) {
       if (!st.lines.includes(line)) continue;
-      const rise = clamp((t - st.t) / 0.22);
-      const fall = 1 - clamp((t - st.until) / 0.25);
-      v = Math.max(v, Math.min(rise, fall));
+      if (t >= st.t && t < st.until) v = 1;
     }
     return v;
   };
@@ -272,8 +276,10 @@ scene('recap', ({ root, s, c0 }) => {
       if (st.lines.length) {
         const i = st.lines[0] - 1;
         const rt = cb.el.offsetTop + rowTop[i], rb = rt + cb.rows[i].offsetHeight;
-        if (rb <= CLIPT + sc) sc = Math.max(0, rt - CLIPT - 39);
-        else if (rt >= CH + sc) sc = Math.min(maxScroll, rb - CH + 39);
+        // 上下各留一整行：留的那一行多高就留多高，行高不同才不会被拦腰切一半
+        const prevH = i > 0 ? rowH[i - 1] : 0, nextH = i + 1 < rowH.length ? rowH[i + 1] : 0;
+        if (rb <= CLIPT + sc) sc = Math.max(0, rt - CLIPT - prevH);
+        else if (rt >= CH + sc) sc = Math.min(maxScroll, rb - CH + nextH);
       }
       scrollKeys.push([st.t, sc]);
     });
@@ -288,12 +294,15 @@ scene('recap', ({ root, s, c0 }) => {
   };
   F((t) => {
     scroller.style.transform = 'translateY(' + (-scrollAt(t)).toFixed(1) + 'px)';
+    // 渐隐只在滚动时显出来：停下来时底沿正好落在行边界上，不用遮
+    const sp = Math.abs(scrollAt(t + 0.1) - scrollAt(t - 0.1));
+    fadeBot.style.opacity = Math.min(1, sp / 10).toFixed(3);
     for (let i = 0; i < cb.rows.length; i++) {
       const rv = clamp((t - (c0 + 0.45 + i * 0.28)) / 0.25);      // 文件一行一行出现
       const v = litOf(t, i + 1);
       cb.rows[i].style.opacity = ((0.42 + 0.58 * v) * rv).toFixed(3);
-      bars[i].style.opacity = (v * rv).toFixed(3);
-      const on = v >= 0.6;
+      const on = v === 1 && rv >= 0.99;                 /* 行自己还没显实时不亮条：那时底色压不住白字 */
+      bars[i].style.opacity = on ? '1' : '0';
       cb.rows[i].lastChild.style.color = on ? PAGE : NAVY;
       cb.rows[i].firstChild.style.color = on ? PAGE : '#505050';
       if (cb.rows[i].cm) cb.rows[i].cm.style.color = on ? '#B8B8E0' : '#505050';
@@ -314,11 +323,16 @@ scene('recap', ({ root, s, c0 }) => {
 
   /* ── ② 右下：它的四行输出（讲到一处多出一行；刚出来的那一行整行压实心深蓝底、白字）── */
   const tm = term(world, { x: 1200, y: 600, w: 600, size: 32 });
-  tm.cmd('lua 02_counter.lua', T('w3') - 0.4, { cps: 24, cursorUntil: T('w4'), sfxGain: 0.35 });
+  const cmdRow = tm.cmd('lua 02_counter.lua', T('w3') - 0.4, { cps: 24, cursorUntil: T('w4'), sfxGain: 0.35 });
+  // $ 提示符等到开始敲命令才出现：章节卡还在屏上时，它会压住卡上的文件名
+  fromTo(cmdRow.row, T('w3') - 0.4, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, immediateRender: true });
   const OUTS = DATA.counter.out;
   const outRows = [[T('w44') + 0.2, 0], [T('w51') + 0.2, 1], [T('w55') + 0.2, 2], [T('w59') + 0.2, 3]].map(([t, i]) => {
     const r = tm.out(OUTS[i].replace(/\t/g, '    '), t);
     r.style.fontSize = '30px';
+    // 「protected false counter-dead」比终端框宽（630px > 600px）：在框里折行，
+    // 免得字尾伸出高亮条、条亮时压到白底上
+    r.style.whiteSpace = 'pre-wrap';
     sfx('chime', t, { g: 0.35 });
     return { r, t };
   });
@@ -465,7 +479,8 @@ scene('recap', ({ root, s, c0 }) => {
   const cloObj = obj(world, 1655, 340, 125, '计数函数', { size: 26 });
   const upvalBox = box(world, 1500, 445, 280, 60, 'UpVal', { border: RULE, color: INK });
   const hands = mono(world, 1220, 462, '', { size: 28, color: NAVY });
-  const handsTx = h('span', '', hands, 'next_value · state'); handsTx.style.position = 'relative';
+  // 一行排到 x=1522，压过 UpVal 框的左边框（x=1500）：折成两行，字尾不再进框
+  const handsTx = h('span', '', hands, 'next_value<br>state'); handsTx.style.position = 'relative';
   P[3].push(instrBox, instrTx, instrTag, frameMain, frameMc, regCell, stateTbl, stateVal, hashTag, cloObj, upvalBox, hands);
   fadeIn(instrBox, T('w21') + 0.4, { d: 0.4 });
   fadeIn(instrTag, T('w21') + 0.4, { d: 0.4 });
@@ -555,7 +570,7 @@ scene('recap', ({ root, s, c0 }) => {
   /* ⑥ 内层函数的指令与算术（w38–w44） */
   const inner = DATA.counter.listing.find((f) => f.where === '02_counter.lua:4,7');
   const lst = code(world, {
-    x: 1220, y: 185, w: 560, kind: 'c', size: 30, ln: false,
+    x: 1184, y: 185, w: 620, kind: 'c', size: 30, ln: false,
     lines: inner.code.map((c) => [null, c.pc + '  ' + c.op + '  ' + c.args + (c.cmt ? '  ' + c.cmt : '')]),
   });
   lst.el.style.background = 'transparent'; lst.el.style.borderLeft = 'none'; lst.el.style.padding = '6px 0'; lst.el.style.lineHeight = '1.25';
@@ -574,7 +589,7 @@ scene('recap', ({ root, s, c0 }) => {
   fadeIn(valCells[0].e, T('w39') + 0.4, { d: 0.35 });
   fadeIn(valCells[1].e, T('w40') + 0.6, { d: 0.35 });
   fadeIn(valCells[2].e, T('w42') + 0.2, { d: 0.35 });
-  const skipArc = path(ov, 'M1782,268 Q1800,300 1782,330', 'red', { w: 3 });
+  const skipArc = path(ov, 'M1812,268 Q1826,300 1812,330', 'red', { w: 3 });
   P[5].push(skipArc);
   fromTo(skipArc, T('w40', 'M M bin') - 0.15, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, immediateRender: true });
   const printBox = mk(world, 1655, 460, 145, 92, 'print', { border: INK, color: INK, size: 28 });
@@ -588,11 +603,11 @@ scene('recap', ({ root, s, c0 }) => {
       let v = 0;
       for (let k = 0; k < ROWT.length; k++) {
         const a = ROWT[k], b = k + 1 < ROWT.length ? ROWT[k + 1] : Infinity;
-        if (i === k) v = Math.max(v, Math.min(clamp((t - a) / 0.22), 1 - clamp((t - b) / 0.25)));
+        if (i === k && t >= a && t < b) v = 1;          /* 整块亮、整块退：条与白字同帧 */
       }
       lst.rows[i].style.opacity = (0.42 + 0.58 * v).toFixed(3);
-      lstBars[i].style.opacity = v.toFixed(3);
-      lst.rows[i].lastChild.style.color = v >= 0.6 ? PAGE : INK;
+      lstBars[i].style.opacity = v ? '1' : '0';
+      lst.rows[i].lastChild.style.color = v ? PAGE : INK;
     }
   });
   const V0 = { e: valCells[0].e, p: [{ el: valCells[0].e.querySelector('span'), base: NAVY }] };
@@ -640,7 +655,7 @@ scene('recap', ({ root, s, c0 }) => {
   pulse(resumeBox.e, T('w47') + 1.8, 1.1, 0.6);
   pulse(coThread, T('w47') + 3.2, 1.06, 0.6);
   const yvCell = put(world, 1525, 350, 150, 85, '45', {});
-  const suspLab = mono(world, 1645, 312, 'suspended', { size: 26, color: INK });
+  const suspLab = mono(world, 1620, 236, 'suspended', { size: 28, color: INK });
   P[6].push(yvCell, suspLab);
   fadeIn(yvCell, T('w48') + 0.4, { d: 0.35 });
   pulse(yvCell, T('w48') + 1.6, 1.12, 0.6);
@@ -663,7 +678,7 @@ scene('recap', ({ root, s, c0 }) => {
   to(yvCell, T('w53') + 0.4, { autoAlpha: 0, duration: 0.3 });
   pulse(v46, T('w53') + 1.6, 1.12, 0.6);
   pulse(coThread, T('w53') + 2.8, 1.06, 0.6);
-  const deadLab = mono(world, 1645, 312, 'dead', { size: 28, color: INK });
+  const deadLab = mono(world, 1620, 236, 'dead', { size: 28, color: INK });
   P[6].push(deadLab);
   fadeIn(deadLab, T('w54') + 0.4, { d: 0.35 });
   to(suspLab, T('w54') + 0.4, { autoAlpha: 0, duration: 0.3 });

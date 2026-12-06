@@ -195,8 +195,8 @@ scene('coro', ({ root, s, c0 }) => {
     op(b, 0, 0); op(t2, 0, 0);
     return [b, t2];
   });
-  const glossAt = (t0, t1, term, text) => {
-    const e = gloss(world, { x: 700, y: 796, w: 700, term, text });
+  const glossAt = (t0, t1, term, text, y, x) => {
+    const e = gloss(world, { x: x || 700, y: y || 796, w: 700, term, text });
     op(e, 0, 0); op(e, t0, 1, 0.35);
     if (t1 != null) op(e, t1, 0, 0.4);
     return e;
@@ -266,8 +266,10 @@ scene('coro', ({ root, s, c0 }) => {
         const v = (e === Infinity || t <= e) ? 1 : Math.max(0, 1 - (t - e) / 0.4);
         k = Math.max(k, Math.min(1 - (1 - u) * (1 - u), v * v));
       }
-      row._bar.style.opacity = k.toFixed(3);
-      const on = k >= 0.5;
+      /* 高亮行：底色要么整块深蓝（配白字），要么没有 —— 半透明的深蓝底上白字只有 2~4:1，看不清，
+         所以这里不取中间态：条要么完全不透明，要么完全透明。 */
+      const on = k >= 0.62;
+      row._bar.style.opacity = on ? '1' : '0';
       if (on !== row._hlon) { row._hlon = on; row.classList.toggle('hlon', on); }
     }
   });
@@ -544,8 +546,9 @@ scene('coro', ({ root, s, c0 }) => {
   op(G, T('y61') - 0.6, 0, 0.45);   // 终端回显前把中间让出来
   walkBand('glb', T('y36') + 0.55, 1.2, [3, 4, 0, 1, 2]);
   // y37：两个 lua_State 都指着它
-  const pL = wire(ov, [500, 640], [700, 660], { color: 'navy', w: 2.5 });
-  const pR = wire(ov, [1420, 640], [1240, 660], { color: 'navy', w: 2.5 });
+  // 两个 lua_State 都指着 global_State：线只走到盒子边上，不从里面的字上横穿过去
+  const pL = wire(ov, [500, 657], [562, 657], { color: 'navy', w: 2.5 });
+  const pR = wire(ov, [1408, 657], [1380, 657], { color: 'navy', w: 2.5 });
   wireIn(pL, T('y37') + 0.2, 0.4); wireIn(pR, T('y37') + 0.4, 0.4);
   glossAt(T('y37') + 0.2, T('y39') - 0.2, 'global_State', '一个解释器里所有线程共用的一块：全局表、字符串表、注册表与垃圾回收器都放在这里。');
 
@@ -632,7 +635,8 @@ scene('coro', ({ root, s, c0 }) => {
   op(contChip, T('y31'), 0, 0.35);
   op(contChip, T('y41'), 0, 0.35);
   op(contChip, T('y58') + 0.5, 1, 0.35); op(contChip, T('y63') - 0.2, 0, 0.35);
-  glossAt(T('y59'), T('y62') - 0.2, '续接函数', 'C 函数登记在调用帧上的一个 Lua 函数；协程让出后醒来，由 Lua 调用它接着往下做。');
+  /* 续接函数这一段：finishpcall 牌子与那根斜箭头都在注解原来的位置上，注解往下挪 */
+  glossAt(T('y59'), T('y62') - 0.2, '续接函数', 'C 函数登记在调用帧上的一个 Lua 函数；协程让出后醒来，由 Lua 调用它接着往下做。', 884, 712);
   const contArrow = wire(ov, [585, 890], [1590, 640], { color: 'navy', w: 2.5 });
   wireIn(contArrow, T('y60') + 0.2, 0.5);
   to(contArrow, T('y61') - 0.2, { opacity: 0, duration: 0.4 });   // 讲完就撤，别斜穿后面的字

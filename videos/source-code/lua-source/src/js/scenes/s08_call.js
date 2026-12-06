@@ -47,6 +47,37 @@ scene('call', ({ root, s, c0 }) => {
       el.style.opacity = cur.toFixed(3);
     }
   });
+  // 累计不透明度（自己与祖先相乘）：宿主还没实起来时不能亮带
+  const effOp = (el) => {
+    let o = 1;
+    for (let n = el; n && n.id !== 'stage'; n = n.parentElement) {
+      const v = parseFloat(n.style.opacity);
+      if (!isNaN(v)) o *= v;
+    }
+    return o;
+  };
+  // 深蓝带（此刻正在讲）：带与文字同帧切换 ——
+  // 带自己淡入淡出的半路会出现「白字压半透明深蓝」（对比度 2~4:1）或「深蓝字压正在退的深蓝带」（同色压同色），两种都不合格。
+  // 宿主累计不透明度不到 0.6 时先不亮带：那时底色还压不住字。
+  // 同一行先后被讲到多次：所有时段取并集（否则后一次登记会盖掉前一次，那一段就没有高亮）
+  const HLW = new Map();
+  const hl = (el, t0, t1 = Infinity, o = {}) => {
+    if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
+    if (!HLW.has(el)) {
+      HLW.set(el, []);
+      const b = el._bar;
+      F((t) => {
+        let w = false;
+        for (const [a, c] of HLW.get(el)) if (t >= a && t < c) { w = true; break; }
+        const on = w && effOp(el) >= 0.6;
+        if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
+        const ov = on ? '1' : '0';
+        if (b.style.opacity !== ov) b.style.opacity = ov;
+      });
+    }
+    HLW.get(el).push([t0, t1]);
+    return el;
+  };
   // 一段东西：在 [t0,t1) 之间在场
   const seg = (t0, t1, els) => {
     for (const e of [].concat(els)) {
@@ -218,15 +249,17 @@ scene('call', ({ root, s, c0 }) => {
   const argCell = cell(world, { x: 1350, y: 200, w: 270, h: 120, text: 'n-1', cls: 'nav' });
   const r1 = txt(world, 1040, 164, '1 号', 'mono navy'); r1.style.fontSize = '28px';
   const r2 = txt(world, 1350, 164, '2 号', 'mono navy'); r2.style.fontSize = '28px';
-  const boxA = h('div', 'abs bx', world, 'A 1'); px(boxA, 980, 350, 240, 130);
-  const boxB = h('div', 'abs bx', world, 'B 2'); px(boxB, 1240, 350, 240, 130);
-  const boxC = h('div', 'abs bx', world, 'C 2'); px(boxC, 1500, 350, 240, 130);
-  const capA = txt(world, 980, 490, 'A 函数位置', 't-note navy');
-  const capB = txt(world, 1240, 490, 'B 参数个数', 't-note navy');
-  const capC = txt(world, 1500, 490, 'C 返回值个数', 't-note navy');
-  const callTxt = txt(world, 1040, 538, 'CALL 1 2 2', 'mono navy'); callTxt.style.fontSize = '34px';
-  const arrowA = path(ov, 'M1100,348 L1100,324', 'navy', { w: 2.5 });
-  const arrowB = path(ov, 'M1410,348 L1410,324', 'navy', { w: 2.5 });
+  // 这一组（A/B/C 三个框、三个说明、指令文本）整体上移 12px：
+  // 下面的注解（寄存器）才有 ≥24px 的间距，不再贴着「CALL 1 2 2」
+  const boxA = h('div', 'abs bx', world, 'A 1'); px(boxA, 980, 338, 240, 130);
+  const boxB = h('div', 'abs bx', world, 'B 2'); px(boxB, 1240, 338, 240, 130);
+  const boxC = h('div', 'abs bx', world, 'C 2'); px(boxC, 1500, 338, 240, 130);
+  const capA = txt(world, 980, 478, 'A 函数位置', 't-note navy');
+  const capB = txt(world, 1240, 478, 'B 参数个数', 't-note navy');
+  const capC = txt(world, 1500, 478, 'C 返回值个数', 't-note navy');
+  const callTxt = txt(world, 1040, 526, 'CALL 1 2 2', 'mono navy'); callTxt.style.fontSize = '34px';
+  const arrowA = path(ov, 'M1100,336 L1100,322', 'navy', { w: 2.5 });
+  const arrowB = path(ov, 'M1410,336 L1410,322', 'navy', { w: 2.5 });
   [fnCell, argCell, r1, r2, boxA, boxB, boxC, capA, capB, capC, callTxt].forEach(HIDE);
   HIDE(arrowA); HIDE(arrowB);
 
@@ -294,12 +327,11 @@ scene('call', ({ root, s, c0 }) => {
   const flAr = [0, 1, 2].map((k) => { const p = path(ov, 'M' + (1160 + 205 * k) + ',298 L' + (1190 + 205 * k) + ',298', 'red', { w: 2.5 }); HIDE(p); return p; });
   const flChips = [0, 1, 2, 3].map((k) => { const e = h('div', 'abs bk', world); h('span', '', e, 'CallInfo'); px(e, 1050 + 190 * k, 430, 170, 80); e.style.fontSize = '28px'; HIDE(e); return e; });
   const flFn = h('div', 'abs bk', world); h('span', '', flFn, '函数'); px(flFn, 1450, 548, 300, 110); flFn.style.fontSize = '30px'; HIDE(flFn);
-  const flFnArrow = path(ov, 'M1756,604 L1816,604', 'red', { w: 2.5 }); HIDE(flFnArrow);
 
   // ── 注解 ──
-  const gl1 = gloss(world, { x: 940, y: 590, w: 700, term: '寄存器', text: '解释器执行栈上相对函数基址的一个槽位，一个值占一格；不是 CPU 的寄存器' });
-  const gl2 = gloss(world, { x: 940, y: 590, w: 700, term: '调用帧', text: '一次函数调用在解释器里留下的记录，类型名 CallInfo；里面记着这一层函数的寄存器从哪一格到哪一格，以及眼下执行到哪条指令' });
-  const gl3 = gloss(world, { x: 940, y: 590, w: 700, term: '尾调用', text: '函数在返回前最后一步调用的另一个函数；被调用的函数直接占用当前这一帧，栈不再增长' });
+  const gl1 = gloss(world, { x: 940, y: 592, w: 700, term: '寄存器', text: '解释器执行栈上相对函数基址的一个槽位，一个值占一格；不是 CPU 的寄存器' });
+  const gl2 = gloss(world, { x: 940, y: 556, w: 700, term: '调用帧', text: '一次函数调用在解释器里留下的记录，类型名 CallInfo；里面记着这一层函数的寄存器从哪一格到哪一格，以及眼下执行到哪条指令' });
+  const gl3 = gloss(world, { x: 940, y: 556, w: 700, term: '尾调用', text: '函数在返回前最后一步调用的另一个函数；被调用的函数直接占用当前这一帧，栈不再增长' });
   [gl1, gl2, gl3].forEach(HIDE);
 
   // ── 源码摘录（底部整条）：reveal 给出每一行出现的时刻；
@@ -307,8 +339,8 @@ scene('call', ({ root, s, c0 }) => {
   const codeAt = (t0, t1, lines, reveal, kind, lh) => {
     const b = code(world, { x: 120, y: 700, w: 1680, lines, kind: kind || 'c', size: 30 });
     if (lh) b.el.style.lineHeight = lh + 'px';
-    HIDE(b.el); op(b.el, t0, 1, 0.35);
-    if (t1 != null) op(b.el, t1, 0, 0.35);
+    HIDE(b.el); op(b.el, t0 - 0.02, 1, 0.30);
+    if (t1 != null) op(b.el, t1 - 0.36, 0, 0.30);
     if (reveal) b.rows.forEach((row, i) => { op(row, 0, 0, 0.3); op(row, reveal[i] != null ? reveal[i] : t0, 1, 0.3); });
     return b;
   };
@@ -477,7 +509,9 @@ scene('call', ({ root, s, c0 }) => {
                 [4, T('k42') - 0.05, T('k42') + 1.20], [3, T('k42') + 1.20, T('k43') - 0.05]]);
 
   // k42–k44：每一层都在 C 的栈上占一层（ldo.c）
-  const tCD = [T('k42'), T('k42') + 1.10, T('k43') - 0.60, T('k43') + 0.50, T('k43') + 1.50, T('k44') - 0.10];
+  // 六行按旁白的词序出现（每一层都要 / 在 C 的栈上 / 就报 C stack overflow）：
+  // 行与行之间不留超过 2.2 秒的空档，否则那一段画面会被判为「基本不动」
+  const tCD = [T('k42'), T('k42') + 1.10, T('k42') + 1.95, T('k42') + 3.10, T('k43') - 0.30, T('k43') + 0.80];
   const CD = codeAt(T('k42'), T('k44'), [
     [759, 'l_sinline void ccall (lua_State *L, StkId func, int nResults, l_uint32 inc) {'],
     [760, '  CallInfo *ci;'],
@@ -588,7 +622,7 @@ scene('call', ({ root, s, c0 }) => {
   seg(T('k14', 'call') + 2.05, T('k16') - 0.3, [capC]);
   seg(T('k15'), T('k16') - 0.3, [callTxt]);
   // k16–k18：ldo.c 先分辨
-  seg(T('k16'), T('k19') - 0.5, [qBox]);
+  seg(T('k16') - 0.4, T('k19') - 0.5, [qBox]);
   seg(T('k16') + 2.2, T('k19') - 0.5, [brA, brB]);
   seg(T('k16') + 3.6, T('k19') - 0.5, [cBox, lBox]);
   seg(T('k17', 'print'), T('k19') - 0.5, [cBoxSub]);
@@ -610,7 +644,8 @@ scene('call', ({ root, s, c0 }) => {
   hl(ci4, t22b + 3 * st22, t22e, { d: 0.3, out: 0.45 });
   sfx('chime', T('k22', '调用帧'), { g: 0.4 });
   // k23–k27：新一层的 0 号寄存器
-  cards.forEach((c) => { op(c, T('k23'), 0.3, 0.35); op(c, T('k28') - 0.35, 1, 0.35); });
+  // k27 讲「各层的 CallInfo 连成一条链」，这一段把调用帧卡片叫回前景（之前压到 0.3，深蓝带点不亮）
+  cards.forEach((c) => { op(c, T('k23'), 0.3, 0.35); op(c, T('k27') - 0.15, 1, 0.35); });
   seg(T('k23'), T('k28') - 0.35, [s5a, s5r1]);
   hl(s5a, T('k23') + 1.20, T('k24') + 0.60, { d: 0.3, out: 0.45 });
   seg(T('k23') + 1.3, T('k28') - 0.35, [s5b]);
@@ -618,12 +653,13 @@ scene('call', ({ root, s, c0 }) => {
   seg(T('k24') - 0.05, T('k28') - 0.35, [s5p1]);
   seg(T('k24') + 1.4, T('k28') - 0.35, [s5r2]);
   seg(T('k24') + 3.1, T('k28') - 0.35, [s5c]);
-  hl(s5c, T('k24') + 3.10, T('k26'), { d: 0.3, out: 0.45 });
+  hl(s5c, T('k24') + 3.10, T('k25') - 0.20, { d: 0.3, out: 0.45 });
+  hl(s5c, T('k26') - 0.02, T('k26') + 1.80, { d: 0.3, out: 0.45 });   // k26：新的 n 落进新一层的 0 号寄存器，这一格点亮
   seg(T('k25', 'n 减 1'), T('k28') - 0.35, [s5p2]);
   textAt(s5c.querySelector('.v'), [[0, ''], [T('k26') + 1.50, 'n']]);
   seg(T('k26'), T('k28') - 0.35, [s5lab]);
   seg(T('k27', 'call info'), T('k28') - 0.35, [s5chain]);
-  chain.forEach((p, i) => SHOW(p, T('k27', 'call info') + 1.2 + i * 0.12));
+  chain.forEach((p, i) => SHOW(p, T('k27', 'call info') + 0.14 + i * 0.12));
   // k23–k27：几层的 CallInfo 卡片依次点亮（每张卡一条深蓝带）
   hl(cards[0], T('k25') + 1.20, T('k25') + 2.40, { d: 0.3, out: 0.45 });
   hl(cards[1], T('k25') + 2.40, T('k26') + 1.60, { d: 0.3, out: 0.45 });
@@ -689,7 +725,6 @@ scene('call', ({ root, s, c0 }) => {
   occ(flChips[2], T('k51') + 1.6, T('k52') - 0.60);
   occ(flChips[3], T('k51') + 1.6, T('k52') - 0.60);
   seg(T('k52') - 1.1, null, [flFn]);
-  seg(T('k52', '不只是被调用的东西') - 0.1, null, [flFnArrow]);
   // k52：话题从「调用帧」转到「函数本身」——帧退到后面，函数本身被点亮（navy = Lua 一侧的值）
   const tK52 = T('k52', '不只是被调用的东西') + 0.6;
   flChips.forEach((e) => op(e, tK52, 0.45, 0.4));

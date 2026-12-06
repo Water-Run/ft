@@ -32,6 +32,17 @@ scene('gc', ({ root, s, c0 }) => {
     }
     return d;
   };
+  // 元素此刻的不透明度（进场淡入 × 退淡）：压深蓝条的元素若还没显实，条也跟着半透明，白字就压不住它
+  const opOf = (e, t) => {
+    // 没登记过 op() 的元素就是满不透明的（不是 0）：否则压条永远点不亮
+    const ivs = OP.get(e); let v = ivs ? 0 : 1;
+    if (ivs) for (const iv of ivs) {
+      if (t < iv.t0) continue;
+      const k = Math.min(1, (t - iv.t0) / iv.d);
+      v = Math.max(v, (t < iv.t1 ? k : Math.max(0, 1 - (t - iv.t1) / iv.d)) * iv.a);
+    }
+    return v * dimOf(e, t);
+  };
   F((t) => {
     for (const [e, ivs] of OP) {
       let v = 0;
@@ -86,15 +97,9 @@ scene('gc', ({ root, s, c0 }) => {
     return cb;
   };
   // 指认：正在讲的那一处，深蓝条亮起再退回。
-  // 条的亮度与 .hlon 都由 t 直接算出（不靠补间的起始态），所以倒着跳播与顺着播的画面一致。
-  const BAR_D = 0.25, BAR_OUT = 0.3;
-  const barOpacity = (t, t0, t1) => {
-    if (t < t0) return 0;
-    if (t < t0 + BAR_D) return 1 - Math.pow(1 - (t - t0) / BAR_D, 2);
-    if (t < t1) return 1;
-    if (t < t1 + BAR_OUT) return 1 - Math.pow(1 - (t - t1) / BAR_OUT, 2);
-    return 0;
-  };
+  // 深蓝底与白字必须同帧切换：条一旦半透明，深蓝字压深蓝底谁也读不出，浅紫底上的白字也读不出。
+  // 所以条不再淡入淡出，而是整块出现、整块消失，.hlon（白字）与它同一帧换。
+  // 条与 .hlon 都由 t 直接算出（不靠补间的起始态），所以倒着跳播与顺着播的画面一致。
   const foc = (el, t, dur = 1.6) => {
     if (!el) return el;
     const t0 = Math.max(t, el._ready || 0), t1 = t + dur;   // 代码行要等整块显出来再压条
@@ -103,12 +108,15 @@ scene('gc', ({ root, s, c0 }) => {
       el._bars = [];
       F((tt) => {
         let v = 0;
-        for (const w of el._bars) v = Math.max(v, barOpacity(tt, w.t0, w.t1));
-        el._bar.style.opacity = v.toFixed(3);
+        for (const w of el._bars) if (tt >= w.t0 && tt < w.t1) { v = 1; break; }
+        // 元素自己还在淡入淡出时，深蓝条也半透明，白字压不住它：这时先不点亮
+        // 元素退淡到 0.62 时深蓝条也跟着退，但白字压浅底仍读得出；退得更狠才不点亮
+        const on = v === 1 && opOf(el, tt) >= 0.6;
+        el._bar.style.opacity = on ? '1' : '0';
+        if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
       });
     }
     el._bars.push({ t0, t1 });
-    bandOn(el, t0, t1, BAR_OUT);
     return el;
   };
   // 一组对象同时「正在讲」
@@ -131,6 +139,7 @@ scene('gc', ({ root, s, c0 }) => {
 
   // ── 三种标记色与两种白 ──
   const WHITE = { fill: '#FFFFFF', stroke: RULE, color: NAVY };
+  const CHAIN_W = { fill: '#FFFFFF', stroke: NAVY, color: NAVY };   // 链表上的白格：描边用深蓝，白底上才看得见这一格
   const OBJ = { fill: '#FFFFFF', stroke: NAVY, color: NAVY };
   const GRAY = { fill: '#CCCCCC', stroke: NAVY, color: NAVY };
   const BLACK = { fill: NAVY, stroke: NAVY, color: PAGE };
@@ -156,10 +165,13 @@ scene('gc', ({ root, s, c0 }) => {
   const arrT = name(tblA, 18, 98, '100000 个整数', { size: 30 });
   const tblB = card(world, 1530, 430, 180, 160);
   name(tblB, 18, 8, '表 b');
-  const chainLbl = name(world, 600, 626, '对象链表', { size: 28, color: DIM });
+  // 标签挪到链路起点左边：离注解框 30px（原来压住它），离第一个圆点 18px
+  const chainLbl = name(world, 570, 626, '对象链表', { size: 28, color: DIM });
   const chain = [0, 1, 2, 3, 4].map(i => {
     const e = card(world, 700 + i * 78, 620, 30, 30, { border: NAVY }); e.style.borderRadius = '50%'; return e;
   });
+  // 引线：从「对象链表」标签接到链路的第一个圆点，免得标签被读成圆点组的名字
+  edge('M684,640 L698,636', G(28) + 0.2, { w: 2, arrow: false });
 
   // ── ① 互相对着的两张表（g1–g4）──
   const t1 = G(1), t2 = G(2), t3 = G(3), t4 = G(4), t5 = G(5);
@@ -180,10 +192,14 @@ scene('gc', ({ root, s, c0 }) => {
   });
   keyed(memVal).at(t2 + 0.6, { html: MEMKB + ' KB' }).at(t3 + 0.9, { html: '0 KB' });
   // 左栏：终端（真实回显）
-  const tm = term(world, { x: 120, y: 210, w: 440, size: 30 });
+  // 终端框 456px：输出行「after collect    0    true」折行后仍要整行落在框里（离右边的主线程框 24px）
+  const tm = term(world, { x: 120, y: 210, w: 456, size: 30 });
   tm.cmd('lua c15_gc.lua', t1 + 0.3, { cps: 22, cursorUntil: t2, sfxGain: 0.45 });
   const out1 = tm.out(OUT[0].replace(/\t/g, '    '), t2 + 0.5);
   const out2 = tm.out(OUT[1].replace(/\t/g, '    '), t3 + 0.5);
+  // 这一行比终端框宽（34px 等宽字，530px > 440px）：让它在框里折行，
+  // 否则字尾会伸出高亮条，条亮时那截白字压到白底上
+  out2.style.whiteSpace = 'pre-wrap';
   op(tm.el, t1 + 0.2, t5, 1, 0.4);
   sfx('blip', t2 + 0.5, { g: 0.35 }); sfx('blip', t3 + 0.5, { g: 0.35 });
   // 两条互相引用的边
@@ -256,7 +272,7 @@ scene('gc', ({ root, s, c0 }) => {
 
   // ── ③ 根：主线程与注册表（g10–g14）──
   const t10 = G(10), t11 = G(11), t13 = G(13), t14 = G(14), t15 = G(15), t16 = G(16), t17 = G(17);
-  const rootG = gloss(world, { x: 120, y: 620, w: 420, term: '根', text: '回收器出发的地方：宿主最初建立的主线程，与解释器内部的注册表' });
+  const rootG = gloss(world, { x: 120, y: 620, w: 420, term: '根', text: '回收器判断「还活着」的起点：只有从它们出发能走到的对象才留着' });
   op(rootG, t10 + 0.15, t14 + 0.3, 1, 0.35);
   op([thread, registry, gtab], t10, Infinity, 1, 0.4);
   op(stack, t11 + 0.2, Infinity, 1, 0.4);
@@ -294,14 +310,14 @@ scene('gc', ({ root, s, c0 }) => {
   // ── ④ 走不到的就是垃圾（g15–g17）──
   foc(tblA, t15, t17 + 0.4 - t15);
   foc(tblB, t15, t17 + 0.4 - t15);
-  dimTo([thread, registry, gtab, mathT, watch], t16, G(18), 0.4);
+  dimTo([thread, registry, gtab, mathT, watch], t16, G(18), 0.62);   // 退到 0.62：再淡字就读不出来了
   sfx('thud', t17, { g: 0.35 });
   foc(tblA, t17 + 0.8, 1.4);
   foc(tblB, t17 + 1.0, 1.4);
 
   // ── ⑤ 弱表 watch（g18–g20）──
   const t18 = G(18), t19 = G(19), t20 = G(20), t21 = G(21);
-  dimTo([cycleC, valC], t10 + 0.2, t18, 0.35);
+  // watch 里的两个值格不再退淡：它们压在会涂成深蓝的 watch 框上，一退就压不住字了
   foc(watch, t18, t21 - t18);
   const weakLbl = name(world, 1064, 326, '弱引用', { size: 28, color: DIM });
   op(weakLbl, t19 + 0.1, t21, 1, 0.3);
@@ -342,18 +358,17 @@ scene('gc', ({ root, s, c0 }) => {
   paint(legend, [{ t: 0, ...WHITE }, { t: t21 + 0.3, ...BLACK }, { t: t22(), ...WHITE }]);
   const triG = gloss(world, { x: 120, y: 620, w: 420, term: '三色标记', text: '用白、灰、黑三色记录每个对象被访问到哪一步' });
   op(triG, t21 + 0.15, t25 + 0.3, 1, 0.35);
-  dimTo([weakLbl, cycleC, valC], t21, t28 + 0.4, 0.35);
-  dimTo([cycleC, arrT], t21, Infinity, 0.35);    // 三色演示时，这两个字段不再讲
+  dimTo([arrT], t21, Infinity, 0.62);    // 三色演示时，这个字段不再讲（退到 0.62，再淡字就读不出）
   op(chainLbl, t28 + 0.2, Infinity, 1, 0.3);
   // 一轮开始：所有对象都是白的，根被涂成灰色
   const roots = [thread, registry, gtab, mathT, watch];
   for (const e of roots) paint(e, [{ t: 0, ...WHITE }, { t: t23(), ...GRAY }, { t: t23() + 1.7, ...GRAY }, { t: t24(), ...BLACK }, { t: t24() + 1.0, ...BLACK }, { t: t25, ...WHITE }, { t: t25 + 0.3, ...GRAY }]);
   paint(tblA, [{ t: 0, ...WHITE }]);
   paint(tblB, [{ t: 0, ...WHITE }]);
-  for (const c of chain) paint(c, [{ t: 0, ...WHITE }]);
-  paint(chain[2], [{ t: 0, ...WHITE }, { t: t25 + 1.2, ...GRAY }, { t: t25 + 2.0, ...BLACK }]);
-  paint(chain[3], [{ t: 0, ...WHITE }, { t: t25 + 3.2, ...GRAY }, { t: t25 + 4.0, ...BLACK }]);
-  paint(chain[4], [{ t: 0, ...WHITE }, { t: t26 + 0.3, ...GRAY }, { t: t26 + 0.9, ...BLACK }]);
+  for (const c of chain) paint(c, [{ t: 0, ...CHAIN_W }]);
+  paint(chain[2], [{ t: 0, ...CHAIN_W }, { t: t25 + 1.2, ...GRAY }, { t: t25 + 2.0, ...BLACK }]);
+  paint(chain[3], [{ t: 0, ...CHAIN_W }, { t: t25 + 3.2, ...GRAY }, { t: t25 + 4.0, ...BLACK }]);
+  paint(chain[4], [{ t: 0, ...CHAIN_W }, { t: t26 + 0.3, ...GRAY }, { t: t26 + 0.9, ...BLACK }]);
   const rowsG = setSrc(t21 + 0.3, 'lgc.c', [
     [727, 'static l_mem propagatemark (global_State *g) {'],
     [728, '  GCObject *o = g->gray;'],
@@ -422,7 +437,7 @@ scene('gc', ({ root, s, c0 }) => {
   dimTo([tblA, tblB, ...arrCells, arrT], t29 + 0.9, Infinity, 0, 0.4);
   dimTo([eAB, eBA, cyc], t29 + 0.9, Infinity, 0, 0.4);   // 表被收走了，连线与那个圈也一并撤掉
   dimTo([chain[0], chain[1]], t29 + 0.9, Infinity, 0, 0.4);
-  dimTo([chainLbl], t28 + 0.4, Infinity, 0.35);
+  // 「对象链表」不再退淡：它是这行的说明，退淡了就压不住字了
   sfx('thud', t29 + 0.9, { g: 0.45 });
 
   // ── ⑦ 设了 __gc 的对象是个例外（g30–g33）──
@@ -660,7 +675,7 @@ scene('gc', ({ root, s, c0 }) => {
     });
     paint(sq, fr);
   });
-  const genG = gloss(world, { x: 120, y: 620, w: 420, term: '分代', text: '按对象的年龄分开回收：平时只查新近出生的对象' });
+  const genG = gloss(world, { x: 120, y: 620, w: 380, term: '分代', text: '按对象的年龄分开回收：平时只查新近出生的对象' });
   op(genG, t62 + 0.15, t65 + 0.3, 1, 0.35);
   // 版本：5.2 实验特性 → 5.3 拿掉 → 5.4 请回
   const vers = ['5.2', '5.3', '5.4'].map((v, i) => {

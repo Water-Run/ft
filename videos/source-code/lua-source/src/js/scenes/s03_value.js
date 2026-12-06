@@ -40,6 +40,14 @@ scene('value', ({ root, s, c0 }) => {
       LITE.get(e).ivs.push(...seq.filter((p) => p[0] != null));
     }
   };
+  // 某个元素此刻的状态（'n' 实心深蓝 / 'p' 浅紫 / 'w' 白底 / null 还没开始）
+  const liteState = (e, t) => {
+    const o = LITE.get(e); if (!o) return null;
+    if (!o.sorted) { o.ivs.sort((a, b) => a[0] - b[0]); o.sorted = true; }
+    let idx = -1;
+    for (let i = 0; i < o.ivs.length; i++) if (t >= o.ivs[i][0]) idx = i;
+    return idx < 0 ? null : o.ivs[idx][1];
+  };
   F((t) => {
     for (const [e, o] of LITE) {
       if (!o.sorted) { o.ivs.sort((a, b) => a[0] - b[0]); o.sorted = true; }
@@ -90,7 +98,8 @@ scene('value', ({ root, s, c0 }) => {
   appear(cmd.row, tOpen + 0.85);
 
   const AX = 1010, AW = 340, AG = 220, AY = [300, 470, 640], AH = 110;
-  const hdV = ctr(txt(world, AX, 236, '值', 'lab'), AW), hdG = ctr(txt(world, AX + AW, 236, '标签', 'lab'), AG);
+  // 列头往上提：原来贴着 250 起的深蓝格，字被格边切掉
+  const hdV = ctr(txt(world, AX, 186, '值', 'lab'), AW), hdG = ctr(txt(world, AX + AW, 186, '标签', 'lab'), AG);
   const tA = [T('v1', '先放'), T('v1', '再放字符串'), T('v1', '最后放一张表')];
   const tG = [T('v2', 'number'), T('v2', 'string'), T('v2', 'table')];
   fin(hdV, tA[0] - 0.1); fin(hdG, T('v2') - 0.1);
@@ -156,8 +165,9 @@ scene('value', ({ root, s, c0 }) => {
   const nMax = txt(world, 1450, NY + 18, 'math.maxinteger', 'lab');
   const vMax = cell(world, { x: 1450, y: NY + 52, w: 320, h: 44, text: '9223372036854775807', cls: 'nav' });
   vMax.firstChild.style.fontSize = '26px';
-  const nMin = txt(world, NX0, NY + 18, 'math.mininteger', 'lab');
-  const vMin = cell(world, { x: NX0, y: NY + 52, w: 320, h: 44, text: '-9223372036854775808', cls: 'nav' });
+  // 最小值这一侧往右挪：读入头最后停在 894–966，正压着这个标签
+  const nMin = txt(world, 1010, NY + 18, 'math.mininteger', 'lab');
+  const vMin = cell(world, { x: 1010, y: NY + 52, w: 320, h: 44, text: '-9223372036854775808', cls: 'nav' });
   vMin.firstChild.style.fontSize = '26px';
   const dotW = h('div', 'abs', world); px(dotW, NX1 - 36, NY - 36, 72, 72);
   const dot = cell(dotW, { x: 0, y: 0, w: 72, h: 72, cls: 'solid' });
@@ -257,6 +267,21 @@ scene('value', ({ root, s, c0 }) => {
   const tt = tags[0];
   const valSpan = slots[0].firstChild;
   valSpan.className = 'v plate'; valSpan.style.padding = '2px 14px';
+  // 值本身另画一个元素，压在八个字节格之上（DOM 在字节格之后）；
+  // 它自带一小块不透明底板（原来 .plate 的做法）：盖住格线，
+  // 否则白字正落在两格之间的白缝上，字会被断开
+  const valText = cell(world, { x: 1090, y: 250, w: 48, h: 52, text: '' });
+  valText.style.border = 'none';
+  valText.firstChild.style.fontSize = '44px';
+  keyed(valSpan).at(t17 + 0.8, { html: '' });          // 旧的字让位给字节格上的新字
+  keyed(valText.firstChild).at(t17 + 0.8, { html: '1' });
+  F((t) => {
+    const st = liteState(valCells[0], t);
+    const fg = st === 'n' ? '#FFFFFF' : st === 'p' ? '#000080' : '#000000';
+    const bg = st === 'n' ? '#000080' : st === 'p' ? '#D0D0FF' : '#FFFFFF';
+    if (valText.firstChild.style.color !== fg) valText.firstChild.style.color = fg;
+    if (valText.style.backgroundColor !== bg) valText.style.backgroundColor = bg;
+  });
   to(slots[0], t17 + 0.15, { left: 900, top: 250, width: 428, height: 52, duration: 0.8, ease: 'power3.inOut' });
   to(xLab, t17 + 0.15, { x: -62, y: -176, duration: 0.8, ease: 'power3.inOut' });
   to(tt, t17 + 0.15, { left: 1356, top: 250, width: 50, height: 52, duration: 0.8, ease: 'power3.inOut' });
@@ -291,7 +316,7 @@ scene('value', ({ root, s, c0 }) => {
   const mWho = [0, 1, 2, 0, 1, 0, 1, 2];
   mChips.forEach((c) => { fin(c, mT[0] - 0.1, 0.2); fout(c, Tend('v19') + 0.05, 0.2); });
   mTurn.forEach((t, k) => mChips.forEach((c, i) => lite(c, [[t, i === mWho[k] ? 'n' : 'w']])));
-  keyed(valSpan).at(mT[0] - 0.15, { html: '' }).at(Tend('v19') + 0.05, { html: '1' });
+  keyed(valText.firstChild).at(mT[0] - 0.15, { html: '' }).at(Tend('v19') + 0.05, { html: '1' });
   hl(codeC1.rows[1], mT[0] - 0.1, mT[1] - 0.05);
   hl(codeC1.rows[4], mT[1] - 0.05, mT[2] - 0.05);
   hl(codeC1.rows[5], mT[2] - 0.05, Tend('v19') + 0.3);
@@ -306,7 +331,7 @@ scene('value', ({ root, s, c0 }) => {
   hl(codeC2.rows[1], T('v20'), T('v21') - 0.05);
   // 合在一起叫标签值
   lite([...valCells, tt], T('v21'), T('v22') - 0.5, { after: 'hl' });
-  const gl = gloss(world, { x: 900, y: 436, w: 720, term: '标签值', text: '一个值本身，加上说明它是哪种类型的标签。' });
+  const gl = gloss(world, { x: 900, y: 472, w: 720, term: '标签值', text: '一个值本身，加上说明它是哪种类型的标签。' });
   fin(gl, T('v21', '叫作'), 0.4);
   const bTV = brk(world, { x: 900, y: 316, w: 506, text: 'TValue', below: true, color: 'ink', cls: 'ink' });
   fin(bTV, T('v21', '类型名'), 0.3);
@@ -383,8 +408,9 @@ scene('value', ({ root, s, c0 }) => {
   lite(rowsT[7].r, [[T('v29', '停下'), 'p'], [T('v29', '醒来'), 'n']]);
   // userdata：C 一侧的数据；thread：能停下、也能醒来
   const uy = LY + 6 * LH, ty = LY + 7 * LH + 20;
-  const cBox = cell(world, { x: 560, y: uy - 4, w: 170, h: 100, text: 'C', cls: 'c' });
-  cBox.firstChild.style.fontSize = '38px';
+  // 这一块只对齐 userdata 那一行：原来高 100，压住了下面 thread 那一行
+  const cBox = cell(world, { x: 560, y: uy, w: 170, h: 40, text: 'C', cls: 'c' });
+  cBox.firstChild.style.fontSize = '30px';
   const wC = wire(ov, [556, uy + 20], [288, uy + 20], { color: 'ink', w: 2.5 });
   // C 一侧那个块：先砸进来（深蓝，正在讲），「存放」时连线从它拉向 userdata 那一行
   slam(cBox, T('v28', 'C'), { from: 1.1, d: 0.05 }); sfx('pop', T('v28', 'C') + 0.05, { g: 0.4 });
@@ -445,7 +471,7 @@ scene('value', ({ root, s, c0 }) => {
   const tB37 = T('v37', '布尔'), tN37 = T('v37', 'nil'), tD37 = T('v37', '单凭');
   keyed(ttSpan).at(tB37, { html: '01' }).at(tN37, { html: '00' }).at(tD37, { html: '11' });
   keyed(read.firstChild).at(tB37, { html: 'false' }).at(tN37, { html: 'nil' }).at(tD37, { html: 'true' });
-  keyed(valSpan).at(T('v37') - 0.1, { html: '' });
+  keyed(valText.firstChild).at(T('v37') - 0.1, { html: '' });
   lite(tt, T('v37'), T('v38') - 0.1, { after: 'hl' });
   lite(rowsT[1].r, tB37 - 0.05, tN37 - 0.05, { after: 'hl' });
   lite(rowsT[0].r, tN37 - 0.05, tD37 - 0.05, { after: 'hl' });
@@ -470,7 +496,7 @@ scene('value', ({ root, s, c0 }) => {
   hudFile(t41, 'c04_value.lua');
   vanish(pSa, T('v41') - 0.05);
   const tStr = T('v41', '字符串'), tTab = T('v41', '又换成表');
-  keyed(valSpan).at(T('v41') - 0.1, { html: '1' }).at(tStr, { html: '' });
+  keyed(valText.firstChild).at(T('v41') - 0.1, { html: '1' }).at(tStr, { html: '' });
   keyed(ttSpan).at(T('v41') - 0.1, { html: '03' }).at(tStr, { html: '44' }).at(tTab, { html: '45' });
   keyed(read.firstChild).at(T('v41') - 0.1, { html: 'integer' }).at(tStr, { html: 'string' }).at(tTab, { html: 'table' });
   const pSb = wire(ov, [1114, 302], [1120, 658], { color: 'navy', w: 3 }), pT = wire(ov, [1114, 302], [1485, 628], { color: 'navy', w: 3 });
@@ -484,7 +510,7 @@ scene('value', ({ root, s, c0 }) => {
   lite(tt, T('v43', '标签') - 0.1, tI43, { after: 'hl' });
   lite(valCells, T('v43', '内容') - 0.1, tP43, { after: 'hl' });
   vanish(pT, tI43);
-  keyed(valSpan).at(tI43, { html: '1' }).at(tP43, { html: '' });
+  keyed(valText.firstChild).at(tI43, { html: '1' }).at(tP43, { html: '' });
   keyed(ttSpan).at(tI43, { html: '03' }).at(tP43, { html: '45' });
   keyed(read.firstChild).at(tI43, { html: 'integer' }).at(tP43, { html: 'table' });
   const pTc = wire(ov, [1114, 302], [1485, 628], { color: 'navy', w: 3 });
@@ -530,7 +556,7 @@ scene('value', ({ root, s, c0 }) => {
 
   // ── G：字符串驻留（v47–v62）──
   const t47 = T('v47') - 0.25;
-  [...oT.all, ...oS.all, allgc, pT2, w1, w2, ...valCells, ...padCells, tt, read, xLab, bV, bT, bP, slots[0]].forEach((e) => fout(e, t47));
+  [...oT.all, ...oS.all, allgc, pT2, w1, w2, ...valCells, ...padCells, tt, read, xLab, bV, bT, bP, slots[0], valText].forEach((e) => fout(e, t47));
   fout(codeF.el, t47);
   keyed(fName).at(t47, { html: 'lstring.c', cls: 'abs lab ink' });
   hudFile(t47, 'lstring.c');
@@ -608,7 +634,7 @@ scene('value', ({ root, s, c0 }) => {
   lite(bk, tScan + scanStep * bk.length, T('v53') - 0.1, { after: 'hl' });
   lite(bk[3], tF - 0.1, T('v53') - 0.1);
   hl(codeG1.rows[3], T('v52', '全局') - 0.1, T('v53') - 0.1); hl(codeG1.rows[4], T('v52', '全局') - 0.1, T('v53') - 0.1);
-  const found = mono(1450, 196, '找到', 28, 'navy');
+  const found = mono(1484, 196, '找到', 28, 'navy');
   lite([tHn, tData], T('v53'), Tend('v53') + 0.3, { after: 'hl' }); fin(found, T('v53', '一模一样'), 0.3);
   [7, 8, 9].forEach((i) => hl(codeG1.rows[i], T('v53'), T('v53', '就用') - 0.1)); hl(codeG1.rows[10], T('v53', '就用') - 0.1, Tend('v53') + 0.3);
   const gl2 = gloss(world, { x: 1090, y: 800, w: 760, term: '驻留', text: '内容相同的短字符串，在全局字符串表里只留一个对象。' });

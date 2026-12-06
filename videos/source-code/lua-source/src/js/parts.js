@@ -27,24 +27,50 @@ function h2(parent, x, y, text, o = {}) {
   return e;
 }
 
-// 高亮：给元素垫一层实心深蓝的底（「此刻正在讲」），亮起与退回都带过渡。hl(元素, 起, 止, { d, out })
+// 高亮：给元素垫一层实心深蓝的底（「此刻正在讲」）。hl(元素, 起, 止)；第四个参数（{ d, out }）已不再使用，保留只为兼容旧调用。
 // 元素须是定位元素（.abs / .row / .cell / .disc / .out），文字由各部件包成定位的 span 压在底上。
-// 深蓝底上文字要反白：条亮到一半时给元素加 .hlon（见 style.css），条退到一半时摘掉。
+// 条与文字反白（.hlon，见 style.css）必须同帧切换：条自己淡入淡出的半路会出现「白字压半透明深蓝」（2~4:1）
+// 或「深蓝字压正在退的深蓝带」（同色压同色），两种都不合格。所以条整块出现、整块消失，不再淡变。
+// 宿主（自己与祖先）的累计不透明度不到 0.6 时先不亮带：那时底色还压不住字。
+// 同一元素多次高亮取各时间窗的并集；状态只由 t 决定（引擎先 seek 时间线再跑 F()，这里读到的是当帧的不透明度）。
 // 浅紫（--hl）留给「已经讲过 / 相关的一处」，不再表示「此刻正在讲」：预览的像素静止门槛只认大面积的深色变化。
-function hl(el, t0, t1 = Infinity, o = {}) {
+function hl(el, t0, t1 = Infinity) {
   if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
-  const b = el._bar, out = o.out || 0.4;
-  fromTo(b, t0, { opacity: 0 }, { opacity: 1, duration: o.d || 0.25, ease: 'power1.out' });
-  if (t1 !== Infinity) to(b, t1, { opacity: 0, duration: out, ease: 'power1.in' });
-  bandOn(el, t0, t1, out);
+  const w = el._barw || (el._barw = []);
+  w.push([t0, t1]);
+  if (w.length === 1) {
+    const b = el._bar;
+    F((t) => {
+      let on = false;
+      for (const [a, c] of w) if (t >= a && t < c) { on = true; break; }
+      if (on && effOp(el) < 0.6) on = false;
+      if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
+      const ov = on ? '1' : '0';
+      if (b.style.opacity !== ov) b.style.opacity = ov;
+    });
+  }
   return el;
 }
-// 与 hl() 配套：自己画高亮条的场合（条不在 hl() 里）也要给文字所在的元素加 .hlon。bandOn(元素, 起, 止, 退回时长)
-// 同一个元素多次高亮时取各时间窗的并集，状态只由 t 决定。
-function bandOn(el, t0, t1 = Infinity, out = 0.4) {
+// 累计不透明度（自己与祖先相乘）：宿主还没显实时不能亮带。
+function effOp(el) {
+  let o = 1;
+  for (let n = el; n && n.id !== 'stage'; n = n.parentElement) {
+    const v = parseFloat(n.style.opacity);
+    if (!isNaN(v)) o *= v;
+  }
+  return o;
+}
+// 与 hl() 配套：自己画高亮条的场合（条不在 hl() 里）也要给文字所在的元素加 .hlon。bandOn(元素, 起, 止)
+// 窗口就是 [起, 止)：文字反白与条同帧，不再留「条亮到一半才反白 / 条退到一半才摘掉」的错位；
+// 宿主累计不透明度不到 0.6 时先不反白（那时条还压不住字）。同一个元素多次高亮取各时间窗的并集，状态只由 t 决定。
+function bandOn(el, t0, t1 = Infinity) {
   const w = el._hlw || (el._hlw = []);
-  w.push([t0 + 0.1, t1 === Infinity ? Infinity : t1 + out * 0.7]);
-  if (w.length === 1) F((t) => { const on = w.some(([a, b]) => t >= a && t < b); if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); } });
+  w.push([t0, t1]);
+  if (w.length === 1) F((t) => {
+    let on = w.some(([a, b]) => t >= a && t < b);
+    if (on && effOp(el) < 0.6) on = false;
+    if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
+  });
   return el;
 }
 // 退淡 / 恢复：dim(元素, 起, 止, 透明度)。同一元素不要再叠别的透明度补间。

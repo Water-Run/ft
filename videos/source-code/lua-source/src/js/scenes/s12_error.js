@@ -37,29 +37,27 @@ scene('error', ({ root, s, c0 }) => {
     c.el.querySelectorAll('.cm').forEach((e) => { e.style.color = KEY; });
     return c;
   };
-  /* 高亮条的不透明度只由 t 算出：同一根条可以被多次点亮，任意 seek 的结果都一样（不用 to()，它的起点取「上一次渲染时的样子」） */
+  /* 高亮条只由 t 算出：同一根条可以被多次点亮，任意 seek 的结果都一样（不用 to()，它的起点取「上一次渲染时的样子」）。
+     条整块出现、整块消失，与文字反白（bandOn）同帧：条淡入淡出的半路是「白字压半透明深蓝」或「深色字压正在亮的深蓝」，
+     两种都读不出。host 是压在这根条上的那个元素：它自己还没显实（累计不透明度不到 0.6）时先不亮条。 */
   const BARS = new Map();
-  const barWin = (el, t0, t1 = Infinity, o = {}) => {
+  const barWin = (el, t0, t1 = Infinity, host = null) => {
     if (!BARS.has(el)) BARS.set(el, []);
-    BARS.get(el).push([t0, t1, o.d || 0.25, o.out || 0.4]);
+    BARS.get(el).push([t0, t1, host]);
     return el;
   };
   F((t) => {
     for (const [el, wins] of BARS) {
-      let k = 0;
-      for (const [a, b, din, dout] of wins) {
-        if (t <= a) continue;
-        const u = Math.min(1, (t - a) / din);                                              /* 亮起：power1.out */
-        const w = (b === Infinity || t <= b) ? 0 : Math.min(1, (t - b) / dout);             /* 退回：power1.in */
-        k = Math.max(k, Math.min(1 - (1 - u) * (1 - u), 1 - w * w));
-      }
-      el.style.opacity = k.toFixed(3);
+      let on = false;
+      for (const [a, b, host] of wins) if (t >= a && t < b) { on = !host || effOp(host) >= 0.6; break; }
+      const ov = on ? '1' : '0';
+      if (el.style.opacity !== ov) el.style.opacity = ov;
     }
   });
   /* 高亮条与行并列（不插进行内）：一行仍算一段文字 */
   const hlC = (row, t0, t1 = Infinity, o = {}) => {
     if (!row._sb) { const b = h('i', 'bar', row.parentNode); row.parentNode.insertBefore(b, row.parentNode.firstChild); /* 垫条排在所有行之前，行（定位元素）才画在条上面 */ b.style.top = row.offsetTop + 'px'; b.style.bottom = 'auto'; b.style.height = row.offsetHeight + 'px'; row._sb = b; }
-    barWin(row._sb, t0, t1, o);
+    barWin(row._sb, t0, t1, row);
     bandOn(row, t0, t1, o.out || 0.4);          /* 条亮着时行号与代码反白，否则深色字压深蓝底读不出 */
   };
 
@@ -77,7 +75,7 @@ scene('error', ({ root, s, c0 }) => {
     return { el: f, bar, kind };
   };
   const hlF = (fr, t0, t1 = Infinity, o = {}) => {
-    barWin(fr.bar, t0, t1, o);
+    barWin(fr.bar, t0, t1, fr.el);
     bandOn(fr.el, t0, t1, o.out || 0.4);        /* 帧名反白 */
   };
   const go = (fr, t, i, d = 0.6) => to(fr.el, t, { top: fy(i) + 'px', duration: d, ease: 'power2.inOut' });
@@ -173,7 +171,7 @@ scene('error', ({ root, s, c0 }) => {
     return { el: f, rs };
   };
   const hlB = (row, t0, t1 = Infinity, o = {}) => {
-    barWin(row.bar, t0, t1, o);
+    barWin(row.bar, t0, t1, row.r);
     bandOn(row.r, t0, t1, o.out || 0.4);        /* 框里的行反白 */
   };
   const t8 = T('f8') - 0.35, t8a = T('f8', 'try') - 0.15, t8b = T('f8', 'catch') - 0.15;
@@ -214,7 +212,7 @@ scene('error', ({ root, s, c0 }) => {
   pop(pillC, t10k + 0.1, { from: 1.25, g: 0.4 });
   fadeIn(DC, t10v, { d: 0.35 }); wireIn(PC, t10v + 0.1, 0.6);
   const t11 = T('f11');
-  const gl11 = gloss(world, { x: 600, y: 510, w: 1180, term: '待关闭变量', text: '用 <close> 标出的局部变量，离开作用域时 __close 被调用' });
+  const gl11 = gloss(world, { x: 600, y: 514, w: 1180, term: '待关闭变量', text: '用 <close> 标出的局部变量，离开作用域时 __close 被调用' });
   fadeIn(gl11, t11 + 0.25, { d: 0.35 });
   pulse(pillC, T('f11', '待关闭') - 0.1, 1.15, 0.5);
   pop(v54, T('f11', '5.4') - 0.1, { from: 1.2, g: 0.3 });
@@ -226,7 +224,7 @@ scene('error', ({ root, s, c0 }) => {
   const t13c = T('f13', 'close') - 0.25;
   wireIn(callC, t13c, 0.4); pulse(DC, t13c + 0.4, 1.12, 0.5); sfx('blip', t13c, { g: 0.3 });
   pulse(failC, T('f13', '手里') - 0.1, 1.15, 0.45);
-  const tmC = term(world, { x: 600, y: 560, w: 900, size: 40 });
+  const tmC = term(world, { x: 600, y: 584, w: 900, size: 40 });
   const oC1 = tmC.out(tabs(OUT[1]), T('f13', 'fail') - 0.1);
   hl(oC1, T('f13', 'fail') - 0.1, T('f13', 'fail') + 1.0);    /* 真实回显：closing fail */
   const t13r = Tend('f13') - 0.55;
@@ -238,7 +236,7 @@ scene('error', ({ root, s, c0 }) => {
   /* ── 第三段（f14–f19）：控制直接回到 pcall；ldo.c 用的是 setjmp / longjmp ── */
   const t14 = T('f14') - 0.3, t14a = t14 + 0.65;
   [pillC, v54, gl11].forEach((e) => fade(e, t14 - 0.2, 0.25));
-  [codeC.el, DC, PC, failC, thrC, callC, catC, Fpr.el].forEach((e) => fade(e, t14, 0.3));
+  [codeC.el, DC, PC, failC, thrC, callC, catC, Fpr.el, tmC.el].forEach((e) => fade(e, t14, 0.3));   /* 上一段的终端回显随段收走 */
   go(Fpc, t14, 1); go(Fan, t14, 2); go(Fer, t14, 3, 0.5);
   cam.to(t14, { x: 400, y: 468, z: 1.4 }, { d: 1.2 });                          /* 推近调用栈：它长深了 */
   [Ff, Fg, Fc, Fh].forEach((fr, k) => fadeIn(fr.el, t14a + k * 0.3, { d: 0.3 }));
@@ -253,6 +251,7 @@ scene('error', ({ root, s, c0 }) => {
   run(LD, Tend('f15') - 0.9, 0.7);
   const t16c = T('f16', 'C') - 0.2;
   dimTo(Fc.el, t16c, 1); pulse(Fc.el, t16c + 0.1, 1.06, 0.5); pulse(Fer.el, t16c + 0.35, 1.06, 0.5);
+  hlF(Fc, t16c, T('f17') - 0.3);            /* 「这几层里可能有 C 函数」：那一层整块亮起（成块变化，像素闸门才认） */
   const gl16 = gloss(world, { x: 600, y: 420, w: 300, term: '异常', text: '出错时沿调用栈向外传的控制流。C 语言没有它' });
   fadeIn(gl16, T('f16') + 0.3, { d: 0.35 });
   const t17 = T('f17');
@@ -266,7 +265,7 @@ scene('error', ({ root, s, c0 }) => {
   const axL = sans(world, 700, 392, 'C 程序的执行', { color: DIM });
   const axis = path(ov, 'M780,440 L780,780', 'rule', { w: 3, arrow: false });
   const pin = svg('path', { d: 'M780,504 L796,520 L780,536 L764,520 Z', fill: INK }, ov);
-  const pinL = mono(world, 816, 504, 'setjmp', { size: 28, color: INK });
+  const pinL = mono(world, 826, 452, 'setjmp', { size: 28, color: INK });
   const tick1 = path(ov, 'M764,660 L796,660', 'rule', { w: 3, arrow: false });
   const tick2 = path(ov, 'M764,720 L796,720', 'rule', { w: 3, arrow: false });
   const deepL = sans(world, 606, 676, '更深的调用', { color: DIM });
@@ -277,7 +276,7 @@ scene('error', ({ root, s, c0 }) => {
   hlC(codeM.rows[0], t17k, t17s - 0.1);          /* ISO C：用标准库的两个函数 */
   hlC(codeM.rows[2], t17s, t17l - 0.1); hlC(codeM.rows[1], t17l, T('f18') - 0.2);
   const t18p = T('f18', '记下') - 0.2;
-  hlC(codeM.rows[2], t18p, T('f19') - 0.2);
+  hlC(codeM.rows[2], T('f18', '此刻') - 0.1, T('f19') - 0.2);   /* 说到「此刻所在的位置」再亮 setjmp 那一行：整句中间留一次成块变化 */
   pop(pin, t18p, { from: 1.5, g: 0.4 }); fadeIn(pinL, t18p + 0.15, { d: 0.3 });
   pulse(pin, T('f18', '此刻') - 0.1, 1.4, 0.5); pulse(pinL, T('f18', '位置') - 0.1, 1.15, 0.5);
   const t19d = T('f19', '更深') - 0.2, t19j = T('f19', '一步') - 0.2;
@@ -306,7 +305,7 @@ scene('error', ({ root, s, c0 }) => {
   const tab = h('div', 'abs', world); px(tab, 106, fy(3) + 6, 12, FH - 12); tab.style.background = INK;   /* 跳转点所在的帧：左侧的黑书签 */
   pop(tab, t21b, { from: 1.5, g: 0.4 });
   hlF(Fd2, t21b + 0.1, t21c - 0.1); hlF(Fd2, t21c, T('f23') - 0.3);
-  const gl21 = gloss(world, { x: 600, y: 510, w: 1180, term: '跳转点', text: 'setjmp 在 C 栈上记下的位置，longjmp 一步跳回这里' });
+  const gl21 = gloss(world, { x: 600, y: 514, w: 1180, term: '跳转点', text: 'setjmp 在 C 栈上记下的位置，longjmp 一步跳回这里' });
   fadeIn(gl21, t21b + 0.5, { d: 0.35 });
   hlC(codeE1.rows[4], t21c, T('f22') - 0.3);
   dimTo(codeE1.rows[4], T('f22') - 0.1, 0.3);
@@ -319,7 +318,7 @@ scene('error', ({ root, s, c0 }) => {
   css(pvB, { border: '2px dashed ' + ORBIT, background: PAGE, font: '400 28px/86px ' + SANS, color: DIM, textAlign: 'center', boxSizing: 'border-box' }); pvB.textContent = '上一个跳转点';
   const wL = wire(ov, [814, 715], [924, 715], { color: 'navy', w: 3 });
   const wP = wire(ov, [1104, 715], [1224, 715], { color: 'navy', w: 3 });
-  const lEj = mono(world, 796, 636, 'errorJmp', { size: 28 }), lPv = mono(world, 1094, 636, 'previous', { size: 28 });
+  const lEj = mono(world, 816, 620, 'errorJmp', { size: 28 }), lPv = mono(world, 1094, 636, 'previous', { size: 28 });
   fadeIn(DL, t22 - 0.3, { d: 0.35 });
   pulse(DL, T('f22', '解释器') - 0.1, 1.08, 0.5);
   dimTo(codeE1.rows[3], t22a - 0.3, 1); hlC(codeE1.rows[3], t22a, t22b - 0.1);
@@ -411,7 +410,8 @@ scene('error', ({ root, s, c0 }) => {
   pulse(DClo, t29c + 0.35, 1.1, 0.45); sfx('tick', t29c + 0.35, { g: 0.4 });
   [stLbl, ...strip3].forEach((e) => dimTo(e, t29c + 0.3, 0.3));
   const t30 = T('f30') - 0.3, t30c = T('f30', 'close') - 0.3;
-  [stLbl, ...strip3, DClo].forEach((e) => dimTo(e, t30, 0.3));
+  // stLbl 与 strip3 在 t29c + 0.3 已经压到 0.3：这里只压 DClo（同一个不透明度上再叠一条压暗，倒着渲染会读回上一条的值）
+  dimTo(DClo, t30, 0.3);
   const pillD = pillAt(1180, 612, 'res <close>', 230);
   const DD2 = disc(world, { x: 1492, y: 560, d: 140, text: '__close' });
   const wPD = wire(ov, [1414, 640], [1488, 640], { color: 'navy', w: 3 });
@@ -463,7 +463,7 @@ scene('error', ({ root, s, c0 }) => {
   const t34 = T('f34') - 0.35, t34c = T('f34', 'close') - 0.25, t34n = T('f34', '同样') - 0.25, t34a = T('f34') + 0.25;
   [capG, codeG1.el, codeG2.el].forEach((e) => fade(e, t34, 0.3));
   HUD.push([t34, 'lfunc.c']);
-  const codeL = cb(600, 190, 1150, 'c', [
+  const codeL = cb(600, 190, 1280, 'c', [
     [233, '    StkId tbc = L->tbclist.p;  /* get variable index */'],
     [234, '    poptbclist(L);  /* remove it from list */'],
     [235, '    prepcallclosemth(L, tbc, status, yy);  /* close variable */']]);

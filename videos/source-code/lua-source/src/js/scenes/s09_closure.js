@@ -31,6 +31,15 @@ scene('closure', ({ root, s, c0 }) => {
       el.style.opacity = cv.toFixed(3);
     }
   });
+  // 累计不透明度（自己与祖先相乘）：宿主还没实起来时不能亮带
+  const effOp = (el) => {
+    let o = 1;
+    for (let n = el; n && n.id !== 'stage'; n = n.parentElement) {
+      const v = parseFloat(n.style.opacity);
+      if (!isNaN(v)) o *= v;
+    }
+    return o;
+  };
   // 「正在讲的那一项」：整项变蓝加粗（加在元素上，扫描器看得见）
   const cur = (el, t0, t1) => {
     to(el, t0, { color: NAVY, fontWeight: 700, duration: 0.2, ease: 'power1.out' });
@@ -70,7 +79,28 @@ scene('closure', ({ root, s, c0 }) => {
   };
   // 「此刻正在讲」：一条实心深蓝的带子垫在正在讲的那一行上（深蓝底 + 白字），跟着旁白落到它此刻指的那一行。
   // 整行带子 1676×45 ≈ 24‰，换一行就是一次够得着门槛的大变化。
-  const bandEl = (el, t0, t1) => hl(el, t0, t1, { d: 0.22, out: 0.3 });
+  // 带与文字同帧切换：带一出现文字立刻转白，带一退文字立刻转回深蓝 ——
+  // 带自己淡入淡出的半路会出现「白字压半透明深蓝」（对比度 2~4:1）或「深蓝字压正在退的深蓝带」（同色压同色）。
+  // 宿主累计不透明度不到 0.6 时先不亮带：那时底色还压不住字。
+  // 同一行先后被讲到多次：所有时段取并集（否则后一次登记会盖掉前一次，那一段就没有高亮）
+  const BW = new Map();
+  const bandEl = (el, t0, t1) => {
+    if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
+    if (!BW.has(el)) {
+      BW.set(el, []);
+      const b = el._bar;
+      F((t) => {
+        let w = false;
+        for (const [a, c] of BW.get(el)) if (t >= a && t < c) { w = true; break; }
+        const on = w && effOp(el) >= 0.6;
+        if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
+        const o = on ? '1' : '0';
+        if (b.style.opacity !== o) b.style.opacity = o;
+      });
+    }
+    BW.get(el).push([t0, t1 === undefined ? Infinity : t1]);
+    return el;
+  };
   const band = (key, row, t0, t1) => bandEl(B[key].rows[row], t0, t1);
   const ins = (n) => V.runs[1].out.find((l) => l.startsWith('\t' + n + '\t')).replace(/\t/g, '    ');
   mk('lua1', V.src.slice(1, 4).map((t) => [null, t]), 'lua', false);
@@ -98,9 +128,9 @@ scene('closure', ({ root, s, c0 }) => {
   const fkf = keyed(fileLab);
   const panel = (key, tIn, tOut, file) => {
     const b = B[key];
-    op(b.el, tIn, 1, 0.4);
-    // 退场比进场快：旧代码块先退到后面，新代码块才亮起来，两块字不会叠在一起
-    if (tOut != null) op(b.el, tOut, 0, 0.28);
+    // 旧代码块先退干净，新代码块才淡进来（两者错开 0.30 秒）：两块字不会叠在一起
+    op(b.el, tIn - 0.02, 1, 0.30);
+    if (tOut != null) op(b.el, tOut - 0.32, 0, 0.30);
     fkf.at(tIn, { html: file });
     if (tOut != null) fkf.at(tOut, { html: '' });
   };
@@ -343,7 +373,8 @@ scene('closure', ({ root, s, c0 }) => {
   setCell(5, T('u10'), 'i = 3');
 
   // u21：三个闭包各带一份上值，逐个标出
-  const uvTags = [0, 1, 2].map((k) => { const e = lab(CL_X[k] + 18, 742, '上值', 'lab navy', 28); op(e, 0, 0); return e; });
+  // 标签放在上值圆盘的右上方空档：不压圆盘里的数字（1、2、3），也不跨在圆盘的边上
+  const uvTags = [0, 1, 2].map((k) => { const e = lab(CL_X[k] + 92, 640, '上值', 'lab navy', 28); op(e, 0, 0); return e; });
   uvTags.forEach((e, k) => { op(e, T('u21') + 0.8 + k * 1.4, 1, 0.35); op(e, T('u22') + 0.2, 0, 0.35); });
 
   // ═══════════════════════════════════════════════════════
@@ -403,7 +434,7 @@ scene('closure', ({ root, s, c0 }) => {
   band('upv2', 0, T('u21'), T('u21') + 1.68);              // u21：链表上的每一个都是上值
   band('upv2', 3, T('u21') + 1.68, T('u21') + 3.58);       // u21 尾：捕获的那份外层变量
   band('upv2', 0, T('u21') + 3.58, T('u22'));              // u21 尾：上值串在链表上
-  glossAt(T('u21'), T('u24'), '上值', '一个函数用到的、定义在外层作用域里的局部变量；对这个函数来说它是被捕获的变量。');
+  glossAt(T('u21'), T('u24'), '上值', '闭包捕获的外层局部变量；外层函数返回后，闭包仍能读写它。');
   lite([uvFor[0].u.el, uvFor[1].u.el, uvFor[2].u.el], T('u21'), T('u24'), { d: 0.3 });
   // u9 之后：终端的回显说完了，退到后面，把右列让给注解
   op(tm.el, T('u9') + 0.6, 0.45, 0.6);
@@ -425,9 +456,10 @@ scene('closure', ({ root, s, c0 }) => {
   band('singB', 3, T('u24') + 1.3, T('u25') + 0.6);         // u24 尾/u25：是局部变量还是上值
   band('singB', 4, T('u25') + 0.6, T('u25') + 2.13);        // u25：0 号上值，来自外层的寄存器
   band('singB', 3, T('u25') + 2.13, T('u26'));              // u25 尾：是局部变量还是上值
-  const uvNote = lab(318, 623, '0 号上值', 'lab navy', 28);
+  // 标签挪到引线上方 47px：引线是 y=637 那条横线，标签不再压在线上
+  const uvNote = lab(350, 556, '0 号上值', 'lab navy', 28);
   show(uvNote, T('u25'), 1, 0.3);
-  const uvArrow = path(ov, 'M430,637 L453,637', 'navy', { w: 2.5 });
+  const uvArrow = path(ov, 'M438,590 L456,608', 'navy', { w: 2.5 });
   show(uvArrow, T('u25') + 0.1, 1, 0.3);
   op(uvNote, T('u27'), 0, 0.3);
   op(uvArrow, T('u27'), 0, 0.3);
@@ -621,6 +653,7 @@ scene('closure', ({ root, s, c0 }) => {
   uvFor.forEach((o) => { op(o.c.el, T('u48') - 0.2, 0, 0.3); op(o.ld, T('u48') - 0.2, 0, 0.3); op(o.u.el, T('u48') - 0.2, 0, 0.3); });
   closB.forEach((c, k) => { op(c.el, T('u48') - 0.2, 0, 0.3); op(linkB[k], T('u48') - 0.2, 0, 0.3); });
   op(loopBrk, T('u48') - 0.2, 0, 0.3);
+  op(heapLab, T('u48') - 0.2, 0, 0.3);   // 闭包退场后，这个标签不留成孤零零的一行字
   op(chainLab, T('u48') - 0.2, 0, 0.3);
   op(stFrame, T('u48') - 0.2, 0, 0.3);
   op(uvWhile.el, T('u48') - 0.2, 0, 0.4);
@@ -664,7 +697,7 @@ scene('closure', ({ root, s, c0 }) => {
   dimRows('mf', [0, 1, 2], T('u51') + 0.8);
   band('mf', 0, T('u51'), T('u51') + 1.26);                // u51：给主函数造一个 0 号上值
   band('mf', 2, T('u51') + 1.26, T('u52'));                // u51 尾：env->idx = 0
-  glossAt(T('u51', 'env') - 0.3, T('u52') + 1.4, '_ENV', '主函数带的 0 号上值；全局表就装在里面，名字按它的字段查找。');
+  glossAt(T('u51', 'env') - 0.3, T('u52') + 1.4, '_ENV', '全局名字查找用的词法环境；主函数把它当作 0 号上值带着，全局表就装在里面。');
   panel('load', T('u52'), T('u57'), 'lapi.c');
   dimRows('load', [0, 3, 4, 5], T('u52') + 0.8);
   band('load', 0, T('u52'), T('u52') + 1.82);               // u52：这个函数有没有上值
@@ -695,7 +728,7 @@ scene('closure', ({ root, s, c0 }) => {
   // u56：默认环境表与创建它的函数共用 —— 亮出这张全局表和表里的字段（navy = Lua 一侧的值）
   to(gtBox, T('u56') + 0.7, { backgroundColor: NAVY, duration: 0.35, ease: 'power1.out' });
   to(gtField, T('u56') + 1.5, { backgroundColor: NAVY, color: PAGE, duration: 0.35, ease: 'power1.out' });
-  panel('bvar', T('u57'), T('u61'), 'lparser.c');
+  panel('bvar', T('u57'), null, 'lparser.c');   // 留到本章结束：末帧右上是实内容
   op(envNote, T('u54'), 0, 0.35);
   dimRows('bvar', [0, 2, 3, 4, 5], T('u57') + 0.8);
   band('bvar', 2, T('u57'), T('u57') + 1.69);               // u57：global 声明管住这一段作用域
@@ -717,12 +750,12 @@ scene('closure', ({ root, s, c0 }) => {
   show(nameLink, T('u58') + 0.2, 1, 0.35);
   sfx('blip', T('u58', 'global'), { g: 0.45 });
   const errMark = svg('svg', { width: 48, height: 48, viewBox: '0 0 48 48', style: 'position:absolute;display:block' }, world);
-  px(errMark, 1021, 780);
+  px(errMark, 930, 660);
   svg('path', { d: 'M6,6 L42,42 M42,6 L6,42', stroke: RED, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, errMark);
   op(errMark, 0, 0);
   show(errMark, T('u60'), 1, 0.3);
   op(nameLink, T('u60'), 0, 0.3);
-  const errLab = lab(1090, 620, '报错', 'lab ink', 28);
+  const errLab = lab(900, 596, '报错', 'lab ink', 28);
   show(errLab, T('u60') + 0.8, 1, 0.35);
   keyed(errLab).at(T('u60') + 1.9, { html: '未声明就报错' });
   const beforeLab = lab(620, 636, '报错在改写之前', 'lab navy', 28);
@@ -733,9 +766,9 @@ scene('closure', ({ root, s, c0 }) => {
   op(nameBox, T('u61'), 0, 0.35);
   op(errMark, T('u61') + 0.4, 0, 0.3);
   op(errLab, T('u61') + 0.8, 0, 0.35);
-  op(v52Lab, T('u61') + 1.2, 0, 0.35);
-  op(v51Lab, T('u61') + 1.6, 0, 0.35);
-  [mainDisc, envDisc, gtBox, gtField, l1, l2, envNote, env51].forEach((e) => op(e, T('u61') + 2.0, 0, 0.4));
+  // u61 末帧：主画面（函数原型的代码 + 全局表那张图）留着，结论叠在上面
+  const endLab = lab(380, 620, '结论：没有 global 声明，名字照旧查 _ENV', 'lab navy', 32);
+  show(endLab, T('u61') + 1.0, 1, 0.35);
 
   // ── 当前源文件 ──
   hudFile(T('u11'), 'lobject.h');
