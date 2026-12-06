@@ -25,7 +25,7 @@ export function createStage(canvas, opts) {
 
   const camera = new THREE.PerspectiveCamera(24, W / H, 1, 600);
 
-  const key = new THREE.DirectionalLight(0xfff5e8, 2.3);
+  const key = new THREE.DirectionalLight(0xf6f9ff, 2.3);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   key.shadow.bias = -0.0006;
@@ -34,8 +34,8 @@ export function createStage(canvas, opts) {
   scene.add(key);
   scene.add(key.target);
 
-  // 地面只接影子，本身透明：纸色底由页面的 #bg 提供
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShadowMaterial({ opacity: 0.2 }));
+  // 地面只接影子，本身透明：蓝色壁纸由页面的 #bg 提供
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShadowMaterial({ opacity: 0.3 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);

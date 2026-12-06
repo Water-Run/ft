@@ -4,12 +4,16 @@
 //   C 展柜   博物馆的玻璃柜与标签：每台机器带着年份、机型与处理器。
 // 数字只取自 research/FACTS.md；模型是示意，不是实物扫描。
 import * as THREE from 'three';
-import { pm6100, imac, g4, chip, g5Parts, g5, macpro, notebook, column, ceiling, std, M, rbox } from './models.js';
+import { pm6100, imac, g4, chip, g5Parts, g5, macpro, notebook, column, ceiling, std, M, rbox, gel, alu } from './models.js';
 
-export const BLUE = '#1b93b0';    // PowerPC
-export const ORANGE = '#e8602c';  // 3 GHz 与热
-export const GRAY = '#5b6068';    // 英特尔
-const INK = '#17191d';
+// 颜色只引用 style.css 里的变量（视觉系统的唯一来源）
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const PPC = css('--ppc');          // PowerPC：水蓝（柱体用 gel() 的渐变材质）
+const PPC_DEEP = css('--ppc-deep'); // 压在白底上的小部件
+const ALU = css('--alu');          // 英特尔：铝色
+const HOT = css('--hot');          // 3 GHz 与热：橘色
+const STAGE = css('--stage');      // 白色台面
+const RULE = css('--rule');        // 台面上的细线
 const GHZ = 3.2;                  // 1 GHz = 3.2 个单位高（1 单位 = 10 厘米）；最矮的柱（2.0 GHz）也比最高的机器高
 const TOP = 3 * GHZ;              // 3 GHz 顶面的高度
 const Y0 = 0.06;                  // 底板的上表面
@@ -28,14 +32,14 @@ const isFan = (o) => o.isMesh && o.geometry.parameters && o.geometry.parameters.
 
 // ── 共用部件 ──
 function slab(g, x0, x1, z0, z1, color) {
-  g.add(rbox(x1 - x0, 0.1, z1 - z0, 0.04, std(color || '#dcd8cf', { roughness: 0.92 }), (x0 + x1) / 2, 0.01, (z0 + z1) / 2));
+  g.add(rbox(x1 - x0, 0.1, z1 - z0, 0.04, std(color || STAGE, { roughness: 0.5 }), (x0 + x1) / 2, 0.01, (z0 + z1) / 2));
 }
 function rule(g, x0, x1, z) {
-  g.add(rbox(x1 - x0, 0.014, 0.07, 0.005, std('#b1ada3', { roughness: 0.9 }), (x0 + x1) / 2, Y0 + 0.004, z));
+  g.add(rbox(x1 - x0, 0.014, 0.07, 0.005, std(RULE, { roughness: 0.9 }), (x0 + x1) / 2, Y0 + 0.004, z));
 }
 function pillar(g, ghz, color, x, z, w) {
   const h = ghz * GHZ;
-  const c = column(h, color);
+  const c = column(h, color === PPC ? gel() : alu());
   const k = (w || 0.8) / 1.15;
   c.scale.set(k, 1, k);
   c.position.set(x, Y0 + h / 2, z);   // column() 自带 h/2 的抬高，这里只补底板厚度
@@ -63,16 +67,17 @@ function bars(w, h, d, t, mat) {
 }
 function glassCase(w, h, d) {
   const g = new THREE.Group();
-  const glass = new THREE.MeshStandardMaterial({ color: '#cfe6ea', transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0, depthWrite: false, side: THREE.DoubleSide });
+  // 玻璃只留一层很淡的蓝色罩色：柜内的白字要压在它上面，罩色越白对比度越低
+  const glass = new THREE.MeshStandardMaterial({ color: '#5a9be8', transparent: true, opacity: 0.05, roughness: 0.05, metalness: 0, depthWrite: false, side: THREE.DoubleSide });
   const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glass);
   box.position.y = h / 2;
   box.renderOrder = 3;
   g.add(box);
-  g.add(bars(w, h, d, 0.05, std('#8e979a', { roughness: 0.35, metalness: 0.4 })));
+  g.add(bars(w, h, d, 0.05, std('#a3aab3', { roughness: 0.35, metalness: 0.4 })));
   return g;
 }
 function plinth(g, x, z, w, h, d) {
-  g.add(rbox(w, h, d, 0.05, std('#f3f1eb', { roughness: 0.85 }), x, h / 2, z));
+  g.add(rbox(w, h, d, 0.05, std(STAGE, { roughness: 0.55 }), x, h / 2, z));
 }
 // 68000：陶瓷封装，金色盖板
 function chip68k(s) {
@@ -90,16 +95,16 @@ function sink(mat) {
 }
 // 解剖台：台面
 function table(g, x0, x1, z0, z1) {
-  slab(g, x0, x1, z0, z1, '#d2d5d3');
+  slab(g, x0, x1, z0, z1);
 }
 // 一条热区：横切机箱的一层
 function band(g, y0, y1) {
   const h = y1 - y0;
-  const box = new THREE.Mesh(new THREE.BoxGeometry(1.96, h, 4.64), new THREE.MeshBasicMaterial({ color: ORANGE, transparent: true, opacity: 0.14, depthWrite: false }));
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.96, h, 4.64), new THREE.MeshBasicMaterial({ color: HOT, transparent: true, opacity: 0.16, depthWrite: false }));
   box.position.set(0, Y0 + (y0 + y1) / 2, 0);
   box.renderOrder = 2;
   g.add(box);
-  g.add(put(bars(1.96, h, 4.64, 0.04, new THREE.MeshBasicMaterial({ color: ORANGE })), 0, Y0 + y0, 0));
+  g.add(put(bars(1.96, h, 4.64, 0.04, new THREE.MeshBasicMaterial({ color: HOT })), 0, Y0 + y0, 0));
 }
 
 // ── 方向 A：跑道 ──
@@ -109,9 +114,9 @@ function A1(stage) {
   slab(g, -9, 9, -3.4, 3.4);
   rule(g, -9, 9, 3.0);
   g.add(put(g5(), 0, Y0, 0));
-  pillar(g, 2.0, BLUE, 2.8, 0, 1.0);
-  g.add(ceiling(-2.6, 4.6, -2.9, 2.9, TOP, ORANGE));
-  dashes(g, [3.45, 2.0 * GHZ + Y0 + 0.2, 0.55], [3.45, TOP - 0.2, 0.55], 8, ORANGE);
+  pillar(g, 2.0, PPC, 2.8, 0, 1.0);
+  g.add(ceiling(-2.6, 4.6, -2.9, 2.9, TOP, HOT));
+  dashes(g, [3.45, 2.0 * GHZ + Y0 + 0.2, 0.55], [3.45, TOP - 0.2, 0.55], 8, HOT);
   return {
     cam: { pos: [11.5, 4.6, 38], target: [-3.6, 4.9, 0], fov: 24 },
     shadow: { center: [1, 0, 0], half: 14 },
@@ -119,8 +124,8 @@ function A1(stage) {
     mark: '方向 A · 跑道 · 标题',
     labels: [
       L([2.8, 2.0 * GHZ + Y0, 0.5], '2.0 GHz', { cls: 'blue', dx: 64, dy: 0, v: 'm', line: true }),
-      L([4.6, TOP, 2.9], '3 GHz', { cls: 'accent big', dx: 70, dy: -30, v: 'm' }),   // 标签离开顶面的右角，不压橙线
-      L([-1.0, 2.0, 2.35], 'Power Mac G5', { sub: '2003 年 6 月', dx: -120, dy: 44, align: 'r', v: 'm', line: true }),
+      L([4.6, TOP, 2.9], '3 GHz', { cls: 'accent big', dx: 70, dy: -4, v: 'm' }),   // 标签离开顶面的右角，不压橙线
+      L([-1.0, 2.0, 2.35], 'Power Mac G5', { sub: '2003 年 6 月', dx: -120, dy: 6, align: 'r', v: 'm', line: true }),   // 整块标签抬到台面远边之上，白字不压白色台面
     ],
   };
 }
@@ -132,20 +137,20 @@ function A2(stage) {
   slab(g, -5.4, 23.6, -6.6, 3.0);
   rule(g, -5.4, 23.6, -2.6);
   rule(g, -5.4, 23.6, 2.6);
-  g.add(put(g5(), -2.6, Y0, 0));
+  g.add(put(g5(), -3.1, Y0, 0));
   g.add(put(macpro(), 21.2, Y0, 0));
-  const COLS = [[2.0, BLUE, 2.4], [3.2, GRAY, 3.9], [2.5, BLUE, 7.2], [3.6, GRAY, 8.7], [2.7, BLUE, 11.6], [3.0, GRAY, 18.0]];
+  const COLS = [[2.0, PPC, 2.4], [3.2, ALU, 3.9], [2.5, PPC, 7.2], [3.6, ALU, 8.7], [2.7, PPC, 11.6], [3.0, ALU, 18.0]];
   for (const c of COLS) pillar(g, c[0], c[1], c[2], ZC, 1.0);
-  g.add(ceiling(0.9, 19.5, ZC - 1.5, ZC + 1.5, TOP, ORANGE));
+  g.add(ceiling(0.9, 19.5, ZC - 1.5, ZC + 1.5, TOP, HOT));
   const top = (ghz) => ghz * GHZ + Y0;
   return {
     cam: { pos: [9.0, 9.0, 46], target: [9.0, 4.0, -1.5], fov: 24 },
     shadow: { center: [9, 0, -1.5], half: 19 },
-    heading: { html: '离 3 GHz 还差多少', sub: '蓝：PowerPC　灰：英特尔', cls: 'sm' },
+    heading: { html: '离 3 GHz 还差多少', sub: '蓝：PowerPC　铝色：英特尔', cls: 'sm' },
     mark: '方向 A · 跑道 · 信息最密',
     labels: [
-      L([-2.6, 0, 3.0], '2003', { cls: 'year', align: 'c', dy: 14 }),
-      L([-2.6, 0, 3.0], 'Power Mac G5', { cls: 'name', align: 'c', dy: 76 }),
+      L([-3.1, 0, 3.0], '2003', { cls: 'year', align: 'c', dy: 14 }),
+      L([-3.1, 0, 3.0], 'Power Mac G5', { cls: 'name', align: 'c', dy: 76 }),
       L([21.2, 0, 3.0], '2006', { cls: 'year', align: 'c', dy: 14 }),
       L([21.2, 0, 3.0], 'Mac Pro', { cls: 'name', align: 'c', dy: 76 }),
       L([2.4, 3.4, ZC + 0.5], '主频（GHz）', { cls: 'small', align: 'r', dx: -40, v: 'm', line: true }),
@@ -154,8 +159,8 @@ function A2(stage) {
       L([11.6, 0, ZC + 0.9], '2.7', { sub: '2005', cls: 'num blue', align: 'c', dy: 70 }),
       L([4.4, top(3.2) + 0.3, ZC], '3.2', { sub: '2003', cls: 'num', dx: 14, v: 'b' }),
       L([9.2, top(3.6) - 0.5, ZC], '3.6', { sub: '2004 · +12.5%', cls: 'num', dx: 14, v: 'm' }),
-      L([18.5, top(3.0) + 0.2, ZC], '3.0', { sub: '2006', cls: 'num', dx: 14, v: 'b' }),
-      L([0.9, TOP, ZC + 1.5], '3 GHz', { cls: 'accent big', align: 'r', dx: -24, v: 'm' }),
+      L([17.5, top(3.0) + 0.2, ZC], '3.0', { sub: '2006', cls: 'num', dx: -14, v: 'b', align: 'r' }),   // 放到柱顶左侧：右侧紧挨着右上角的声明
+      L([0.9, TOP, ZC + 1.5], '3 GHz', { cls: 'accent big', align: 'r', dx: -24, v: 't', dy: 14 }),   // 放到顶面左端的下方，不贴着图例
     ],
   };
 }
@@ -169,19 +174,19 @@ function A3(stage) {
   rule(g, -2.6, 34.2, 2.8);
   const ITEMS = [
     [pm6100(), X(1994.2), 0, '1994', 'Power Macintosh 6100', 'PowerPC 601'],
-    [imac('#2b9bb3'), X(1998.35), 1.2, '1998', 'iMac', 'PowerPC G3'],
-    [g4(), X(2000.1), 0, '1999', 'Power Mac G4', 'PowerPC G4'],
+    [imac('#2b9bb3'), X(1998.35), 1.2, '1998', 'iMac', 'PowerPC G3', -14],
+    [g4(), X(2000.1), 0, '1999', 'Power Mac G4', 'PowerPC G4', 14],
     [g5(), X(2002.7), 0, '2003', 'Power Mac G5', 'PowerPC G5'],
     [macpro(), X(2007.1), 0, '2006', 'Mac Pro', 'Intel Xeon'],
   ];
   const labels = [];
   for (const it of ITEMS) {
     g.add(put(it[0], it[1], Y0, it[2]));
-    labels.push(L([it[1], 0, 3.2], it[3], { cls: 'year', align: 'c', dy: 14 }));
-    labels.push(L([it[1], 0, 3.2], it[4], { cls: 'name', align: 'c', dy: 76 }));
-    labels.push(L([it[1], 0, 3.2], it[5], { cls: 'small', align: 'c', dy: 118 }));
+    labels.push(L([it[1], 0, 3.2], it[3], { cls: 'year', align: 'c', dy: 14, dx: it[6] || 0 }));
+    labels.push(L([it[1], 0, 3.2], it[4], { cls: 'name', align: 'c', dy: 76, dx: it[6] || 0 }));
+    labels.push(L([it[1], 0, 3.2], it[5], { cls: 'small', align: 'c', dy: 118, dx: it[6] || 0 }));
   }
-  g.add(ceiling(X(2002.0), X(2008.8), -3.3, 3.0, TOP, ORANGE));
+  g.add(ceiling(X(2002.0), X(2008.8), -3.3, 3.0, TOP, HOT));
   labels.push(L([X(2002.0), TOP, 3.0], '3 GHz', { cls: 'accent big', align: 'r', dx: -22, v: 'm' }));
   labels.push(L([X(1994.2), 0.9, 0], '第一次换处理器', { sub: '68000 → PowerPC', align: 'c', v: 'b', dy: -64, line: true }));
   labels.push(L([X(2007.1), 5.3, 0], '第二次换处理器', { sub: 'PowerPC → 英特尔', align: 'c', v: 'b', dy: -40, line: true }));
@@ -198,7 +203,7 @@ function A3(stage) {
 // B1 标题：把 G5 的外壳打开，内部整组取出
 function B1(stage) {
   const g = group(stage);
-  table(g, -9, 11, -7, 5);
+  table(g, -9, 11, -5.2, 5);
   const p = g5Parts();
   p.inner.scale.x = -1;
   g.add(put(p.inner, 0, Y0, 0));
@@ -209,8 +214,8 @@ function B1(stage) {
     title: TITLE,
     mark: '方向 B · 解剖台 · 标题',
     labels: [
-      L([0, 0, 2.4], '内部', { sub: '主板、处理器、散热片、风扇', align: 'c', dx: -120, dy: 6 }),   // 整块标签留在台面内，不被台面边线穿过
-      L([5.6, 0, 1.8], '铝机箱', { align: 'c', dy: 26 }),
+      L([0, 0, 2.4], '内部', { sub: '主板、处理器、散热片、风扇', cls: 'on', align: 'c', dx: -120, dy: 6 }),   // 整块标签留在台面内，不被台面边线穿过
+      L([5.6, 0, 1.8], '铝机箱', { cls: 'on', align: 'c', dy: 26 }),
     ],
   };
 }
@@ -218,12 +223,12 @@ function B1(stage) {
 // B2 信息最密：机箱横着划成四个热区，九个风扇涂成蓝色；散热片从处理器上取下
 function B2(stage) {
   const g = group(stage);
-  table(g, -8, 8, -6.5, 5);
+  table(g, -8, 10, -8, 5);   // 台面向右、向后各加宽一截，「热区 3」整块落在台面上，不跨台面的边
   const p = g5Parts();
   const inner = p.inner;
   inner.scale.x = -1;
   g.add(put(inner, 0, Y0, 0));
-  const blue = std(BLUE, { roughness: 0.5 });
+  const blue = std(PPC_DEEP, { roughness: 0.5 });
   inner.traverse((o) => {
     if (isSink(o)) o.position.x += 1.75;
     if (isFan(o)) o.material = blue;
@@ -237,14 +242,15 @@ function B2(stage) {
     shadow: { center: [0, 0, 0], half: 9 },
     heading: { html: '四个热区，九个风扇', sub: 'Power Mac G5 机箱内部，散热片已取下' },
     mark: '方向 B · 解剖台 · 信息最密',
+    dirCls: 'on',
     labels: [
-      L([0.58, Y0 + 3.45, -0.75], 'PowerPC G5', { sub: '处理器', dx: 300, dy: -90, v: 'm', line: true }),
+      L([0.58, Y0 + 3.45, -0.75], 'PowerPC G5', { sub: '处理器', dx: 300, dy: -66, v: 'm', line: true }),   // 夹在「热区 1」与「热区 2」之间
       L([-1.5, Y0 + 3.9, 0.55], '散热片', { dx: -130, dy: 50, align: 'r', v: 'm', line: true }),
       L([-0.55, Y0 + 4.2, -2.1], '风扇', { sub: '共九个', dx: -150, dy: 0, align: 'r', v: 'm', line: true }),
       L([0.98, Y0 + 4.75, 2.32], '热区 1', { cls: 'accent small', dx: 120, dy: 0, v: 'm', line: true }),
       L([0.98, Y0 + 3.55, 2.32], '热区 2', { cls: 'accent small', dx: 120, dy: 0, v: 'm', line: true }),
-      L([0.98, Y0 + 1.9, 2.32], '热区 3', { cls: 'accent small', dx: 120, dy: 0, v: 'm', line: true }),
-      L([0.98, Y0 + 0.52, 2.32], '热区 4', { cls: 'accent small', dx: 120, dy: 0, v: 'm', line: true }),
+      L([0.98, Y0 + 1.9, 2.32], '热区 3', { cls: 'accent small on', dx: 120, dy: 0, v: 'm', line: true }),
+      L([0.98, Y0 + 0.52, 2.32], '热区 4', { cls: 'accent small on', dx: 120, dy: 0, v: 'm', line: true }),
     ],
   };
 }
@@ -254,7 +260,7 @@ function B3(stage) {
   const g = group(stage);
   table(g, -8.8, 8.8, -4.4, 3.4);
   const p = g5Parts();
-  const hot = std(ORANGE, { roughness: 0.5 });
+  const hot = std(HOT, { roughness: 0.5 });
   p.inner.traverse((o) => { if (isSink(o)) o.material = hot; });
   p.shell.traverse((o) => {
     if (!o.isMesh) return;
@@ -277,7 +283,7 @@ function B3(stage) {
       L([-4.4, 0, 3.4], 'Power Mac G5', { sub: '2003 年 6 月，2.0 GHz', align: 'c', dy: 24 }),
       L([4.0, 0, 3.4], 'PowerBook G4', { sub: '2005 年 10 月，最高 1.67 GHz', align: 'c', dy: 24 }),
       L([-5.0, Y0 + 3.5, 0.0], 'G5 的散热片', { dx: 310, dy: -56, v: 'm', line: true }),
-      L([4.1, Y0 + 1.0, 0.1], '同一块散热片', { sub: '机身放不下', dx: 84, dy: -214, v: 'm', line: true }),
+      L([4.1, Y0 + 1.0, 0.1], '同一块散热片', { sub: '机身放不下', dx: 0, dy: -185, v: 'b', align: 'c', line: true }),
     ],
   };
 }
@@ -306,7 +312,7 @@ function C2(stage) {
   const X = [-12.4, -6.2, 0, 6.2, 12.4];
   const ITEMS = [
     [pm6100(), 0, '1994', 'Power Macintosh 6100', 'PowerPC 601'],
-    [imac('#2b9bb3'), 1.45, '1998', 'iMac', 'PowerPC G3 · 233 MHz'],
+    [imac('#2b9bb3'), 1.45, '1998', 'iMac', 'PowerPC G3 · 233 MHz', 24],   // 这一组标签整体右移一点：处理器一行较长，离左边「6100」的机型名太近
     [g4(), 0, '1999', 'Power Mac G4', 'PowerPC G4'],
     [g5(), 0, '2003', 'Power Mac G5', 'PowerPC G5 · 2.0 GHz'],
     [macpro(), 0, '2006', 'Mac Pro', 'Intel Xeon · 3.0 GHz'],
@@ -316,9 +322,9 @@ function C2(stage) {
     plinth(g, X[i], 0, 5.4, 1.3, 6.0);
     g.add(put(glassCase(4.8, 6.0, 6.0), X[i], 1.3, 0));
     g.add(put(it[0], X[i], 1.3, it[1]));
-    labels.push(L([X[i], 0, 3.0], it[2], { cls: 'year', align: 'c', dy: 14 }));
-    labels.push(L([X[i], 0, 3.0], it[3], { cls: 'name', align: 'c', dy: 76 }));
-    labels.push(L([X[i], 0, 3.0], it[4], { cls: 'small', align: 'c', dy: 118 }));
+    labels.push(L([X[i], 0, 3.0], it[2], { cls: 'year', align: 'c', dy: 14, dx: it[5] || 0 }));
+    labels.push(L([X[i], 0, 3.0], it[3], { cls: 'name', align: 'c', dy: 76, dx: it[5] || 0 }));
+    labels.push(L([X[i], 0, 3.0], it[4], { cls: 'small', align: 'c', dy: 118, dx: it[5] || 0 }));
   });
   return {
     cam: { pos: [0, 5.6, 49], target: [0, 3.3, 0], fov: 24 },
@@ -347,7 +353,7 @@ function C3(stage) {
       c.rotation.x = 1.05;
       g.add(put(c, x + (k ? 2.3 : -2.3), 1.0 + 0.95, 0.3));
     });
-    const arch = M(new THREE.TorusGeometry(2.3, 0.08, 12, 48, Math.PI), std(BLUE, { roughness: 0.45 }), x, 1.0 + 0.45, -0.3);
+    const arch = M(new THREE.TorusGeometry(2.3, 0.08, 12, 48, Math.PI), std(PPC, { roughness: 0.45 }), x, 1.0 + 0.45, -0.3);
     g.add(arch);
     labels.push(L([x, 5.8, 0], s[0], { cls: 'year', align: 'c', v: 'b', dy: -16 }));
     labels.push(L([x, 1.0 + 2.9, -0.3], s[2], { cls: 'blue', align: 'c', v: 'b' }));

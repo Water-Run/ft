@@ -59,6 +59,30 @@ export function pinstripe(rep, base, line) {
     g.fillStyle = line || '#3b3e43'; g.fillRect(0, 0, w, 2);
   }, rep);
 }
+// 水润的柱体材质（Aqua 的凝胶质感）：自上而下由白到水蓝，上半部一道高光
+let GEL = null;
+export function gel() {
+  if (!GEL) {
+    const t = canvasTex(16, 256, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, '#f4fbff');
+      gr.addColorStop(0.5, '#8fdcff');
+      gr.addColorStop(1, '#3fbcf5');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      const hl = g.createLinearGradient(0, h * 0.08, 0, h * 0.34);
+      hl.addColorStop(0, 'rgba(255,255,255,0)');
+      hl.addColorStop(0.5, 'rgba(255,255,255,.5)');
+      hl.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = hl; g.fillRect(0, 0, w, h);
+    });
+    GEL = new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: t, roughness: 0.2, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1 });
+  }
+  return GEL;
+}
+// 铝：与 Power Mac G5、Mac Pro 的机箱同一种材质
+export function alu() {
+  return std('#d9dbde', { metalness: 0.5, roughness: 0.5 });
+}
 function keyTex(rep) {
   return canvasTex(128, 128, (g, w, h) => {
     g.fillStyle = '#15161a'; g.fillRect(0, 0, w, h);
@@ -344,8 +368,8 @@ export function notebook(kind) {
 }
 
 // ── 主频柱与 3 GHz 顶面 ──
-export function column(h, color) {
-  return rbox(1.15, h, 1.15, 0.07, std(color, { roughness: 0.55 }), 0, h / 2, 0);
+export function column(h, mat) {
+  return rbox(1.15, h, 1.15, 0.07, mat, 0, h / 2, 0);
 }
 export function ceiling(x0, x1, z0, z1, y, color) {
   const g = new THREE.Group();

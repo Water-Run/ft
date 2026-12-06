@@ -3,6 +3,7 @@
 // 读：src/js/script.js（文案唯一源稿）、out/audition/voice/voices.json、out/audition/music/music.json、shots/page__keys_html_k_*.png
 // 写：out/audition/index.html、out/audition/keys/*.png（out/ 不入库）
 // 这一页只用来选定方向：文案、配音、配乐都还没有确认；配音只是试听，小样不是全片配乐。
+// 页面外观与关键帧用同一套视觉语言（Aqua 蓝白，2026-12-06 策划者选定）：蓝色壁纸、半透明菜单栏、条纹标题栏的窗口、凝胶按钮。
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const VIDEO = path.resolve(__dirname, '..'), REPO = path.resolve(VIDEO, '..', '..', '..');
 const OUT = path.join(VIDEO, 'out', 'audition');
@@ -14,6 +15,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const rich = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
 const count = (s) => s.replace(/[，。：；、\s]/g, '').length;          // 与 script.js 的估算口径一致
 const mmss = (t) => Math.floor(t / 60) + ' 分 ' + Math.floor(t % 60) + ' 秒';      // 与 stats.js 的 7:18 同一取整
+const clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 
 // 待定与需重点看的句号（与 review/NOTES.md 的「需要讨论的取舍」一致）
 const WEAK = ['a3', 'a7', 'a8'];                                                               // 出处只有维基百科
@@ -29,7 +31,7 @@ const DIRS = [
   { id: 'B', name: '解剖台',
     desc: '把一台机器拆开放在台面上：处理器是心脏，热区与风扇在机箱里。适合讲「撞墙」一章里 G5 的散热片为什么放不进笔记本。',
     keys: [['B1', '标题', '把 G5 的外壳打开，内部整组取出'],
-           ['B2', '信息最密', '机箱横着划成四个热区，九个风扇涂成蓝色；散热片从处理器上取下'],
+           ['B2', '信息最密', '机箱横着划成四个热区，九个风扇涂成水蓝色；散热片从处理器上取下'],
            ['B3', '图解', '同一把尺：G5 的散热片放进 PowerBook 的机身里放不下']] },
   { id: 'C', name: '展柜',
     desc: '博物馆的玻璃柜与标签，每台机器带着年份、机型与处理器。适合讲「三次换处理器」这类并列关系。',
@@ -77,34 +79,60 @@ for (const d of DIRS) for (const k of d.keys) {
 }
 
 const H = [];
+// 一个窗口：条纹标题栏（红黄绿三个按钮是那个年代窗口的标志）+ 白底正文
+const win = (id, title, body) => {
+  H.push('<section class="win" id="' + id + '"><div class="bar"><i></i><i></i><i></i>' + esc(title) + '</div><div class="body">');
+  for (const line of body) H.push(line);
+  H.push('</div></section>');
+};
+// 试听条：圆形凝胶播放键 + 蓝白斜纹的进度条。原生 <audio> 保留在后面（隐藏），由页面脚本驱动
+const player = (src, d) => '<div class="player" data-d="' + d.toFixed(1) + '"><button type="button" class="pp" aria-label="播放或暂停"></button>'
+  + '<div class="track"><div class="fill"></div></div><span class="time">0:00 / ' + clock(d) + '</span></div><audio preload="none" src="' + src + '" hidden></audio>';
+
 H.push('<!doctype html>');
 H.push('<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">');
 H.push('<title>审片页 · PowerPC 时代的麦金塔</title>');
 H.push('<style>');
-H.push(':root{--ink:#17191d;--mute:#5b6068;--blue:#1b93b0;--orange:#e8602c;--paper:#f6f4ee;--card:#fff;--line:#ddd9cf}');
-H.push('*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}');
-H.push('main{max-width:1040px;margin:0 auto;padding:32px 24px 80px}header h1{font-size:30px;line-height:1.3;margin:0 0 6px}.meta{color:var(--mute);margin:0 0 12px}nav a{color:var(--blue);margin-right:16px;text-decoration:none}');
-H.push('section{margin-top:44px}h2{font-size:22px;border-bottom:2px solid var(--ink);padding-bottom:6px}h3{font-size:18px;margin:26px 0 6px}h3 small{color:var(--mute);font-weight:400;margin-left:8px}');
-H.push('.flow{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:0}.cue{margin-right:6px}.cue>i{font-style:normal;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:4px;vertical-align:2px}');
-H.push('.cue em{font-style:normal;color:var(--blue);font-weight:600}.cue.weak{background:#fde9df;border-bottom:2px solid var(--orange)}.cue.sum{border-bottom:1px dashed var(--mute)}.cue.cut{background:#fff3c4}.legend,.heard{color:var(--mute);font-size:14px}');
-H.push('.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.keys figure{margin:0}.keys img{width:100%;border:1px solid var(--line);border-radius:8px;display:block}.keys figcaption{font-size:13px;color:var(--mute);margin-top:6px}');
-H.push('.opt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}.opt audio{width:100%;margin:8px 0}.opt p{margin:6px 0 0}.tag{display:inline-block;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-right:6px}');
-H.push('form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px}fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;padding:0;margin-bottom:4px}label{margin-right:18px;white-space:nowrap}');
-H.push('textarea{width:100%;min-height:110px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px}button{font:inherit;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:8px 18px;cursor:pointer}pre#result{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap}');
-H.push('</style></head><body><main>');
+H.push(':root{--ink:#0b1f44;--mute:#4a5a78;--blue:#0a6fb8;--line:#c3d0e6;--field:#b9c6dc}');
+H.push('*{box-sizing:border-box}html{scroll-padding-top:44px}');
+H.push('body{margin:0;color:var(--ink);font:15px/1.7 "Lucida Grande","Lucida Sans Unicode","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:radial-gradient(120% 60% at 50% 108%,rgba(6,32,96,.4) 0%,rgba(6,32,96,0) 70%),radial-gradient(70% 46% at 78% 30%,rgba(120,195,255,.2) 0%,rgba(120,195,255,0) 100%),radial-gradient(60% 40% at 16% 52%,rgba(120,195,255,.13) 0%,rgba(120,195,255,0) 100%),linear-gradient(180deg,#1e69c6 0%,#185bb5 56%,#10489f 100%);background-attachment:fixed}');
+H.push('#menubar{position:sticky;top:0;z-index:20;height:34px;display:flex;align-items:center;padding:0 16px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 1px 0 rgba(0,20,70,.2),0 2px 10px rgba(0,20,70,.2);font-size:14px}');
+H.push('#menubar b{font-weight:700;margin-right:12px}#menubar a{color:var(--ink);text-decoration:none;padding:3px 11px;border-radius:5px}#menubar a:hover{color:#fff;background:linear-gradient(180deg,#8cc4fb 0%,#4b98f0 50%,#2f86ee 51%,#3f8ff0 100%)}#menubar span{margin-left:auto;color:var(--mute);font-size:13px}');
+H.push('main{max-width:1040px;margin:0 auto;padding:0 24px 40px}');
+H.push('header{padding:52px 4px 6px;color:#fff;text-shadow:0 1px 3px rgba(6,30,90,.5)}header h1{font-size:38px;line-height:1.25;margin:0 0 10px;font-weight:700;letter-spacing:.01em}header p{margin:0 0 10px;max-width:48em}header .meta{color:rgba(255,255,255,.92);font-size:14px}header a{color:#fff}');
+H.push('.win{margin-top:26px;background:#fff;border-radius:9px;box-shadow:0 24px 64px rgba(0,18,66,.45),0 2px 6px rgba(0,18,66,.3)}');
+H.push('.win>.bar{position:relative;height:26px;display:flex;align-items:center;justify-content:center;border-radius:9px 9px 0 0;background:repeating-linear-gradient(180deg,#f5f5f5 0 1px,#e1e1e1 1px 2px);border-bottom:1px solid #b9b9b9;font-size:13px;font-weight:700;color:#3c3c3c}');
+H.push('.win>.bar i{position:absolute;top:7px;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 1px rgba(0,0,0,.2)}');
+H.push('.win>.bar i:nth-of-type(1){left:10px;background:radial-gradient(circle at 50% 28%,#ffb9b0,#ea4b40 62%,#c9352b)}.win>.bar i:nth-of-type(2){left:28px;background:radial-gradient(circle at 50% 28%,#ffe08a,#f2b722 62%,#d49a10)}.win>.bar i:nth-of-type(3){left:46px;background:radial-gradient(circle at 50% 28%,#a5efa0,#3cc043 62%,#279a2e)}');
+H.push('.win>.body{padding:16px 24px 22px}.win p{margin:8px 0}.win h3{font-size:17px;margin:22px 0 6px}.win h3 small{color:var(--mute);font-weight:400;margin-left:8px;font-size:13px}.win ol{margin:8px 0;padding-left:22px}.win li{margin:6px 0}');
+H.push('.flow{background:#fff;border:1px solid var(--field);border-radius:5px;padding:14px 18px;margin:0;box-shadow:inset 0 1px 2px rgba(0,20,70,.12)}.cue{margin-right:6px}.cue>i{font-style:normal;font-size:11px;color:#5a6b8a;border:1px solid #c3d0e6;border-radius:3px;padding:0 4px;margin-right:4px;vertical-align:2px;background:#f1f5fb}');
+H.push('.cue em{font-style:normal;color:var(--blue);font-weight:700}.cue.weak{background:#ffe6d0;border-bottom:2px solid #f08a3c}.cue.sum{border-bottom:1px dashed #5a6b8a}.cue.cut{background:#fff3b8}.legend,.heard{color:var(--mute);font-size:14px}');
+H.push('.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.keys figure{margin:0}.keys img{width:100%;border-radius:6px;display:block;box-shadow:0 8px 20px rgba(0,18,66,.35),0 0 0 1px rgba(0,18,66,.4)}.keys figcaption{font-size:13px;color:var(--mute);margin-top:8px}');
+H.push('.opt{border:1px solid var(--line);border-radius:7px;padding:14px 18px;margin:12px 0;background:#fbfcfe}.opt h3{margin-top:0}.tag{display:inline-block;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 9px;margin-right:6px;background:#fff}');
+H.push('.player{display:flex;align-items:center;gap:12px;margin:10px 0 4px}.pp{position:relative;flex:none;width:38px;height:38px;border-radius:50%;border:1px solid #2a6fd0;cursor:pointer;background:radial-gradient(circle at 50% 28%,#d6eaff 0%,#86bff8 40%,#3d8dee 54%,#2a7be6 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 3px rgba(0,30,90,.4)}');
+H.push('.pp::before{content:"";position:absolute;left:14px;top:11px;border-left:14px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;filter:drop-shadow(0 1px 0 rgba(0,40,110,.5))}.player.on .pp::before{left:12px;top:11px;width:4px;height:16px;border:0;border-left:4px solid #fff;border-right:4px solid #fff}');
+H.push('.track{flex:1;height:14px;border-radius:7px;overflow:hidden;cursor:pointer;background:linear-gradient(180deg,#cdd2da,#eef0f3);box-shadow:inset 0 1px 2px rgba(0,20,70,.35),0 1px 0 #fff}.fill{height:100%;width:0;background:repeating-linear-gradient(135deg,#3d8dee 0 8px,#8cc4fb 8px 16px)}.time{flex:none;min-width:92px;text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}');
+H.push('fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}legend{font-weight:700;padding:0;margin-bottom:6px}.pick{display:inline-block;margin:0 8px 8px 0}.pick input{position:absolute;opacity:0;width:1px;height:1px}');
+H.push('.pick span{display:inline-block;padding:5px 15px;border-radius:999px;border:1px solid #a9b7cf;cursor:pointer;color:var(--ink);background:linear-gradient(180deg,#ffffff 0%,#f1f4f9 50%,#e3e9f2 100%);box-shadow:inset 0 1px 0 #fff,0 1px 1px rgba(0,20,70,.18)}');
+H.push('.pick input:checked+span{color:#fff;border-color:#2a6fd0;text-shadow:0 1px 1px rgba(0,40,110,.55);background:linear-gradient(180deg,#b9dcff 0%,#7fbaf7 46%,#3d8dee 50%,#2a7be6 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(0,30,90,.35)}.pick input:focus-visible+span{outline:3px solid rgba(80,160,255,.7);outline-offset:2px}');
+H.push('textarea{width:100%;min-height:110px;font:inherit;padding:8px 10px;border:1px solid #7fb0ec;border-radius:5px;outline:0;box-shadow:0 0 0 3px rgba(80,160,255,.35),inset 0 1px 2px rgba(0,20,70,.12)}');
+H.push('.btn{font:inherit;font-weight:700;color:#fff;border:1px solid #2a6fd0;border-radius:999px;padding:7px 24px;cursor:pointer;text-shadow:0 1px 1px rgba(0,40,110,.55);background:linear-gradient(180deg,#b9dcff 0%,#7fbaf7 46%,#3d8dee 50%,#2a7be6 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,30,90,.4)}.btn:active{background:linear-gradient(180deg,#5fa4ee 0%,#3d8dee 50%,#2a7be6 100%)}');
+H.push('pre#result{background:#fff;border:1px solid var(--field);border-radius:5px;padding:10px 12px;white-space:pre-wrap;box-shadow:inset 0 1px 2px rgba(0,20,70,.12)}footer{color:rgba(255,255,255,.92);font-size:13px;text-align:center;padding:30px 0 8px;text-shadow:0 1px 3px rgba(6,30,90,.5)}');
+H.push('</style></head><body>');
+H.push('<nav id="menubar"><b>审片页</b><a href="#script">文案</a><a href="#keys">画面</a><a href="#voice">配音</a><a href="#music">配乐</a><a href="#questions">待定问题</a><a href="#pick">我的选择</a><span>PowerPC 时代的麦金塔</span></nav>');
+H.push('<main>');
 H.push('<header><h1>PowerPC 时代的麦金塔 · 审片页</h1>');
 H.push('<p class="meta">系列「一个电子时代」· 只做中文 · 文案第 1 稿（2026-12-06，尚未确认）· 预估 ' + mmss(TL.total) + '</p>');
-H.push('<p>请在这一页看完、一次选定：<b>文案</b>、<b>画面方向</b>、<b>配音音色</b>、<b>配乐调调</b>。全片配音、场景实现和正式配乐都还没有开始；这一页只用来定方向。页面底部可以把你选的复制出来。</p>');
-H.push('<nav><a href="#script">一、文案</a><a href="#keys">二、画面方向</a><a href="#voice">三、配音</a><a href="#music">四、配乐</a><a href="#questions">五、待定问题</a><a href="#pick">我的选择</a></nav></header>');
+H.push('<p>请在这一页看完、一次选定：<b>文案</b>、<b>画面方向</b>、<b>配音音色</b>、<b>配乐调调</b>。全片配音、场景实现和正式配乐都还没有开始；这一页只用来定方向。页面底部可以把你选的复制出来。</p></header>');
 
 // 一、文案
-H.push('<section id="script"><h2>一、文案全文（第 1 稿，尚未确认）</h2>');
-H.push('<p>这是第 1 稿，没有相对上一稿的新增句，所以不标新增；下面用底色标出的是<b>待定</b>和<b>需重点看</b>的句子，鼠标停在句子上能看到原因。每句前面的方框是句号，反馈时写句号即可。</p>');
-H.push('<p class="legend"><span class="cue weak"><i>例</i>出处只有维基百科</span> <span class="cue cut"><i>例</i>若要压到 6 分钟以内，建议删</span> <span class="cue sum"><i>例</i>归纳句，措辞请重点看</span> <span class="cue"><i>例</i><em>蓝色</em>是术语，字幕上加粗</span></p>');
+const s1 = [];
+s1.push('<p>这是第 1 稿，没有相对上一稿的新增句，所以不标新增；下面用底色标出的是<b>待定</b>和<b>需重点看</b>的句子，鼠标停在句子上能看到原因。每句前面的方框是句号，反馈时写句号即可。</p>');
+s1.push('<p class="legend"><span class="cue weak"><i>例</i>出处只有维基百科</span> <span class="cue cut"><i>例</i>若要压到 6 分钟以内，建议删</span> <span class="cue sum"><i>例</i>归纳句，措辞请重点看</span> <span class="cue"><i>例</i><em>蓝色</em>是术语，字幕上加粗</span></p>');
 S.SCRIPT.forEach((sc, i) => {
   const tl = TL.scenes[i];
   const name = sc.chap ? sc.chap[0] + ' ' + sc.chap[1] : (sc.id === 'open' ? '开场（没有章节卡）' : '片尾');
-  H.push('<h3>' + esc(name) + '<small>' + (sc.id === 'credits' ? '名单只上画面，不配旁白；' : '') + '预估 ' + Math.round(tl.end - tl.start) + ' 秒</small></h3>');
+  s1.push('<h3>' + esc(name) + '<small>' + (sc.id === 'credits' ? '名单只上画面，不配旁白；' : '') + '预估 ' + Math.round(tl.end - tl.start) + ' 秒</small></h3>');
   const parts = sc.cues.filter((c) => c[1] != null).map((c) => {
     const id = c[0], cls = [], tips = [];
     if (WEAK.includes(id)) { cls.push('weak'); tips.push('出处只有维基百科：定稿前补出处，或删'); }
@@ -113,67 +141,74 @@ S.SCRIPT.forEach((sc, i) => {
     if (id === 'f14') tips.push('用的是 Xeon 的中文名「至强」，字幕与读音一致');
     return '<span class="cue' + (cls.length ? ' ' + cls.join(' ') : '') + '"' + (tips.length ? ' title="' + esc(tips.join('；')) + '"' : '') + ' id="c-' + id + '"><i>' + id + '</i>' + rich(c[1]) + '</span>';
   });
-  H.push('<p class="flow">' + parts.join('') + '</p>');
+  s1.push('<p class="flow">' + parts.join('') + '</p>');
 });
 let narr = 0;
 for (const id of TL.order) if (!TL.cues[id].silent) narr += TL.cues[id].d;
-H.push('<p class="legend">共 ' + nCues + ' 句旁白。估算口径是每秒 5.2 字、每句另加 0.35 秒，偏保守：旁白约 ' + Math.round(narr) + ' 秒，全片约 ' + mmss(TL.total) + '（含片尾）。按下面五个音色实测的语速粗算，全片会是 ' + mmss(Math.min.apply(null, VOICES.map(filmFor))) + ' 到 ' + mmss(Math.max.apply(null, VOICES.map(filmFor))) + '，见第三节。</p></section>');
+s1.push('<p class="legend">共 ' + nCues + ' 句旁白。估算口径是每秒 5.2 字、每句另加 0.35 秒，偏保守：旁白约 ' + Math.round(narr) + ' 秒，全片约 ' + mmss(TL.total) + '（含片尾）。按下面五个音色实测的语速粗算，全片会是 ' + mmss(Math.min.apply(null, VOICES.map(filmFor))) + ' 到 ' + mmss(Math.max.apply(null, VOICES.map(filmFor))) + '，见第三节。</p>');
+win('script', '一、文案全文（第 1 稿，尚未确认）', s1);
 
 // 二、关键帧
-H.push('<section id="keys"><h2>二、画面方向（三个方向各三张关键帧）</h2>');
-H.push('<p>九个画面都是 three.js 画的示意模型，不是实物照片；没有用苹果标志和产品照片。每张图右下角写着方向与用途。数字只取自本片的 FACTS。</p>');
+const s2 = [];
+s2.push('<p>九个画面都是 three.js 画的示意模型，不是实物照片；没有用苹果标志和产品照片。每张图右下角写着方向与用途。数字只取自本片的 FACTS。</p>');
+s2.push('<p><b>视觉语言：Aqua 蓝白</b>（Mac OS X，2001–2006），按策划者 2026-12-06 的要求选定：蓝色壁纸、白色台面、水润的柱体、橘色的 3 GHz 线。PowerPC 用水蓝，英特尔用铝色（与 Mac Pro 的机箱同一种材质）。壁纸是自绘的近似，没有用苹果的原图。</p>');
 for (const d of DIRS) {
-  H.push('<h3>方向 ' + d.id + ' · ' + esc(d.name) + '</h3><p>' + esc(d.desc) + '</p><div class="keys">');
-  for (const k of d.keys) H.push('<figure><img src="keys/' + k[0] + '.png" alt="方向 ' + d.id + ' ' + k[1] + '"><figcaption><b>' + k[1] + '</b>：' + esc(k[2]) + '</figcaption></figure>');
-  H.push('</div>');
+  s2.push('<h3>方向 ' + d.id + ' · ' + esc(d.name) + '</h3><p>' + esc(d.desc) + '</p><div class="keys">');
+  for (const k of d.keys) s2.push('<figure><img src="keys/' + k[0] + '.png" alt="方向 ' + d.id + ' ' + k[1] + '"><figcaption><b>' + k[1] + '</b>：' + esc(k[2]) + '</figcaption></figure>');
+  s2.push('</div>');
 }
-H.push('<p>制作方的倾向：以 <b>A 跑道</b>作主线（它能把「十二个月到 3 GHz」的承诺、十二年的主频变化和撞墙放在同一张图上），「撞墙」一章用 <b>B 解剖台</b>。这只是建议，由你定。</p></section>');
+s2.push('<p>制作方的倾向：以 <b>A 跑道</b>作主线（它能把「十二个月到 3 GHz」的承诺、十二年的主频变化和撞墙放在同一张图上），「撞墙」一章用 <b>B 解剖台</b>。这只是建议，由你定。</p>');
+win('keys', '二、画面方向（三个方向各三张关键帧）', s2);
 
 // 三、配音
-H.push('<section id="voice"><h2>三、配音候选（5 个，读同一组代表句）</h2>');
-H.push('<p>代表句取自开场（o2–o6、o8）：' + DEMO.map((id) => '<span class="cue"><i>' + id + '</i>' + rich(CUE[id][1]) + '</span>').join('') + '</p>');
-H.push('<p>都是 MiniMax speech-2.8-hd、引擎缺省语速（1.0），逐句合成后按源稿的停顿拼接，所以和成片的做法一致。这只是试听：选定音色后，仍等文案确认再合成全片。避开前几部用过的音色。</p>');
-H.push('<p class="heard">下面每条的「听感」来自音频理解模型对试听文件的转写与描述，<b>不是人耳确认</b>，请以你实际听到的为准。</p>');
+const s3 = [];
+s3.push('<p>代表句取自开场（o2–o6、o8）：' + DEMO.map((id) => '<span class="cue"><i>' + id + '</i>' + rich(CUE[id][1]) + '</span>').join('') + '</p>');
+s3.push('<p>都是 MiniMax speech-2.8-hd、引擎缺省语速（1.0），逐句合成后按源稿的停顿拼接，所以和成片的做法一致。这只是试听：选定音色后，仍等文案确认再合成全片。避开前几部用过的音色。</p>');
+s3.push('<p class="heard">下面每条的「听感」来自音频理解模型对试听文件的转写与描述，<b>不是人耳确认</b>，请以你实际听到的为准。</p>');
 for (const v of VOICES) {
-  H.push('<div class="opt"><h3>' + esc(v.label) + '<small>' + esc(v.voice_id) + '</small></h3>');
-  H.push('<audio controls preload="none" src="voice/' + esc(v.file) + '"></audio>');
-  H.push('<p><span class="tag">时长 ' + v.d.toFixed(1) + ' 秒</span><span class="tag">全片粗算 ' + mmss(filmFor(v)) + '</span></p>');
-  H.push('<p class="heard">听感（模型描述）：' + esc(v.heard) + '</p></div>');
+  s3.push('<div class="opt"><h3>' + esc(v.label) + '<small>' + esc(v.voice_id) + '</small></h3>');
+  s3.push(player('voice/' + esc(v.file), v.d));
+  s3.push('<p><span class="tag">时长 ' + v.d.toFixed(1) + ' 秒</span><span class="tag">全片粗算 ' + mmss(filmFor(v)) + '</span></p>');
+  s3.push('<p class="heard">听感（模型描述）：' + esc(v.heard) + '</p></div>');
 }
-H.push('<p class="legend">「全片粗算」是按这 6 句的实测语速折算的：全片旁白 ' + chars + ' 个字（不含标点），加上各句停顿与章节卡。五个音色在缺省语速下都慢于上面的估算口径，所以成片会比 7 分 18 秒长。要缩短，可以删句（见第五节）或在定稿后调语速。</p></section>');
+s3.push('<p class="legend">「全片粗算」是按这 6 句的实测语速折算的：全片旁白 ' + chars + ' 个字（不含标点），加上各句停顿与章节卡。五个音色在缺省语速下都慢于上面的估算口径，所以成片会比 7 分 18 秒长。要缩短，可以删句（见第五节）或在定稿后调语速。</p>');
+win('voice', '三、配音候选（5 个，读同一组代表句）', s3);
 
 // 四、配乐
-H.push('<section id="music"><h2>四、配乐小样（3 个调调，各约 60 秒）</h2>');
-H.push('<p>三段都是程序合成（numpy），没有用任何外部素材。每段按「引子、推进、最高处、收束」编排；小样之间的响度已对齐，只比较调调。数值上三段的起伏都是引子约 −23 到 −24 dB、最高处约 −18 dB、收束约 −21 dB。选定后全片会按章节重新编排并逐章加层。</p>');
-H.push('<p class="heard">「听感」同样来自音频理解模型，<b>不是人耳确认</b>。</p>');
+const s4 = [];
+s4.push('<p>三段都是程序合成（numpy），没有用任何外部素材。每段按「引子、推进、最高处、收束」编排；小样之间的响度已对齐，只比较调调。数值上三段的起伏都是引子约 −23 到 −24 dB、最高处约 −18 dB、收束约 −21 dB。选定后全片会按章节重新编排并逐章加层。</p>');
+s4.push('<p class="heard">「听感」同样来自音频理解模型，<b>不是人耳确认</b>。</p>');
 for (const m of MUSIC) {
-  H.push('<div class="opt"><h3>' + esc(m.id + ' · ' + m.name) + '<small>' + esc(m.key) + ' · ' + m.bpm + ' 拍/分 · ' + m.d.toFixed(1) + ' 秒</small></h3>');
-  H.push('<audio controls preload="none" src="music/' + esc(m.file) + '"></audio>');
-  H.push('<p>' + esc(m.desc) + '</p>');
-  H.push('<p><span class="tag">和声 ' + esc(m.chords) + '</span></p>');
-  H.push('<p class="heard">听感（模型描述）：' + esc(MUSIC_HEARD[m.id] || '') + '</p></div>');
+  s4.push('<div class="opt"><h3>' + esc(m.id + ' · ' + m.name) + '<small>' + esc(m.key) + ' · ' + m.bpm + ' 拍/分 · ' + m.d.toFixed(1) + ' 秒</small></h3>');
+  s4.push(player('music/' + esc(m.file), m.d));
+  s4.push('<p>' + esc(m.desc) + '</p>');
+  s4.push('<p><span class="tag">和声 ' + esc(m.chords) + '</span></p>');
+  s4.push('<p class="heard">听感（模型描述）：' + esc(MUSIC_HEARD[m.id] || '') + '</p></div>');
 }
-H.push('</section>');
+win('music', '四、配乐小样（3 个调调，各约 60 秒）', s4);
 
 // 五、待定问题
-H.push('<section id="questions"><h2>五、待定问题</h2><ol>');
-H.push('<li><b>文案第 1 稿是否确认。</b>确认后才会合成全片配音、才按稿铺场景。有意见就写「句号 + 问题 + 建议」。</li>');
-H.push('<li><b>画面方向：</b>A 跑道、B 解剖台、C 展柜。</li>');
-H.push('<li><b>配音音色：</b>上面 5 个里选 1 个。</li>');
-H.push('<li><b>配乐调调：</b>A Aqua、B 铝、C 回声。</li>');
-H.push('<li><b>时长。</b>旧简报写的是 4–6 分钟；这一稿按故事需要约 6.5 分钟，按候选音色实测的语速会更长（见第三节）。保持，还是压到 6 分钟以内？后者建议从 d2、c9、d5、a7–a8 里删，删后主线不受影响。</li>');
-H.push('<li><b>a3、a7、a8 三句的出处只有维基百科。</b>定稿前补出处，还是删掉？删掉 a7、a8 后，a6「同盟的宏大计划大多没有做成」仍然成立。</li>');
-H.push('<li><b>章名「换心」</b>是比喻，全片只在章名出现一次；如认为不妥，可改为「换处理器」。</li>');
-H.push('<li><b>f14 的「至强」</b>是 Xeon 的中文名，字幕与读音一致；是否保留。</li>');
-H.push('</ol></section>');
+const s5 = [];
+s5.push('<ol>');
+s5.push('<li><b>文案第 1 稿是否确认。</b>确认后才会合成全片配音、才按稿铺场景。有意见就写「句号 + 问题 + 建议」。</li>');
+s5.push('<li><b>画面方向：</b>A 跑道、B 解剖台、C 展柜。</li>');
+s5.push('<li><b>配音音色：</b>上面 5 个里选 1 个。</li>');
+s5.push('<li><b>配乐调调：</b>A Aqua、B 铝、C 回声。</li>');
+s5.push('<li><b>时长。</b>旧简报写的是 4–6 分钟；这一稿按故事需要约 6.5 分钟，按候选音色实测的语速会更长（见第三节）。保持，还是压到 6 分钟以内？后者建议从 d2、c9、d5、a7–a8 里删，删后主线不受影响。</li>');
+s5.push('<li><b>a3、a7、a8 三句的出处只有维基百科。</b>定稿前补出处，还是删掉？删掉 a7、a8 后，a6「同盟的宏大计划大多没有做成」仍然成立。</li>');
+s5.push('<li><b>章名「换心」</b>是比喻，全片只在章名出现一次；如认为不妥，可改为「换处理器」。</li>');
+s5.push('<li><b>f14 的「至强」</b>是 Xeon 的中文名，字幕与读音一致；是否保留。</li>');
+s5.push('</ol>');
+win('questions', '五、待定问题', s5);
 
 // 我的选择
-H.push('<section id="pick"><h2>我的选择</h2><form onsubmit="return false">');
+const s6 = [];
+s6.push('<form onsubmit="return false">');
 const group = (legend, name, opts, extra) => {
-  H.push('<fieldset><legend>' + legend + '</legend>');
-  for (const o of opts) H.push('<label><input type="radio" name="' + name + '" value="' + esc(o[0]) + '"> ' + esc(o[1]) + '</label>');
-  if (extra) H.push(extra);
-  H.push('</fieldset>');
+  s6.push('<fieldset><legend>' + legend + '</legend>');
+  for (const o of opts) s6.push('<label class="pick"><input type="radio" name="' + name + '" value="' + esc(o[0]) + '"><span>' + esc(o[1]) + '</span></label>');
+  if (extra) s6.push(extra);
+  s6.push('</fieldset>');
 };
 group('文案第 1 稿', 'script', [['确认，可以配音', '确认，可以配音'], ['有意见，见下', '有意见（写在下面）']],
   '<textarea id="notes" placeholder="句号 + 问题 + 建议，例如：a6 太笼统，建议改成……"></textarea>');
@@ -182,9 +217,19 @@ group('配音音色', 'voice', VOICES.map((v) => [v.label, v.label]));
 group('配乐调调', 'music', MUSIC.map((m) => [m.id + ' ' + m.name, m.id + ' ' + m.name]));
 group('时长', 'length', [['保持这一稿的长度', '保持这一稿的长度'], ['压到 6 分钟以内', '压到 6 分钟以内（按建议删句）']]);
 group('a3、a7、a8 三句', 'weak', [['补出处后保留', '补出处后保留'], ['删掉', '删掉']]);
-H.push('<button type="button" onclick="copyPick()">复制我的选择</button> <span id="copied" class="heard"></span><pre id="result" hidden></pre>');
-H.push('</form></section>');
-H.push('</main><script>');
+s6.push('<button type="button" class="btn" onclick="copyPick()">复制我的选择</button> <span id="copied" class="heard"></span><pre id="result" hidden></pre>');
+s6.push('</form>');
+win('pick', '我的选择', s6);
+H.push('</main>');
+H.push('<footer>本地页面，不联网；生成物在 out/ 下，不入库。</footer>');
+H.push('<script>');
+H.push('(function(){var fmt=function(t){t=Math.floor(t||0);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0");};');
+H.push('document.querySelectorAll(".player").forEach(function(p){var a=p.nextElementSibling,btn=p.querySelector(".pp"),track=p.querySelector(".track"),fill=p.querySelector(".fill"),time=p.querySelector(".time");');
+H.push('var draw=function(){var d=a.duration||+p.dataset.d||0;fill.style.width=(d?a.currentTime/d*100:0)+"%";time.textContent=fmt(a.currentTime)+" / "+fmt(d);};');
+H.push('a.addEventListener("loadedmetadata",draw);a.addEventListener("timeupdate",draw);a.addEventListener("ended",function(){p.classList.remove("on");});');
+H.push('btn.addEventListener("click",function(){if(a.paused){document.querySelectorAll(".player.on").forEach(function(q){if(q!==p){q.classList.remove("on");q.nextElementSibling.pause();}});var r=a.play();p.classList.add("on");if(r&&r.catch){r.catch(function(){p.classList.remove("on");});}}else{a.pause();p.classList.remove("on");}});');
+H.push('track.addEventListener("click",function(e){if(!a.duration){return;}var r=track.getBoundingClientRect();a.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*a.duration;draw();});');
+H.push('});})();');
 H.push('function summary(){var g=function(n){var e=document.querySelector("input[name="+n+"]:checked");return e?e.value:"（未选）";};');
 H.push('return ["文案："+g("script"),"文案意见："+(document.getElementById("notes").value.trim()||"（无）"),"画面方向："+g("keys"),"配音音色："+g("voice"),"配乐调调："+g("music"),"时长："+g("length"),"a3/a7/a8："+g("weak")].join("\\n");}');
 H.push('function copyPick(){var t=summary(),box=document.getElementById("result"),msg=document.getElementById("copied");box.textContent=t;box.hidden=false;');

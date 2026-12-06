@@ -5,9 +5,9 @@ import { FRAMES } from './directions.js';
 const q = new URLSearchParams(location.search);
 const id = q.get('k') || 'A1';
 const FONTS = [
-  ['500 20px "Sans SC"', '字A'], ['900 20px "Sans SC"', '字A'],
+  ['500 20px "Sans SC"', '字A'], ['700 20px "Sans SC"', '字A'], ['800 20px "Sans SC"', '字A'],
   ['500 20px "Inter"', 'Aa0'], ['800 20px "Inter"', 'Aa0'],
-  ['500 20px "Mono"', 'A0'], ['italic 150px "Serif SC"', 'hello'],
+  ['italic 150px "Serif SC"', 'hello'],
 ];
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -23,14 +23,18 @@ function placeLabels(stage, specs) {
     el.style.left = x + 'px';
     el.style.top = y + 'px';
     el.style.transform = 'translate(' + tx + ',' + ty + ')';
+    el.dataset.stack = s.at.join(',') + '|' + (s.dx || 0);   // 同一个锚点上的几行是一段注解（tools/contrast.js 按它分组）
     let h = '<div class="t">' + s.text + '</div>';
     if (s.sub) h += '<div class="s">' + s.sub + '</div>';
     el.innerHTML = h;
     box.appendChild(el);
     if (s.line) {
-      const l = document.createElementNS(NS, 'line');
-      l.setAttribute('x1', p.x); l.setAttribute('y1', p.y); l.setAttribute('x2', x); l.setAttribute('y2', y);
-      lines.appendChild(l);
+      for (const cls of ['u', 'w']) {            // 先画深蓝描边，再画白线
+        const l = document.createElementNS(NS, 'line');
+        l.setAttribute('class', cls);
+        l.setAttribute('x1', p.x); l.setAttribute('y1', p.y); l.setAttribute('x2', x); l.setAttribute('y2', y);
+        lines.appendChild(l);
+      }
       const c = document.createElementNS(NS, 'circle');
       c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', 5);
       lines.appendChild(c);
@@ -42,6 +46,7 @@ function block(cls, html) {
   el.className = cls;
   el.innerHTML = html;
   document.getElementById('labels').appendChild(el);
+  return el;
 }
 
 Promise.all(FONTS.map((f) => document.fonts.load(f[0], f[1]))).then(() => document.fonts.ready).then(() => {
@@ -54,7 +59,7 @@ Promise.all(FONTS.map((f) => document.fonts.load(f[0], f[1]))).then(() => docume
   if (frame.title) block('title', frame.title.html + (frame.title.sub ? '<small>' + frame.title.sub + '</small>' : ''));
   if (frame.heading) block('heading' + (frame.heading.cls ? ' ' + frame.heading.cls : ''), frame.heading.html + (frame.heading.sub ? '<small>' + frame.heading.sub + '</small>' : ''));
   block('mark', '3D 示意模型，非实物照片');
-  block('dir', frame.mark || '');
+  block('dir' + (frame.dirCls ? ' ' + frame.dirCls : ''), frame.mark || '').dataset.reviewOnly = '1';   // 方向戳只给审片看，成片里没有
   stage.render();
   document.body.dataset.ready = '1';
 }).catch((e) => {

@@ -1,36 +1,34 @@
-/* 关键帧页面的版式：与正片同一套颜色与字号阶梯。 */
-:root {
-  --paper: #e9e6df;
-  --ink: #17191d;
-  --dim: #55595f;
-  --bondi: #0a6a82;
-  --accent: #b23a0a;
-  --M: 120px;
-}
-html, body { background: var(--paper); }
-#bg { background: var(--paper); }
+/* 关键帧页面的版式：颜色与字号取自 style.css 的视觉系统（Aqua 蓝白），这里只写这一页的排法。 */
+html, body { background: var(--wall); }
 #gl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 #labels { position: absolute; inset: 0; pointer-events: none; }
-#lines line { stroke: var(--ink); stroke-width: 2; }
-#lines circle { fill: var(--ink); }
+/* 引线：白线压深蓝描边，在蓝色壁纸与白色台面上都看得见 */
+#lines line.u { stroke: rgba(8,36,96,.38); stroke-width: 6; stroke-linecap: round; }
+#lines line.w { stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
+#lines circle { fill: #fff; stroke: rgba(8,36,96,.55); stroke-width: 2; }
 
-.lb { position: absolute; white-space: nowrap; color: var(--ink); }
-.lb .t { font-weight: 800; font-size: 40px; line-height: 1.15; letter-spacing: -.01em; }
-.lb .s { font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--dim); margin-top: 2px; }
-.lb.blue .t { color: var(--bondi); }
-.lb.accent .t { color: var(--accent); }
-.lb.big .t { font-size: 56px; font-weight: 900; letter-spacing: -.02em; }
-.lb.year .t { font: 800 52px "Inter"; letter-spacing: -.02em; }
+/* 标签默认压在壁纸上：白字。带 .on 的压在白色台面上：深蓝黑字 */
+.lb { position: absolute; white-space: nowrap; color: var(--on); text-shadow: 0 1px 3px rgba(6,30,90,.45); }
+.lb .t { font-weight: 800; font-size: 40px; line-height: 1.15; letter-spacing: 0; }
+.lb .s { font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--on); margin-top: 2px; }
+.lb.on { color: var(--ink); text-shadow: none; }
+.lb.on .s { color: var(--ink-soft); }
+.lb.on.blue .t { color: var(--ppc-ink); }
+.lb.on.accent .t { color: var(--hot-ink); }
+.lb.accent.big .t { color: var(--hot-hi); }
+.lb.big .t { font-size: 56px; font-weight: 800; }
+.lb.year .t { font: 800 52px "Inter"; }
 .lb.name .t { font-size: 30px; font-weight: 700; }
-.lb.num .t { font: 800 38px "Inter"; letter-spacing: -.01em; }
+.lb.num .t { font: 800 38px "Inter"; }
 .lb.num .s { font: 500 28px "Inter"; }
 .lb.small .t { font-size: 30px; }
 .lb.small .s { font-size: 28px; }
 
-.title { position: absolute; left: var(--M); top: 300px; font-weight: 900; font-size: 132px; line-height: 1.1; letter-spacing: -.03em; color: var(--ink); }
-.title small { display: block; font: 500 44px "Inter", "Sans SC"; color: var(--dim); letter-spacing: .02em; margin-top: 26px; }
-.heading { position: absolute; left: var(--M); top: 84px; font-weight: 900; font-size: 76px; line-height: 1.1; letter-spacing: -.02em; color: var(--ink); }
+.title { position: absolute; left: var(--M); top: 300px; font-weight: 800; font-size: 132px; line-height: 1.12; letter-spacing: 0; color: var(--on); text-shadow: 0 2px 10px rgba(6,30,90,.35); }
+.title small { display: block; font: 500 44px "Inter", "Sans SC"; color: var(--on-soft); letter-spacing: .04em; margin-top: 26px; }
+.heading { position: absolute; left: var(--M); top: 84px; font-weight: 800; font-size: 76px; line-height: 1.1; letter-spacing: 0; color: var(--on); text-shadow: 0 2px 10px rgba(6,30,90,.35); }
 .heading.sm { font-size: 60px; }
-.heading small { display: block; font-weight: 500; font-size: 34px; color: var(--dim); margin-top: 12px; letter-spacing: 0; }
-.mark { position: absolute; right: var(--M); top: 84px; font-size: 28px; color: var(--dim); }
-.dir { position: absolute; right: var(--M); bottom: 56px; font-size: 28px; color: var(--dim); }
+.heading small { display: block; font-weight: 500; font-size: 34px; color: var(--on-soft); margin-top: 12px; letter-spacing: 0; text-shadow: 0 1px 3px rgba(6,30,90,.45); }
+.mark { position: absolute; right: var(--M); top: 84px; font-size: 28px; color: var(--on-soft); text-shadow: 0 1px 3px rgba(6,30,90,.45); }
+.dir { position: absolute; right: var(--M); bottom: 56px; font-size: 28px; color: var(--on-soft); text-shadow: 0 1px 3px rgba(6,30,90,.45); }
+.dir.on { color: var(--ink-soft); text-shadow: none; }
