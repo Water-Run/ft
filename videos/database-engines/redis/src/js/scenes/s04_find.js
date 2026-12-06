@@ -35,37 +35,33 @@ scene('find', ({ root, s, c0 }) => {
 
   /* 用键直达：四步 */
   const SX = 120, SY = 540;
-  const STEP = [['算哈希值', 'SipHash'], [`找到 ${B.alice} 号桶`, '低 13 位'], ['比对键名', 'user:2050 相同'], ['读出 27 字节', 'listpack']];
-  const SW = 240, SG = 250;
+  const STEP = [['算哈希值', 'SipHash'], ['除以桶数取余', `余数 ${B.alice}`], [`到 ${B.alice} 号桶`, '只看这一个桶'], ['比对键名', 'user:2050 相同'], ['读出 27 字节', 'listpack']];
+  const SW = 300, SG = 330;
   const stepEls = STEP.map(([a, b], i) => {
     const e = P.blk(world, 'dark', SX + i * SG, SY, SW, 150, `<div><div style="font-size:24px;color:${C.dusk30};font-family:Mono;margin-bottom:4px">0${i + 1}</div><div style="font-size:30px">${a}</div><div class="mono" style="font-size:25px;color:${C.dusk10};margin-top:8px;font-weight:500">${b}</div></div>`, 30);
     e.style.whiteSpace = 'normal';
     return e;
   });
-  const arrs = [0, 1, 2].map((i) => P.line(ov, `M${SX + i * SG + SW + 2} ${SY + 75} L ${SX + (i + 1) * SG - 2} ${SY + 75}`, 'ink', { w: 2.5, arrow: true }));
-  const t1 = T('c2', '哈希值'), t2 = T('c2', '桶里'), t3 = T('c2', '比对键名'), t4 = T('c3', '27');
-  [t1, t2, t3, t4].forEach((t, i) => { slide(stepEls[i], t - 0.15, { y: 20 }); to(stepEls[i], t + 0.1, { background: C.redDeep, borderColor: C.red, duration: 0.3 }); if (i) arrowIn(arrs[i - 1], t - 0.25, 0.25); });
+  const arrs = [0, 1, 2, 3].map((i) => P.line(ov, `M${SX + i * SG + SW + 2} ${SY + 75} L ${SX + (i + 1) * SG - 2} ${SY + 75}`, 'ink', { w: 2.5, arrow: true }));
+  const u1 = T('c2', '哈希值'), u2 = T('c2', '除以桶数'), u3 = T('c2', '那个桶'), u4 = T('c3', '比对键名'), u5 = T('c3', '27');
+  [u1, u2, u3, u4, u5].forEach((t, i) => { slide(stepEls[i], t - 0.15, { y: 20 }); to(stepEls[i], t + 0.1, { background: C.redDeep, borderColor: C.red, duration: 0.3 }); if (i) arrowIn(arrs[i - 1], t - 0.25, 0.25); });
   const ring = P.ring(world, bx, by, 9);
-  show(ring, t2, { y: 0, s: 2.2, d: 0.4 }); sfx('blip', t2, { g: 0.4 });
-  // 从第 02 块的上沿出去，沿终端与步骤行之间的空当走，再伸进桶阵（原先的走法从终端底下穿过，被终端盖住约四分之一）
-  const toCell = P.line(ovTop, `M${SX + SG + SW - 50} ${SY - 2} C ${SX + 740} ${SY - 35}, ${bx - 173} ${SY - 35}, ${bx - 8} ${by + 8}`, 'red', { w: 2, arrow: true });
-  arrowIn(toCell, t2, 0.5);
-  // 读出的字节流回终端
-  const lp = { el: P.txt(world, 1150, 590, '读出 27 字节：<span style="color:#fff">name · Alice · age · 42</span>', 'nw', `font-size:30px;color:${C.dusk30}`) };
-  show(lp.el, t4 - 0.2, { x: -12, y: 0 });
-  const lpL = P.txt(world, 1150, 636, 'Alice 的值', 'nw', `font-size:28px;color:${C.dusk30}`); show(lpL, t4, { y: 8 });
+  show(ring, u3, { y: 0, s: 2.2, d: 0.4 }); sfx('blip', u3, { g: 0.4 });
+  // 从第 03 块的上沿出去，沿终端与步骤行之间的空当走，再伸进桶阵
+  const toCell = P.line(ovTop, `M${SX + 2 * SG + SW - 60} ${SY - 2} C ${SX + 2 * SG + SW - 20} ${SY - 35}, ${bx - 120} ${SY - 35}, ${bx - 8} ${by + 8}`, 'red', { w: 2, arrow: true });
+  arrowIn(toCell, u3, 0.5);
   // 五微秒：四步合起来
   const t5 = T('c4', '五微秒');
-  const brk = P.box(world, SX, SY + 170, 3 * SG + SW, 16, `border:4px solid ${C.red};border-top:none;border-radius:0 0 6px 6px`);
-  const us = P.txt(world, SX + 300, SY + 196, `${median(D.hgetallUs)} 微秒`, 'num', `font-size:96px;color:${C.redSoft}`);
+  const brk = P.box(world, SX, SY + 170, 4 * SG + SW, 16, `border:4px solid ${C.red};border-top:none;border-radius:0 0 6px 6px`);
+  const us = P.txt(world, SX + 673, SY + 196, `${median(D.hgetallUs)} 微秒`, 'num', `font-size:96px;color:${C.redSoft}`);
   wipe(brk, t5 - 0.3, { dir: 'l', d: 0.5 }); slam(us, t5, { from: 1.3 }); sfx('thud', t5, { g: 0.45 });
   // 这五微秒走过的四步：四块依次轻跳一下（不改底色：亮红底上的白字看不清）
   const w0 = t5 + 0.2;
   stepEls.forEach((e, i) => { to(e, w0 + i * 0.4, { y: -12, duration: 0.16, ease: 'power2.out' }); to(e, w0 + i * 0.4 + 0.16, { y: 0, duration: 0.24, ease: 'power2.inOut' }); sfx('tick', w0 + i * 0.4, { g: 0.35 }); });
 
   /* 只知道名字：没有索引，只能一个个看 */
-  const tN = T('c5', '她叫 Alice');
-  [...stepEls, brk, us, lp.el, lpL].forEach((e, i) => exit(e, tN - 0.6 + (i % 5) * 0.03, { y: 20, d: 0.35 })); arrs.forEach((e) => hide(e, tN - 0.6, { y: 0, d: 0.3 })); hide(toCell, tN - 0.6, { y: 0, d: 0.3 }); hide(ring, tN - 0.6, { y: 0, d: 0.3 });
+  const tN = T('c5', '她叫 Alice'), tX = L.cues.c5.start - 0.35;   // r12：步骤行在 c4 讲完就收（原来等到「她叫 Alice」前才收，c4 句末到 c5 之间有近 3 秒不动）
+  [...stepEls, brk, us].forEach((e, i) => exit(e, tX + (i % 5) * 0.03, { y: 20, d: 0.35 })); arrs.forEach((e) => hide(e, tX, { y: 0, d: 0.3 })); hide(toCell, tX, { y: 0, d: 0.3 }); hide(ring, tX, { y: 0, d: 0.3 });
   const q = P.blk(world, 'sky mono', SX, SY, 420, 90, 'name = "Alice"', 32);
   slide(q, tN - 0.2, { x: -30 });
   const noIdx = P.blk(world, 'ghost', SX + 470, SY, 430, 90, '按名字的索引', 30);   // 虚线框：这样东西不存在（不写「：没有」）
@@ -81,14 +77,16 @@ scene('find', ({ root, s, c0 }) => {
   const keyArr = P.line(ovTop, `M1240 556 C 1240 470, 1400 420, ${bx - 5} ${by + 7}`, 'sky', { w: 2.5, arrow: true });
   show(keyOnly, T('c6', '用键查找'), { y: 8 }); arrowIn(keyArr, T('c6', '用键查找') + 0.2, 0.5);
   // 扫：一道光从第 0 号桶扫到第 8191 号，计数 0 → 4096
-  const tScan = T('c7', '逐个取出') - 0.4, tScanEnd = Tend('c7') + 0.2;
+  // r12：扫描从「4096」一词起（原来从「逐个取出」起，c6 句末到扫描开始之间有 2.95 秒不动，卡在 3 秒线上）
+  const tScan = T('c7', '4096') - 0.2, tScanEnd = Tend('c7') + 0.2;
   const sweep = P.box(world, 0, 0, 8, 8, `background:${C.sky}`);
   const sweepRow = P.box(world, g.inner.x - 3, 0, g.inner.w + 6, 0, `background:rgba(128,219,255,.30)`);   // 正在扫的那一排
   const seen = P.box(world, g.inner.x - 3, g.inner.y - 3, g.inner.w + 6, 0, `background:rgba(128,219,255,.13)`);   // 已经扫过的部分（与内存板同宽，不是一块压在板上的深色矩形）
   const cnt = P.txt(world, SX, SY + 140, '0', 'num', `font-size:64px;color:${C.sky}`);
   const cntL = P.txt(world, SX + 230, SY + 166, '/ 4,096 个键已比对名字', 'nw', `font-size:30px;color:${C.dusk30}`);
   show(cnt, tScan, { y: 10 }); show(cntL, tScan, { y: 10 });
-  countTo(cnt, 0, 4096, tScan, tScanEnd - tScan);
+  // 计数跟着光走：countTo 自带 out5 缓动，数字会跑到光前面（光扫过两成时已数到六成），这里按同一进度线性数
+  F((t) => { const v = fmt(Math.round(4096 * clamp((t - tScan) / (tScanEnd - tScan)))); if (cnt.textContent !== v) cnt.textContent = v; });
   F((t) => {
     const k = clamp((t - tScan) / (tScanEnd - tScan));
     const on = t >= tScan && t < tScanEnd + 0.4;
@@ -116,16 +114,39 @@ scene('find', ({ root, s, c0 }) => {
   show(kL, tCmp, { x: -12, y: 0 }); wipe(kBar, tCmp + 0.1, { dir: 'l', d: 0.2 }); show(kV, tCmp + 0.2, { x: -12, y: 0 });
   show(nL, tCmp + 0.4, { x: -12, y: 0 }); wipe(nBar, tCmp + 0.5, { dir: 'l', d: 1.2, ease: 'power1.inOut' }); show(nV, tCmp + 1.4, { y: 8 });
 
-  /* 另存一个键：名字 → 编号 */
+  /* 另存一个键：名字 → 编号（c10）；按名字查 = 先拿到编号，再按编号查（c10b） */
   const tIx = T('c10', '另存一个键') - 0.3;
   [kBar, kL, kV, nBar, nL, nV, hit].forEach((e, i) => exit(e, tIx - 0.5 + (i % 5) * 0.03, { y: -16, d: 0.35 }));
-  const ik = P.blk(world, 'line mono', SX, SY + 60, 380, 96, 'name:Alice', 36);
-  const iv = P.blk(world, 'dark mono', SX + 500, SY + 60, 220, 96, '2050', 40);
-  const ia = P.line(ov, `M${SX + 390} ${SY + 108} L ${SX + 490} ${SY + 108}`, 'ink', { w: 3, arrow: true });
-  const ib = P.line(ovTop, `M${SX + 730} ${SY + 108} C ${SX + 860} ${SY + 108}, ${bx - 200} ${by + 200}, ${bx - 8} ${by + 8}`, 'red', { w: 2.5, arrow: true });
-  const ex = P.txt(world, SX, SY + 180, '例如：写入 Alice 时，应用另写一个键，名字对应编号', 'nw', `font-size:30px;color:${C.dusk30}`);
-  slide(ik, tIx, { x: -30 }); arrowIn(ia, T('c10', '记下编号') - 0.3, 0.35); slide(iv, T('c10', '记下编号'), { x: -20 }); arrowIn(ib, T('c10', '记下编号') + 0.4, 0.6); show(ex, tIx + 0.1, { y: 8 });
-  const ring2 = P.ring(world, bx, by, 9); show(ring2, T('c10', '记下编号') + 0.9, { y: 0, s: 2, d: 0.4 });
+  const R1 = SY + 10, R2 = SY + 150, RH = 84;   // 两行：写入时多写一个键 / 按名字查
+  const r1L = P.txt(world, SX, R1 + 24, '写入时', 'nw', `font-size:30px;color:${C.dusk30}`);
+  const ik = P.blk(world, 'line mono', SX + 130, R1, 330, RH, 'name:Alice', 34);
+  const ia = P.line(ov, `M${SX + 470} ${R1 + 42} L ${SX + 530} ${R1 + 42}`, 'ink', { w: 3, arrow: true });
+  const iv = P.blk(world, 'dark mono', SX + 540, R1, 200, RH, '2050', 40);
+  const ex = P.txt(world, SX + 770, R1 + 24, '应用多写一个键：名字对应用户编号', 'nw', `font-size:28px;color:${C.dusk30}`);
+  show(r1L, tIx, { x: -12, y: 0 }); slide(ik, tIx, { x: -30 }); show(ex, tIx + 0.4, { y: 8 });
+  arrowIn(ia, T('c10', '名字对应') - 0.3, 0.35); slide(iv, T('c10', '名字对应'), { x: -20 });
+  const tId = T('c10', '用户编号');   // r12：旁白说到「用户编号」时这一对（名字、编号）一起亮一下（原来滑入之后到 c10b 之间有 3 秒不动）
+  // 只亮编号那一格时整帧变化量正好卡在 −48 dB 线上（区间渲染里量得出、全片渲染里量不出），所以名字那一格也一起亮
+  tl.fromTo(iv, { backgroundColor: C.white }, { backgroundColor: C.dusk, duration: 0.8, immediateRender: false }, tId); P.litText(tl, [[iv, C.white]], tId, C.white, C.dusk, 0.8);
+  tl.fromTo(ik, { backgroundColor: C.white }, { backgroundColor: 'rgba(255,255,255,0)', duration: 0.8, immediateRender: false }, tId); P.litText(tl, [[ik, C.white]], tId, C.white, 'rgba(255,255,255,0)', 0.8);
+  sfx1('pop', tId, { g: 0.3, p: 0.2 });
+  // 按名字查：Alice → name:Alice → 2050 → user:2050 → 那一格
+  const tA = T('c10b', '先拿到'), tB = T('c10b', '再按编号');
+  const r2L = P.txt(world, SX, R2 + 24, '按名字查', 'nw', `font-size:30px;color:${C.dusk30}`);
+  const qn = P.blk(world, 'sky mono', SX + 130, R2, 200, RH, 'Alice', 34);
+  const a1 = P.line(ov, `M${SX + 340} ${R2 + 42} L ${SX + 400} ${R2 + 42}`, 'ink', { w: 3, arrow: true });
+  const k1 = P.blk(world, 'line mono', SX + 410, R2, 330, RH, 'name:Alice', 34);
+  const a2 = P.line(ov, `M${SX + 750} ${R2 + 42} L ${SX + 810} ${R2 + 42}`, 'ink', { w: 3, arrow: true });
+  const v1 = P.blk(world, 'dark mono', SX + 820, R2, 200, RH, '2050', 40);
+  const a3 = P.line(ov, `M${SX + 1030} ${R2 + 42} L ${SX + 1090} ${R2 + 42}`, 'ink', { w: 3, arrow: true });
+  const k2 = P.blk(world, 'red mono', SX + 1100, R2, 330, RH, 'user:2050', 34);
+  const ib = P.line(ovTop, `M${SX + 1265} ${R2 - 2} C ${SX + 1265} ${SY - 40}, ${bx - 40} ${SY - 40}, ${bx - 8} ${by + 8}`, 'red', { w: 2.5, arrow: true });
+  const s1 = P.txt(world, SX + 410, R2 + RH + 12, '① 先拿到编号', 'nw', `font-size:26px;color:${C.dusk30}`);
+  const s2 = P.txt(world, SX + 1100, R2 + RH + 12, '② 再按编号查', 'nw', `font-size:26px;color:${C.dusk30}`);
+  show(r2L, tA - 0.4, { x: -12, y: 0 }); slide(qn, tA - 0.3, { x: -30 });
+  arrowIn(a1, tA - 0.1, 0.25); slide(k1, tA, { x: -20 }); arrowIn(a2, tA + 0.3, 0.25); slide(v1, tA + 0.4, { x: -20 }); show(s1, tA + 0.5, { y: 8 });
+  arrowIn(a3, tB - 0.25, 0.25); slide(k2, tB - 0.1, { x: -20 }); show(s2, tB + 0.1, { y: 8 }); arrowIn(ib, tB + 0.3, 0.6);
+  const ring2 = P.ring(world, bx, by, 9); show(ring2, tB + 0.8, { y: 0, s: 2, d: 0.4 }); sfx('blip', tB + 0.8, { g: 0.4 });
 
   world.appendChild(ovTop);   // 这些引线要画在内存板之上
 
@@ -133,24 +154,29 @@ scene('find', ({ root, s, c0 }) => {
   const S = (id, w, r) => [w ? T(id, w) : T(id), r];
   P.spot(world, [
     [T('c1b', 'HGETALL') + 2.4, [bx - 180, by - 120, 360, 240]],
-    S('c4', '用在', [100, 500, 980, 330]),
-    S('c4', '几步上', [1130, 560, 730, 140]),
+    S('c4', '用在', [100, 500, 1660, 330]),
     S('c6', '只能用键', [1040, 500, 800, 110]),
-    [Tend('c10') + 0.2, [100, 560, 1000, 260]],
+    [Tend('c10b') + 0.2, [100, 530, 1460, 310]],
     S('c1', 'Bob', [40, 100, 1000, 470]),
     [T('c1b', 'HGETALL') + 0.8, [880, 100, 1000, 560]],
-    S('c2', '哈希值', [100, 520, 940, 140]),
-    S('c2', '比对键名', [bx - 180, by - 120, 360, 240]),
-    S('c3', '27', [1130, 560, 730, 130]),
-    S('c4', '五微秒', [100, 520, 940, 300]),
+    S('c2', '哈希值', [100, 520, 340, 190]),
+    S('c2', '除以桶数', [420, 520, 340, 190]),
+    S('c2', '那个桶', [740, 200, 1010, 530]),
+    S('c3', '比对键名', [1060, 520, 340, 190]),
+    S('c3', '读出', [100, 160, 900, 340]),
+    S('c3', '27', [1400, 520, 360, 190]),
+    S('c4', '五微秒', [100, 520, 1660, 300]),
     S('c5', '她叫', [100, 520, 940, 120]),
     S('c5', '没有这么快', [480, 270, 640, 340]),
     S('c6', '没有索引', [560, 510, 480, 130]),
-    S('c7', '逐个取出', [1040, 120, 800, 420]),
+    // r12：桶阵与扫描同时亮起（原来等到「逐个取出」，扫描的头一秒多被压在暗处）
+    S('c7', '4096', [1040, 120, 800, 420]),
     S('c7', '比对名字', [100, 660, 820, 110]),
     S('c8', '三四毫秒', [100, 690, 1720, 260]),
     S('c8', '几百倍', [980, 690, 420, 110]),
-    S('c10', '另存', [100, 580, 1000, 240]),
-    S('c10', '记下编号', [bx - 180, by - 120, 360, 240]),
+    S('c10', '另存', [100, 530, 1200, 130]),
+    S('c10', '名字对应', [100, 530, 1200, 130]),
+    S('c10b', '先拿到', [100, 670, 1060, 160]),
+    S('c10b', '再按编号', [1100, 670, 480, 160]),
   ]);
 });

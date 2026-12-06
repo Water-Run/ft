@@ -198,7 +198,7 @@ scene('crash', ({ root, s, c0 }) => {
   show(gl2, T('f14', 'AOF'), { x: -16, y: 0 });
   const defNo = P.txt(world, MX + 550, DY + 286, 'appendonly no（默认）', 'mono', `font-size:28px;color:${C.dusk30}`); show(defNo, tA + 0.5, { y: 8 });
   keyed(defNo).at(T('f15', '开启时'), { html: 'appendonly yes' });
-  const base = P.blk(world, 'dark mono', MX + 550, DY + 160, 200, 90, '', 24);
+  const base = P.blk(world, 'dark mono', MX + 535, DY + 160, 200, 90, '', 24);   // 两个文件框都收在 AOF 虚线框里（框 x：MX+520 … MX+960），各留 15px
   base.innerHTML = `<div style="text-align:left"><div>base.rdb</div><div style="font-size:28px;color:${C.dusk30};font-weight:500">${fmt(D.aofLog.base)} 字节</div></div>`;
   const baseSub = base.lastElementChild.lastElementChild;   // 第二行自带字色，高亮时一并换色
   show(base, T('f15', '快照'), { y: 10 });
@@ -211,7 +211,7 @@ scene('crash', ({ root, s, c0 }) => {
   const snap2 = P.board(world, GX0, GY0, { s: 3, name: '开启 AOF 时的整份数据' }); snap2.img.style.transformOrigin = '0 0';
   const tS15 = T('f15', '存成');
   show(snap2.img, tS15 - 0.25, { y: 0, d: 0.2, a: 0.8 }); to(snap2.img, tS15, { x: 520, y: DY + 160 - GY0, scale: 0.35, opacity: 0, duration: 1.3, ease: 'power2.in' });
-  const incr = P.blk(world, 'line mono', MX + 760, DY + 160, 220, 90, '', 24);
+  const incr = P.blk(world, 'line mono', MX + 745, DY + 160, 200, 90, '', 24);
   incr.innerHTML = `<div style="text-align:left"><div>incr.aof</div><div style="font-size:28px;color:${C.dusk10};font-weight:500">追加的命令</div></div>`;
   const incrSub = incr.lastElementChild.lastElementChild;   // 第二行自带字色，高亮时一并换色
   show(incr, T('f15b', '追加'), { y: 10 });
@@ -320,7 +320,7 @@ scene('crash', ({ root, s, c0 }) => {
   show(alw, tAl, { y: 8 });
   to(osX, tAl, { opacity: 0, duration: 0.5 });
   // always：每一条都直接写到磁盘
-  for (let i = 0; i < 9; i++) { const p = P.box(world, MX + 768 + (i % 4) * 52, OSY + 22, 44, 52, `background:${C.white};border-radius:4px`); world.insertBefore(p, incr); const t = tAl + 0.3 + i * 0.6; fromTo(p, t, { autoAlpha: 0, y: -100 }, { autoAlpha: 1, y: 0, duration: 0.25 }); to(p, t + 0.3, { y: DY + 200 - (OSY + 32), duration: 0.35, ease: 'power2.in' }); to(p, t + 0.65, { opacity: 0, duration: 0.15 }); }   // 每条命令落进 incr.aof：方块排在 incr 后面（从文件框背后沉进去），不盖住文件名
+  for (let i = 0; i < 9; i++) { const p = P.box(world, MX + 752 + (i % 4) * 48, OSY + 22, 44, 52, `background:${C.white};border-radius:4px`); world.insertBefore(p, incr); const t = tAl + 0.3 + i * 0.6; fromTo(p, t, { autoAlpha: 0, y: -100 }, { autoAlpha: 1, y: 0, duration: 0.25 }); to(p, t + 0.3, { y: DY + 200 - (OSY + 32), duration: 0.35, ease: 'power2.in' }); to(p, t + 0.65, { opacity: 0, duration: 0.15 }); }   // 每条命令落进 incr.aof：方块排在 incr 后面（从文件框背后沉进去），不盖住文件名
 
   /* G. 回答开场：存过就找得回；回到哪一刻，取决于多久写一次磁盘（f25–f25b） */
   const tG = T('f25', '存过一份') - 0.3;
@@ -334,9 +334,11 @@ scene('crash', ({ root, s, c0 }) => {
     const y = RY + i * 120;
     const l = P.txt(world, RX, y, lab, 'nw', `font-size:30px;font-weight:700;color:${col}`);
     const ln = P.box(world, RX, y + 44, RW, 28, `background:${C.dusk90};border-radius:4px`);
-    tl.fromTo(ln, { backgroundColor: C.dusk90 }, { backgroundColor: C.dusk10, duration: 0.3, immediateRender: false }, T('f25b', '哪个时刻') + 0.4 + i * 0.6);
-    tl.to(ln, { backgroundColor: C.dusk90, duration: 0.5 }, T('f25b', '哪个时刻') + 1.1 + i * 0.6);
-    tl.fromTo(ln, { backgroundColor: C.dusk90 }, { backgroundColor: C.dusk50, duration: 0.3, immediateRender: false }, T('f25b', '多久写一次') + i * 0.15);
+    // r12：三条补间首尾不相叠（原来第三条的「回到暗色」与「再提亮」叠在一起，底条颜色随播放方向不同，闸门判为非确定性）
+    const tA = T('f25b', '哪个时刻') + 0.4 + i * 0.35, tB = tA + 0.7, tC = Math.max(T('f25b', '多久写一次') + i * 0.15, tB + 0.6);
+    tl.fromTo(ln, { backgroundColor: C.dusk90 }, { backgroundColor: C.dusk10, duration: 0.3, immediateRender: false }, tA);
+    tl.to(ln, { backgroundColor: C.dusk90, duration: 0.5 }, tB);
+    tl.fromTo(ln, { backgroundColor: C.dusk90 }, { backgroundColor: C.dusk50, duration: 0.3, immediateRender: false }, tC);
     show(l, tG + i * 0.15, { x: -12, y: 0 }); wipe(ln, tG + i * 0.15, { dir: 'l', d: 0.5 });
     rowEls.push(l, ln);
     if (marks) marks.forEach((m) => { const mk = P.box(world, RX + RW * m - 2, y + 44, 4, 26, `background:${col}`); show(mk, tG + 0.2 + i * 0.15 + m * 0.4, { y: 0 }); rowEls.push(mk); });

@@ -51,6 +51,15 @@ scene('concur', ({ root, s, c0 }) => {
   to(mGet, T('e1', '之前'), { x: -150, duration: 0.45, ease: 'power2.inOut' }); to(mSet, T('e1', '之前'), { x: 150, duration: 0.45, ease: 'power2.inOut' });
   sfx1('tick', T('e1', '之前'), { g: 0.4, p: -0.2 }); sfx1('tick', T('e1', '之后'), { g: 0.4, p: 0.2 });   // 两块换一次位置
   to(mGet, T('e1', '之后'), { x: 0, duration: 0.45, ease: 'power2.inOut' }); to(mSet, T('e1', '之后'), { x: 0, duration: 0.45, ease: 'power2.inOut' });
+  // e6：内存里的值跟着 HSET 变（42 → 43），Bob 的 HGET 读到 43；「也不必保留旧版本」时这一格再亮一下：里面只有这一份
+  const memX6 = gA.x(tQ) + 340, tM6 = tOr, tW6 = L.cues.e6.start + 0.65, tR6 = T('e6', '数据'), tP6 = T('e6', '也不必');   // r12：这一格与「排在前面：读到 42」那行同时出现（原来在「之后」后 0.5 秒才出现，42 只停 1.2 秒就变成 43，读不完）
+  const memL6 = P.txt(world, memX6, LY.m - 76, '内存里的值', 'nw', `font-size:26px;color:${C.dusk30}`);
+  const mem6 = P.blk(world, 'dark mono', memX6, LY.m - 32, 230, 64, 'age = 42', 27); mem6.style.borderColor = C.sky;
+  const res6 = P.blk(world, 'dark mono', gA.x(tGet) + 182, LY.b - 33, 124, 66, '→ 43', 28); res6.style.borderColor = C.sky;
+  show(memL6, tM6, { y: 8 }); show(mem6, tM6 + 0.1, { y: 0, s: 1.2, d: 0.3 }); gA.els.push(memL6, mem6);
+  keyed(mem6).at(tW6, { html: 'age = 43' }); tl.fromTo(mem6, { backgroundColor: C.white }, { backgroundColor: C.dusk, duration: 0.8, immediateRender: false }, tW6); P.litText(tl, [[mem6, C.white]], tW6, C.white, C.dusk, 0.8); sfx1('pop', tW6, { g: 0.3, p: 0.4 });   // HSET 执行完：42 被直接盖成 43
+  show(res6, tR6, { y: 0, s: 1.2, d: 0.3 }); tl.fromTo(res6, { backgroundColor: C.white }, { backgroundColor: C.dusk, duration: 0.6, immediateRender: false }, tR6); P.litText(tl, [[res6, C.white]], tR6, C.white, C.dusk, 0.6); sfx1('tick', tR6, { g: 0.35, p: -0.3 }); gA.els.push(res6);   // HGET 排在后面：读到 43
+  tl.fromTo(mem6, { backgroundColor: C.sky }, { backgroundColor: C.dusk, duration: 0.7, immediateRender: false }, tP6); P.litText(tl, [[mem6, C.white]], tP6, C.white, C.dusk, 0.7);   // 这一格里只有一份 43
   const tUp = Tend('e6') - 0.55;   // 讲完这一句，泳道组回到原位：下一句要在泳道下面摆秒轴与说明
   [mSet, mGet].forEach((e, i) => tl.fromTo(e, { backgroundColor: C.white }, { backgroundColor: i ? C.sky : C.red, duration: 0.8, immediateRender: false }, L.cues.e6.start + i * 0.3));   // 「逐条执行」：两条命令依次亮一下
   endSeg(gA, Tend('e6') + 0.15);
@@ -144,13 +153,15 @@ scene('concur', ({ root, s, c0 }) => {
   for (let i = 0; i < 40; i++) { const e = P.box(world, LX + 30 + i * 34, LY.m - 22, 26, 44, `background:${r() < 0.5 ? C.white : C.violet};border-radius:3px`); show(e, tTicks + i * 0.03, { y: 0, s: 1.3, d: 0.2 }); ticksC.push(e); }
   const whole = P.txt(world, LX + 30, LY.m + 40, '每一条加一都整条做完，中间不会插进另一条', 'nw', `font-size:28px;color:${C.dusk30}`);
   show(whole, tTicks - 0.1, { y: 8 });
-  const sum = P.txt(world, LX + 30, 740, '0', 'num', `font-size:120px;color:${C.white};width:560px`);   // 定宽：退淡层按布局盒挖空，数字变长后不会只亮前几位
+  const per = P.txt(world, LX + 660, 680, `每格 = ${fmt(Math.round(D.conc.sum / 40))} 次加一`, 'nw', `font-size:26px;color:${C.dusk50}`); show(per, tTicks + 0.5, { y: 8 });   // 40 格代表两万次加一
+  const sumK = P.txt(world, LX + 30, 802, 'visits =', 'mono', `font-size:40px;color:${C.dusk30}`);   // 这个数就是计数器 visits 的值
+  const sum = P.txt(world, LX + 240, 740, '0', 'num', `font-size:120px;color:${C.white};width:420px`);   // 定宽：退淡层按布局盒挖空，数字变长后不会只亮前几位
   const tSum = tTicks + 0.2;
-  show(sum, tSum - 0.2, { y: 10 }); countTo(sum, 0, D.conc.sum, tSum, Math.max(1.2, T('e5c', '两万') - tSum));
-  const ok = P.tag(world, 'dark', LX + 640, 800, '= 10000 + 10000'); show(ok, T('e5c', '两万'), { x: -12, y: 0 });
+  show(sumK, tSum - 0.2, { y: 10 }); show(sum, tSum - 0.2, { y: 10 }); countTo(sum, 0, D.conc.sum, tSum, Math.max(1.2, T('e5c', '两万') - tSum));
+  const ok = P.tag(world, 'dark', LX + 720, 800, '= 10000 + 10000'); show(ok, T('e5c', '两万'), { x: -12, y: 0 });
   sfx1('chime', T('e5c', '两万'), { g: 0.6 });   // 正好两万：这一段演示的结果
   const tEndC = Tend('e5c') + 0.3;
-  [incrA, incrC, whole, ...ticksC].forEach((e, i) => hide(e, tEndC + (i % 6) * 0.02, { y: 0, d: 0.35 })); [sum, ok].forEach((e, i) => hide(e, T('e18', '应用自己来算') - 0.5 + i * 0.02, { y: 0, d: 0.35 }));   // 结果（两万 = 10000 + 10000）留到下一句的「由应用自己来算」之前
+  [incrA, incrC, whole, per, ...ticksC].forEach((e, i) => hide(e, tEndC + (i % 6) * 0.02, { y: 0, d: 0.35 })); [sumK, sum, ok].forEach((e, i) => hide(e, T('e18', '应用自己来算') - 0.5 + i * 0.02, { y: 0, d: 0.35 }));   // 结果（两万 = 10000 + 10000）留到下一句的「由应用自己来算」之前
 
   /* D. 由应用自己算：先读、加一、再写，两条命令中间被插队（e18–e21） */
   const tD = T('e18', '假设');
@@ -164,14 +175,20 @@ scene('concur', ({ root, s, c0 }) => {
   const tTwo = T('e19b', '两条命令');
   const twoL = P.txt(world, LX + 30, 826, '一次读、一次写：两条命令', 'nw', `font-size:30px;color:${C.dusk30}`); show(twoL, tTwo, { y: 8 }); gD.els.push(twoL);
   const g19 = [], X19 = (i) => LX + 60 + i * (200 + 30);
-  const r19 = P.blk(world, 'line mono', X19(0), LY.a - 32, 200, 64, 'HGET → 42', 25), r19m = P.blk(world, 'red mono', X19(0), LY.m - 32, 200, 64, 'HGET', 25);
-  const p19 = P.blk(world, 'dark mono', X19(1), LY.a - 32, 200, 64, '42 + 1', 25);
-  const w19 = P.blk(world, 'line mono', X19(2), LY.a - 32, 200, 64, 'HSET 43', 25), w19m = P.blk(world, 'red mono', X19(2), LY.m - 32, 200, 64, 'HSET', 25);
+  // 内存里的值：这一格跟着每一条写命令变（读的时候不变）
+  const memX = X19(4), memL = P.txt(world, memX, LY.m - 76, '内存里的值', 'nw', `font-size:26px;color:${C.dusk30}`);
+  const mem = P.blk(world, 'dark mono', memX, LY.m - 32, 230, 64, 'age = 42', 27); mem.style.borderColor = C.sky;
+  const setMem = (t, v) => { keyed(mem).at(t, { html: `age = ${v}` }); tl.fromTo(mem, { backgroundColor: C.white }, { backgroundColor: C.dusk, duration: 0.8, immediateRender: false }, t); P.litText(tl, [[mem, C.white]], t, C.white, C.dusk, 0.8); sfx1('pop', t, { g: 0.3, p: 0.4 }); };
   const t19r = T('e19', '读出'), t19p = T('e19', '加一'), t19w = T('e19', '写回去');
+  show(memL, t19r - 0.6, { y: 8 }); show(mem, t19r - 0.5, { y: 0, s: 1.2, d: 0.3 }); gD.els.push(memL, mem);
+  const r19 = P.blk(world, 'line mono', X19(0), LY.a - 32, 200, 64, 'HGET → 42', 25), r19m = P.blk(world, 'red mono', X19(0), LY.m - 32, 200, 64, 'HGET', 25);
+  const p19 = P.blk(world, 'dark mono', X19(1), LY.a - 32, 200, 64, '42 + 1 = 43', 25);
+  const w19 = P.blk(world, 'line mono', X19(2), LY.a - 32, 200, 64, 'HSET 43', 25), w19m = P.blk(world, 'red mono', X19(2), LY.m - 32, 200, 64, 'HSET', 25);
   slide(r19, t19r - 0.2, { y: -30, d: 0.4 }); show(r19m, t19r + 0.2, { y: -60, d: 0.35 });
   sfx1('pop', t19r, { g: 0.35, p: -0.3 }); sfx1('tick', t19p, { g: 0.35 }); sfx1('pop', t19w, { g: 0.35, p: -0.3 });   // 读、加一、写
   show(p19, t19p, { y: 0, s: 1.2, d: 0.3 });
   slide(w19, t19w - 0.2, { y: -30, d: 0.4 }); show(w19m, t19w + 0.2, { y: -60, d: 0.35 });
+  setMem(t19w + 0.5, 43);   // 写回去：内存里的值变成 43
   // 两条命令中间的空当：别的客户端的命令可能插进来
   const gap19 = P.blk(world, 'ghost mono', X19(1), LY.m - 32, 200, 64, '?', 30); gap19.style.borderColor = C.red; gap19.style.color = C.redSoft; gap19.style.background = 'rgba(138,34,28,.45)';
   show(gap19, T('e19b', '插进'), { y: 0, s: 1.3, d: 0.35 });
@@ -181,23 +198,27 @@ scene('concur', ({ root, s, c0 }) => {
   sfx1('error', T('e19b', '别的客户端') + 0.4, { g: 0.45 });   // Carol 的命令插进空当
   keyed(gap19).at(T('e19b', '别的客户端') + 0.1, { html: '' });   // 空当被插进来的那条命令占住，「?」随之撤掉
   tl.fromTo(gap19, { backgroundColor: 'rgba(138,34,28,.45)' }, { backgroundColor: 'rgba(255,68,56,1)', duration: 0.3, immediateRender: false }, T('e19b', '别的客户端') + 0.4);
+  setMem(T('e19b', '别的客户端') + 0.8, 43);   // Carol 写的也是 43：值没有再变
   const tOut19 = T('e20', '交错') - 0.2;
-  const res42 = P.res(world, LX + 60 + 4 * (200 + 30), LY.m - 32, 'age = 42', 'red'); slam(res42, T('e20', '42'), { from: 1.3 }); exit(res42, T('e20b', '都读到') - 0.5, { y: -20, d: 0.3 });
-  sfx1('thud', T('e20', '42'), { g: 0.45 });
   [r19, r19m, p19, w19, w19m, gap19, c19].forEach((e, i) => to(e, tOut19 + (i % 3) * 0.03, { opacity: 0, duration: 0.35 }));
+  setMem(T('e20', '42'), 42); sfx1('thud', T('e20', '42'), { g: 0.45 });   // 把年龄设回 42：这一格先回到 42，再看两边交错着来
   const tAr = T('e20b', '都读到'), tAw = T('e20b', '都写回');
-  // 交错：Alice 读、Carol 读、Alice 写、Carol 写（实验里写定的先后，C04）
+  // 交错：Alice 读、Carol 读、Alice 写、Carol 写（实验里写定的先后，C04）；各自在应用里把 42 加一成 43
   const evs = [['a', tAr - 0.3, 'HGET → 42', 'line'], ['c', tAr + 0.05, 'HGET → 42', 'violet'], ['a', tAw - 0.2, 'HSET 43', 'line'], ['c', tAw + 0.15, 'HSET 43', 'violet']];
   const ex = 200;
   evs.forEach(([lane, t, lab, cls], i) => {
-    const x = LX + 60 + i * (ex + 30);
+    const x = X19(i);
     blk(gD, lane, t, lab, cls, ex, { x, fs: 23 });
     const m = blk(gD, 'm', t + 0.15, lab.split(' ')[0], cls === 'line' ? 'red' : 'violet', ex, { x, fs: 23 });
     drop(gD, lane, t + 0.05, x + ex / 2, x + ex / 2);
   });
-  const res43 = P.res(world, LX + 60 + 4 * (ex + 30), LY.m - 32, 'age = 43', 'red'); slam(res43, T('e21', '只多了一岁'), { from: 1.3 }); gD.els.push(res43);
-  sfx1('error', T('e21', '只多了一岁'), { g: 0.6 });   // 加了两次，只多一岁
-  const lost = P.txt(world, LX + 60 + 4 * (ex + 30), LY.m + 40, '加了两次', 'nw', `font-size:30px;color:${C.redSoft}`); show(lost, T('e21', '加了两次'), { y: 8 }); gD.els.push(lost);
+  blk(gD, 'a', tAr + 0.35, '42 + 1 = 43', 'dark', ex, { x: X19(1), fs: 23 }); blk(gD, 'c', tAr + 0.6, '42 + 1 = 43', 'dark', ex, { x: X19(2), fs: 23 });   // 应用里的加一：两边各自算
+  setMem(tAw + 0.25, 43); setMem(tAw + 0.6, 43);   // 两条 HSET 43 先后写进去：值停在 43
+  const t43 = T('e21', '只多了一岁');
+  tl.to(mem, { backgroundColor: C.red, duration: 0.3 }, t43); P.litText(tl, [[mem, C.white]], t43, C.dusk, C.red, 0.3);
+  sfx1('error', t43, { g: 0.6 });   // 加了两次，只多一岁
+  const lost = P.txt(world, memX, LY.m + 40, '加了两次', 'nw', `font-size:30px;color:${C.redSoft}`); show(lost, T('e21', '加了两次'), { y: 8 }); gD.els.push(lost);
+  const lost2 = P.txt(world, memX, LY.m + 82, '本该是 44', 'nw', `font-size:26px;color:${C.dusk30}`); show(lost2, T('e21', '加了两次'), { y: 8 }); gD.els.push(lost2);   // r12：与「加了两次」同时出现（原来在「只多了一岁」之后才出现，只停 1.6 秒，读不完）
   endSeg(gD, Tend('e21') + 0.2);
 
   /* E. MULTI / EXEC：打包，执行时不被插队；可读的结果也要等到 EXEC（e22–e24b） */
@@ -353,11 +374,12 @@ scene('concur', ({ root, s, c0 }) => {
   P.spot(world, [
     S('e4', '打断', [100, 200, 1720, 440]),
     S('e1', 'Bob', [100, 390, 1720, 100]),
-    S('e6', '逐条执行', [100, 715, 1720, 110]),
+    S('e6', '逐条执行', [100, 280, 1720, 640]),   // r12：这一句是整段的收束，主线程、内存里的值、Bob 读到的 43 都在讲，整组不退淡
     [tUp - 0.4, null],
     S('e18', '应用自己来算', [100, 200, 1720, 440]),
-    S('e19', '再写回去', [100, 500, 1720, 140]),
+    S('e19', '再写回去', [100, 500, 1720, 200]),
     S('e19b', '插进', [100, 380, 1720, 100]),
+    S('e19b', '别的客户端', [100, 500, 1720, 200]),
     S('e22b', '逐条执行', [100, 500, 1720, 140]),
     S('e24', '结果', [100, 190, 1720, 450]),
     S('e25b', '读出年龄', [300, 200, 600, 100]),
@@ -380,10 +402,12 @@ scene('concur', ({ root, s, c0 }) => {
     S('e5c', '两万', [360, 670, 1000, 260]),
     S('e18', '假设', [360, 730, 1000, 110]),
     S('e19', '先读出', [100, 215, 1720, 70]),
-    S('e19b', '两条命令', [100, 380, 1720, 260]),
-    S('e20', '设回 42', [100, 200, 1720, 440]),
-    S('e20b', '都写回', [100, 525, 1720, 90]),
-    S('e21', '只多了一岁', [1260, 510, 560, 170]),
+    S('e19', '加一', [100, 215, 1720, 70]),
+    S('e19b', '两条命令', [100, 380, 1720, 320]),
+    S('e20', '设回 42', [100, 200, 1720, 500]),
+    S('e20b', '都读到', [100, 190, 1720, 330]),
+    S('e20b', '都写回', [100, 500, 1720, 200]),
+    S('e21', '只多了一岁', [1260, 510, 560, 260]),
     S('e22', 'MULTI', [100, 215, 1720, 70]),
     S('e22', '事务', [1280, 740, 520, 240]),
     S('e22b', '到 EXEC', [880, 190, 620, 110]),
