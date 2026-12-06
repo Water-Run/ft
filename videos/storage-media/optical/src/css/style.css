@@ -1,0 +1,62 @@
+/* 系列「存储介质」的视觉系统：暖灰标本台、墨色字、一个强调色。结构性样式在 base.css。
+   三集共用这一套版式（系列说明的「视觉」）；各集在此基础上补充本集对象自己的部件样式，
+   并且不能与本起点或别的片子的 style.css 完全相同（check.js 的 F21）。 */
+:root {
+  --paper: #e7e3da;        /* 台面与底色 */
+  --ink: #1b1d21;
+  --dim: #55595f;          /* 注解、出处 */
+  --accent: #c2410c;       /* 强调色：压在台面上 */
+  --accent-hi: #ff8a3d;    /* 强调色：压在墨色上 */
+  --M: 120px;              /* 版心边距 */
+}
+body { font-family: "Sans SC", "Inter"; color: var(--ink); }
+#bg { background: var(--paper); }
+#gl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; }
+
+/* 字号阶梯：对比要强。1080p 下正文 38px 起，注解不小于 28px */
+.d-1 { font-family: "Serif SC", "Sans SC"; font-weight: 900; font-size: 168px; line-height: 1.04; letter-spacing: -.02em; }
+.d-2 { font-family: "Serif SC", "Sans SC"; font-weight: 900; font-size: 96px; line-height: 1.1; letter-spacing: -.01em; }
+.t-body { font-weight: 500; font-size: 38px; line-height: 1.4; }
+.t-note { font-weight: 500; font-size: 28px; line-height: 1.35; color: var(--dim); }
+.n { font-family: "Inter", "Sans SC"; font-weight: 700; font-variant-numeric: tabular-nums; }
+.accent { color: var(--accent); }
+
+/* 三维标签：直接压在台面上，不加底板 */
+.lab3 { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.lab3-in { display: inline-block; font-weight: 500; font-size: 38px; line-height: 1.25; color: var(--ink); }
+.lab3-in b { font-weight: 800; }
+.lab3-in small { display: block; font-size: 28px; font-weight: 500; color: var(--dim); }
+.lab3-in .n { font-weight: 700; }
+.lab3-in.tick { font-family: "Inter", "Sans SC"; font-size: 28px; font-weight: 500; color: var(--dim); }
+.lab3-in.tick.major { color: var(--ink); font-weight: 700; }
+.lab3-in.barlab { font-size: 30px; font-weight: 700; }
+.lab3-in.barlab small { font-size: 26px; }
+/* 比较图的图例：哪种颜色是哪种介质 */
+.scale-legend { display: flex; gap: 36px; font-size: 28px; font-weight: 500; color: var(--dim); }
+.scale-legend i { display: inline-block; width: 24px; height: 24px; border-radius: 6px; margin-right: 12px; vertical-align: -3px; }
+.lab3-in.mid { text-align: center; }
+
+/* 常驻元素：系列角标、当前章节、进度条 */
+.badge { position: absolute; left: var(--M); top: 56px; font-size: 28px; font-weight: 500; color: var(--dim); }
+.badge .ep { font-family: "Inter"; font-weight: 700; color: var(--accent); margin-left: 14px; }
+.chapmark { position: absolute; right: var(--M); top: 56px; font-size: 28px; font-weight: 500; color: var(--dim); }
+.chapmark .no { font-family: "Inter"; font-weight: 700; color: var(--accent); margin-right: 14px; }
+.progress { position: absolute; left: 0; bottom: 0; width: 1920px; height: 6px; background: rgba(27, 29, 33, .12); }
+.progress .fill { height: 6px; width: 0; background: var(--accent); }
+
+/* 章节卡：整屏一块色。颜色随视觉方向（标本台是墨色，暗场是强调色，蓝图是深蓝） */
+.chapter { position: absolute; inset: 0; background: var(--card, var(--ink)); color: var(--card-ink, var(--paper)); padding: 330px var(--M) 0; }
+.chapter .no { font: 700 72px "Inter"; color: var(--card-accent, var(--accent-hi)); }
+.chapter .ti { font-family: "Serif SC", "Sans SC"; font-weight: 900; font-size: 150px; line-height: 1.08; margin-top: 20px; letter-spacing: -.01em; }
+.chapter .kick { position: absolute; left: var(--M); top: 56px; font-size: 28px; font-weight: 500; color: var(--card-dim, #a9a59c); }
+
+/* 字幕 */
+#caption { bottom: 52px; height: 60px; z-index: 50; }
+#caption span { font-size: 40px; font-weight: 500; color: var(--ink); }
+#caption em { font-style: normal; font-weight: 800; color: var(--accent); }
+
+/* 片尾名单：压在一块深色的三维世界上（底色与字色随视觉方向） */
+.credits { white-space: normal; width: 1000px; }
+.credit-row { break-inside: avoid; margin-bottom: 30px; }
+.credits .t-body { color: var(--credits-ink, var(--paper)); }
+.credits .t-note { color: var(--credits-dim, #a9a59c); }
