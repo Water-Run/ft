@@ -1,0 +1,114 @@
+{
+  "slug": "magnetic",
+  "languages": [
+    "zh"
+  ],
+  "titles": {
+    "zh": "磁带、磁盘和软盘：利用磁力存储的机械年代"
+  },
+  "voices": {
+    "zh": "zh-CN-YunyangNeural"
+  },
+  "rates": {
+    "zh": "+0%"
+  },
+  "asr_prompts": {
+    "zh": "以下是普通话的讲解。"
+  },
+  "render": {
+    "fps": 60,
+    "mb": 2,
+    "gpu": 1
+  },
+  "audio": {
+    "music": "pad",
+    "music_db": -21,
+    "duck_db": 9,
+    "sfx_db": -8
+  },
+  "check": {
+    "caption_width": {
+      "zh": 26,
+      "en": 44
+    },
+    "max_cue_seconds": 6,
+    "min_font": 26,
+    "margin": 60,
+    "still_seconds": 3,
+    "empty_seconds": 1,
+    "camera": false,
+    "style": {
+      "no_emoji": true,
+      "fonts": [
+        "Sans SC",
+        "Serif SC",
+        "Inter",
+        "Mono"
+      ]
+    },
+    "sfx": {
+      "per_seconds": 6,
+      "kinds": 5,
+      "max_gap": 20
+    },
+    "duration": [
+      810,
+      990
+    ]
+  },
+  "layout": 2,
+  "license": "GPL-3.0-or-later",
+  "stage": "review",
+  "next": "本轮交审稿 review/script.zh.741618b52c0acbcfec09c75b0c3321b23f96464d91aa72782a46e252117474fa.md（188 句旁白，预估 879.8 秒）已按独立复核修订并重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺",
+  "credits": {
+    "planner": "WaterRun",
+    "models": [
+      {
+        "name": "MiniMax M3.1 Flash",
+        "roles": [
+          "取证",
+          "文案初稿",
+          "真实素材收集",
+          "文案复核",
+          "事实表同步"
+        ]
+      },
+      {
+        "name": "MiniMax M3.1 Flash",
+        "roles": [
+          "三维实物建模"
+        ]
+      },
+      {
+        "name": "MiniMax M4",
+        "roles": [
+          "系列起点与共同约定",
+          "文案修订",
+          "审片页",
+          "关键帧",
+          "配音候选与读法回听",
+          "配乐小样"
+        ]
+      }
+    ],
+    "services": [
+      {
+        "name": "MiniMax speech-2.8-hd",
+        "roles": [
+          "配音试听（5 个候选音色）"
+        ]
+      },
+      {
+        "name": "音频理解工具（模型未披露）",
+        "roles": [
+          "读音回听"
+        ]
+      }
+    ],
+    "repository": "https://github.com/Water-Run/ft"
+  },
+  "review": {
+    "required": true,
+    "reviewer": "WaterRun"
+  }
+}
