@@ -85,12 +85,12 @@ PowerPC 是苹果、IBM、摩托罗拉 1991 年结盟后推出的处理器家族
 |---|---|---|---|---|---|
 | a1 | 1991 年 10 月，苹果、IBM、摩托罗拉结成同盟 | IA91 条目说明「the historic Apple/IBM/Motorola alliance」，影像日期 1991-10-03，旧金山 Fairmont Hotel | WAIM「On October 2, 1991, the historic AIM alliance was officially formed」 | 发布会 10-02，影像 10-03 | 已核 |
 | a2 | 目标是做一套开放标准的计算机平台 | WAIM「Its main goal was creating a single unifying open-standard computing platform for the whole industry」 | IA91（发布会影像；Sculley 谈「foundation technologies」） | — | 已核 |
-| a3 | 挑战微软和英特尔在个人电脑上的支配地位 | WPPC（1991 年大多数个人电脑用英特尔的 80386、80486）；WAIM | — | 未读到一手来源 | 维基百科两处，定稿前补出处或收窄 |
+| a3 | 挑战微软和英特尔在个人电脑上的支配地位 | WPPC（1991 年大多数个人电脑用英特尔的 80386、80486）；WAIM | — | 未读到一手来源 | 维基百科两处；策划者 2026-12-06 决定以此为出处，保留 |
 | a4 | 处理器以 IBM 的 POWER 架构为基础 | WAIM「based on the IBM POWER architecture」；「the PowerPC 601, is a single-chip version of IBM's POWER1 CPU」 | W970 | — | 已核 |
 | a5 | 由 IBM 和摩托罗拉生产，苹果把它装进麦金塔 | WAIM「Both IBM and Motorola would manufacture PowerPC integrated circuits」；TB94（三家合作的 601 装进 Power Macintosh） | A03（IBM 与苹果共同设计 G5） | — | 已核 |
 | a6 | 同盟的宏大计划大多没有做成 | 归纳自 a7、a8 | — | — | 归纳，待校对者确认 |
-| a7 | Taligent 和 Kaleida 两家软件公司先后失败 | WAIM「Kaleida Labs closed in 1995, and Taligent's technology and employees were transferred to IBM in 1998」 | — | — | 单一来源，定稿前补出处或删 |
-| a8 | 开放标准也少有人采用 | WAIM「The PReP and CHRP standards also saw limited adoption」 | — | — | 单一来源，定稿前补出处或删 |
+| a7 | Taligent 和 Kaleida 两家软件公司先后失败 | WAIM「Kaleida Labs closed in 1995, and Taligent's technology and employees were transferred to IBM in 1998」 | — | — | 单一来源（WAIM）；策划者 2026-12-06 决定保留 |
+| a8 | 开放标准也少有人采用 | WAIM「The PReP and CHRP standards also saw limited adoption」 | — | — | 单一来源（WAIM）；策划者 2026-12-06 决定保留 |
 | a9 | 留下来的只有 PowerPC 这颗处理器 | 归纳自 a6–a8 | — | — | 归纳，待校对者确认 |
 | a10 | 两年半后，它进了苹果的机器 | TB94（1994-03-14） | WPM | 1991-10 至 1994-03，约两年五个月 | 已核 |
 
@@ -194,14 +194,16 @@ PowerPC 是苹果、IBM、摩托罗拉 1991 年结盟后推出的处理器家族
 - 2004 年 6 月顶配双 2.5 GHz G5 用液冷（A04）：未用。
 - PowerPC 970FX 为 90 纳米、最高 2.7 GHz（W970）：作 e16 的交叉核对，未单列。
 
-## 待核实与单一出处
+## 单一出处（策划者已决定保留）
+
+取证指南要求单一出处的陈述不进入定稿。策划者 2026-12-06 明确决定「有Wiki就够了」，这三句按策划者的决定保留；出处情况照实记在这里。
 
 | 项 | 句号 | 现状 | 定稿前的处理 |
 |---|---|---|---|
-| Taligent 与 Kaleida 的结局 | a7 | 只有 WAIM | 补一条独立出处，或删去 a7（a6、a8 仍成立） |
-| PReP、CHRP 采用有限 | a8 | 只有 WAIM | 同上 |
-| 挑战微软与英特尔的支配地位 | a3 | WPPC、WAIM 属同一来源族，未读到一手来源 | 补出处，或收窄为「对抗当时占多数的英特尔平台」 |
+| Taligent 与 Kaleida 的结局 | a7 | 只有 WAIM | 策划者 2026-12-06 决定：维基百科作出处即可，保留 |
+| PReP、CHRP 采用有限 | a8 | 只有 WAIM | 策划者 2026-12-06 决定：维基百科作出处即可，保留 |
+| 挑战微软与英特尔的支配地位 | a3 | WPPC、WAIM 属同一来源族，未读到一手来源 | 策划者 2026-12-06 决定：维基百科作出处即可，保留 |
 
 ## 复核
 
-未做。文案尚未确认，未进入实现；定稿后按 `docs/guides/acceptance.md` 的事实审查再核一遍。
+尚未做。文案已于 2026-12-06 确认；成片后按 `docs/guides/acceptance.md` 的事实审查再核一遍。

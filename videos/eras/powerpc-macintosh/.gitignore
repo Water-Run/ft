@@ -1,0 +1,5 @@
+# 苹果官方素材（发布会影像帧、片段与新闻稿图片）：再分发权利未解决，不入库。
+# 由 tools/fetch_materials.py 按 tools/materials.json 重新抓取（出处与许可见 research/MATERIALS.md）。
+src/assets/real/frames/
+src/assets/real/clips/
+src/assets/real/apple_silicon_*.jpg

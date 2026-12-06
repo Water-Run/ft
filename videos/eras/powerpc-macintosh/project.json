@@ -8,18 +8,24 @@
   "titles": {
     "zh": "PowerPC 时代的麦金塔"
   },
-  "stage": "review",
-  "next": "策划者审阅 out/audition/index.html：确认文案第 1 稿，选定画面方向（A/B/C）、配音音色（5 选 1）与配乐调调（A/B/C），并回答待定问题（时长、a3/a7/a8 的出处、章名「换心」、f14「至强」）",
+  "stage": "preview",
+  "next": "预览 r1 已出（out/zh/preview-r1.mp4），等策划者看片意见：画面与运镜、配音与配乐听感（制作方听不到声音）、配乐电平、封面第一版；逐条处理后出预览 r2 或正式片。真实素材里再分发权利未解决的条目，发布前须取得许可、替换或移除",
   "credits": {
     "planner": "WaterRun",
     "models": [
-      { "name": "MiniMax M4", "roles": ["取证", "文案初稿", "视觉设计", "关键帧", "配音候选", "配乐小样", "审片页"] }
+      { "name": "MiniMax M4", "roles": ["取证", "文案初稿", "视觉设计", "关键帧", "配音候选", "配乐小样", "审片页", "真实素材检索与登记", "三维场景与运镜", "配乐", "音效", "混音", "预览"] }
     ],
     "services": [
-    { "name": "MiniMax speech-2.8-hd", "roles": ["配音试听（5 个候选音色，音色 id 见 README）"] },
+    { "name": "MiniMax speech-2.8-hd", "roles": ["配音 · Chinese (Mandarin)_Warm_Girl", "配音试听（5 个候选音色）"] },
     { "name": "mcode-tools connector__matrix__audios_understand（模型未披露）", "roles": ["配音试听与配乐小样的转写与描述"] }
   ],
     "repository": "https://github.com/Water-Run/ft"
+  },
+  "tts": {
+    "engine": "minimax",
+    "model": "speech-2.8-hd",
+    "voice": { "zh": "Chinese (Mandarin)_Warm_Girl" },
+    "speed": { "zh": 1.0 }
   },
   "voices": {
     "zh": "zh-CN-YunyangNeural"
@@ -43,7 +49,8 @@
     "music": "tools/music.py",
     "music_db": -21,
     "duck_db": 9,
-    "sfx_db": -8
+    "sfx_db": -8,
+    "score": { "mood": "B" }
   },
   "check": {
     "caption_width": {

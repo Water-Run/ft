@@ -2,11 +2,11 @@
   "schema": 1,
   "languages": {
     "zh": {
-      "status": "pending",
-      "content_sha256": "7a4a749e6744c3771c84a7dbec1f21e2fedb10f2473dc90084c1ad003c72c2a2",
+      "status": "approved",
+      "content_sha256": "04aef2195fc46dd85d8b2a8fbfec42190275d19bdc042d7f0e53c9291e471721",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2026-12-06T14:57:12+08:00",
+      "evidence": "review/NOTES.md 的「明确确认」：2026-12-06 策划者在会话问卷里答「确认. 有Wiki就够了」，确认第 1 稿全文 101 句"
     }
   }
 }

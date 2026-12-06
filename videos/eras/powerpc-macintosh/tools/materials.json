@@ -1,0 +1,488 @@
+{
+  "date": "2026-12-06",
+  "items": [
+    {
+      "id": "pm6100_front",
+      "kind": "commons",
+      "title": "Power Macintosh 6100-60AV - front.jpg",
+      "file": "pm6100_front.jpg",
+      "license": "CC BY 2.0",
+      "author": "MIKI Yoshihito",
+      "note": "Power Macintosh 6100 正面"
+    },
+    {
+      "id": "pm7100_front",
+      "kind": "commons",
+      "title": "Power Macintosh 7100-80 - front.jpg",
+      "file": "pm7100_front.jpg",
+      "license": "CC BY 2.0",
+      "author": "Matt Gibson",
+      "note": "Power Macintosh 7100 正面"
+    },
+    {
+      "id": "imac_bondi",
+      "kind": "commons",
+      "title": "Apple iMac G3 (cropped).jpg",
+      "file": "imac_bondi.jpg",
+      "license": "CC BY 2.0",
+      "author": "Felix Winkelnkemper",
+      "note": "iMac G3（邦迪蓝）"
+    },
+    {
+      "id": "imac_tangerine",
+      "kind": "commons",
+      "title": "IMac G3 Tangerine.png",
+      "file": "imac_tangerine.png",
+      "license": "CC BY 2.0",
+      "author": "Michael Gorzka",
+      "note": "橘色 iMac G3 与同色 iBook"
+    },
+    {
+      "id": "imac_indigo",
+      "kind": "commons",
+      "title": "Apple iMac G3 Indigo slot-loading drive-2006-02-14.jpg",
+      "file": "imac_indigo.jpg",
+      "license": "CC BY 2.0",
+      "author": "katz2110（Flickr）",
+      "note": "靛蓝 iMac G3"
+    },
+    {
+      "id": "imac_green",
+      "kind": "commons",
+      "title": "Green iMac G3 (50347894067).jpg",
+      "file": "imac_green.jpg",
+      "license": "CC BY 2.0",
+      "author": "Wutthichai Charoenburi from Bangkok",
+      "note": "绿色 iMac G3"
+    },
+    {
+      "id": "imac_os9",
+      "kind": "commons",
+      "title": "Mac OS 9 on iMac G3.jpg",
+      "file": "imac_os9.jpg",
+      "license": "CC BY 2.0",
+      "author": "Hanul",
+      "note": "运行 Mac OS 9 的 iMac G3"
+    },
+    {
+      "id": "g4_400",
+      "kind": "commons",
+      "title": "PowerMac G4 400MHz.jpg",
+      "file": "g4_400.jpg",
+      "license": "CC0",
+      "author": "Tokumeigakarinoaoshima",
+      "note": "Power Mac G4（石墨色）"
+    },
+    {
+      "id": "g4_inside",
+      "kind": "commons",
+      "title": "PowerMac G4 800MHz inside.JPG",
+      "file": "g4_inside.jpg",
+      "license": "CC0",
+      "author": "Tokumeigakarinoaoshima",
+      "note": "Power Mac G4 机箱内部"
+    },
+    {
+      "id": "g5_macpro_side",
+      "kind": "commons",
+      "title": "Side Power Mac G5 - Mac Pro.jpeg",
+      "file": "g5_macpro_side.jpg",
+      "license": "CC BY 2.0",
+      "author": "blakespot",
+      "note": "Power Mac G5（左）与 Mac Pro（右）侧面"
+    },
+    {
+      "id": "g5_macpro_back",
+      "kind": "commons",
+      "title": "Backside Mac Pro vs Power Mac G5.jpeg",
+      "file": "g5_macpro_back.jpg",
+      "license": "CC BY 2.0",
+      "author": "blakespot",
+      "note": "Power Mac G5（左）与 Mac Pro（右）背面"
+    },
+    {
+      "id": "macpro_profile",
+      "kind": "commons",
+      "title": "Mac Pro, profile.jpg",
+      "file": "macpro_profile.jpg",
+      "license": "CC BY 2.0",
+      "author": "David Plotzki",
+      "note": "Mac Pro（2006）侧面"
+    },
+    {
+      "id": "macpro_running",
+      "kind": "commons",
+      "title": "Mac Pro up and running.jpg",
+      "file": "macpro_running.jpg",
+      "license": "CC BY 2.0",
+      "author": "Blake Patterson",
+      "note": "Mac Pro（2006）与显示器"
+    },
+    {
+      "id": "mbp_transparency",
+      "kind": "commons",
+      "title": "MacBook Pro transparency.png",
+      "file": "mbp_transparency.png",
+      "license": "CC BY 2.0",
+      "author": "User Baryonic Being on en.wikipedia",
+      "note": "MacBook Pro（2006）"
+    },
+    {
+      "id": "mbp_2006",
+      "kind": "commons",
+      "title": "MacBook Pro.jpg",
+      "file": "mbp_2006.jpg",
+      "license": "CC BY 2.0",
+      "author": "Jarkko Laine (supervillain)",
+      "note": "MacBook Pro"
+    },
+    {
+      "id": "mbp_late2006",
+      "kind": "commons",
+      "title": "2010-01-21 MacBook Pro flat panel showing Earth background",
+      "file": "mbp_late2006.jpg",
+      "license": "Public domain",
+      "author": "Ildar Sagdejev (Specious)",
+      "note": "2006 年末款 MacBook Pro，运行 Mac OS X"
+    },
+    {
+      "id": "pb_titanium",
+      "kind": "commons",
+      "title": "PowerBook G4 Titanium.JPG",
+      "file": "pb_titanium.jpg",
+      "license": "CC0",
+      "author": "Tokumeigakarinoaoshima",
+      "note": "钛合金 PowerBook G4"
+    },
+    {
+      "id": "pb_alu15",
+      "kind": "commons",
+      "title": "PowerBook G4 Aluminium 15″.jpg",
+      "file": "pb_alu15.jpg",
+      "license": "CC0",
+      "author": "Tokumeigakarinoaoshima",
+      "note": "铝制 PowerBook G4（15 英寸）"
+    },
+    {
+      "id": "pb_a1025",
+      "kind": "commons",
+      "title": "Apple Powerbook G4 (1GHz G4 15.2-512-60GB-SD-56k) - A1025.jpg",
+      "file": "pb_a1025.jpg",
+      "license": "CC BY 4.0",
+      "author": "Akbkuku",
+      "note": "PowerBook G4（A1025）"
+    },
+    {
+      "id": "usb_mouse",
+      "kind": "commons",
+      "title": "Apple USB Mouse (4225244183).jpg",
+      "file": "usb_mouse.jpg",
+      "license": "CC BY 2.0",
+      "author": "raneko",
+      "note": "Apple USB 鼠标（iMac G3 配套）"
+    },
+    {
+      "id": "apple_mice",
+      "kind": "commons",
+      "title": "Apple historic mice.JPG",
+      "file": "apple_mice.jpg",
+      "license": "CC0",
+      "author": "Tokumeigakarinoaoshima",
+      "note": "历代苹果鼠标"
+    },
+    {
+      "id": "m68000_die",
+      "kind": "commons",
+      "title": "Motorola 68000 die.JPG",
+      "file": "m68000_die.jpg",
+      "license": "CC BY 3.0",
+      "author": "Pauli Rautakorpi",
+      "note": "摩托罗拉 68000 芯片显微照片"
+    },
+    {
+      "id": "m68040",
+      "kind": "commons",
+      "title": "Motorola 68040 40MHz.jpg",
+      "file": "m68040.jpg",
+      "license": "Public domain",
+      "author": "Gona.eu",
+      "note": "摩托罗拉 68040 处理器"
+    },
+    {
+      "id": "ppc601",
+      "kind": "commons",
+      "title": "PPC601FD (PowerPC 601) (8520137695).jpg",
+      "file": "ppc601.jpg",
+      "license": "CC BY 2.0",
+      "author": "Hiroshi Ishii",
+      "note": "PowerPC 601 处理器"
+    },
+    {
+      "id": "ppc750",
+      "kind": "commons",
+      "title": "XPC750.jpg",
+      "file": "ppc750.jpg",
+      "license": "Public domain",
+      "author": "Henrik Wannheden",
+      "note": "PowerPC 750（G3）处理器"
+    },
+    {
+      "id": "ppc970",
+      "kind": "commons",
+      "title": "PowerPC-970.jpg",
+      "file": "ppc970.jpg",
+      "license": "CC0",
+      "author": "Henriok",
+      "note": "PowerPC 970（G5）处理器示意图"
+    },
+    {
+      "id": "m1",
+      "kind": "commons",
+      "title": "Apple M1.jpg",
+      "file": "m1.jpg",
+      "license": "CC0",
+      "author": "Henriok",
+      "note": "Apple M1 处理器示意图"
+    },
+    {
+      "id": "jobs_macworld2005",
+      "kind": "commons",
+      "title": "John Mayer Macworld.jpg",
+      "file": "jobs_macworld2005.jpg",
+      "license": "CC BY 2.0",
+      "author": "mylerdude (http://myler.mp/)",
+      "note": "乔布斯在 Macworld 2005 台上"
+    },
+    {
+      "id": "jobs_wwdc2008",
+      "kind": "commons",
+      "title": "Steve Jobs at WWDC 2008.jpg",
+      "file": "jobs_wwdc2008.jpg",
+      "license": "CC BY 2.0",
+      "author": "Erik Pitti",
+      "note": "乔布斯在 WWDC 2008 主题演讲"
+    },
+    {
+      "id": "jobs_macworld2007",
+      "kind": "commons",
+      "title": "Steve Jobs (352583119).jpg",
+      "file": "jobs_macworld2007.jpg",
+      "license": "CC BY 2.0",
+      "author": "JD Lasica from Pleasanton, CA, US",
+      "note": "乔布斯在 Macworld 2007 主题演讲"
+    },
+    {
+      "id": "jobs_1984",
+      "kind": "commons",
+      "title": "Steve Jobs (Apple computer) (LOC).jpg",
+      "file": "jobs_1984.jpg",
+      "license": "Public domain",
+      "author": "Bernard Gotfryd",
+      "note": "1984 年的乔布斯（美国国会图书馆藏）",
+      "max": 500
+    },
+    {
+      "id": "osx_public_beta_cd",
+      "kind": "commons",
+      "title": "Mac OS X Public Beta install CD.jpg",
+      "file": "osx_public_beta_cd.jpg",
+      "license": "CC BY 2.0",
+      "author": "Blake Patterson",
+      "note": "Mac OS X 公测版安装光盘"
+    },
+    {
+      "id": "osx_startup",
+      "kind": "commons",
+      "title": "Mac OS X startup screen.png",
+      "file": "osx_startup.png",
+      "license": "Public domain",
+      "author": "Apple Inc.",
+      "note": "Mac OS X 开机画面",
+      "max": 500
+    },
+    {
+      "id": "system755",
+      "kind": "commons",
+      "title": "System 7.5.5 Update Apple - Macintosh.jpg",
+      "file": "system755.jpg",
+      "license": "CC0",
+      "author": "Nikopol-h",
+      "note": "System 7.5.5 更新光盘",
+      "max": 1280
+    },
+    {
+      "id": "apple_silicon_xcode",
+      "kind": "url",
+      "url": "https://www.apple.com/newsroom/images/live-action/wwdc-2020/standard/apple_apple-silicon_xcode-alert_06222020_big.jpg.large.jpg",
+      "file": "apple_silicon_xcode.jpg",
+      "source": "苹果新闻稿（2020-06-22）",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "page": "https://www.apple.com/newsroom/2020/06/apple-announces-mac-transition-to-apple-silicon/",
+      "note": "WWDC 2020：Xcode 提示为 Apple 芯片构建"
+    },
+    {
+      "id": "k03_130nm",
+      "kind": "frame",
+      "video": "2003.mp4",
+      "at": 4434,
+      "file": "frames/k03_130nm.jpg",
+      "source": "互联网档案馆 · WWDC 2003 主题演讲（2003-06-23）",
+      "page": "https://archive.org/details/2003-06-23-wwdc-keynote",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "note": "WWDC 2003：130 纳米工艺幻灯片"
+    },
+    {
+      "id": "k03_specs",
+      "kind": "frame",
+      "video": "2003.mp4",
+      "at": 5274,
+      "file": "frames/k03_specs.jpg",
+      "source": "互联网档案馆 · WWDC 2003 主题演讲（2003-06-23）",
+      "page": "https://archive.org/details/2003-06-23-wwdc-keynote",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "note": "WWDC 2003：规格对比表（Dual 2.0 GHz G5 与 Dual 3.06 GHz Xeon）"
+    },
+    {
+      "id": "k03_explode",
+      "kind": "frame",
+      "video": "2003.mp4",
+      "at": 6834,
+      "file": "frames/k03_explode.jpg",
+      "source": "互联网档案馆 · WWDC 2003 主题演讲（2003-06-23）",
+      "page": "https://archive.org/details/2003-06-23-wwdc-keynote",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "note": "WWDC 2003：Power Mac G5 分解图"
+    },
+    {
+      "id": "k04_25",
+      "kind": "frame",
+      "video": "2004.mp4",
+      "at": 717,
+      "file": "frames/k04_25.jpg",
+      "source": "互联网档案馆 · WWDC 2004 主题演讲（2004-06-28）",
+      "page": "https://archive.org/details/wwdc-2004",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "note": "WWDC 2004：2.5 GHz 幻灯片"
+    },
+    {
+      "id": "k04_chart",
+      "kind": "frame",
+      "video": "2004.mp4",
+      "at": 798,
+      "file": "frames/k04_chart.jpg",
+      "source": "互联网档案馆 · WWDC 2004 主题演讲（2004-06-28）",
+      "page": "https://archive.org/details/wwdc-2004",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "note": "WWDC 2004：2003 与 2004 主频对比表（Intel 3.2→3.6 GHz，IBM 2.0→2.5 GHz）"
+    },
+    {
+      "id": "k05_watt",
+      "kind": "frame",
+      "video": "2005.mp4",
+      "at": 1495,
+      "file": "frames/k05_watt.jpg",
+      "source": "互联网档案馆 · WWDC 2005 主题演讲（2005-06-06）",
+      "page": "https://archive.org/details/wwdc-2005",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "note": "WWDC 2005：Performance per Watt 图表"
+    },
+    {
+      "id": "k05_1994",
+      "kind": "frame",
+      "video": "2005.mp4",
+      "at": 1558,
+      "file": "frames/k05_1994.jpg",
+      "source": "互联网档案馆 · WWDC 2005 主题演讲（2005-06-06）",
+      "page": "https://archive.org/details/wwdc-2005",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "note": "WWDC 2005：1994–1996 摩托罗拉到 PowerPC 的幻灯片"
+    },
+    {
+      "id": "k91_powerpc",
+      "kind": "frame",
+      "video": "1991.mp4",
+      "at": 354,
+      "file": "frames/k91_powerpc.jpg",
+      "source": "互联网档案馆 · Apple/IBM/Motorola Alliance Press Conference Highlights（1991-10-03）",
+      "page": "https://archive.org/details/ibm-apple-highlights",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "note": "1991 年发布会：PowerPC 要点幻灯片"
+    },
+    {
+      "id": "k91_kaleida",
+      "kind": "frame",
+      "video": "1991.mp4",
+      "at": 774,
+      "file": "frames/k91_kaleida.jpg",
+      "source": "互联网档案馆 · Apple/IBM/Motorola Alliance Press Conference Highlights（1991-10-03）",
+      "page": "https://archive.org/details/ibm-apple-highlights",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "note": "1991 年发布会：Multimedia（Kaleida）幻灯片"
+    },
+    {
+      "id": "k91_taligent",
+      "kind": "frame",
+      "video": "1991.mp4",
+      "at": 1016,
+      "file": "frames/k91_taligent.jpg",
+      "source": "互联网档案馆 · Apple/IBM/Motorola Alliance Press Conference Highlights（1991-10-03）",
+      "page": "https://archive.org/details/ibm-apple-highlights",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "note": "1991 年发布会：Taligent 幻灯片"
+    },
+    {
+      "id": "k03_fastest",
+      "kind": "clip",
+      "video": "2003.mp4",
+      "at": 6706,
+      "dur": 4,
+      "fps": 12,
+      "file": "clips/k03_fastest",
+      "source": "互联网档案馆 · WWDC 2003 主题演讲（2003-06-23）",
+      "page": "https://archive.org/details/2003-06-23-wwdc-keynote",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "note": "WWDC 2003 舞台：World’s Fastest Personal Computer"
+    },
+    {
+      "id": "k04_jobs",
+      "kind": "clip",
+      "video": "2004.mp4",
+      "at": 114,
+      "dur": 3,
+      "fps": 12,
+      "file": "clips/k04_jobs",
+      "source": "互联网档案馆 · WWDC 2004 主题演讲（2004-06-28）",
+      "page": "https://archive.org/details/wwdc-2004",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "note": "WWDC 2004：乔布斯讲话"
+    },
+    {
+      "id": "k05_chips",
+      "kind": "clip",
+      "video": "2005.mp4",
+      "at": 1974,
+      "dur": 4,
+      "fps": 12,
+      "file": "clips/k05_chips",
+      "source": "互联网档案馆 · WWDC 2005 主题演讲（2005-06-06）",
+      "page": "https://archive.org/details/wwdc-2005",
+      "author": "Apple Inc.",
+      "license": "再分发权利未解决",
+      "note": "WWDC 2005 舞台：PowerPC 与英特尔芯片",
+      "width": 480
+    }
+  ]
+}

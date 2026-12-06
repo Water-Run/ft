@@ -4,27 +4,40 @@
 <meta charset="utf-8">
 <title>封面</title>
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
 <style>
-  /* 投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200；?lang= 切换语言。kit/tools/covers.js 按 2 倍像素出图。
-     TODO: 模板占位。封面单独设计，不用视频截帧：缩到 360 像素宽仍要读得清主标题；底部约 15% 不放文字（投稿平台会在那里叠时长与标题）。 */
-  :root { --paper: #f1efe9; --ink: #16181d; --accent: #d9480f; }
+  /* 投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200；?lang= 切换语言（本片只做中文）。kit/tools/covers.js 按 2 倍像素出图。
+     单独设计，不用视频截帧：缩到 360 像素宽仍要读得清主标题；底部约 15% 不放文字（投稿平台会在那里叠时长与标题）。
+     画面取本片的主视觉：深蓝底上一根水蓝凝胶柱，顶上悬着橘色的「3 GHz」线，柱顶到线之间是虚线——十二个月之内没有到的那一截。 */
   html, body, #stage { width: var(--W); height: var(--H); }
-  .r169 { --W: 1920px; --H: 1080px; --M: 120px; --fs: 190px; }
-  .r43 { --W: 1600px; --H: 1200px; --M: 100px; --fs: 170px; }
-  #stage { background: var(--paper); color: var(--ink); font-family: "Inter", "Sans SC"; overflow: hidden; }
-  .title { position: absolute; left: var(--M); top: 22%; right: var(--M); font-weight: 900; font-size: var(--fs); line-height: 1.08; letter-spacing: -.02em; }
-  .kicker { position: absolute; left: var(--M); top: 12%; font: 500 46px "Mono"; color: var(--accent); }
+  .r169 { --W: 1920px; --H: 1080px; --M: 120px; --fs: 180px; --top: 196px; --pw: 200px; --ph: 540px; --ct: 300px; --cw: 240px; }
+  .r43 { --W: 1600px; --H: 1200px; --M: 100px; --fs: 180px; --top: 176px; --pw: 170px; --ph: 380px; --ct: 700px; --cw: 280px; }
+  #stage { overflow: hidden; color: var(--on); font-family: "Inter", "Sans SC";
+    background: radial-gradient(ellipse 96% 100% at 22% 153%, transparent 59%, rgba(214,247,255,.55) 60%, rgba(118,197,236,.5) 64%, transparent 76%),
+                linear-gradient(135deg, var(--wall-deep), var(--wall-ell) 62%, #2869aa); }
+  .kicker { position: absolute; left: var(--M); top: calc(var(--top) - 92px); font: 500 52px "Mono", "Sans SC"; color: var(--hot-hi); letter-spacing: .04em; }
+  .title { position: absolute; left: var(--M); top: var(--top); font-weight: 900; font-size: var(--fs); line-height: 1.08; }
+  .ghz { position: absolute; right: var(--M); top: calc(var(--ct) - 100px); font: 800 78px "Inter"; color: var(--hot-hi); }
+  .ceil { position: absolute; right: var(--M); top: var(--ct); width: var(--cw); height: 16px; border-radius: 8px; background: var(--hot); }
+  .gap { position: absolute; right: calc(var(--M) + var(--pw) / 2 - 4px); top: calc(var(--ct) + 30px); height: calc(var(--H) - var(--ph) - var(--ct) - 44px); width: 0; border-left: 8px dashed var(--hot); }
+  .pillar { position: absolute; right: var(--M); bottom: 0; width: var(--pw); height: var(--ph); border-radius: 26px 26px 0 0;
+    background: linear-gradient(180deg, #eafcff 0%, #86d3f4 13%, var(--ppc) 52%, var(--ppc-deep) 100%);
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,.42), 0 0 70px rgba(63,188,245,.35); }
 </style>
 </head>
 <body>
 <div id="stage">
   <div class="kicker"></div>
   <div class="title"></div>
+  <div class="ghz">3 GHz</div>
+  <div class="ceil"></div>
+  <div class="gap"></div>
+  <div class="pillar"></div>
 </div>
 <script>
-  const q = new URLSearchParams(location.search), lang = q.get('lang') || 'zh';
-  document.documentElement.className = (q.get('r') === '43' ? 'r43' : 'r169') + ' ' + lang;
-  const TEXT = { zh: { kicker: '系列或栏目名', title: '封面标题<br>分两行' }, en: { kicker: 'Series', title: 'Cover title<br>in two lines' } }[lang];
+  const q = new URLSearchParams(location.search);
+  document.documentElement.className = (q.get('r') === '43' ? 'r43' : 'r169') + ' zh';
+  const TEXT = { kicker: '一个电子时代', title: 'PowerPC 时代的<br>麦金塔' };
   document.querySelector('.kicker').textContent = TEXT.kicker;
   document.querySelector('.title').innerHTML = TEXT.title;
   const sample = document.getElementById('stage').textContent;

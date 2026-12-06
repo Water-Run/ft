@@ -5,10 +5,12 @@
 <title>PowerPC 时代的麦金塔</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
 <div id="stage">
   <div id="bg"></div>
+  <canvas id="gl" width="1920" height="1080"></canvas>
   <div id="scenes"></div>
   <div id="hud"></div>
   <div id="caption"><span></span></div>
@@ -18,12 +20,22 @@
 <script src="js/timing.zh.js"></script>
 <script src="js/script.js"></script>
 <script src="js/config.js"></script>
+<!-- 真实素材的作者与许可：由 tools/fetch_materials.py 生成，片尾署名用 -->
+<script src="js/real_credits.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/util.js"></script>
-<!-- 场景：一章一个（或数个）文件，按出场顺序列在这里 -->
-<script src="js/scenes/s0_open.js"></script>
-<script src="js/scenes/s1_demo.js"></script>
-<script src="js/scenes/s9_credits.js"></script>
-<script src="js/boot.js"></script>
+<!-- 三维世界与部件（模块脚本）；场景：一章一个文件，按出场顺序列在这里 -->
+<script type="module" src="js/world.js"></script>
+<script type="module" src="js/props.js"></script>
+<script type="module" src="js/scenes/s0_open.js"></script>
+<script type="module" src="js/scenes/s1_ally.js"></script>
+<script type="module" src="js/scenes/s2_swap.js"></script>
+<script type="module" src="js/scenes/s3_blue.js"></script>
+<script type="module" src="js/scenes/s4_aqua.js"></script>
+<script type="module" src="js/scenes/s5_wall.js"></script>
+<script type="module" src="js/scenes/s6_intel.js"></script>
+<script type="module" src="js/scenes/s7_coda.js"></script>
+<script type="module" src="js/scenes/s9_credits.js"></script>
+<script type="module" src="js/boot.js"></script>
 </body>
 </html>

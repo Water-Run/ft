@@ -66,5 +66,46 @@ body { font-family: "Inter", "Sans SC"; color: var(--ink); }
 #caption.deep em { color: var(--hot-hi); }
 
 /* 片尾名单 */
-.credits { white-space: normal; width: 1500px; columns: 2; column-gap: 120px; }
-.credit-row { break-inside: avoid; margin-bottom: 30px; }
+.credits { white-space: normal; width: 690px; }
+.credit-row { margin-bottom: 12px; }
+/* 片尾右栏：真实素材署名（作者与许可来自 js/real_credits.js） */
+.real-credits { white-space: normal; width: 690px; font-size: 26px; line-height: 1.42; color: var(--on); }
+.rc-head { font-size: 28px; font-weight: 500; color: #cfe6ff; margin-bottom: 8px; }
+.rc-group { margin-bottom: 14px; }
+.rc-lic { color: #cfe6ff; margin-right: 14px; }
+.rc-note { color: #cfe6ff; margin-top: 18px; }
+
+/* 三维画面：全片一个画布，盖在壁纸之上、场景容器之下 */
+#gl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+/* 标签：外层 .pin 由三维锚点的投影定位（每帧更新），内层 .tag 的出入场由时间线负责。
+   白底深蓝黑字：压在任何背景（壁纸、深色舞台、照片）上都读得清 */
+.pins { position: absolute; inset: 0; pointer-events: none; }
+.pin { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.anc { position: absolute; left: 0; top: 0; }
+.tag { position: relative; white-space: nowrap; background: #f7fbff; color: var(--ink); border-radius: 14px; padding: 9px 18px 10px; font-weight: 700; font-size: 32px; line-height: 1.28; box-shadow: 0 6px 22px rgba(7,18,38,.24), 0 0 0 1px rgba(7,18,38,.08); }
+.tag .s { font-weight: 500; font-size: 28px; color: var(--ink-soft); }
+.tag.big { font-size: 56px; font-weight: 800; padding: 12px 26px 14px; border-radius: 20px; }
+.tag.big .s { font-size: 30px; font-weight: 500; }
+.tag.hot { color: var(--hot-ink); }
+.tag.blue { color: var(--ppc-ink); }
+.tag.year { font: 500 30px "Mono"; padding: 6px 14px 7px; border-radius: 10px; }
+.tag.note { font-weight: 500; font-size: 28px; padding: 6px 14px 7px; border-radius: 10px; }
+.tag.quote { font-weight: 500; font-size: 28px; white-space: normal; width: 720px; padding: 12px 20px 14px; }
+.tag.quote .q { font-size: 44px; font-weight: 800; line-height: 1.2; }
+.lead line.u { stroke: rgba(7,18,38,.55); stroke-width: 5; stroke-linecap: round; }
+.lead line.w { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
+.lead circle { fill: #fff; stroke: rgba(7,18,38,.6); stroke-width: 2; }
+
+/* 字幕：深蓝半透明底板 + 白字，压在任何画面上都读得清 */
+#caption { bottom: 46px; }
+#caption span { font-size: 40px; font-weight: 500; color: var(--on); background: rgba(7,18,38,.84); padding: 7px 26px 9px; border-radius: 14px; }
+#caption em { font-style: normal; font-weight: 800; color: var(--hot-hi); }
+.en #caption span { font-size: 36px; }
+
+.curtain { position: absolute; inset: 0; background: linear-gradient(135deg, var(--wall-deep), var(--wall-ell) 62%, #2869aa); }
+
+/* 片尾：整屏深蓝，左栏名单、右栏真实素材署名 */
+#sc-credits { background: linear-gradient(135deg, var(--wall-deep), var(--wall-ell) 62%, #2869aa); color: var(--on); }
+#sc-credits .t-note { color: #cfe6ff; }
+#sc-credits .t-body { color: var(--on); }
