@@ -103,6 +103,10 @@ figcaption b { color: var(--ink); font-size: 15.5px; }
 .part.wide .demo { min-height: 0; flex: none; }
 .tw { overflow-x: auto; margin: 10px 0 16px; }
 .tw table { margin: 0; }
+.done { display: inline-block; font-weight: 700; font-size: 13.5px; line-height: 1.5; background: var(--accent); color: var(--ink); border-radius: 5px; padding: 1px 9px; margin-left: 10px; box-shadow: 0 2px 0 #c96a22; white-space: nowrap; }
+.banner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 26px; padding: 16px 26px; border-left: 10px solid var(--accent); font-size: 16.5px; }
+.banner b { color: var(--teal); }
+.banner.mt { margin-top: 14px; }
 .part .txt { font-size: 14px; line-height: 1.55; color: var(--mute); }
 .part .txt b { display: block; font-size: 15.5px; color: var(--ink); }
 .row { display: flex; align-items: center; --th: 58px; --fs: 30px; }
@@ -186,12 +190,14 @@ function render(d) {
   o('<div class="what">' + esc(d.what) + '</div></div><img class="minnie" src="img/minnie.png" alt="官网的龙猫标志"></header>');
   o('<nav class="paper toc">' + [['decide', '要你定的事'], ['script', '连贯全文'], ['visual', '画面'], ['voice', '配音'], ['music', '配乐'], ['notes', '说明']].map(([k, t]) => '<a href="#' + k + '">' + t + '</a>').join('') + '</nav>');
 
+  if (d.decided) o('<div class="paper banner mt"><b>' + esc(d.decided.date) + ' 策划者已选定</b><span>画面 <b>' + esc(d.decided.visual) + '</b></span><span>配音 <b>' + esc(d.decided.voice) + '</b></span><span>配乐 <b>' + esc(d.decided.music) + '</b></span><span class="small mute">' + esc(d.decided.waiting) + '</span></div>');
+
   // 一、要定的事
-  o('<section class="paper" id="decide"><h2><span class="num">1</span>需要你定的事<small>一次选定；拿不准的直接写「再想想」</small></h2>');
-  o('<div class="tw"><table><tr><th>事项</th><th>选项</th><th style="width:40%">制作方的建议</th></tr>');
-  for (const r of d.decisions) o('<tr><td class="k">' + esc(r.k) + '</td><td>' + r.opts + '</td><td>' + (r.adv || '') + '</td></tr>');
+  o('<section class="paper" id="decide"><h2><span class="num">1</span>需要你定的事<small>' + (d.decided ? '画面、配音、配乐已选定；还差文案' : '一次选定；拿不准的直接写「再想想」') + '</small></h2>');
+  o('<div class="tw"><table><tr><th>事项</th><th>选项</th><th style="width:40%">' + (d.decided ? '选定之前制作方的建议（留作记录）' : '制作方的建议') + '</th></tr>');
+  for (const r of d.decisions) o('<tr><td class="k">' + esc(r.k) + (r.done ? '<span class="done">已选定 ' + esc(r.done) + '</span>' : '') + '</td><td>' + r.opts + '</td><td>' + (r.adv || '') + '</td></tr>');
   o('</table></div>');
-  o('<p class="small mute">文案的五个待定问题在全文里用橙色标出，细则见第 2 节末尾。下面的模板复制后直接填，按句号提意见最省事。</p>');
+  o('<p class="small mute">' + (d.decided ? '画面、配音、配乐已经选定，下面只需要回答文案：五个待定问题在全文里用橙色标出（细则见第 2 节末尾）。模板复制后直接填，按句号提意见最省事。' : '文案的五个待定问题在全文里用橙色标出，细则见第 2 节末尾。下面的模板复制后直接填，按句号提意见最省事。') + '</p>');
   o('<button id="copybtn" type="button" onclick="copyReply()">复制这份模板</button><span class="small mute">全选下面的终端框也可以复制。</span>');
   o('<textarea class="reply" id="reply" readonly>' + esc(d.reply) + '</textarea></section>');
 
@@ -222,7 +228,7 @@ function render(d) {
   for (const p of d.system.parts) o('<div class="part' + (p.wide ? ' wide' : '') + '"><div class="demo">' + p.demo + '</div><div class="txt"><b>' + esc(p.name) + '</b>' + esc(p.desc) + '</div></div>');
   o('</div><p class="small mute">' + d.system.partsNote + '</p>');
   for (const dir of d.dirs) {
-    o('<div class="dir" id="dir-' + dir.key + '"><div class="hd"><span class="key">' + dir.key + '</span><span class="nm">' + esc(dir.name) + '</span></div><p class="idea">' + dir.idea + '</p>');
+    o('<div class="dir" id="dir-' + dir.key + '"><div class="hd"><span class="key">' + dir.key + '</span><span class="nm">' + esc(dir.name) + '</span>' + (d.decided ? (d.decided.visual === dir.key ? '<span class="done" style="font-size:15px">策划者选定</span>' : '<span class="small mute">没有选定，留作记录</span>') : '') + '</div><p class="idea">' + dir.idea + '</p>');
     o('<div class="procon"><div><b>长处</b>' + dir.pro + '</div><div><b>短板</b>' + dir.con + '</div></div>');
     dir.stills.forEach((s, i) => o('<figure><a href="' + s.file + '" target="_blank" rel="noopener"><img src="' + s.file + '" width="1920" height="1080" alt="' + esc(s.title) + '"></a><figcaption><b>' + dir.key + (i + 1) + ' ' + esc(s.kind) + '</b><span>' + s.note + '</span></figcaption></figure>'));
   }
@@ -236,7 +242,7 @@ function render(d) {
   o('<h3>代表句（' + d.passage.length + ' 句，约 ' + d.passageChars + ' 字）</h3><p class="passage">' + d.passage.map((c) => '<span class="q"><span class="id">' + c.id + '</span>' + c.html + '</span>').join(' ') + '</p>');
   o('<p class="small mute">' + d.voiceNote + '</p><h3>候选</h3>');
   d.voices.forEach((v, i) => {
-    o('<div class="mrow"><div class="hd"><span class="key">' + (i + 1) + '</span><span class="nm">' + esc(v.name) + '</span><span class="small mute"><code>' + esc(v.id) + '</code></span><span class="meta">' + v.seconds.toFixed(1) + ' 秒 · 均方根 ' + v.rms_db.toFixed(1) + ' dBFS · 峰值 ' + v.peak.toFixed(2) + '</span></div>');
+    o('<div class="mrow"><div class="hd"><span class="key">' + (i + 1) + '</span><span class="nm">' + esc(v.name) + '</span><span class="small mute"><code>' + esc(v.id) + '</code></span><span class="meta">' + v.seconds.toFixed(1) + ' 秒 · 均方根 ' + v.rms_db.toFixed(1) + ' dBFS · 峰值 ' + v.peak.toFixed(2) + '</span>' + (d.decided && d.decided.voiceId === v.id ? '<span class="done">已选定</span>' : '') + '</div>');
     o('<div class="player"><audio controls preload="metadata" src="voice/' + v.file + '"></audio></div><p class="small">' + esc(v.note) + '</p></div>');
   });
   o('<p class="small mute">' + d.voiceFoot + '</p></section>');
@@ -246,7 +252,7 @@ function render(d) {
   o('<div class="warn"><b>同样没有人耳听过。</b>三段都是程序合成的草案，只做了数值检查（每段的电平与频谱占比，列在各段下面）。选定方向之后，正式配乐按章节重新编排，画面的点亮与转场落在音符和拍上。</div>');
   for (const m of d.music) {
     const T = m.sections.reduce((s, x) => s + (x.end - x.start), 0);
-    o('<div class="mrow"><div class="hd"><span class="key">' + m.n + '</span><span class="nm">' + esc(m.name) + '</span><span class="meta">' + esc(m.meta) + '</span></div>');
+    o('<div class="mrow"><div class="hd"><span class="key">' + m.n + '</span><span class="nm">' + esc(m.name) + '</span><span class="meta">' + esc(m.meta) + '</span>' + (d.decided && d.decided.musicKey === m.key ? '<span class="done">已选定</span>' : '') + '</div>');
     o('<div class="player"><audio controls preload="metadata" src="music/' + m.file + '"></audio></div>');
     o('<div class="timeline">' + m.sections.map((s, i) => '<i class="lv' + i + '" style="width:' + ((s.end - s.start) / T * 100).toFixed(2) + '%">' + s.section + ' ' + s.start + '–' + s.end + '</i>').join('') + '</div>');
     o('<p>' + m.desc + '</p><p class="nums">各段的平均电平（dBFS），括号里是低频（150 Hz 以下）、中频（150–1500 Hz）、高频（1500 Hz 以上）各占该段能量的多少（dB）：' + m.sections.map((s) => s.section + ' ' + s.rms_db + ' dB（' + s.low_db + '／' + s.mid_db + '／' + s.high_db + '）').join('；') + '。峰值 ' + m.peak.toFixed(2) + '，约 −3 dBFS。</p>');

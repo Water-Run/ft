@@ -8,20 +8,32 @@
   "titles": {
     "zh": "MiniScript：最简单的编程语言：语法设计和实现"
   },
-  "stage": "review",
-  "next": "审片页已交出（out/audition/index.html）；等策划者定画面方向、配音、配乐和待定问题 1–5 → 按答案改稿、重新导出 → 文案确认后合成全片配音",
+  "stage": "preview",
+  "next": "预览 r1 已交出（out/zh/preview-r1.mp4，2026-12-06）：重做各章版面与动作后，像素静止检测没有 ≥2.5 秒的静止段 → 等策划者看预览并给意见 → 按意见迭代 → 策划者说可以出正式片后：正式渲染、封装、封面、check.js --final",
   "credits": {
     "planner": "WaterRun",
     "models": [
-      { "name": "GLM-5.4", "roles": ["立项", "取证", "实验", "事实表", "文案第 1 稿", "关键帧", "配音候选与配乐小样", "审片页"] }
+      { "name": "GLM-5.4", "roles": ["立项", "取证", "实验", "事实表", "文案第 1 稿", "关键帧", "配音候选与配乐小样", "审片页"] },
+      { "name": "MiniMax-M4", "roles": ["场景实现", "配音合成", "配乐", "送审记录", "自查与预览"] }
     ],
     "services": [
-      { "name": "WebSearch、WebFetch（模型未披露）", "roles": ["网页检索"] }
+      { "name": "WebSearch、WebFetch（模型未披露）", "roles": ["网页检索"] },
+      { "name": "MiniMax speech-2.8-hd", "roles": ["配音 · Chinese (Mandarin)_Unrestrained_Young_Man"] }
     ],
     "repository": "https://github.com/Water-Run/ft"
   },
   "voices": {
     "zh": "zh-CN-YunyangNeural"
+  },
+  "tts": {
+    "engine": "minimax",
+    "model": "speech-2.8-hd",
+    "voice": {
+      "zh": "Chinese (Mandarin)_Unrestrained_Young_Man"
+    },
+    "speed": {
+      "zh": 1.0
+    }
   },
   "rates": {
     "zh": "+0%"
@@ -38,7 +50,7 @@
     "mb": 4
   },
   "audio": {
-    "music": "pulse",
+    "music": "tools/music.py",
     "music_db": -21,
     "duck_db": 9,
     "sfx_db": -8

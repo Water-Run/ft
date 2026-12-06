@@ -1,38 +1,288 @@
-/* 本片的视觉系统：颜色、字号阶梯、部件。结构性样式在 base.css。
-   TODO: 模板只给出一套中性的起点（纸色底、墨色字、一个强调色、平涂）。每部片子从头建立自己的视觉系统，做完删掉这一行。 */
+/* MiniScript 一片的视觉系统。颜色、字体与部件取自讲解对象自己的材料（官网样式表、手册封面、官网标志），
+   出处在 research/MATERIALS.md；部件的搭法在 js/parts.js。结构性样式在 base.css。 */
 :root {
-  --paper: #f1efe9;
-  --ink: #16181d;
-  --accent: #d9480f;
-  --dim: #8c8f96;
-  --M: 120px;                 /* 版心边距 */
+  --desk: #d0d0d0;        /* 官网页面底色 */
+  --paper: #f8f8f8;       /* 官网白框 */
+  --edge: #808080;        /* 官网白框的描边 */
+  --ink: #222222;         /* 官网正文色 */
+  --mute: #505050;        /* 次要的字 */
+  --code-bg: #dddddd;     /* 官网行内代码的底 */
+  --code: #006600;        /* 官网行内代码的字：主色 */
+  --term-bg: #002200;     /* 官网终端的底 */
+  --term: #44cc44;        /* 官网终端的字：主色在深底上的样子 */
+  --accent: #ff9040;      /* 官网标题下的细线：强调色，只做填充 */
+  --teal: #004c65;        /* 手册封面的标题与细线 */
+  --cyan: #0092c9;        /* 手册封面的副标题（比原色 #00a3da 略深，大字对比度 3.4:1） */
+  --sans: "Sans SC";
+  --mono: "Mono";
+  --serif: "Serif SC";
+  --lift: 0 3px 0 #bdbdbd, 0 6px 0 #aaaaaa, 0 16px 22px rgba(64, 64, 64, 0.26);        /* 记号牌的厚度与投影 */
+  --lift-dark: 0 3px 0 #001600, 0 6px 0 #000e00, 0 16px 24px rgba(64, 64, 64, 0.34);    /* 终端板的厚度与投影 */
+  --M: 120px;             /* 版心边距 */
 }
-body { font-family: "Inter", "Sans SC"; color: var(--ink); }
-#bg { background: var(--paper); }
+body { font-family: var(--sans); color: var(--ink); }
+#bg { background: var(--desk); }
 /* world 是镜头拍摄的那块「大画布」，内容可以排到 1920×1080 之外。里面的文字默认不自动换行：
    放在画布右侧的块可用宽度为负，会被挤成一字一行；要换行就显式写 <br>，或给块定宽并设 white-space: normal */
 .world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; white-space: nowrap; }
-.rule { position: absolute; height: 4px; background: var(--ink); transform-origin: 0 50%; }
+/* 桌面：整块内容带 10° 的轻微透视。立体只用在本身有空间含义的东西上，镜头平稳 */
+.board { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: perspective(3200px) rotateX(10deg); transform-origin: 50% 45%; }
+.abs { position: absolute; }
+.row { display: flex; align-items: center; --th: 96px; --fs: 52px; }
+.tiles { position: absolute; }        /* 记号牌那一排：px() 的 left/top 要生效 */
+.mono { font-family: var(--mono); }
+.note { position: absolute; font-size: 30px; line-height: 1.32; color: var(--mute); white-space: normal; }
+.note b { color: var(--ink); font-weight: 700; }
+.note .chip { font-size: 0.92em; }
 
-/* 字号阶梯：对比要强。1080p 下正文 38px 起，注解不小于 28px */
-.d-1 { font-weight: 900; font-size: 168px; line-height: 1; letter-spacing: -.03em; }
-.d-2 { font-weight: 800; font-size: 96px; line-height: 1.06; letter-spacing: -.02em; }
-.t-body { font-weight: 500; font-size: 38px; line-height: 1.4; }
-.t-note { font-weight: 500; font-size: 28px; line-height: 1.35; color: var(--dim); }
-.mono { font-family: "Mono", "Sans SC"; font-weight: 500; white-space: pre; }
-.accent { color: var(--accent); }
+/* 纸：官网的白框 */
+.paper { position: absolute; background: var(--paper); border: 1px solid var(--edge); border-radius: 10px; box-shadow: 0 2px 0 rgba(64, 64, 64, 0.2), 26px 46px 70px rgba(64, 64, 64, 0.32); }
+.paper.flat { box-shadow: 0 2px 0 rgba(64, 64, 64, 0.2), 10px 18px 30px rgba(64, 64, 64, 0.22); }
+.paper.full { left: 0; top: 0; width: 1920px; height: 1080px; border: 0; border-radius: 0; box-shadow: none; }
 
-/* 章节卡：整屏色块 */
-.chapter { position: absolute; inset: 0; background: var(--ink); color: var(--paper); padding: 300px var(--M) 0; }
-.chapter .no { font: 500 64px "Mono"; color: var(--accent); }      /* 强调色压在墨色上的对比度约 4:1：只用于 56px 以上的大字 */
-.chapter .ti { font-weight: 900; font-size: 150px; line-height: 1.05; margin-top: 18px; letter-spacing: -.02em; }
+/* 章节标题：手册的深青衬线字，下面一条官网的橙色细线。章节卡上是放大的同一块，收走后落在左上角 */
+.chrome { position: absolute; left: var(--M); top: 70px; display: flex; align-items: baseline; gap: 22px; padding-bottom: 14px; border-bottom: 2px solid var(--accent); transform-origin: 0 0; white-space: nowrap; }
+.chrome .num { font-family: var(--serif); font-weight: 700; font-size: 64px; line-height: 1; color: var(--teal); }
+.chrome .ttl { font-family: var(--serif); font-weight: 600; font-size: 48px; line-height: 1; color: var(--teal); }
+.minnie { position: absolute; display: block; }
 
-/* 字幕 */
-#caption { bottom: 52px; height: 60px; z-index: 50; }
+/* 章节卡：整屏的纸 */
+.chapter, .cover { position: absolute; inset: 0; background: var(--paper); }
+
+/* 记号牌：官网行内代码的样子（浅灰底、深绿等宽字），有厚度 */
+.tile { position: relative; display: flex; align-items: center; justify-content: center; height: var(--th); padding: 0 0.5em; background: var(--code-bg); color: var(--code); font-family: var(--mono); font-size: var(--fs); line-height: 1; border-radius: 8px; box-shadow: var(--lift); white-space: pre; }
+.tile.hollow, .tile.flag { margin-left: 34px; }
+.tile.hollow::before, .tile.flag::before { content: ""; position: absolute; left: -26px; top: 16%; width: 14px; height: 68%; border-radius: 4px; }
+.tile.flag::before { background: var(--accent); box-shadow: 0 2px 0 #c96a22; }
+.tile.hollow::before { border: 3px dashed #8f8f8f; }
+.tile .hl { position: absolute; left: -7px; right: -7px; top: -7px; bottom: -7px; border: 5px solid var(--accent); border-radius: 13px; opacity: 0; pointer-events: none; }
+.tile.w { background: #ffffff; }
+/* 圈出记号牌左侧的空格标记（前面有没有空格）。框挂在整排容器 .tiles 上，不是牌里 */
+.flaghl { position: absolute; top: 4px; bottom: 4px; border: 4px solid var(--teal); border-radius: 9px; opacity: 0; pointer-events: none; }
+
+/* 空格格：橙色实心是「这里有一个空格」，虚线空心是「这里没有空格」 */
+.gap { display: block; width: 36px; height: var(--th); border-radius: 8px; border: 3px dashed #8f8f8f; flex: none; }
+.gap.on { border: 0; background: var(--accent); box-shadow: 0 2px 0 #c96a22; }
+.gap .hl { position: absolute; left: -8px; right: -8px; top: -8px; bottom: -8px; border: 5px solid var(--teal); border-radius: 13px; opacity: 0; pointer-events: none; }
+.gap { position: relative; }
+
+/* 代码条：一整行代码，同记号牌 */
+.strip { position: absolute; display: flex; align-items: center; gap: 20px; height: var(--th); padding: 0 30px; background: var(--code-bg); color: var(--code); font-family: var(--mono); font-size: var(--fs); line-height: 1; border-radius: 8px; box-shadow: var(--lift); white-space: pre; }
+.strip .gap { height: calc(var(--th) - 20px); }
+.strip .tk { display: block; }
+.strip .hl { position: absolute; left: -7px; right: -7px; top: -7px; bottom: -7px; border: 5px solid var(--accent); border-radius: 13px; opacity: 0; pointer-events: none; }
+
+/* 多行代码块 */
+.code { position: absolute; font-family: var(--mono); font-size: 34px; line-height: 1.4; background: var(--code-bg); color: var(--code); border-radius: 8px; padding: 18px 30px; box-shadow: var(--lift); white-space: pre; }
+.code .kw { color: var(--teal); font-weight: 800; }
+.code .cm { color: var(--mute); }
+.code.cmt { color: var(--mute); }             /* 整块都是注释原文 */
+.code.tight { line-height: 1.3; }
+.code { z-index: 0; }                          /* 建立层叠上下文：垫在文字后面的高亮底色才不会被代码块的底色盖住 */
+.code .ln { position: relative; z-index: 0; }
+.code .ln.cd { color: var(--code); }           /* 注释块里夹着的一行代码 */
+.code > .hl { position: absolute; left: -8px; right: -8px; top: -8px; bottom: -8px; border: 5px solid var(--accent); border-radius: 13px; opacity: 0; pointer-events: none; }
+/* 行的高亮底色：整行或一段文字后面垫一块半透明底色。cls: ol 描边、lt 淡底 */
+.code > .mk { position: absolute; background: rgba(255, 144, 64, .30); border-radius: 6px; opacity: 0; pointer-events: none; z-index: -1; }
+.code > .mk.ol { background: rgba(255, 144, 64, .10); box-shadow: inset 0 0 0 3px var(--accent); }
+.code > .mk.lt { background: rgba(255, 144, 64, .13); }
+
+/* 术语卡：带描边的术语名 + 一句定义 */
+.def { position: absolute; background: var(--paper); border: 3px solid var(--teal); border-radius: 12px; padding: 16px 26px 18px; box-shadow: var(--lift); white-space: normal; }
+.def .t { font-family: var(--serif); font-weight: 700; font-size: 40px; line-height: 1.2; color: var(--teal); white-space: nowrap; }
+.def .d { font-size: 30px; line-height: 1.35; color: var(--mute); margin-top: 8px; }
+.def .d b { color: var(--ink); font-weight: 700; }
+.def .d .chip { font-size: 0.9em; }
+
+/* 大数字：计数卡 */
+.bignum { position: absolute; font-family: var(--mono); font-weight: 800; font-size: 96px; line-height: 1; color: var(--teal); white-space: nowrap; }
+
+/* 指针：指着当前记号的小三角 */
+.ptr { position: absolute; width: 0; height: 0; border: 14px solid transparent; border-top: 22px solid var(--accent); border-bottom: 0; }
+
+/* 优先级小梯子：三级横档；门槛线压在某一档的上沿（门槛以上的档才「够高」） */
+.rung { position: absolute; display: flex; align-items: center; padding: 0 24px; background: var(--paper); border: 3px solid #8f8f8f; border-radius: 10px; color: var(--mute); font-family: var(--mono); font-size: 32px; font-weight: 500; line-height: 1; white-space: pre; }
+.rung.on { background: var(--teal); border-color: var(--teal); color: #ffffff; font-weight: 800; }
+.thr { position: absolute; height: 8px; border-radius: 4px; background: var(--accent); box-shadow: 0 2px 0 #c96a22; }
+.cmp { position: absolute; font-family: var(--mono); font-size: 32px; line-height: 80px; color: var(--ink); white-space: pre; }
+
+/* 行尾记号：不是源码里的字，但换行本身是一个记号；虚线框 */
+.tile.eol { background: transparent; border: 3px dashed #8f8f8f; box-shadow: none; color: var(--mute); font-family: var(--sans); font-size: 28px; }
+.sw > .hl { position: absolute; left: -9px; right: -9px; top: -9px; bottom: -9px; border: 5px solid var(--teal); border-radius: 40px; opacity: 0; pointer-events: none; }
+
+/* 终端板：官网 pre.terminal 的配色，里面是真实的运行输出 */
+.term { position: absolute; font-family: var(--mono); font-size: 36px; line-height: 1.4; background: var(--term-bg); color: var(--term); border-radius: 8px; padding: 22px 34px; box-shadow: var(--lift-dark); white-space: pre; }
+.term > div { min-height: 1.4em; }
+.term .big { font-size: 1.5em; line-height: 1.2; }
+.term .dim { opacity: 0.72; }
+.term.wrap { white-space: pre-wrap; }       /* 板子不够宽时，像终端窗口一样折行 */
+.term.slim { padding: 12px 26px; }
+.term > .hl { position: absolute; left: -8px; right: -8px; top: -8px; bottom: -8px; border: 5px solid var(--accent); border-radius: 13px; opacity: 0; pointer-events: none; }
+.term.inline { position: static; display: inline-block; font-size: inherit; padding: 0.35em 0.7em; box-shadow: none; }
+
+/* 指令条：左起 8 格是操作类型，其余 24 格是操作数；实心是 1，空心是 0 */
+/* 整条指令可以翻成深青：翻的时候整条底下垫一条深青的带子（内容的位置不变：内边距与负外边距抵消） */
+.bar { position: absolute; display: flex; align-items: center; gap: 20px; height: 56px; box-sizing: content-box; padding: 9px 18px; margin: -9px -18px; border-radius: 12px; background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), transparent); }
+.bar .addr { font-family: var(--mono); font-size: 28px; color: var(--mute); width: 80px; }
+.bar .bits { position: relative; display: flex; gap: 2px; padding: 7px 8px; background: #ececec; border-radius: 6px; box-shadow: 0 2px 0 #c6c6c6, 0 4px 0 #b6b6b6; }
+.bar .c { display: block; width: 15px; height: 40px; border-radius: 3px; border: 2px solid #8a8a8a; background: #ffffff; }
+.bar .c.op { border-color: var(--code); }
+.bar .c.one { background: var(--ink); border-color: var(--ink); }
+.bar .c.op.one { background: var(--code); border-color: var(--code); }
+.bar .c.last8 { margin-right: 9px; }
+.bar .mn { font-family: var(--mono); font-size: 34px; line-height: 1; color: var(--ink); white-space: pre; }
+.bar .mn b { font-weight: 800; }
+.bar .hl { position: absolute; left: -8px; right: -8px; top: -8px; bottom: -8px; border: 5px solid var(--accent); border-radius: 12px; opacity: 0; pointer-events: none; }
+.bar .pc { position: absolute; top: -34px; width: 0; height: 0; border: 11px solid transparent; border-top: 16px solid var(--accent); border-bottom: 0; opacity: 0; }
+
+/* 寄存器架：终端板上的一排格子 */
+.rack { position: absolute; display: flex; background: var(--term-bg); border-radius: 8px; padding: 16px 14px; box-shadow: var(--lift-dark); }
+.cell { position: relative; min-width: 236px; padding: 8px 28px 16px; border-right: 2px solid rgba(68, 204, 68, 0.35); }
+.cell:last-child { border-right: 0; }
+.cell .r { font-family: var(--mono); font-size: 28px; line-height: 1.2; color: var(--term); opacity: 0.7; }
+.cell .v { font-family: var(--mono); font-size: 34px; line-height: 1.25; color: var(--term); margin-top: 6px; white-space: pre; }
+.cell .hl { position: absolute; left: 8px; right: 8px; top: 6px; bottom: 6px; border: 4px solid var(--accent); border-radius: 8px; opacity: 0; pointer-events: none; }
+
+/* 开关：只对语句最外层的表达式打开 */
+.sw { position: absolute; width: 148px; height: 68px; border-radius: 34px; background: #a9a9a9; box-shadow: 0 3px 0 #8c8c8c, 0 6px 0 #787878, 0 12px 16px rgba(64, 64, 64, 0.28); }
+.sw .sw-on { position: absolute; inset: 0; border-radius: 34px; background: var(--accent); }
+.sw .knob { position: absolute; top: 7px; left: 7px; width: 54px; height: 54px; border-radius: 50%; background: #fff8f2; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25); }
+
+/* 括线与标签：指认一串记号是一个整体 */
+.brk { position: absolute; height: 18px; border: 3px solid var(--teal); border-top: 0; border-radius: 0 0 8px 8px; }
+.brk.acc { border-color: var(--accent); }
+.brk.up { border: 3px solid var(--teal); border-bottom: 0; border-radius: 8px 8px 0 0; }
+.brk.up.acc { border-color: var(--accent); }
+.lab { position: absolute; font-size: 32px; line-height: 1.2; color: var(--teal); white-space: nowrap; }
+.lab.acc { color: var(--ink); background: var(--accent); border-radius: 6px; padding: 2px 16px; box-shadow: 0 2px 0 #c96a22; }
+.lab.plain { color: var(--ink); }
+.lab.mute { color: var(--mute); }
+.lab small { font-size: 26px; color: var(--mute); }
+.lab.big { font-size: 40px; }
+.lab.sm { font-size: 28px; line-height: 28px; }
+.lab.mono { font-family: var(--mono); }
+
+/* 步骤条：四步流水线的小地图，当前这一步高亮 */
+.crumbs { position: absolute; display: flex; align-items: center; gap: 12px; font-size: 28px; line-height: 1.2; white-space: nowrap; }
+.crumbs .cb { padding: 6px 18px; border: 3px solid #8f8f8f; border-radius: 10px; background: var(--paper); color: var(--mute); }
+.crumbs .cb.on { border-color: var(--teal); background: var(--teal); color: #ffffff; font-weight: 700; }
+.crumbs .cb.cnt { border-color: var(--teal); background: var(--teal); color: #ffffff; }   /* 亮一下就退回：不加粗，后面的步骤不跟着跳 */
+.crumbs .ar { display: block; width: 26px; height: 3px; background: #8f8f8f; }
+
+/* 图例：记号牌左侧的小片表示它前面有没有空格 */
+.legend { position: absolute; display: flex; align-items: center; gap: 14px; font-size: 30px; line-height: 1.2; color: var(--mute); white-space: nowrap; }
+.legend i { display: block; width: 14px; height: 38px; border-radius: 4px; box-sizing: border-box; }
+.legend i.on { background: var(--accent); box-shadow: 0 2px 0 #c96a22; }
+.legend i.off { border: 3px dashed #8f8f8f; }
+
+/* 标签片：带描边的名字（文件名、记号类型） */
+.tag { position: absolute; display: inline-block; font-size: 30px; line-height: 1.2; padding: 6px 18px; border: 3px solid var(--teal); border-radius: 10px; color: var(--teal); background: var(--paper); white-space: nowrap; }
+.tag.mono { font-family: var(--mono); }
+
+/* 比较条：track 是参照长度，fill 是要比较的那一条，val 是它右端的数值 */
+.meter { position: absolute; height: 44px; }
+.meter .track, .meter .fill { position: absolute; left: 0; top: 0; height: 44px; border-radius: 8px; }
+.meter .track { width: 100%; background: #8f8f8f; box-shadow: 0 3px 0 #787878; }
+.meter .fill { background: var(--teal); box-shadow: 0 3px 0 #00374b; }
+.meter .val { position: absolute; top: 0; font-family: var(--mono); font-weight: 800; font-size: 36px; line-height: 44px; color: var(--ink); white-space: nowrap; }
+
+/* 标签片：行内代码样式的名字 */
+.chip { display: inline-block; font-family: var(--mono); font-size: 0.9em; line-height: 1.3; padding: 0.12em 0.45em; border-radius: 6px; background: var(--code-bg); color: var(--code); white-space: pre; }
+.chip.d { background: #0b3d0b; color: var(--term); }
+
+/* 箭头：横向从左向右长，纵向从上向下长 */
+.harrow { position: absolute; height: 6px; background: var(--teal); }
+.harrow::after { content: ""; position: absolute; right: -22px; top: -13px; border: 16px solid transparent; border-left: 22px solid var(--teal); border-right: 0; }
+.varrow { position: absolute; width: 6px; background: var(--teal); }
+.varrow::after { content: ""; position: absolute; left: -13px; top: 100%; border: 16px solid transparent; border-top: 22px solid var(--teal); border-bottom: 0; }
+.harrow.acc, .varrow.acc { background: var(--accent); }
+.harrow.acc::after { border-left-color: var(--accent); }
+.varrow.acc::after { border-top-color: var(--accent); }
+
+/* 语法树的节点：白底记号牌；运算符用深青底 */
+.node { position: absolute; display: flex; align-items: center; justify-content: center; height: 64px; padding: 0 22px; background: #ffffff; color: var(--code); font-family: var(--mono); font-size: 34px; line-height: 1; border-radius: 8px; box-shadow: var(--lift); white-space: pre; }
+.node.op { background: var(--teal); color: #ffffff; font-weight: 800; }
+.node.fn { background: var(--code); color: #ffffff; font-weight: 800; }
+.node .hl { position: absolute; left: -7px; right: -7px; top: -7px; bottom: -7px; border: 5px solid var(--accent); border-radius: 13px; opacity: 0; pointer-events: none; }
+
+/* 片名卡：手册封面的排法——白纸、细线、衬线标题（深青）与副标题（青） */
+.wm { position: absolute; font-family: var(--serif); font-weight: 700; font-size: 168px; line-height: 1.1; color: var(--teal); letter-spacing: -0.01em; white-space: nowrap; }
+.wm.sm { font-size: 84px; }
+.hr { position: absolute; height: 2px; background: var(--teal); transform-origin: 0 50%; }
+.sub { position: absolute; font-family: var(--serif); font-weight: 600; font-size: 84px; line-height: 1.15; white-space: nowrap; }
+.sub.c { color: var(--cyan); }
+.sub.t { color: var(--teal); }
+.quote { position: absolute; font-family: var(--serif); font-weight: 600; font-size: 44px; line-height: 1.25; color: var(--teal); white-space: nowrap; }
+.quote.cn { font-family: var(--sans); font-weight: 500; font-size: 34px; color: var(--mute); }
+.src { position: absolute; font-size: 28px; line-height: 1.3; color: var(--mute); white-space: nowrap; }
+
+/* 字幕：压在桌面的底色上，术语用主色 */
+#caption { bottom: 46px; height: 64px; z-index: 50; }
 #caption span { font-size: 40px; font-weight: 500; color: var(--ink); }
 .en #caption span { font-size: 36px; }
-#caption em { font-style: normal; font-weight: 800; color: var(--accent); }
+#caption em { font-style: normal; font-weight: 800; color: var(--code); }
 
-/* 片尾名单 */
-.credits { white-space: normal; width: 1500px; columns: 2; column-gap: 120px; }
+
+/* ── 点亮：--k 从 0 到 1（由 P.on / P.hot 按 t 写入），底色与字色跟着换 ──
+   像素静止检查量的是整帧平均差：讲到的那一组要整组翻成深色才量得出来。浅色元素上翻成深青底白字；
+   已经是深色的元素（终端、寄存器格、梯级、步骤条）加 k-lit 翻成浅底绿字。 */
+:root { --k: 0; --on-bg: var(--teal); --on-ink: #ffffff; }
+.k-lit { --on-bg: var(--paper); --on-ink: var(--code); }
+.k-term { --on-bg: var(--term-bg); --on-ink: var(--term); }
+.tile, .strip { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--code-bg)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--code)); }
+.tile.w { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), #ffffff); }
+.tile.eol { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), transparent); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--mute)); }
+.node { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), #ffffff); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--code)); }
+.node.op { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--teal)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), #ffffff); }
+.node.fn { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--code)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), #ffffff); }
+.chip { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--code-bg)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--code)); }
+.tag { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--paper)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--teal)); }
+.rung { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--paper)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--mute)); }
+.rung.on { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--teal)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), #ffffff); }
+.crumbs .cb { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--paper)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--mute)); }
+.crumbs .cb.on, .crumbs .cb.cnt { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--teal)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), #ffffff); }
+.code { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--code-bg)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--code)); }
+.code .kw { color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--teal)); }
+.code .cm { color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--mute)); }
+.term { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--term-bg)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--term)); }
+.bar .addr { color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--mute)); }
+.bar .mn { color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--ink)); }
+.cell { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), transparent); }   /* 寄存器格：加 k-lit 翻成浅底绿字 */
+.cell .r, .cell .v { color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--term)); }
+.def { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--paper)); }
+.def .t { color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--teal)); }
+.def .d { color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--mute)); }
+.def .d b { color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--ink)); }
+
+/* 底板：垫在一组元素下面的深色板（术语释义、结果区、当前这一组） */
+.plate { position: absolute; background: var(--teal); border-radius: 12px; box-shadow: var(--lift-dark); }
+.plate.term { background: var(--term-bg); }
+.plate.paper { background: var(--paper); border: 1px solid var(--edge); box-shadow: 0 2px 0 rgba(64, 64, 64, 0.2), 10px 18px 30px rgba(64, 64, 64, 0.22); }
+
+/* 流水线的一步：大牌子，讲到它时整块翻成深青 */
+.step { position: absolute; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--paper)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--teal)); border: 3px solid var(--teal); border-radius: 12px; box-shadow: var(--lift); font-size: 56px; font-weight: 700; line-height: 1; white-space: nowrap; }
+
+/* 术语释义板里的文字：白字压在深青底上 */
+.dp { position: absolute; left: 40px; right: 40px; top: 26px; bottom: 20px; display: flex; flex-direction: column; white-space: normal; color: #ffffff; }
+.dp .t { font-family: var(--serif); font-weight: 700; font-size: 60px; line-height: 1.15; white-space: nowrap; }
+.dp .d { font-size: 40px; line-height: 1.35; margin-top: 10px; }
+.dp .d b { font-weight: 800; }
+.dp .x { display: flex; gap: 12px; margin-top: 18px; }
+.dp .x:empty { display: none; }
+.dp .chip { font-size: 30px; }
+.dp .x .chip { line-height: 64px; padding: 0 0.5em; }   /* 文件名小片加高：六个一起出现时量得出来 */
+.plate.term .dp { color: var(--term); }
+
+/* 空格标记：记号牌左侧的小片。橙色实心 = 前面有空格；虚线空心 = 前面没有空格 */
+.spm { position: absolute; left: -25px; top: 15%; width: 18px; height: 70%; box-sizing: border-box; border: 3px dashed #8f8f8f; border-radius: 5px; }
+.spm.on { border: 0; background: var(--accent); box-shadow: 0 2px 0 #c96a22; }
+
+/* 释义板上的图例：白字 */
+.legend.w { color: #ffffff; font-size: 40px; }
+.legend.w i { width: 18px; height: 60px; }
+
+/* 片尾名单：一张纸，两列 */
+.credits { position: absolute; white-space: normal; width: 1560px; columns: 2; column-gap: 110px; }
 .credit-row { break-inside: avoid; margin-bottom: 30px; }
+.credit-row .k { font-size: 28px; line-height: 1.3; color: var(--mute); }
+.credit-row .v { font-size: 38px; line-height: 1.3; font-weight: 500; color: var(--ink); }

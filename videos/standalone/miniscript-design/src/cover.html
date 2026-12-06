@@ -2,34 +2,95 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>封面</title>
+<title>MiniScript：最简单的编程语言：语法设计和实现 · 封面</title>
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
 <style>
-  /* 投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200；?lang= 切换语言。kit/tools/covers.js 按 2 倍像素出图。
-     TODO: 模板占位。封面单独设计，不用视频截帧：缩到 360 像素宽仍要读得清主标题；底部约 15% 不放文字（投稿平台会在那里叠时长与标题）。 */
-  :root { --paper: #f1efe9; --ink: #16181d; --accent: #d9480f; }
-  html, body, #stage { width: var(--W); height: var(--H); }
-  .r169 { --W: 1920px; --H: 1080px; --M: 120px; --fs: 190px; }
-  .r43 { --W: 1600px; --H: 1200px; --M: 100px; --fs: 170px; }
-  #stage { background: var(--paper); color: var(--ink); font-family: "Inter", "Sans SC"; overflow: hidden; }
-  .title { position: absolute; left: var(--M); top: 22%; right: var(--M); font-weight: 900; font-size: var(--fs); line-height: 1.08; letter-spacing: -.02em; }
-  .kicker { position: absolute; left: var(--M); top: 12%; font: 500 46px "Mono"; color: var(--accent); }
+  /* 投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200（重新排布，不是裁切）；?lang= 切换语言。
+     kit/tools/covers.js 按 2 倍像素出图。构图取正片片名纸的排法（手册封面：白纸、深青衬线标题、细线），
+     加上开场那两行只差一个空格的代码。主标题字高约为画面高度的五分之一；底部约 15% 不放文字。 */
+  html, body { width: var(--W); height: var(--H); background: var(--desk); }
+  #stage { width: var(--W); height: var(--H); background: var(--desk); }
+  .r169 {
+    --W: 1920px; --H: 1080px;
+    --paper-x: 96px; --paper-y: 110px; --paper-w: 1728px; --paper-h: 1100px;
+    --wm-x: 240px; --wm-y: 190px; --wm-fs: 216px; --hr-y: 470px;
+    --sub-x: 240px; --sub1-y: 510px; --sub2-y: 640px; --sub-fs: 100px;
+    --code-x: 1140px; --code1-y: 510px; --code2-y: 670px; --code-th: 110px; --code-fs: 42px;
+    --hook-y: 820px; --hook-fs: 44px;
+    --mn-x: 1480px; --mn-y: 46px; --mn: 200px;
+  }
+  .r43 {
+    --W: 1600px; --H: 1200px;
+    --paper-x: 70px; --paper-y: 120px; --paper-w: 1460px; --paper-h: 1300px;
+    --wm-x: 140px; --wm-y: 240px; --wm-fs: 230px; --hr-y: 530px;
+    --sub-x: 140px; --sub1-y: 568px; --sub2-y: 690px; --sub-fs: 92px;
+    --code-x: 940px; --code1-y: 568px; --code2-y: 718px; --code-th: 110px; --code-fs: 40px;
+    --hook-y: 866px; --hook-fs: 44px;
+    --mn-x: 1282px; --mn-y: 56px; --mn: 200px;
+  }
+  #stage .board { width: var(--W); height: var(--H); }
+  #stage .paper { left: var(--paper-x); top: var(--paper-y); width: var(--paper-w); height: var(--paper-h); }
+  #stage .wm { left: var(--wm-x); top: var(--wm-y); font-size: var(--wm-fs); }
+  #stage .hr { left: var(--wm-x); top: var(--hr-y); height: 5px; }
+  #stage .sub { left: var(--sub-x); font-size: var(--sub-fs); }
+  #stage .sub.c { top: var(--sub1-y); }
+  #stage .sub.t { top: var(--sub2-y); }
+  #stage .strip { left: var(--code-x); --th: var(--code-th); --fs: var(--code-fs); height: var(--code-th); font-size: var(--code-fs); }
+  #stage .strip.a { top: var(--code1-y); }
+  #stage .strip.b { top: var(--code2-y); }
+  #stage .strip .gap { width: 48px; }
+  #stage .hook { left: var(--code-x); top: var(--hook-y); font-size: var(--hook-fs); padding: 6px 22px; }
+  #stage .minnie { left: var(--mn-x); top: var(--mn-y); width: var(--mn); height: var(--mn); }
+  #stage .ul { position: absolute; height: 12px; border-radius: 6px; background: var(--accent); }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div class="kicker"></div>
-  <div class="title"></div>
+  <div class="board">
+    <div class="paper"></div>
+    <img class="minnie" src="design/minnie.png" alt="">
+    <div class="wm"></div>
+    <div class="hr"></div>
+    <div class="sub c"></div>
+    <div class="sub t"></div>
+    <div class="strip a"><span class="tk">print</span><i class="gap"></i><span class="tk">(2 + 1) * 2</span></div>
+    <div class="strip b"><span class="tk">print</span><i class="gap on"></i><span class="tk">(2 + 1) * 2</span></div>
+    <div class="lab acc hook"></div>
+  </div>
 </div>
 <script>
   const q = new URLSearchParams(location.search), lang = q.get('lang') || 'zh';
   document.documentElement.className = (q.get('r') === '43' ? 'r43' : 'r169') + ' ' + lang;
-  const TEXT = { zh: { kicker: '系列或栏目名', title: '封面标题<br>分两行' }, en: { kicker: 'Series', title: 'Cover title<br>in two lines' } }[lang];
-  document.querySelector('.kicker').textContent = TEXT.kicker;
-  document.querySelector('.title').innerHTML = TEXT.title;
-  const sample = document.getElementById('stage').textContent;
-  Promise.all([document.fonts.load('900 40px "Sans SC"', sample), document.fonts.load('900 40px "Inter"', sample), document.fonts.load('500 40px "Mono"', sample)])
-    .then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });
+  const TEXT = {
+    zh: { title: 'MiniScript', sub1: '最简单的编程语言', sub2: '语法<span>设计</span>和<span>实现</span>', hook: '只差一个空格' },
+  };
+  const TX = TEXT[lang] || TEXT.zh;
+  document.querySelector('.wm').textContent = TX.title;
+  document.querySelector('.sub.c').textContent = TX.sub1;
+  document.querySelector('.sub.t').innerHTML = TX.sub2;
+  document.querySelector('.hook').textContent = TX.hook;
+
+  // 字体与图片都就绪之后再量字：细线与「设计」「实现」下面的橙色线要贴着字的宽度
+  const sample = document.getElementById('stage').textContent + ' (2 + 1) * 2';
+  const img = document.querySelector('.minnie');
+  const loaded = new Promise((res) => { if (img.complete) res(); else { img.onload = res; img.onerror = res; } });
+  Promise.all([
+    document.fonts.load('700 40px "Serif SC"', sample), document.fonts.load('600 40px "Serif SC"', sample),
+    document.fonts.load('400 40px "Mono"', sample), document.fonts.load('500 40px "Sans SC"', sample),
+    loaded,
+  ]).then(() => document.fonts.ready).then(() => {
+    const wm = document.querySelector('.wm'), hr = document.querySelector('.hr'), sub2 = document.querySelector('.sub.t');
+    hr.style.width = wm.offsetWidth + 'px';
+    for (const word of sub2.querySelectorAll('span')) {
+      const u = document.createElement('i'); u.className = 'ul';
+      u.style.left = (sub2.offsetLeft + word.offsetLeft) + 'px';
+      u.style.top = (sub2.offsetTop + word.offsetTop + word.offsetHeight + 4) + 'px';
+      u.style.width = word.offsetWidth + 'px';
+      sub2.parentNode.appendChild(u);
+    }
+    document.body.dataset.ready = '1';
+  });
 </script>
 </body>
 </html>
