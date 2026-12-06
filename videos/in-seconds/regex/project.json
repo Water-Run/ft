@@ -85,8 +85,23 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "accept",
-  "next": "正式片与封面已交出（out/regex-zh-1080p60.mp4、四张封面）；等策划者看成片，确认后登记 delivered 并同步片单",
+  "stage": "released",
+  "delivery": {
+    "date": "2026-12-06",
+    "duration": {
+      "zh": 200
+    }
+  },
+  "release": [
+    {
+      "platform": "哔哩哔哩",
+      "url": "https://www.bilibili.com/video/BV1cgCMzDEpj/",
+      "date": "2026-12-06",
+      "title": "200 秒了解正则表达式",
+      "lang": "zh"
+    }
+  ],
+  "next": "已发布（哔哩哔哩 BV1cgCMzDEpj，2026-12-06 10:57 +08:00）；交付与发布一起登记（策划者给出链接并要求落盘提交，没有另写意见）。片单未同步（生成物有别的会话未提交的改动）；YouTube 未告知、未核。按发布后冻结，只收集反馈",
   "credits": {
     "planner": "WaterRun",
     "models": [
