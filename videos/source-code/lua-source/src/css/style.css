@@ -1,38 +1,146 @@
-/* 本片的视觉系统：颜色、字号阶梯、部件。结构性样式在 base.css。
-   TODO: 模板只给出一套中性的起点（纸色底、墨色字、一个强调色、平涂）。每部片子从头建立自己的视觉系统，做完删掉这一行。 */
+/* 本片的视觉系统（取自 lua.org 的 lua.css 与标志程序，research/FACTS.md P03、P04）。
+   --navy  #000080  Lua 一侧：Lua 源码、Lua 的值、Lua 函数、堆对象、标题
+   --ink   #000000  C 一侧：C 源码、C 栈、宿主
+   --hl    #D0D0FF  已经讲过 / 相关的一处（浅紫）；「此刻正在讲」用实心深蓝底 + 白字（.bar + .hlon）
+   --red   #FF0000  只表示控制流（pc、跳转、抛出）；只用于线条与 56px 以上的字
+   --rule  #CCCCCC  边框；--orbit #808080 标志环绕线那样的灰，只表示「循环」
+   图形语言：方格 = 一个值格（TValue）；圆盘 = 一个堆对象；蓝线 = 指针；灰虚线 = 循环；红线 = 控制流。
+   字号：正文 38px 起，注解 28px 起；全片不用 28px 以下的字。 */
 :root {
-  --paper: #f1efe9;
-  --ink: #16181d;
-  --accent: #d9480f;
-  --dim: #8c8f96;
-  --M: 120px;                 /* 版心边距 */
+  --page: #FFFFFF; --sheet: #F8F8F8; --navy: #000080; --ink: #000000; --hl: #D0D0FF; --red: #FF0000;
+  --rule: #CCCCCC; --orbit: #808080; --dim: #5A5A5A; --faint: #707070;
+  --M: 120px;
 }
 body { font-family: "Inter", "Sans SC"; color: var(--ink); }
-#bg { background: var(--paper); }
+#bg { background: var(--page); }
 /* world 是镜头拍摄的那块「大画布」，内容可以排到 1920×1080 之外。里面的文字默认不自动换行：
-   放在画布右侧的块可用宽度为负，会被挤成一字一行；要换行就显式写 <br>，或给块定宽并设 white-space: normal */
+   要换行就显式写 <br>，或给块定宽并设 white-space: normal */
 .world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; white-space: nowrap; }
-.rule { position: absolute; height: 4px; background: var(--ink); transform-origin: 0 50%; }
 
-/* 字号阶梯：对比要强。1080p 下正文 38px 起，注解不小于 28px */
-.d-1 { font-weight: 900; font-size: 168px; line-height: 1; letter-spacing: -.03em; }
-.d-2 { font-weight: 800; font-size: 96px; line-height: 1.06; letter-spacing: -.02em; }
-.t-body { font-weight: 500; font-size: 38px; line-height: 1.4; }
-.t-note { font-weight: 500; font-size: 28px; line-height: 1.35; color: var(--dim); }
-.mono { font-family: "Mono", "Sans SC"; font-weight: 500; white-space: pre; }
-.accent { color: var(--accent); }
+/* ── 字号阶梯 ── */
+.h1 { font: 400 132px/1.1 "Inter", "Sans SC"; color: var(--navy); letter-spacing: -0.01em; }
+.h2 { display: flex; align-items: center; gap: 18px; font: 400 56px/1.2 "Inter", "Sans SC"; color: var(--navy); }
+.h3 { font: 400 44px/1.25 "Inter", "Sans SC"; color: var(--navy); }
+.t-big { font: 400 96px/1 "Mono", "Sans SC"; color: var(--navy); }
+.t-body { font: 400 38px/1.45 "Inter", "Sans SC"; }
+.t-note { font: 400 28px/1.4 "Inter", "Sans SC"; color: var(--dim); }
+.mono { font-family: "Mono", "Sans SC"; white-space: pre; }
+.navy { color: var(--navy); }
+.ink { color: var(--ink); }
+.dim { color: var(--dim); }
+.faint { color: var(--faint); }
+.red { color: var(--red); }
+.b { font-weight: 700; }
+svg.mark { flex: none; display: block; }
 
-/* 章节卡：整屏色块 */
-.chapter { position: absolute; inset: 0; background: var(--ink); color: var(--paper); padding: 300px var(--M) 0; }
-.chapter .no { font: 500 64px "Mono"; color: var(--accent); }      /* 强调色压在墨色上的对比度约 4:1：只用于 56px 以上的大字 */
-.chapter .ti { font-weight: 900; font-size: 150px; line-height: 1.05; margin-top: 18px; letter-spacing: -.02em; }
+/* ── 常驻层：左上角标志 + 章号 + 章名 + 当前源文件；右上角源码小地图 ── */
+.hud-tl { position: absolute; left: 56px; top: 30px; height: 64px; display: flex; align-items: center; gap: 20px; }
+.hud-tl .logo { width: 56px; height: 56px; }
+.hud-ch { font: 400 30px/1 "Inter", "Sans SC"; color: var(--navy); display: flex; align-items: baseline; gap: 14px; }
+.hud-ch .no { font-family: "Mono", "Sans SC"; }
+.hud-file { font: 400 28px/1 "Mono", "Sans SC"; color: var(--dim); padding-left: 20px; border-left: 2px solid var(--rule); }
+.hud-map { position: absolute; right: 56px; top: 38px; width: 236px; height: 92px; }
+.hud-map .mcell { position: absolute; width: 20px; height: 12px; background: var(--rule); }
+.hud-map .mcell.on { background: var(--navy); }
+.hud-map .mcell.cur { background: var(--hl); border: 2px solid var(--navy); }
 
-/* 字幕 */
-#caption { bottom: 52px; height: 60px; z-index: 50; }
-#caption span { font-size: 40px; font-weight: 500; color: var(--ink); }
-.en #caption span { font-size: 36px; }
-#caption em { font-style: normal; font-weight: 800; color: var(--accent); }
+/* ── 章节卡：所属部分、编号与标题，本章涉及的文件在文件图上点亮 ── */
+.chapter { position: absolute; inset: 0; background: var(--page); }
+.chapter .part { position: absolute; left: 120px; top: 232px; font: 400 36px/1 "Inter", "Sans SC"; color: var(--dim); }
+.chapter .no { position: absolute; left: 110px; top: 280px; font: 400 230px/1 "Mono", "Sans SC"; color: var(--navy); letter-spacing: -0.04em; }
+.chapter .ti { position: absolute; left: 120px; top: 566px; display: flex; align-items: center; gap: 30px; font: 400 112px/1.1 "Inter", "Sans SC"; color: var(--navy); }
+.chapter .files { position: absolute; left: 960px; top: 236px; width: 860px; }
+.chapter .fgroup { font: 400 28px/1 "Inter", "Sans SC"; color: var(--dim); margin: 0 0 14px; }
+.chapter .frow { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 34px; }
+.chapter .fitem { display: flex; align-items: center; gap: 12px; width: 200px; font: 400 28px/1 "Mono", "Sans SC"; color: var(--faint); }
+.chapter .fitem i { flex: none; width: 20px; height: 12px; background: var(--rule); }
+.chapter .fitem.on { color: var(--page); font-weight: 700; background: var(--navy); padding: 10px 0; }
+.chapter .fitem.on i { background: var(--page); }
 
-/* 片尾名单 */
-.credits { white-space: normal; width: 1500px; columns: 2; column-gap: 120px; }
-.credit-row { break-inside: avoid; margin-bottom: 30px; }
+/* ── 代码：Lua 源码蓝字压页底灰，C 源码黑字压白底；左侧色条标明是哪一侧；正在讲的行用淡紫 ── */
+.code { font: 400 30px/1.5 "Mono", "Sans SC"; white-space: pre; padding: 14px 0; }
+.code .row { display: block; position: relative; padding: 0 22px 0 18px; }
+.code .ln { position: relative; color: var(--faint); display: inline-block; width: 2.4em; text-align: right; margin-right: 1em; }
+.code .tx { position: relative; }
+.code.lua { color: var(--navy); background: var(--sheet); border-left: 4px solid var(--navy); }
+.code.cside { color: var(--ink); background: var(--page); border-left: 4px solid var(--ink); }
+.code .cm { color: var(--faint); }
+
+/* ── 终端：不画窗框；命令比回显大一级、回显变淡 ── */
+.term { font: 500 40px/1.5 "Mono", "Sans SC"; white-space: pre; }
+.term .cmd { color: var(--ink); }
+.term .pr { color: var(--faint); }
+.term .out { position: relative; color: var(--dim); font-size: 34px; font-weight: 400; }
+.term .out .v, .term .cmd .v { position: relative; }
+.term .small { font-size: 30px; }
+
+/* ── 值格、堆对象、栈格编号 ── */
+/* 高亮条：垫在文字下面的一层实心深蓝（「此刻正在讲」），亮起与退回都由 hl() 补间；
+   文字在条亮到一半时反白（.hlon，由 hl() / bandOn() 按 t 加摘），浅紫只留给「已经讲过 / 相关」 */
+.bar { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--navy); opacity: 0; }
+/* 只改文字（span）的颜色，不改元素自身：元素上原有的 color 补间（GSAP 用元素当时的计算色作起点）不受影响，
+   倒着跳播时不会把白字留在白底上；元素自己没有子元素（文字直接写在它里面）时才改它自己 */
+.hlon span { color: var(--page) !important; }
+.hlon:not(:has(> *)) { color: var(--page) !important; }
+.hlon .cm { color: #B8B8E0 !important; }
+.cell { position: absolute; border: 2px solid var(--ink); background: var(--page); display: flex; align-items: center; justify-content: center;
+  font: 500 32px/1 "Mono", "Sans SC"; color: var(--navy); white-space: pre; }
+.cell .v, .disc .v, .abs > .v { position: relative; }
+.cell.empty { border-color: var(--rule); color: var(--faint); }
+.cell.c { color: var(--ink); }
+.cell.solid { background: var(--navy); color: var(--page); border-color: var(--navy); }
+.slotno { position: absolute; font: 400 28px/1.2 "Mono", "Sans SC"; color: var(--faint); }
+.disc { position: absolute; border-radius: 50%; background: var(--navy); color: var(--page); display: flex; align-items: center; justify-content: center;
+  font: 500 30px/1.15 "Inter", "Sans SC"; text-align: center; white-space: normal; }
+.disc.c { background: var(--ink); }
+.disc.hollow { background: var(--page); color: var(--navy); border: 3px solid var(--navy); }
+
+/* ── 注解、标签、框 ── */
+.gloss { font: 400 28px/1.4 "Inter", "Sans SC"; color: var(--dim); border-left: 3px solid var(--navy); padding-left: 16px; white-space: normal; }
+.gloss b { color: var(--navy); font-weight: 700; }
+.lab { font: 500 28px/1.2 "Mono", "Sans SC"; color: var(--faint); white-space: pre; }
+.lab.navy { color: var(--navy); }
+.lab.ink { color: var(--ink); }
+.frame { position: absolute; border: 2px solid var(--ink); }
+.frame.soft { border-color: var(--rule); }
+.frame.navy { border-color: var(--navy); }
+.frame .cap { position: absolute; left: 14px; top: -17px; padding: 0 10px; background: var(--page); font: 500 28px/1.2 "Mono", "Sans SC"; color: var(--ink); }
+.frame.navy .cap { color: var(--navy); }
+/* 框的实心标题栏：框里装的是哪一侧的东西，栏就用哪一侧的颜色（C 一侧用墨色），文字反白 */
+.frame .head { position: absolute; left: 0; top: 0; right: 0; height: 64px; box-sizing: border-box; padding: 0 24px;
+  background: var(--ink); color: var(--page); font: 500 32px/64px "Mono", "Sans SC"; white-space: nowrap; }
+.frame.navy .head { background: var(--navy); }
+.sheet { background: var(--sheet); }
+.tag { font: 500 28px/1.2 "Mono", "Sans SC"; color: var(--navy); }
+
+/* ── 开场用的小部件：宿主框上的标签、版本号、版本矩阵里的勾选格、文件块 ── */
+.chip { position: absolute; border: 2px solid var(--ink); background: var(--page); padding: 6px 22px; font: 500 32px/1.2 "Inter", "Sans SC"; color: var(--ink); }
+.vtag { position: absolute; width: 84px; height: 44px; border: 2px solid var(--rule); background: var(--page); color: var(--faint); font: 500 24px/40px "Mono", "Sans SC"; text-align: center; }
+.tick { position: absolute; width: 22px; height: 22px; border: 2px solid var(--rule); background: var(--page); }
+.blk { position: absolute; width: 40px; height: 22px; background: var(--ink); }
+.blk.h { background: var(--page); border: 2px solid var(--ink); }
+
+/* ── 内存条、位格、细线、括线 ── */
+.cell.c { border-color: var(--ink); }
+.cell.nav { border-color: var(--navy); }
+.cell.pad { border-style: dashed; }
+.bit { position: absolute; width: 72px; height: 72px; border: 2px solid var(--ink); background: var(--page); display: flex; align-items: center; justify-content: center;
+  font: 500 34px/1 "Mono", "Sans SC"; color: var(--ink); }
+.bit.on { background: var(--ink); color: var(--page); }
+.rule { position: absolute; height: 3px; background: var(--ink); }
+.rule.navy { background: var(--navy); }
+.rule.gray { background: var(--rule); }
+.rule.orbit { background: var(--orbit); }
+.rule.red { background: var(--red); }
+.brk { position: absolute; font: 400 28px/1.2 "Inter", "Sans SC"; color: var(--dim); text-align: center; white-space: nowrap; }
+.brk.navy { color: var(--navy); }
+.brk.ink { color: var(--ink); }
+
+/* ── 字幕 ── */
+#caption { bottom: 46px; height: 64px; z-index: 50; }
+#caption span { font: 500 40px/1 "Inter", "Sans SC"; color: var(--ink); }
+#caption em { font-style: normal; font-weight: 700; color: var(--navy); }
+
+/* ── 片尾名单 ── */
+.credits { white-space: normal; width: 1560px; columns: 2; column-gap: 120px; }
+.credit-row { break-inside: avoid; margin-bottom: 34px; }

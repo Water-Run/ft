@@ -8,8 +8,8 @@
   "titles": {
     "zh": "Lua源码全解析"
   },
-  "stage": "review",
-  "next": "等 WaterRun 审读文案第 7 稿（review/script.zh.346de924….md）并明确确认；确认后用 Crisp_Girl（语速 1.15）合成全片，实测响度，做有声代表段，再铺开场景，用 covers.js 出封面",
+  "stage": "preview",
+  "next": "preview-r1 已交 WaterRun 审看；按意见修改并确认后 render → finish → covers → check --final，再登记交付",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -35,9 +35,26 @@
         "roles": [
           "文案审读"
         ]
+      },
+      {
+        "name": "MiniMax M4",
+        "roles": [
+          "文案定稿",
+          "视觉实现",
+          "场景实现",
+          "声音",
+          "验收"
+        ]
       }
     ],
-    "services": [],
+    "services": [
+      {
+        "name": "MiniMax speech-2.8-hd",
+        "roles": [
+          "配音 · Chinese (Mandarin)_Crisp_Girl"
+        ]
+      }
+    ],
     "repository": "https://github.com/Water-Run/ft"
   },
   "voices": {

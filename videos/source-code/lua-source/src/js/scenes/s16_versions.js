@@ -1,0 +1,503 @@
+// versions：第 16 章「版本之间」。
+// 主画面：一条版本轨 —— 4.0.1 到 5.5.1 每一代一格，一根指针沿着轨走；正在讲的那一代是一块实心深蓝的版本牌（白字），其余退淡。
+// 轨上方是此刻要看的东西：同一段程序在五个版本上打印的四行、两代编译器编出的指令、装不上的字节码。
+// 「此刻在讲」的那一块（输出行、结果格、正在回收的一格、正在敲的命令）一律实心深蓝，讲过后退成浅紫。
+// 轨下方是一份逐代记下的账：每一代留下了什么，随旁白一行行长出来。
+// 时刻全部由 T() 推出；画面只由 t 决定。
+scene('versions', ({ root, s, c0 }) => {
+  const { world, cam } = stage(root);
+  const ov = overlay(world);
+  const PAST = '#D0D0FF';                               // 已经讲过 / 相关
+
+  const st = document.createElement('style');
+  st.textContent = [
+    '.vs16led { font: 400 28px/1.36 "Inter", "Sans SC"; color: var(--navy); white-space: pre-line; }',
+    '.vs16row { position: absolute; box-sizing: border-box; background: var(--navy); color: var(--page); font: 400 38px/50px "Mono", "Sans SC"; white-space: pre; padding-left: 20px; }',
+    '.vs16row.sm { font-size: 30px; line-height: 46px; }',
+    '.vs16code { position: absolute; box-sizing: border-box; background: var(--navy); color: var(--page); font: 400 30px/36px "Mono", "Sans SC"; white-space: pre; padding-left: 14px; }',
+    '.vs16chip { position: absolute; box-sizing: border-box; background: var(--navy); }',
+    '.vs16tag.on { color: var(--page); }',
+    '.vs16cmd { background: var(--navy); color: var(--page); }',
+    '.vs16cmd .pr { color: var(--page); opacity: 0.7; }',
+    '.vs16cmd .cur { background: var(--page); }',
+  ].join('\n');
+  document.head.appendChild(st);
+
+  const VERS = ['4.0.1', '5.0.3', '5.1.5', '5.2.4', '5.3.6', '5.4.9', '5.5.1'];
+  const XS = [250, 483, 717, 950, 1183, 1417, 1650];
+  const RY = 545;                                   // 轨的高度
+  const ix = (v) => VERS.indexOf(v);
+  const verOf = (run) => (/(\d+\.\d+\.\d+)/.exec(run.cmd) || ['', ''])[1];
+
+  // ── 等宽文字：字包在定位的 span 里，hl() 的高亮条才垫得住 ──
+  const mono = (x, y, s, o = {}) => {
+    const e = h('div', 'abs', world); px(e, x, y);
+    e.style.font = (o.weight || 400) + ' ' + (o.size || 30) + 'px "Mono", "Sans SC"';
+    e.style.color = o.color || NAVY;
+    e.style.whiteSpace = o.pre ? 'pre' : 'normal';
+    if (o.w) e.style.width = o.w + 'px';
+    const sp = h('span', '', e); sp.style.position = 'relative'; sp.textContent = s;
+    return e;
+  };
+  // 说明文字：注解与标签一级
+  const note = (x, y, s, o = {}) => {
+    const e = h('div', 'abs', world); px(e, x, y, o.w || 300);
+    e.style.font = '400 ' + (o.size || 28) + 'px/1.3 "Inter", "Sans SC"';
+    e.style.color = o.color || DIM;
+    const sp = h('span', '', e); sp.style.position = 'relative'; sp.textContent = s;
+    return e;
+  };
+  // 「此刻在讲」的一行：实心深蓝底、白字；讲过后用 past() 退成浅紫
+  const row = (x, y, text, w, o = {}) => {
+    const e = h('div', 'vs16row' + (o.sm ? ' sm' : ''), world, esc(text)); px(e, x, y, w, o.h || (o.sm ? 46 : 50));
+    return e;
+  };
+  const codeRow = (x, y, text, w) => { const e = h('div', 'vs16code', world, esc(text)); px(e, x - 14, y, w, 36); return e; };
+  const past = (e, t) => to(e, t, { backgroundColor: PAST, color: NAVY, duration: 0.3 });
+  // 指令列表：每一行一条，真实的助记符与操作数；solid 里的行次是实心深蓝的（正在讲的那条指令）
+  const listing = (x, y, code, t0, step, solid, w) => code.map((it, i) => {
+    const s = it.pc + '  ' + it.op + (it.args ? ' ' + it.args : '') + (it.cmt ? '  ' + it.cmt : '');
+    const e = solid && solid.includes(i) ? codeRow(x, y + i * 40, s, w || 380) : mono(x, y + i * 40, s, { pre: true, size: 30 });
+    fadeIn(e, t0 + i * (step || 0.1), { d: 0.25 });
+    return e;
+  });
+
+  // ── 版本轨（常驻到结尾）──────────────────────────────────
+  const railRule = rule(world, 120, RY, 1680, { color: 'gray' });
+  const stops = VERS.map((v, i) => cell(world, { x: XS[i] - 7, y: RY - 7, w: 14, h: 14, text: '', cls: 'empty' }));
+  // 版本牌只做底，字仍用标签：牌子上时标签反白
+  const chips = VERS.map((v, i) => { const e = h('div', 'vs16chip', world); px(e, XS[i] - 110, RY + 12, 220, 72); return e; });
+  const labels = VERS.map((v, i) => {
+    const e = h('div', 'abs tag vs16tag', world); px(e, XS[i] - 55, RY + 30, 110);
+    e.style.textAlign = 'center'; e.textContent = v;
+    return e;
+  });
+  const ptr = svg('svg', { width: 26, height: 13, viewBox: '0 0 26 13', style: 'position:absolute;overflow:visible' }, world);
+  svg('path', { d: 'M0,0 L26,0 L13,13 Z', fill: NAVY }, ptr);
+  px(ptr, XS[0] - 13, RY - 16);
+
+  const ptrTo = (t, v, d) => to(ptr, t, { left: (XS[ix(v)] - 13) + 'px', duration: d || 0.7, ease: 'power2.inOut' });
+  const light = (v, t) => to(stops[ix(v)], t, { backgroundColor: NAVY, borderColor: NAVY, duration: 0.25 });
+  // 正在讲的那一代是亮的，其余退淡
+  const only = (vs, t) => VERS.forEach((v, i) => to(labels[i], t, { opacity: vs.indexOf(v) >= 0 ? 1 : 0.45, duration: 0.35 }));
+  const hideWire = (p, t) => to(p, t, { opacity: 0, duration: 0.3 });
+
+  // ── 版本牌：正在讲的那一代是一块实心深蓝的牌（白字），随旁白换位 ──
+  const chipSeq = [];
+  const chipTo = (t, v) => { chipSeq.push([t, v]); };
+
+  // ── 逐代记下的账（轨下方，一个元素，随旁白长行）───────────
+  const ledger = h('div', 'abs vs16led', world); px(ledger, 120, 648, 880);
+  const led = keyed(ledger);
+  const L = {
+    a: '4.0.1  栈式 PUSH／POP',
+    b: '4.0.1  栈式 PUSH／POP\n5.0.3  寄存器式虚拟机',
+    c: '4.0.1  栈式 PUSH／POP\n5.0.3  寄存器・协程・元表・作用域',
+    d: '4.0.1  栈式 PUSH／POP\n5.0.3  寄存器・协程・元表・作用域\n5.1.5  增量 GC',
+    e: '4.0.1  栈式 PUSH／POP\n5.0.3  寄存器・协程・元表・作用域\n5.1.5  增量 GC\n5.2.4  _ENV・可让出的 pcall',
+    f: '4.0.1  栈式 PUSH／POP\n5.0.3  寄存器・协程・元表・作用域\n5.1.5  增量 GC\n5.2.4  _ENV・可让出的 pcall\n5.3.6  整数与浮点分开',
+    g: '4.0.1  栈式 PUSH／POP\n5.0.3  寄存器・协程・元表・作用域\n5.1.5  增量 GC\n5.2.4  _ENV・可让出的 pcall\n5.3.6  整数与浮点分开\n5.4.9  分代回收・待关闭变量',
+    h: '4.0.1  栈式 PUSH／POP\n5.0.3  寄存器・协程・元表・作用域\n5.1.5  增量 GC\n5.2.4  _ENV・可让出的 pcall\n5.3.6  整数与浮点分开\n5.4.9  分代回收・待关闭变量\n5.5.1  MMBIN 后备指令',
+    i: '4.0.1  栈式 PUSH／POP\n5.0.3  寄存器・协程・元表・作用域\n5.1.5  增量 GC\n5.2.4  _ENV・可让出的 pcall\n5.3.6  整数与浮点分开\n5.4.9  分代回收・待关闭变量\n5.5.1  MMBIN・global 声明・紧凑数组',
+    j: '4.0.1  栈式 PUSH／POP\n5.0.3  寄存器・协程・元表・作用域\n5.1.5  增量 GC\n5.2.4  _ENV・可让出的 pcall\n5.3.6  整数与浮点分开\n5.4.9  分代回收・待关闭变量\n5.5.1  MMBIN・global 声明・紧凑数组・增量 major GC',
+  };
+
+  // ═══ 开场：章节卡盖着的时候，轨先在底下画好；卡片退场后版本号才出来 ═══
+  const tRail = s.start + 0.1;
+  const tLab = T('h1');
+  fromTo(railRule, tRail, { width: 0 }, { width: 1680, duration: 2.4, ease: 'none' });
+  stops.forEach((e, i) => fadeIn(e, tRail + 0.25 + i * 0.25, { d: 0.3 }));
+  fadeIn(ptr, tRail + 2.2, { d: 0.35 });
+  labels.forEach((l, i) => fromTo(l, tLab, { autoAlpha: 0 }, { autoAlpha: i === 0 ? 1 : 0.45, duration: 0.4 }));
+
+  // ═══ h1：5.1 到 5.5 打印的四行，一字不差 ══════════════════
+  const tH1 = T('h1');
+  const tA = T('h1', '5点1'), tB = T('h1', '5点5'), tQ = T('h1', '四行');
+  const same = ['5.1.5', '5.2.4', '5.3.6', '5.4.9', '5.5.1'];
+  chipTo(tA, '5.1.5'); chipTo(tB, '5.5.1');
+  ptrTo(tA, '5.1.5', 0.8);
+  only(same, tA);
+  same.forEach((v, k) => {
+    const t = tA + (tB - tA) * (k / 4);
+    light(v, t);
+    if (k === 2) sfx('tick', t, { g: 0.3 });
+  });
+  ptrTo(tB, '5.5.1', Math.max(0.6, tB - tA));
+  // 五格共用一份输出：轨上方一道横线把五格串起来
+  const span = rule(world, XS[2], 505, 0, { color: 'navy', h: 3 });
+  to(span, tA, { width: XS[6] - XS[2], duration: Math.max(0.4, tB - tA), ease: 'none' });
+  const ticks = same.map((v, k) => {
+    const r = rule(world, XS[ix(v)] - 1.5, 505, 3, { color: 'navy', h: 34 });
+    fadeIn(r, tA + (tB - tA) * (k / 4), { d: 0.25 });
+    return r;
+  });
+  const capName = row(150, 176, '02_counter.lua   28 行', 420, { sm: true });
+  fadeIn(capName, tH1 + 0.25, { d: 0.25 });
+  const outLines = DATA.counter.out.map((line, i) => {
+    const e = row(150, 236 + i * 56, line.replace(/\t/g, '    '), 840);
+    fadeIn(e, tQ + i * 0.26, { d: 0.25 });
+    return e;
+  });
+  sfx('blip', tQ, { g: 0.5 });
+
+  // ═══ h2：也有结果变了的地方 ═══════════════════════════════
+  const tH2 = T('h2');
+  outLines.forEach((e) => past(e, tH2));
+  past(capName, tH2);
+  only(['5.3.6', '5.4.9', '5.5.1'], tH2);
+  fadeOut(span, tH2, { d: 0.3 });
+  ticks.forEach(e => fadeOut(e, tH2, { d: 0.3 }));
+  ptrTo(tH2 + 0.2, '5.3.6', 0.9);
+  chipTo(tH2 + 0.2, '5.3.6');
+  sfx('whoosh', tH2, { g: 0.35 });
+
+  // ═══ h3：「10」加 1，5.3 得 11.0，5.4 以后得 11 ═══════════
+  const t3 = T('h3'), t3a = T('h3', '5点3'), t3b = T('h3', '5点4'), t3c = T('h3', '以后') + 0.45;
+  outLines.forEach(e => fadeOut(e, t3, { d: 0.3 }));
+  fadeOut(capName, t3, { d: 0.3 });
+  const src3 = mono(150, 196, DATA.chapters.vm.src.slice(1, 4).join('\n'), { pre: true, size: 30 });
+  fadeIn(src3, t3, { d: 0.3 });
+  const cells3 = DATA.chapters.vm.runs.filter(r => !r.listing).map((run, k) => {
+    const v = verOf(run);
+    const c = cell(world, { x: XS[ix(v)] - 105, y: 200, w: 210, h: 76, text: run.out[0].replace('\t', ' '), cls: 'solid' });
+    c.style.fontSize = '30px';
+    const t = [t3a, t3b, t3c][k];
+    pop(c, t, { from: 1.15, g: 0.45 });
+    ptrTo(t, v, 0.6);
+    chipTo(t, v);
+    return c;
+  });
+
+  // ═══ h4：有空洞的表，5.4 和 5.5 量出的长度不同 ═════════════
+  const t4 = T('h4'), t4a = T('h4', '5点4'), t4b = T('h4', '量出') + 0.3;
+  fadeOut(src3, t4, { d: 0.3 });
+  cells3.forEach(c => fadeOut(c, t4, { d: 0.3 }));
+  const src4 = mono(150, 208, DATA.chapters.table.src.slice(5, 8).join('\n'), { pre: true, size: 30 });
+  fadeIn(src4, t4, { d: 0.3 });
+  // 四个槽位连成一条实心深蓝：1、2、空、4；空的那个槽位是白的
+  const arr4 = h('div', 'abs', world); px(arr4, 680, 240, 368, 64); arr4.style.background = NAVY;
+  ['1', '2', '', '4'].forEach((v, i) => {
+    const e = h('div', 'abs', arr4); px(e, i * 92 + 8, 6, 76, 52);
+    e.style.cssText += ';display:flex;align-items:center;justify-content:center;font:500 34px/1 "Mono","Sans SC";box-sizing:border-box;';
+    if (v) { e.style.color = PAGE; e.textContent = v; }
+    else { e.style.background = PAGE; e.style.border = '2px dashed ' + RULE; }
+  });
+  fadeIn(arr4, t4 + 0.1, { d: 0.25 });
+  const holeNote = note(680 + 2 * 92 - 24, 316, 'u[3] 没有值', { w: 220 });
+  fadeIn(holeNote, t4 + 0.4, { d: 0.3 });
+  const holeW = wire(ov, [680 + 2 * 92 + 38, 316], [680 + 2 * 92 + 38, 300], { color: 'navy', w: 2.5, arrow: false });
+  wireIn(holeW, t4 + 0.45, 0.4);
+  const res4 = DATA.chapters.table.runs.map((run, k) => {
+    const v = verOf(run);
+    const c = cell(world, { x: XS[ix(v)] - 95, y: 200, w: 190, h: 76, text: run.out[2], cls: 'solid' });
+    c.style.fontSize = '44px';
+    const t = k === 0 ? t4a : t4b;
+    pop(c, t, { from: 1.15, g: 0.45 });
+    ptrTo(t, v, 0.6);
+    chipTo(t, v);
+    return c;
+  });
+
+  // ═══ h5：解释器的内部，变化更大 ═══════════════════════════
+  const t5 = T('h5'), t5b = T('h5', '变化更大');
+  fadeOut(src4, t5, { d: 0.3 });
+  fadeOut(arr4, t5, { d: 0.3 });
+  fadeOut(holeNote, t5, { d: 0.3 }); hideWire(holeW, t5);
+  res4.forEach(c => fadeOut(c, t5, { d: 0.3 }));
+  ptrTo(t5, '4.0.1', 1.0); light('4.0.1', t5); only(['4.0.1'], t5);
+  chipTo(t5, '4.0.1');
+  const srcName = mono(750, 196, 'add.lua', { pre: true, size: 30 });
+  fadeIn(srcName, t5 + 0.1, { d: 0.3 });
+  const srcRows = DATA.add.src.map((line, i) => {
+    const e = row(750, 244 + i * 50, line, 460, { sm: true });
+    fadeIn(e, i === 0 ? t5 + 0.25 : t5b, { d: 0.25 });
+    return e;
+  });
+  sfx('whoosh', t5, { g: 0.4 });
+
+  // ═══ h6：5.0 那一代，换上了寄存器式虚拟机 ═════════════════
+  const t6 = T('h6'), t6b = T('h6', '寄存器式虚拟机');
+  const h401 = mono(150, 164, '4.0.1', { pre: true, size: 30 });
+  fadeIn(h401, t6 - 0.1, { d: 0.3 });
+  const l401 = listing(150, 206, DATA.add.listings['4.0.1'][0].code, t6, 0.12, [5], 380);
+  led.at(t6, { html: L.a });
+  const h503 = mono(150, 164, '5.0.3', { pre: true, size: 30 });
+  fadeIn(h503, t6b + 0.25, { d: 0.3 });
+  const l503 = listing(150, 206, DATA.add.listings['5.0.3'][0].code, t6b + 0.35, 0.12, [3], 380);
+  l401.forEach(e => fadeOut(e, t6b, { d: 0.25 })); fadeOut(h401, t6b, { d: 0.25 });
+  ptrTo(t6b, '5.0.3', 0.8); light('5.0.3', t6b); only(['5.0.3'], t6b);
+  chipTo(t6b, '5.0.3');
+  led.at(t6b + 0.3, { html: L.b });
+  sfx('pop', t6b, { g: 0.5 });
+
+  // ═══ h7：协程、元表和完整的词法作用域 ═════════════════════
+  const t7 = T('h7'), t7m = T('h7', '元表'), t7s = T('h7', '词法作用域');
+  l503.forEach(e => fadeOut(e, t7, { d: 0.25 })); fadeOut(h503, t7, { d: 0.25 });
+  [srcName, ...srcRows].forEach(e => fadeOut(e, t7, { d: 0.3 }));
+  // 协程：一个堆对象
+  const co = disc(world, { x: 170, y: 200, d: 140, text: 'co' });
+  fadeIn(co, t7 + 0.1, { d: 0.3 });
+  const coT = note(160, 356, '协程', { w: 160 });
+  fadeIn(coT, t7 + 0.2, { d: 0.3 });
+  // 元表：表上面挂着的两张实心深蓝的格
+  const mtTable = [cell(world, { x: 540, y: 300, w: 110, h: 64, text: '' }), cell(world, { x: 660, y: 300, w: 110, h: 64, text: '' })];
+  const mtMeta = [cell(world, { x: 540, y: 196, w: 110, h: 64, text: '', cls: 'solid' }), cell(world, { x: 660, y: 196, w: 110, h: 64, text: '', cls: 'solid' })];
+  mtTable.forEach(e => fadeIn(e, t7m - 0.25, { d: 0.3 }));
+  mtMeta.forEach(e => fadeIn(e, t7m, { d: 0.3 }));
+  const mtW = wire(ov, [595, 300], [595, 262], { color: 'navy', w: 3 });
+  wireIn(mtW, t7m + 0.3, 0.4);
+  const mtT = note(790, 212, '元表', { w: 130 });
+  const tbT = note(790, 316, '表', { w: 130 });
+  fadeIn(mtT, t7m + 0.1, { d: 0.3 }); fadeIn(tbT, t7m - 0.1, { d: 0.3 });
+  // 词法作用域：外层函数里套着内层函数，各带一条墨色标题栏
+  const scope = frame(world, { x: 1080, y: 195, w: 460, h: 200, cls: 'soft' }); h('div', 'head', scope, '外层函数');
+  const inner = frame(world, { x: 1290, y: 250, w: 230, h: 130, cls: 'soft' }); h('div', 'head', inner, '内层函数');
+  fadeIn(scope, t7s - 0.1, { d: 0.3 }); fadeIn(inner, t7s + 0.15, { d: 0.3 });
+  const upOuter = cell(world, { x: 1140, y: 280, w: 80, h: 50, text: 'x' });
+  const upInner = cell(world, { x: 1365, y: 326, w: 80, h: 44, text: '' });
+  fadeIn(upOuter, t7s + 0.3, { d: 0.3 }); fadeIn(upInner, t7s + 0.4, { d: 0.3 });
+  const upW = wire(ov, [1365, 348], [1222, 305], { color: 'navy', w: 3 });
+  wireIn(upW, t7s + 0.6, 0.5);
+  const scopeT = note(1080, 405, '词法作用域', { w: 300 });
+  fadeIn(scopeT, t7s + 0.3, { d: 0.3 });
+  led.at(t7 + 0.3, { html: L.c });
+  sfx('pop', t7 + 0.2, { g: 0.45 });
+  sfx('blip', t7s + 0.6, { g: 0.35 });
+
+  // ═══ h8：5.1 学会了一小步一小步地回收 ═════════════════════
+  const t8 = T('h8');
+  [co, coT, ...mtTable, ...mtMeta, mtT, tbT, scope, inner, upOuter, upInner, scopeT].forEach(e => fadeOut(e, t8, { d: 0.3 }));
+  hideWire(mtW, t8); hideWire(upW, t8);
+  ptrTo(t8, '5.1.5', 0.8); light('5.1.5', t8); only(['5.1.5'], t8);
+  chipTo(t8, '5.1.5');
+  // 六个对象，回收器一格一格地走：正在回收的那一格实心深蓝（对象反白），回收过的退成浅紫
+  const sweepMark = h('div', 'abs', world); px(sweepMark, 592, 236, 92, 86); sweepMark.style.background = NAVY;
+  fadeIn(sweepMark, t8 + 0.15, { d: 0.25 });
+  const sweepCells = [], sweepObjs = [];
+  for (let i = 0; i < 6; i++) {
+    const c = cell(world, { x: 600 + i * 96, y: 244, w: 76, h: 70, text: '' });
+    const o = h('div', 'abs', c); px(o, 25, 22, 26, 26); o.style.background = NAVY;
+    sweepCells.push(c); sweepObjs.push(o);
+  }
+  sweepCells.forEach((e, i) => fadeIn(e, t8 + 0.1 + i * 0.05, { d: 0.25 }));
+  F((t) => {
+    const k = Math.max(0, Math.min(5, Math.floor((t - t8) / 0.4)));
+    sweepMark.style.left = (592 + k * 96) + 'px';
+    sweepCells.forEach((c, i) => {
+      const cur = i === k, done = i < k;
+      c.style.background = cur ? NAVY : done ? PAST : PAGE;
+      c.style.borderColor = cur ? NAVY : done ? PAST : INK;
+    });
+    sweepObjs.forEach((o, i) => { o.style.background = i === k ? PAGE : i < k ? RULE : NAVY; });
+  });
+  const gcT = note(600, 350, '一步一步地回收', { w: 400 });
+  fadeIn(gcT, t8 + 0.2, { d: 0.3 });
+  const gGc = gloss(world, { x: 1080, y: 820, w: 720, term: '增量 GC', text: '回收器按步推进：每次只做一小步，程序不必长时间停下来等一次大回收。' });
+  fadeIn(gGc, t8 + 0.3, { d: 0.4 });
+  for (let i = 0; i < 2; i++) sfx('tick', t8 + 0.8 + i * 0.9, { g: 0.3 });
+  led.at(t8 + 0.2, { html: L.d });
+
+  // ═══ h9：5.2 把全局名字交给了 env，让 pcall 里也能 yield ═══
+  const t9 = T('h9'), t9e = T('h9', 'env'), t9y = T('h9', 'yield');
+  sweepCells.forEach(e => fadeOut(e, t9, { d: 0.3 }));
+  fadeOut(sweepMark, t9, { d: 0.3 }); fadeOut(gcT, t9, { d: 0.3 }); fadeOut(gGc, t9, { d: 0.3 });
+  ptrTo(t9, '5.2.4', 0.8); light('5.2.4', t9); only(['5.2.4'], t9);
+  chipTo(t9, '5.2.4');
+  const fnBox = frame(world, { x: 180, y: 200, w: 360, h: 140, cls: 'soft' }); h('div', 'head', fnBox, '函数');
+  fadeIn(fnBox, t9, { d: 0.35 });
+  const globCells = [cell(world, { x: 220, y: 380, w: 80, h: 56, text: '' }), cell(world, { x: 310, y: 380, w: 80, h: 56, text: '' }), cell(world, { x: 400, y: 380, w: 80, h: 56, text: '' })];
+  globCells.forEach((e, i) => fadeIn(e, t9 + 0.3 + i * 0.1, { d: 0.3 }));
+  const globT = note(220, 452, '全局表', { w: 200 });
+  fadeIn(globT, t9 + 0.6, { d: 0.3 });
+  // 上值 _ENV：实心深蓝的一格，夹在函数与全局表之间
+  const envCell = cell(world, { x: 230, y: 268, w: 260, h: 64, text: '_ENV', cls: 'solid' });
+  fadeIn(envCell, t9e, { d: 0.3 });
+  const envW = wire(ov, [360, 332], [360, 378], { color: 'navy', w: 3 });
+  wireIn(envW, t9e + 0.3, 0.5);
+  const gEnv = gloss(world, { x: 1080, y: 820, w: 720, term: '_ENV', text: '全局名字查找用的词法环境：5.2 起，函数把环境当作上值 _ENV 捕获，改写它就改写了全局。' });
+  fadeIn(gEnv, t9e + 0.1, { d: 0.4 });
+  const coDisc = disc(world, { x: 700, y: 245, d: 90, text: '' });
+  fadeIn(coDisc, t9 + 3.3, { d: 0.35 });
+  const pcBox = frame(world, { x: 850, y: 200, w: 300, h: 150, cls: 'soft' }); h('div', 'head', pcBox, 'pcall');
+  fadeIn(pcBox, t9 + 3.4, { d: 0.35 });
+  const pcW = wire(ov, [790, 290], [850, 290], { color: 'navy', w: 3 });
+  wireIn(pcW, t9 + 3.7, 0.5);
+  const yCell = cell(world, { x: 900, y: 276, w: 200, h: 64, text: 'yield', cls: 'solid' });
+  fadeIn(yCell, t9y, { d: 0.3 });
+  const yW = wire(ov, [1000, 276], [1000, 188], { color: 'red', w: 2.5 });
+  wireIn(yW, t9y + 0.25, 0.5);
+  sfx('blip', t9y, { g: 0.45 });
+  led.at(t9 + 0.2, { html: L.e });
+
+  // ═══ h10：5.3 把数字分成了整数和浮点数 ════════════════════
+  const t10 = T('h10'), t10i = T('h10', '整数'), t10f = T('h10', '浮点');
+  [fnBox, envCell, pcBox, coDisc, yCell, globT, gEnv].forEach(e => fadeOut(e, t10, { d: 0.3 }));
+  globCells.forEach(e => fadeOut(e, t10, { d: 0.3 }));
+  hideWire(envW, t10); hideWire(pcW, t10); hideWire(yW, t10);
+  ptrTo(t10, '5.3.6', 0.8); light('5.3.6', t10); only(['5.3.6'], t10);
+  chipTo(t10, '5.3.6');
+  const typeSrc = row(150, 196, DATA.chapters.value.src[7], 480, { sm: true });
+  const typeOut = row(150, 250, DATA.chapters.value.runs[0].out[3].replace(/\t/g, '    '), 480, { sm: true });
+  fadeIn(typeSrc, t10 + 0.45, { d: 0.3 }); fadeIn(typeOut, t10 + 0.6, { d: 0.3 });
+  const intCell = cell(world, { x: 1080, y: 205, w: 150, h: 90, text: '3', cls: 'solid' });
+  const fltCell = cell(world, { x: 1300, y: 205, w: 150, h: 90, text: '3.0', cls: 'solid' });
+  pop(intCell, t10i, { from: 1.15, g: 0.45 });
+  pop(fltCell, t10f, { from: 1.15, g: 0.45 });
+  const intT = note(1080, 315, '整数', { w: 150 });
+  const fltT = note(1300, 315, '浮点', { w: 150 });
+  fadeIn(intT, t10i + 0.15, { d: 0.3 }); fadeIn(fltT, t10f + 0.15, { d: 0.3 });
+  led.at(t10 + 0.2, { html: L.f });
+
+  // ═══ h11：5.4 请回了分代回收，加入待关闭变量 ═══════════════
+  const t11 = T('h11'), t11g = T('h11', '分代回收'), t11c = T('h11', '待关闭变量');
+  [typeSrc, typeOut, intCell, fltCell, intT, fltT].forEach(e => fadeOut(e, t11, { d: 0.3 }));
+  ptrTo(t11, '5.4.9', 0.8); light('5.4.9', t11); only(['5.4.9'], t11);
+  chipTo(t11, '5.4.9');
+  const young = frame(world, { x: 400, y: 196, w: 320, h: 130, cls: 'soft' }); h('div', 'head', young, '新生代');
+  const old = frame(world, { x: 400, y: 366, w: 320, h: 130, cls: 'soft' }); h('div', 'head', old, '老生代');
+  fadeIn(young, t11 + 0.1, { d: 0.35 }); fadeIn(old, t11 + 0.2, { d: 0.35 });
+  const youngCells = [], oldCells = [];
+  for (let i = 0; i < 3; i++) youngCells.push(cell(world, { x: 424 + i * 94, y: 268, w: 90, h: 50, text: '' }));
+  for (let i = 0; i < 3; i++) oldCells.push(cell(world, { x: 424 + i * 94, y: 438, w: 90, h: 52, text: '', cls: 'solid' }));
+  youngCells.forEach((e, i) => fadeIn(e, t11 + 0.25 + i * 0.05, { d: 0.25 }));
+  oldCells.forEach((e, i) => fadeIn(e, t11g + i * 0.06, { d: 0.25 }));
+  const promo = wire(ov, [560, 320], [560, 436], { color: 'navy', w: 3 });
+  wireIn(promo, t11g, 0.5);
+  const closeCell = cell(world, { x: 900, y: 245, w: 200, h: 72, text: '<close>', cls: 'solid' });
+  fadeIn(closeCell, t11c, { d: 0.3 });
+  const closeDisc = disc(world, { x: 1190, y: 245, d: 80, text: '' });
+  fadeIn(closeDisc, t11c + 0.15, { d: 0.3 });
+  const closeW = wire(ov, [1100, 281], [1190, 281], { color: 'navy', w: 3 });
+  wireIn(closeW, t11c + 0.3, 0.5);
+  sfx('pop', t11c, { g: 0.45 });
+  led.at(t11 + 0.2, { html: L.g });
+
+  // ═══ h12：还有 MMBIN 这样的后备指令 ════════════════════════
+  const t12 = T('h12'), t12m = T('h12', 'M M bin');
+  [young, old, ...youngCells, ...oldCells, closeCell, closeDisc].forEach(e => fadeOut(e, t12, { d: 0.3 }));
+  hideWire(promo, t12); hideWire(closeW, t12);
+  ptrTo(t12, '5.5.1', 0.8); light('5.5.1', t12); only(['5.5.1'], t12);
+  chipTo(t12, '5.5.1');
+  const h551 = mono(150, 164, '5.5.1', { pre: true, size: 30 });
+  fadeIn(h551, t12 + 0.05, { d: 0.3 });
+  const l551 = listing(150, 206, DATA.add.listings['5.5.1'][0].code, t12 + 0.15, 0.07, [5], 440);
+  const gMm = gloss(world, { x: 1080, y: 820, w: 720, term: 'MMBIN', text: '二元运算的元方法后备指令：ADD 只走数字的快路，字符串落到 MMBIN，由字符串库的 __add 把 "10" 转成整数再相加。' });
+  fadeIn(gMm, t12 + 0.4, { d: 0.4 });
+  sfx('pop', t12m, { g: 0.5 });
+  led.at(t12 + 0.3, { html: L.h });
+
+  // ═══ h13：5.5 有了 global 声明、更紧凑的数组 ═══════════════
+  const t13 = T('h13'), t13g = T('h13', 'global'), t13a = T('h13', '紧凑的数组');
+  l551.forEach(e => fadeOut(e, t13, { d: 0.3 })); fadeOut(h551, t13, { d: 0.3 }); fadeOut(gMm, t13, { d: 0.3 });
+  const gDecl = row(150, 196, 'global x', 300, { sm: true });
+  fadeIn(gDecl, t13g, { d: 0.3 });
+  const gCells = [cell(world, { x: 520, y: 190, w: 110, h: 60, text: 'x', cls: 'solid' }), cell(world, { x: 640, y: 190, w: 110, h: 60, text: '', cls: 'solid' })];
+  gCells.forEach((e, i) => fadeIn(e, t13g + 0.15 + i * 0.08, { d: 0.3 }));
+  const gW = wire(ov, [450, 219], [520, 220], { color: 'navy', w: 3 });
+  wireIn(gW, t13g + 0.35, 0.5);
+  const gT = note(520, 266, '全局表', { w: 180 });
+  fadeIn(gT, t13g + 0.3, { d: 0.3 });
+  const gGlo = gloss(world, { x: 1080, y: 820, w: 720, term: 'global', text: '5.5 的 global 声明：把名字声明成全局。没有写声明时仍有隐含的 global *，自由名字照旧是全局的。' });
+  fadeIn(gGlo, t13g + 0.1, { d: 0.4 });
+  const arrOldT = mono(1150, 165, '5.4.9', { pre: true, size: 28 });
+  const arrNewT = mono(1150, 355, '5.5.1', { pre: true, size: 28 });
+  const arrOld = [], arrNew = [];
+  for (let i = 0; i < 4; i++) arrOld.push(cell(world, { x: 1150 + i * 100, y: 205, w: 100, h: 64, text: '' }));
+  for (let i = 0; i < 4; i++) arrNew.push(cell(world, { x: 1150 + i * 56, y: 395, w: 56, h: 64, text: '', cls: 'solid' }));
+  arrNew.push(cell(world, { x: 1150 + 4 * 56, y: 395, w: 24, h: 64, text: '', cls: 'solid' }));
+  fadeIn(arrOldT, t13a, { d: 0.3 }); fadeIn(arrNewT, t13a + 0.15, { d: 0.3 });
+  arrOld.forEach((e, i) => fadeIn(e, t13a + 0.1 + i * 0.05, { d: 0.25 }));
+  arrNew.forEach((e, i) => fadeIn(e, t13a + 0.4 + i * 0.05, { d: 0.25 }));
+  const noteOld = note(1150, 285, '1024 槽：数组要 16384 字节', { w: 460 });
+  const noteNew = note(1150, 475, '1024 槽：数组只要 9220 字节', { w: 460 });
+  fadeIn(noteOld, t13a + 0.2, { d: 0.3 }); fadeIn(noteNew, t13a + 0.5, { d: 0.3 });
+  sfx('blip', t13g, { g: 0.4 });
+  led.at(t13 + 0.2, { html: L.i });
+
+  // ═══ h14：和能分步完成的大回收 ═════════════════════════════
+  const t14 = T('h14');
+  [gDecl, ...gCells, gT, ...arrOld, ...arrNew, arrOldT, arrNewT, noteOld, noteNew, gGlo].forEach(e => fadeOut(e, t14, { d: 0.3 }));
+  hideWire(gW, t14);
+  const majorT = row(150, 196, '增量 major GC', 400, { sm: true });
+  fadeIn(majorT, t14, { d: 0.3 });
+  const segs = [];
+  for (let i = 0; i < 6; i++) segs.push(cell(world, { x: 430 + i * 130, y: 250, w: 120, h: 76, text: '' }));
+  segs.forEach((e, i) => fadeIn(e, t14 + 0.1 + i * 0.06, { d: 0.25 }));
+  F((t) => {
+    const k = Math.max(0, Math.min(6, Math.floor((t - t14) / 0.35)));
+    segs.forEach((c, i) => { c.style.background = i < k ? NAVY : PAGE; c.style.borderColor = i < k ? NAVY : INK; });
+  });
+  sfx('drive', t14 + 0.2, { g: 0.4 });
+  led.at(t14 + 0.2, { html: L.j });
+
+  // ═══ h15：名字相近，里面的东西却一再换过 ═══════════════════
+  const t15 = T('h15'), t15b = T('h15', '名字相近'), t15c = T('h15', '里面'), t15d = T('h15', '一再换过');
+  fadeOut(majorT, t15, { d: 0.3 });
+  segs.forEach(e => fadeOut(e, t15, { d: 0.3 }));
+  chipTo(t15 + 0.1, '4.0.1'); chipTo(t15b, '5.0.3'); chipTo(t15c, '5.5.1');
+  const addOf = (v, op) => DATA.add.listings[v][0].code.filter(c => c.op === op);
+  const cols = [
+    { v: '4.0.1', x: 150, w: 380, t: t15 + 0.1, code: addOf('4.0.1', 'ADD') },
+    { v: '5.0.3', x: 620, w: 380, t: t15b, code: addOf('5.0.3', 'ADD') },
+    { v: '5.5.1', x: 1090, w: 440, t: t15c, code: addOf('5.5.1', 'ADD').concat(addOf('5.5.1', 'MMBIN')) },
+  ];
+  const h15els = [];
+  cols.forEach((c, k) => {
+    const hd = mono(c.x, 190, c.v, { pre: true, size: 30 });
+    fadeIn(hd, c.t, { d: 0.3 });
+    h15els.push(hd);
+    c.code.forEach((it, i) => {
+      const s = it.pc + '  ' + it.op + (it.args ? ' ' + it.args : '') + (it.cmt ? '  ' + it.cmt : '');
+      const e = codeRow(c.x, 240 + i * 44, s, c.w);
+      fadeIn(e, k < 2 || i === 0 ? c.t + 0.15 : t15d, { d: 0.25 });
+      h15els.push(e);
+    });
+  });
+  ptrTo(t15, '4.0.1', 0.8);
+  ptrTo(t15 + 0.7, '5.5.1', 2.6);
+  sfx('whoosh', t15 + 0.7, { g: 0.4 });
+
+  // ═══ h16：编译好的字节码，不能在两代之间通用 ═══════════════
+  const t16 = T('h16');
+  h15els.forEach(e => fadeOut(e, t16, { d: 0.3 }));
+  const tm = term(world, { x: 430, y: 196, w: 1040, size: 36 });
+  const cmdRow = (text, t, cps) => {
+    const r = h('div', 'cmd vs16cmd', tm.el); h('span', 'pr', r, '$ ');
+    const c = h('span', 'v', r);
+    typeText(c, esc(text), t, cps, { cursorUntil: t + text.length / cps + 0.3, sfx: false });
+    return r;
+  };
+  const r1 = cmdRow('luac -o counter.luac 02_counter.lua', t16 + 0.3, 26);
+  fadeIn(r1, t16 + 0.25, { d: 0.25 });
+  ptrTo(t16 + 0.3, '5.4.9', 0.8); light('5.4.9', t16 + 0.3); only(['5.4.9'], t16 + 0.3);
+  chipTo(t16 + 0.3, '5.4.9');
+  const r2 = cmdRow('lua counter.luac', t16 + 2.1, 20);
+  fadeIn(r2, t16 + 2.05, { d: 0.25 });
+  past(r1, t16 + 2.05);
+  sfx('key', t16 + 0.3, { g: 0.3 });
+
+  // ═══ h17：5.4.9 编译出的文件，5.5.1 拒绝加载 ═══════════════
+  const t17 = T('h17'), t17f = T('h17', '编译出的文件'), t17b = T('h17', '五点五点一'), t17e = T('h17', '拒绝加载');
+  const luac = row(1500, 196, 'counter.luac', 340, { sm: true, h: 54 });
+  luac.style.fontSize = '34px'; luac.style.lineHeight = '54px';
+  fadeIn(luac, t17f, { d: 0.3 });
+  const luacW = wire(ov, [1280, 223], [1500, 223], { color: 'navy', w: 3 });
+  wireIn(luacW, t17f + 0.1, 0.5);
+  ptrTo(t17b, '5.5.1', 0.8); light('5.5.1', t17b); only(['5.5.1'], t17b);
+  chipTo(t17b, '5.5.1');
+  const errRow = tm.out('counter.luac: bad binary format (version mismatch)', t17e);
+  errRow.style.background = INK; errRow.style.color = PAGE;
+  past(luac, t17e + 0.9);
+  sfx('error', t17e + 0.1, { g: 0.6 });
+
+  // ── 版本牌按时间表换位：同一代连续讲着不换牌 ──
+  chipSeq.sort((a, b) => a[0] - b[0]);
+  chipSeq.forEach(([t, v], k) => {
+    if (k > 0 && chipSeq[k - 1][1] === v) return;
+    let nx = null;
+    for (let j = k + 1; j < chipSeq.length; j++) if (chipSeq[j][1] !== v) { nx = chipSeq[j][0]; break; }
+    fadeIn(chips[ix(v)], t, { d: 0.25 });
+    classAt(labels[ix(v)], 'on', t + 0.1, nx == null ? Infinity : nx + 0.08);
+    if (nx != null) fadeOut(chips[ix(v)], nx, { d: 0.25 });
+  });
+});

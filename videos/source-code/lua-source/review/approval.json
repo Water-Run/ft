@@ -2,11 +2,11 @@
   "schema": 1,
   "languages": {
     "zh": {
-      "status": "pending",
-      "content_sha256": "346de924ecc7d2eaf8b2b82ba3ac6d8dfb38a25c625613c263287c18253d71fb",
+      "status": "approved",
+      "content_sha256": "3c693cde9dd219b2401925a7605352a04c0c25ebc1ff371818cca77de972f0ff",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2026-12-06T01:42:00+08:00",
+      "evidence": "review/NOTES.md「明确确认」2026-12-06：WaterRun 授权制作方自主修改文案并直接出预览（会话原话）；非逐句审读确认"
     }
   }
 }

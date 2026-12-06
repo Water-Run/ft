@@ -1,0 +1,528 @@
+// vm：解释循环。同一句 s + n，Lua 5.5.1 得整数 11，5.3 得浮点数 11.0；分歧出在 lvm.c 的 luaV_execute。
+// 主画面：一条指令的工作台 —— 左边一列真实指令（红 pc 标记指着下一条要执行的），下面一排寄存器，
+//          右边是处理代码区（luaV_execute 的头、跳转表与 switch、ADD 的两条快路、MMBIN、
+//          字符串库的 __add、GETFIELD 的快路与通用处理）。
+// 「此刻正在讲」一律是实心深蓝底 + 白字：代码块里正讲的那一行、正在讲的值格、指令列里 pc 指着的那一条。
+// 事实：FACTS F15、F16、F18、F33、P16–P21、Q04、Q16、Q19；lvm.c / ljumptab.h / ltm.c / lstrlib.c 原文；
+//       DATA.chapters.vm 的程序、真实回显与 luac 指令列表。
+scene('vm', ({ root, s, c0 }) => {
+  const { world, cam } = stage(root);
+  const ov = overlay(world);
+  const V = DATA.chapters.vm;
+  const R53 = V.runs[0].out, R55 = V.runs[2].out;      // 5.3.6 与 5.5.1 的真实回显
+  const LIST = V.runs[3].listing[0].code;               // luac -l 列出的主函数指令
+  const PAGE = '#FFFFFF', HL = '#D0D0FF';
+
+  // 本场景的样式：行号列窄一点（深色，压在高亮条上也读得清）
+  const st = document.createElement('style');
+  st.textContent = '.vm7 .code .ln{font-size:22px;width:1.85em;margin-right:4px;color:#3A3A3A}';
+  document.head.appendChild(st);
+  world.classList.add('vm7');
+
+  // ── 透明度按 t 直接算：同一属性上不叠补间，正放倒放一致 ──
+  const OP = new Map();
+  const op = (el, t, a, d = 0.34) => { if (!OP.has(el)) OP.set(el, []); OP.get(el).push({ t, a, d }); };
+  F((t) => {
+    for (const [el, ks] of OP) {
+      let cur = 1, prev = 1;
+      for (const k of ks) {
+        if (t < k.t) break;
+        const u = clamp((t - k.t) / (k.d || 0.34));
+        cur = prev + (k.a - prev) * (1 - (1 - u) * (1 - u));
+        prev = k.a;
+      }
+      el.style.opacity = cur.toFixed(3);
+    }
+  });
+  // 值格底色：亮起与退回都按 t 算（讲过的一格留浅紫）
+  const LITE = new Map();
+  const lite = (els, t0, t1 = Infinity, o = {}) => {
+    for (const e of [].concat(els)) { if (!LITE.has(e)) LITE.set(e, []); LITE.get(e).push({ t0, t1, d: o.d || 0.25, out: o.out || 0.35 }); }
+  };
+  F((t) => {
+    for (const [e, ivs] of LITE) {
+      let k = 0;
+      for (const v of ivs) {
+        if (t <= v.t0) continue;
+        const a = Math.min(1, (t - v.t0) / v.d), b = v.t1 === Infinity || t <= v.t1 ? 1 : Math.max(0, 1 - (t - v.t1) / v.out);
+        k = Math.max(k, Math.min(1 - (1 - a) * (1 - a), b * b));
+      }
+      e.style.backgroundColor = k <= 0 ? PAGE : k >= 1 ? HL : 'rgb(255,' + Math.round(255 - 47 * k) + ',255)';
+    }
+  });
+  // 「正在讲的那一项」：小标签整行变蓝加粗
+  const cur = (el, t0, t1) => {
+    to(el, t0, { color: NAVY, fontWeight: 700, duration: 0.2, ease: 'power1.out' });
+    if (t1 != null) to(el, t1, { color: INK, fontWeight: 400, duration: 0.25, ease: 'power1.in' });
+  };
+  const mono = (x, y, html, size, cls = '') => { const e = txt(world, x, y, html, 'mono ' + cls); e.style.fontSize = size + 'px'; e.style.lineHeight = '1.25'; return e; };
+  // 要垫深蓝带的文字行：文字得包在定位的 span 里。.bar 是定位元素，会画在宿主自己的普通文字之上，
+  // 直接写在宿主里的字会被带子盖掉（元素级扫描看不到这种遮挡，所以另写了 bartext.js 探针）
+  const monoS = (x, y, html, size, cls = '') => { const e = mono(x, y, '', size, cls); const sp = h('span', '', e, html); sp.style.position = 'relative'; return e; };
+  const cblk = (x, y, w, lines) => code(world, { x, y, w, lines, kind: 'c', size: 30 });
+  // 深蓝带：此刻正在讲的那一行 / 那一格
+  const band = (el, t0, t1) => hl(el, t0, t1, { d: 0.22, out: 0.3 });
+  // 值格：方格 = 一个值格（TValue）。文字放在定位的 span 里，高亮条才垫得住。
+  const vcell = (x, y, w, hh, val, type, name) => {
+    const e = h('div', 'abs', world);
+    css(e, { left: x + 'px', top: y + 'px', width: w + 'px', height: hh + 'px', border: '2px solid var(--ink)', background: PAGE, textAlign: 'center', boxSizing: 'border-box', paddingTop: '10px', font: '500 44px/1.18 "Mono","Sans SC"', color: 'var(--navy)' });
+    const sp = h('span', '', e);
+    sp.style.position = 'relative';
+    // 空的格子只放一行够大、够深的编号标签（值与类型两行留白时，扫描会把这一行当成整格文字来量字号与对比度）
+    const face = (v, ty) => (v === '' && ty === '')
+      ? '<span style="font-size:30px;color:var(--dim)">' + esc(name) + '</span>'
+      : '<span style="font-size:44px">' + esc(v) + '</span><br><span style="font-size:26px;color:var(--dim)">' + esc(ty) + '</span><br><span style="font-size:26px;color:var(--faint)">' + esc(name) + '</span>';
+    sp.innerHTML = face(val, type);
+    return { el: e, txt: sp, set: (t, v, ty) => keyed(sp).at(t, { html: face(v, ty) }) };
+  };
+
+  // ═══ 引子：同一个 s + n，不同版本结果不同（r1–r5）═══
+  const IN = [];
+  const add = (e, t, a = 1, d = 0.34) => { op(e, 0, 0); op(e, t, a, d); IN.push(e); return e; };
+  const tIn = T('r1');
+  add(txt(world, 120, 190, V.file, 'lab ink'), tIn, 1, 0.3);
+  const src = code(world, { x: 120, y: 232, w: 830, lines: V.src.slice(1).map((t) => [null, t]), kind: 'lua', size: 30, ln: false });
+  op(src.el, 0, 0); op(src.el, tIn, 1, 0.45); IN.push(src.el);
+  sfx('whoosh', tIn, { g: 0.4 });
+
+  // 寄存器里的两个值：方格 = 值格
+  const cellS = vcell(120, 530, 270, 150, '"10"', 'string', '0  s');
+  const cellN = vcell(420, 530, 270, 150, '1', 'integer', '1  n');
+  IN.push(cellS.el, cellN.el);
+  // 章节卡盖着的时候先把值格画好：卡片退场时它就露出来
+  band(cellS.el, tIn - 0.7, tIn + 1.6);
+  op(cellS.txt, 0, 0); op(cellS.txt, tIn, 1, 0.25);
+  op(cellN.el, 0, 0); op(cellN.el, tIn + 1.6, 1, 0.3);
+  op(cellN.txt, 0, 0); op(cellN.txt, tIn + 1.6, 1, 0.25);
+  lite(cellS.el, tIn + 1.6);
+
+  // 对照板：表达式 × 版本 → 结果（数字与报错都是真实回显）
+  const lab1 = add(mono(1010, 350, 's + n', 34, 'ink'), tIn, 1, 0.3);
+  const h55 = add(mono(1300, 246, 'Lua 5.5.1', 30, 'ink'), T('r2'), 1, 0.3);
+  const h53 = add(mono(1580, 246, 'Lua 5.3.6', 30, 'ink'), T('r3'), 1, 0.3);
+  const cellA = vcell(1300, 300, 240, 150, '11', 'integer', 'Lua 5.5.1');
+  const cellB = vcell(1580, 300, 220, 150, '11.0', 'float', 'Lua 5.3.6');
+  IN.push(cellA.el, cellB.el);
+  const lab2 = add(mono(1010, 570, '"3.0" + n', 34, 'ink'), T('r4'), 1, 0.3);
+  const cellC = vcell(1300, 520, 240, 150, '4.0', 'float', 'Lua 5.5.1');
+  const cellD = vcell(1580, 520, 220, 150, '4.0', 'float', 'Lua 5.3.6');
+  IN.push(cellC.el, cellD.el);
+  for (const c of [cellA, cellB, cellC, cellD]) { op(c.el, 0, 0); op(c.txt, 0, 0); }
+  op(cellA.el, T('r2'), 1, 0.3); op(cellA.txt, T('r2'), 1, 0.25);
+  op(cellB.el, T('r3'), 1, 0.3); op(cellB.txt, T('r3'), 1, 0.25);
+  op(cellC.el, T('r4'), 1, 0.3); op(cellC.txt, T('r4'), 1, 0.25);
+  op(cellD.el, T('r4') + 1.7, 1, 0.3); op(cellD.txt, T('r4') + 1.7, 1, 0.25);
+  // 讲结果时，源码里没在讲的那几行退淡
+  // r5：空表加 n → 报错
+  const errDisc = add(disc(world, { x: 120, y: 700, d: 110, text: '{}', cls: 'hollow' }), T('r5'), 1, 0.3);
+  const errLab = add(mono(120, 830, '{} + n', 34, 'ink'), T('r5'), 1, 0.3);
+  const errTxt = add(monoS(270, 726, esc(R55[2].replace(/\t/g, '  ')), 28, 'ink'), T('r5'), 1, 0.3);
+  const errCn = add(monoS(270, 776, '表不能做算术', 28, 'ink'), T('r5') + 3.4, 1, 0.3);
+  const errArrow = wire(ov, [236, 752], [266, 752], { color: 'ink', w: 3 });
+  op(errArrow, 0, 0); op(errArrow, T('r5'), 1, 0.3);
+  sfx('pop', T('r2'), { g: 0.4 }); sfx('pop', T('r3'), { g: 0.4 });
+  sfx('pop', T('r4'), { g: 0.4 }); sfx('error', T('r5'), { g: 0.5 });
+
+  // 讲结果时，深蓝带在源码行、值格之间走
+  band(src.rows[0], tIn, tIn + 1.6);
+  band(cellN.el, tIn + 1.6, T('r2'));
+  band(cellA.el, T('r2'), T('r2') + 1.7);
+  band(src.rows[1], T('r2') + 1.7, T('r3'));
+  band(cellB.el, T('r3'), T('r3') + 1.7);
+  band(src.rows[2], T('r3') + 1.7, T('r3') + 3.4);
+  band(cellB.el, T('r3') + 3.4, T('r4'));
+  band(src.rows[3], T('r4'), T('r4') + 1.7);
+  band(cellC.el, T('r4') + 1.7, T('r4') + 3.4);
+  band(src.rows[4], T('r4') + 3.4, T('r5') + 1.9);
+  band(errTxt, T('r5') + 1.9, T('r5') + 3.4);
+  band(errCn, T('r5') + 3.4, T('r5') + 5.0);
+  lite(cellA.el, T('r2') + 1.7); lite(cellB.el, T('r4')); lite(cellC.el, T('r5')); lite(cellD.el, T('r5'));
+
+  // r6：引子退场，工作台接管
+  const tOut = T('r6') - 0.15;
+  IN.forEach((e) => op(e, tOut, 0, 0.4));
+  op(errArrow, tOut, 0, 0.3);
+
+  // ═══ 主画面：一条指令的工作台（r6 起常驻到结尾）═══
+  const IPX = 180, IY = 262, IRH = 48;                    // 指令列
+  const CBX = 810, CBW = 1044;                            // 右侧代码块
+  const tW = T('r6') + 0.15;
+  const fIns = frame(world, { x: 120, y: 190, w: 670, h: 480, cls: 'soft' });
+  const fRight = frame(world, { x: 800, y: 190, w: 1060, h: 480, cls: 'soft' });
+  op(fIns, 0, 0); op(fIns, tW, 1, 0.4);
+  op(fRight, 0, 0); op(fRight, tW, 1, 0.4);
+
+  // ── 左：真实的指令列表（取自 luac -l 的 listing）──
+  const insRows = [];
+  LIST.filter((c) => c.pc >= 2 && c.pc <= 9).forEach((c, i) => {
+    const e = txt(world, IPX, IY + i * IRH, '', 'mono navy');
+    e.style.fontSize = '30px';
+    e.style.lineHeight = '1.25';
+    e.style.width = '600px';                                   // 行带够宽才撑得起一次变化
+    const sp = h('span', '', e, c.pc + '  ' + c.op.padEnd(9) + c.args + (c.cmt ? '  ; ' + c.cmt : ''));
+    sp.style.position = 'relative';
+    op(e, 0, 0); op(e, tW + i * 0.3, 1, 0.3);            // 指令一条条列出来
+    insRows.push(e);
+  });
+  const IN_ADD = 2, IN_MMBIN = 3, IN_PC6 = 4, IN_GF = 7;
+
+  // ── pc 标记：红线只表示控制流 ──
+  const pcLab = mono(138, 206, 'pc', 30, 'ink');
+  op(pcLab, 0, 0); op(pcLab, T('r10'), 1, 0.3);
+  const pcArrow = path(ov, 'M152,244 L152,262 L174,262', 'red', { w: 3 });
+  op(pcArrow, 0, 0); op(pcArrow, T('r10'), 1, 0.3);
+  const PCKEY = [
+    [T('r10'), 0],
+    [T('r11'), 1],
+    [T('r13'), 2],
+    [T('r23'), IN_ADD],
+    [T('r27'), IN_PC6],
+    [T('r31') + 2.8, IN_MMBIN],
+    [T('r36'), IN_ADD],
+    [T('r41'), IN_GF],
+  ];
+  F((t) => {
+    let i = 0;
+    for (const [tt, k] of PCKEY) { if (t >= tt) i = k; else break; }
+    const y = IY + i * IRH + 18;
+    pcArrow.setAttribute('d', 'M152,' + (y - 30) + ' L152,' + y + ' L174,' + y);
+    pcLab.style.top = (y - 70) + 'px';
+  });
+  // 指令列里的深蓝带：pc 指着哪一条，哪一条就是此刻在讲的
+  band(insRows[0], T('r10') + 2.0, T('r11'));
+  band(insRows[1], T('r11') + 1.6, T('r13'));
+  band(insRows[IN_ADD], T('r13'), T('r27'));
+  band(insRows[IN_PC6], T('r27'), T('r27') + 2.0);
+  band(insRows[IN_MMBIN], T('r27') + 2.0, T('r28'));
+  band(insRows[IN_PC6], T('r29') + 2.0, T('r31'));
+  band(insRows[IN_MMBIN], T('r31') + 2.8, T('r36'));
+  band(insRows[IN_ADD], T('r36'), T('r41'));
+  band(insRows[IN_GF], T('r41'), T('r44'));
+  band(insRows[IN_ADD], T('r44'), Tend('r45'));
+
+  // ── 下：当前函数的寄存器段 ──
+  const fReg = frame(world, { x: 250, y: 740, w: 620, h: 152, cls: 'soft' });
+  op(fReg, 0, 0); op(fReg, tW, 1, 0.4);
+  const regR0 = vcell(300, 762, 170, 120, '"10"', 'string', '0  s');
+  const regR1 = vcell(490, 762, 170, 120, '1', 'integer', '1  n');
+  const regR2 = vcell(680, 762, 170, 120, '', '', '2  r');
+  op(regR0.el, 0, 0); op(regR0.el, tW + 1.0, 1, 0.3); op(regR0.txt, 0, 0); op(regR0.txt, tW + 1.0, 1, 0.25);
+  op(regR1.el, 0, 0); op(regR1.el, tW + 2.2, 1, 0.3); op(regR1.txt, 0, 0); op(regR1.txt, tW + 2.2, 1, 0.25);
+  op(regR2.el, 0, 0); op(regR2.el, T('r22'), 1, 0.3);
+  const baseLab = mono(300, 694, 'base', 30, 'ink');
+  const baseArrow = wire(ov, [335, 730], [335, 756], { color: 'navy', w: 3 });
+  op(baseLab, 0, 0); op(baseLab, T('r21'), 1, 0.3);
+  op(baseArrow, 0, 0); op(baseArrow, T('r21'), 1, 0.3);
+  const aLab = mono(680, 694, 'A = 2', 30, 'ink');
+  const aArrow = wire(ov, [715, 730], [715, 756], { color: 'navy', w: 3 });
+  op(aLab, 0, 0); op(aLab, T('r22'), 1, 0.3);
+  op(aArrow, 0, 0); op(aArrow, T('r22'), 1, 0.3);
+  const regBrk = brk(world, { x: 250, y: 898, w: 620, text: '当前函数的寄存器段', below: true });
+  op(regBrk, 0, 0); op(regBrk, T('r20'), 1, 0.3);
+
+  // ═══ 右侧：处理代码区 ═══
+  // B1：luaV_execute 的头（r7–r13）
+  const B1 = cblk(CBX, 232, CBW, [
+    [1204, 'void luaV_execute (lua_State *L, CallInfo *ci) {'],
+    [1218, 'pc = ci->u.l.savedpc;'],
+    [1223, 'for (;;) {'],
+    [1225, 'vmfetch();'],
+    [1238, 'vmdispatch (GET_OPCODE(i)) {'],
+  ]);
+  op(B1.el, 0, 0); op(B1.el, T('r7'), 1, 0.4);
+  op(B1.rows[1], 0, 0); op(B1.rows[1], T('r7') + 2.2, 1, 0.3);
+  op(B1.rows[3], 0, 0); op(B1.rows[3], T('r7') + 2.5, 1, 0.3);
+  op(B1.rows[4], 0, 0); op(B1.rows[4], T('r12'), 1, 0.3);
+  band(B1.rows[0], T('r7'), T('r7') + 2.2);
+  band(B1.rows[1], T('r7') + 2.2, T('r8'));
+  // 循环：灰虚线，绕回循环开头
+  const loopArc = path(ov, 'M1000,476 L1000,512 L822,512 L822,252 L866,252', 'orbit', { w: 2.5, dashed: '8 7' });
+  op(loopArc, 0, 0); op(loopArc, T('r9'), 1, 0.35);
+  // r8：lua.c 的调用链
+  const chain = monoS(CBX + 30, 560, 'lua.c  main  \u2192  pmain  \u2192  luaV_execute', 30, 'ink');
+  op(chain, 0, 0); op(chain, T('r8'), 1, 0.3);
+  op(chain, T('r14'), 0, 0.3);
+  sfx('blip', T('r7'), { g: 0.4 }); sfx('blip', T('r8'), { g: 0.4 });
+  band(chain, T('r8'), T('r8') + 2.0);
+  band(B1.rows[0], T('r8') + 2.0, T('r9'));
+  band(B1.rows[2], T('r9'), T('r10'));
+  band(B1.rows[1], T('r10'), T('r10') + 2.0);
+  band(B1.rows[3], T('r11'), T('r11') + 1.6);
+  band(B1.rows[4], T('r12'), T('r13'));
+  band(B1.rows[2], T('r13'), T('r13') + 1.8);
+  band(B1.rows[3], T('r13') + 1.8, T('r14'));
+
+  // r14：分派的两种接法
+  const boxJT = frame(world, { x: CBX + 10, y: 470, w: 440, h: 130, cls: 'soft' });
+  const boxSW = frame(world, { x: CBX + 540, y: 470, w: 440, h: 130, cls: 'soft' });
+  const headJT = h('div', 'head', boxJT, '跳转表');
+  const headSW = h('div', 'head', boxSW, 'switch');
+  op(boxJT, 0, 0); op(boxJT, T('r14'), 1, 0.35);
+  op(boxSW, 0, 0); op(boxSW, T('r14'), 1, 0.35);
+  op(headJT, 0, 0); op(headJT, T('r14'), 1, 0.25);
+  op(headSW, 0, 0); op(headSW, T('r14'), 1, 0.25);
+  const B2 = cblk(CBX + 20, 232, CBW - 40, [
+    [40, '#if defined(__GNUC__)'],
+    [41, '#define LUA_USE_JUMPTABLE\t1'],
+    [12, '#define vmdispatch(x)     goto *disptab[x];'],
+    [19, 'static const void *const disptab[NUM_OPCODES] = {'],
+  ]);
+  op(B2.el, 0, 0); op(B2.el, T('r15'), 1, 0.4);
+  op(B2.rows[1], 0, 0); op(B2.rows[1], T('r15'), 1, 0.3);
+  op(B2.rows[2], 0, 0); op(B2.rows[2], T('r17'), 1, 0.3);
+  op(B2.rows[3], 0, 0); op(B2.rows[3], T('r16'), 1, 0.3);
+  const B3 = cblk(CBX + 20, 232, CBW - 40, [
+    [1199, '#define vmdispatch(o)\tswitch(o)'],
+    [1200, '#define vmcase(l)\tcase l:'],
+  ]);
+  op(B3.el, 0, 0); op(B3.el, T('r18'), 1, 0.4);
+  op(B3.rows[1], 0, 0); op(B3.rows[1], T('r18') + 1.6, 1, 0.3);
+  // 跳转表里的两项跳到处理代码（表项取自 ljumptab.h）
+  const tabCell = cell(world, { x: CBX + 30, y: 608, w: 340, h: 56, text: '&&L_OP_MOVE', cls: 'solid' });
+  tabCell.style.fontSize = '30px';
+  op(tabCell, 0, 0); op(tabCell, T('r16') + 1.5, 1, 0.3);
+  const tabCell2 = cell(world, { x: CBX + 390, y: 608, w: 340, h: 56, text: '&&L_OP_ADD', cls: 'solid' });
+  tabCell2.style.fontSize = '30px';
+  op(tabCell2, 0, 0); op(tabCell2, T('r16') + 2.3, 1, 0.3);
+  sfx('tick', T('r16') + 1.5, { g: 0.35 }); sfx('tick', T('r16') + 2.3, { g: 0.35 });
+  const tabTarget = mono(CBX + 780, 622, '每种指令的处理代码', 28, 'ink');
+  op(tabTarget, 0, 0); op(tabTarget, T('r17'), 1, 0.3);
+  const jumpArrow = wire(ov, [CBX + 736, 636], [CBX + 772, 636], { color: 'red', w: 3 });
+  op(jumpArrow, 0, 0); op(jumpArrow, T('r17'), 1, 0.3);
+  sfx('tick', T('r14'), { g: 0.4 }); sfx('blip', T('r16'), { g: 0.4 }); sfx('blip', T('r17'), { g: 0.4 });
+  band(B2.rows[0], T('r15'), T('r15') + 2.2);
+  band(B2.rows[1], T('r15') + 2.2, T('r16'));
+  band(B2.rows[3], T('r16'), T('r17'));
+  band(B2.rows[2], T('r17'), T('r18'));
+  band(B3.rows[0], T('r18'), T('r18') + 1.6);
+  band(B3.rows[1], T('r18') + 1.6, T('r19'));
+
+  // r19–r22：寄存器
+  const B4 = cblk(CBX + 20, 232, CBW - 40, [
+    [1221, 'base = ci->func.p + 1;'],
+    [1108, '#define RA(i)\t(base+GETARG_A(i))'],
+  ]);
+  op(B4.el, 0, 0); op(B4.el, T('r19'), 1, 0.4);
+  sfx('blip', T('r19'), { g: 0.4 });
+  band(B4.rows[1], T('r19'), T('r19') + 2.0);
+  band(B4.rows[0], T('r19') + 2.0, T('r20'));
+  band(regR0.el, T('r20'), T('r21'));
+  band(B4.rows[0], T('r21'), T('r22'));
+  band(B4.rows[1], T('r22'), T('r22') + 1.6);
+  band(regR1.el, T('r22') + 1.6, T('r22') + 2.6);
+  band(regR2.el, T('r22') + 2.6, T('r24'));
+  lite(regR0.el, T('r21'));
+
+  // r23–r31：ADD 的两条快路
+  const B5 = cblk(CBX + 20, 232, CBW - 40, [
+    [1512, 'vmcase(OP_ADD) {'],
+    [1513, 'op_arith(L, l_addi, luai_numadd);'],
+    [998, '#define op_arith_aux(L,v1,v2,iop,fop) {  \\'],
+    [999, 'if (ttisinteger(v1) && ttisinteger(v2)) {  \\'],
+    [1002, 'pc++; setivalue(s2v(ra), iop(L, i1, i2));  \\'],
+    [971, 'if (tonumberns(v1, n1) && tonumberns(v2, n2)) {  \\'],
+    [973, 'pc++; setfltvalue(s2v(ra), fop(L, n1, n2));  \\'],
+  ]);
+  op(B5.el, 0, 0); op(B5.el, T('r23'), 1, 0.4);
+  op(B5.rows[1], 0, 0); op(B5.rows[1], T('r23') + 1.7, 1, 0.3);
+  op(B5.rows[2], 0, 0); op(B5.rows[2], T('r24'), 1, 0.3);
+  op(B5.rows[3], 0, 0); op(B5.rows[3], T('r25'), 1, 0.3);
+  op(B5.rows[4], 0, 0); op(B5.rows[4], T('r26'), 1, 0.3);
+  op(B5.rows[5], 0, 0); op(B5.rows[5], T('r28'), 1, 0.3);
+  op(B5.rows[6], 0, 0); op(B5.rows[6], T('r29'), 1, 0.3);
+  band(B5.rows[0], T('r23'), T('r23') + 1.7);
+  band(B5.rows[1], T('r23') + 1.7, T('r24'));
+  band(B5.rows[2], T('r24'), T('r25'));
+  band(B5.rows[3], T('r25'), T('r26'));
+  band(B5.rows[4], T('r26'), T('r26') + 2.0);
+  band(regR2.el, T('r26') + 2.0, T('r27'));
+  band(B5.rows[5], T('r28'), T('r29'));
+  band(B5.rows[6], T('r29'), T('r29') + 2.0);
+  band(B5.rows[5], T('r30'), T('r30') + 1.9);
+  band(B5.rows[3], T('r30') + 1.9, T('r30') + 3.2);
+  band(regR0.el, T('r30') + 3.2, T('r31'));
+  band(B5.rows[3], T('r31'), T('r31') + 1.5);
+  band(B5.rows[5], T('r31') + 1.5, T('r31') + 2.8);
+  // 快路只认数字
+  const fastNote = mono(CBX + 20, 600, '两个操作数都是数字才走快路', 28, 'ink');
+  op(fastNote, 0, 0); op(fastNote, T('r30'), 1, 0.3);
+  sfx('pop', T('r23'), { g: 0.45 }); sfx('tick', T('r25'), { g: 0.4 });
+  sfx('tick', T('r29'), { g: 0.4 }); sfx('blip', T('r30'), { g: 0.4 });
+  cur(fastNote, T('r30') + 1.4, T('r32'));
+
+  // r32–r35：MMBIN 与字符串库的 __add
+  const B6 = cblk(CBX + 20, 232, CBW - 40, [
+    [1562, 'vmcase(OP_MMBIN) {'],
+    [1566, 'TMS tm = (TMS)GET_ARG_C(i);'],
+    [1569, 'Protect(luaT_trybinTM(L, s2v(ra), rb, result, tm));'],
+  ]);
+  op(B6.el, 0, 0); op(B6.el, T('r32'), 1, 0.4);
+  op(B6.rows[1], 0, 0); op(B6.rows[1], T('r32') + 1.6, 1, 0.3);
+  op(B6.rows[2], 0, 0); op(B6.rows[2], T('r32') + 1.6, 1, 0.3);
+  const B7 = cblk(CBX + 20, 430, CBW - 40, [
+    [138, 'static int callbinTM (lua_State *L, const TValue *p1,'],
+    [140, 'const TValue *tm = luaT_gettmbyobj(L, p1, event);'],
+    [141, 'if (notm(tm))'],
+  ]);
+  op(B7.el, 0, 0); op(B7.el, T('r33'), 1, 0.4);
+  op(B7.rows[1], 0, 0); op(B7.rows[1], T('r33') + 1.4, 1, 0.3);
+  const tmNote = mono(CBX + 20, 620, '先查第一个操作数，再查第二个', 28, 'ink');
+  op(tmNote, 0, 0); op(tmNote, T('r33'), 1, 0.3);
+  const B8 = cblk(CBX + 20, 232, CBW - 40, [
+    [332, 'static const luaL_Reg stringmetamethods[] = {'],
+    [333, '{"__add", arith_add},'],
+    [299, 'static int arith_add (lua_State *L) {'],
+    [300, 'return arith(L, LUA_OPADD, "__add");'],
+  ]);
+  op(B8.el, 0, 0); op(B8.el, T('r34'), 1, 0.4);
+  op(B8.rows[1], 0, 0); op(B8.rows[1], T('r34') + 1.3, 1, 0.3);
+  op(B8.rows[3], 0, 0); op(B8.rows[3], T('r34') + 1.3, 1, 0.3);
+  const B9 = cblk(CBX + 20, 232, CBW - 40, [
+    [291, 'if (tonum(L, 1) && tonum(L, 2))'],
+    [292, 'lua_arith(L, op);  /* result will be on the top */'],
+  ]);
+  op(B9.el, 0, 0); op(B9.el, T('r35'), 1, 0.4);
+  op(B9.rows[1], 0, 0); op(B9.rows[1], T('r35') + 1.7, 1, 0.3);
+  // "10" 被转成整数 10，再加 1，结果 11 写进 2 号寄存器
+  const convNote = mono(CBX + 20, 400, '"10" 转成整数 10，再加 1', 28, 'ink');
+  op(convNote, 0, 0); op(convNote, T('r35'), 1, 0.3);
+  sfx('pop', T('r32'), { g: 0.45 }); sfx('chime', T('r35', '11'), { g: 0.5 });
+  band(B6.rows[0], T('r32'), T('r32') + 1.6);
+  band(B6.rows[2], T('r32') + 1.6, T('r33'));
+  band(B7.rows[0], T('r33'), T('r33') + 1.4);
+  band(B7.rows[1], T('r33') + 1.4, T('r34'));
+  band(B8.rows[1], T('r34'), T('r34') + 1.3);
+  band(B8.rows[3], T('r34') + 1.3, T('r35'));
+  band(B9.rows[0], T('r35'), T('r35') + 1.7);
+  // 转换、加法、结果分三步走：讲到哪一步，寄存器段里对应的那一格就亮起来
+  band(regR0.el, T('r35') + 1.2, T('r35') + 2.3);
+  band(regR1.el, T('r35') + 2.3, T('r35') + 3.4);
+  band(regR2.el, T('r35') + 3.4, T('r35') + 4.6);
+  regR2.set(T('r35', '11'), '11', 'integer');
+  lite(regR0.el, T('r35') + 2.3); lite(regR1.el, T('r35') + 3.4);
+
+  // r36–r39：5.3 的 ADD 自己转字符串
+  const B10 = cblk(CBX + 20, 232, CBW - 40, [
+    [889, 'vmcase(OP_ADD) {'],
+    [897, 'else if (tonumber(rb, &nb) && tonumber(rc, &nc)) {'],
+    [898, 'setfltvalue(ra, luai_numadd(L, nb, nc));'],
+  ]);
+  op(B10.el, 0, 0); op(B10.el, T('r36'), 1, 0.4);
+  op(B10.rows[1], 0, 0); op(B10.rows[1], T('r37'), 1, 0.3);
+  op(B10.rows[2], 0, 0); op(B10.rows[2], T('r38'), 1, 0.3);
+  const v53 = monoS(CBX + 20, 420, 'Lua 5.3.6：ADD 自己把字符串转成数字', 30, 'ink');
+  op(v53, 0, 0); op(v53, T('r36'), 1, 0.3);
+  const v55 = monoS(CBX + 20, 480, 'Lua 5.4 以后：ADD 不再转换，交给字符串库', 30, 'ink');
+  op(v55, 0, 0); op(v55, T('r39'), 1, 0.3);
+  sfx('blip', T('r36'), { g: 0.4 });
+  band(B10.rows[0], T('r36'), T('r37'));
+  band(B10.rows[1], T('r37'), T('r37') + 1.6);
+  band(v53, T('r37') + 1.6, T('r38'));
+  band(B10.rows[2], T('r38'), T('r38') + 2.0);
+  band(v53, T('r38') + 2.0, T('r39'));
+  band(regR2.el, T('r38'), T('r39'));
+  regR2.set(T('r38'), '11.0', 'float');
+  band(regR2.el, T('r39'), T('r40'));
+  regR2.set(T('r39'), '11', 'integer');
+  band(B10.rows[1], T('r39') + 1.9, T('r39') + 3.4);
+  band(v55, T('r39') + 3.4, T('r40'));
+
+  // r40：空表报错（表是堆对象，画成圆盘）
+  const errDisc2 = disc(world, { x: CBX + 30, y: 280, d: 130, text: '{}', cls: 'hollow' });
+  const errTxt2 = monoS(CBX + 210, 300, esc(R55[2].slice(R55[2].indexOf('attempt to'))), 30, 'ink');
+  const errCn40 = monoS(CBX + 210, 360, '表不能做算术', 28, 'ink');
+  errCn40.style.width = '500px';                              // 短句给足宽度，带子才够大
+  op(errDisc2, 0, 0); op(errDisc2, T('r40'), 1, 0.3);
+  op(errTxt2, 0, 0); op(errTxt2, T('r40'), 1, 0.3);
+  op(errCn40, 0, 0); op(errCn40, T('r40') + 3.2, 1, 0.3);
+  // 这条线不是控制流，用墨色；红线只留给控制流
+  const errArrow2 = wire(ov, [CBX + 166, 345], [CBX + 204, 345], { color: 'ink', w: 3 });
+  op(errArrow2, 0, 0); op(errArrow2, T('r40'), 1, 0.3);
+  sfx('error', T('r40'), { g: 0.55 });
+  band(errTxt2, T('r40') + 1.7, T('r40') + 3.2);
+  band(errCn40, T('r40') + 3.2, T('r41'));
+
+  // r41–r45：GETFIELD 的快路与通用处理
+  const B11 = cblk(CBX + 20, 232, CBW - 40, [
+    [1344, 'vmcase(OP_GETFIELD) {'],
+    [1348, 'TString *key = tsvalue(rc);'],
+    [1351, 'if (tagisempty(tag))'],
+    [1352, 'Protect(luaV_finishget(L, rb, rc, ra, tag));'],
+  ]);
+  op(B11.el, 0, 0); op(B11.el, T('r41'), 1, 0.4);
+  op(B11.rows[1], 0, 0); op(B11.rows[1], T('r42'), 1, 0.3);
+  op(B11.rows[2], 0, 0); op(B11.rows[2], T('r42'), 1, 0.3);
+  op(B11.rows[3], 0, 0); op(B11.rows[3], T('r43'), 1, 0.3);
+  const fastGet = monoS(CBX + 20, 480, 'luaV_fastget(rb, key, s2v(ra), luaH_getshortstr, tag);', 30, 'ink');
+  op(fastGet, 0, 0); op(fastGet, T('r42'), 1, 0.3);
+  const fastNote2 = mono(CBX + 20, 540, '在表里直接按键找', 28, 'ink');
+  op(fastNote2, 0, 0); op(fastNote2, T('r42'), 1, 0.3);
+  const genNote = mono(CBX + 20, 600, '找不到 \u2192 luaV_finishget', 28, 'ink');
+  op(genNote, 0, 0); op(genNote, T('r43'), 1, 0.3);
+  sfx('blip', T('r41'), { g: 0.4 }); sfx('tick', T('r42'), { g: 0.4 }); sfx('tick', T('r43'), { g: 0.4 });
+  band(B11.rows[0], T('r41'), T('r42'));
+  band(fastGet, T('r42'), T('r43'));
+  band(B11.rows[3], T('r43'), T('r44'));
+  band(fastGet, T('r44'), T('r44') + 2.1);
+  band(B11.rows[2], T('r44') + 2.1, T('r45'));
+  band(B11.rows[3], T('r45'), T('r45') + 2.0);
+  band(fastGet, T('r45') + 2.0, Tend('r45'));
+  cur(fastNote2, T('r42') + 1.3, T('r43'));
+  cur(genNote, T('r43') + 1.3, Infinity);
+
+  // ═══ 术语注解 ═══
+  const gl = (t, term, text) => {
+    const f = frame(world, { x: 900, y: 690, w: 940, h: 200 });
+    h('div', 'head', f, term);
+    const e = gloss(world, { x: 924, y: 772, w: 892, term, text: '' });
+    e.innerHTML = esc(text);
+    op(f, 0, 0); op(f, t, 1, 0.35);
+    op(e, 0, 0); op(e, t, 1, 0.35);
+    op(f, t + 3.2, 0, 0.4); op(e, t + 3.2, 0, 0.4);
+    return f;
+  };
+  gl(T('r12') + 1.6, '操作码', '指令里的一个编号。低 7 位就是它，解释器靠它认出这条指令要做的事。');
+  gl(T('r14') + 1.0, '分派', '按操作码找到该指令的处理代码。85 种指令各有各的一段处理代码。');
+  gl(T('r20', '寄存器'), '寄存器', '执行栈上的一格，用来放一个值。当前函数的寄存器从 base 开始排。格子里写着值的类型：string 是字符串，integer 是整数。');
+  gl(T('r21') + 2.0, 'base', '当前函数第一个寄存器所在的位置；指令里的 A 就是相对它往后数几格。');
+  gl(T('r23', 'MMBIN'), 'MMBIN', '算术指令后面紧跟着的一条指令。快路走不通时，由它去找元方法。');
+  gl(T('r30', '快路'), '快路', '指令里直接算出结果的那条路，不用绕道元方法。');
+  gl(T('r32') + 2.2, '元方法', '写在元表里的另一个函数，比如 __add。操作数不是数字时就找它。');
+
+  // ═══ 代码块换段 ═══
+  op(B1.el, T('r14'), 0, 0.35);
+  op(B2.el, T('r18'), 0, 0.35);
+  op(B3.el, T('r19'), 0, 0.35);
+  op(B4.el, T('r23'), 0, 0.35);
+  op(B5.el, T('r32'), 0, 0.35);
+  op(B6.el, T('r34'), 0, 0.35);
+  op(B7.el, T('r34'), 0, 0.35);
+  op(B8.el, T('r35'), 0, 0.35);
+  op(B9.el, T('r36'), 0, 0.35);
+  op(B10.el, T('r40'), 0, 0.35);
+  op(B11.el, Tend('r45') + 0.5, 0, 0.4);
+  op(tmNote, T('r34'), 0, 0.3);
+  op(fastNote, T('r32'), 0, 0.3);
+  op(convNote, T('r36'), 0, 0.3);
+  op(v53, T('r40'), 0, 0.3);
+  op(v55, T('r40'), 0, 0.3);
+  op(errDisc2, T('r41'), 0, 0.3); op(errTxt2, T('r41'), 0, 0.3); op(errCn40, T('r41'), 0, 0.3); op(errArrow2, T('r41'), 0);
+  op(tabCell, T('r18'), 0, 0.3); op(tabCell2, T('r18'), 0, 0.3); op(tabTarget, T('r18'), 0, 0.3); op(jumpArrow, T('r18'), 0);
+  op(loopArc, T('r14'), 0, 0.3);
+  op(boxJT, T('r19'), 0, 0.35); op(boxSW, T('r19'), 0, 0.35);
+  op(headJT, T('r19'), 0, 0.25); op(headSW, T('r19'), 0, 0.25);
+  op(fastGet, T('r45') + 3.2, 0.4);
+  op(fastNote2, T('r45') + 1.6, 0.35);
+  op(genNote, T('r45') + 2.6, 0.35);
+  // pc 往前一格，跳过后面的 MMBIN
+  const skipArc = path(ov, 'M206,' + (IY + IN_ADD * IRH + 40) + ' C260,' + (IY + IN_ADD * IRH + 60) + ' 210,' + (IY + IN_MMBIN * IRH + 46) + ' 262,' + (IY + IN_MMBIN * IRH + 52), 'red', { w: 3 });
+  op(skipArc, 0, 0); op(skipArc, T('r27'), 1, 0.3);
+  op(skipArc, T('r32'), 0, 0.3);
+
+  // 当前源文件
+  hudFile(T('r7'), 'lvm.c');
+  hudFile(T('r32'), 'ltm.c');
+  hudFile(T('r34'), 'lstrlib.c');
+  hudFile(T('r36'), 'lvm.c');
+  hudFile(T('r41'), 'lvm.c');
+});

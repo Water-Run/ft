@@ -32,7 +32,7 @@
     }
     return out;
   }
-  const S = (id, prefix, chap, text, lead, tail) => ({ id, chap, lead: lead != null ? lead : (chap ? 2.3 : 1.0), tail: tail != null ? tail : 0.8, cues: cues(prefix, text) });
+  const S = (id, prefix, chap, text, lead, tail) => ({ id, chap, lead: lead != null ? lead : (chap ? 3.7 : 1.0), tail: tail != null ? tail : 0.8, cues: cues(prefix, text) });
 
   const RAW = [
     S('open', 'o', null, `
@@ -176,7 +176,7 @@ load 能把一段字符串当作源码来编译 ~
 交给它 local while = 1，它拒绝了 ~
 说在 while 附近，这里本该是一个名字 |0.5
 直接写 local global = 5，却顺顺当当跑完，打印出 5 |0.5
-还有一行，1，接一段注释，再加 2，得 3 |0.8
+还有一行，1 加 2，中间夹着一段注释，照样得 3 |0.8
 这三行的去留，得看源码是怎样被读进来的 |0.8
 加载时，库先读第一个字节 ~
 是 0x1B，便是预先编译好的二进制块 ~
@@ -197,7 +197,7 @@ llex.c 里，一个记号有两部分 ~
 空白和换行，直接跳过 ~
 两个连着的减号，开始一段注释 ~
 后面紧跟两个方括号，整段长注释一并跳过 ~
-那行 1、注释、加 2，切完只剩三个记号 ~
+那一行，切完只剩三个记号 ~
 1、加号、2 |0.6
 引号开始字符串，数字开始数值，字母开始名字 ~
 0x10 读成整数 16，1e2 读成浮点数 100.0 ~
@@ -230,7 +230,7 @@ global 是不是声明，就靠多看的这一个来判断 ~
 `),
 
     S('parse', 'p', ['05', '边读边生成'], `
-三行程序，a、b、c 先是 1、2、3 ~
+三行程序，a、b、c 分别是 1、2、3 ~
 然后 a 等于 b 加 c 乘 2，d 等于 2 乘 3 |0.5
 luac 列出编译结果，一共 10 条指令 |0.5
 d 那一行只剩一条，直接把 6 装进 d ~
