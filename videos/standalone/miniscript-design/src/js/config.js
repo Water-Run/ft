@@ -11,7 +11,7 @@ window.ENGINE = {
   sceneCut: 0,
   chrome() {
     // 吉祥物讲师：全场只有一只，放在常驻层（屏幕坐标）。各场景用 window.M 指挥它；开场场景叫它进场。
-    window.M = MASCOT.make(document.getElementById('hud'));
-    window.M.at(0, { x: 960, y: 955, s: 0.9, alpha: 1, d: 0.01 });
+    window.M = MASCOT.make(document.getElementById('hud'), { s: 0.9 });
+    window.M.at(0, { x: 620, y: 955, s: 0.9, alpha: 1, d: 0.01 });   // 开场第一帧：站在两行代码下面（见 scenes/s0_open.js）
   },
 };

@@ -1,13 +1,20 @@
-// 第 03 章「解析程序怎么分辨」：四站。
-// 第一站（e1–e2）：官网「命令行」页的版本历史（真实素材），2.0 那一行亮起；术语注解「解析程序」。
-// 第二站（e3–e7）：四步流水线；词法分析——开头那两行切成记号牌，记号牌左边的小片＝它前面有没有空格。
-// 第三站（e8–e11）：语法分析——记号排成一棵树；Pratt 解析器；优先级小梯子，以及表里缺的那一格。
-// 第四站（e12–e15）：解析程序的开关：语句最外层打开、参数里关上；回头看开头第二行那个空格。
-// 事实依据：research/FACTS.md 第 7 稿 e1–e15。官网版本历史与「Complete rewrite of both the MiniScript core,
-//   and the command-line host.」逐字取自 FACTS.md 的 a1–a2；优先级各级取自回显 research/lab/out_04_source_size.txt
-//   （enum Precedence，含 NONE 与 PRIMARY 两端共 15 级；这里列出 FACTS f4–f5 点名的六级）。
-// 节奏：板面上每 2 秒上下要有一次成块变化（像素静止检查量的是整帧平均差，小字与细线量不出来）；
-//   每段文字从出现到被收起要留够 1.5 秒 + 字数 ÷ 5（可读时长检查）。教鞭只指在元素下沿外 10–16 px，不压在字上。
+// 第 03 章「谁在读代码」：四站。
+// 第一站（e1–e3）：术语卡「解析程序」（读懂源代码、再把它变成指令的程序）；四块大步骤牌排成一行
+//                   （切成记号 → 排成树 → 编成指令 → 执行指令），e3 每念到一步，那一块 P.on 点亮并保持。
+// 第二站（e4–e7）：开头那两行代码各自切成记号牌（P.cut 把 P.strip 切成 P.tiles）；术语卡「记号」；
+//                   每张牌左侧的小片（橙色实心＝前面有空格，虚线空心＝没有）用 P.flagHl 圈起，图例上屏；
+//                   第二行「(」的空格标记单独圈住，标签「括号前面有没有空格」。
+// 第三站（e8–e13）：记号排成语法树（P.node + overlay 连线）；优先级小梯子（enum Precedence）；
+//                   表里缺的那一格；两块开关：「语句最外层」打开并保持，「参数里、括号里」关上并保持。
+// 第四站（e14–e17）：回到那两行（记号牌两排）+ 开关板：逐行看空格标记与开关的状态。
+// 事实依据：research/FACTS.md「04 实现：切成记号」「05 实现：一张优先级表」的已核条目；
+//           枚举名逐字取自 research/lab/out_04_source_size.txt 的 enum Precedence 列表
+//           （NONE = 0 < ASSIGNMENT < OR < AND < NOT < EQUALITY < COMPARISON < ISA < SUM < PRODUCT < … < PRIMARY，共 15 级）。
+// 节奏：不用 P.hot，也不用短促的 P.on。入场一律 P.in（淡入、浅色），讲到关键词才 P.on 并保持；
+//       每句话至少一次成块变化（整块出现／消失、整块翻色），像素静止检查量得出来；
+//       每段文字留够 1.5 秒 + 字数 ÷ 5（可读时长检查）；教鞭只指在元素下沿外十几像素，不斜穿字。
+// 版面：同屏可见文字项不超过 16（代码行拆成记号牌后是 16 项，所以释义卡、图例按时机收放，
+//       非焦点的一排用 P.dim 退到 0.42，不透明度低于 0.5 即不计入）。
 scene('parse', ({ root, s }) => {
   const N = 4;
   const world = P.classroom(root, N);
@@ -19,234 +26,254 @@ scene('parse', ({ root, s }) => {
   const st3 = P.station(h('div', 'cl-stage', world), 3);
   const M = window.M;
   const snd = (n, t, g = 0.6) => sfx(n, t, { g });
-  const tGo1 = Tend('e2') + 0.06;          // 换站：118.59
-  const tGo2 = Tend('e7') + 0.06;          // 换站：141.06
-  const tGo3 = Tend('e11') + 0.44;         // 换站：154.90
-  go(tGo1, 1, 1.6);                        // 镜头：第二站
-  go(tGo2, 2, 1.6);                        // 镜头：第三站
-  go(tGo3, 3, 1.6);                        // 镜头：第四站
-  const popRow = (row, t, step) => row.tiles.forEach((k, i) => P.pop(k, t + i * step, { s: 1.06, g: 0.4 }));
 
-  // ── 第一站：官网的版本历史，和「解析程序」这个词 ──
-  P.plaque(st0, s.chap, s.start + 1.15);
-  const cardA = P.card(st0, 150, 180, 1200, 152, {
-    src: 'design/site-cmdline.png', size: [1280, 1000], crop: [292, 670, 668, 62],
-    credit: 'MiniScript 官网「命令行」页的版本历史（miniscript.org/cmdline/）',
-  });
-  const credit = cardA.querySelector('.src');
-  css(credit, { color: '#3c3c44', fontSize: '24px' });      // 课堂样式把 .src 改成粉笔色，落在白纸上要看不清
-  show(cardA, T('e1'), { d: 0.25, y: 0 });                    // 版本历史那一行
-  const hl2 = P.box(st0, 172, 213, 167, 73, 'acc');          // 圈住「2.0 / Oct 23 2026」
-  P.pop(hl2, T('e1', '零') + 0.3, { s: 1.03, g: 0.4 });
-  const dateLab = P.chalk(st0, 150, 348, '2026 年 10 月发布', 'g');
-  css(dateLab, { fontSize: '34px' });
-  show(dateLab, 110.6, { d: 0.25, y: 0 });
-  const slip = P.plate(st0, 150, 405, 1200, 92, 'paper');     // 「整个重写」那张纸条
-  const slipLab = P.lab(slip, 40, 24, '语言核心和命令行程序，整个重写', 'plain');
-  css(slipLab, { fontSize: '36px' });
-  show(slip, T('e1', '实现'), { d: 0.25, y: 0 });
-  P.on(slip, T('e1', '实现') + 0.25, T('e1', '重写'));        // 纸条被讲的时候翻亮一下
-  const def1 = P.def(st0, 1400, 180, 430, '解析程序', '读懂源代码、再把它变成指令', { gloss: '解析程序' });
-  show(def1.el, T('e2'), { d: 0.25, y: 0 });
-  P.on(def1.el, 116.3, null);                                // 术语卡翻亮
-  tl.set(st0, { autoAlpha: 0 }, tGo1 + 1.7);
+  // 换站：上一句说完后起步，镜头走 1.6 秒；到站后内容再进场
+  const tGo1 = Tend('e3') + 0.06;            // 121.37 → 第二站
+  const tGo2 = Tend('e7') + 0.06;            // 138.00 → 第三站
+  const tGo3 = Tend('e13') + 0.25;           // 158.02 → 第四站
+  go(tGo1, 1, 1.6);
+  go(tGo2, 2, 1.6);
+  go(tGo3, 3, 1.6);
+  const t2 = tGo1 + 1.65;                    // 第二站到站：123.02
+  const t3 = tGo2 + 1.65;                    // 第三站到站：139.65
+  const t4 = tGo3 + 1.65;                    // 第四站到站：159.67
 
-  // ── 第二站：四步流水线，然后词法分析 ──
-  const STEP_NAMES = ['切成记号', '排成树', '编成指令', '执行指令'];
-  const plates = STEP_NAMES.map((n, i) => P.step(st1, 78 + i * 454, 180, 400, 200, n));
-  const arrows = [0, 1, 2].map((i) => P.harrow(st1, 488 + i * 454, 272, 34));
-  const tPlates = tGo1 + 1.66;                               // 镜头停稳后才摆上四块牌
-  P.hot(plates, tPlates, { d: 0.25, hold: 0.25 });           // e3：四步整排出现
-  arrows.forEach((a) => show(a, tPlates, { d: 0.25, y: 0 }));
-  const STEP_T = [T('e4', '切成记号'), T('e4', '排成树'), T('e4', '编成指令'), T('e4', '执行指令')];
-  STEP_T.forEach((t, i) => { P.on(plates[i], t + 0.15, null); snd('blip', t + 0.15); });
-  snd('pop', tPlates);
-
-  // 两行代码各自的记号（前面有没有空格：小片是橙色的＝有，虚线的＝没有）
+  // 两行代码的记号（1 = 这个记号前面有空格，0 = 没有）
   const SPEC1 = [['print', 0], ['(', 0], ['2', 0], ['+', 1], ['1', 1], [')', 0], ['*', 1], ['2', 1]];
   const SPEC2 = [['print', 0], ['(', 1], ['2', 0], ['+', 1], ['1', 1], [')', 0], ['*', 1], ['2', 1]];
-  const code1 = P.chalk(st1, 200, 178, 'print(2 + 1) * 2', 'mono');
-  css(code1, { fontSize: '34px' });
-  const row1 = P.tiles(st1, 200, 228, SPEC1, { th: 80, fs: 46, gap: 8 });
-  const tHide = T('e5') + 0.05;                              // e5：四块工位牌收走，换成词法分析
-  plates.forEach((p, i) => hide(p, tHide + i * 0.05, { y: 0, d: 0.2 }));
-  arrows.forEach((a) => hide(a, tHide, { y: 0, d: 0.2 }));
-  show(code1, T('e5', '第') + 0.25, { d: 0.25, y: 0 });
-  const tCut1 = T('e5', '字符') + 0.35;
-  popRow(row1, tCut1, 0.07);                                // 逐个切成记号牌
-  snd('whoosh', tCut1, 0.5);
-  const def2 = P.def(st1, 1300, 180, 480, '词法分析', '把字符切成一个个记号', { gloss: '词法分析' });
-  const tDef2 = T('e5', '词法分析') + 0.1;
-  show(def2.el, tDef2, { d: 0.25, y: 0 });
-  P.on(def2.el, tDef2, T('e6'));                             // 讲它的时候翻亮
-  const legend = P.legend(st1, 1250, 345);
-  show(legend, T('e6'), { d: 0.25, y: 0 });
-  [3, 4, 6, 7].forEach((i, k) => P.hl(row1.tiles[i], T('e6', '标记') + 0.2 + k * 0.08));
-  snd('tick', T('e6', '标记') + 0.2);
-  const code2 = P.chalk(st1, 200, 375, 'print (2 + 1) * 2', 'mono');
-  css(code2, { fontSize: '34px' });
-  const row2 = P.tiles(st1, 200, 425, SPEC2, { th: 80, fs: 46, gap: 8 });
-  const tRow2 = T('e7') + 0.15;
-  hide(code1, tRow2 - 0.1, { y: 0, d: 0.2 });               // 第一行收走，换第二行
-  row1.tiles.forEach((k, i) => hide(k, tRow2 - 0.1 + i * 0.02, { y: 0, d: 0.15 }));
-  hide(def2.el, tRow2 - 0.15, { y: 0, d: 0.2 });
-  show(code2, tRow2, { d: 0.25, y: 0 });
-  const tCut2 = tRow2 + 0.6;
-  popRow(row2, tCut2, 0.07);
-  snd('whoosh', tCut2, 0.5);
-  P.on(row2.tiles, 139.0, null);                             // 整排记号翻亮
-  P.hl(row2.tiles[1], tCut2 + 0.55);                        // 第二行的括号前面有空格
-  const note2 = P.chalk(st1, 1250, 425, '括号前面有空格', 'o');
-  css(note2, { fontSize: '36px' });
-  P.pop(note2, tCut2 + 0.6, { s: 1.06, g: 0.4 });
+  const TOK = { th: 76, fs: 44, gap: 8 };
+  // 记号牌左侧那一小片的位置：牌左边留 34 px，空格标记画在那儿
+  const flagCx = (row, i) => row.el.offsetLeft + row.tiles[i].offsetLeft - 34 + 15;
+
+  // ── 第一站：解析程序是什么 + 从源代码到运行的四步 ──
+  P.plaque(st0, s.chap, s.start + 1.15);
+  const def1 = P.def(st0, 110, 165, 620, '解析程序', '读懂源代码、再把它变成指令的程序', { gloss: '解析程序' });
+  P.in(def1.el, T('e1'), { d: 0.25, y: 0 });
+  P.on(def1.el, T('e1', '解析程序'), null);   // 讲到术语，术语卡整块翻成深青
+  const STEP_NAMES = ['切成记号', '排成树', '编成指令', '执行指令'];
+  const steps = STEP_NAMES.map((n, i) => P.step(st0, 78 + i * 447, 328, 420, 220, n));   // 离上面的术语卡 26px
+  const tSteps = T('e2') + 0.12;
+  const tFlow = T('e2', '四步') - 0.1;         // 「要经过四步」：四块依次落定，箭头把它们串起来
+  P.in(steps, tSteps, { d: 0.25, y: 0, stagger: 0.5 });
+  const arrows = [0, 1, 2].map((i) => P.harrow(st0, 78 + (i + 1) * 447 - 25, 435, 18));
+  P.in(arrows, tFlow, { d: 0.25, y: 0, stagger: 0.12 });
+  steps.forEach((el, i) => snd('pop', tSteps + i * 0.5, 0.45));
+  snd('tick', tFlow);
+  STEP_NAMES.forEach((n, i) => {
+    const t = T('e3', n) + 0.06;
+    P.on(steps[i], t, null);                 // e3 每念到一步，那一块整块翻成深青并保持
+    snd('blip', t);
+  });
+  hide(def1.el, 117.2, { y: 0, d: 0.4 });    // 释义读够了，收走（可读时长已留够）
+  tl.set(st0, { autoAlpha: 0 }, tGo1 + 1.7);
+
+  // ── 第二站：把开头那两行切成记号牌 ──
+  const sheet1 = P.plate(st1, 90, 200, 1080, 340, 'paper');
+  const def2 = P.def(st1, 1200, 160, 600, '记号', '代码里最小的、有意义的单位', { gloss: '记号' });
+  const stripA = P.strip(st1, 110, 240, SPEC1, TOK);
+  const stripB = P.strip(st1, 110, 360, SPEC2, TOK);
+  const rowA = P.tiles(st1, 110, 240, SPEC1, TOK);
+  const rowB = P.tiles(st1, 110, 360, SPEC2, TOK);
+  P.in(sheet1, t2, { d: 0.25, y: 0 });
+  P.in(def2.el, t2, { d: 0.25, y: 0 });
+  P.in(stripA.el, t2, { d: 0.25, y: 0 });
+  snd('pop', t2);
+  P.on(def2.el, T('e4', '记号'), null);
+  const tCutA = T('e5') + 0.15;
+  P.cut(stripA, rowA, tCutA, { d: 1.2 });     // e5：第一行切开
+  snd('whoosh', tCutA, 0.45);
+  hide(def2.el, 127.6, { y: 0, d: 0.4 });     // 释义读够了，收走
+  // e6：第二行也切成记号牌；每张牌左侧的小片亮起，图例上屏
+  const tE6 = T('e6');
+  const tFlag = T('e6', '标记');
+  const tE7 = T('e7');
+  P.in(stripB.el, tE6, { d: 0.25, y: 0 });
+  const tCutB = tFlag - 0.9;
+  P.cut(stripB, rowB, tCutB, { d: 0.85 });
+  snd('whoosh', tCutB, 0.45);
+  const legend = P.legend(st1, 1200, 330);
+  P.in(legend, tFlag, { d: 0.25, y: 0 });
+  rowA.tiles.forEach((k, i) => P.flagHl(rowA, i, tFlag + i * 0.04, tE7));   // 第一排虽已退后，小片照样亮起
+  rowB.tiles.forEach((k, i) => P.flagHl(rowB, i, tFlag + i * 0.04, tE7));
+  P.dim(rowA.el, tFlag - 0.35, 0.42, 0.3);   // 焦点移到第二行（退到 0.42，低于 0.5 就不再占版面）
+  snd('blip', tFlag);
+  // e7：只有第二行「(」前面那个空格标记要紧：单独圈住并写上标签
+  P.flagHl(rowB, 1, tE7);
+  const fX = flagCx(rowB, 1);
+  const lab2 = P.lab(st1, fX + 46, 496, '括号前面有没有空格', 'acc');   // 白纸上要用深字：.cl-stage 的粉笔色在纸上看不见
+  P.in(lab2, tE7, { d: 0.25, y: 0 });
+  const tick2 = path(overlay(st1), 'M ' + fX + ' 448 L ' + fX + ' 492', 'accent', { w: 3, arrow: false });
+  arrowIn(tick2, tE7, 0.4);
+  P.on(rowB.tiles[0], T('e7', '调用语句'), null);   // 讲调用语句：print 亮起
+  P.on(rowB.tiles[1], T('e7', '括号'), null);       // 讲括号：括号亮起
+  snd('chime', tE7);
   tl.set(st1, { autoAlpha: 0 }, tGo2 + 1.7);
 
-  // ── 第三站：语法分析与优先级表 ──
+  // ── 第三站：语法树、优先级表、缺的那一格、开关 ──
+  const sheetT = P.plate(st2, 85, 165, 470, 345, 'paper');
+  const sheetL = P.plate(st2, 620, 190, 370, 350, 'paper');
   const ov2 = overlay(st2);
-  const N_mul = P.node(st2, 330, 180, '*', 'op');
-  const N_add = P.node(st2, 160, 290, '+', 'op');
-  const N_2a = P.node(st2, 430, 290, '2');
-  const N_2b = P.node(st2, 110, 400, '2');
-  const N_1b = P.node(st2, 230, 400, '1');
-  const treeNodes = [N_mul, N_add, N_2a, N_2b, N_1b];
-  const treeEdges = [
-    path(ov2, 'M 362 244 L 192 290', '#9fe39f', { w: 3, arrow: false }),
-    path(ov2, 'M 362 244 L 462 290', '#9fe39f', { w: 3, arrow: false }),
-    path(ov2, 'M 192 354 L 142 400', '#9fe39f', { w: 3, arrow: false }),
-    path(ov2, 'M 192 354 L 262 400', '#9fe39f', { w: 3, arrow: false }),
-  ];
-  const tTree = tGo2 + 1.7;
-  treeNodes.forEach((n, i) => P.pop(n, tTree + i * 0.22, { s: 1.05, g: 0.4 }));
-  treeEdges.forEach((p, i) => arrowIn(p, tTree + 0.15 + i * 0.22, 0.5));
-  const def3 = P.def(st2, 620, 180, 700, '语法分析', '记号排成树', { gloss: '语法分析' });
-  show(def3.el, tTree, { d: 0.25, y: 0 });
-  const def4 = P.def(st2, 620, 180, 700, 'Pratt 解析器', '按优先级表读记号', { gloss: 'Pratt 解析器' });
-  const tPratt = T('e9') + 0.05;
-  hide(def3.el, tPratt, { y: 0, d: 0.2 });
-  show(def4.el, tPratt + 0.15, { d: 0.25, y: 0 });
-  const tagSrc = P.tag(st2, 620, 345, 'cs/Parser.cs:1-2', 'mono');
-  const srcQuote = P.lines(st2, 620, 405, [
-    'Pratt parser for MiniScript',
-    'Uses parselets to handle operator precedence and associativity',
-  ], { fs: 28 });
-  show(tagSrc, tPratt + 0.2, { d: 0.25, y: 0 });
-  show(srcQuote.el, tPratt + 0.3, { d: 0.25, y: 0 });
-  P.on(srcQuote.el, T('e9', '解析器'), null);                 // 念到「解析器」，源码整块翻亮
+  const bigNode = (x, y, txt, cls) => { const n = P.node(st2, x, y, txt, cls); css(n, { fontSize: '44px', height: '86px', padding: '0 26px' }); return n; };
+  const N_mul = bigNode(330, 195, '*', 'op');
+  const N_add = bigNode(200, 300, '+', 'op');
+  const N_2a = bigNode(460, 300, '2');
+  const N_2b = bigNode(120, 405, '2');
+  const N_1b = bigNode(270, 405, '1');
+  const cxn = (el) => el.offsetLeft + el.offsetWidth / 2;
+  const edge = (a, b) => path(ov2, 'M ' + cxn(a) + ' ' + (a.offsetTop + a.offsetHeight) + ' L ' + cxn(b) + ' ' + b.offsetTop, '#004C65', { w: 3, arrow: false });   // 白纸上连线要深色，浅绿看不清
+  const edges = [edge(N_mul, N_add), edge(N_mul, N_2a), edge(N_add, N_2b), edge(N_add, N_1b)];
+  P.in(sheetT, t3, { d: 0.25, y: 0 });
+  [N_mul, N_add, N_2a, N_2b, N_1b].forEach((n, i) => P.pop(n, t3 + 0.15 + i * 0.16, { s: 1.04, g: 0.4 }));
+  edges.forEach((p, i) => arrowIn(p, t3 + 0.3 + i * 0.16, 0.5));
+  snd('pop', t3);
+  // e9：优先级小梯子（enum Precedence 里 FACTS 点名的六级，自下而上）
   const LADDER = ['OR', 'AND', 'NOT', 'COMPARISON', 'SUM', 'PRODUCT'];
-  const rungs = LADDER.map((n, i) => P.rung(st2, 620, 215 + (5 - i) * 52, n, 420, 38));
-  const tLadder = T('e10') + 0.9;
-  hide(srcQuote.el, tLadder - 0.1, { y: 0, d: 0.2 });
-  hide(tagSrc, tLadder - 0.1, { y: 0, d: 0.2 });
-  hide(def4.el, tLadder - 0.2, { y: 0, d: 0.2 });
-  rungs.forEach((r, i) => P.pop(r.el, tLadder + i * 0.14, { s: 1.04, g: 0.4 }));
-  const ladCap = P.chalk(st2, 620, 178, 'enum Precedence · 从低到高 · 共 15 级', 'g');
-  css(ladCap, { fontSize: '28px' });
-  P.pop(ladCap, tLadder + 0.9, { s: 1.02, g: 0.35 });
-  P.on(rungs.map((r) => r.el), 152.3, null);                // 整张优先级表翻亮
-  const missBox = P.box(st2, 1180, 180, 420, 110, 'dash');   // 表里缺的那一格
-  const missLab = P.lab(missBox, 30, 26, '可省略括号的调用', 'acc');
-  css(missLab, { fontSize: '32px' });                       // .acc 是橙底深字（--ink），黑板上照样读得出
-  const missNote = P.lab(missBox, 30, 66, '表里没有', 'plain');
-  css(missNote, { fontSize: '26px' });
-  const missArrow = path(ov2, 'M 1172 235 L 1060 235', 'accent', { w: 3, dashed: '9 9' });
-  P.pop(missBox, 151.7, { s: 1.02, g: 0.4 });
-  P.pop(missLab, 151.7, { s: 1.02, g: 0.4 });
-  arrowIn(missArrow, 152.1, 0.5);
-  P.pop(missNote, 153.0, { s: 1.02, g: 0.4 });
+  const rungs = LADDER.map((n, i) => P.rung(st2, 640, 205 + (5 - i) * 54, n, 300, 50));
+  const capL = P.chalk(st2, 620, 150, 'enum Precedence · 从低到高 · 共 15 级', 'g');
+  css(capL, { fontSize: '28px' });
+  const tLad = T('e9', '先算') + 0.1;
+  P.in(sheetL, tLad, { d: 0.25, y: 0 });
+  rungs.forEach((r, i) => P.pop(r.el, tLad + 0.15 + i * 0.14, { s: 1.03, g: 0.4 }));
+  P.in(capL, T('e9', '优先级'), { d: 0.25, y: 0 });
+  P.hl(N_mul, T('e9', '先算'));               // 谁先算：* 在上面
+  P.hl(N_add, T('e9', '后算'));               // 谁后算：+ 在下面
+  snd('blip', T('e9', '先算'));
+  const tRungOn = T('e9', '优先级') - 0.1;
+  P.on(rungs.map((r) => r.el), tRungOn, null);
+  snd('chime', tRungOn);
+  // e10：这张表表达不了的那一格
+  const missBox = P.box(st2, 1100, 195, 500, 150, 'dash');
+  const missLab = P.lab(missBox, 30, 30, '可省略括号的调用', 'acc');
+  const missNote = P.lab(missBox, 30, 82, '表里没有', 'plain');
+  const missArrow = path(ov2, 'M 1096 270 L 996 270', 'accent', { w: 3, dashed: '9 9' });
+  const tMiss = T('e10');
+  P.pop(missBox, tMiss, { s: 1.02, g: 0.4 });
+  P.pop(missLab, tMiss, { s: 1.02, g: 0.4 });
+  arrowIn(missArrow, tMiss + 0.15, 0.5);
+  P.pop(missNote, T('e10', '表'), { s: 1.02, g: 0.4 });
+  snd('blip', tMiss);
+  // e11–e13：两块开关——语句最外层打开并保持，参数里、括号里关上并保持
+  const swPlateA = P.plate(st2, 1020, 350, 720, 86, 'paper');
+  const swPlateB = P.plate(st2, 1020, 446, 720, 86, 'paper');
+  const swA = P.sw(swPlateA, 450, 9, false);
+  const swB = P.sw(swPlateB, 450, 9, true);
+  const labA = P.lab(swPlateA, 30, 26, '语句最外层', 'plain');
+  const labB = P.lab(swPlateB, 30, 26, '参数里、括号里', 'plain');
+  const tSw = T('e11', '加');
+  P.in(swPlateA, tSw, { d: 0.25, y: 0 });
+  P.in(swPlateB, tSw, { d: 0.25, y: 0 });
+  P.in(labA, tSw, { d: 0.25, y: 0 });
+  P.in(labB, tSw, { d: 0.25, y: 0 });
+  snd('pop', tSw);
+  const tOpen = T('e12', '打开');
+  P.on(swPlateA, T('e12', '语句'), null);     // 整行翻深青：现在讲的是语句最外层
+  P.swFlip(swA, tOpen, { d: 0.35 });          // 语句最外层：打开
+  snd('tick', tOpen);
+  const tShut = T('e13', '关上');
+  P.on(swPlateB, T('e13', '参数'), null);     // 整行翻深青：现在进到参数里
+  // P.swFlip 读的是建场那一刻的状态，反向拨要自己补间这两块
+  fromTo(swB.querySelector('.sw-on'), tShut, { opacity: 1 }, { opacity: 0, duration: 0.35, ease: 'power2.inOut' });
+  fromTo(swB.querySelector('.knob'), tShut, { left: '87px' }, { left: '7px', duration: 0.35, ease: 'power3.inOut' });
+  snd('tick', tShut);
+  const tLadOut = T('e11') + 0.4;
+  const tMissOut = T('e12') - 1.0;
+  P.out([sheetL, capL], tLadOut, { d: 0.3 });
+  P.out(rungs.map((r) => r.el), tLadOut, { d: 0.3 });
+  P.out([missBox, missNote, missArrow], tMissOut, { d: 0.3 });
   tl.set(st2, { autoAlpha: 0 }, tGo3 + 1.7);
 
-  // ── 第四站：解析程序的开关 ──
-  const swPlate = P.plate(st3, 1250, 220, 520, 190, 'paper');
-  const sw = P.sw(swPlate, 40, 60, false);
-  const swLab = P.lab(swPlate, 210, 70, '语句最外层', 'plain');
-  css(swLab, { fontSize: '34px' });
-  const strip3 = P.strip(st3, 180, 250, SPEC2, { th: 110, fs: 52, gap: 18, gw: 40 });
-  const tSw = tGo3 + 1.7;
-  show(swPlate, tSw, { d: 0.25, y: 0 });
-  show(swLab, tSw + 0.05, { d: 0.25, y: 0 });
-  show(strip3.el, tSw, { d: 0.25, y: 0 });
-  const brkOut = P.under(st3, strip3, 400, 0, 7, '语句最外层', { cls: 'acc' });
-  const brkIn = P.under(st3, strip3, 400, 1, 7, '参数里、括号里', { cls: 'acc' });
-  const tOut = T('e13', '最外层') + 0.2;
-  show(brkOut.brk, tOut - 0.3, { d: 0.25, y: 0 });
-  show(brkOut.lab, tOut - 0.3, { d: 0.25, y: 0 });
-  P.swFlip(sw, tOut, { d: 0.3 });                            // 最外层：打开（开关只拨一次，后两次用补间）
-  snd('tick', tOut);
-  P.on(swPlate, tOut, T('e14', '关上'));                     // 开关板跟着亮
-  const tIn = T('e14', '参数') + 0.05;
-  P.on(strip3.el, tOut, tIn);                                // 最外层：整行代码翻亮
-  hide(brkOut.brk, tIn, { y: 0, d: 0.15 });
-  hide(brkOut.lab, tIn, { y: 0, d: 0.15 });
-  show(brkIn.brk, tIn, { d: 0.25, y: 0 });
-  show(brkIn.lab, tIn + 0.05, { d: 0.25, y: 0 });
-  to(sw.querySelector('.sw-on'), T('e14', '关上'), { opacity: 0, duration: 0.3, ease: 'power2.inOut' });
-  to(sw.querySelector('.knob'), T('e14', '关上'), { left: 7, duration: 0.3, ease: 'power3.inOut' });
-  snd('tick', T('e14', '关上'));
-  const t15 = T('e15', '空格') - 0.1;
-  hide(brkIn.brk, t15, { y: 0, d: 0.15 });
-  hide(brkIn.lab, t15, { y: 0, d: 0.15 });
-  to(sw.querySelector('.sw-on'), t15 + 0.1, { opacity: 1, duration: 0.3, ease: 'power2.inOut' });
-  to(sw.querySelector('.knob'), t15 + 0.1, { left: 87, duration: 0.3, ease: 'power3.inOut' });
-  snd('tick', t15 + 0.1);
-  P.on(swPlate, t15 + 0.1, null);
-  P.on(strip3.el, 163.5, null);                             // 整行代码翻亮：那个空格在这里被分辨
-  P.hl(strip3.gaps[0], t15 + 0.25);                         // 那个空格
-  const note3 = P.chalk(st3, 950, 420, '第二行的空格', 'o');
-  css(note3, { fontSize: '36px' });
-  P.pop(note3, t15 - 0.35, { s: 1.06, g: 0.4 });
-  P.erase(st3, s.end - 1.4, 0.9);
+  // ── 第四站：回到那两行，逐行看空格标记与开关 ──
+  const sheet4 = P.plate(st3, 90, 250, 1080, 350, 'paper');
+  const rowC = P.tiles(st3, 110, 280, SPEC1, TOK);
+  const rowD = P.tiles(st3, 110, 440, SPEC2, TOK);
+  P.in(sheet4, t4, { d: 0.25, y: 0 });
+  P.in(rowC.tiles, t4, { d: 0.25, y: 0, stagger: 0.05 });
+  P.in(rowD.tiles, t4 + 0.1, { d: 0.25, y: 0, stagger: 0.05 });
+  snd('pop', t4);
+  // e14：第一行「(」前面没有空格
+  P.flagHl(rowC, 1, T('e14', '括号'));
+  snd('blip', T('e14', '括号'));
+  // e15：开关不起作用，括号照旧跟着 print
+  P.dim(rowD.el, T('e15') - 0.4, 0.42, 0.4);   // 先讲第一行，第二行退后
+  const swPlate4 = P.plate(st3, 1200, 290, 600, 150, 'paper');
+  const sw4 = P.sw(swPlate4, 40, 40, false);
+  const swLab4 = P.lab(swPlate4, 230, 58, '开关不起作用', 'plain');
+  const tSw4 = T('e15', '开关');
+  P.in(swPlate4, tSw4, { d: 0.25, y: 0 });
+  P.in(swLab4, tSw4, { d: 0.25, y: 0 });
+  snd('pop', tSw4);
+  const brkCall = P.under(st3, rowC, 366, 0, 1, '一次调用', { cls: 'acc', tcls: 'acc' });
+  P.in(brkCall.brk, T('e15', '括号'), { d: 0.25, y: 0 });
+  P.in(brkCall.lab, T('e15', '括号') + 0.08, { d: 0.25, y: 0 });
+  snd('blip', T('e15', '括号'));
+  // e16：第二行「(」前面有空格，开关又是打开的
+  P.undim(rowD.el, T('e16'), 0.4);
+  P.dim(rowC.el, T('e16'), 0.42, 0.4);
+  P.flagHl(rowD, 1, T('e16', '括号'));
+  snd('blip', T('e16', '括号'));
+  const tSw4On = T('e16', '开关');
+  P.swFlip(sw4, tSw4On, { d: 0.35 });
+  P.on(swPlate4, tSw4On, null);
+  keyed(swLab4).at(tSw4On, { html: '语句最外层' });
+  snd('tick', tSw4On);
+  // e17：括号就成了参数的开头
+  const tArg = T('e17');
+  P.out([brkCall.brk, brkCall.lab], tArg, { d: 0.3 });
+  const brkArg = P.under(st3, rowD, 522, 1, 7, null, { cls: 'acc' });
+  const labArg = P.lab(st3, 430, 548, '参数的开头', 'acc', 'c');
+  P.in(brkArg.brk, tArg, { d: 0.25, y: 0 });
+  P.in(labArg, tArg + 0.08, { d: 0.25, y: 0 });
+  P.on(rowD.tiles.slice(1, 8), tArg, null);   // 参数那一段整块亮起来
+  snd('chime', tArg);
+  P.erase(st3, s.end - 1.0, 0.9);
   P.home(s);
 
-  // ── 吉祥物：把每一段讲给它听的人 ──
-  M.move(T('e1') + 0.1, 480, 955, { d: 0.9 });
-  M.point(T('e1', '零') + 0.35, 255, 296);
-  M.unpoint(111.8, { d: 0.25 });
-  M.move(112.0, 1560, 955, { d: 0.9 });
-  M.look(T('e2'), 1500, 250);
-  M.pose(T('e2', '统称'), 'think');
-  M.move(115.6, 1000, 955, { d: 0.9 });
-  M.move(117.2, 1400, 955, { d: 0.8 });
-  M.unpoint(tGo1 - 0.3, { d: 0.25 });
-  M.move(tGo1 + 1.7, 300, 955, { d: 0.8 });
-  M.point(STEP_T[0] + 0.2, 278, 392);
-  M.move(STEP_T[1] - 0.1, 750, 955, { d: 0.8 });
-  M.point(STEP_T[1] + 0.2, 732, 392);
-  M.move(STEP_T[2] - 0.1, 1200, 955, { d: 0.8 });
-  M.point(STEP_T[2] + 0.2, 1186, 392);
-  M.move(STEP_T[3] - 0.1, 1650, 955, { d: 0.8 });
-  M.point(STEP_T[3] + 0.2, 1640, 392);
-  M.face(T('e4', '执行指令'), 'happy');
-  M.unpoint(126.9, { d: 0.25 });
-  M.move(T('e5') + 0.1, 900, 955, { d: 0.9 });
-  M.move(T('e5', '字符') + 0.2, 250, 955, { d: 0.9 });
-  M.point(tCut1 + 0.2, 300, 320);
-  M.face(T('e6'), 'think');
-  M.point(T('e6', '标记') + 0.2, 575, 320);
-  M.look(T('e6', '空格'), 1400, 355);
-  M.move(133.5, 700, 955, { d: 0.9 });
-  M.move(136.5, 250, 955, { d: 0.9 });
-  M.point(tCut2 + 0.55, 460, 517);
-  M.unpoint(140.6, { d: 0.3 });
-  M.face(tCut2 + 0.6, 'determined');
-  M.move(tGo2 + 1.7, 360, 955, { d: 0.8 });
-  M.point(tTree + 0.5, 362, 256);
-  M.move(tPratt - 0.2, 700, 955, { d: 0.9 });
-  M.look(tPratt + 0.4, 1100, 440);
-  M.face(T('e10'), 'normal');
-  M.move(tLadder - 0.1, 1500, 955, { d: 0.9 });
-  M.point(tLadder + 0.5, 1052, 234);
-  M.point(T('e11') + 0.8, 1612, 235);
-  M.emote(T('e11') + 0.85, 'q', { hold: 0.8 });
-  M.unpoint(151.6, { d: 0.25 });
-  M.unpoint(153.9, { d: 0.25 });
-  M.move(152.5, 900, 955, { d: 0.9 });
-  M.unpoint(tGo3 - 0.3, { d: 0.25 });
-  M.move(tGo3 + 1.7, 1100, 955, { d: 0.9 });
-  M.pose(tOut - 0.2, 'present');
-  M.point(tOut + 0.2, 1364, 362);
-  M.point(tIn + 0.4, 460, 372);
-  M.pose(tIn + 0.4, 'shrug');
-  M.move(163.5, 700, 955, { d: 0.9 });
-  M.point(t15 + 0.3, 405, 372);
-  M.face(t15 + 0.3, 'wink');
+  // ── 吉祥物：站在内容旁边讲；教鞭只指在讲的那一块下沿外十几像素，不斜穿字 ──
+  M.move(T('e1') - 0.9, 430, 955, { d: 0.9 });
+  M.pose(T('e1', '统称为') - 0.2, 'present');
+  M.point(T('e1', '解析程序') + 0.06, 430, 307);
+  M.unpoint(T('e2') - 0.3);
+  M.point(T('e3', '切成记号') + 0.1, 288, 560);
+  M.unpoint(T('e3', '排成树'));
+  M.move(T('e3', '排成树') + 0.1, 1700, 955, { d: 1.5 });
+  M.point(T('e3', '执行指令') + 0.12, 1624, 560);
+  M.unpoint(tGo1 - 0.15);
+  M.move(t2 + 0.05, 900, 955, { d: 1.0 });
+  M.point(T('e4', '记号') + 0.08, 1300, 303);
+  M.unpoint(T('e6') - 0.2);
+  M.point(T('e6', '标记') + 0.3, 1350, 382);
+  M.unpoint(T('e7') - 0.4);
+  M.move(T('e7') - 0.2, 150, 955, { d: 0.9 });
+  M.point(T('e7', '括号') + 0.08, fX, 448);
+  M.unpoint(tGo2 - 0.15);
+  M.move(t3 + 0.05, 390, 955, { d: 0.9 });
+  M.point(t3 + 0.5, cxn(N_mul), 293);
+  M.unpoint(T('e9', '先算') - 0.25);
+  M.point(T('e9', '先算') + 0.1, cxn(N_mul), 293);
+  M.unpoint(T('e9', '优先级') - 1.0);
+  M.move(T('e9', '优先级') - 0.9, 950, 955, { d: 0.9 });
+  M.point(tRungOn + 0.15, 700, 537);
+  M.unpoint(T('e10', '调用') - 0.3);
+  M.point(T('e10', '调用') + 0.1, 1140, 357);
+  M.unpoint(T('e11') - 0.2);
+  M.move(tSw - 0.7, 1250, 955, { d: 0.9 });
+  M.pose(T('e11', '加') + 0.1, 'think');
+  M.point(tOpen + 0.15, 1580, 440);
+  M.point(tShut + 0.12, 1580, 535);
+  M.unpoint(tGo3 - 0.2);
+  M.move(t4 + 0.05, 250, 955, { d: 0.9 });
+  M.pose(T('e14', '括号') - 0.2, 'present');
+  M.unpoint(T('e15', '开关') - 0.5);
+  M.move(T('e15', '开关') - 0.45, 1250, 955, { d: 0.9 });
+  M.point(T('e15', '开关') + 0.15, 1314, 410);
+  M.unpoint(T('e16') - 0.3);
+  M.move(T('e16') - 0.2, 250, 955, { d: 0.9 });
+  M.point(T('e16', '括号') + 0.1, flagCx(rowD, 1), 528);
+  M.unpoint(T('e16', '开关') - 1.05);
+  M.move(T('e16', '开关') - 0.9, 1250, 955, { d: 0.9 });
+  M.point(T('e16', '开关') + 0.15, 1314, 410);
+  M.unpoint(T('e17') - 0.3);
+  M.move(T('e17') - 0.25, 900, 955, { d: 0.8 });   // 站到板面中段，别挡住左边那个标签
+  M.point(tArg + 0.5, 530, 606);
+  M.pose(tArg + 0.5, 'cheer', { d: 0.3 });
 });

@@ -1,176 +1,122 @@
-// 结尾章（第三轮重做 r3）：两站。
-// 第一站（i1–i3）：回到开头那两行——上面一行 print(2 + 1) * 2 先打印 3 再报错，下面一行 print (2 + 1) * 2 打印 6；
-//                   两行唯一的差别（多出的那个空格）用橙色空格格标出；接着把「调用本身就是整条语句时，不写括号」
-//                   写成黑板上的一张规则卡。
-// 第二站（i4–i9）：左边「写代码的人」、右边「写解析器的人」，中间一块「分辨括号属于谁」的活儿——
-//                   i4 它还在左边；i5–i6 整块从左边挪到右边；i7 词法分析带的空格标记与解析器里的开关各亮一次；
-//                   i8–i9 用粉笔在黑板上写下收束的一句。
-// 事实依据：research/FACTS.md 第 7 稿的 i1–i9（对应「### end」一节的 i2–i4、i6–i9、i10–i11）；
-// 逐字取自回显 research/lab/out_05_call.txt 的 c4（先打印 3 再报错）与 c3（打印 6）；
-// 空格标记与开关的出处：cs/Lexer.cs:22（AfterSpace）、cs/Parser.cs:353（callStatementAllowed）。
-// 像素静止：每一步都是一块成片的东西换状态（成组出现、整块翻色、整块收起、镜头换站、板擦）；
-//          单靠换字太小，量不出来，所以规则卡、两个「人」的牌子、开关与收束句的下划线都是成块的。
+// 结尾章（第 8 稿）：一站，三句话。
+// i1 回到开头那两行：print(2 + 1) * 2 先打印 3 再报错，print (2 + 1) * 2 打印 6；两行一起点亮，差别只在那个橙色空格格，旁边一块问号牌。
+// i2 回答：两块输出板先收走，只留两行代码，两行各自用括线标出那个左括号属于谁——上面一行「属于 print」，下面一行「参数的开头」（先上屏，留足读的时间）；
+//   讲到「解析程序要靠空格」时下面一行点亮、空格格下面挂「空格标记」，讲到「空格」时空格标记翻成深青，讲到「分辨它属于谁」时上面一行点亮。
+// i3 收束：两块牌子——左边「语法省下的」（print "Hello"，括号的位置空着），右边「解析程序补上的」（空格标记、开关）。
+// 事实依据：research/FACTS.md 第 8 稿 i1–i3；运行输出逐字取自 research/lab/out_05_call.txt 的 c4、c3；
+//   空格标记与开关的出处：cs/Lexer.cs:22（AfterSpace）、cs/Parser.cs:353（callStatementAllowed）。
+// 节奏：每一步都是一块成片的东西换状态（成组出现、整块翻色、整组收起、板擦），不做一闪而过的翻色。
 scene('end', ({ root, s }) => {
-  const N = 2;
+  const N = 1;
   const world = P.classroom(root, N);
   const cam = makeCamera(world);
-  const { go } = P.classroomCam(cam, s, N);
-  const st0 = P.station(h('div', 'cl-stage', world), 0), st1 = P.station(h('div', 'cl-stage', world), 1);
+  P.classroomCam(cam, s, N);
+  const st0 = P.station(h('div', 'cl-stage', world), 0);
   const M = window.M;
   const snd = (n, t, g = 0.6) => sfx(n, t, { g });
 
-  // ── 时刻 ──
-  const tIn = s.start + 1.05;                 // 第一站内容进场（镜头 1 秒后停稳）
-  const tOut = tIn + 0.60;                    // 两个输出板
-  const tLit = tOut + 0.35;                   // 两行代码整组翻成深青
-  const tCard = T('i2') + 0.04;               // 规则卡
-  const tCardOn = T('i3') - 1.85;             // 规则卡翻成深青
-  const tUnlit = T('i3') + 0.05;              // 两行代码退回浅色：注意力交给规则卡
-  const tOutHide = T('i3') + 0.15;            // 输出板收起
-  const tAll = tOutHide + 2.0;                // 第一站全部收起
-  const tGo = T('i4', '解析') - 1.6;          // 换站：镜头在 i4 说到「解析程序」时到位
-
-  // ══ 第一站：开头那两行，和它们各自的真实输出 ══
-  // 上面的缺口是虚线的空格格（那里本来没有空格），下面那个是橙色实心的（这里多了一个空格）
-  const L1 = P.strip(st0, 140, 178, ['print', 0, '(2 + 1) * 2', 0], { th: 92, fs: 44, gap: 10, gw: 46 });
-  const L2 = P.strip(st0, 140, 288, ['print', 0, '(2 + 1) * 2', 1], { th: 92, fs: 44, gap: 10, gw: 46 });
-  const colR = 140 + Math.max(L1.el.offsetWidth, L2.el.offsetWidth) + 46;   // 右栏的左缘
-  const T1 = P.term(st0, colR, 172, [
+  // ══ 开头那两行，和它们各自的真实输出 ══
+  const A = P.strip(st0, 110, 226, ['print', 0, '(2 + 1)', 0, '* 2', 1], { th: 92, fs: 50, gap: 4, tp: 4 });
+  A.gaps.forEach((g) => { g.style.display = 'none'; });
+  const B = P.strip(st0, 110, 420, ['print', 0, '(2 + 1) * 2', 1], { th: 92, fs: 50, gap: 20 });
+  const G = B.gaps[0];
+  const gapX = B.el.offsetLeft + G.offsetLeft + G.offsetWidth / 2;
+  const TA = P.term(st0, 860, 210, [
     { t: '3', cls: 'big' },
-    { t: "Runtime Error: Uncaught Type error: can't apply" },
+    { t: "Runtime Error: Uncaught Type error: can't apply", cls: 'err' },
     { t: "'*' to null and number [c4.ms line 1]", cls: 'err' },
-  ], { fs: 23 });
-  const T2 = P.term(st0, colR + 770, 278, [{ t: '6', cls: 'big' }], { fs: 26 });
-  const spLab = P.lab(st0, 372, 392, '多了一个空格', 'acc');   // 放在空格格的右边：教鞭从左边上来，不压字
-  css(spLab, { fontSize: '30px' });
-  // 规则卡：一张白纸，上面写这条设计上的决定
-  const card = P.plate(st0, colR, 390, Math.min(1010, 1790 - colR), 125, 'paper');
-  const cTitle = P.lab(card, 40, 20, '一条设计上的决定', 'plain');
-  css(cTitle, { fontSize: '30px' });
-  const cRule = P.lab(card, 40, 68, '调用本身就是整条语句时，不写括号', 'plain');
-  css(cRule, { fontSize: '42px' });
+  ], { fs: 24 });
+  const TB = P.term(st0, 860, 420, [{ t: '6', cls: 'big' }], { fs: 26 });
+  for (const r of [...TA.rows, ...TB.rows]) vanish(r, 0);
+  // 问号牌：一个空格，凭什么改变程序的意思
+  const q = P.plate(st0, 1200, 420, 420, 120, 'paper');
+  const qLab = P.lab(q, 210, 34, '?', 'plain', 'c');
+  css(qLab, { fontSize: '56px', fontFamily: 'var(--mono)', fontWeight: '800' });
+  // i2：空格标记，和两行里那个左括号各自的归属（括线画在代码条上方）
+  const gapLab = P.tag(st0, gapX, 520, '空格标记');
+  gapLab.style.left = (gapX - gapLab.offsetWidth / 2) + 'px';
+  const spanA = A.toks[1].offsetLeft + A.toks[1].offsetWidth - A.toks[0].offsetLeft;
+  const brA = P.brk(st0, A.el.offsetLeft + A.toks[0].offsetLeft, 204, spanA, 'up acc');
+  brA.dataset.name = '括线';
+  const labA = P.lab(st0, A.el.offsetLeft + A.toks[0].offsetLeft + spanA / 2, 160, '属于 print', 'acc', 'c');
+  const brB = P.brk(st0, B.el.offsetLeft + B.toks[1].offsetLeft, 398, B.toks[1].offsetWidth, 'up acc');
+  brB.dataset.name = '括线';
+  const labB = P.lab(st0, B.el.offsetLeft + B.toks[1].offsetLeft + B.toks[1].offsetWidth / 2, 354, '参数的开头', 'acc', 'c');
 
-  P.hot([L1.el, L2.el], tIn, { d: 0.2, hold: 0.3 }); snd('pop', tIn);
-  P.hot([T1.el, T2.el], tOut, { d: 0.2, hold: 0.3 }); snd('pop', tOut);
-  P.on([L1.el, L2.el], tLit, tUnlit); snd('blip', tLit);
-  P.pop(spLab, tLit + 0.1, { s: 1.05 });
-  show(card, tCard, { d: 0.25, y: 0 }); snd('pop', tCard);
-  P.on(card, tCardOn, null); snd('blip', tCardOn);
-  hide(T1.el, tOutHide, { y: 0, d: 0.15 }); hide(T2.el, tOutHide + 0.05, { y: 0, d: 0.15 });
-  snd('whoosh', tOutHide, 0.5);
-  hide(L1.el, tAll, { y: 0, d: 0.15 }); hide(L2.el, tAll + 0.05, { y: 0, d: 0.15 });
-  hide(spLab, tAll + 0.1, { y: 0, d: 0.15 });
-  snd('whoosh', tAll, 0.5);
+  // ══ i3：两块牌子 ══
+  const PL = P.plate(st0, 110, 196, 780, 290, 'paper');          // 语法省下的
+  const plT = P.lab(PL, 40, 28, '语法省下的', 'plain');
+  css(plT, { fontSize: '40px' });
+  const code = P.strip(PL, 40, 104, ['print', 0, '(', 0, '"Hello"', 0, ')', 0], { th: 120, fs: 68, gap: 0 });
+  code.gaps.forEach((g) => { g.style.display = 'none'; });
+  code.toks[1].style.opacity = '0'; code.toks[3].style.opacity = '0';     // 括号不写：位置空着
+  code.el.style.setProperty('--k', '0');                                   // 牌子翻成深青时，代码条保持浅色
+  const ghost = [1, 3].map((i) => P.box(PL, code.el.offsetLeft + code.toks[i].offsetLeft + code.toks[i].offsetWidth / 2 - 24, 114, 48, 100, 'acc'));
+  const PR = P.plate(st0, 1030, 196, 780, 290, 'paper');         // 解析程序补上的
+  const prT = P.lab(PR, 40, 28, '解析程序补上的', 'plain');
+  css(prT, { fontSize: '40px' });
+  const flag = P.tag(PR, 40, 104, '空格标记');
+  css(flag, { fontSize: '36px' });
+  const sw = P.sw(PR, 40, 188, true);
+  const swLab = P.lab(PR, 220, 206, '开关', 'plain');
+  css(swLab, { fontSize: '40px' });
+  const arrow = P.harrow(st0, 902, 336, 96, 'acc');
 
-  // ══ 第二站：这份活儿从写代码的人那里挪到写解析器的人那里 ══
-  const PL = P.plate(st1, 140, 175, 520, 175, 'paper');            // 左边：写代码的人
-  const PR = P.plate(st1, 1340, 175, 440, 175, 'paper');            // 右边：写解析器的人
-  const lPL = P.lab(PL, 260, 62, '写代码的人', 'plain', 'c'); css(lPL, { fontSize: '40px' });
-  const lPR = P.lab(PR, 220, 62, '写解析器的人', 'plain', 'c'); css(lPR, { fontSize: '40px' });
-  const JOB = P.plate(st1, 150, 385, 440, 110, 'paper');           // 「分辨括号属于谁」这块活儿
-  const lJob = P.lab(JOB, 220, 32, '分辨括号属于谁', 'plain', 'c'); css(lJob, { fontSize: '40px' });
+  // ── 时刻 ──
+  const tIn = s.start + 0.95;                    // 镜头停稳，两行代码进场
+  const tOut = tIn + 0.45;                       // 两个输出板
+  const tSp = T('i1', '空');                     // 「一个空格」：空格格放大一下，两行一起点亮
+  const tQ = T('i1', '凭') - 0.1;                // 「凭什么」：问号牌
+  const t2 = T('i2') - 0.15;                     // i2：问号牌收起
+  const tPar = T('i2', '括') - 0.1;              // 「括号省掉以后」：两块输出板收走，只留两行代码
+  const tFlag = T('i2', '解') - 0.1;             // 「解析程序要靠空格」：下面一行点亮，空格标记
+  const tGap = T('i2', '空') - 0.05;             // 「空格」：空格格再放大一下，空格标记翻成深青
+  const tWho = T('i2', '分') - 0.1;              // 「分辨它属于谁」：上面一行点亮，两条括线
+  const tSum = T('i3') - 0.3;                    // i3：黑板收干净
+  const tPl = T('i3') + 0.12;                    // 两块牌子（等上一句的标签收干净再摆）
+  const tLeft = T('i3', '取') - 0.1;             // 「语法能省到哪一步」
+  const tRight = T('i3', '愿') - 0.1;            // 「解析程序愿意替人分辨多少」
 
-  // i7 的两样东西：词法分析多带的空格标记、解析器多出来的开关
-  const lexLab = P.lab(st1, 300, 180, '词法分析', 'plain'); css(lexLab, { fontSize: '30px' });
-  const ROW = P.tiles(st1, 300, 220, ['print', 0, '(', 1], { th: 100, fs: 46 });
-  const flagLab = P.lab(st1, 440, 330, '前面有空格', 'plain'); css(flagLab, { fontSize: '26px' });
-  const parLab = P.lab(st1, 760, 180, '解析器', 'plain'); css(parLab, { fontSize: '30px' });
-  const SWW = 420, SWH = 160;                                      // 放大的开关（第 03 章那个）
-  const sw = h('div', 'sw', st1); px(sw, 760, 220, SWW, SWH); css(sw, { borderRadius: (SWH / 2) + 'px' });
-  const swFace = h('i', 'sw-on', sw); css(swFace, { borderRadius: (SWH / 2) + 'px', opacity: '0' });
-  const swKnob = h('i', 'knob', sw); css(swKnob, { top: '20px', left: '20px', width: (SWH - 40) + 'px', height: (SWH - 40) + 'px' });
-  sw.dataset.name = '开关';
+  P.in([A.el, B.el], tIn); snd('pop', tIn);
+  show(TA.el, tOut, { d: 0.25, y: 0 }); show(TB.el, tOut + 0.08, { d: 0.25, y: 0 }); snd('pop', tOut);
+  appear(TA.rows[0], tOut + 0.3); appear(TA.rows[1], tOut + 0.36); appear(TA.rows[2], tOut + 0.42);
+  appear(TB.rows[0], tOut + 0.4);
+  tl.fromTo(G, { scale: 1 }, { scale: 1.5, duration: 0.3, ease: 'back.out(2.5)', immediateRender: false }, tSp);
+  tl.to(G, { scale: 1, duration: 0.3, ease: 'power2.inOut' }, tSp + 0.9);
+  snd('blip', tSp);
+  P.on([A.el, B.el], tSp, t2); snd('blip', tSp + 0.1);
+  show(q, tQ, { d: 0.25, y: 0 }); snd('pop', tQ);
 
-  // 收束的一句：粉笔写在黑板上
-  const cA = P.chalk(st1, 520, 175, '语法能省到哪一步，'); css(cA, { fontSize: '72px' });
-  const cB = P.chalk(st1, 520, 265, '取决于解析程序愿意'); css(cB, { fontSize: '72px' });
-  const cC = P.chalk(st1, 520, 355, '替人分辨多少东西'); css(cC, { fontSize: '72px' });
-  const under = h('div', '', st1); px(under, 520, 455, 840, 52);
-  css(under, { position: 'absolute', background: '#eef3e6', borderRadius: '20px', transform: 'rotate(-0.4deg)' });
-  under.dataset.name = '粉笔下划线';
+  hide(q, t2 - 0.1, { y: 0, d: 0.2 }); snd('pop', t2 - 0.1);
+  P.out([TA.el, TB.el], tPar, { stagger: 0.06, d: 0.25 }); snd('whoosh', tPar, 0.35);
+  // 括线与标签在输出板收走后就上屏（「括号省掉以后」），留足读的时间；讲到「分辨它属于谁」时上面一行点亮
+  P.pop(brA, tPar + 0.3, { s: 1.04, g: 0.4 }); P.pop(labA, tPar + 0.38, { s: 1.04, g: 0.4 });
+  P.pop(brB, tPar + 0.56, { s: 1.04, g: 0.4 }); P.pop(labB, tPar + 0.64, { s: 1.04, g: 0.4 });
+  P.on(B.el, tFlag, null); snd('blip', tFlag);
+  P.pop(gapLab, tFlag + 0.12, { s: 1.08 });
+  tl.fromTo(G, { scale: 1 }, { scale: 1.5, duration: 0.3, ease: 'back.out(2.5)', immediateRender: false }, tGap);
+  tl.to(G, { scale: 1, duration: 0.3, ease: 'power2.inOut' }, tGap + 0.9);
+  P.on(gapLab, tGap, null); snd('blip', tGap);
+  P.on(A.el, tWho, null); snd('chime', tWho);
 
-  const tPlates = tGo + 1.7;                    // 镜头到站，两个人的牌子进场
-  const tJob = tPlates + 0.6;                   // 活儿出现在左边
-  const tJobOn = tJob + 1.3;                    // 活儿翻成深青：动身
-  const tFly = tJobOn + 0.5;                    // 起飞
-  const tLeft = T('i5', '从') + 0.2;            // 左边的牌子翻回白纸：活儿交出去了
-  const tRight = T('i6', '挪') + 0.15;           // 右边的牌子翻成深青：活儿到了这边
-  const tHideL = tRight + 1.7;                  // 左边的牌子收起
-  const tHideJob = tHideL + 1.2;                // 活儿那块收起
-  const tTwo = tHideJob + 0.15;                 // 空格标记与开关
-  const tSw = tTwo + 1.4;                       // 开关拨过去
-  const tRow = tSw + 1.1;                       // 带空格标记的那张记号牌亮起
-  const tHideR = tRow + 0.7;                    // 右边的牌子收起
-  const tHideTwo = tHideR + 0.3;                // 两样东西收起
-  const tChalk = T('i8');                       // 粉笔字
-  const tChalkO = T('i9') - 0.08;               // 收束句转成橙色
-  const tUnder = T('i9', '愿意') + 0.1;         // 粉笔下划线
+  P.out([A.el, B.el, TA.el, TB.el, gapLab, brA, labA, brB, labB], tSum, { stagger: 0.03, d: 0.22 });
+  snd('whoosh', tSum, 0.5);
+  P.in([PL, PR], tPl, { stagger: 0.15 }); snd('pop', tPl);
+  show(arrow, tPl + 0.45, { d: 0.25, y: 0 });
+  P.on(PL, tLeft, null); snd('blip', tLeft);
+  P.on(PR, tRight, null); snd('chime', tRight);
 
-  show(PL, tPlates, { d: 0.2, y: 0 }); show(PR, tPlates, { d: 0.2, y: 0 });
-  snd('pop', tPlates);
-  P.on(PL, tPlates, tLeft);                     // 左边这块先是深青：活儿现在在这边
-  show(JOB, tJob, { d: 0.2, y: 0 }); snd('pop', tJob);
-  P.on(JOB, tJobOn, null); snd('blip', tJobOn);
-  fromTo(JOB, tFly, { x: 0 }, { x: 1170, duration: (tRight - 0.1) - tFly, ease: 'power2.inOut' });
-  snd('whoosh', tFly, 0.5);
-  snd('blip', tLeft);                           // 左边翻回白纸（活儿交出去了）
-  P.on(PR, tRight, null); snd('pop', tRight);   // 右边翻成深青
-  hide(PL, tHideL, { y: 0, d: 0.15 }); snd('whoosh', tHideL, 0.5);
-  hide(JOB, tHideJob, { y: 0, d: 0.15 }); snd('whoosh', tHideJob, 0.5);
-
-  P.hot([ROW.el, sw], tTwo, { d: 0.2, hold: 0.3 }); snd('pop', tTwo);
-  show(lexLab, tTwo, { y: 0, d: 0.2 }); show(parLab, tTwo, { y: 0, d: 0.2 });
-  show(flagLab, tTwo + 0.1, { y: 0, d: 0.2 });
-  fromTo(swFace, tSw, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.inOut' });
-  fromTo(swKnob, tSw, { left: '20px' }, { left: (SWW - SWH + 20) + 'px', duration: 0.3, ease: 'power3.inOut' });
-  snd('tick', tSw);
-  P.on(ROW.tiles[1], tRow, null); snd('blip', tRow);   // 带空格标记的那张记号牌亮起
-  hide(PR, tHideR, { y: 0, d: 0.15 }); snd('whoosh', tHideR, 0.5);
-  hide(ROW.el, tHideTwo, { y: 0, d: 0.15 }); hide(sw, tHideTwo + 0.05, { y: 0, d: 0.15 });
-  hide(lexLab, tHideTwo, { y: 0, d: 0.15 }); hide(parLab, tHideTwo, { y: 0, d: 0.15 });
-  hide(flagLab, tHideTwo + 0.05, { y: 0, d: 0.15 });
-  snd('whoosh', tHideTwo, 0.5);
-
-  show(cA, tChalk, { d: 0.25, y: 0 }); snd('chime', tChalk);
-  show(cB, tChalk + 0.06, { d: 0.25, y: 0 }); show(cC, tChalk + 0.12, { d: 0.25, y: 0 });
-  keyed(cA).at(tChalkO, { cls: 'chalk o' });
-  keyed(cB).at(tChalkO, { cls: 'chalk o' });
-  keyed(cC).at(tChalkO, { cls: 'chalk o' });
-  snd('blip', tChalkO);
-  show(under, tUnder, { d: 0.2, y: 0 }); snd('tick', tUnder);
-
-  hide(card, tGo + 0.5, { y: 0, d: 0.15 });   // 规则卡留到镜头开始走才收：i3 说完时它还在屏上
-  // 换站：镜头走到第二块黑板
-  go(tGo, 1, 1.6);
-  tl.set(st0, { autoAlpha: 0 }, tGo + 1.7);
-  P.erase(st1, s.end - 1.4, 0.9);
+  P.erase(st0, s.end - 1.4, 0.9);
   P.home(s);
 
-  // ══ 吉祥物：站在代码条下面指那个空格；换站后跟着活儿从左边走到右边 ══
-  M.move(tIn - 0.15, 400, 955, { d: 0.9 });
-  M.look(tIn + 0.5, 400, 250);
-  M.point(tOut + 0.15, 335, 384);
-  M.point(tCard + 0.2, 780, 527);
-  M.face(tCardOn, 'determined');
-  M.pose(tAll - 0.1, 'rest', { d: 0.3 });
-  M.unpoint(tGo + 1.85);                          // 换站时先放下教鞭
-  M.move(tGo + 1.9, 330, 955, { d: 0.9 });
-  M.face(tGo + 2.0, 'normal');
-  M.pose(tJob + 0.2, 'think', { d: 0.3 });
-  M.point(tJob + 0.3, 380, 508);
-  M.unpoint(tFly - 0.1);
-  M.move(tFly + 0.2, 1250, 955, { d: (tRight - tFly) * 0.9 });
-  M.look(tLeft + 0.1, 380, 250);
-  M.point(tRight + 0.2, 1450, 509);
-  M.face(tRight + 0.1, 'happy');
-  M.unpoint(tRight + 1.2);
-  M.move(tTwo + 0.1, 700, 955, { d: 0.9 });
-  M.point(tTwo + 0.3, 494, 310);
-  M.point(tSw + 0.2, 970, 392);
-  M.face(tSw + 0.2, 'determined');
-  M.unpoint(tRow + 0.4);
-  M.move(tChalk - 0.1, 900, 955, { d: 0.9 });
-  M.point(tChalk + 0.25, 700, 519);
-  M.face(tChalkO, 'determined');
-  M.pose(tUnder + 0.2, 'present', { d: 0.4 });
+  // ══ 吉祥物：指那个空格，再指空格标记；最后站在两块牌子中间，左边指一下、右边指一下 ══
+  M.move(tIn - 0.1, 900, 955, { d: 0.85 });
+  M.point(T('i1', '空') + 0.3, gapX, 524);
+  M.emote(T('i1', '凭') + 0.1, 'q', { hold: 1.3 });
+  M.point(tFlag, gapX + 96, 546);
+  M.unpoint(tWho - 0.3);
+  M.pose(tWho + 0.15, 'present', { d: 0.3 });
+  M.move(tSum, 960, 955, { d: 0.8 });
+  M.point(tLeft + 0.1, 640, 500);
+  M.point(tRight + 0.1, 1280, 500);
 });

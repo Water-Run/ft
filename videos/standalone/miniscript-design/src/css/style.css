@@ -297,9 +297,9 @@ body { font-family: var(--sans); color: var(--ink); }
 .rel { position: relative; }
 .eraser { position: absolute; left: 0; top: 0; width: 170px; height: 480px; box-sizing: border-box; border: 5px solid #1b181b; border-radius: 16px; background: linear-gradient(90deg, #4a4a4a 0 34%, #d9a066 34% 100%); box-shadow: 0 12px 22px rgba(0, 0, 0, 0.4); }
 
-/* 吉祥物讲师：常驻层里的 SVG 分件角色 */
+/* 吉祥物讲师：常驻层里的角色（姿势表画在 canvas 上，教鞭、阴影、表情符号是叠在上下两层的 SVG） */
 .mascot { position: absolute; pointer-events: none; }
-.mascot .ms { display: block; width: 100%; height: 100%; }
+.mascot canvas { display: block; }
 
 /* 章节牌 */
 .plaque { position: absolute; display: flex; align-items: baseline; gap: 18px; padding: 10px 30px 12px; background: var(--paper); border: 3px solid var(--teal); border-bottom: 7px solid var(--accent); border-radius: 8px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25), 0 10px 16px rgba(0, 0, 0, 0.22); white-space: nowrap; }
@@ -354,7 +354,7 @@ body { font-family: var(--sans); color: var(--ink); }
 .term .err { color: #ff9a80; }
 
 /* 代码条里的记号：可以单独点亮、换成参数色；整条代码条可以换成警示色 */
-.strip .tk { display: block; border-radius: 8px; padding: 6px 8px; margin: -6px -8px; background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--base-bg, transparent)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--base-ink, var(--code))); }
+.strip .tk { display: block; border-radius: 8px; padding: 6px var(--tp, 8px); margin: -6px calc(var(--tp, 8px) * -1); background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--base-bg, transparent)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--base-ink, var(--code))); }
 .strip .tk.arg { --base-bg: var(--accent); --base-ink: var(--ink); }
 .strip.warn { --base-bg: #d2452f; --base-ink: #fff4ee; }
 

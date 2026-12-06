@@ -42,10 +42,13 @@
     if (o.fs) el.style.setProperty('--fs', o.fs + 'px');
     if (o.gap != null) el.style.gap = o.gap + 'px';
     if (o.gw) el.style.setProperty('--gw', o.gw + 'px');
+    if (o.tp) el.style.setProperty('--tp', o.tp + 'px');
   };
 
   // ── 代码条：一整行代码，行内的空格画成空格格 ──
   // 返回 { el, toks: [每个记号的 span], gaps: [每个空格格] }。o: { th, fs, gap, cls }
+  //   tp：记号底色左右各外扩多少像素（缺省 8，与内边距相等）。相邻记号的底色会互相压到对方的字框，
+  //   压盖检查按元素框算会报 COVER / EDGE；记号要紧贴的代码行用 { gap: 4, tp: 4 }：字距 4px，底色正好相接。
   P.strip = (parent, x, y, spec, o = {}) => {
     const el = h('div', 'strip' + (o.cls ? ' ' + o.cls : ''), parent); px(el, x, y); size(el, o);
     h('i', 'hl', el);
@@ -394,6 +397,14 @@
     return target;
   };
 
+  // P.in(目标, t, o)：成组淡入，元素出现时就是它本来的浅色，不翻色。o: { d 入场秒（缺省 0.25）, stagger 逐个错开秒（缺省 0）, y, x }
+  //   「讲到时点亮」在之后用 P.on(目标, t0, t1)：从 t0 起整组翻成深色并保持到 t1（t1 是这句话说完或下一件事开始的时刻）。
+  //   不要用 P.hot：出现时翻一下深色、0.3 秒后退回，观众看到的是闪。
+  P.in = (target, t, o = {}) => {
+    (Array.isArray(target) ? target : [target]).forEach((el, i) => show(el, t + i * (o.stagger || 0), { d: o.d || 0.25, y: o.y || 0, x: o.x || 0 }));
+    return target;
+  };
+
   // P.plate(父, x, y, w, h, cls)：一块底板，垫在一组元素下面；用 show(e, t, { d: 0.25, y: 0 }) / hide(e, t) 控制出现与收起。
   //   cls: 'term'（终端的深绿）、'paper'（白纸）。板子建好时不可见。
   P.plate = (parent, x, y, w, hh, cls) => {
@@ -470,13 +481,13 @@
     } else stage.style.left = (1920 * (k + 1)) + 'px';
     return stage;
   };
-  P.classroomCam = (cam, s, n = 1) => {
+  // o: { enter: false 不做进场横移（镜头从第一帧起就停在第一站，开场用）, exit: false 不做出场横移（最后一场用） }
+  P.classroomCam = (cam, s, n = 1, o = {}) => {
     const X = (k) => 2880 + 1920 * k, st = cam.st;
     const seg = (t, a, b, d, e) => tl.fromTo(st, { x: a, y: 540, z: 1, r: 0 }, { x: b, y: 540, z: 1, r: 0, duration: d, ease: e, immediateRender: true }, t);
-    seg(s.start, X(0) - 960, X(0), 1, 'power2.out');
-    seg(s.end - 1, X(n - 1), X(n - 1) + 960, 1, 'power2.in');
-    sfx('whoosh', s.start, { g: 0.45 }); sfx('whoosh', s.end - 1, { g: 0.45 });
-    if (window.M) { window.M.walk(s.start, 1, 1); window.M.walk(s.end - 1, 1, 1); }
+    if (o.enter !== false) { seg(s.start, X(0) - 960, X(0), 1, 'power2.out'); sfx('whoosh', s.start, { g: 0.45 }); if (window.M) window.M.walk(s.start, 1, 1); }
+    else seg(s.start, X(0), X(0), 0.01, 'none');
+    if (o.exit !== false) { seg(s.end - 1, X(n - 1), X(n - 1) + 960, 1, 'power2.in'); sfx('whoosh', s.end - 1, { g: 0.45 }); if (window.M) window.M.walk(s.end - 1, 1, 1); }
     const go = (t, k, d = 1.6) => { seg(t, X(k - 1), X(k), d, 'power2.inOut'); sfx('whoosh', t, { g: 0.6 }); if (window.M) window.M.walk(t, d, 1); };
     return { X, go };
   };
