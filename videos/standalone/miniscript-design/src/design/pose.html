@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>吉祥物姿势表（设计用）</title>
+<style>
+  html, body { margin: 0; background: #d0d0d0; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  #bg { position: absolute; inset: 0; background: #d0d0d0; }
+  #g { position: relative; display: grid; grid-template-columns: repeat(3, 640px); grid-template-rows: repeat(2, 540px); width: 1920px; height: 1080px; }
+  .cell { position: relative; overflow: hidden; border: 1px solid #b0b0b0; box-sizing: border-box; background: linear-gradient(#d0d0d0 0 420px, #002200 420px 500px, #d0d0d0 500px); }
+  .cell span { position: absolute; left: 14px; top: 10px; font: 22px sans-serif; color: #222; }
+  .mascot { position: absolute; }
+  .ms { display: block; width: 100%; height: 100%; }
+</style>
+<div id="stage">
+<div id="bg"></div>
+<div id="g"></div>
+</div>
+<script src="../js/mascot.js"></script>
+<script>
+  const X = 320, Y = 520;
+  const sets = {
+    1: [
+      ['正常', {}],
+      ['说话 + 教鞭', { open: 0.85, stick: 1, tx: X + 290, ty: Y - 420, lookX: 0.6, lookY: -0.5, lean: 3, headTilt: 4 }],
+      ['开心', { eHappy: 1, browY: -5, blush: 0.95, armL: 152, armR: -152, armLs: 1.12, armRs: 1.12, hop: 40, sy: 1.05, sx: 0.96, spark: 1 }],
+      ['惊讶', { eSurp: 1, browY: -13, mO: 1, mSmile: 0, blush: 0.2, earL: -14, earR: 14, ex: 1, armL: 60, armR: -60, lean: -4 }],
+      ['思考', { browTilt: -0.45, browY: -5, mSmile: 0, armR: 136, armRs: 0.78, lookX: 0.5, lookY: -0.8, headTilt: 8, q: 1 }],
+      ['眨眼 + 挥手', { eWink: 1, blush: 0.85, armR: -150, armRs: 1.12, headTilt: -6 }],
+    ],
+    2: [
+      ['走路', { lean: 7, hop: 22, footL: 13, footR: 0, armL: 32, armR: -48, tail: -9 }],
+      ['左手教鞭', { open: 0.5, stick: 1, tx: X - 300, ty: Y - 400, lookX: -0.7, lookY: -0.4, lean: -3, headTilt: -4 }],
+      ['难过 + 汗', { browTilt: -1, browY: 3, mSmile: 0, blush: 0.1, headTilt: -5, earL: -10, earR: 10, sweat: 1, armL: 10, armR: -10 }],
+      ['坚定', { browTilt: 1, browY: 5, armL: 44, armR: -44, armLs: 0.82, armRs: 0.82 }],
+      ['眨眼（闭眼）', { blink: 1, open: 0.4 }],
+      ['省略号', { dots: 1, mSmile: 0, lookX: -0.4, lookY: 0.3, browTilt: -0.3 }],
+    ],
+  };
+  const list = sets[new URLSearchParams(location.search).get('p') || '1'];
+  const g = document.getElementById('g');
+  for (const [name, p] of list) {
+    const c = document.createElement('div'); c.className = 'cell';
+    const s = document.createElement('span'); s.textContent = name; c.appendChild(s);
+    g.appendChild(c);
+    MASCOT.make(c, { params: { x: X, y: Y, s: 1, ...p } });
+  }
+  document.body.dataset.ready = '1';
+</script>

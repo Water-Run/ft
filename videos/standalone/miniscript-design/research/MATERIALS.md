@@ -18,13 +18,13 @@
 
 | 文件（`src/design/`） | 尺寸 | 是什么 | 出处与取得方式 | 许可与再分发依据 | 用在哪 |
 |---|---|---|---|---|---|
-| `minnie.png` | 256×256 | 官网首页的标志图（吉祥物） | `https://miniscript.org/img/Icon-flipped.png`，2026-12-05 下载 | 官网素材作讲解材料上屏（F16），不暗示所有者认可；权利属于作者，不随本仓库的 GPL 授出 | 开场 o11；各章右上角；结尾与片尾 |
-| `site-home.png` | 1280×1000 | 官网首页截图 | miniscript.org 首页，2026-12-05 抓取 HTML 后用无头 Chrome 渲染 | 同上 | 开场 o1 |
-| `site-cmdline.png` | 1280×1000 | 官网 `/cmdline/` 页截图 | 同上 | 同上 | 01 章 a1–a2 |
-| `manual-cover.png` | 1224×1584 | 手册封面（*MiniScript Manual* Version 2.0 第 1 页，2 倍渲染）：署名 Joe Strout、封面那句话 | `v2.0.0` 标签内 `docs/MiniScript-Manual.pdf`（SHA-256 前 16 位 `b38e11fce84a3416`），2026-12-06 用无头 Chrome 渲染 | `v2.0.0` 仓库 `LICENSE` 是 MIT，PDF 在仓库内 | 开场 o2、o12–o13 |
-| `manual-p06.png` | 1224×1584 | 手册第 6 页（Use of Parentheses），2 倍渲染 | 同上 | 同上 | 02 章 b4–b9 |
-| `doc-newinms2-p1.png` | 1224×1584 | `NewInMS2.pdf` 第 1 页，2 倍渲染 | `v2.0.0` 标签内 `docs/NewInMS2.pdf` | 同上 | 01 章 a2–a3 |
-| `doc-cmdline-p1.png` | 1224×1584 | `CommandLine.pdf` 第 1 页，2 倍渲染 | `v2.0.0` 标签内 `docs/CommandLine.pdf` | 同上 | 01 章 a2（备选） |
+| `minnie.png` | 256×256 | 官网首页的标志图（吉祥物） | `https://miniscript.org/img/Icon-flipped.png`，2026-12-05 下载 | 官网素材作讲解材料上屏（F16），不暗示所有者认可；权利属于作者，不随本仓库的 GPL 授出 | 开场 o9（与讲解角色并排对照）；片尾名单 |
+| `site-home.png` | 1280×1000 | 官网首页截图 | miniscript.org 首页，2026-12-05 抓取 HTML 后用无头 Chrome 渲染 | 同上 | 开场 o1（首页的标题区） |
+| `site-cmdline.png` | 1280×1000 | 官网 `/cmdline/` 页截图 | 同上 | 同上 | 03 章 e1 |
+| `manual-cover.png` | 1224×1584 | 手册封面（*MiniScript Manual* Version 2.0 第 1 页，2 倍渲染）：署名 Joe Strout、封面那句话 | `v2.0.0` 标签内 `docs/MiniScript-Manual.pdf`（SHA-256 前 16 位 `b38e11fce84a3416`），2026-12-06 用无头 Chrome 渲染 | `v2.0.0` 仓库 `LICENSE` 是 MIT，PDF 在仓库内 | 开场 o2–o4（封面、署名行、封面上那句话） |
+| `manual-p06.png` | 1224×1584 | 手册第 6 页（Use of Parentheses），2 倍渲染 | 同上 | 同上 | 01 章 a8–a9 |
+| `doc-newinms2-p1.png` | 1224×1584 | `NewInMS2.pdf` 第 1 页，2 倍渲染 | `v2.0.0` 标签内 `docs/NewInMS2.pdf` | 同上 | 第 7 稿不上屏（保留备查） |
+| `doc-cmdline-p1.png` | 1224×1584 | `CommandLine.pdf` 第 1 页，2 倍渲染 | `v2.0.0` 标签内 `docs/CommandLine.pdf` | 同上 | 第 7 稿不上屏（保留备查） |
 
 ## 权利结论与不可上屏的材料
 
@@ -46,3 +46,4 @@
 
   画面按方向 A「一段代码走到底」做，视觉系统不变；配乐按「八位机」方向写；配音用 `Chinese (Mandarin)_Unrestrained_Young_Man`。三个方向的关键帧与说明在 README「设计」。
 - 2026-12-06 会话原话：「在不少地方需要出现真实素材, 比如作者的照片等, 自己合适的获取组织」。据此补了上面「真实素材」一节：手册封面与第 6 页、两份官方文档首页、官网两个页面的截图与吉祥物标志上屏；作者照片没有可用来源（查证过程见「权利结论与不可上屏的材料」），改用手册封面上真实的作者署名行。
+- 2026-12-06 会话原话（看过预览 r2 之后）：「动画低级简陋还是PPT 小动物作为视觉引导贯穿整个画面完全没做到, 整个推导重做, 文案最好控制在3:30-4:30, 不要询问我自己修改, 到好的切入点. 是类似二次元动画的, 小动物讲解, 包括MiniScript手册等真实素材保留」。第三轮重做保留上表的真实素材：手册封面与第 6 页、官网两张截图、吉祥物标志上屏；两份官方文档首页不上屏（保留备查）。

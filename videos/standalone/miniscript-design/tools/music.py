@@ -7,7 +7,8 @@
 # 动机：
 #   ① 方波主奏短句——每小节八个音，落在八分音符的第 0/3/4/6/8/11/12/14 槽位，音高跟着和弦走（RIFF）。
 #   ②「空格动机」——D5、A4、F#4 三个音，第一个与第二个之间空出八分音符。全片的题眼是「一个空格改变程序的意思」，
-#      这个动机在开场（两行代码只差一个空格）、第 03 章的兑现处、结尾的结论处各出现一次；收束的和弦也是 D。
+#      这个动机在开场（o5 两行代码只差一个空格、o8 提问）、第 02 章的兑现处（c5）、第 03 章的分辨处（e15）、
+#      结尾（i7、i9）出现；收束的和弦也是 D。
 #
 # 配器（只用限带方波与三角波，与 dir_chip 同一套）：
 #   pad   铺底：三角波的低音长音（带低频分量）＋限带方波的和弦，慢起慢落，贯穿全片
@@ -16,15 +17,14 @@
 #   arp   十六分音符的琶音通道 ＋ 噪声点（最高处）
 #   fx    收束：逐个叠上去的 D 和弦
 #
-# 各章的进出（段落起止从 ctx["scenes"] 取，不写死秒数；句号用 cue 的 id 定位；按第 6 稿修订的九章）：
-#   open     引子，轻：低音减半、主奏只留两个音、铺底很淡；空格动机在 o7 先紧挨着出现一次，再空开一次，o10 再现
-#   size     主奏短句加满
-#   paren    维持，进入设计章
-#   space    十六分通道第一次出现（题眼的兑现，c12 起），章末收掉
-#   lexer    实现章开始，减配器：铺底、低音与稀疏的主奏
-#   parser   信息最密的一章：只留铺底与低音，主奏只在两个关键句（f8、f10）上出现
-#   vm       同 parser，主奏在 g1 与 g14
-#   end      收束：回到主奏与低音，空格动机在结论处（i10）再现
+# 各场的进出（段落起止从 ctx["scenes"] 取，不写死秒数；句号用 cue 的 id 定位；按第 7 稿的七场）：
+#   open     引子，轻：低音减半、主奏只留两个音、铺底很淡；空格动机在 o5「只差一个空格」先紧挨着出现一次，再空开一次，o8 提问时再现
+#   paren    主奏短句加满，进入设计章
+#   space    维持；十六分通道第一次出现（题眼的兑现，c5 起），章末收掉；空格动机在 c5
+#   parse    实现章，61.7 秒：e1–e4 减配器（铺底、低音与稀疏的主奏）；e5–e11 信息最密，只留铺底与低音，
+#            主奏只在三个关键句（e7、e11、e12）上出现；e12 起主奏回来、十六分通道再现，空格动机在 e15「那个空格」
+#   vm       只留铺底与低音，主奏在 g1 与 g5「42」
+#   end      收束：回到主奏与低音，空格动机在 i7「一个空格标记」与结论处 i9 再现
 #   credits  片尾：只剩铺底的一点余音，D 和弦在这里逐个叠上去
 #
 # 制作者听不到声音：出片前只看 kit/tools/audio.js 的数值自检，听感由人确认。
@@ -56,33 +56,37 @@ PAD_MID = 0.16                        # 铺底里方波和弦每个音的电平
 PAD_LEN = CHORD_LEN + 1.2             # 铺底每个和弦的长度：多留一段慢落，与下一个和弦交叠
 PAD_PAN = [0.15, 0.38, 0.62, 0.85]    # 铺底和弦四个音的声像
 
-# 每章的编排：低音、主奏、主奏槽位（None＝八个音全用）、铺底、手势、是否把和弦钉在 D 上
+# 每场的编排：低音、主奏、主奏槽位（None＝八个音全用）、铺底、手势、是否把和弦钉在 D 上
 PLAN = {
     "open":    dict(bass=0.55, lead=0.90, slots=(0, 4), pad=0.55, gest=0.90),
-    "size":    dict(bass=0.85, lead=1.00, slots=None,    pad=0.45, gest=0.80),
-    "paren":   dict(bass=0.95, lead=1.00, slots=None,    pad=0.45, gest=0.80),
+    "paren":   dict(bass=0.90, lead=1.00, slots=None,    pad=0.45, gest=0.80),
     "space":   dict(bass=0.95, lead=1.00, slots=None,    pad=0.45, gest=1.00),
-    "lexer":   dict(bass=0.70, lead=0.85, slots=(0, 3), pad=0.80, gest=0.85),
-    "parser":  dict(bass=0.70, lead=0.00, slots=None,    pad=0.85, gest=1.00),
+    "parse":   dict(bass=0.70, lead=0.85, slots=(0, 3), pad=0.80, gest=0.85),
     "vm":      dict(bass=0.70, lead=0.00, slots=None,    pad=0.85, gest=1.00),
     "end":     dict(bass=0.85, lead=1.00, slots=None,    pad=0.60, gest=1.00),
     "credits": dict(bass=0.00, lead=0.00, slots=None,    pad=0.08, gest=0.00, hold=0),
 }
 DEFAULT = dict(bass=0.60, lead=0.90, slots=None, pad=0.55, gest=0.80)
 
-# 十六分琶音通道与噪声点：句号 → (起始句号, 电平, 收尾渐弱秒数)
+# 场内换编排：场景 → [(起始句号, 覆盖项)]；从该句之后的第一小节起生效（后写的覆盖先写的）
+SPANS = {
+    "parse": [("e5", dict(lead=0.00, pad=0.85)), ("e12", dict(lead=0.85, slots=(0, 3), pad=0.70))],
+}
+
+# 十六分琶音通道与噪声点：场景 → (起始句号, 电平, 收尾渐弱秒数)
 ARP_SPAN = {
-    "space":   ("c12", 0.55, 2.0),    # 第 03 章的兑现处（c12「可见，这是省掉括号的代价」），先露一次头
+    "space":   ("c5", 0.55, 2.0),     # 第 02 章的兑现处（c5「这个空格让括号不再属于 print」），到章末
+    "parse":   ("e12", 0.45, 2.0),    # 第 03 章的收束处（e12「解析程序只好加一个开关」），到章末
 }
 
 # 手势：场景 → [(句号, 种类, 偏移秒)]；种类 phrase＝主奏短句的前半句，gap＝空格动机，tight＝空格动机但中间不空开
+# 偏移对准词：o5 的「只差一个空格」、o8 的「一个空格」、c5 的「这个空格」、e15 的「那个空格」、g5 的「42」、i7 的「一个空格标记」
 GESTURES = {
-    "open":   [("o7", "tight", 0.0), ("o7", "gap", 4 * EIGHTH), ("o10", "gap", 0.0)],   # 两行代码只差一个空格；一个空格就能改变意思
-    "lexer":  [("e1", "phrase", 0.0)],
-    "parser": [("f8", "phrase", 0.0), ("f10", "phrase", 0.0)],                          # 表表达不了；加一个开关
-    "vm":     [("g1", "phrase", 0.0), ("g14", "phrase", 0.0)],
-    "space":  [("c12", "gap", 0.0)],
-    "end":    [("i10", "gap", 0.0)],                                                   # 结论处
+    "open":   [("o5", "tight", 2.0 - 4 * EIGHTH), ("o5", "gap", 2.0), ("o8", "gap", 0.2)],
+    "space":  [("c5", "gap", 0.17)],
+    "parse":  [("e7", "phrase", 0.0), ("e11", "phrase", 0.0), ("e12", "phrase", 0.0), ("e15", "gap", 1.09)],
+    "vm":     [("g1", "phrase", 0.0), ("g5", "phrase", 1.41)],
+    "end":    [("i7", "gap", 1.12), ("i9", "gap", 0.16)],
 }
 
 hz = lambda m: 440.0 * 2 ** ((m - 69) / 12.0)
@@ -198,16 +202,25 @@ def compose(ctx):
         buf[0, i:j] += seg * np.sqrt(1.0 - pan)
         buf[1, i:j] += seg * np.sqrt(pan)
 
-    # ── 逐章铺层：铺底、低音、主奏短句 ──
+    def plan_for(sid, t):
+        pl = dict(PLAN.get(sid, DEFAULT))
+        for cue_id, over in SPANS.get(sid, ()):       # 场内换编排：从该句之后的第一小节起生效
+            c = cue_at.get(cue_id)
+            if c and t >= float(c["start"]) - 1e-6:
+                pl.update(over)
+        return pl
+
+    # ── 逐场铺层：铺底、低音、主奏短句 ──
     for s in scenes:
-        pl = PLAN.get(str(s.get("id", "")), DEFAULT)
+        sid = str(s.get("id", ""))
         t0 = float(s["start"]); t1 = float(s["end"])
         if t1 <= t0:
             continue
         nch = int(np.ceil((t1 - t0) / CHORD_LEN))
         for k in range(nch):
-            c = 0 if pl.get("hold") is not None else k % 4
             c0 = t0 + k * CHORD_LEN
+            pl = plan_for(sid, c0)
+            c = 0 if pl.get("hold") is not None else k % 4
             if pl["pad"] > 0 and (t1 - c0) >= 1.0:        # 铺底：贯穿全片；末章前一点不再起新的和弦
                 put(chip.pad(ROOT[c], PAD_LEN, "tri"), c0, pl["pad"] * PAD_LOW, 0.5)
                 for i, m in enumerate(CHORD[c]):

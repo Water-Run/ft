@@ -344,7 +344,8 @@
   //
   // P.on(目标, t0, t1, o)：把一组元素同时翻成「点亮」的样子（缺省深青底白字），给了 t1 就在 t1 同时退回。
   //   目标：元素或元素数组。o: { d 入场秒（缺省 0.2）, out 退场秒（缺省 0.25）,
-  //   cls: 'k-lit'（深色元素上翻成浅底绿字）| 'k-term'（翻成终端的深绿） }
+  //   cls: 'k-lit'（深色元素上翻成浅底绿字）| 'k-term'（翻成终端的深绿）| 'k-err'（翻成暗红） }
+  //   cls 只在这一段生效的时候才在元素上（同一个元素先后用不同样式点亮时互不干扰）。
   //   亮多少由帧函数按 t 直接算出，写进元素的 --k；同一个元素可以点亮多次，任意时刻的画面只由 t 决定。
   //   哪些部件会跟着 --k 变色，见 css/style.css 里带 --k 的规则；自己写的元素要加一条这样的规则。
   //   实测（960×540 预览、裁掉字幕条）：浅色牌翻成深青，整块的变化量约 1.74e-4‰ × 面积（1080p 平方像素）；
@@ -363,17 +364,19 @@
         if (v > k) k = v;
       }
       el.style.setProperty('--k', k.toFixed(3));
+      // 点亮样式：只要有一段用它的正在生效，这个类就在（同一个类先后用两段时，后一段不会把前一段的类摘掉）
+      if (el._clsN !== el._on.length) { el._cls = [...new Set(el._on.map((p) => p.cls).filter(Boolean))]; el._clsN = el._on.length; }
+      for (const c of el._cls) el.classList.toggle(c, el._on.some((p) => p.cls === c && t > p.t0 && (p.t1 == null || t < p.t1 + p.out)));
     });
   };
   P.on = (target, t0, t1, o = {}) => {
     for (const el of Array.isArray(target) ? target : [target]) {
       if (!el._on) { el._on = []; onFrame(el); }
-      if (o.cls) el.classList.add(o.cls);
       const z = t1 == null ? null : t1;
-      // 紧接着上一段（上一段刚退、这一段就亮）：并成一段，中间不闪一下
-      const prev = el._on.find((p) => p.t1 != null && Math.abs(p.t1 - t0) < 1e-6);
+      // 紧接着上一段（上一段刚退、这一段就亮，样式也相同）：并成一段，中间不闪一下
+      const prev = el._on.find((p) => p.t1 != null && Math.abs(p.t1 - t0) < 1e-6 && (p.cls || '') === (o.cls || ''));
       if (prev) prev.t1 = z;
-      else el._on.push({ t0, t1: z, d: o.d || 0.2, out: o.out || 0.25 });
+      else el._on.push({ t0, t1: z, d: o.d || 0.2, out: o.out || 0.25, cls: o.cls || '' });
     }
     return target;
   };
@@ -430,6 +433,113 @@
     if (o.gloss) el.dataset.gloss = o.gloss;
     el.dataset.name = '释义板 ' + term;
     return { el, t, d, extra };
+  };
+
+  // ── 课堂（r3）：墙面、地面、一排黑板；镜头一站一块黑板 ──
+  // 场景开头四行：
+  //   const world = P.classroom(root, 2);                 // 两站：左右各多一块空黑板（走来的路与要去的路）
+  //   const cam = makeCamera(world);                      // 镜头（场景文件里必须字面写出 makeCamera(）
+  //   const { X, go } = P.classroomCam(cam, s, 2);        // 进场、出场横移；go(t, k, d) 换到第 k 站
+  //   const st0 = P.station(h('div', 'cl-stage', world), 0), st1 = P.station(h('div', 'cl-stage', world), 1);
+  // 镜头第 k 站停在世界坐标 X(k) = 2880 + 1920k（y 恒为 540，不缩放），所以 stage 里用屏幕坐标摆内容。
+  // 两场交界处看到的都是同一种画面（两块空黑板中间的墙缝），硬切看不出来。
+  // 吉祥物：全场一只，放在常驻层（window.M）。每场结束前调用 P.home(s) 让它回到 x=960，
+  // P.classroomCam 会让它在进场、出场横移时原地走，下一场就从 x=960 接着走。
+  P.classroom = (root, n = 1) => {
+    const W = 1920 * (n + 2);
+    const world = h('div', 'world cl-world', root); world.style.width = W + 'px';
+    const wall = h('div', 'cl-wall', world); wall.style.width = W + 'px';
+    const floor = h('div', 'cl-floor', world); floor.style.width = W + 'px';
+    const faces = [];
+    for (let j = 0; j < n + 2; j++) {
+      const b = h('div', 'cl-board', world); px(b, 60 + 1920 * j, 132, 1800, 526);
+      faces.push(h('div', 'cl-face', b)); h('div', 'cl-tray', b);
+    }
+    world._faces = faces;                      // 第 k 站的板面是 faces[k + 1]
+    return world;
+  };
+  // 站：把 stage 挂进第 k 块黑板的板面里（板面是板书的底：检查工具把「字压在底上」当正常，板擦擦过的地方不再算压盖），
+  // 再挪到它在世界里的原位置（屏幕坐标 0..1920 × 0..1080，镜头第 k 站正对着它）。
+  P.station = (stage, k) => {
+    const world = stage.parentElement, face = world._faces && world._faces[k + 1];
+    if (face) {
+      const board = face.parentElement;
+      face.appendChild(stage);
+      stage.style.left = (1920 * (k + 1) - board.offsetLeft - face.offsetLeft) + 'px';
+      stage.style.top = (-board.offsetTop - face.offsetTop) + 'px';
+    } else stage.style.left = (1920 * (k + 1)) + 'px';
+    return stage;
+  };
+  P.classroomCam = (cam, s, n = 1) => {
+    const X = (k) => 2880 + 1920 * k, st = cam.st;
+    const seg = (t, a, b, d, e) => tl.fromTo(st, { x: a, y: 540, z: 1, r: 0 }, { x: b, y: 540, z: 1, r: 0, duration: d, ease: e, immediateRender: true }, t);
+    seg(s.start, X(0) - 960, X(0), 1, 'power2.out');
+    seg(s.end - 1, X(n - 1), X(n - 1) + 960, 1, 'power2.in');
+    sfx('whoosh', s.start, { g: 0.45 }); sfx('whoosh', s.end - 1, { g: 0.45 });
+    if (window.M) { window.M.walk(s.start, 1, 1); window.M.walk(s.end - 1, 1, 1); }
+    const go = (t, k, d = 1.6) => { seg(t, X(k - 1), X(k), d, 'power2.inOut'); sfx('whoosh', t, { g: 0.6 }); if (window.M) window.M.walk(t, d, 1); };
+    return { X, go };
+  };
+  // 吉祥物回位：收教鞭、放下手、走回 x（缺省 960）。每场结束前调用，下一场从 x=960 接着走
+  P.home = (s, x = 960) => {
+    const M = window.M, t = s.end - 1.5;
+    if (!M) return;
+    M.unpoint(t, { d: 0.25 }); M.pose(t, 'rest', { d: 0.3 }); M.face(t + 0.1, 'normal');
+    M.move(t + 0.1, x, 955, { d: 0.9 });
+  };
+
+  // 章节牌：挂在黑板上方墙面的一块牌子，落下时带一声 thud
+  P.plaque = (parent, chap, t) => {
+    const e = h('div', 'plaque', parent, '<span class="num">' + esc(chap[0]) + '</span><span class="ttl">' + esc(chap[1]) + '</span>');
+    px(e, 78, 36);
+    fromTo(e, { autoAlpha: 0, y: -110 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'bounce.out', immediateRender: true }, t);
+    sfx('thud', t + 0.18, { g: 0.6 });
+    return e;
+  };
+  // 快进：0.14 秒内出现（像素静止检查量得出），用于小元素；带一声 pop
+  P.pop = (e, t, o = {}) => {
+    tl.fromTo(e, { autoAlpha: 0, scale: o.s || 1.12 }, { autoAlpha: 1, scale: 1, duration: o.d || 0.14, ease: 'power2.out', immediateRender: true }, t);
+    if (o.sfx !== false) sfx('pop', t, { g: o.g != null ? o.g : 0.5 });
+    return e;
+  };
+  // 粉笔字：直接写在黑板上的字。cls: 'g' 绿、'o' 橙、'sm' 小、'mono' 等宽
+  P.chalk = (parent, x, y, html, cls) => { const e = h('div', 'chalk' + (cls ? ' ' + cls : ''), parent, html); px(e, x, y); return e; };
+  // 粉笔框：cls: 'acc' 橙色、'dash' 虚线
+  P.box = (parent, x, y, w, hh, cls) => { const e = h('div', 'cbox' + (cls ? ' ' + cls : ''), parent); px(e, x, y, w, hh); return e; };
+
+  // 真实素材的纸片：按原图像素裁切后铺进 (w × h) 的框里，下沿写出处
+  // o: { src, size: [原图宽, 原图高], crop: [sx, sy, sw, sh], credit, rot, contain }
+  P.card = (parent, x, y, w, hh, o) => {
+    const e = h('div', 'card', parent); px(e, x, y, w, hh);
+    const inn = h('div', 'card-in', e); if (o.rot) inn.style.setProperty('--rot', o.rot + 'deg');
+    const ih = hh - 42, k = (o.contain ? Math.min : Math.max)(w / o.crop[2], ih / o.crop[3]);
+    const im = h('div', 'card-img', inn); im.style.height = ih + 'px';
+    im.style.backgroundImage = 'url(' + o.src + ')';
+    im.style.backgroundSize = (o.size[0] * k).toFixed(1) + 'px ' + (o.size[1] * k).toFixed(1) + 'px';
+    im.style.backgroundPosition = (-o.crop[0] * k).toFixed(1) + 'px ' + (-o.crop[1] * k).toFixed(1) + 'px';
+    h('div', 'src', inn, esc(o.credit || ''));
+    h('i', 'pin', e);
+    const pre = new Image(); window.PENDING = window.PENDING || [];
+    window.PENDING.push(new Promise((res) => { pre.onload = res; pre.onerror = res; })); pre.src = o.src;
+    e.dataset.name = '素材 ' + (o.credit || o.src);
+    return e;
+  };
+
+  // 板擦：从右向左扫过，把 stage 里的内容擦掉（裁剪跟着板擦走），扫完黑板是空的
+  P.erase = (stage, t, d = 0.9) => {
+    const er = h('div', 'eraser', stage);
+    const st = { x: 1842 };
+    tl.fromTo(st, { x: 2012 }, { x: 0, duration: d, ease: 'power2.inOut', immediateRender: true }, t);
+    tl.fromTo(er, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06, immediateRender: true }, t - 0.08);
+    tl.set(er, { autoAlpha: 0 }, t + d);
+    tl.set(stage, { autoAlpha: 0 }, t + d);
+    sfx('whoosh', t, { g: 0.5 });
+    F(() => {
+      const x = st.x;
+      er.style.transform = 'translate(' + (x - 170).toFixed(1) + 'px,' + (156 + 8 * Math.sin(x / 90)).toFixed(1) + 'px)';   // 板擦的右缘就是擦除线
+      stage.style.clipPath = 'inset(-60px ' + Math.max(0, 1920 - x).toFixed(1) + 'px -60px -60px)';
+    });
+    return er;
   };
 
   window.P = P;

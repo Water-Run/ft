@@ -229,7 +229,7 @@ body { font-family: var(--sans); color: var(--ink); }
 :root { --k: 0; --on-bg: var(--teal); --on-ink: #ffffff; }
 .k-lit { --on-bg: var(--paper); --on-ink: var(--code); }
 .k-term { --on-bg: var(--term-bg); --on-ink: var(--term); }
-.tile, .strip { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--code-bg)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--code)); }
+.tile, .strip { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--base-bg, var(--code-bg))); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--base-ink, var(--code))); }
 .tile.w { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), #ffffff); }
 .tile.eol { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), transparent); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--mute)); }
 .node { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), #ffffff); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--code)); }
@@ -286,3 +286,75 @@ body { font-family: var(--sans); color: var(--ink); }
 .credit-row { break-inside: avoid; margin-bottom: 30px; }
 .credit-row .k { font-size: 28px; line-height: 1.3; color: var(--mute); }
 .credit-row .v { font-size: 38px; line-height: 1.3; font-weight: 500; color: var(--ink); }
+
+/* ── 课堂（r3）：墙面、地面、黑板、粉笔槽 ── */
+.cl-wall { position: absolute; left: 0; top: 0; height: 880px; background: var(--desk); }
+.cl-floor { position: absolute; left: 0; top: 880px; height: 200px; box-sizing: border-box; border-top: 12px solid #a8a8a8; background: #c2c2c2; }
+.cl-board { position: absolute; background: var(--edge); border-radius: 10px; box-shadow: 0 6px 0 #6c6c6c, 0 16px 28px rgba(40, 40, 40, 0.28); }
+.cl-face { position: absolute; left: 18px; top: 18px; right: 18px; bottom: 18px; background: var(--term-bg); border-radius: 4px; box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.4); }
+.cl-tray { position: absolute; left: 40px; right: 40px; bottom: -22px; height: 22px; background: var(--accent); border-radius: 0 0 8px 8px; box-shadow: 0 3px 0 #c96a22; }
+.cl-stage { position: absolute; top: 0; width: 1920px; height: 1080px; }
+.rel { position: relative; }
+.eraser { position: absolute; left: 0; top: 0; width: 170px; height: 480px; box-sizing: border-box; border: 5px solid #1b181b; border-radius: 16px; background: linear-gradient(90deg, #4a4a4a 0 34%, #d9a066 34% 100%); box-shadow: 0 12px 22px rgba(0, 0, 0, 0.4); }
+
+/* 吉祥物讲师：常驻层里的 SVG 分件角色 */
+.mascot { position: absolute; pointer-events: none; }
+.mascot .ms { display: block; width: 100%; height: 100%; }
+
+/* 章节牌 */
+.plaque { position: absolute; display: flex; align-items: baseline; gap: 18px; padding: 10px 30px 12px; background: var(--paper); border: 3px solid var(--teal); border-bottom: 7px solid var(--accent); border-radius: 8px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25), 0 10px 16px rgba(0, 0, 0, 0.22); white-space: nowrap; }
+.plaque .num { font-family: var(--serif); font-weight: 700; font-size: 46px; line-height: 1; color: var(--accent); }
+.plaque .ttl { font-family: var(--serif); font-weight: 700; font-size: 46px; line-height: 1; color: var(--teal); }
+
+/* 粉笔字与粉笔框 */
+.chalk { position: absolute; font-size: 40px; line-height: 1.25; font-weight: 700; color: #eef3e6; white-space: nowrap; }
+.chalk.g { color: #9fe39f; }
+.chalk.o { color: var(--accent); }
+.chalk.sm { font-size: 30px; font-weight: 500; }
+.chalk.mono { font-family: var(--mono); }
+.cbox { position: absolute; box-sizing: border-box; border: 5px solid #eef3e6; border-radius: 12px; }
+.cbox.acc { border-color: var(--accent); }
+.cbox.dash { border-style: dashed; border-color: #9fe39f; }
+
+/* 真实素材的纸片 */
+.card { position: absolute; }
+.card-in { position: absolute; inset: 0; box-sizing: border-box; padding: 8px 8px 0; background: #ffffff; border-radius: 4px; box-shadow: 0 3px 0 #bdbdbd, 0 14px 22px rgba(0, 0, 0, 0.4); transform: rotate(var(--rot, 0deg)); overflow: hidden; }
+.card-img { background-repeat: no-repeat; }
+.card .src { position: static; font-size: 22px; line-height: 34px; text-align: center; color: var(--mute); }
+.card .pin { position: absolute; left: 50%; top: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--accent); box-shadow: 0 2px 0 #c96a22; }
+
+/* 黑板上的配色：没有底色的文字、线条换成粉笔色 */
+.cl-stage .lab { color: #9fe39f; }
+.cl-stage .lab.plain { color: #eef3e6; }
+.cl-stage .lab.mute, .cl-stage .lab small { color: #a9c2a9; }
+.cl-stage .lab.acc { color: var(--ink); }
+.cl-stage .plate .lab, .cl-stage .plate .lab.plain { color: var(--ink); }
+/* 白纸底板：讲到它时整块翻成深青，板上的标签跟着变白 */
+.plate.paper { background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--paper)); }
+.cl-stage .plate.paper .lab, .cl-stage .plate.paper .lab.plain { color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--ink)); }
+.cl-stage .brk { border-color: #9fe39f; }
+.cl-stage .brk.acc { border-color: var(--accent); }
+.cl-stage .note, .cl-stage .src, .cl-stage .legend, .cl-stage .quote.cn { color: #a9c2a9; }
+.cl-stage .note b { color: #eef3e6; }
+.cl-stage .cmp, .cl-stage .meter .val { color: #eef3e6; }
+.cl-stage .harrow, .cl-stage .varrow { background: #9fe39f; }
+.cl-stage .harrow::after { border-left-color: #9fe39f; }
+.cl-stage .varrow::after { border-top-color: #9fe39f; }
+.cl-stage .harrow.acc, .cl-stage .varrow.acc { background: var(--accent); }
+.cl-stage .harrow.acc::after { border-left-color: var(--accent); }
+.cl-stage .varrow.acc::after { border-top-color: var(--accent); }
+.cl-stage .bar .addr { color: #a9c2a9; }
+.cl-stage .bar .mn { color: #eef3e6; }
+.cl-stage .term { box-shadow: 0 0 0 4px #2f7a2f, var(--lift-dark); }
+.cl-stage .plate { box-shadow: 0 0 0 4px #9fe39f, var(--lift-dark); }
+.cl-stage .tile.eol { border-color: #a9c2a9; color: #a9c2a9; }
+
+/* 报错：终端板整块翻成暗红 */
+.k-err { --on-bg: #8a1f14; --on-ink: #ffe1d6; }
+.term .err { color: #ff9a80; }
+
+/* 代码条里的记号：可以单独点亮、换成参数色；整条代码条可以换成警示色 */
+.strip .tk { display: block; border-radius: 8px; padding: 6px 8px; margin: -6px -8px; background: color-mix(in srgb, var(--on-bg) calc(var(--k) * 100%), var(--base-bg, transparent)); color: color-mix(in srgb, var(--on-ink) calc(var(--k) * 100%), var(--base-ink, var(--code))); }
+.strip .tk.arg { --base-bg: var(--accent); --base-ink: var(--ink); }
+.strip.warn { --base-bg: #d2452f; --base-ink: #fff4ee; }
+
