@@ -104,8 +104,8 @@ scene('origin', ({ root, s, c0 }) => {
   my.innerHTML = `<div><div style="font-size:40px;font-weight:800">MySQL</div><div style="font-size:28px;color:${C.dusk30};margin-top:8px;font-weight:500">访问记录</div></div>`;
   const tMy = T('r6', 'MySQL');
   wipe(my, tMy - 0.2, { dir: 'b', d: 0.5 });
-  my.querySelector('div > div:last-child').style.cssText += ';color:#ffffff;font-weight:700';
   tl.fromTo(my, { backgroundColor: C.red }, { backgroundColor: C.dusk, duration: 1.4, immediateRender: false }, tMy + 0.3);
+  P.litText(tl, [[my, C.white], [my.lastElementChild.lastElementChild, C.dusk30]], tMy + 0.3, C.red, C.dusk, 1.4);   // 红底上白字、浅灰字都读不出来：亮起的这一段换深色字（原先那句静态改色的选择器选到了外层 div，从未生效）
   const pipe = P.line(ov, `M636 ${STAGE_Y + 235} L 504 ${STAGE_Y + 235}`, 'mute', { w: 3, arrow: true });
   arrowIn(pipe, tMy, 0.5);
   // 追加：一条记录从网站流进 MySQL
@@ -357,7 +357,7 @@ scene('origin', ({ root, s, c0 }) => {
   g1.innerHTML = `<div><div style="font-size:36px;font-weight:800">GitHub</div><div style="font-size:28px;color:${C.dusk30};font-weight:500;margin-top:6px">Resque：基于 Redis 的后台任务库</div></div>`;
   const g2 = P.blk(world, 'dark', 1220, STAGE_Y + 160, 520, 150, '', 30);
   g2.innerHTML = `<div><div style="font-size:36px;font-weight:800">Instagram</div><div style="font-size:28px;color:${C.dusk30};font-weight:500;margin-top:6px">主信息流建在 Redis 上</div></div>`;
-  const vm = P.blk(world, 'line', 660, STAGE_Y + 160, 460, 150, '', 30);   // 这一句只有它：先居中、放大；GitHub 与 Instagram 进场时缩回原大小，三张卡按时间顺序排（连线不交叉）
+  const vm = P.blk(world, 'line', 720, STAGE_Y + 160, 460, 150, '', 30);   // 这一句只有它：先居中、放大；GitHub 与 Instagram 进场时缩回原大小，三张卡按时间顺序排（连线不交叉）
   vm.innerHTML = `<div><div style="font-size:36px;font-weight:800">VMware</div><div style="font-size:28px;color:${C.dusk30};font-weight:500;margin-top:6px">2010 · 全职开发</div></div>`;
   vm.style.background = C.redDeep; vm.querySelectorAll('div')[2].style.cssText += ';color:#ffffff;font-weight:700';
   gsap.set(vm, { scale: 1.25 });
@@ -365,9 +365,9 @@ scene('origin', ({ root, s, c0 }) => {
   tl.to(vm, { scale: 1.36, duration: 0.16, ease: 'power2.out' }, T('r26', '全职')); tl.to(vm, { scale: 1.25, duration: 0.4, ease: 'power2.inOut' }, T('r26', '全职') + 0.16); sfx('pop', T('r26', '全职'), { g: 0.4 });
   slide(vm, tV, { y: 40 }); slide(g1, tGh, { y: 40 }); slide(g2, T('r25', 'Instagram'), { y: 40 });
   to(vm, tGh - 0.5, { scale: 1, duration: 0.6, ease: 'power2.inOut' });
-  const home = P.txt(world, 660, STAGE_Y + 350, '照旧在西西里的家里写代码', 'nw', `font-size:28px;color:${C.dusk30}`); show(home, T('r26', '全职') + 0.8, { y: 8 });
+  const home = P.txt(world, 720, STAGE_Y + 350, '照旧在西西里的家里写代码', 'nw', `font-size:28px;color:${C.dusk30}`); show(home, T('r26', '全职') + 0.8, { y: 8 });
   // 轴上的三个点到三张卡：同族弧线，各自绕开轴下的年份与事件名；卡片落位后依次画出（GitHub → VMware → Instagram）
-  [[ax(2009, 11), `M${ax(2009, 11)} ${AY + 12} C 980 186, 820 270, 390 ${STAGE_Y + 156}`, tGh + 0.4], [ax(2010, 3), `M${ax(2010, 3)} ${AY + 12} C 1010 ${AY + 12}, 940 270, 920 ${STAGE_Y + 156}`, tGh + 0.7], [ax(2011, 11), `M${ax(2011, 11)} ${AY + 12} C 1600 190, 1530 280, 1480 ${STAGE_Y + 156}`, T('r25', 'Instagram') + 0.45]].forEach(([, d, t]) => { const ln = P.line(ov, d, 'mute', { w: 2 }); draw(ln, t, 0.5); });
+  [[ax(2009, 11), `M${ax(2009, 11)} ${AY + 12} C 980 186, 820 270, 390 ${STAGE_Y + 156}`, tGh + 0.4], [ax(2010, 3), `M${ax(2010, 3)} ${AY + 12} C 1010 ${AY + 12}, 970 270, 950 ${STAGE_Y + 156}`, tGh + 0.7], [ax(2011, 11), `M${ax(2011, 11)} ${AY + 12} C 1600 190, 1530 280, 1480 ${STAGE_Y + 156}`, T('r25', 'Instagram') + 0.45]].forEach(([, d, t]) => { const ln = P.line(ov, d, 'mute', { w: 2 }); draw(ln, t, 0.5); });
   const now = P.txt(world, 160, STAGE_Y + 420, '用的人越来越多', 'nw', `font-size:30px;color:${C.dusk10};font-weight:600`);
   show(now, T('r25', 'Instagram') + 1.7, { y: 10 });
 

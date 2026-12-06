@@ -112,6 +112,43 @@ P.ring = (parent, cx, cy, r, color = C.red, w = 3) => P.box(parent, cx - r, cy -
 // 同一只方框，画在 SVG 叠加层里（压在内存板之上）：cx, cy 为格子中心，r 为半边长
 P.ringSvg = (ov, cx, cy, r, color = 'red', w = 3) => P.line(ov, `M${cx - r} ${cy - r} h${2 * r} v${2 * r} h${-2 * r} Z`, color, { w });
 
+// 亮色高亮期间这块不压暗：litText 登记的块在这段时间里从退淡层上挖出来（见 spotResolve）
+const LITQ = [];
+const SPOT = { PAD: 12, FADE: 0.35, DIM: 0.36 };
+// 亮色高亮里的字：底色从亮色退回深色（或反过来）的那一段，浅色字压在亮底上读不出来。
+// 字色跟着底色走三档：亮的一侧用深色（midnight），中间用白，原字色够读（≥4.5:1）时换回原字色。
+// 每一档的切换时刻按底色补间实际走过的颜色算（深色与白打平处、原字色够读处），不写死秒数。
+// els：[[元素, 原来的字色], …]——块里自带字色的子元素也要列进来。from/to/dur：底色补间的起止色与时长；
+// 起止色可以是 rgba（底色本身带透明度时），按 under 垫的底色合成后再算。
+// 高亮的这一段里这块不压暗（退淡层会把亮底和字一起压暗，换色瞬间只剩 3:1 左右）。
+// liftTo：这块不压暗到什么时候（默认到补间结束）。底色补间结束后还停在亮色上、压暗后又读不出来时（变红），把它拉长到亮色结束。
+P.litText = (tl, els, t, from, to, dur, easeName = 'power3.out', under = C.midnight, liftTo = t + dur) => {
+  const hex3 = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const U = hex3(under);
+  const rgb = (h) => { if (h[0] === '#') return hex3(h); const m = h.match(/[\d.]+/g).map(Number), al = m.length > 3 ? m[3] : 1; return m.slice(0, 3).map((x, i) => x * al + U[i] * (1 - al)); };
+  const lum = (c) => { const v = c.map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4))); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const a = rgb(from), b = rgb(to), mid = rgb(C.midnight), ef = gsap.parseEase(easeName);
+  const bg = (u) => { const p = ef(u); return a.map((x, i) => x + (b[i] - x) * p); };
+  const bright = lum(a) > lum(b);
+  const root = (f) => { if (f(0) * f(1) >= 0) return null; const s = f(0) > 0 ? 1 : -1; let lo = 0, hi = 1; for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; if (f(m) * s > 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+  for (const [el, col] of els) {
+    const c = rgb(col), w = rgb(C.white);
+    const uTie = root((u) => ratio(mid, bg(u)) - ratio(w, bg(u)));     // 深色字与白字打平的时刻
+    const uCol = root((u) => ratio(c, bg(u)) - 4.5);                   // 原字色够读（4.5:1）的分界
+    if (bright) {
+      tl.set(el, { color: C.midnight }, t);
+      if (uTie != null) tl.set(el, { color: C.white }, t + dur * uTie);
+      if (col !== C.white && uTie != null && uCol != null && uCol > uTie + 1e-4) tl.set(el, { color: col }, t + dur * uCol);
+    } else {
+      tl.set(el, { color: col }, t);
+      if (col !== C.white && uTie != null && uCol != null && uCol < uTie - 1e-4) tl.set(el, { color: C.white }, t + dur * uCol);
+      if (uTie != null) tl.set(el, { color: C.midnight }, t + dur * uTie);
+    }
+  }
+  LITQ.push({ el: els[0][0], t0: t - SPOT.FADE, t1: liftTo });   // 高亮期间这块不压暗
+};
+
 // 焦点：旁白讲到哪一块，画面上其余的内容退淡（经验规则 F29「暂时不讲的部分退淡」），讲到的那一块保持原样。不加底板、不画框。
 // steps：[[时刻, [x, y, w, h] | null], …]。矩形只是「指哪一块」的提示：所有场景建好之后，把时间线拨到这一步的几个时刻，
 // 取中心落在提示框里、此刻真正看得见的元素作焦点；这一步里新出现的元素也算焦点（不让刚进场的东西一出来就是暗的）。
@@ -135,9 +172,12 @@ P.spot = (world, steps) => {
   SPOTQ.push({ world, st });
 };
 function spotResolve() {
-  const PAD = 12, FADE = 0.35, DIM = 0.36;
+  const { PAD, FADE, DIM } = SPOT;
+  const STAGE = document.getElementById('stage');
   const opaque = (c) => c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c);
-  for (const { world, st } of SPOTQ) {
+  // 先量候选：帧函数还没跑过，各章都在前台，量得出大小（下面每一步的 sync 会把别的章设成 display:none）
+  const CANDS = SPOTQ.map(({ world }) => {
+    for (let n = world; n && n !== STAGE; n = n.parentElement) if (n.style.display === 'none') n.style.display = '';
     const cands = [];
     for (const e of world.querySelectorAll('*')) {
       if (!(e instanceof HTMLElement)) continue;
@@ -149,6 +189,10 @@ function spotResolve() {
       if (b.w < 2 || b.h < 2 || b.w > 1800) continue;
       cands.push({ e, b, text: own, deco });
     }
+    return cands;
+  });
+  for (let qi = 0; qi < SPOTQ.length; qi++) {
+    const { world, st } = SPOTQ[qi], cands = CANDS[qi];
     // 只读 GSAP 写在元素上的行内样式，不调 getComputedStyle（拨一次时间线就整页重算样式，会很慢）
     const seen = (e) => {
       let a = 1;
@@ -160,10 +204,16 @@ function spotResolve() {
       return a > 0.3;
     };
     // 此刻的位置：布局位置加上沿途各层的 GSAP 位移
-    const at = (c) => {
+    const at = (c, fresh) => {
+      if (fresh) c.b = box(c.e);   // F() 会换文本（数字滚动、关键帧内容、打字机），有时也改 left/top：此刻重新量
       let dx = 0, dy = 0;
       for (let n = c.e; n && n !== world; n = n.parentElement) { dx += +gsap.getProperty(n, 'x') || 0; dy += +gsap.getProperty(n, 'y') || 0; }
       return { x: c.b.x + dx, y: c.b.y + dy, r: c.b.r + dx, b: c.b.b + dy };
+    };
+    // 拨到 t 并跑一遍帧函数（与 window.seek 一样），再保证本章此刻量得出布局（帧函数把别的章设成 display:none）
+    const sync = (t) => {
+      tl.time(t, false); for (const fn of FF) fn(t);
+      for (let n = world; n && n !== STAGE; n = n.parentElement) if (n.style.display === 'none') n.style.display = '';
     };
     const hit = (a, b) => a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b;
     const inside = (p, a) => p.x >= a.x - 2 && p.r <= a.r + 2 && p.y >= a.y - 2 && p.b <= a.b + 2;
@@ -172,24 +222,26 @@ function spotResolve() {
       const t0 = s[0], t1 = st[i + 1] ? st[i + 1][0] : t0 + 4;
       const ts = t1 - t0 < 1.2 ? [t0 + Math.min(0.5, (t1 - t0) / 2)] : [t0 + 0.4, (t0 + t1) / 2, t1 - 0.3];
       const [x, y, w, hh] = s[1], R = { x, y, r: x + w, b: y + hh };
-      const holes = new Map(), others = [];
+      const holes = new Map(), others = [], dimAll = [];
       const add = (c, r) => { const u = holes.get(c); holes.set(c, u ? { x: Math.min(u.x, r.x), y: Math.min(u.y, r.y), r: Math.max(u.r, r.r), b: Math.max(u.b, r.b) } : r); };
-      tl.time(t0 - 0.05, false);
+      sync(t0 - 0.05);
       const before = new Set(cands.filter((c) => seen(c.e)));
       ts.forEach((tm, k) => {
-        tl.time(tm, false);
+        sync(tm);
         for (const c of cands) {
           if (!seen(c.e)) continue;
-          const r = at(c), cx = (r.x + r.r) / 2, cy = (r.y + r.b) / 2;
+          const r = at(c, true);
+          if (r.r - r.x < 2 || r.b - r.y < 2) continue;   // 此刻量不出大小（被 display:none 收起）：不给它挖洞
+          const cx = (r.x + r.r) / 2, cy = (r.y + r.b) / 2;
           if (cx >= R.x && cx <= R.r && cy >= R.y && cy <= R.b) add(c, r);          // 提示框里的
           else if (!before.has(c)) add(c, r);                                       // 这一步里新出现的
-          else if (k === 0) others.push([c, r]);
+          else { dimAll.push([c, r]); if (k === 0) others.push([c, r]); }
         }
       });
       if (!holes.size) return null;
       // 焦点在一个看得见的框（面板、终端、卡片）里面：整个框都算焦点，不在框里挖出一块块亮斑
-      tl.time(ts[0], false);
-      const boxes = cands.filter((c) => c.deco && seen(c.e)).map((c) => at(c)).filter((r) => (r.r - r.x) * (r.b - r.y) < 0.45 * 1920 * 1080);
+      sync(ts[0]);
+      const boxes = cands.filter((c) => c.deco && seen(c.e)).map((c) => at(c, true)).filter((r) => (r.r - r.x) * (r.b - r.y) < 0.45 * 1920 * 1080);
       for (const [c, u] of [...holes]) {
         let best = null;
         for (const r of boxes) if (r.x <= u.x + 1 && r.y <= u.y + 1 && r.r >= u.r - 1 && r.b >= u.b - 1 && (r.r - r.x) * (r.b - r.y) > (u.r - u.x) * (u.b - u.y) * 1.05) if (!best || (r.r - r.x) * (r.b - r.y) > (best.r - best.x) * (best.b - best.y)) best = r;
@@ -198,14 +250,37 @@ function spotResolve() {
       // 与焦点相交的文字一并算进焦点
       for (let pass = 0; pass < 2; pass++) for (const [c, r] of others) if (!holes.has(c) && c.text && [...holes.values()].some((u) => hit(u, r))) add(c, r);
       // 焦点之外还剩什么：剩下的都在焦点里面（或只剩空的框）就不退淡
-      const hs = [...holes.values()];
+      const hs = [...new Map([...holes.values()].map((u) => [u.x + ',' + u.y + ',' + u.r + ',' + u.b, u])).values()];
       const rest = others.filter(([c, r]) => !holes.has(c) && !hs.some((u) => inside(r, u)));
       if (!rest.length) return null;
-      return hs.map((u) => [u.x - PAD, u.y - PAD, u.r - u.x + 2 * PAD, u.b - u.y + 2 * PAD].map(Math.round));
+      // 留白不切进焦点之外的色块：洞的留白压在焦点之外的色块上时，把那一块重新压暗（贴边的标签与卡片、紧挨着的面板、轨道线）
+      const keep = [];
+      const push = (r) => { if (r[2] > 0.5 && r[3] > 0.5 && !hs.some((w) => w.x < r[0] + r[2] - 0.5 && w.r > r[0] + 0.5 && w.y < r[1] + r[3] - 0.5 && w.b > r[1] + 0.5)) keep.push(r.map(Math.round)); };   // 不压到任何洞的本体
+      for (const u of hs) for (const [c, q] of dimAll) {
+        if (!c.deco || holes.has(c) || hs.some((w) => inside(q, w))) continue;              // 只管此刻被压暗的色块
+        if (q.x <= u.x + 1 && q.y <= u.y + 1 && q.r >= u.r - 1 && q.b >= u.b - 1) continue;   // 洞在它里面：它是这块焦点的底板，留白照常
+        const ix = Math.max(u.x - PAD, q.x), iy = Math.max(u.y - PAD, q.y), ir = Math.min(u.r + PAD, q.r), ib = Math.min(u.b + PAD, q.b);
+        if (ir <= ix || ib <= iy) continue;
+        // 朝外的一边多压 1 像素：压暗块的外缘若与洞的边重合，抗锯齿会漏出一条亮线
+        if (iy < u.y) push([ix, Math.max(iy - 1, q.y), ir - ix, Math.min(ib, u.y) - Math.max(iy - 1, q.y)]);
+        if (ib > u.b) push([ix, Math.max(iy, u.b), ir - ix, Math.min(ib + 1, q.b) - Math.max(iy, u.b)]);
+        const ty = Math.max(iy, u.y), tb = Math.min(ib, u.b);
+        if (tb > ty) { if (ix < u.x) push([Math.max(ix - 1, q.x), ty, Math.min(ir, u.x) - Math.max(ix - 1, q.x), tb - ty]); if (ir > u.r) push([Math.max(ix, u.r), ty, Math.min(ir + 1, q.r) - Math.max(ix, u.r), tb - ty]); }
+      }
+      return { holes: hs.map((u) => [u.x - PAD, u.y - PAD, u.r - u.x + 2 * PAD, u.b - u.y + 2 * PAD].map(Math.round)), keep };
     });
-    tl.time(0, false);
-    world._focus = st.map((x, i) => ({ t0: x[0], t1: st[i + 1] ? st[i + 1][0] : Infinity, holes: veils[i] }));   // 镜头取景用
-    const key = (v) => v && v.map((r) => r.join(',')).sort().join(';');
+    // 高亮期间不压暗：litText 登记的块在这段时间里从退淡层上挖出来（遮罩上一块淡入淡出的黑块；只加在退淡层自己的遮罩里，不进镜头的取景）
+    const lifts = LITQ.filter((q) => world.contains(q.el)).map((q) => {
+      sync((q.t0 + q.t1) / 2);
+      const c = cands.find((x) => x.e === q.el);
+      if (!c || !seen(c.e)) return null;
+      const r = at(c, true);
+      if (r.r - r.x < 2 || r.b - r.y < 2) return null;
+      return { t0: q.t0, t1: q.t1, x: r.x, y: r.y, w: r.r - r.x, h: r.b - r.y, rx: parseFloat(getComputedStyle(q.el).borderTopLeftRadius) || 0 };
+    }).filter(Boolean);
+    tl.time(0, false); for (const fn of FF) fn(0);
+    world._focus = st.map((x, i) => ({ t0: x[0], t1: st[i + 1] ? st[i + 1][0] : Infinity, hint: x[1] || null, holes: veils[i] ? veils[i].holes : null }));   // 镜头取景用
+    const key = (v) => v && [...v.holes.map((r) => 'h' + r.join(',')), ...v.keep.map((r) => 'k' + r.join(','))].sort().join(';');
     for (let i = 0; i < st.length; i++) {
       const v = veils[i];
       if (!v || key(v) === key(veils[i - 1])) continue;
@@ -216,7 +291,14 @@ function spotResolve() {
       sv.style.cssText += ';left:0;top:0;pointer-events:none';
       const m = svg('mask', { id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1920, height: 1080 }, svg('defs', {}, sv));
       svg('rect', { x: 0, y: 0, width: 1920, height: 1080, fill: '#fff' }, m);
-      for (const r of v) svg('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: '#000' }, m);
+      for (const r of v.holes) svg('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 10, fill: '#000' }, m);
+      for (const r of v.keep) svg('rect', { x: r[0], y: r[1], width: r[2], height: r[3], fill: '#fff' }, m);   // 留白压到焦点之外的色块：那一块照旧压暗
+      for (const l of lifts) {
+        if (l.t1 + FADE <= t0 || (t1 != null && l.t0 >= t1 + FADE)) continue;   // 与这一层没有交集
+        const rc = svg('rect', { x: l.x, y: l.y, width: l.w, height: l.h, rx: l.rx, fill: '#000' }, m);
+        tl.fromTo(rc, { opacity: 0 }, { opacity: 1, duration: FADE, ease: 'none', immediateRender: true }, l.t0);
+        tl.to(rc, { opacity: 0, duration: FADE, ease: 'none' }, l.t1);
+      }
       svg('rect', { x: 0, y: 0, width: 1920, height: 1080, fill: C.midnight, 'fill-opacity': DIM, mask: `url(#${id})` }, sv);
       sv.dataset.name = '退淡'; sv.dataset.overlapOk = '';
       world.appendChild(sv);

@@ -81,7 +81,7 @@ scene('update', ({ root, s, c0 }) => {
   tl.to([oldI, oldP], { backgroundColor: C.dusk70, borderColor: C.white, duration: 0.3 }, T('d6', '旧版本'));
   tl.to(new43, { opacity: 0.45, duration: 0.3 }, T('d6', '旧版本')); tl.to(new43, { opacity: 1, duration: 0.4 }, T('d8', 'Redis') - 0.3);
   const tRd = T('d7', '修改前的数据');
-  [oldI, oldP].forEach((e, i) => to(e, tRd + i * 0.15, { background: C.sky, color: C.midnight, borderColor: C.sky, duration: 0.35 }));
+  [oldI, oldP].forEach((e, i) => { to(e, tRd + i * 0.15, { background: C.sky, borderColor: C.sky, duration: 0.35 }); P.litText(tl, [[e, C.white]], tRd + i * 0.15, C.dusk70, C.sky, 0.35); });   // 底色与字色同时渐变会经过一段两者都读不出来的中间帧（实测 1.2:1）：字色改成跳变
   const tR = T('d8', 'Redis');
   col(120 + 2 * (CW + CG), 'Redis', tR);
   ver(120 + 2 * (CW + CG), CY + 60, '43', 'red', tR + 0.15, '内存里的那个字节');

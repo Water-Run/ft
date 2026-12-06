@@ -4,6 +4,7 @@ scene('insert', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
   P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   const ov = overlay(world);
+  const ovTop = overlay(world);   // 压在内存板之上的引线：场景建完后挪到 world 的最后（见本文件末尾）
   P.crumb(world, s, '', c0 + 0.1);
 
   /* 终端：注册时写入 */
@@ -41,7 +42,7 @@ scene('insert', ({ root, s, c0 }) => {
   const oPtr = P.blk(obj, 'dark mono', 830, 0, 170, 96, 'ptr →', 30);
   obj.dataset.name = 'Alice 的对象';
   const tObj = T('b3', '对象');
-  const fromCell = P.line(ov, `M${bx} ${by + 8} C ${bx} 300, 700 ${OY - 60}, 600 ${OY - 4}`, 'red', { w: 2.5, arrow: true });
+  const fromCell = P.line(ovTop, `M${bx} ${by + 8} C ${bx} 300, 700 ${OY - 60}, 600 ${OY - 4}`, 'red', { w: 2.5, arrow: true });
   arrowIn(fromCell, tObj - 0.4, 0.6);
   wipe(oHead, tObj - 0.1, { dir: 'l', d: 0.45 });
   slide(oKey, T('b3', '键名'), { x: -30 });
@@ -164,6 +165,8 @@ scene('insert', ({ root, s, c0 }) => {
   const tHome = Tend('b13') + 0.4;
   [s1, s2].forEach((e) => { e.style.transformOrigin = '0 0'; to(e, tHome, { x: bx - SX - (e === s2 ? part1 + 4 : 0), y: by - 720, scale: 0.02, opacity: 0, duration: 0.9, ease: 'power2.in' }); });
   tl.fromTo(ring, { scale: 2.4 }, { scale: 1, duration: 0.5, ease: 'power2.out', immediateRender: false }, tHome + 0.8);
+
+  world.appendChild(ovTop);   // 这些引线要画在内存板之上
 
   /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
   const S = (id, w, r) => [w ? T(id, w) : T(id), r];

@@ -4,6 +4,7 @@ scene('concur', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
   P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   const ov = overlay(world);
+  const ovTop = overlay(world);   // 压在方块之上的标记：场景建完后挪到 world 的最后（见本文件末尾）
   P.crumb(world, s, '', c0 + 0.1);
 
   const LX = 380, LW = 1400;
@@ -41,7 +42,7 @@ scene('concur', ({ root, s, c0 }) => {
   const tQ = T('e3', '排成一队');
   const mSet = blk(gA, 'm', tQ, 'HSET', 'red', 140, { x: gA.x(tQ) });
   const mGet = blk(gA, 'm', tQ + 0.45, 'HGET', 'sky', 140, { x: gA.x(tQ) + 150 });
-  drop(gA, 'a', tQ - 0.35, gA.x(tSet) + 105, gA.x(tQ) + 70);
+  drop(gA, 'a', tQ - 0.35, gA.x(tSet) + 30, gA.x(tQ) + 70);   // 从这一块的左段落下：原先从正中落下，会从 Bob 那一块背后穿过
   drop(gA, 'b', tQ + 0.1, gA.x(tGet) + 85, gA.x(tQ) + 220);
   // 之前或之后：两种排法
   const tOr = T('e1', '之前或之后');
@@ -50,11 +51,8 @@ scene('concur', ({ root, s, c0 }) => {
   to(mGet, T('e1', '之前'), { x: -150, duration: 0.45, ease: 'power2.inOut' }); to(mSet, T('e1', '之前'), { x: 150, duration: 0.45, ease: 'power2.inOut' });
   sfx1('tick', T('e1', '之前'), { g: 0.4, p: -0.2 }); sfx1('tick', T('e1', '之后'), { g: 0.4, p: 0.2 });   // 两块换一次位置
   to(mGet, T('e1', '之后'), { x: 0, duration: 0.45, ease: 'power2.inOut' }); to(mSet, T('e1', '之后'), { x: 0, duration: 0.45, ease: 'power2.inOut' });
-  const tNo = T('e6', '加锁');
-  const noLock = P.res(world, LX + 30, 760, '不加锁', 'red'), noVer = P.res(world, LX + 300, 760, '不留旧版本', 'red'); [noLock, noVer].forEach((e) => { e.style.fontSize = '44px'; e.style.padding = '12px 30px'; });
+  const tUp = Tend('e6') - 0.55;   // 讲完这一句，泳道组回到原位：下一句要在泳道下面摆秒轴与说明
   [mSet, mGet].forEach((e, i) => tl.fromTo(e, { backgroundColor: C.white }, { backgroundColor: i ? C.sky : C.red, duration: 0.8, immediateRender: false }, L.cues.e6.start + i * 0.3));   // 「逐条执行」：两条命令依次亮一下
-  slam(noLock, tNo, { from: 1.3 }); slam(noVer, T('e6', '旧版本'), { from: 1.3 }); sfx('thud', tNo, { g: 0.4 });
-  [noLock, noVer].forEach((e, i) => hide(e, T('e7', '几微秒') - 0.35 + i * 0.02, { y: 0, d: 0.3 }));   // 两块结论留到下一句的小字来换
   endSeg(gA, Tend('e6') + 0.15);
 
   /* B. 慢命令：Carol 拖半秒，Bob 等了 0.4 秒（e7–e11） */
@@ -147,8 +145,8 @@ scene('concur', ({ root, s, c0 }) => {
   const tTicks = T('e5b', '同一个计数器');   // 「给同一个计数器」一开口，加一就开始一条条落进主线程，「一万次」时正好落完
   for (let i = 0; i < 40; i++) { const e = P.box(world, LX + 30 + i * 34, LY.m - 22, 26, 44, `background:${r() < 0.5 ? C.white : C.violet};border-radius:3px`); show(e, tTicks + i * 0.03, { y: 0, s: 1.3, d: 0.2 }); ticksC.push(e); }
   const whole = P.txt(world, LX + 30, LY.m + 40, '每一条加一都整条做完，中间不会插进另一条', 'nw', `font-size:28px;color:${C.dusk30}`);
-  show(whole, tAt + 0.6, { y: 8 });
-  const sum = P.txt(world, LX + 30, 740, '0', 'num', `font-size:120px;color:${C.white}`);
+  show(whole, tTicks - 0.1, { y: 8 });
+  const sum = P.txt(world, LX + 30, 740, '0', 'num', `font-size:120px;color:${C.white};width:560px`);   // 定宽：退淡层按布局盒挖空，数字变长后不会只亮前几位
   const tSum = tTicks + 0.2;
   show(sum, tSum - 0.2, { y: 10 }); countTo(sum, 0, D.conc.sum, tSum, Math.max(1.2, T('e5c', '两万') - tSum));
   const ok = P.tag(world, 'dark', LX + 640, 800, '= 10000 + 10000'); show(ok, T('e5c', '两万'), { x: -12, y: 0 });
@@ -253,16 +251,21 @@ scene('concur', ({ root, s, c0 }) => {
   const wKey = P.blk(world, 'dark mono', 1420, LY.a - 32, 340, 64, 'user:2050 · 盯住', 27); wKey.style.borderColor = C.sky; wKey.style.background = C.dusk90;
   slide(wKey, T('e25', '监视'), { x: 30, d: 0.4 }); gF.els.push(wKey);
   sfx1('pop', T('e25', '监视'), { g: 0.45, p: 0.3 });
-  tl.fromTo(wKey, { backgroundColor: C.white, color: C.midnight }, { backgroundColor: C.dusk90, color: C.white, duration: 0.8, immediateRender: false }, T('e25c', '这期间'));
-  tl.fromTo(wKey, { backgroundColor: C.dusk90 }, { backgroundColor: C.sky, color: C.midnight, duration: 0.3, immediateRender: false }, T('e25c', '别人改过'));
-  tl.to(wKey, { backgroundColor: C.dusk90, color: C.white, duration: 0.5 }, T('e25c', '放弃执行'));
+  tl.fromTo(wKey, { backgroundColor: C.white }, { backgroundColor: C.dusk90, duration: 0.8, immediateRender: false }, T('e25c', '这期间'));
+  P.litText(tl, [[wKey, C.white]], T('e25c', '这期间'), C.white, C.dusk90, 0.8);   // 底色与字色同时渐变会经过一段两者都读不出来的中间帧：字色改成跳变
+  tl.fromTo(wKey, { backgroundColor: C.dusk90 }, { backgroundColor: C.sky, duration: 0.3, immediateRender: false }, T('e25c', '别人改过'));
+  P.litText(tl, [[wKey, C.white]], T('e25c', '别人改过'), C.dusk90, C.sky, 0.3);
+  tl.to(wKey, { backgroundColor: C.dusk90, duration: 0.5 }, T('e25c', '放弃执行'));
+  P.litText(tl, [[wKey, C.white]], T('e25c', '放弃执行'), C.sky, C.dusk90, 0.5);
   const wqBg = P.box(world, X(0) - 12, LY.a - 40, 5 * (W + 14) + 10, 80, `background:${C.dusk90};border-radius:10px`); wqBg.dataset.overlapOk = ''; world.insertBefore(wqBg, world.firstChild);
   wipe(wqBg, T('e25c', 'EXEC') - 0.2, { dir: 'l', d: 0.5 }); gF.els.push(wqBg);
   const tCs = T('e26', '另一个客户端') - 0.1, tCsD = T('e26', '抢先');   // 「另一个客户端」：它的命令先到；「抢先」：落进主线程，盯住的键变红
   const cs = blk(gF, 'c', tCs, 'HSET 43', 'violet', W, { x: X(3), fs: 23 });
   const csM = blk(gF, 'm', tCsD, 'HSET 43', 'violet', W, { x: X(3), fs: 23 });
   drop(gF, 'c', tCsD - 0.1, X(3) + W / 2, X(3) + W / 2);
-  tl.fromTo(wKey, { backgroundColor: C.dusk90 }, { backgroundColor: C.red, color: C.midnight, duration: 0.3, immediateRender: false }, tCsD + 0.15);
+  const tVoid = T('e26b', '什么也没有') + 0.2;   // 第一次尝试作废：那一排从这一刻起退淡
+  tl.fromTo(wKey, { backgroundColor: C.dusk90 }, { backgroundColor: C.red, duration: 0.3, immediateRender: false }, tCsD + 0.15);
+  P.litText(tl, [[wKey, C.white]], tCsD + 0.15, C.dusk90, C.red, 0.3, 'power3.out', C.midnight, tVoid);   // 变红后这一块落进退淡层（这一步的洞在 EXEC 那一列与主线程那一行，不覆盖它）：压暗的红底配白字 2.9:1、深色字 2.7:1 都读不出来——变红期间整块不压暗（深色字 5.2:1），到这一排退淡为止
   sfx1('error', tCsD + 0.15, { g: 0.5 });   // 盯住的键被改过：这次 EXEC 放弃
   tl.fromTo(csM, { backgroundColor: C.white }, { backgroundColor: C.violet, duration: 0.8, immediateRender: false }, T('e26', '43'));
   tl.to(wqBg, { backgroundColor: C.redDeep, duration: 0.3 }, T('e26b', '什么也没有'));
@@ -286,7 +289,7 @@ scene('concur', ({ root, s, c0 }) => {
   /* G. 出错不回滚（e27c–e30b） */
   const tG = T('e27c', '保证的是');
   [nA, nB, nC, nM, lA, lB, lC, lM, track].forEach((e, i) => hide(e, L.cues.e27c.start + 0.05 + (i % 4) * 0.03, { y: 0, d: 0.4 }));
-  const term = P.term(world, 120, 230, 1100, 420);
+  const term = P.term(world, 410, 230, 1100, 420);
   term.el.style.fontSize = '30px';
   wipe(term.el, tG, { dir: 'l', d: 0.5 });
   term.line('MULTI', tG + 0.1, { type: true, cps: 30, cursorUntil: tG + 0.4 });
@@ -301,33 +304,28 @@ scene('concur', ({ root, s, c0 }) => {
   const mkE = h('div', 'mk', term.el); mkE.dataset.overlapOk = ''; px(mkE, 0, 24 + 5 * 45, 1096, 45); css(mkE, { background: '#5c2420' });
   const mkOk = h('div', 'mk', term.el); mkOk.dataset.overlapOk = ''; px(mkOk, 0, 24 + 4 * 45, 1096, 45); show(mkOk, T('e28', '并不回滚'), { y: 0, d: 0.2 }); show(mkE, T('e28', '出错') + 0.1, { y: 0, d: 0.12 });
   const mkR = h('div', 'mk', term.el); mkR.dataset.overlapOk = ''; px(mkR, 0, 24 + 7 * 45, 1096, 45); show(mkR, T('e29', '照样生效'), { y: 0, d: 0.12 });
+  // 行尾的记号：这一条保证（✓）/ 不保证（✗），画在对应的输出行上
+  const mkMark = (ok, row, t, span = 1) => {
+    const x = 410 + 1096 - 56, y = Math.round(230 + 24 + row * 45 + (span * 45 - 40) / 2);
+    const sq = P.box(world, x, y, 40, 40, `background:${ok ? C.yellow : C.red};border-radius:8px`);
+    const ic = ok ? P.line(ovTop, `M${x + 9} ${y + 21} L${x + 17} ${y + 29} L${x + 31} ${y + 12}`, '#091a23', { w: 4.5 })
+      : P.line(ovTop, `M${x + 11} ${y + 11} L${x + 29} ${y + 29} M${x + 29} ${y + 11} L${x + 11} ${y + 29}`, '#ffffff', { w: 4.5 });
+    slide(sq, t, { x: -20, d: 0.35 }); draw(ic, t + 0.15, 0.25);
+    return [sq, ic];
+  };
+  const marks = [mkMark(1, 0, T('e27c', '不被插队'), 4), mkMark(0, 5, T('e28', '并不回滚')), mkMark(1, 7, T('e29', '照样生效') + 0.1)];
   term.line('HGET user:2050 age', T('e29', '照样生效') - 0.5, { type: true, cps: 34, cursorUntil: T('e29', '照样生效') });
   term.line('"<span class="v">43</span>"', T('e29', '照样生效'));
-  const quote = P.txt(world, 120, 700, '“Redis does not support rollbacks of transactions since supporting rollbacks<br>would have a significant impact on the simplicity and performance of Redis.”', 'wrap', `font-size:30px;color:${C.dusk10};font-style:italic;width:1500px;line-height:1.5`);
-  const qBy = P.txt(world, 120, 800, '— Redis 文档 · 事务', 'nw', `font-size:28px;color:${C.dusk30}`);
+  const quote = P.txt(world, 410, 700, '“Redis does not support rollbacks of transactions since supporting rollbacks<br>would have a significant impact on the simplicity and performance of Redis.”', 'wrap', `font-size:30px;color:${C.dusk10};font-style:italic;width:max-content;line-height:1.5`);
+  const qBy = P.txt(world, 410, 800, '— Redis 文档 · 事务', 'nw', `font-size:28px;color:${C.dusk30}`);
   show(quote, T('e30', '文档'), { y: 12 }); show(qBy, T('e30', '文档') + 0.3, { y: 8 });
   sfx1('tick', T('e30', '文档'), { g: 0.4 });
-  to(term.el, T('e30b', '这样快'), { opacity: 0.35, duration: 0.5 }); to(quote, Tend('e30b') + 0.3, { opacity: 0.55, duration: 0.6 });
+  to(term.el, T('e30b', '这样快'), { opacity: 0.35, duration: 0.5 }); to(marks.flat(), T('e30b', '这样快'), { opacity: 0.35, duration: 0.5 }); to(quote, Tend('e30b') + 0.3, { opacity: 0.55, duration: 0.6 });
   keyed(quote).at(T('e30b', '简单'), { html: '“Redis does not support rollbacks of transactions since supporting rollbacks<br>would have a significant impact on the <span style="color:#fff;background:rgba(255,68,56,.35);font-style:normal">simplicity and performance</span> of Redis.”' });
-  const zh = P.txt(world, 120, 850, '支持回滚，会明显影响 Redis 的简单与性能', 'nw', `font-size:30px;color:${C.dusk10}`); show(zh, T('e30b', '它就'), { y: 8 });
-  // 右栏：这样的事务保证什么、不保证什么（e27c–e30b）
-  const RX = 1270, RY0 = 250;
-  const gHead = P.txt(world, RX, RY0 - 8, 'MULTI / EXEC', 'mono', `font-size:30px;font-weight:600;color:${C.dusk30}`);
-  show(gHead, tG + 0.2, { x: -12, y: 0 });
-  const gRow = (k, ok, text, t, color = C.white) => {
-    const y = RY0 + 56 + k * 92;
-    const mk = P.box(world, RX, y, 56, 56, `background:${ok === 1 ? C.yellow : ok === 0 ? C.red : C.dusk90};border-radius:8px`);
-    const ic = ok === 1 ? P.line(ov, `M${RX + 13} ${y + 30} L${RX + 24} ${y + 41} L${RX + 44} ${y + 17}`, '#091a23', { w: 5 })
-      : ok === 0 ? P.line(ov, `M${RX + 15} ${y + 15} L${RX + 41} ${y + 41} M${RX + 41} ${y + 15} L${RX + 15} ${y + 41}`, '#ffffff', { w: 5 })
-        : P.txt(world, RX + 12, y + 2, '→', 'nw', `font-size:36px;font-weight:800;color:${C.white}`);
-    const tx = P.txt(world, RX + 78, y + 6, text, 'nw', `font-size:36px;font-weight:700;color:${color}`);
-    slide(mk, t, { x: -20, d: 0.35 }); if (ok === 2) show(ic, t + 0.15, { y: 0, d: 0.2 }); else draw(ic, t + 0.15, 0.25); show(tx, t + 0.1, { x: -14, y: 0 });
-    return [mk, ic, tx];
-  };
-  const gRows = [gRow(0, 1, '中间不被插队', L.cues.e27c.start + 0.6), gRow(1, 0, '出错不回滚', T('e28', '并不回滚')), gRow(2, 1, '其余几条照样生效', T('e29', '照样生效')), gRow(3, 2, '换来简单与快', T('e30b', '简单'), C.redSoft)];
-  // G 段：终端与右栏先摆在画面正中；文档引文出现时上移，给引文让位
+  const zh = P.txt(world, 410, 850, '支持回滚，会明显影响 Redis 的简单与性能', 'nw', `font-size:30px;color:${C.dusk10}`); show(zh, T('e30b', '它就'), { y: 8 });
+  // G 段：终端先摆在画面正中；文档引文出现时上移，给引文让位
   const gG0 = h('div', 'abs', world); px(gG0, 0, 0);
-  [term.el, gHead, ...gRows.flat()].forEach((e) => { if (e instanceof HTMLElement) gG0.appendChild(e); else { gsap.set(e, { y: 90 }); to(e, T('e30', '文档') - 0.9, { y: 0, duration: 0.7, ease: 'power2.inOut' }); } });
+  [term.el, ...marks.flat()].forEach((e) => { if (e instanceof HTMLElement) gG0.appendChild(e); else { gsap.set(e, { y: 90 }); to(e, T('e30', '文档') - 0.9, { y: 0, duration: 0.7, ease: 'power2.inOut' }); } });
   gsap.set(gG0, { y: 90 }); to(gG0, T('e30', '文档') - 0.9, { y: 0, duration: 0.7, ease: 'power2.inOut' });
 
   // 播放头：只在 A、D、E、F 四段出现
@@ -345,18 +343,20 @@ scene('concur', ({ root, s, c0 }) => {
     ph.style.opacity = a * 0.8; phHead.style.opacity = a;
   });
 
-  /* A 段（e0–e5）只有泳道：整组先下移摆在画面正中；讲到「不加锁」时上移，给下面两枚结论让位 */
+  /* A 段（e0–e6）只有泳道：整组先下移摆在画面正中；这一句讲完时回到原位，下一句要在泳道下面摆秒轴与说明 */
   const gA0 = h('div', 'abs', world); px(gA0, 0, 0); world.insertBefore(gA0, ov.nextSibling);
-  [phHead, ph, track, lA, lB, lC, lM, nA, nB, nC, nM, ...gA.els].forEach((e) => { if (e instanceof HTMLElement) gA0.appendChild(e); else { gsap.set(e, { y: 100 }); to(e, tNo - 0.9, { y: 0, duration: 0.7, ease: 'power2.inOut' }); } });
-  gsap.set(gA0, { y: 100 }); to(gA0, tNo - 0.9, { y: 0, duration: 0.7, ease: 'power2.inOut' });
+  [phHead, ph, track, lA, lB, lC, lM, nA, nB, nC, nM, ...gA.els].forEach((e) => { if (e instanceof HTMLElement) gA0.appendChild(e); else { gsap.set(e, { y: 100 }); to(e, tUp, { y: 0, duration: 0.7, ease: 'power2.inOut' }); } });
+  gsap.set(gA0, { y: 100 }); to(gA0, tUp, { y: 0, duration: 0.7, ease: 'power2.inOut' });
+
+  world.appendChild(ovTop);   // 终端行尾的 ✓ / ✗ 要画在行底色之上
 
   /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
   const S = (id, w, r) => [w ? T(id, w) : T(id), r];
   P.spot(world, [
     S('e4', '打断', [100, 200, 1720, 440]),
     S('e1', 'Bob', [100, 390, 1720, 100]),
-    S('e6', '逐条执行', [100, 615, 1720, 110]),
-    [tNo - 1.0, null],
+    S('e6', '逐条执行', [100, 715, 1720, 110]),
+    [tUp - 0.4, null],
     S('e18', '应用自己来算', [100, 200, 1720, 440]),
     S('e19', '再写回去', [100, 500, 1720, 140]),
     S('e19b', '插进', [100, 380, 1720, 100]),
@@ -371,7 +371,6 @@ scene('concur', ({ root, s, c0 }) => {
     S('e2', '一个线程', [100, 625, 1720, 90]),
     S('e3', '排成一队', [100, 300, 1720, 440]),
     S('e1', '之前或之后', [100, 760, 1720, 90]),
-    S('e6', '加锁', [360, 740, 760, 110]),
     S('e7', '几微秒', [100, 200, 1720, 480]),
     S('e9', '慢了', [100, 200, 1720, 440]),
     S('e10', 'Carol', [100, 395, 1720, 70]),
@@ -379,8 +378,8 @@ scene('concur', ({ root, s, c0 }) => {
     S('e11', '拿到结果', [100, 700, 1720, 200]),
     S('e4', '执行到一半', [100, 525, 1720, 90]),
     S('e5', '加一的命令', [100, 190, 1720, 290]),
-    S('e5b', '同一个计数器', [100, 525, 1720, 90]),
-    S('e5c', '两万', [360, 730, 900, 190]),
+    S('e5b', '同一个计数器', [100, 525, 1720, 200]),
+    S('e5c', '两万', [360, 670, 1000, 260]),
     S('e18', '假设', [360, 730, 1000, 110]),
     S('e19', '先读出', [100, 215, 1720, 70]),
     S('e19b', '两条命令', [100, 380, 1720, 260]),
@@ -401,11 +400,10 @@ scene('concur', ({ root, s, c0 }) => {
     S('e26b', '什么也没有', [100, 525, 1720, 90]),
     S('e27', '重来', [100, 305, 1720, 70]),
     S('e27b', '都算上了', [100, 525, 1720, 90]),
-    S('e27c', '保证的是', [1240, 220, 600, 140]),
-    S('e28', '出错', [1240, 310, 600, 110]),
-    S('e29', '照样生效', [60, 180, 1720, 520]),
-    S('e30b', '简单', [1240, 490, 600, 110]),
-    S('e30', '文档', [100, 740, 1620, 150]),
-    S('e30b', '它就', [100, 830, 920, 80]),
+    S('e27c', '保证的是', [400, 334, 1120, 200]),
+    S('e28', '出错', [400, 558, 1120, 66]),
+    S('e29', '照样生效', [400, 310, 1120, 440]),
+    S('e30', '文档', [400, 690, 1200, 170]),
+    S('e30b', '它就', [400, 690, 1200, 210]),
   ]);
 });

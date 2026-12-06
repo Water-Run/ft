@@ -4,6 +4,7 @@ scene('find', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
   P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   const ov = overlay(world);
+  const ovTop = overlay(world);   // 压在内存板之上的引线：场景建完后挪到 world 的最后（见本文件末尾）
   P.crumb(world, s, '', c0 + 0.1);
 
   /* Bob 的终端 */
@@ -46,7 +47,8 @@ scene('find', ({ root, s, c0 }) => {
   [t1, t2, t3, t4].forEach((t, i) => { slide(stepEls[i], t - 0.15, { y: 20 }); to(stepEls[i], t + 0.1, { background: C.redDeep, borderColor: C.red, duration: 0.3 }); if (i) arrowIn(arrs[i - 1], t - 0.25, 0.25); });
   const ring = P.ring(world, bx, by, 9);
   show(ring, t2, { y: 0, s: 2.2, d: 0.4 }); sfx('blip', t2, { g: 0.4 });
-  const toCell = P.line(ov, `M${SX + SG + SW / 2} ${SY} C ${SX + SG + SW / 2} 470, ${bx - 140} ${by + 140}, ${bx - 8} ${by + 8}`, 'red', { w: 2, arrow: true });
+  // 从第 02 块的上沿出去，沿终端与步骤行之间的空当走，再伸进桶阵（原先的走法从终端底下穿过，被终端盖住约四分之一）
+  const toCell = P.line(ovTop, `M${SX + SG + SW - 50} ${SY - 2} C ${SX + 740} ${SY - 35}, ${bx - 173} ${SY - 35}, ${bx - 8} ${by + 8}`, 'red', { w: 2, arrow: true });
   arrowIn(toCell, t2, 0.5);
   // 读出的字节流回终端
   const lp = { el: P.txt(world, 1150, 590, '读出 27 字节：<span style="color:#fff">name · Alice · age · 42</span>', 'nw', `font-size:30px;color:${C.dusk30}`) };
@@ -70,7 +72,8 @@ scene('find', ({ root, s, c0 }) => {
   noIdx.style.borderColor = C.red; noIdx.style.color = C.white; noIdx.style.background = C.redDeep; noIdx.style.borderStyle = 'solid';
   show(noIdx, T('c6', '没有索引'), { x: -12, y: 0 }); sfx('error', T('c6', '没有索引'), { g: 0.3 });
   // 拿名字去问哈希表：线伸过去，碰了壁
-  const probe = P.line(ov, `M${SX + 420} ${SY + 45} C ${SX + 600} ${SY - 60}, 980 400, 1050 330`, 'sky', { w: 2.5 });
+  // 线从名字那一块的上沿出去，沿终端与步骤行之间的空当走到右侧，再从终端与桶阵之间伸上去碰壁（原先的走法从终端底下穿过，被终端盖住约四成）
+  const probe = P.line(ov, `M${SX + 380} ${SY - 2} C ${SX + 440} ${SY - 40}, 800 ${SY - 35}, 970 ${SY - 35} C 1030 ${SY - 35}, 1045 450, 1048 345`, 'sky', { w: 2.5 });
   probe.setAttribute('stroke-dasharray', '10 8'); arrowIn(probe, T('c5', '没有这么快'), 0.6);
   const xx = P.txt(world, 1030, 300, '×', 'num', `font-size:64px;color:${C.redSoft}`); xx.dataset.overlapOk = ''; slam(xx, T('c6', '只能用键'), { from: 1.6 });
   const keyOnly = P.tag(world, 'dark', 1060, 530, '哈希表只认键：user:2050 → 那一格');
@@ -110,18 +113,19 @@ scene('find', ({ root, s, c0 }) => {
   [q, noIdx, keyOnly, cnt, cntL, xx].forEach((e) => hide(e, tCmp - 0.3, { y: 0, d: 0.3 })); hide(probe, tCmp - 0.3, { y: 0, d: 0.3 });
   show(kL, tCmp, { x: -12, y: 0 }); wipe(kBar, tCmp + 0.1, { dir: 'l', d: 0.2 }); show(kV, tCmp + 0.2, { x: -12, y: 0 });
   show(nL, tCmp + 0.4, { x: -12, y: 0 }); wipe(nBar, tCmp + 0.5, { dir: 'l', d: 1.2, ease: 'power1.inOut' }); show(nV, tCmp + 1.4, { y: 8 });
-  const times = P.res(world, CX + 260 + CW * sMed / sMax + 28, CY + 62, '慢几百倍', 'dark'); slam(times, T('c8', '几百倍'), { from: 1.3 });   // 贴在扫名字那一条的末端
 
   /* 另存一个键：名字 → 编号 */
   const tIx = T('c10', '另存一个键') - 0.3;
-  [kBar, kL, kV, nBar, nL, nV, times, hit].forEach((e, i) => exit(e, tIx - 0.5 + (i % 5) * 0.03, { y: -16, d: 0.35 }));
+  [kBar, kL, kV, nBar, nL, nV, hit].forEach((e, i) => exit(e, tIx - 0.5 + (i % 5) * 0.03, { y: -16, d: 0.35 }));
   const ik = P.blk(world, 'line mono', SX, SY + 60, 380, 96, 'name:Alice', 36);
   const iv = P.blk(world, 'dark mono', SX + 500, SY + 60, 220, 96, '2050', 40);
   const ia = P.line(ov, `M${SX + 390} ${SY + 108} L ${SX + 490} ${SY + 108}`, 'ink', { w: 3, arrow: true });
-  const ib = P.line(ov, `M${SX + 730} ${SY + 108} C ${SX + 860} ${SY + 108}, ${bx - 200} ${by + 200}, ${bx - 8} ${by + 8}`, 'red', { w: 2.5, arrow: true });
+  const ib = P.line(ovTop, `M${SX + 730} ${SY + 108} C ${SX + 860} ${SY + 108}, ${bx - 200} ${by + 200}, ${bx - 8} ${by + 8}`, 'red', { w: 2.5, arrow: true });
   const ex = P.txt(world, SX, SY + 180, '例如：写入 Alice 时，应用另写一个键，名字对应编号', 'nw', `font-size:30px;color:${C.dusk30}`);
   slide(ik, tIx, { x: -30 }); arrowIn(ia, T('c10', '记下编号') - 0.3, 0.35); slide(iv, T('c10', '记下编号'), { x: -20 }); arrowIn(ib, T('c10', '记下编号') + 0.4, 0.6); show(ex, tIx + 0.1, { y: 8 });
   const ring2 = P.ring(world, bx, by, 9); show(ring2, T('c10', '记下编号') + 0.9, { y: 0, s: 2, d: 0.4 });
+
+  world.appendChild(ovTop);   // 这些引线要画在内存板之上
 
   /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
   const S = (id, w, r) => [w ? T(id, w) : T(id), r];

@@ -55,6 +55,7 @@ scene('delete', ({ root, s, c0 }) => {
   slide(visitor, tPass - 0.2, { x: 420, d: 1.0, ease: 'power2.out' });   // 一次访问从终端那边过来，碰到这个键
   term.line('EXISTS user:2050', tPass - 0.2, { type: true, cps: 30, cursorUntil: tPass + 0.5 });
   tl.fromTo(kk, { backgroundColor: 'rgba(255,68,56,0)' }, { backgroundColor: 'rgba(255,68,56,1)', duration: 0.25, immediateRender: false }, T('g5', '过期'));
+  P.litText(tl, [[kk, C.white]], T('g5', '过期'), 'rgba(255,68,56,0)', 'rgba(255,68,56,1)', 0.25);   // 底色转红后白字只有 3.4:1：按底色实际走过的颜色换深色字（与同屏的「已过期」标签一致）
   const tDelNow = T('g5', '立即删除');
   to(kk, tDelNow, { opacity: 0, x: -30, duration: 0.4 }); hide(clk, tDelNow, { y: 0, d: 0.3 }); sfx('pop', tDelNow, { g: 0.4 });
   term.line('(integer) <span class="v">0</span>　<span class="d">已过期，访问时删掉</span>', tDelNow);

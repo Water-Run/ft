@@ -4,6 +4,7 @@ scene('dict', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
   P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
   const ov = overlay(world);
+  const ovTop = overlay(world);   // 压在内存板之上的引线：场景建完后挪到 world 的最后（见本文件末尾）
   P.crumb(world, s, '', c0 + 0.1);
 
   /* 版本 */
@@ -115,7 +116,7 @@ scene('dict', ({ root, s, c0 }) => {
   const [zx, zy, zs] = empty.rect(0);
   const zoomCell = P.box(world, zx - 2, zy - 2, zs + 4, zs + 4, `border:2px solid ${C.white}`);
   const zoomBig = P.blk(world, 'ghost', GX + 120, 120, 140, 70, '一个桶', 26); zoomBig.style.borderColor = C.white; zoomBig.style.color = C.white;
-  const zl = P.line(ov, `M${zx + zs / 2} ${zy - 2} L ${GX + 120} 160`, 'ink', { w: 2 });
+  const zl = P.line(ovTop, `M${zx + zs / 2} ${zy - 2} L ${GX + 120} 160`, 'ink', { w: 2 });
   show(zoomCell, tBk - 0.2, { y: 0, s: 2 }); draw(zl, tBk, 0.35); show(zoomBig, tBk + 0.2, { x: -12, y: 0 });
   const nB = P.txt(world, GX + 300, 128, '8,192 个', 'num', `font-size:52px;color:${C.white}`);
   show(nB, tBk + 0.4, { x: -12, y: 0 }); countTo(nB, 0, 8192, tBk + 0.4, 1.6, (v) => fmt(Math.round(v)) + ' 个');
@@ -140,7 +141,7 @@ scene('dict', ({ root, s, c0 }) => {
   const [ax0, ay0, as0] = empty.rect(B.alice);
   const aCell = P.box(world, ax0, ay0, as0, as0, `background:${C.red}`);
   const aRing = P.ring(world, bx, by, 9);
-  const toB = P.line(ov, `M${PX + PW} ${290 + 4 * 118 + 35} C ${PX + PW + 60} ${290 + 4 * 118 + 35}, ${bx - 120} ${by + 80}, ${bx - 10} ${by + 6}`, 'red', { w: 2.5, arrow: true });
+  const toB = P.line(ovTop, `M${PX + PW} ${290 + 4 * 118 + 35} C ${PX + PW + 60} ${290 + 4 * 118 + 35}, ${bx - 120} ${by + 80}, ${bx - 10} ${by + 6}`, 'red', { w: 2.5, arrow: true });
   arrowIn(toB, tPick + 0.15, 0.6); appear(aCell, tPick + 0.6); show(aRing, tPick + 0.6, { y: 0, s: 2, d: 0.4 });
   // 查找时再算一遍：流程再亮一次
   const tAgain = T('a10', '再算一遍');
@@ -177,12 +178,14 @@ scene('dict', ({ root, s, c0 }) => {
   const chBg = P.box(world, 456, chainY - 14, 760, 98, `background:${C.dusk90};border-radius:10px`); chBg.dataset.overlapOk = ''; world.insertBefore(chBg, world.firstChild);
   wipe(chBg, T('a11', '一条链') - 0.3, { dir: 'l', d: 0.5 }); hide(chBg, tLong0 - 0.4, { y: 0, d: 0.3 });
   const ch1 = chain(two, twoKeys, chainY, tCh);
-  tl.fromTo(ch1[0], { backgroundColor: C.red, color: C.midnight }, { backgroundColor: C.dusk, color: C.white, duration: 1.0, immediateRender: false }, tCh + 0.4);
-  // 沿链比对：桶和链上的键依次亮白（白底时字先换成深色，底色退回一半再换回白字）
+  tl.fromTo(ch1[0], { backgroundColor: C.red }, { backgroundColor: C.dusk, duration: 1.0, immediateRender: false }, tCh + 0.4);
+  P.litText(tl, [[ch1[0], C.white]], tCh + 0.4, C.red, C.dusk, 1.0);   // 底色与字色同时渐变会经过一段两者都读不出来的中间帧：字色改成跳变
+  // 沿链比对：桶和链上的键依次亮白（白底时字换成深色，底色暗到两边都够读时换回白字）
+  // 从「连成」起每 0.25 秒一块、每块 0.6 秒：三个高亮都要在这条链退场（a11 句末）之前走完（原来第三个高亮开始时链已经在退场，看不见）
   ch1.filter((e) => e.classList && e.classList.contains('blk')).forEach((e, i) => {
-    const t = T('a11', '一条链') + 0.1 + i * 0.3;
-    tl.fromTo(e, { backgroundColor: C.white }, { backgroundColor: C.dusk, duration: 0.9, immediateRender: false }, t);
-    tl.set(e, { color: C.midnight }, t); tl.set(e, { color: C.white }, t + 0.45);
+    const t = T('a11', '连成') + 0.1 + i * 0.25;
+    tl.fromTo(e, { backgroundColor: C.white }, { backgroundColor: C.dusk, duration: 0.6, immediateRender: false }, t);
+    P.litText(tl, [[e, C.white]], t, C.white, C.dusk, 0.6);
   });
   const tLong = T('a11b', '链长了');
   ch1.forEach((e) => hide(e, tLong - 0.4, { y: 0, d: 0.3 })); hide(r2, tLong - 0.4, { y: 0, d: 0.3 });
@@ -256,6 +259,8 @@ scene('dict', ({ root, s, c0 }) => {
   const once = P.res(world, 1480, 652, '比对 1 次', 'red'); once.style.fontSize = '44px'; once.style.padding = '12px 30px'; slam(once, T('a15', '一两次'), { from: 1.3 }); sfx('thud', T('a15', '一两次'), { g: 0.45 });
   // 收尾：Alice 的那一格带到下一章（下一章从这一格放大）
   to(aliceKey, Tend('a15') + 0.3, { opacity: 0.5, duration: 0.6 });
+
+  world.appendChild(ovTop);   // 这些引线要画在内存板之上
 
   /* 聚光：讲到哪一块，哪一块的底板亮起（P.spot） */
   const S = (id, w, r) => [w ? T(id, w) : T(id), r];
