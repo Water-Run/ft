@@ -1,0 +1,21 @@
+{
+  "slug": "{{SLUG}}",
+  "languages": {{LANGS_JSON}},
+  "titles": {{TITLES_JSON}},
+  "voices": {{VOICES_JSON}},
+  "rates": { "zh": "+0%" },
+  "asr_prompts": {{PROMPTS_JSON}},
+  "render": { "fps": 60, "mb": 2, "gpu": 1 },
+  "audio": { "music": "pad", "music_db": -21, "duck_db": 9, "sfx_db": -8 },
+  "check": {
+    "caption_width": { "zh": 26, "en": 44 },
+    "max_cue_seconds": 6,
+    "min_font": 26,
+    "margin": 60,
+    "still_seconds": 3,
+    "empty_seconds": 1,
+    "camera": false,
+    "style": { "no_emoji": true, "fonts": ["Sans SC", "Serif SC", "Inter", "Mono"] },
+    "sfx": { "per_seconds": 6, "kinds": 5, "max_gap": 20 }
+  }
+}
