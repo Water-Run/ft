@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "version": "2026-11-16.1",
+  "version": "2026-11-23.2",
   "items": {
     "F01": {
       "rev": 2,
@@ -111,7 +111,7 @@
       "evidence": ""
     },
     "F19": {
-      "rev": 3,
+      "rev": 4,
       "result": "pending",
       "note": "",
       "evidence": ""
@@ -147,7 +147,7 @@
       "evidence": ""
     },
     "F25": {
-      "rev": 1,
+      "rev": 2,
       "result": "pending",
       "note": "",
       "evidence": ""
@@ -177,6 +177,42 @@
       "evidence": ""
     },
     "F30": {
+      "rev": 1,
+      "result": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "F31": {
+      "rev": 2,
+      "result": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "F32": {
+      "rev": 1,
+      "result": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "F33": {
+      "rev": 1,
+      "result": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "F34": {
+      "rev": 1,
+      "result": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "F35": {
+      "rev": 1,
+      "result": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "F36": {
       "rev": 1,
       "result": "pending",
       "note": "",

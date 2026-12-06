@@ -1,16 +1,20 @@
-# 实物、界面与声音材料
+# 讲解对象的材料
 
-2026-11-18 取得并核对。首选摄影者自己的相册。片内 `src/design/photos/` 保存本轮使用的 WebP 图，长边缩至审片所需尺寸。摄影不是制作方拍摄。
+讲解对象自己的视觉与声音材料，供设计取用（经验规则 F16）。每一项写明取自哪里、怎样取得、取得的日期。这里只记**材料与约束**，不写怎么用——用法由制作方在 README 的「设计」里决定（`docs/roles.md` 第 3 节）。
 
-| 成片对象 / 本地名 | 摄影者与来源 | 权利、处理 |
-|---|---|---|
-| 初代 iMac 侧面 `profile.webp` | Stephen Hackett，[实拍原图](https://media.512pixels.net/wp-content/uploads/2016/05/Bondi-IMG_3165.jpg) | [摄影者授权页](https://512pixels.net/projects/imacg3/)，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，转码、缩放 |
-| 初代 iMac 正面 `bondi.webp` | Stephen Hackett，[实拍原图](https://media.512pixels.net/wp-content/uploads/2016/05/Bondi-IMG_3179.jpg) | 同上，正面可辨光盘托盘、机身字标和两侧扬声器 |
-| 五色侧影 `blueberry / grape / tangerine / lime / strawberry.webp` | Stephen Hackett，[完整实拍图谱](https://512pixels.net/2016/05/all-13-colors/)，依次为 Blueberry-IMG_3180、Grape-IMG_3207、Tangerine-IMG_3202、Lime-IMG_3188、Strawberry-IMG_3195 | 同上，选取五种配色，未把邦迪蓝当成蓝莓色。图谱含不同修订的实机，画面只比较外壳颜色 |
-| Power Mac G5 前面板 `tower.webp` | William J Sisti，[Old G5 Server – Front](https://www.flickr.com/photos/92455828@N00/9039212657/)，[来源及许可复核](https://commons.wikimedia.org/wiki/File:Old_G5_Server_-_Front_(9039212657).jpg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)，转码、局部裁切、关键帧转灰度。用于家族外观，照片未断言是 2003 年首批机型 |
-| 旧式 Apple 菜单标志 | [Simple Icons 15.0.0 的 Apple 轮廓](https://github.com/simple-icons/simple-icons/blob/15.0.0/icons/apple.svg)；[许可说明](https://github.com/simple-icons/simple-icons/blob/15.0.0/LICENSE.md) | 保留矢量轮廓，CSS 按时代着色。图标库自有贡献以 CC0 提供，Apple 商标属于 Apple。仅用于片中历史识别 |
-| System 7、Aqua、Tiger 示意界面 | Apple 的[首代 Power Macintosh 开发说明](https://www.macdat.net/files/pdf/apple/developer_notes/power_macintosh_6100_7100_8100.pdf)、[Aqua 发布](https://www.apple.com/newsroom/2000/01/05Apple-Unveils-Mac-OS-X/)，并参考 [System 7.5.3 的画面](https://guidebookgallery.org/screenshots/macos753) 与 [Mac OS X 10.0.4](https://guidebookgallery.org/screenshots/macosx100) 的界面档案 | 自绘教学窗口、图标、背景与布局。窗口内为讲解文字，非系统原始对话框 |
-| 字体 | 仓库固定版本 Noto Sans SC、Noto Serif SC、Inter，见 `kit/assets.json`。页面内嵌两种 Noto 的文字子集，保留 OFL 全文 | SIL OFL 1.1，字体许可随单文件审片页提供。西文印刷标题使用本机 Georgia / Times 系列 |
-| 音乐与试读 | 三首配乐为本片原创程序合成，源码 `tools/music.py`，全程无外部采样。五款 MiniMax speech-2.8-hd 同文试读，型号与完整音色 ID 见 `project.json` 的 `credits.services`，生成程序为 `tools/voices.py` | 试听仅在本轮审片页使用，正式旁白仍待确定。配乐源码 GPL-3.0-or-later。第三方语音的发布条件沿用仓库第三方材料约定 |
+| 材料 | 值或文件 | 出处 | 取得方式与日期 |
+|---|---|---|---|
+| 标志 | 未使用 | — | 本片不出现苹果标志与产品照片；机器全部用 3D 示意模型 |
+| 主色、辅色 | 邦迪蓝（iMac G3 首发配色）；五种配色名：Blueberry、Grape、Tangerine、Lime、Strawberry | PIM、CHM98；PFL | 2026-12-06 读取；没有取到官方色值，模型用近似色 |
+| 材质与造型 | 阳极氧化铝机箱（Power Mac G5）；石墨色机身（Power Mac G4，1999–2001）；薄方盒机箱（Power Macintosh 6100）；半透明外壳（iMac G3） | A03、MW03；WG4；TB94；PIM | 同上 |
+| 界面语汇 | Aqua：按钮、滚动条、窗口呈半透明与水润质感；Dock | A00、TB00 | 同上 |
+| 字体 | Noto Sans SC、Inter、JetBrains Mono（仓库自带，SIL OFL 1.1） | `kit/assets.json` | 2026-12-06 核对 |
+| 官方部件（界面、文档里的表格、提示框等） | 无 | — | — |
+| 真实界面或输出的截图（已脱敏） | 无 | — | — |
 
-页面标出摄影者与许可证。各照片及其经处理的图像部分沿用各自许可。
+来源编号见 `research/FACTS.md` 的来源清单。
+
+## 策划者对视觉与声音的明确要求
+
+- 「系列使用3D风格」（2026-12-06）
+- 旧一轮简报（2026-10-21）留有一条：美术设计高度契合那个年代的「果味」，Logo、具体产品图等可以出现。旧稿已删，这里是据删除前的记录转述，没有逐字核对。本轮没有沿用照片素材，改用 3D 示意模型。

@@ -1,0 +1,36 @@
+/* 关键帧页面的版式：与正片同一套颜色与字号阶梯。 */
+:root {
+  --paper: #e9e6df;
+  --ink: #17191d;
+  --dim: #55595f;
+  --bondi: #0a6a82;
+  --accent: #b23a0a;
+  --M: 120px;
+}
+html, body { background: var(--paper); }
+#bg { background: var(--paper); }
+#gl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#labels { position: absolute; inset: 0; pointer-events: none; }
+#lines line { stroke: var(--ink); stroke-width: 2; }
+#lines circle { fill: var(--ink); }
+
+.lb { position: absolute; white-space: nowrap; color: var(--ink); }
+.lb .t { font-weight: 800; font-size: 40px; line-height: 1.15; letter-spacing: -.01em; }
+.lb .s { font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--dim); margin-top: 2px; }
+.lb.blue .t { color: var(--bondi); }
+.lb.accent .t { color: var(--accent); }
+.lb.big .t { font-size: 56px; font-weight: 900; letter-spacing: -.02em; }
+.lb.year .t { font: 800 52px "Inter"; letter-spacing: -.02em; }
+.lb.name .t { font-size: 30px; font-weight: 700; }
+.lb.num .t { font: 800 38px "Inter"; letter-spacing: -.01em; }
+.lb.num .s { font: 500 28px "Inter"; }
+.lb.small .t { font-size: 30px; }
+.lb.small .s { font-size: 28px; }
+
+.title { position: absolute; left: var(--M); top: 300px; font-weight: 900; font-size: 132px; line-height: 1.1; letter-spacing: -.03em; color: var(--ink); }
+.title small { display: block; font: 500 44px "Inter", "Sans SC"; color: var(--dim); letter-spacing: .02em; margin-top: 26px; }
+.heading { position: absolute; left: var(--M); top: 84px; font-weight: 900; font-size: 76px; line-height: 1.1; letter-spacing: -.02em; color: var(--ink); }
+.heading.sm { font-size: 60px; }
+.heading small { display: block; font-weight: 500; font-size: 34px; color: var(--dim); margin-top: 12px; letter-spacing: 0; }
+.mark { position: absolute; right: var(--M); top: 84px; font-size: 28px; color: var(--dim); }
+.dir { position: absolute; right: var(--M); bottom: 56px; font-size: 28px; color: var(--dim); }

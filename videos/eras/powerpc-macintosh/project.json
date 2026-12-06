@@ -9,58 +9,16 @@
     "zh": "PowerPC 时代的麦金塔"
   },
   "stage": "review",
-  "next": "WaterRun 审阅本地审片页，明确中文稿本并选择画面、音色与配乐",
+  "next": "策划者审阅 out/audition/index.html：确认文案第 1 稿，选定画面方向（A/B/C）、配音音色（5 选 1）与配乐调调（A/B/C），并回答待定问题（时长、a3/a7/a8 的出处、章名「换心」、f14「至强」）",
   "credits": {
     "planner": "WaterRun",
     "models": [
-      {
-        "name": "GPT-6.2 Astra",
-        "roles": [
-          "取证",
-          "中文工作稿",
-          "视觉设计与关键帧",
-          "原创配乐小样",
-          "审片页实现与自查"
-        ]
-      }
+      { "name": "MiniMax M4", "roles": ["取证", "文案初稿", "视觉设计", "关键帧", "配音候选", "配乐小样", "审片页"] }
     ],
     "services": [
-      {
-        "name": "MiniMax speech-2.8-hd",
-        "roles": [
-          "中文旁白候选试读（o2–o4）"
-        ],
-        "audition_voices": [
-          { "id": "v1", "label": "温和青年", "voice_id": "Chinese (Mandarin)_Gentle_Youth" },
-          { "id": "v2", "label": "成熟女声", "voice_id": "Chinese (Mandarin)_Mature_Woman" },
-          { "id": "v3", "label": "温和长者", "voice_id": "Chinese (Mandarin)_Gentle_Senior" },
-          { "id": "v4", "label": "亲切女声", "voice_id": "Chinese (Mandarin)_Warm_Bestie" },
-          { "id": "v5", "label": "诚恳成人", "voice_id": "Chinese (Mandarin)_Sincere_Adult" }
-        ]
-      },
-      {
-        "name": "Whisper small",
-        "roles": [
-          "五段试读的语音转写核对"
-        ]
-      }
-    ],
-    "photography": [
-      {
-        "name": "Stephen Hackett",
-        "subject": "邦迪蓝与五色 iMac 实物摄影",
-        "source": "https://512pixels.net/projects/imacg3/",
-        "license": "CC BY-SA 4.0",
-        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
-      },
-      {
-        "name": "William J Sisti",
-        "subject": "Power Mac G5 前面板摄影",
-        "source": "https://www.flickr.com/photos/92455828@N00/9039212657/",
-        "license": "CC BY-SA 2.0",
-        "license_url": "https://creativecommons.org/licenses/by-sa/2.0/"
-      }
-    ],
+    { "name": "MiniMax speech-2.8-hd", "roles": ["配音试听（5 个候选音色，音色 id 见 README）"] },
+    { "name": "mcode-tools connector__matrix__audios_understand（模型未披露）", "roles": ["配音试听与配乐小样的转写与描述"] }
+  ],
     "repository": "https://github.com/Water-Run/ft"
   },
   "voices": {
@@ -70,7 +28,7 @@
     "zh": "+0%"
   },
   "asr_prompts": {
-    "zh": "以下是普通话的讲解。"
+    "zh": "以下是普通话的讲解，介绍苹果麦金塔的 PowerPC 时代：PowerPC G5、IBM、摩托罗拉、Mac OS X、Aqua、Classic、Rosetta。"
   },
   "review": {
     "required": true,
@@ -78,10 +36,11 @@
   },
   "render": {
     "fps": 60,
-    "mb": 4
+    "mb": 4,
+    "gpu": 1
   },
   "audio": {
-    "music": "pulse",
+    "music": "tools/music.py",
     "music_db": -21,
     "duck_db": 9,
     "sfx_db": -8
@@ -97,12 +56,8 @@
     "still_seconds": 3,
     "camera": true,
     "style": {
-      "flat": true,
+      "flat": false,
       "no_emoji": true
-    },
-    "duration": [
-      240,
-      360
-    ]
+    }
   }
 }
