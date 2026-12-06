@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "f244b23f04d4273e90d000971887218f5c55613e88e821c545bc26e18226f6d7",
+      "content_sha256": "78f967fba7c0ee4661877deb538b40398f7c2f19b642d01a1cb0e92abf06c08b",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-12-06T01:25:24+08:00",
-      "evidence": "review/NOTES.md「明确确认」：2026-12-06 会话问卷中校对者 WaterRun 选定「确认第 1 稿现状，可以配音」"
+      "confirmed_at": "2026-12-06T15:03:18+08:00",
+      "evidence": "review/NOTES.md「明确确认」：2026-12-06 会话中校对者 WaterRun 回复「确认第 6 稿，可以配音」；随后授权「可以放宽400s上限, 只要你觉得有利于叙事. 不用问我, 自主实现」，制作方据此补回三处并新增两处（未逐句送审）"
     }
   }
 }

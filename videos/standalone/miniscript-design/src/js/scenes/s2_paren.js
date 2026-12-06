@@ -1,217 +1,215 @@
-// 主画面：浅灰桌面上的三站——代码块的三种写法、函数调用的两种写法与嵌在表达式里的调用、论文原句与回到开场的那一行代码。
-// 事实：research/FACTS.md 的「### 02 括号去哪了」；回显 research/lab/out_05_call.txt（a1、a2、a5、d4）与 research/lab/out_06_syntax.txt（m1）。
-// 动作按 out/w/REWORK.md：每一步是一组对象同时换状态（整组翻成深青、整块深色板出现或收起、镜头换站），
-// 同时换状态的面积不少于约 9 万平方像素；相邻两步之间不超过 2.2 秒。
+// 主画面：三站——代码块的三种写法（多数语言的大括号与缩进，MiniScript 的关键字）、函数调用的两种写法与嵌在别的表达式里的调用、最后一块深色问题板。
+// 事实：research/FACTS.md 的「### 02 括号去哪了」b1–b9；回显 research/lab/out_05_call.txt 的 a1、a2、a5 与 research/lab/out_06_syntax.txt 的 m1。
+// 真实素材：MiniScript Manual v2.0 第 6 页「Use of Parentheses」（MIT），副本 src/design/manual-p06.png，裁切放大上屏。
+// 动作按 out/w/REWORK.md：每一步是一组对象同时换状态（整块翻成深青、大块出现或收起、镜头换站），同时换状态的面积不少于约 9 万平方像素，相邻两步不超过 2.2 秒。
 scene('paren', ({ root, s, c0 }) => {
   const { world, board } = P.board(root, 5760);
   const cam = makeCamera(world);
   P.tilt(board, cam);
 
-  const LX = 120, RX = 960, CW = 760;        // 两列的位置与宽度
-  const X2 = 1920, X3 = 3840;                 // 第二站、第三站
+  // ── 小工具 ──
+  // 代码块：固定高度、内容垂直居中；关键字用 .kw 标出
+  const card = (parent, x, y, w, hh, rows, fs) => {
+    const b = P.lines(parent, x, y, rows, { fs, w });
+    css(b.el, { height: hh + 'px', display: 'flex', flexDirection: 'column', justifyContent: 'center' });
+    return b;
+  };
+  const kw = (tx, html) => { tx.innerHTML = html; };
+  // 代码条：这一章只讲括号，代码条里的空格标记收起来，只留代码本身
+  const code = (parent, x, y, spec, o) => {
+    const st = P.strip(parent, x, y, spec, o);
+    css(st.el, { width: (o.w || 920) + 'px' });
+    st.gaps.forEach((g) => { g.style.display = 'none'; });
+    return st;
+  };
+  // 手册第 6 页的裁切：外层裁剪，图片按比例放大后用负偏移定位
+  const crop = (parent, x, y, srcX, srcY, srcW, srcH, scale, name) => {
+    const wrap = h('div', '', parent);
+    css(wrap, {
+      position: 'absolute', left: x + 'px', top: y + 'px',
+      width: Math.round(srcW * scale) + 'px', height: Math.round(srcH * scale) + 'px',
+      overflow: 'hidden', background: '#ffffff',
+      boxShadow: '0 2px 0 rgba(64,64,64,.18), 6px 10px 18px rgba(64,64,64,.20)',
+    });
+    const im = h('img', '', wrap);
+    css(im, {
+      position: 'absolute', left: (-srcX * scale) + 'px', top: (-srcY * scale) + 'px',
+      width: Math.round(1224 * scale) + 'px', height: Math.round(1584 * scale) + 'px',
+    });
+    im.src = 'design/manual-p06.png';
+    im.dataset.name = name;
+    window.PENDING = window.PENDING || [];
+    window.PENDING.push(new Promise((res) => { im.onload = res; im.onerror = res; }));
+    return wrap;
+  };
+  // 图上的一块半透明橙色罩层：指出手册里的哪一段
+  const mask = (wrap, x, y, w, hh, t0, t1, name) => {
+    const e = h('i', '', wrap);
+    css(e, {
+      position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: hh + 'px',
+      background: 'rgba(255,144,64,.30)', border: '4px solid var(--accent)', boxSizing: 'border-box',
+    });
+    e.dataset.name = name || '橙色罩层';
+    fromTo(e, t0, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power2.out' });
+    if (t1 != null) to(e, t1, { opacity: 0, duration: 0.35, ease: 'power2.in' });
+    return e;
+  };
+  // 代码条上某几个记号的橙框：指出是哪一段
+  const tokBox = (strip, i0, i1, t0, t1, name) => {
+    const a = strip.toks[i0], b = strip.toks[i1];
+    const e = h('i', 'hl', strip.el);
+    css(e, {
+      left: (a.offsetLeft - 8) + 'px', top: (a.offsetTop - 8) + 'px',
+      width: (b.offsetLeft + b.offsetWidth - a.offsetLeft + 16) + 'px', height: (a.offsetHeight + 16) + 'px',
+      right: 'auto', bottom: 'auto',
+    });
+    e.dataset.name = name || '橙框';
+    fromTo(e, t0, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power2.out' });
+    if (t1 != null) to(e, t1, { opacity: 0, duration: 0.35, ease: 'power2.in' });
+    return e;
+  };
+  // 收起：快起慢收
+  const fadeOut = (e, t, d) => to(e, t, { autoAlpha: 0, duration: d || 0.25, ease: 'power2.out' });
 
   // ── 每一步的时刻（都由旁白的词推出来）──
-  const t1a = T('b1', '大括号');              // 85.16  多数语言：大括号
-  const t1b = T('b1', '缩进');                // 86.11  多数语言：缩进
-  const t2a = T('b2', 'MiniScript');          // 88.32  转到 MiniScript
-  const t2b = T('b2', '关键字');              // 89.56  用关键字
-  const t2c = T('b2', 'if');                  // 90.57  if 开始
-  const t2d = T('b2', 'end if');              // 92.05  end if 结束
-  const t3a = T('b3', 'while');               // 93.85
-  const t3b = T('b3', 'for');                 // 94.87
-  const t3c = T('b3', 'function');            // 95.91
-  const t3d = T('b3', '也');                  // 96.92  也一样
-  const t4a = T('b4', '缩进');                // 98.02
-  const t4b = T('b4', '的');                  // 99.14  缩进只是给人看的
-  const t5a = T('b5', '标点');                // 103.04
-  const t5b = T('b5', '函数调用');            // 104.35
-  const t6a = T('b6', '多数语言');            // 105.64  多数语言里
-  const t6b = T('b6', '要写括号');            // 107.76
-  const t7a = T('b7', '规矩');                // 109.88
-  const t7b = Tend('b7') - 0.06;              // 110.45
-  const t8a = T('b8', '整条语句');            // 111.88
-  const t8b = T('b8', '括号');                // 113.18
-  const t9a = T('b9', '打印');                // 114.73
-  const t9b = T('b9', '写出来是这样');        // 116.34
-  const t10a = T('b10', '写括号');            // 117.94
-  const t10b = T('b10', '结果');              // 119.56
-  const t11a = T('b11', '但');                // 121.08
-  const t11b = T('b11', '消失');              // 122.23
-  const t12a = T('b12', '表达式');            // 124.42
-  const t12b = T('b12', '仍然');              // 125.95
-  const t13a = T('b13', '比如');              // 127.68
-  const t13b = T('b13', '再打印');            // 129.72
-  const t14a = T('b14', '最外层');            // 130.79
-  const t14b = T('b14', 'print');             // 131.41
-  const t14c = T('b14', 'ceil');              // 133.31
-  const t15b = T('b15', '论文');              // 136.38
-  const t16a = T('b16', '写');                // 137.99
-  const t16b = T('b16', '标点');              // 139.91
-  const t17a = T('b17', '去掉');              // 141.93
-  const t17b = T('b17', '问题');              // 143.79
-  const t18a = T('b18', '计');                // 145.47
-  const t18b = T('b18', '括号');              // 147.60
-  // 镜头两次换站：b4 说完往第二站走，b14 说完往第三站走
-  const tM1 = T('b4', '写不写都行') + 0.95, tM2 = T('b14', 'ceil') + 1.0;
+  const tIn = T('b1') + 0.05;                 // 章节卡收走后，第一批元素进场
+  const tA1 = T('b1', '大括号');              // 大括号：这一块翻成深青
+  const tA2 = T('b1', '缩进');                // 缩进：这一块进场
+  const tA3 = T('b1', '来');                  // 缩进：这一块翻成深青
+  const tB1 = T('b2', 'MiniScript');          // 转到 MiniScript：两大块退回浅色
+  const tB2 = T('b2', '关键字');              // 关键字：第三块进场
+  const tB3 = T('b2', 'if');                  // 一段代码从 if 开始
+  const tC1 = T('b3', 'end if');              // 到 end if 结束
+  const tC2 = T('b3', 'while');               // while、for、function 也一样
+  const tC3 = T('b3', 'function');
+  const tD0 = T('b4');                        // 函数调用是另一处差别：第一块代码条
+  const tD1 = T('b4', '是');                  // 它的输出
+  const tD2 = T('b4', '多数语言');            // 多数语言都要写括号
+  const tD3 = T('b5');                        // MiniScript 里：第二块代码条
+  const tD4 = T('b5', '里');                  // 它的输出
+  const tD5 = T('b5', '调用');                // 调用本身就是整条语句
+  const tD6 = T('b5', '时');                  // 输出也亮一下
+  const tE0 = T('b6');                        // 括号并没有全部消失：换成那一行
+  const tE1 = T('b7');                        // 手册里的例子
+  const tE2 = T('b7', '里');                  // 嵌在别的表达式里
+  const tF0 = T('b8');                        // 比如这一行：真实输出
+  const tF1 = T('b8', '最外层');              // 最外层的 print
+  const tF2 = T('b8', '不写括号');            // 手册里的 range 例子
+  const tG1 = T('b9', 'ceil');                // 里面的 ceil
+  const tH0 = T('b10');                       // 深色问题板
+  const tH1 = T('b10', '省掉');               // 括号省掉以后的那一行
+  const tH2 = T('b10', '读代码的程序');        // 程序的报错
+  const tH3 = T('b10', '分辨');               // 程序必须自己分辨
+  const tI1 = T('b11', '一个括号');           // 一个括号到底属于谁
+  const tI2 = T('b11', '属于');
+  // 镜头：两段站间移动（上一句说完再走，下一句开始前到站），z 全程 1
+  const tM1 = Tend('b3') + 0.1, tM2 = Tend('b9') + 0.1;
 
-  // ═════════ 第一站（世界 x 0–1920）：代码块的三种写法 ═════════
-  const labMost = P.lab(board, LX, 195, '多数语言', 'plain');
-  const labKW = P.lab(board, LX, 195, '别的关键字', 'plain');
-  const labMS = P.lab(board, RX, 195, 'MiniScript', 'plain');
+  // ═════════ 第一站：代码块的三种写法 ═════════
+  const labMost = P.lab(board, 120, 190, '多数语言', 'plain');
+  const labMS = P.lab(board, 120, 560, 'MiniScript', 'plain');
+  const blkA = card(board, 120, 240, 800, 280, ['if … {', '    …', '}'], 52);
+  kw(blkA.tx[0], '<span class="kw">if</span> … {');
+  const blkB = card(board, 1000, 240, 800, 280, ['if …', '    …'], 52);
+  kw(blkB.tx[0], '<span class="kw">if</span> …');
+  const blkC = card(board, 120, 610, 800, 280, ['if … then', '    …', 'end if'], 52);
+  kw(blkC.tx[0], '<span class="kw">if</span> … <span class="kw">then</span>');
+  kw(blkC.tx[2], '<span class="kw">end if</span>');
+  const trio = P.code(board, 1000, 640,
+    '[[kw]]while[[/kw]] … [[kw]]end while[[/kw]]\n[[kw]]for[[/kw]] … [[kw]]end for[[/kw]]\n[[kw]]function[[/kw]] … [[kw]]end function[[/kw]]',
+    { fs: 32, w: 800 });
 
-  // 多数语言：大括号 / 缩进（各一块代码块）
-  const A = P.code(board, LX, 250, 'if … {\n    …\n}', { fs: 42, w: CW });
-  const B = P.code(board, LX, 500, 'if …\n    …', { fs: 42, w: CW });
-  // MiniScript：if 开始 / 块里的内容 / end if 结束（三块，整段程序从右列长出来）
-  const M1 = P.code(board, RX, 250, 'if … then', { fs: 52, w: CW });
-  const M2 = P.code(board, RX, 405, '    …', { fs: 52, w: CW });
-  const M3 = P.code(board, RX, 560, 'end if', { fs: 52, w: CW });
-  [M1, M2, M3].forEach((m) => css(m, { padding: '30px 30px' }));
-  // 别的关键字：while / for / function 也都是一对一对的
-  const KW1 = P.code(board, LX, 250, 'while …\nend while', { fs: 42, w: CW });
-  const KW2 = P.code(board, LX, 430, 'for …\nend for', { fs: 42, w: CW });
-  const KW3 = P.code(board, LX, 610, 'function …\nend function', { fs: 42, w: CW });
-  // b4 的证据：乱缩进的程序与它的输出（回显 d4）
-  const E = P.lines(board, LX, 330, ['for i in range(3, 1)', 'print i', '\t\tend for', '\t\t\tprint "Liftoff!"'], { fs: 38, w: CW });
-  css(E.el, { tabSize: 4 });
-  const F = P.term(board, RX, 330, ['3', '2', '1', 'Liftoff!'], { fs: 40, w: CW });
+  show(labMost, tIn, { y: 0, d: 0.3 });
+  show(blkA.el, tIn, { y: 0, d: 0.3 });
+  P.on(blkA.el, tA1, tB1);
+  show(blkB.el, tA2, { y: 0, d: 0.3 });
+  P.on(blkB.el, tA3, tB1);
+  show(labMS, tB1, { y: 0, d: 0.3 });
+  P.hot(blkC.el, tB2, { hold: 0.3, d: 0.2 });
+  P.on(blkC.el, tB3, tC3);
+  P.mark(blkC, 2, null, tC1, tC3 + 0.4, { cls: 'ol' });
+  P.hot(trio, tC1, { hold: 0.3, d: 0.2 });
+  P.on(trio, tC2, tC3);
+  sfx('pop', tIn, { g: 0.5 }); sfx('tick', tA1, { g: 0.45, p: -0.3 });
+  sfx('pop', tA2, { g: 0.45, p: 0.3 }); sfx('tick', tA3, { g: 0.45, p: -0.2 });
+  sfx('whoosh', tB1, { g: 0.5 }); sfx('pop', tB2, { g: 0.55 }); sfx('tick', tB3, { g: 0.5 });
+  sfx('pop', tC1, { g: 0.5 }); sfx('tick', tC2, { g: 0.45 }); sfx('tick', tC3, { g: 0.45, p: 0.3 });
 
-  // b1：两块「多数语言」的写法登场；说到大括号、缩进时各自翻成深青
-  show(labMost, c0, { y: 0, d: 0.25 });
-  show(A, c0, { y: 0, d: 0.25 }); show(B, c0, { y: 0, d: 0.25 });
-  P.on(A, t1a, t2a); P.on(B, t1b, t2a);
-  // b2：转到 MiniScript —— 多数语言的两块退回浅色，三块关键字从右列长出来
-  show(labMS, t2a, { y: 0, d: 0.25 });
-  show(M1, t2b, { y: 0, d: 0.25 }); show(M2, t2b + 0.5, { y: 0, d: 0.25 }); show(M3, t2b + 1.0, { y: 0, d: 0.25 });
-  P.on(M1, t2b, t3a); P.on(M2, t2c, t3a); P.on(M3, t2d, t3a);
-  // b3：别的关键字（while / for / function）也是一对一对的
-  [KW1, KW2, KW3].forEach((k) => show(k, t3a, { y: 0, d: 0.25 }));
-  P.on(KW1, t3a, t3b); P.on(KW2, t3b, t3c); P.on(KW3, t3c, t4a - 0.35);
-  P.on(KW1, t3d, t4a - 0.35); P.on(KW2, t3d, t4a - 0.35);      // 也一样：三块一起亮
-  hide(labMost, t3a - 0.4, { y: 0, d: 0.25 }); show(labKW, t3a, { y: 0, d: 0.25 });
-  hide(A, t3a - 0.4, { y: 0, d: 0.25 }); hide(B, t3a - 0.4, { y: 0, d: 0.25 });
-  // b4：缩进只是给人看的 —— 乱缩进的程序与它的输出
-  [M1, M2, M3, KW1, KW2, KW3, labKW, labMS].forEach((e) => hide(e, t4a - 0.35, { y: 0, d: 0.25 }));
-  show(E.el, t4a, { y: 0, d: 0.25 }); show(F.el, t4a, { y: 0, d: 0.25 });
-  F.rows.forEach((r, i) => appear(r, t4a + 0.3 + i * 0.18));
-  P.on(E.el, t4b, null);
-  sfx('pop', t1a, { g: 0.5, p: -0.3 }); sfx('pop', t1b, { g: 0.5, p: 0.2 });
-  sfx('pop', t2b, { g: 0.5 }); sfx('pop', t3a, { g: 0.5, p: -0.2 });
-  sfx('blip', t4a, { g: 0.5 });
+  // ═════════ 第二站：函数调用的两种写法 ═════════
+  const X2 = 1920;
+  const SRC = 'MiniScript 手册 v2.0 · 第 6 页';
+  const labSrc1 = P.lab(board, X2 + 120, 535, SRC, 'mute');
+  // 手册第 6 页：第 2 条（括号什么时候可以省）
+  const cropRule = crop(board, X2 + 120, 430, 128, 580, 966, 68, 1.35, '手册第 6 页 · 第 2 条');
+  // 手册第 6 页的下半页：说明那句话与它的 range 例子
+  const cropDoc = crop(board, X2 + 120, 445, 128, 995, 966, 345, 1.3, '手册第 6 页 · 说明与 range 的例子');
+  const labSrc2 = P.lab(board, X2 + 120, 898, SRC, 'mute');
+  show(cropRule, tM1 - 0.3, { y: 0, d: 0.25 }); show(labSrc1, tM1 - 0.3, { y: 0, d: 0.25 });
+  // 两块代码条与它们的真实输出（回显 a1、a2）
+  const strip1 = code(board, X2 + 120, 245, ['print', 0, '(', 0, '"Hello"', 0, ')', 0], { th: 140, fs: 48, gw: 20 });
+  const out1 = P.term(board, X2 + 1100, 245, [{ t: 'Hello', cls: 'big' }], { fs: 44, w: 680 });
+  css(out1.el, { height: '140px' });
+  const strip2 = code(board, X2 + 120, 710, ['print', 0, '"Hello"', 0], { th: 140, fs: 48, gw: 20 });
+  const out2 = P.term(board, X2 + 1100, 710, [{ t: 'Hello', cls: 'big' }], { fs: 44, w: 680 });
+  css(out2.el, { height: '140px' });
+  show(strip1.el, tD0, { y: 0, d: 0.25 }); appear(out1.rows[0], tD1);
+  show(out1.el, tD1 - 0.12, { y: 0, d: 0.25 });
+  P.on(strip1.el, tD2, tE0);
+  show(strip2.el, tD3, { y: 0, d: 0.25 }); appear(out2.rows[0], tD4);
+  show(out2.el, tD4 - 0.12, { y: 0, d: 0.25 });
+  P.on(strip2.el, tD5, tE0);
+  P.on(out2.el, tD6, tE0, { cls: 'k-lit' });
+  sfx('pop', tD0, { g: 0.55 }); sfx('blip', tD1, { g: 0.5, p: 0.3 });
+  sfx('tick', tD2, { g: 0.5, p: -0.3 }); sfx('pop', tD3, { g: 0.55, p: 0.2 });
+  sfx('blip', tD4, { g: 0.5, p: -0.3 }); sfx('tick', tD5, { g: 0.5 }); sfx('chime', tD6, { g: 0.45 });
 
-  // ═════════ 第二站（世界 x 1920–3840）：函数调用 ═════════
-  const XL2 = X2 + 180;                       // 左列起点：整列右移，留在可读范围（x≥120）里
-  const labMost2 = P.lab(board, XL2, 195, '多数语言', 'plain');
-  const labMS2 = P.lab(board, X2 + 980, 195, 'MiniScript', 'plain');
-  // 两种写法（回显 a1、a2）
-  const S1 = P.strip(board, XL2, 250, ['print', 0, '(', 0, '"Hello"', 0, ')', 0], { th: 180, fs: 64, gw: 30 });
-  const S2 = P.strip(board, X2 + 980, 250, ['print', 0, '"Hello"', 0], { th: 180, fs: 64, gw: 30 });
-  const T1 = P.term(board, XL2, 620, [{ t: 'Hello', cls: 'big' }], { fs: 44, w: 760 });
-  const T2 = P.term(board, X2 + 980, 620, [{ t: 'Hello', cls: 'big' }], { fs: 44, w: 760 });
-  // 「要写括号」板（b6）与「整条语句」板（b8）
-  const bandParen = P.plate(board, XL2, 450, 760, 130);
-  const bandParenT = h('div', '', bandParen, '要写括号');
-  css(bandParenT, { position: 'absolute', left: '0', right: '0', top: '30px', textAlign: 'center', fontSize: '44px', fontWeight: 700, lineHeight: 1.2, color: '#ffffff' });
-  const bandStmt = P.plate(board, X2 + 980, 450, 760, 130);
-  const bandStmtT = h('div', '', bandStmt, '整条语句');
-  css(bandStmtT, { position: 'absolute', left: '0', right: '0', top: '30px', textAlign: 'center', fontSize: '44px', fontWeight: 700, lineHeight: 1.2, color: '#ffffff' });
-  // b11 之后：嵌在表达式里的调用（回显 m1）与去掉括号的报错（回显 a5）
-  const S3 = P.strip(board, XL2, 250, ['print', 0, 'ceil', 0, '(', 0, 'rnd', 0, '*', 0, '10', 0, ')', 0], { th: 150, fs: 56, gw: 30 });
-  const T3 = P.term(board, X2 + 980, 450, [{ t: '7', cls: 'big' }], { fs: 44, w: 760 });
-  const S4 = P.strip(board, XL2, 620, ['print', 0, 'ceil', 0, '2.5', 0], { th: 130, fs: 48, gw: 30 });
-  const T4 = P.term(board, X2 + 980, 620, ['Compiler Error: Expected end of line, got: 2.5 [a5.ms line 1]'], { fs: 30, w: 760, cls: 'slim wrap' });
-  // b14：最外层不写括号、里面的 ceil 要写
-  const bandA = P.plate(board, XL2, 450, 200, 130);
-  const bandAT = h('div', '', bandA, '不写括号');
-  css(bandAT, { position: 'absolute', left: '0', right: '0', top: '34px', textAlign: 'center', fontSize: '34px', fontWeight: 700, lineHeight: 1.2, color: '#ffffff' });
-  const bandB = P.plate(board, X2 + 400, 450, 480, 130);
-  const bandBT = h('div', '', bandB, '要写括号');
-  css(bandBT, { position: 'absolute', left: '0', right: '0', top: '34px', textAlign: 'center', fontSize: '40px', fontWeight: 700, lineHeight: 1.2, color: '#ffffff' });
+  // 括号并没有全部消失：换成那一行（回显 m1）
+  const stripC = code(board, X2 + 120, 235, ['print', 0, 'ceil', 0, '(', 0, 'rnd', 0, '*', 0, '10', 0, ')', 0], { th: 160, fs: 48, gw: 20 });
+  css(stripC.el, { zIndex: 1 });
+  const out7 = P.term(board, X2 + 1100, 230, [{ t: '7', cls: 'big' }], { fs: 48, w: 680 });
+  css(out7.el, { height: '180px' });
+  fadeOut(strip1.el, tE0); fadeOut(out1.el, tE0); fadeOut(strip2.el, tE0); fadeOut(out2.el, tE0);
+  fadeOut(labMost, tE0); fadeOut(labMS, tE0);
+  show(stripC.el, tE0, { y: 0, d: 0.25 });
+  fadeOut(cropRule, tE0); fadeOut(labSrc1, tE0);
+  show(cropDoc, tE1, { y: 0, d: 0.25 }); show(labSrc2, tE1, { y: 0, d: 0.25 });
+  P.on(stripC.el, tE2, tH3);
+  show(out7.el, tF0, { y: 0, d: 0.25 }); appear(out7.rows[0], tF0 + 0.1);
+  P.on(out7.el, tF1, tI2, { cls: 'k-lit' });
+  tokBox(stripC, 0, 0, tF1, tG1 + 0.4, '最外层的 print');
+  mask(cropDoc, 0, 0, 1256, 449, tF2, tF2 + 3.2, '手册上的这一页');
+  tokBox(stripC, 1, 6, tG1, null, '里面的 ceil');
+  sfx('chime', tE0, { g: 0.6 }); sfx('blip', tE1, { g: 0.5 }); sfx('tick', tE2, { g: 0.5 });
+  sfx('chime', tF0, { g: 0.6 }); sfx('tick', tF1, { g: 0.5, p: -0.3 }); sfx('pop', tF2, { g: 0.5 });
+  sfx('blip', tG1, { g: 0.6, p: 0.3 });
 
-  // b5：两种调用写法登场
-  show(labMost2, tM1 + 0.02, { y: 0, d: 0.25 }); show(labMS2, tM1 + 0.02, { y: 0, d: 0.25 });
-  show(S1.el, tM1 + 0.02, { y: 0, d: 0.25 }); P.on(S1.el, t5a, t7a);
-  show(S2.el, t5b, { y: 0, d: 0.25 }); P.on(S2.el, t5b, t6a);
-  // b6：多数语言要写括号 —— 右边的写法退后，括号下面挂一块板
-  P.on(S2.el, t7a, t8a);
-  show(bandParen, t6b, { y: 0, d: 0.25 });
-  hide(bandParen, t7b, { y: 0, d: 0.25 });
-  // b7：换成 MiniScript 的规矩 —— 右边这一行亮起来
-  // b8：调用本身就是整条语句时，括号不用写 —— 「整条语句」板
-  show(bandStmt, t8a, { y: 0, d: 0.25 });
-  hide(bandStmt, t9b, { y: 0, d: 0.25 });                                     // 例子摆出来，规矩这块板先让开
-  P.on(S2.el, t8b, t11a);                                       // 括号不用写：这一行亮起来
-  // b9、b10：两种写法都打印 Hello
-  show(T2.el, t9a, { y: 0, d: 0.25 }); appear(T2.rows[0], t9b);
-  show(T1.el, t10a, { y: 0, d: 0.25 }); appear(T1.rows[0], t10a + 0.12);
-  P.on(T1.el, t10b, t11a); P.on(T2.el, t10b, t11a);            // 结果一样：两块输出板一起亮
-  // b11：括号没有全部消失 —— 换成嵌在表达式里的调用
-  [S1.el, S2.el, T1.el, T2.el].forEach((e) => hide(e, t11a, { y: 0, d: 0.25 }));
-  show(S3.el, t11b, { y: 0, d: 0.25 }); P.on(S3.el, t11b, t12a);
-  // b12：嵌在别的表达式里仍然要写括号 —— 去掉括号的写法编译不过
-  show(S4.el, t12a, { y: 0, d: 0.25 }); P.on(S4.el, t12a, t12b);
-  show(T4.el, t12a, { y: 0, d: 0.25 });
-  P.on(S3.el, t12b, t14a);
-  // b13：先取整一个随机数再打印 —— 回到能跑的那一行
-  show(T3.el, t13a, { y: 0, d: 0.25 }); appear(T3.rows[0], t13b);
-  hide(S4.el, t13b, { y: 0, d: 0.25 }); hide(T4.el, t13b, { y: 0, d: 0.25 });
-  // b14：最外层的 print 不写括号，里面的 ceil 要写
-  show(bandA, t14b, { y: 0, d: 0.25 }); show(bandB, t14b, { y: 0, d: 0.25 });
-  const brkA = P.under(board, S3, 405, 0, 0, '', { cls: 'acc' });
-  const brkB = P.under(board, S3, 405, 1, 6, '', { cls: 'acc' });
-  wipe(brkA.brk, t14b, { dir: 'l', d: 0.4 }); wipe(brkB.brk, t14b + 0.12, { dir: 'l', d: 0.4 });
-  P.on(S3.el, t14c, null); hide(T3.el, t14c, { y: 0, d: 0.25 });
-  sfx('pop', t5a, { g: 0.5, p: -0.3 }); sfx('pop', t5b, { g: 0.5, p: 0.3 });
-  sfx('chime', t9b, { g: 0.5, p: 0.3 }); sfx('chime', t10a + 0.12, { g: 0.5, p: -0.3 });
-  sfx('error', t12a + 0.2, { g: 0.6 });
+  // ═════════ 第三站：深色问题板 ═════════
+  const X3 = 3840;
+  const plate = P.plate(board, X3 + 120, 190, 1680, 700);
+  css(plate, { zIndex: 0 });
+  const stripBad = code(board, X3 + 180, 250, ['print', 0, 'ceil', 0, '2.5', 0], { th: 140, fs: 48, gw: 20 });
+  const errTerm = P.term(board, X3 + 180, 420, ['Compiler Error: Expected end of line, got: 2.5 [a5.ms line 1]'], { fs: 30, w: 1240 });
+  css(errTerm.el, { height: '140px' });
+  const qMark = h('div', '', plate, '？');
+  css(qMark, { position: 'absolute', left: '1340px', top: '50px', fontFamily: 'var(--serif)', fontSize: '260px', lineHeight: 1, color: '#ffffff' });
+  qMark.dataset.name = '问号';
+  show(plate, tH0, { y: 0, d: 0.25 });
+  show(stripBad.el, tH1, { y: 0, d: 0.25 });
+  show(errTerm.el, tH2, { y: 0, d: 0.25 });
+  show(qMark, tI1, { y: 0, d: 0.3 });
+  P.on(errTerm.el, tI2, null, { cls: 'k-lit' });
+  sfx('pop', tH0, { g: 0.6 }); sfx('blip', tH1, { g: 0.5 });
+  sfx('error', tH2, { g: 0.55 }); sfx('tick', tH3, { g: 0.5 });
+  sfx('blip', tI1, { g: 0.6, p: 0.3 }); sfx('chime', tI2, { g: 0.45 });
 
-  // ═════════ 第三站（世界 x 3840–5760）：论文原句与那个问题 ═════════
-  const paper = P.paper(board, X3 + 60, 190, 1080, 560);
-  const quote = h('div', 'quote', paper, 'The result of this policy is <span>clean,</span><br><span>syntax-light code</span> characterized by<br><span>very little punctuation</span>.');
-  css(quote, { fontSize: '38px' }); px(quote, 60, 46);
-  const [qClean, qSyn, qPunct] = [...quote.querySelectorAll('span')];
-  [qClean, qSyn, qPunct].forEach((sp) => css(sp, { display: 'inline-block' }));
-  const srcBand = P.plate(board, X3 + 120, 620, 960, 110);
-  const srcText = h('div', '', srcBand, '出处：作者 2021 年的论文（iSTEM-Ed 2021），第 2 页');
-  css(srcText, { position: 'absolute', left: '40px', right: '40px', top: '26px', fontSize: '30px', lineHeight: 1.8, color: '#ffffff' });
-  const bandClean = P.plate(board, X3 + 120, 420, 480, 130);
-  const bandCleanT = h('div', '', bandClean, '干净的代码');
-  css(bandCleanT, { position: 'absolute', left: '0', right: '0', top: '32px', textAlign: 'center', fontSize: '44px', fontWeight: 700, lineHeight: 1.2, color: '#ffffff' });
-  const bandPunct = P.plate(board, X3 + 620, 420, 480, 130);
-  const bandPunctT = h('div', '', bandPunct, '标点很少');
-  css(bandPunctT, { position: 'absolute', left: '0', right: '0', top: '32px', textAlign: 'center', fontSize: '44px', fontWeight: 700, lineHeight: 1.2, color: '#ffffff' });
-  // 回到开场的那一行（回显 c3）与那个问题
-  const S5 = P.strip(board, X3 + 1190, 250, ['print', 0, '(', 0, '2 + 1', 0, ')', 0, '*', 0, '2', 0], { th: 140, fs: 40, gw: 22 });
-  const qMark = P.plate(board, X3 + 1190, 470, 560, 260);
-  const qMarkT = h('div', '', qMark, '？');
-  css(qMarkT, { position: 'absolute', left: '0', right: '0', top: '24px', textAlign: 'center', fontSize: '160px', fontWeight: 700, lineHeight: 1.2, color: '#ffffff' });
-
-  // b15：论文原句。白纸在镜头动之前就摆好，跟着镜头进画，画面不留空档
-  show(paper, tM2 - 0.3, { y: 0, d: 0.3 });
-  show(srcBand, t15b, { y: 0, d: 0.25 });
-  // b16：这样写出来的代码干净，标点很少
-  show(bandClean, t16a, { y: 0, d: 0.25 }); show(bandPunct, t16b, { y: 0, d: 0.25 });
-  const underline = (span, t) => {
-    const b = box(span, paper), s = svg('svg', { class: 'abs', width: b.w, height: 14 }, paper);
-    css(s, { left: b.x + 'px', top: b.y + b.h - 10 + 'px', overflow: 'visible' });
-    const p = svg('path', { d: 'M 3 7 H ' + (b.w - 3), fill: 'none', stroke: window.PALETTE.accent, 'stroke-width': 5, 'stroke-linecap': 'round' }, s);
-    s.dataset.name = '原文划线';
-    draw(p, t, 0.35);
-  };
-  underline(qSyn, t16a); underline(qPunct, t16b);
-  // b17：去掉括号以后，有个问题留给了实现
-  show(S5.el, t17a, { y: 0, d: 0.25 }); P.on(S5.el, t17a, t18b);
-  show(qMark, t17b, { y: 0, d: 0.25 });
-  // b18：一个括号属于谁？—— 论文这句收走，只留下那一行和那个问号
-  hide(paper, t18a, { y: 0, d: 0.25 });
-  hide(srcBand, t18a, { y: 0, d: 0.25 }); hide(bandClean, t18a, { y: 0, d: 0.25 }); hide(bandPunct, t18a, { y: 0, d: 0.25 });
-  const brkQ = P.under(board, S5, 400, 1, 1, '', { cls: 'acc' });
-  wipe(brkQ.brk, t18b, { dir: 'l', d: 0.4 });
-  sfx('blip', tM2 - 0.3, { g: 0.6 }); sfx('pop', t17b, { g: 0.6, p: 0.3 });
-
-  // ── 镜头：两段站间移动，z 全程 1 ──
+  // ── 镜头与带过去的东西 ──
+  // 站 1 → 站 2：两个标签跟着镜头过去，停在各自的位置上
+  fromTo(labMost, tM1, { x: 0, y: 0 }, { x: 1920, y: 5, duration: 0.55, ease: 'power3.inOut' });
+  fromTo(labMS, tM1, { x: 0, y: 0 }, { x: 1920, y: 100, duration: 0.55, ease: 'power3.inOut' });
+  // 站 2 → 站 3：那一行代码飞进问题板
+  fromTo(stripC.el, tM2, { x: 0, y: 0 }, { x: 1980, y: 385, duration: 0.55, ease: 'power3.inOut' });
   cam.track(s.start, { x: 960, y: 540, z: 1 }, [
-    [tM1, { x: 2880 }, 0.62],
-    [tM2, { x: 4800 }, 0.62],
+    [tM1, { x: 2880 }, 0.55],
+    [tM2, { x: 4800 }, 0.55],
   ]);
 });
