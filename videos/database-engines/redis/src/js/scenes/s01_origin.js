@@ -47,10 +47,20 @@ scene('origin', ({ root, s, c0 }) => {
   const siteBar = P.box(world, 640, STAGE_Y, 860, 56, `background:${C.dusk90};border-radius:10px 10px 0 0`);
   const siteName = P.txt(world, 668, STAGE_Y + 8, 'LLOOGG', 'mono', `font-size:30px;color:${C.white};font-weight:600`);
   const siteSub = P.txt(world, 860, STAGE_Y + 13, '实时访客', 'nw', `font-size:28px;color:${C.dusk30}`);
+  const live = P.box(world, 834, STAGE_Y + 27, 14, 14, `background:${C.red};border-radius:50%`);   // 「实时」：一颗跳动的红点
   wipe(site, tA, { dir: 't', d: 0.5 }); wipe(siteBar, tA + 0.05, { dir: 'l', d: 0.5 }); show(siteName, tA + 0.3, { x: -12, y: 0 }); show(siteSub, tA + 0.4, { x: -12, y: 0 });
+  appear(live, tA + 0.5); tl.fromTo(live, { scale: 1, opacity: 1 }, { scale: 1.7, opacity: 0.3, duration: 0.8, ease: 'none', repeat: 5, yoyo: true }, T('r3', '实时看到'));
   const yr = pin(T('r1', '2007'), 2007, 2, '2007 · LLOOGG 在运行', true, true);
   moveHead(T('r1', '2007'), ax(2007, 2));
-  const place = P.tag(world, 'dark', 1280, STAGE_Y + 10, '意大利 · 西西里'); slide(place, T('r1', '西西里'), { x: 30 });
+  // 西西里岛在哪：岛的轮廓 + 一枚定位针，放在面板左边的空处（地名「意大利 · 西西里」留在图下，不再压住面板的角）
+  const map = P.box(world, 170, STAGE_Y + 16, 420, 304, `background:${C.dusk9};border:3px solid ${C.dusk90};border-radius:10px`);
+  const isle = svg('svg', { viewBox: '0 0 320 200', width: 384, height: 240 }, map); isle.style.cssText = 'position:absolute;left:18px;top:12px';
+  svg('polygon', { points: '10,95 90,55 160,40 300,35 275,115 290,175 265,195 180,165 90,165 20,150', fill: C.dusk90, stroke: C.dusk50, 'stroke-width': 4, 'stroke-linejoin': 'round' }, isle);
+  const pinMark = svg('g', {}, svg('g', { transform: 'translate(226 112)' }, isle));   // 名字不能叫 pin：本文件里 pin 是时间轴上钉事件的函数
+  svg('path', { d: 'M0 -46 C 18 -46 26 -32 26 -22 C 26 -6 0 16 0 16 C 0 16 -26 -6 -26 -22 C -26 -32 -18 -46 0 -46 Z', fill: C.red }, pinMark);
+  svg('circle', { cx: 0, cy: -24, r: 8, fill: C.midnight }, pinMark);
+  P.txt(map, 18, 254, '意大利 · 西西里', 'nw', `font-size:30px;font-weight:600;color:${C.dusk10}`);
+  wipe(map, T('r1', '西西里') - 0.3, { dir: 'l', d: 0.5 }); slam(pinMark, T('r1', '西西里'), { from: 1.8 }); sfx('pop', T('r1', '西西里'), { g: 0.4 });
   // 列头与访客行：每来一次访问，末尾追加一行
   const COLS = [[680, '访客'], [860, '页面'], [1170, '来源']];
   const colH = COLS.map(([x, s1]) => P.txt(world, x, STAGE_Y + 76, s1, 'nw', `font-size:28px;color:${C.dusk30};font-weight:600`));
@@ -89,8 +99,16 @@ scene('origin', ({ root, s, c0 }) => {
   });
   sfx('tick', tRow0, { g: 0.35 });
   // 接入的网站：左侧三个小站，线连进来
-  const sites = ['网站 A', '网站 B', '网站 C'].map((s1, i) => { const e = P.blk(world, 'dark', 160, STAGE_Y + 70 + i * 140, 240, 92, s1, 30); return e; });
+  // 三个小站：迷你浏览器窗口（标题栏 + 三个圆点），不只是一块写着「网站 A」的方块
+  const sites = ['网站 A', '网站 B', '网站 C'].map((s1, i) => {
+    const e = P.box(world, 160, STAGE_Y + 70 + i * 140, 240, 92, `background:${C.dusk9};border:3px solid ${C.dusk50};border-radius:10px`);
+    P.box(e, 0, 0, 234, 28, `background:${C.dusk90};border-radius:7px 7px 0 0`);
+    [0, 1, 2].forEach((k) => P.box(e, 12 + k * 17, 9, 10, 10, `background:${C.dusk50};border-radius:50%`));
+    P.txt(e, 0, 38, s1, 'nw', `width:234px;text-align:center;font-size:30px;font-weight:700;color:#fff`);
+    return e;
+  });
   const tS = T('r3', '接入');
+  exit(map, tS - 0.45, { y: -24, d: 0.35 });   // 地图先收：三个小站要占左边这一块
   sites.forEach((e, i) => { slide(e, tS + i * 0.12, { x: -50 }); const l = P.line(ov, `M400 ${STAGE_Y + 116 + i * 140} C 520 ${STAGE_Y + 116 + i * 140}, 540 ${STAGE_Y + 250}, 636 ${STAGE_Y + 250}`, 'mute', { w: 2.5, arrow: true }); arrowIn(l, tS + 0.25 + i * 0.12, 0.6); sites[i]._l = l; });
   const who = P.blk(world, 'line', 160, STAGE_Y + 520, 520, 92, '', 30);
   who.innerHTML = `<span style="font-weight:700">Salvatore Sanfilippo</span>`;
@@ -99,7 +117,7 @@ scene('origin', ({ root, s, c0 }) => {
 
   /* ───── B. 访问记录存在 MySQL：追加、取最近一批，撑不住（r6–r7） ───── */
   const tB = Math.min(Tend('r3b') + 0.8, L.cues.r6.start + 0.1);
-  clear([who, handle, place, ...sites], tB); sites.forEach((e) => hide(e._l, tB, { y: 0, d: 0.3 }));
+  clear([who, handle, ...sites], tB); sites.forEach((e) => hide(e._l, tB, { y: 0, d: 0.3 }));
   const my = P.blk(world, 'dark', 160, STAGE_Y + 120, 340, 230, '', 34);
   my.innerHTML = `<div><div style="font-size:40px;font-weight:800">MySQL</div><div style="font-size:28px;color:${C.dusk30};margin-top:8px;font-weight:500">访问记录</div></div>`;
   const tMy = T('r6', 'MySQL');
@@ -112,14 +130,12 @@ scene('origin', ({ root, s, c0 }) => {
   const pkt = P.box(world, 600, STAGE_Y + 225, 22, 22, `background:${C.yellow};border-radius:3px`);
   const tAp = T('r4', '追加');
   appear(pkt, tAp - 0.4); fromTo(pkt, tAp - 0.4, { x: 0 }, { x: -110, duration: 0.6, ease: 'power2.in' }); vanish(pkt, tAp + 0.21);
-  const appendTag = P.tag(world, 'dark', 160, STAGE_Y + 70, '每次访问：追加一条'); show(appendTag, tAp, { y: 10 });
   // 取最近一批：右侧列表末尾几行被括起来、读出
   const tLast = T('r5', '最近的一批');
   const lastBg = P.box(world, 668, STAGE_Y + 124 + 3 * 52 - 6, 820, 3 * 52, `background:rgba(128,219,255,.22);border-radius:6px`); lastBg.dataset.overlapOk = ''; siteBar.after(lastBg);
   fromTo(lastBg, T('r5', '最近的一批') - 0.2, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }); to(lastBg, T('r7', '撑了一阵'), { autoAlpha: 0, duration: 0.4 });
   const brk = P.box(world, 1460, STAGE_Y + 124 + 3 * 52, 14, 3 * 52 - 6, `border:3px solid ${C.sky};border-left:none;border-radius:0 6px 6px 0`);
   wipe(brk, tLast - 0.2, { dir: 't', d: 0.4 });
-  const readTag = P.tag(world, 'sky', 1500, STAGE_Y + 124 + 4 * 52 - 6, '最近 N 条'); slide(readTag, tLast, { x: 20 });
   const pull = P.line(ov, `M504 ${STAGE_Y + 300} L 636 ${STAGE_Y + 300}`, 'sky', { w: 3, arrow: true });
   arrowIn(pull, tLast + 0.2, 0.5);
   // 站长再看一次：又取一批（最近几行再亮一次，三块记录沿着「取」的箭头流回去）
@@ -140,7 +156,7 @@ scene('origin', ({ root, s, c0 }) => {
 
   /* ───── C. 三百行原型：数据全在内存里，收到命令才存成文件（r8–r11） ───── */
   const tC = Tend('r7') + 0.15;
-  clear([site, siteBar, siteName, siteSub, ...colH, my, appendTag, readTag, brk, loadBg, load, loadL], tC);
+  clear([site, siteBar, siteName, siteSub, live, ...colH, my, brk, loadBg, load, loadL], tC);
   [pipe, pull].forEach((e) => hide(e, tC, { y: 0, d: 0.3 }));
   F((t) => { if (t >= tC) rowEls.forEach((e) => { e.style.opacity = Math.min(+e.style.opacity, clamp(1 - (t - tC) / 0.35)); }); });
   const tP = T('r8', 'Tcl');
@@ -160,7 +176,7 @@ scene('origin', ({ root, s, c0 }) => {
     ['set ::listensocket [socket -server accept 6379]', '', 314],
   ];
   const tCode = tC + 0.4;   // 上一段收完，代码板紧接着刷出来，代码行跟着进（板子里不留空）
-  const codeEls = CODE.map(([s1, k, n], i) => code.line(`<span class="d">${String(n).padStart(3)}  </span>${k === 'd' ? `<span class="d">${esc(s1)}</span>` : esc(s1)}`, tCode + 0.25 + i * 0.07));
+  const codeEls = CODE.map(([s1, k, n], i) => code.line(`<span class="d">${String(n).padStart(3)}  </span>${k === 'd' ? `<span class="d">${esc(s1)}</span>` : esc(s1)}`, tCode + 0.25 + i * 0.2));   // 九行在 1.6 秒里一行一行写出来（原来 0.6 秒挤在一起，之后画面要停 3 秒）
   wipe(code.el, tCode, { dir: 'l', d: 0.5 });
   to(code.el, T('r8b', '三百行') - 0.4, { x: -300, duration: 0.5, ease: 'power2.inOut' });
   const lines = P.txt(world, 1180, STAGE_Y + 30, '319', 'num', `font-size:120px;color:${C.white}`);
@@ -189,14 +205,13 @@ scene('origin', ({ root, s, c0 }) => {
   const sArrow = P.line(ov, `M1160 ${lineY(6) + 20} C 1180 ${lineY(6) + 20}, 1180 ${STAGE_Y + 495}, 1196 ${STAGE_Y + 495}`, 'mute', { w: 2.5, arrow: true });
   arrowIn(sArrow, tSave + 0.4, 0.5);
   for (let i = 0; i < 4; i++) { const w = P.box(world, 1100, lineY(3 + (i % 2)) - 8, 64, 40, `background:${C.yellow};border-radius:4px`); w.dataset.overlapOk = ''; const t = T('r9b', '平时的写入') + i * 0.35; fromTo(w, t, { autoAlpha: 0, x: 0, y: 0 }, { autoAlpha: 1, duration: 0.1 }); to(w, t + 0.1, { x: 220, y: STAGE_Y + 300 - lineY(3 + (i % 2)), duration: 0.5, ease: 'power2.in' }); to(w, t + 0.6, { autoAlpha: 0, duration: 0.15 }); }
-  const noDisk = P.tag(world, 'dark', 1200, STAGE_Y + 580, 'set、lpush：只改内存'); show(noDisk, T('r9b', '不碰磁盘'), { y: 10 });
-  const quote = P.txt(world, 160, STAGE_Y + 480, '“in a 300 line so of code trow-away there was already most of Redis main ideas”', 'nw', `font-size:30px;color:${C.dusk10};font-style:italic`);
-  const quoteBy = P.txt(world, 160, STAGE_Y + 524, '— antirez，2017', 'nw', `font-size:28px;color:${C.dusk30}`);
+  const quote = P.txt(world, 160, STAGE_Y + 480, '“in a 300 line so of code trow-away there was already most of Redis main ideas”', 'wrap', `width:1000px;font-size:30px;line-height:1.4;color:${C.dusk10};font-style:italic`);   // 折成两行：不压到右边「磁盘 / saved.lmdb」那一块
+  const quoteBy = P.txt(world, 160, STAGE_Y + 572, '— antirez，2017', 'nw', `font-size:28px;color:${C.dusk30}`);
   show(quote, T('r11', '主要想法') - 0.3, { y: 12 }); show(quoteBy, T('r11', '主要想法'), { y: 8 });
 
   /* ───── D. 用 C 重写：Redis 这个名字、一个键对应一个值（r12–r15c） ───── */
   const tD = Tend('r11') + 0.15;
-  clear([code.el, lines, linesL, memBox, memIn, fileBox, fileIn, noDisk, quote, quoteBy, hiMem], tD);
+  clear([code.el, lines, linesL, memBox, memIn, fileBox, fileIn, quote, quoteBy, hiMem], tD);
   [wArrow, sArrow].forEach((e) => hide(e, tD, { y: 0, d: 0.3 }));
   const cBlk = P.blk(world, 'dark', 160, STAGE_Y + 20, 200, 120, 'Tcl', 44);
   const cTo = P.blk(world, 'red', 460, STAGE_Y + 20, 200, 120, 'C', 52);
@@ -371,7 +386,7 @@ scene('origin', ({ root, s, c0 }) => {
   const now = P.txt(world, 160, STAGE_Y + 420, '用的人越来越多', 'nw', `font-size:30px;color:${C.dusk10};font-weight:600`);
   show(now, T('r25', 'Instagram') + 1.7, { y: 10 });
 
-  P.frame(cam, world, s, { top: 286, move: 1, plain: [[L.cues.r26.start, s.end]] });   // 镜头：按每段在场的内容取景；最后两段回原位（卡片与从轴上连下来的线对齐）
+  P.frame(cam, world, s, { top: 286, move: 2.5, plain: [[L.cues.r26.start, s.end]] });   // 镜头：按每段在场的内容取景；最后两段回原位（卡片与从轴上连下来的线对齐）
 
   // 播放头：按登记的时刻依次移动（每段显式给出起止）
   headAt.sort((a, b) => a[0] - b[0]);
@@ -404,7 +419,7 @@ scene('origin', ({ root, s, c0 }) => {
     S('r20', '可以接受', [100, 720, 1720, 230]),
     S('r1', '运营', [620, 270, 900, 500]),
     S('r5', '站长', [140, 380, 420, 360]),
-    S('r9b', '不碰磁盘', [1170, 850, 620, 100]),
+    S('r9b', '不碰磁盘', [1180, 540, 560, 150]),   // 内存那一格（写入只落在这一格）
     S('r12', '这就是', [740, 420, 820, 120]),
     S('r15b', '一个值', [700, 590, 640, 200]),
     S('r16', '公开', [860, 280, 920, 340]),
@@ -413,20 +428,20 @@ scene('origin', ({ root, s, c0 }) => {
     [L.cues.r26.start, null],   // 2010 年这一句只有一张卡：不做退淡（上一句的退淡层在句首收掉）
     S('r0', '网站', [620, 270, 900, 500]),
     S('r1', '2007', [180, 100, 1560, 130]),
-    S('r1', '西西里', [1240, 260, 600, 110]),
+    S('r1', '西西里', [160, 300, 440, 320]),
     S('r3', '接入', [140, 340, 520, 440]),
     S('r3c', '谁在访问', [640, 370, 240, 380]),
     S('r3b', 'Salvatore', [140, 780, 920, 130]),
     S('r6', 'MySQL', [140, 380, 420, 360]),
     S('r4', '追加', [140, 330, 1400, 220]),
-    S('r5', '最近', [1100, 500, 600, 240]),   // 来源一列与「最近 N 条」
+    S('r5', '最近', [660, 550, 840, 180]),   // 末尾那三行（被括起来、读出的那一批）
     S('r7', '撑了一阵', [140, 620, 440, 160]),
     S('r7', '扩展不下去', [140, 380, 1400, 420]),
     S('r8', 'Tcl', [440, 280, 1040, 480]),
     S('r8b', '三百行', [1160, 280, 640, 220]),
     S('r9', '内存', [1170, 530, 600, 180]),
     S('r9b', '收到命令', [1170, 700, 600, 200]),
-    S('r11', '主要想法', [140, 740, 1320, 140]),
+    S('r11', '主要想法', [140, 740, 1320, 180]),
     S('r12', '用 C', [140, 290, 580, 180]),
     S('r13', '名字', [740, 290, 1080, 140]),
     S('r14', '远程', [740, 420, 820, 120]),

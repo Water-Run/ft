@@ -68,16 +68,18 @@ scene('find', ({ root, s, c0 }) => {
   [...stepEls, brk, us, lp.el, lpL].forEach((e, i) => exit(e, tN - 0.6 + (i % 5) * 0.03, { y: 20, d: 0.35 })); arrs.forEach((e) => hide(e, tN - 0.6, { y: 0, d: 0.3 })); hide(toCell, tN - 0.6, { y: 0, d: 0.3 }); hide(ring, tN - 0.6, { y: 0, d: 0.3 });
   const q = P.blk(world, 'sky mono', SX, SY, 420, 90, 'name = "Alice"', 32);
   slide(q, tN - 0.2, { x: -30 });
-  const noIdx = P.blk(world, 'ghost', SX + 470, SY, 430, 90, '按名字的索引：没有', 30);
-  noIdx.style.borderColor = C.red; noIdx.style.color = C.white; noIdx.style.background = C.redDeep; noIdx.style.borderStyle = 'solid';
+  const noIdx = P.blk(world, 'ghost', SX + 470, SY, 430, 90, '按名字的索引', 30);   // 虚线框：这样东西不存在（不写「：没有」）
+  noIdx.style.borderColor = C.red; noIdx.style.color = C.white;
   show(noIdx, T('c6', '没有索引'), { x: -12, y: 0 }); sfx('error', T('c6', '没有索引'), { g: 0.3 });
   // 拿名字去问哈希表：线伸过去，碰了壁
   // 线从名字那一块的上沿出去，沿终端与步骤行之间的空当走到右侧，再从终端与桶阵之间伸上去碰壁（原先的走法从终端底下穿过，被终端盖住约四成）
   const probe = P.line(ov, `M${SX + 380} ${SY - 2} C ${SX + 440} ${SY - 40}, 800 ${SY - 35}, 970 ${SY - 35} C 1030 ${SY - 35}, 1045 450, 1048 345`, 'sky', { w: 2.5 });
   probe.setAttribute('stroke-dasharray', '10 8'); arrowIn(probe, T('c5', '没有这么快'), 0.6);
   const xx = P.txt(world, 1030, 300, '×', 'num', `font-size:64px;color:${C.redSoft}`); xx.dataset.overlapOk = ''; slam(xx, T('c6', '只能用键'), { from: 1.6 });
-  const keyOnly = P.tag(world, 'dark', 1060, 530, '哈希表只认键：user:2050 → 那一格');
-  show(keyOnly, T('c6', '用键查找'), { y: 8 });
+  // 哈希表只认键：把键名贴在那一格旁边，一根箭头指过去（不写「哈希表只认键：user:2050 → 那一格」）
+  const keyOnly = P.txt(world, 1150, 560, 'user:2050', 'mono', `font-size:28px;font-weight:600;background:${C.sky};color:${C.midnight};padding:6px 14px;border-radius:6px`);
+  const keyArr = P.line(ovTop, `M1240 556 C 1240 470, 1400 420, ${bx - 5} ${by + 7}`, 'sky', { w: 2.5, arrow: true });
+  show(keyOnly, T('c6', '用键查找'), { y: 8 }); arrowIn(keyArr, T('c6', '用键查找') + 0.2, 0.5);
   // 扫：一道光从第 0 号桶扫到第 8191 号，计数 0 → 4096
   const tScan = T('c7', '逐个取出') - 0.4, tScanEnd = Tend('c7') + 0.2;
   const sweep = P.box(world, 0, 0, 8, 8, `background:${C.sky}`);
@@ -110,7 +112,7 @@ scene('find', ({ root, s, c0 }) => {
   const nBar = P.box(world, CX + 260, CY + 70, CW * sMed / sMax, 46, `background:${C.sky}`);
   const nL = P.txt(world, CX, CY + 74, '扫名字', 'nw', `font-size:32px;font-weight:700;color:${C.sky}`);
   const nV = P.txt(world, CX + 270 + CW * sMed / sMax - 360, CY + 128, `${D.scanUs.map(fmt).join('、')} 微秒（3 次）`, 'nw', `font-size:30px;color:${C.dusk10}`);
-  [q, noIdx, keyOnly, cnt, cntL, xx].forEach((e) => hide(e, tCmp - 0.3, { y: 0, d: 0.3 })); hide(probe, tCmp - 0.3, { y: 0, d: 0.3 });
+  [q, noIdx, keyOnly, cnt, cntL, xx].forEach((e) => hide(e, tCmp - 0.3, { y: 0, d: 0.3 })); [probe, keyArr].forEach((e) => hide(e, tCmp - 0.3, { y: 0, d: 0.3 }));
   show(kL, tCmp, { x: -12, y: 0 }); wipe(kBar, tCmp + 0.1, { dir: 'l', d: 0.2 }); show(kV, tCmp + 0.2, { x: -12, y: 0 });
   show(nL, tCmp + 0.4, { x: -12, y: 0 }); wipe(nBar, tCmp + 0.5, { dir: 'l', d: 1.2, ease: 'power1.inOut' }); show(nV, tCmp + 1.4, { y: 8 });
 

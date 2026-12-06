@@ -263,13 +263,13 @@
         ['z13c', '靠的仍是磁盘上的那一份', { gap: 1.6 }],
         ['z14', '答案摊开来看，都是字节，以及读写这些字节的规则', { gap: 1.5 }],
         ['z16', '这个系列没有讲到的引擎，也可以从这五个问题读起', { gap: 2.5 }],
-        ['zT', null, { pause: 4.5 }],
+        ['zT', null, { pause: 3.0 }],
       ],
     },
     {
       id: 'credits', chap: null, lead: 0.4, tail: 1.0,
       cues: [
-        ['credits', null, { pause: 10, credits: true }],
+        ['credits', null, { pause: 8.2, credits: true }],
       ],
     },
   ];

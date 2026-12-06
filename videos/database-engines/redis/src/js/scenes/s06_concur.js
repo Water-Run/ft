@@ -61,11 +61,10 @@ scene('concur', ({ root, s, c0 }) => {
   const tFast = T('e7', '几微秒');
   const tFast0 = L.cues.e7.start - 0.05;
   const fast = P.txt(world, LX + 60, 768, '简单的命令：几微秒一条', 'nw', `font-size:30px;color:${C.dusk10}`);
-  const queueT = P.tag(world, 'dark', LX + 60, 824, '排成一队：一条做完才轮到下一条');
   const fastBlocks = [], fastLines = [];
   const NQ = 10, QX = (i) => LX + 60 + i * 104;
   for (let i = 0; i < NQ; i++) {
-    const lane = ['a', 'b', 'c'][i % 3], col = [C.dusk10, C.sky, C.violet][i % 3], ti = tFast0 + i * 0.36;
+    const lane = ['a', 'b', 'c'][i % 3], col = [C.dusk10, C.sky, C.violet][i % 3], ti = tFast0 + i * 0.5;   // 每 0.5 秒落一块：队排满时 e8「排成一队，也足够快」正好说完（原来 0.36 秒一块，队排满后画面要停 3 秒）
     const e = P.box(world, QX(i), LY[lane] - 24, 56, 48, `background:${col};border-radius:4px`);
     show(e, ti, { y: 0, s: 1.4, d: 0.2 });
     to(e, ti + 0.3, { y: LY.m - LY[lane], duration: 0.35, ease: 'power2.in' });   // 落进主线程
@@ -75,7 +74,6 @@ scene('concur', ({ root, s, c0 }) => {
     fastBlocks.push(e); fastLines.push(ln);
   }
   show(fast, tFast, { y: 8 });
-  show(queueT, T('e8', '排成一队'), { y: 8 });
   // （e9 的慢命令与这一段的收尾见下）
   // 秒轴 0.0–0.6
   const AX = (sec) => LX + 30 + sec / 0.6 * (LW - 60);
@@ -88,7 +86,7 @@ scene('concur', ({ root, s, c0 }) => {
   show(slowG, tSlow - 0.1, { y: 0, s: 1.3, d: 0.25 }); to(slowG, tSlow, { width: 56 + 2 * 104, duration: 0.6, ease: 'power2.out' }); sfx1('whoosh', tSlow, { g: 0.3, p: 0.1 });
   [...fastBlocks.slice(5), ...fastLines.slice(5)].forEach((e) => to(e, tSlow, { x: 208, duration: 0.6, ease: 'power2.out' }));
   fastBlocks.slice(5).forEach((e) => to(e, tWait, { opacity: 0.35, duration: 0.35 }));   // 慢命令后面的全都压暗：它们在等
-  [fast, queueT, slowG].forEach((e, i) => hide(e, tClrB + (i % 4) * 0.02, { y: 0, d: 0.3 }));
+  [fast, slowG].forEach((e, i) => hide(e, tClrB + (i % 4) * 0.02, { y: 0, d: 0.3 }));
   [...fastBlocks, ...fastLines].forEach((e, i) => to(e, tClrB + (i % 6) * 0.02, { autoAlpha: 0, duration: 0.3 }));   // 只淡出，不动位置
   const sleepW = AX(0.5) - AX(0);
   const cBlk = P.blk(world, 'violet mono', AX(0), LY.c - 32, sleepW, 64, 'DEBUG SLEEP 0.5', 29);
@@ -283,7 +281,7 @@ scene('concur', ({ root, s, c0 }) => {
   const okM = blk(gF, 'm', T('e27', '写回 44'), 'EXEC 执行', 'red', W, { x: X(4) + 180, fs: 24 });
   const r44 = P.res(world, X(4) + 360, LY.m - 32, 'age = 44', 'red'); slam(r44, T('e27b', '都算上了'), { from: 1.3 }); gF.els.push(r44);
   sfx1('chime', T('e27b', '都算上了'), { g: 0.6 });
-  endSeg(gF, L.cues.e27c.start);
+  endSeg(gF, L.cues.e27c.start - 0.3);   // 上一段的说明卡与结果在终端刷出之前退干净：终端 0.25 秒后才从左揭开，两者不并存
   // 「Alice 再来」这个泳道名随泳道一起退场，不再换回 Bob
 
   /* G. 出错不回滚（e27c–e30b） */
@@ -291,7 +289,7 @@ scene('concur', ({ root, s, c0 }) => {
   [nA, nB, nC, nM, lA, lB, lC, lM, track].forEach((e, i) => hide(e, L.cues.e27c.start + 0.05 + (i % 4) * 0.03, { y: 0, d: 0.4 }));
   const term = P.term(world, 410, 230, 1100, 420);
   term.el.style.fontSize = '30px';
-  wipe(term.el, tG, { dir: 'l', d: 0.5 });
+  wipe(term.el, L.cues.e27c.start + 0.25, { dir: 'l', d: 0.5 });   // 上一段的泳道退场（0.4 秒）之后终端紧接着刷出来（不留半秒空屏，也不压在正在淡出的泳道上）；命令仍从「保证的是」起敲
   term.line('MULTI', tG + 0.1, { type: true, cps: 30, cursorUntil: tG + 0.4 });
   term.line('HSET user:2050 age 43', tG + 0.5, { type: true, cps: 34, cursorUntil: tG + 1.3 });
   term.line('HINCRBY user:2050 name 1', tG + 1.3, { type: true, cps: 34, cursorUntil: T('e28', '出错') - 0.3 });

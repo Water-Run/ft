@@ -230,19 +230,18 @@ scene('crash', ({ root, s, c0 }) => {
   hide(gl2, tRp - 0.3, { y: 0, d: 0.3 });
   const up1 = P.line(ov, `M${MX + 710} ${DY + 156} L ${MX + 710} ${MY + MH + 6}`, 'sky', { w: 3, arrow: true });   // 从 base.rdb 的右段上去：原先从正中上去，会从标题字底下穿过
   const up2 = P.line(ov, `M${MX + 870} ${DY + 156} L ${MX + 870} ${MY + MH + 6}`, 'sky', { w: 3, arrow: true });
-  const n1 = P.tag(world, 'sky', MX + 600, OSY + 22, '① 读快照'), n2 = P.tag(world, 'sky', MX + 820, OSY + 22, '② 重放命令');
   tl.fromTo(mem, { backgroundColor: 'rgba(22,51,65,0)' }, { backgroundColor: 'rgba(22,51,65,1)', duration: 0.3, immediateRender: false }, tRp);
   tl.to(mem, { backgroundColor: 'rgba(22,51,65,0)', duration: 0.6 }, T('f16', '执行一遍') + 0.6);
   tl.fromTo(base, { backgroundColor: C.sky }, { backgroundColor: C.dusk, duration: 1.0, immediateRender: false }, tRp);
   P.litText(tl, [[base, C.white], [baseSub, C.dusk30]], tRp, C.sky, C.dusk, 1.0);   // 亮底上浅色字读不出来：亮起的这一段换深色字
   tl.fromTo(incr, { backgroundColor: C.yellow }, { backgroundColor: C.dusk90, duration: 1.0, immediateRender: false }, T('f16', '执行一遍'));
   P.litText(tl, [[incr, C.white], [incrSub, C.dusk10]], T('f16', '执行一遍'), C.yellow, C.dusk90, 1.0);   // 亮底上浅色字读不出来：亮起的这一段换深色字
-  arrowIn(up1, tRp, 0.5); show(n1, tRp + 0.2, { y: 8 }); arrowIn(up2, T('f16', '执行一遍'), 0.5); show(n2, T('f16', '执行一遍'), { y: 8 });
+  arrowIn(up1, tRp, 0.5); arrowIn(up2, T('f16', '执行一遍'), 0.5);   // 两根箭头各自从 base.rdb、incr.aof 上来（不另贴「① 读快照」「② 重放命令」）
   sfx1('tick', tRp, { g: 0.4 }); sfx1('tick', T('f16', '执行一遍'), { g: 0.4 });   // 重启：先读快照，再执行日志
 
   /* E. 两次实验：改 43 立刻杀；不停加一中途杀（f18a–f19b） */
   const tE = T('f18a', '43') - 0.3;
-  [aofLine, aofL, n1, n2].forEach((e) => hide(e, tE - 0.3, { y: 0, d: 0.3 })); [ap, up1, up2].forEach((e) => hide(e, tE - 0.3, { y: 0, d: 0.3 }));
+  [aofLine, aofL].forEach((e) => hide(e, tE - 0.3, { y: 0, d: 0.3 })); [ap, up1, up2].forEach((e) => hide(e, tE - 0.3, { y: 0, d: 0.3 }));
   const log2 = P.term(world, 1200, 140, 620, 440); log2.el.style.fontSize = '29px';
   wipe(log2.el, tE - 0.2, { dir: 'l', d: 0.5 });
   sfx1('tick', tE - 0.2, { g: 0.35, p: 0.4 });
@@ -308,7 +307,7 @@ scene('crash', ({ root, s, c0 }) => {
   // 断电：缓冲也没了，最后不到一秒的命令丢失
   const tPw = T('f22', '断电');
   const blackout = P.box(world, 0, 0, 1920, 1080, `background:#000`); blackout.dataset.overlapOk = '';
-  fromTo(blackout, tPw - 0.05, { autoAlpha: 0 }, { autoAlpha: 0.85, duration: 0.05 }); to(blackout, tPw + 0.15, { autoAlpha: 0, duration: 0.7, ease: 'power2.in' });
+  fromTo(blackout, tPw - 0.05, { autoAlpha: 0 }, { autoAlpha: 0.7, duration: 0.05 }); to(blackout, tPw + 0.12, { autoAlpha: 0, duration: 0.5, ease: 'power2.in' });   // r11：闪黑调柔（0.85 → 0.7、0.9 秒 → 0.65 秒），断电那一下仍看得见，画面内容不至于整屏读不出
   const osX = P.box(world, MX, OSY, MW, OSH, `background:rgba(255,68,56,.22);border-radius:10px`); osX.dataset.overlapOk = '';
   show(osX, tPw, { y: 0, d: 0.3 }); pkts.slice(5).forEach((p, i) => to(p, tPw + 0.1, { opacity: 0, scale: 0.4, duration: 0.3 })); sfx('error', tPw, { g: 0.4 });
   const pwL = P.txt(world, 1200, 586, '最后一秒左右', 'num', `font-size:52px;color:${C.redSoft}`);

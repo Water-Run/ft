@@ -1,11 +1,11 @@
-// 10 七个引擎（r8：表高压缩；z3–z9 逐列给一站，当前列居中放大，字更清楚）：
+// 10 七个引擎（r11：z3–z9 不再逐列换站，镜头停在全景；当前列提亮加红框，其余列压暗）：
 // z1–z2 年龄加一 → 七列（每集一个引擎）× 四行（这一次怎么改 / 旧值留在哪里 / 记不记日志 / 数据在哪一层）
 // z3–z9 每句填满一列：同一次加一，在这个引擎里怎么改（各集原句，FACTS「第 9 稿」与 S07）
 // z10–z10c 三行依次横扫：区别在于旧值、日志、磁盘还是内存
 // z11 四行收起，换成五个问题的五条横线，七列各点亮一个点
 // z12 第一集：一张表三个文件 + 读写的规则 → z13 Redis 读写的是内存里的 27 个字节 → 进程被杀，从磁盘那一份回来
 // z14 七列都化成字节，各套一道读写的规则 → z16 镜头拉开，第八列：一个没讲到的引擎，同样五条横线穿过它
-// 镜头写定：z2 全景；z3–z9 每句一站（当前列居中、放大 1.4 倍，表头与四行都在画面里）；z10 拉回全景，之后极慢横移；z16 拉远一次露出第八列。
+// 镜头写定：全程全景（z3–z9 一站不动）；z16 拉远一次露出第八列。
 scene('finale', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
   const cam = makeCamera(world);
@@ -65,10 +65,11 @@ scene('finale', ({ root, s, c0 }) => {
     return t;
   };
   const ROW = { old: [], log: [], where: [] };
+  const GONE = [];   // 飞进日志后就消失的副本（vanish）：按行压暗时跳过它们——给已隐藏的元素再补一条不透明度补间，「直接跳」与「顺着播」的画面会不一致
   const facts = (i, old, log, where, tEnd) => {
     const keep = !/^不/.test(old);
     const a = cell(i, R2, old, keep ? 'dark' : 'ghost', old.length > 4 ? 27 : 30);
-    const b = cell(i, R3, log, /^不/.test(log) ? 'ghost' : 'dark', log.length > 5 ? 26 : 30);
+    const b = cell(i, R3, log, /^不/.test(log) ? 'ghost' : 'dark', log.length > 7 ? 23 : log.length > 5 ? 26 : 30);   // 「AOF（默认关）」「redo · undo」缩到 23px：整格一行排下，不折行
     const c = cell(i, R4, where, i === 6 ? 'red' : 'dark', 32);
     [a, b, c].forEach((e, k) => show(e, tEnd - 1.2 + k * 0.15, { y: 12, d: 0.4 }));
     ROW.old.push(a); ROW.log.push(b); ROW.where.push(c);
@@ -123,7 +124,7 @@ scene('finale', ({ root, s, c0 }) => {
     const tu = T('z4', 'undo') - 0.3;
     fromTo(cp, tu, { autoAlpha: 0, y: 0 }, { autoAlpha: 1, duration: 0.1 });
     to(cp, tu + 0.1, { y: 112, scale: 0.7, duration: 0.55, ease: 'power2.inOut' });
-    vanish(cp, tu + 0.66);
+    vanish(cp, tu + 0.66); GONE.push(cp);
     keyed(undo).at(tu + 0.65, { html: '<span style="font-size:22px;color:#b9c2c6;margin-right:10px">undo</span>42', cls: 'blk dark' });
     keyed(age).at(T('z4', '43'), { html: '43', cls: 'blk red' }); sfx('pop', T('z4', '43'), { g: 0.5 });
     facts(i, 'undo 日志', 'redo · undo', '磁盘', Tend('z4'));
@@ -156,7 +157,7 @@ scene('finale', ({ root, s, c0 }) => {
     const tc = T('z6', '原样抄进') - 0.1;
     fromTo(cp, tc, { autoAlpha: 0, y: 0 }, { autoAlpha: 1, duration: 0.1 });
     to(cp, tc + 0.1, { y: 112, scale: 0.6, duration: 0.55, ease: 'power2.inOut' });
-    vanish(cp, tc + 0.66);
+    vanish(cp, tc + 0.66); GONE.push(cp);
     keyed(jr).at(tc + 0.65, { html: '<span style="font-size:20px;color:#b9c2c6;display:block">回滚日志</span>页 42', cls: 'blk dark' });
     jr.style.flexDirection = 'column'; jr.style.lineHeight = '1.15';
     keyed(page).at(T('z6', '改主文件'), { html: '<span style="font-size:22px;color:#091a23;display:block">页</span>43', cls: 'blk red' }); sfx('pop', T('z6', '改主文件'), { g: 0.5 });
@@ -234,6 +235,12 @@ scene('finale', ({ root, s, c0 }) => {
   to(rb, T('z10c') - 0.1, { opacity: 0.35, duration: 0.4 });
   tl.fromTo(ROW.where[6], { scale: 1 }, { scale: 1.12, duration: 0.25, yoyo: true, repeat: 1, immediateRender: false }, T('z10c', '内存'));
   sfx('pop', T('z10c', '内存'), { g: 0.5 });
+  // 讲到哪一行，哪一行亮着，其余三行压暗（与 z3–z9 的按列压暗同一套画法；行带仍是薄薄一层红）。列底板与列名不参与
+  const rowEls = [R1, R2, R3, R4].map((r) => { const els = []; cols.forEach((c) => [...c.children].forEach((e) => { if (backs.includes(e) || heads.includes(e) || GONE.includes(e)) return; const y = parseFloat(e.style.top); if (y >= r[0] - 12 && y < r[1] + 2) els.push(e); })); return els; });
+  const rowSpot = (j, t) => [...rowEls, [plus, ...rowLab]].forEach((els, i) => els.forEach((e) => to(e, t, { opacity: i === j ? 1 : 0.3, duration: 0.4 })));
+  rowSpot(1, T('z10', '留不留') - 0.3);   // 行带先扫到这一行，说到后半句时其余三行才退暗
+  rowSpot(2, T('z10b') - 0.1);
+  rowSpot(3, T('z10c', '还是') - 0.1);
 
   /* ───── z11：同样的五个问题 ───── */
   const t11 = T('z11') - 0.2;
@@ -253,62 +260,93 @@ scene('finale', ({ root, s, c0 }) => {
     show(qLab[k], t11 + 0.4 + k * 0.1, { x: -20, y: 0 });
     wipe(qLine[k], t11 + 0.45 + k * 0.1, { dir: 'l', d: 0.8 });
     ENG.forEach((_, i) => {
-      const d = P.box(world, mid(i) - 9, y - 9, 18, 18, `background:${i === 6 ? C.red : C.dusk30};border-radius:50%`);
-      dots.push(d); show(d, T('z11', '同样的') + i * 0.09 + k * 0.03, { y: 0, s: 0.2, d: 0.3 });
+      const d = P.box(world, mid(i) - 11, y - 11, 22, 22, `background:${i === 6 ? C.red : C.dusk30};border-radius:50%`);   // 22px：缩略图里也看得见一个点
+      dots.push(d); show(d, T('z11', '回答') + i * 0.13 + k * 0.02, { y: 0, s: 0.2, d: 0.3 });   // 「七个引擎回答的」：七列各放下五个点
     });
   });
+  // 「同样的五个问题」：五个问题各跳一下
+  QY.forEach((y, k) => tl.fromTo(dots.slice(k * 7, k * 7 + 7), { scale: 1 }, { scale: 1.35, duration: 0.16, yoyo: true, repeat: 1, immediateRender: false }, T('z11', '五个问题') + k * 0.12));
+  QY.forEach((y, k) => {   // 同一拍里这一问的横线加粗提亮：点在线上跳，线自己亮一下；随后回到原来的细线（z13 起字节格与十六进制文本要压在它上面，不能一直亮着）
+    const tq = T('z11', '五个问题') + k * 0.12;
+    to(qLine[k], tq, { height: 5, y: -1, backgroundColor: C.dusk30, duration: 0.3, ease: 'power2.out' });
+    to(qLine[k], tq + 0.75, { height: 3, y: 0, backgroundColor: C.dusk90, duration: 0.5, ease: 'power2.inOut' });
+  });
+  // 之后按列压暗（z12 讲第一集、z13 讲 Redis）：列容器连同这一列的五个点一起压。与 z3–z9 同一套三步收紧：先退到七成，主要变化发生时退一档，结论落定时退到三成
+  // skip：正被字节格盖住的圆点不参与（它们由字节那一段单独收起与放回）
+  const colSpot = (j, t, near, far, skip = []) => {
+    cols.forEach((c, i) => to(c, t, { opacity: i === j ? 1 : Math.abs(i - j) === 1 ? near : far, duration: 0.45 }));
+    dots.forEach((d, n) => { if (!skip.includes(d)) to(d, t, { opacity: n % 7 === j ? 1 : Math.abs(n % 7 - j) === 1 ? near : far, duration: 0.45 }); });
+  };
+  const dUnder = dots.slice(0, 14), dCol6 = [dots[6], dots[13]];   // 第一、二个问题 × 七列的圆点：列 6 在 z13 就被字节盖上，列 0–5 到 z14 摊开成字节时盖上
   sfx('chime', T('z11', '五个问题'), { g: 0.35 });
 
   /* ───── z12：第一集，一张表三个文件 + 读写的规则 ───── */
   const t12 = T('z12');
+  colSpot(0, t12 - 0.1, 0.7, 0.7);   // 讲第一集：其余六列先退到七成（与 z3–z9 的按列压暗同一套画法）
   const files = ['.frm', '.MYD', '.MYI'].map((f, k) => box(cx(0) + 30, 200 + k * 72, 140, 60, f, k === 1 ? 'red' : 'dark', 30));
   files.forEach((f) => f.classList.add('mono'));
-  files.forEach((f, k) => slide(f, t12 + 0.1 + k * 0.1, { y: -20, d: 0.4 }));
-  const ep1 = P.txt(world, cx(0) + 12, 424, '第一集的三个文件', 'nw', `font-size:22px;color:${C.dusk30}`); show(ep1, t12 + 0.4, { y: 8 });
-  const rule1 = P.box(world, cx(0) + 16, 190, W - 32, 226, `border:3px solid ${C.red};border-radius:10px`); rule1.dataset.overlapOk = '';
+  files.forEach((f, k) => slide(f, t12 + 0.1 + k * 0.6, { y: -20, d: 0.4 }));   // 三个文件分三步出来（原来挤在 0.3 秒里）
+  colSpot(0, t12 + 1.7, 0.6, 0.45);   // 三个文件落定：再退一档
+  const ep1 = P.txt(world, cx(0) + 12, 424, '第一集的三个文件', 'nw', `font-size:22px;color:${C.dusk30}`); show(ep1, t12 + 1.7, { y: 8 });   // 第三个文件落定时标签出来；到「规则」时它要让位给「+ 读写的规则」，只停 3.2 秒（F04 下限 3.1 秒）
+  const rule1 = P.box(world, cx(0) + 16, 190, W - 32, 226, `border:5px solid ${C.red};border-radius:10px`); rule1.dataset.overlapOk = ''; rule1.dataset.name = '读写的规则';
   const ruleT = P.txt(world, cx(0) + 22, 432, '+ 读写的规则', 'nw', `font-size:26px;font-weight:800;color:${C.redSoft}`);
+  // 「这些文件」：三个文件依次跳一下
+  files.forEach((f, k) => tl.fromTo(f, { scale: 1 }, { scale: 1.1, duration: 0.18, yoyo: true, repeat: 1, immediateRender: false }, T('z12b', '这些文件') + k * 0.2));
   hide(ep1, T('z12b', '规则') - 0.2, { y: 0, d: 0.3 });   // 同一处只留一行字：红框一到，「三个文件」让位给「+ 读写的规则」
   wipe(rule1, T('z12b', '定下') - 0.15, { dir: 't', d: 0.6 }); show(ruleT, T('z12b', '规则'), { y: 8 });   // 「定下」时红框先围上去，「规则」时字出来
+  colSpot(0, T('z12b', '定下') - 0.15, 0.55, 0.3);   // 「读写的规则」围上去：退到最暗
   sfx('tick', T('z12b', '规则'), { g: 0.5 });
 
   /* ───── z13：Redis 读写的，是内存里的 27 个字节；进程被杀，靠磁盘那一份 ───── */
   const t13 = T('z13');
+  colSpot(6, t13 - 0.1, 0.7, 0.7);   // 讲 Redis：其余六列先退到七成
   const LPB = P.LP();
   const bx = cx(6) + 8, by = 196, bw = 44, bh = 36;
   const bytes = LPB.map((b, k) => { const e = P.txt(world, bx + (k % 4) * (bw + 4), by + Math.floor(k / 4) * (bh + 4), b, 'mono', `width:${bw}px;height:${bh}px;line-height:${bh}px;text-align:center;font-size:25px;font-weight:600;border-radius:4px;background:${b === '2a' ? C.red : C.dusk90};color:${b === '2a' ? C.midnight : C.dusk10}`); return e; });
-  bytes.forEach((e, k) => appear(e, t13 + 0.1 + k * 0.03));
-  for (let k = 0; k < 6; k++) sfx1('tick', t13 + 0.1 + k * 0.12, { g: 0.25 });
-  const bl = P.txt(world, cx(6) + 8, 480, '内存里的 27 字节', 'nw', `font-size:22px;color:${C.redSoft}`); show(bl, t13 + 0.6, { y: 8 });
+  bytes.forEach((e, k) => appear(e, t13 + 0.1 + k * 0.06));   // 27 个字节跟着「是内存里的字节」一个个摆出来（原来 0.8 秒摆完，之后要停 2.7 秒）
+  for (let k = 0; k < 6; k++) sfx1('tick', t13 + 0.1 + k * 0.3, { g: 0.25 });
+  colSpot(6, t13 + 1.75, 0.6, 0.45, dCol6);   // 27 个字节摆满：再退一档（被字节盖住的两个圆点不参与）
+  const bl = P.txt(world, cx(6) + 8, 504, '内存里的 27 字节', 'nw', `font-size:22px;color:${C.redSoft}`); show(bl, T('z13', '内存里') - 0.5, { y: 8 });   // 比「内存里」早半秒：到进程被杀时它要让位给 dump.rdb，只停 3.1 秒（F04 下限 2.9 秒）；y=504：放在第三个问题线（484）与第四个（576）之间，不压第三个问题的红点
   const tK = T('z13b', '被杀');
   tl.fromTo(bytes, { opacity: 1 }, { opacity: 0.12, duration: 0.35, ease: 'power2.in', immediateRender: false }, tK);
   hide(bl, tK, { y: 0, d: 0.3 }); sfx('error', tK, { g: 0.4 });
-  const rdbChip = P.txt(world, cx(6) + 14, 480, 'dump.rdb', 'mono', `font-size:24px;font-weight:600;background:${C.dusk90};color:${C.dusk10};padding:4px 12px;border-radius:6px`);
-  const tBack = T('z13c', '磁盘上');
+  colSpot(6, tK, 0.55, 0.3, dCol6);   // 进程被杀：退到最暗
+  const rdbChip = P.txt(world, cx(6) + 14, 504, 'dump.rdb', 'mono', `font-size:24px;font-weight:600;background:${C.dusk90};color:${C.dusk10};padding:4px 12px;border-radius:6px`);
+  const tBack = T('z13c', '磁盘上');   // 锚在「磁盘上」：字节在这三个字里回来。试过提前到「仍是」，反而在它之后留出 3.05 秒的静止，已撤回
   slide(rdbChip, tBack - 0.2, { y: 20, d: 0.4 });
   bytes.slice().reverse().forEach((e, k) => tl.to(e, { opacity: 1, duration: 0.15, ease: 'none' }, tBack + 0.2 + k * 0.025));
-  const upA = P.line(ov, `M ${cx(6) + W + 6} 478 L ${cx(6) + W + 6} 204`, 'red', { w: 3, arrow: true });
+  // 字节格盖在第一、二个问题的圆点上，格与格之间只有 4–6px 的缝，圆点会从缝里露出一道亮条（像凭空多了个加号）：
+  // 字节在场时把这两行的圆点收起来；字节退到后面（进程被杀、z16 拉开）时再让它们回到眼前
+  // （dUnder、dCol6 已在 z11 之后定义）
+  tl.to(dCol6, { opacity: 0, duration: 0.2, ease: 'none' }, t13 + 0.35);
+  tl.to(dCol6, { opacity: 1, duration: 0.35, ease: 'power2.in' }, tK);
+  tl.to(dCol6, { opacity: 0, duration: 0.12, ease: 'none' }, tBack + 0.15);
+  const upA = P.line(ov, `M ${cx(6) + W + 6} 502 L ${cx(6) + W + 6} 204`, 'red', { w: 3, arrow: true });
   arrowIn(upA, tBack + 0.1, 0.6); sfx('riser', tBack, { g: 0.35 });
+  colSpot(6, tBack, 0.7, 0.7, dCol6);   // 「靠的仍是磁盘上的那一份」：前六列亮回来一档（它们的数据也在磁盘上），z14 再全部回到眼前
 
   /* ───── z14：都是字节，以及读写这些字节的规则 ───── */
   const t14 = T('z14');
+  cols.forEach((c) => to(c, t14, { opacity: 1, duration: 0.4 })); dots.forEach((d) => { if (!dUnder.includes(d)) to(d, t14, { opacity: 1, duration: 0.4 }); });   // 七列都回到眼前（被字节盖住的两行圆点先不回来）
+  tl.to(dUnder.filter((d) => !dCol6.includes(d)), { opacity: 0, duration: 0.2, ease: 'none' }, t14 + 0.1);   // 摊开的字节盖上来之前，这两行的圆点先收起来
   [rdbChip, upA].forEach((e) => hide(e, t14 - 0.1, { y: 0, d: 0.3 }));
   hide(ruleT, t14 - 0.1, { y: 0, d: 0.3 });
   files.forEach((f) => exit(f, t14 - 0.05, { y: -10, d: 0.3 }));
   const rules = [rule1], z14bits = [];
   for (let i = 0; i < 6; i++) {
     const x = cx(i);
-    const tt = t14 + 0.12 + i * 0.12;   // 文件一收就摊开成字节，不留空框
+    const tt = t14 + 0.12 + i * 0.3;   // 文件一收就摊开成字节，不留空框；六列一列一列摊开（原来 0.6 秒全出，之后要空等红框）
     const n = i === 4 ? 28 : 24;
     for (let k = 0; k < n; k++) {
       const c = P.box(world, x + 22 + (k % 4) * 40, 196 + Math.floor(k / 4) * 36, 34, 30, `background:${(k * 7 + i * 3) % 11 === 0 ? C.dusk50 : C.dusk70};border-radius:3px`);
       c.dataset.name = '字节'; z14bits.push(c); appear(c, tt + k * 0.012);
     }
-    if (i > 0) { const r = P.box(world, x + 12, 190, W - 24, 266, `border:3px solid ${C.red};border-radius:10px`); r.dataset.overlapOk = ''; rules.push(r); wipe(r, T('z14', '规则') + i * 0.08, { dir: 't', d: 0.45 }); }
+    if (i > 0) { const r = P.box(world, x + 12, 190, W - 24, 266, `border:5px solid ${C.red};border-radius:10px`); r.dataset.overlapOk = ''; r.dataset.name = '读写的规则'; rules.push(r); wipe(r, T('z14', '以及') + (i - 1) * 0.4, { dir: 't', d: 0.45 }); }   // 「以及读写这些字节的规则」：五道红框逐列围上去（原来 0.4 秒内一起出来）
   }
   // 第一列的框跟着放大到同样大小；Redis 一列也套上一道
   to(rule1, t14, { height: 266, left: cx(0) + 12, width: W - 24, duration: 0.4 });
-  const r7 = P.box(world, cx(6) + 2, 184, W - 4, 290, `border:3px solid ${C.red};border-radius:10px`); r7.dataset.overlapOk = '';
-  wipe(r7, T('z14', '规则') + 0.5, { dir: 't', d: 0.45 });
+  const r7 = P.box(world, cx(6) + 2, 184, W - 4, 296, `border:5px solid ${C.red};border-radius:10px`); r7.dataset.overlapOk = ''; r7.dataset.name = '读写的规则';
+  wipe(r7, T('z14', '以及') + 5 * 0.4, { dir: 't', d: 0.45 });   // Redis 那一道最后围上
   sfx('thud', T('z14', '规则'), { g: 0.5 });
   heads.forEach((hd, i) => tl.to(hd, { color: i === 6 ? C.red : C.white, duration: 0.3 }, t14));
 
@@ -322,13 +360,16 @@ scene('finale', ({ root, s, c0 }) => {
   const tOut = t16 - 0.1;
   tl.to([...z14bits, ...bytes], { opacity: 0.35, duration: 0.6, ease: 'power1.inOut' }, tOut + 0.4);   // 镜头拉远时七列的字节退到后面，五条横线与第八列走到前面
   tl.to([...rules, r7], { opacity: 0.5, duration: 0.6, ease: 'power1.inOut' }, tOut + 0.4);
+  tl.to(dUnder, { opacity: 1, duration: 0.6, ease: 'power1.inOut' }, tOut + 0.4);   // 字节退到后面：五个问题的圆点全部回到眼前
   wipe(b8, tOut + 0.6, { dir: 't', d: 0.7 }); show(h8, tOut + 0.8, { y: 14 }); slam(q8, tOut + 1.2, { from: 1.4 });
   qLine.forEach((l, k) => to(l, tOut + 0.6 + k * 0.05, { width: 8 * (W + G), duration: 0.6, ease: 'power2.out' }));
+  // 读到哪一问，哪一问的横线就加粗变红，穿过八列。横线与圆点保持在字节格之下（字节在场时格与十六进制文本压在它们上面，与 r10 一致）；z16 字节退到 0.35 之后红线从格后透出来。
+  // （试过把横线与圆点提到最上层：z16 第一条红线会把 Redis 列的「61 6d 65 05」整行盖住，z13、z14 的细线也会从十六进制数字上划过，已撤回）
   d8.forEach((d, k) => show(d, T('z16', '五个问题') + k * 0.1, { y: 0, s: 0.3, d: 0.3 }));
   qLab.forEach((q, k) => tl.to(q, { color: C.white, duration: 0.3 }, T('z16', '五个问题') + k * 0.1));
   sfx('chime', T('z16', '五个问题'), { g: 0.4 });
   // 收尾的停留：一个红色的读取框沿第八列的五个问题逐个往下走（「从这五个问题读起」），走完后第八列的虚框转红，画面再缓缓压暗交给片尾
-  const tRead = Tend('z16') + 0.3, stepR = 0.85;
+  const tRead = T('z16', '五个问题') + 0.35, stepR = 0.75;   // 「读起」一出口就开始走（r10 是等这句说完才走，结尾多出近 1.5 秒空档）
   const cursor = P.box(world, x8 + 14, QY[0] - 26, W - 28, 52, `border:3px solid ${C.red};border-radius:8px`); cursor.dataset.overlapOk = ''; cursor.dataset.name = '读取框';
   fromTo(cursor, tRead, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25 });
   QY.forEach((y, k) => {
@@ -336,46 +377,42 @@ scene('finale', ({ root, s, c0 }) => {
     tl.fromTo(d8[k], { backgroundColor: 'rgba(255,68,56,0)', borderColor: C.dusk30 }, { backgroundColor: C.red, borderColor: C.red, duration: 0.25, immediateRender: false }, tRead + k * stepR + 0.2);
     tl.fromTo(qLab[k], { color: C.white }, { color: C.redSoft, duration: 0.2, immediateRender: false }, tRead + k * stepR + 0.2);
     tl.to(qLab[k], { color: C.white, duration: 0.3 }, tRead + (k + 1) * stepR + 0.1);
+    to(qLine[k], tRead + k * stepR + 0.2, { height: 18, y: -8.5, backgroundColor: C.red, duration: 0.3, ease: 'power2.out' });   // 这一问的线加粗变红，穿过八列
     sfx1('tick', tRead + k * stepR + 0.2, { g: 0.3 });
   });
   const tDone = tRead + 5 * stepR + 0.2;
   hide(cursor, tDone, { y: 0, d: 0.3 });
   tl.fromTo(b8, { borderColor: C.dusk70 }, { borderColor: C.red, duration: 0.5, immediateRender: false }, tDone);
   tl.fromTo(q8, { color: C.dusk50 }, { color: C.redSoft, duration: 0.5, immediateRender: false }, tDone);
-  to(world, Math.max(tDone + 1.2, s.end - 2.2), { opacity: 0.55, duration: 1.8, ease: 'power1.in' });
+  const tFade = tDone + 0.6;   // 第八列转红后 0.6 秒就开始缓缓退后，一直退到场景结束前 0.4 秒（原来停 1.5 秒再退 1.8 秒，画面有 3.5 秒不动）
+  to(world, tFade, { opacity: 0.55, duration: s.end - 0.4 - tFade, ease: 'power1.in' });
 
   world.appendChild(ov);   // 线条压在底板与方块之上
 
   /* ───── 镜头 ───── */
-  // z2 全景；z3–z9 每句一站：当前列居中、放大 1.4 倍（表头与四行都在画面里，页顶的章号不动）；z9 说完才拉回全景，之后极慢横移；z16 拉远一次，第八列入画
-  const ZC = 1.4, CY = 413;
-  const tFull = Tend('z9') - 0.1;   // z9 说完前 0.1 秒才离开最后一站（z9 与 z10 之间只隔约 1 秒，拉回全景用 1.1 秒）
-  // 每站：上一句说完才动身（句尾的落点先看清），镜头在下一句开头约 0.35 秒后到位；第一站在 z2 说完后动身
-  const stT = CUE.map((id, j) => (j ? Tend(CUE[j - 1]) - 0.05 : T(id) - 0.9)), stD = CUE.map((_, j) => (j ? 0.9 : 1.2));
-  const keys = [];
-  CUE.forEach((id, i) => keys.push([stT[i], { x: cx(i) + W / 2, y: CY, z: ZC }, stD[i], { ease: 'power2.inOut', sfx: false }]));
-  keys.push([tFull, { x: 960, y: 540, z: 1 }, 1.1, { ease: 'power2.inOut', sfx: false }]);
-  keys.push([T('z10') + 0.4, { x: 976 }, Math.max(1, tOut - T('z10') - 0.5), { ease: 'none', sfx: false }]);
-  keys.push([tOut, { x: 1062, y: 548, z: 0.9 }, 1.6, { ease: 'power2.inOut', g: 0.35 }]);
-  cam.track(s.start, { x: 960, y: 540, z: 1 }, keys);
+  // 全程停在全景：z3–z9 不再逐列换站（镜头一站不动，靠「当前列提亮 + 红框、其余列压暗」指认）；z16 拉远一次，第八列入画
+  const tFull = Tend('z9') - 0.1;
+  cam.track(s.start, { x: 960, y: 540, z: 1 }, [
+    [tOut, { x: 1062, y: 548, z: 0.9 }, 1.6, { ease: 'power2.inOut', g: 0.35 }],
+  ]);
 
-  /* ───── z3–z9 逐列一站：当前列居中放大，左右各留一列压暗作参照，行名钉在画面左侧 ───── */
-  // 放大到 1.4 倍后，画面里只放得下当前列和左右各一列：更远的列整列隐去（列容器的不透明度归零），不让它们被画面边缘切掉半截；
-  // 四个行名改钉在画面左侧（不随镜头动），紧贴这一站最左边那一列
-  const tS0 = T('z3') - 0.9, CHW = 160;
-  const colA = (i, j) => (i === j ? 1 : Math.abs(i - j) === 1 ? 0.5 : 0);   // 当前列不压，左右各一列压暗一半，更远的整列隐去
-  const chipX = (j) => Math.round((cx(Math.max(0, j - 1)) - (cx(j) + W / 2)) * ZC + 960 - 36 - CHW);   // 行名紧贴这一站最左边那一列的左缘（按镜头到位后的位置算）
-  const chip = (html, wy) => { const c = P.txt(band, 60, Math.round((wy - CY) * ZC + 540), html, 'nw', `width:${CHW}px;text-align:right;font-size:44px;font-weight:800;line-height:1.2;color:#fff;background:${C.dusk90};border-radius:8px;padding:2px 8px`); c.dataset.overlapOk = ''; return c; };
-  const chips = [chip('年龄 <span style="color:#ff4438">+1</span>', R1[0] + 20), ...[['旧值', R2], ['日志', R3], ['数据在', R4]].map(([s_, r]) => chip(s_, (r[0] + r[1]) / 2 - 20))];
-  gsap.set(chips, { autoAlpha: 0 });
-  [plus, ...rowLab].forEach((e) => { to(e, tS0, { autoAlpha: 0, duration: 0.3 }); to(e, tFull + 0.75, { autoAlpha: 1, duration: 0.3 }); });   // 世界里那份行名在站上收起，回到全景再出来
+  /* ───── z3–z9：当前列提亮、加红框，其余列压暗 ───── */
+  const tS0 = T('z3') - 0.9;
+  const colA = (i, j) => (i === j ? 1 : Math.abs(i - j) === 1 ? 0.55 : 0.3);   // 当前列不压，左右各一列压暗一半，更远的压到三成
+  const frame = P.box(world, cx(0) - 5, HY - 10, W + 10, BOT - HY + 20, `border:3px solid ${C.red};border-radius:12px`); frame.dataset.overlapOk = ''; frame.dataset.name = '当前这一列';
+  gsap.set(frame, { autoAlpha: 0 });
+  // 聚光分三步收紧（一步到位的话，每句后半段画面要停 3–4 秒）：轮到这一列时其余列先退到七成；这一列的主要变化发生时再退一档；三条结论落定时退到最暗
+  const MID = ['写回原处', 'undo', '另写', '原样抄进', '把一亿个', '在那一项上', '覆盖成'];   // 每句里「变化发生」的那个词
+  const stage = (j, t, lv) => { cols.forEach((c, i) => to(c, t, { opacity: lv(i, j), duration: 0.45 })); to(chainArrow, t, { opacity: lv(5, j), duration: 0.45 }); };
   CUE.forEach((id, j) => {
-    const ts = stT[j], dur = stD[j], dx = chipX(j) - 60;
-    cols.forEach((c, i) => to(c, ts, { opacity: colA(i, j), duration: 0.45 }));
-    to(chainArrow, ts, { opacity: colA(5, j), duration: 0.45 });
-    chips.forEach((c) => to(c, ts, { x: dx, duration: dur, ease: 'power2.inOut' }));
+    const ts = j ? Tend(CUE[j - 1]) - 0.05 : tS0;
+    const tMid = j === 5 ? T(id, MID[j]) + 0.45 : T(id, MID[j]) - 0.25, tEnd = Math.max(Tend(id) - 1.2, tMid + 0.5);   // 第五列的箭头在「在那一项上」画出（0.5 秒）：这一步等它画完再压暗，不与它同时改同一个不透明度
+    stage(j, ts, (i, k) => (i === k ? 1 : 0.7));
+    stage(j, tMid, (i, k) => (i === k ? 1 : Math.abs(i - k) === 1 ? 0.6 : 0.45));
+    stage(j, tEnd, colA);
+    if (j) to(frame, ts, { x: cx(j) - cx(0), duration: 0.5, ease: 'power2.inOut' });
   });
-  chips.forEach((c) => to(c, tS0 + 0.7, { autoAlpha: 1, duration: 0.3 }));
-  chips.forEach((c) => to(c, tFull, { autoAlpha: 0, duration: 0.3 }));   // 行名先收，隐去的列再出来
+  to(frame, tS0, { autoAlpha: 1, duration: 0.3 });
+  to(frame, tFull, { autoAlpha: 0, duration: 0.3 });
   [...cols, chainArrow].forEach((c) => to(c, tFull + 0.25, { opacity: 1, duration: 0.5 }));
 });

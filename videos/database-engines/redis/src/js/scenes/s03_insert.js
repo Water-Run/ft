@@ -58,7 +58,6 @@ scene('insert', ({ root, s, c0 }) => {
   appear(lp.el, tLp - 0.45); lp.spans.forEach((sp, i) => show(sp, tLp - 0.4 + i * 0.035, { y: -16, d: 0.35 }));
   const ptrLine = P.line(ov, `M${120 + 915} ${OY + 96} C ${120 + 830} ${OY + 150}, 300 ${BY - 60}, 260 ${BY - 6}`, 'ink', { w: 2.5, arrow: true });
   arrowIn(ptrLine, tLp - 0.6, 0.5);
-  const lenTag = P.tag(world, 'dark', 120 + lp.width - 220, BY - 56, '27 字节，连续'); slide(lenTag, tLp + 0.6, { y: -10 });
   // 四项依次亮起（b7）：name、Alice、age、42
   const seg = D.listpack.parts;
   const tItems = [T('b7', 'name'), T('b7', 'Alice'), T('b7', 'age'), T('b7', '42')];

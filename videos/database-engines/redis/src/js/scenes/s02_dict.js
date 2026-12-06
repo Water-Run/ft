@@ -57,7 +57,6 @@ scene('dict', ({ root, s, c0 }) => {
   sfx1('blip', T('a5', 'user:2050'), { g: 0.4 });
   const aLead = P.line(ov, `M${1040 + 6} ${250 + 32 * 10 + 4} L 470 ${290 + 5 * 56 + 22}`, 'red', { w: 2 });
   draw(aLead, T('a5', 'user:2050') + 0.3, 0.5); hide(aLead, Tend('a5') + 0.15, { y: 0, d: 0.3 });
-  const kname = P.tag(world, 'dark', 1040, 900, '键名：user:<编号>'); show(kname, T('a5', '键名') + 0.2, { y: 10 }); exit(kname, Tend('a5') + 0.15, { y: -20, d: 0.4 });
   const aliceKey = keyEls[5];
   const tAk = T('a5', 'user:2050');
   to(aliceKey, tAk, { color: C.redSoft, duration: 0.3 });
@@ -194,12 +193,13 @@ scene('dict', ({ root, s, c0 }) => {
   const r6 = P.ring(world, lx, ly, 9, C.white);
   show(r6, tLong - 0.2, { y: 0, s: 2, d: 0.4 });
   const ch2 = chain(lb, lk, chainY, tLong - 0.1);
-  const cmpN = P.tag(world, 'dark', 760, chainY - 56, '最坏要比对 6 次'); show(cmpN, tLong + 0.6, { y: 10 });
+  // 最坏的情况：沿着链一个一个比对过去——每比一个，链上跳出一个序号（1 … 6），不写「最坏要比对 6 次」
+  const hops = [0, 1, 2, 3, 4, 5].map((i) => { const e = P.txt(world, 760 + i * 172, chainY - 50, String(i + 1), 'num', `width:152px;text-align:center;font-size:44px;line-height:1;color:${C.white}`); show(e, tLong + 0.35 + i * 0.25, { y: 14, s: 1.5, d: 0.3 }); sfx1('tick', tLong + 0.35 + i * 0.25, { g: 0.28 }); return e; });
 
   /* 翻倍（a11c） */
   const tDb = T('a11c', '翻一倍');
-  const tOff2 = Math.max(T('a11c', '键和桶') - 0.3, tLong + 1.5);
-  ch2.forEach((e) => hide(e, tOff2, { y: 0, d: 0.3 })); hide(cmpN, tOff2, { y: 0, d: 0.3 });
+  const tOff2 = Math.max(T('a11c', '键和桶') - 0.3, tLong + 2.0);   // 六个序号跳完（tLong + 1.9）再收
+  ch2.forEach((e) => hide(e, tOff2, { y: 0, d: 0.3 })); hops.forEach((e) => hide(e, tOff2, { y: 0, d: 0.3 }));
   const dbl = h('div', 'abs', world); px(dbl, 470, 720);
   const half = P.box(dbl, 0, 40, 300, 150, `background:${C.dusk90};border-radius:6px`);
   const halfL = P.txt(dbl, 0, 200, '4,096 个桶', 'nw', `font-size:28px;color:${C.dusk30}`);
@@ -245,7 +245,8 @@ scene('dict', ({ root, s, c0 }) => {
   // 最长的一条链
   const tMax = T('a14', '6 个');
   const r6b = P.ring(world, lx, ly, 9, C.white); show(r6b, tMax - 0.2, { y: 0, s: 2, d: 0.4 });
-  const maxTag = P.tag(world, 'dark', lx + 16, ly - 50, `${lb} 号桶 · 6 个键`); if (lx > 1500) { maxTag.style.left = ''; maxTag.style.right = (1920 - lx + 24) + 'px'; } slide(maxTag, tMax, { x: -16 });   // 靠右的桶：标签排在桶的左侧，不盖住这一格
+  const dots = (n, col) => Array.from({ length: n }, () => `<i style="display:inline-block;width:14px;height:14px;margin-left:6px;border-radius:3px;background:${col};vertical-align:middle"></i>`).join('');   // 桶里有几个键：画成几个小方点，不写「6 个键」
+  const maxTag = P.tag(world, 'dark', lx + 16, ly - 50, `${lb} 号桶${dots(6, C.white)}`); if (lx > 1500) { maxTag.style.left = ''; maxTag.style.right = (1920 - lx + 24) + 'px'; } slide(maxTag, tMax, { x: -16 });   // 靠右的桶：标签排在桶的左侧，不盖住这一格
   sfx1('pop', tMax, { g: 0.4, p: 0.4 });
   to(bars[3 * 6], tMax, { background: C.white, duration: 0.3 });
   // 只有一个键的桶最多：那一条亮起来；比对一两次就够，两个键的那一条也亮
@@ -254,7 +255,7 @@ scene('dict', ({ root, s, c0 }) => {
   const tOne = T('a14b', '只有她一个');
   hide(maxTag, Tend('a14b') + 0.1, { y: 0, d: 0.3 }); hide(r6b, Tend('a14b') + 0.1, { y: 0, d: 0.3 });   // 最长那条链的标注留到「Alice 的桶里只有她一个」说完，两处可以对照
   tl.fromTo(aRing, { scale: 2.2 }, { scale: 1, duration: 0.5, ease: 'power2.out', immediateRender: false }, tOne - 0.4);
-  const aT2 = P.tag(world, 'red', bx + 16, by - 50, `${B.alice} 号桶 · 只有 user:2050`); slide(aT2, tOne - 0.2, { x: -16 });
+  const aT2 = P.tag(world, 'red', bx + 16, by - 50, `${B.alice} 号桶${dots(1, C.midnight)}`); slide(aT2, tOne - 0.2, { x: -16 });
   sfx1('pop', tOne - 0.2, { g: 0.4, p: 0.4 });
   const once = P.res(world, 1480, 652, '比对 1 次', 'red'); once.style.fontSize = '44px'; once.style.padding = '12px 30px'; slam(once, T('a15', '一两次'), { from: 1.3 }); sfx('thud', T('a15', '一两次'), { g: 0.45 });
   // 收尾：Alice 的那一格带到下一章（下一章从这一格放大）

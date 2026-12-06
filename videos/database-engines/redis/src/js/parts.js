@@ -318,7 +318,7 @@ P.frame = (cam, world, s, o = {}) => {
   P.after(() => camResolve(world, cam, s, o), 1);   // 在退淡之后
   return cam;
 };
-const CAM = { TOP: 112, BOT: 948, PADX: 60, PADY: 46, ZMAX: 1.45, LEAD: 1.0, MIN: 6, MOVE: 2.5 };
+const CAM = { TOP: 112, BOT: 948, PADX: 60, PADY: 46, ZMAX: 1.3, LEAD: 1.0, MIN: 8, MOVE: 3 };   // r11：缩放上限 1.45 → 1.3、最短站长 6 → 8 秒、换站代价 2.5 → 3（镜头动作 19 次 → 4 次）
 function camResolve(world, cam, s, o) {
   const ZMAX = o.zmax || CAM.ZMAX, TOP = o.top || CAM.TOP, c0 = s.start + (s.chap ? s.lead - 0.35 : 0.1);
   const opaque = (c) => c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c);
@@ -389,7 +389,7 @@ function camResolve(world, cam, s, o) {
   const n = B.length - 1, best = new Array(n + 1).fill(Infinity), prev = new Array(n + 1).fill(-1);
   best[0] = 0;
   for (let j = 1; j <= n; j++) for (let i = 0; i < j; i++) {
-    if (B[j] - B[i] < CAM.MIN && !(i === 0 && j === n) && !isPlain(B[i])) continue;
+    if (B[j] - B[i] < CAM.MIN && !(i === 0 && j === n) && !isPlain(B[i]) && !isPlain(B[j] - 0.01)) continue;   // 回原位那一段的两端不受最短站长的约束（否则它前面凑不够时长会无解）
     if (o.plain && isPlain(B[i]) !== isPlain(B[j] - 0.01)) continue;   // 回原位的一段不与别的段合成一站
     const v = best[i] + cost(i, j) + (i > 0 ? (o.move != null ? o.move : CAM.MOVE) : 0);
     if (v < best[j]) { best[j] = v; prev[j] = i; }
@@ -401,7 +401,7 @@ function camResolve(world, cam, s, o) {
   const keys = [];
   for (let k = 1; k < cuts.length; k++) {
     const a = vs[k - 1], b = vs[k];
-    if (Math.abs(a.z - b.z) < 0.04 && Math.hypot(a.x - b.x, a.y - b.y) < 30) { vs[k] = a; continue; }   // 差得很少就不动
+    if (!isPlain(B[cuts[k][0]]) && Math.abs(a.z - b.z) < 0.08 && Math.hypot(a.x - b.x, a.y - b.y) < 60) { vs[k] = a; continue; }   // 差得很少就不动（回原位那一站除外：它要与不随镜头动的层对齐，差多少都得回）
     const tB = B[cuts[k][0]];
     keys.push([tB - CAM.LEAD, b, CAM.LEAD + 0.3, { ease: 'power2.inOut', sfx: false }]);
   }

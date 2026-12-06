@@ -80,8 +80,8 @@ body { font-family: "Inter", "Sans SC"; color: var(--white); }
 .chapter .ti { position: absolute; left: 116px; top: 450px; font-weight: 800; font-size: 140px; line-height: 1.05; white-space: nowrap; }
 .chapter .q { position: absolute; left: 104px; top: 640px; font-size: 48px; font-weight: 500; color: var(--dusk10); white-space: nowrap; padding: 6px 20px; border-radius: 8px; }
 
-.chapter .toc { position: absolute; left: 120px; right: 120px; top: 800px; display: flex; flex-wrap: wrap; gap: 14px 18px; }
-.chapter .toc span { font-size: 28px; font-weight: 600; color: var(--white); background: var(--dusk70); padding: 8px 18px; border-radius: 6px; white-space: nowrap; }
+.chapter .toc { position: absolute; left: 120px; right: 120px; top: 800px; display: flex; flex-wrap: nowrap; gap: 12px; }
+.chapter .toc span { flex: 0 0 auto; font-size: 26px; font-weight: 600; color: var(--white); background: var(--dusk70); padding: 8px 14px; border-radius: 6px; white-space: nowrap; }
 .chapter .toc span.on { background: var(--red); color: var(--midnight); }
 
 /* 片名卡 */
