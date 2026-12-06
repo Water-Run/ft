@@ -44,6 +44,7 @@ scene('open', ({ root, s }) => {
   typeText(inLit, LIT, tType + 0.2, 16);
   vanish(inLit, tRe);
   typeText(inRe, hl(DATE), tRe, 26);
+  vanish(inRe, 0); appear(inRe, tRe - 0.05);                 // 正则那一段的光标在换上之前不出现（否则压在字面词的第一个字上）
   classAt(tgR, 'on', tRe - 0.25);
   keyed(res).at(tLit, { html: tr('1 处', '1 of 1') }).at(tAsk, { html: tr('1 处', '1 of 1') }).at(tAll, { html: tr('6 处', '1 of 6') });
   sfx('pop', tLit, { g: 0.6, p: 0.3 }); sfx('tick', tRe - 0.25, { g: 0.8, p: 0.4 }); sfx('chime', tAll, { g: 0.6 });

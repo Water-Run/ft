@@ -15,7 +15,7 @@ scene('outro', ({ root, s }) => {
     [tr('开源视频', 'Open-source video') + ' · ' + ((window.PROJECT && window.PROJECT.license) || 'GPL-3.0-or-later'), String(C.repository || '').replace(/^https:\/\//, '').replace(/\/$/, '')],
   ];
   rows.forEach(([k, v], i) => {
-    const y = 214 + i * 128, last = i === rows.length - 1;
+    const y = 150 + i * 114, last = i === rows.length - 1;
     const rule = blk(world, '', 1000, y, 800, last ? 5 : 2); rule.style.background = last ? 'var(--esc)' : '#3A3C48';
     const a = txt(world, 'credit-k', esc(k), 1000, y + 14);
     const b = txt(world, 'credit-v', esc(v), 1000, y + 52); if (last) css(b, { fontFamily: 'Mono', color: 'var(--esc)', fontSize: '36px' });

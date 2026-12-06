@@ -37,7 +37,14 @@ err = re.search(r'^datetime.date\(2026, 13, 45\) -> (.*)$', o, re.M).group(1)
 bt = read('out_06_backtrack.txt')
 backtrack = [{'n': int(n), 'ms': float(ms), 'safe_us': float(us)} for n, ms, us in re.findall(r"^n=\s*(\d+) len=\s*\d+\s+\(a\+\)\+\$\s+([\d.]+) ms .*?a\+\$\s+([\d.]+) us", bt, re.M)]
 
-data = {'text': text, 'steps': steps, 'pieces': pieces, 'scan': scan, 'more': more, 'dateError': err, 'backtrack': backtrack}
+# 11：邮箱正则每个字符的记号种类（PW）
+em = read('out_11_email_kinds.txt')
+email_len = int(re.search(r'^length: (\d+)$', em, re.M).group(1))
+email_kinds = ''.join(em.split('kinds:', 1)[1].split())
+assert len(email_kinds) == email_len == 6343
+
+data = {'text': text, 'steps': steps, 'pieces': pieces, 'scan': scan, 'more': more, 'dateError': err, 'backtrack': backtrack,
+        'email': {'n': email_len, 'kinds': email_kinds}}
 # 自检：与旁白对得上的几个数
 assert [st['pattern'] for st in steps][0] == '2026' and len(steps[0]['spans']) == 2
 assert len(steps[1]['spans']) == 22 and steps[2]['spans'][0][2] == '7302'

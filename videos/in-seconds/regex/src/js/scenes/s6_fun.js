@@ -1,236 +1,241 @@
-// 有趣与争议：六千多字符的邮箱正则（PW）→「两个问题」（Z1）→ 回溯：(a+)+$ 四个 a 有 8 种分法、引擎挨个去试（L6、L8，DATA.backtrack）
-// → Cloudflare 2019（CF）→ 对策是换有运行时间保证的引擎；同一条正则在两种引擎上的对照；汤普森 1968 年的做法本来就不回溯（T1、RC）。
+// 有趣与争议：邮箱正则 6343 个字符（PW）→「两个问题」的玩笑（Z1）→ 今天很多引擎回溯（RC、CF）→ (a+)+$ 碰上 aaaab：
+// 八种分法挨个试完（L8、L9），每多一个 a 耗时翻一倍（L6）→ Cloudflare 2019 年 27 分钟（CF）→ 对策之一换引擎；汤普森的做法本来就不回头（T1）。
+// 六段各占满一屏，换段时上一段退淡、下一段淡入；回溯一段与上一章的走法树是同一个部件（左右两种走法）。
 scene('fun', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
   const cam = makeCamera(world, 1920, VH);
-  const tHard = Q(T('f1', '难缠')), tMail = Q(T('f1', '邮件')), t6k = Q(T('f2', '六千')), tJoke = Q(T('f2', '玩笑'));
-  const tSome = Q(T('f3', '有些人')), tUse = Q(T('f3', '我用正则')), tTwo = Q(T('f4', '两个问题'));
-  const tTry = Q(T('f5', '试')), tEng = Q(T('f5', '引擎')), tFail = Q(T('f5', '对不上')), tBack = Q(T('f6', '退回去')), tAgain = Q(T('f6', '换一种'));
-  const tFour = Q(T('f7')), tWays = Q(T('f7', '括号')), tOne = Q(T('f8', '引擎')), tEach = Q(T('f8', '每多')), tDbl = Q(T('f8', '翻一倍'));   // tFour：f7 一开口，版面从「演两行」切到「列八种」
-  const tCf = Q(T('f9', 'Cloudflare')), tCpu = Q(T('f9', '吃满')), t502 = Q(T('f10', '报错页')), t27 = Q(T('f10', '27 分钟'));
-  const tFix = Q(T('f11', '对策')), tChg = Q(T('f11', '换成')), tTh = Q(T('f12', '汤普森')), tNo = Q(T('f12', '不回头'));
-  const tS2 = Q(tJoke), tS3 = Q(tTry - 0.3), tS4 = Q(Tend('f8') + 1.2), tS5 = Q(Tend('f10') + 0.15);   // tS4：回溯段退场，留到 f9 开口之后
+  const tWall = Q(T('f1', '邮件')), tSix = Q(T('f2', '六千')), tJoke = Q(T('f2', '玩笑')), tP1 = Q(T('f3', '遇到问题')), tRe = Q(T('f3', '我用正则')), tTwo = Q(T('f4', '两个'));
+  const tTry = Q(T('f5', '试')), tBack = Q(T('f6', '退回去')), tThis = Q(T('f7', '这条正则')), tRun = Q(T('f7', '一串')), tEol = Q(T('f7', '行尾'));
+  const tIn = Q(T('f8', '四个')), tDoom = Q(T('f8', '注定')), tEight = Q(T('f9', '八种')), tGive = Q(T('f9', '认输')), tMore = Q(T('f10', '每多')), tTime = Q(T('f10', '耗时'));
+  const tCf = Q(T('f11', 'Cloudflare')), tCpu = Q(T('f11', '吃满')), t502 = Q(T('f12', '报错页')), t27 = Q(T('f12', '27 分钟'));
+  const tFix = Q(T('f13', '对策')), tTh = Q(T('f14', '汤普森')), tNoBack = Q(T('f14', '不回头'));
+  const seg1 = h('div', 'abs', world), seg2 = h('div', 'abs', world), seg3 = h('div', 'abs', world), seg4 = h('div', 'abs', world), seg5 = h('div', 'abs', world), seg6 = h('div', 'abs', world);
+  [seg1, seg2, seg3, seg4, seg5, seg6].forEach((g) => px(g, 0, 0, 1920, VH));
 
-  // ── 1：长度对比。日期正则 17 个字符 vs 按 RFC 822 校验邮箱的一条正则 6343 个字符（一格一个字符）──
-  const N = 6343, cols = 133, pitch = 12, gx = 160, gy = 330;
-  // 日期正则写出来：17 个字符，一格一个
-  const dPat = txt(world, 'pat', hls(DATE), gx, 196); css(dPat, { fontSize: '56px' });
-  const dLab = h('div', 'lab', world, tr(`<b class="tk-esc">${DATE.length}</b> 个字符`, `<b class="tk-esc">${DATE.length}</b> characters`)); px(dLab, gx + 19 * 33.6 + 24, 210);
-  const dateRow = h('div', 'abs', world); px(dateRow, gx, 276);
-  for (let i = 0; i < DATE.length; i++) { const b = blk(dateRow, '', i * pitch, 0, pitch - 2, pitch - 2); b.style.background = 'var(--esc)'; }
-  wipe(dPat, c0 + 0.1, { dir: 'l', d: 0.6 }); sfx('pop', c0 + 0.1, { g: 0.5 });
-  wipe(dLab, tHard, { dir: 'l', d: 0.4 }); wipe(dateRow, tHard + 0.2, { dir: 'l', d: 0.5 }); sfx('tick', tHard, { g: 0.5 });
-  fromTo(dPat, tHard, { y: 0 }, { y: -6, duration: 0.25, ease: 'power2.out', immediateRender: false });
-  const cv = document.createElement('canvas'); cv.width = cols * pitch; cv.height = Math.ceil(N / cols) * pitch;
-  const g = cv.getContext('2d'); g.fillStyle = '#FF6AA8';
-  for (let i = 0; i < N; i++) g.fillRect((i % cols) * pitch, Math.floor(i / cols) * pitch, pitch - 2, pitch - 2);
-  css(cv, { position: 'absolute', left: gx + 'px', top: gy + 'px' });
-  world.appendChild(cv);
-  const grid = freeze(cv); grid.dataset.name = '6343 个字符';
-  wipe(grid, tMail, { dir: 't', d: 1.4, ease: 'none' }); sfx('riser', tMail - 0.2, { g: 0.4 });
-  // 标签分三块：数字、「个字符」、说明。数字在数的时候每帧都变，单独成块
-  const mLab = h('div', 'lab', world); px(mLab, gx + 600, 272); css(mLab, { display: 'flex', alignItems: 'baseline', gap: '8px' });
-  const mNum = h('div', 'mono', mLab, '0'); css(mNum, { color: 'var(--quant)', fontWeight: 700, fontSize: '40px' });
-  h('div', '', mLab, tr('个字符', 'characters'));
-  h('div', 'mute', mLab, tr('按 RFC 822 校验邮箱地址的一条正则', 'one regex validating RFC 822 e-mail addresses')).style.marginLeft = '22px';
-  show(mLab, tMail, { d: 0.3 }); countTo(mNum, 0, N, tMail, 1.4, (v) => String(Math.round(v))); sfx('thud', t6k, { g: 0.6 });
-  to(grid, tS2, { opacity: 0.12, duration: 0.5 });
-  [dPat, dateRow, dLab, mLab].forEach((e) => fadeOutAt(e, tS2, 0.4));
+  // ── 1：邮箱正则，一格一个字符 ──
+  // 每一格是那条正则里的一个字符，颜色按它属于哪一类记号（research/lab/11_email_kinds.py → DATA.email.kinds），与全片的语法着色相同
+  const EM = DATA.email, N = EM.n, COLS = 130, CELL = 11, WX = 180, WY = 290;
+  const rowsN = Math.ceil(N / COLS);
+  const cv = document.createElement('canvas'); cv.width = COLS * CELL; cv.height = rowsN * CELL;
+  const g2 = cv.getContext('2d');
+  const KC = { e: '#4FD6E0', q: '#FF6AA8', g: '#FFC24B', a: '#FF8A4C', n: '#A6E35A', l: '#ECE9E2' };
+  for (let i = 0; i < N; i++) { const x = (i % COLS) * CELL, y = Math.floor(i / COLS) * CELL; g2.fillStyle = KC[EM.kinds[i]]; g2.fillRect(x, y, CELL - 2, CELL - 2); }
+  cv.style.cssText = `position:absolute;left:${WX}px;top:${WY}px;width:${COLS * CELL}px;height:${rowsN * CELL}px`;
+  seg1.appendChild(cv); const wall = freeze(cv);
+  const dateRow = txt(seg1, 'pat', hl(DATE), WX, 196); css(dateRow, { fontSize: '56px' });
+  const dateN = txt(seg1, 'lab', tr('日期正则：<b>17</b> 个字符', 'the date regex: <b>17</b> characters'), WX + 640, 212); css(dateN, { fontSize: '34px' });
+  const wallN = txt(seg1, 'lab', '', WX, WY + rowsN * CELL + 22); css(wallN, { fontSize: '34px', color: 'var(--ink)' });
+  const wallSrc = txt(seg1, 'lab', tr('一格一个字符 · 出自 Perl 模块 Mail::RFC822::Address', 'one square per character · from Mail::RFC822::Address'), WX, WY + rowsN * CELL + 72); css(wallSrc, { fontSize: '28px' });
+  show(dateRow, c0 + 0.1, { d: 0.4 }); sfx('pop', c0 + 0.1, { g: 0.5 });
+  show(dateN, Q(T('f1', '难缠')), { d: 0.4 }); sfx('tick', Q(T('f1', '难缠')), { g: 0.45 });
+  const WD = 1.6;
+  wipe(wall, tWall, { dir: 't', d: WD, ease: 'none' }); sfx('riser', tWall, { g: 0.45 });
+  let lastWN = null;
+  F((t) => { const k = clamp((t - tWall) / WD); const v = Math.round(N * k); const sv = t < tWall ? '' : tr(`<b style="color:var(--quant);font:800 44px Inter">${v.toLocaleString('en-US')}</b> 个字符`, `<b>${v}</b> characters`); if (sv !== lastWN) { wallN.innerHTML = sv; lastWN = sv; } });
+  show(wallSrc, tWall + 0.3, { d: 0.35 }); sfx('thud', tWall + WD, { g: 0.6 });
+  // 「足足六千多个字符」：日期正则也按同样的格子画一遍（17 格，颜色按记号种类），和下面那一大片放在一起比
+  const DK = tokens(DATE).flatMap((x) => [...x.t].map(() => x.k)), mini = h('div', 'abs', seg1); px(mini, WX + 1010, 238); css(mini, { display: 'flex', gap: '2px' });
+  DK.forEach((k) => { const q = h('div', '', mini); css(q, { width: (CELL - 2) + 'px', height: (CELL - 2) + 'px', background: KC[{ esc: 'e', quant: 'q', group: 'g', lit: 'l' }[k] || 'l'] }); });
+  wipe(mini, tSix, { dir: 'l', d: 0.5 }); sfx('tick', tSix, { g: 0.5, p: 0.4 });
+  const miniL = txt(seg1, 'lab', tr('← 同样大小的格子', '← same squares'), WX + 1010 + 17 * CELL + 20, 218); css(miniL, { fontSize: '28px' });
+  show(miniL, tSix + 0.3, { x: -8, y: 0, d: 0.3 });
+  fadeOutAt(seg1, tJoke - 0.25, 0.35);
 
-  // ── 2：「两个问题」──
-  const zq = quote(world, 160, 300, 1100, 'Some people, when confronted with a problem, think “<span class="use">I know, I’ll use regular expressions.</span>” Now they have <mark>two problems</mark>.',
-    tr('有些人遇到问题，心想：「我知道，用正则表达式吧。」现在，他们有<span class="zm">两个问题</span>了。', ''), 'Jamie Zawinski · 1997');
-  wipe(zq, tJoke + 0.15, { dir: 'l', d: 0.6 }); sfx('tick', tJoke + 0.15, { g: 0.6 });
-  zq.querySelectorAll('mark, .zm').forEach((m) => to(m, tTwo, { color: '#FF6AA8', duration: 0.3 }));
-  fromTo(zq.querySelector('.use'), tUse, { color: '#ECE9E2' }, { color: '#4FD6E0', duration: 0.3, immediateRender: false }); sfx('tick', tUse, { g: 0.4 });
-  const cnt = h('div', 'abs', world); px(cnt, 1400, 300); css(cnt, { font: '800 200px "Inter"', color: 'var(--quant)', lineHeight: 1 });
-  const cntL = txt(world, 'lab', tr('个问题', 'problems'), 1410, 520);
-  keyed(cnt).at(tSome, { html: '1' }).at(tTwo, { html: '2' });
-  slam(cnt, tSome + 0.2, { from: 1.3, d: 0.35 }); sfx('pop', tSome + 0.2, { g: 0.55, p: 0.5 }); show(cntL, tSome + 0.3, { d: 0.3 });
-  fromTo(cnt, tTwo, { scale: 1.3 }, { scale: 1, duration: 0.35, ease: 'back.out(2)', immediateRender: false }); sfx('thud', tTwo, { g: 0.7 });
-  // 玩笑的两个问题：原来那个，再加上那条正则
-  const pb1 = h('div', 'abs sans', world, tr('原来的问题', 'the original problem')); px(pb1, 1400, 590, 380);
-  const pb2 = h('div', 'abs', world, tr('<span class="sans">+ 一条正则</span>　', '<span class="sans">+ a regex</span>  ') + hl('(a+)+$')); px(pb2, 1400, 672, 380);
-  [pb1, pb2].forEach((e) => css(e, { border: '2px solid #4A4C58', padding: '12px 18px', font: '500 30px "Mono", "Sans SC"', color: 'var(--ink)' }));
-  slide(pb1, tSome + 0.3, { x: 40, d: 0.4 });
-  slide(pb2, tUse, { x: 40, d: 0.4 }); sfx('pop', tUse + 0.05, { g: 0.5, p: 0.5 });
-  to(pb2, tTwo, { borderColor: '#FF6AA8', duration: 0.3 });
-  [zq, cnt, cntL, pb1, pb2].forEach((e) => exit(e, tS3, { x: -60, d: 0.4 }));
-  fadeOutAt(grid, tS3, 0.4);
+  // ── 2：「两个问题」的玩笑：原文 + 问题的个数 ──
+  const jq = h('div', 'abs', seg2); px(jq, 160, 250, 1000);
+  const jen = h('div', '', jq, 'Some people, when confronted with a problem, think “I know, I’ll use <span class="j1">regular expressions</span>.” Now they have <span class="j2">two problems</span>.');
+  css(jen, { font: '500 48px/1.35 "Inter"', color: 'var(--ink)', whiteSpace: 'normal' });
+  const jby = h('div', '', jq, tr('Jamie Zawinski，1997 年的新闻组帖子', 'Jamie Zawinski, Usenet post, 1997')); css(jby, { font: '500 30px "Sans SC"', color: 'var(--mute)', marginTop: '28px' });
+  show(jq, tJoke + 0.15, { y: 16, d: 0.45 }); sfx('pop', tJoke + 0.15, { g: 0.5 });
+  to(jen.querySelector('.j1'), tRe, { color: '#4FD6E0', duration: 0.3 });
+  to(jen.querySelector('.j2'), tTwo, { color: '#FF6AA8', duration: 0.3 });
+  const pb = h('div', 'abs', seg2); px(pb, 1300, 250, 500, 560);
+  const pN = h('div', '', pb, '1'); css(pN, { font: '800 220px/1 "Inter"', color: 'var(--ink)' });
+  const pL = h('div', '', pb, tr('个问题', 'problem(s)')); css(pL, { font: '700 40px "Sans SC"', color: 'var(--mute)', marginTop: '6px' });
+  const pA = h('div', 'pbox', pb, tr('原来的问题', 'the original problem')); css(pA, { marginTop: '30px' });
+  const pB = h('div', 'pbox', pb, tr('+ 一条正则', '+ a regex')); css(pB, { marginTop: '16px', borderColor: '#FF6AA8', color: '#FF6AA8' });
+  show(pN, tP1, { d: 0.35 }); show(pL, tP1, { d: 0.35 }); show(pA, tP1 + 0.15, { y: 12, d: 0.35 }); sfx('tick', tP1, { g: 0.5, p: 0.4 });
+  slide(pB, tRe + 0.2, { x: 50, d: 0.45 }); sfx('pop', tRe + 0.2, { g: 0.55, p: 0.5 });
+  keyed(pN).at(tTwo, { html: '2' }); fromTo(pN, tTwo, { scale: 1.25, color: '#FF6AA8' }, { scale: 1, duration: 0.4, ease: 'back.out(2)', transformOrigin: '0% 50%', immediateRender: false });
+  sfx('thud', tTwo, { g: 0.6, p: 0.5 });
+  fadeOutAt(seg2, tTry - 0.6, 0.35);
 
-  // ── 3：回溯 ──
-  const pat = txt(world, 'pat', hls('(a+)+$'), 160, 230); css(pat, { fontSize: '110px' });
-  const tIn = Math.max(tTry, tS3 + 0.4), tSweep = tIn + 0.3;            // tSweep：第一遍从行首开始对
-  wipe(pat, Math.max(tTry - 0.1, tS3 + 0.4), { dir: 'l', d: 0.5 }); sfx('pop', tIn, { g: 0.6 });
-  // 输入：四个 a 加一个 b，读到「试」时进场，「对不上」时 b 变红。
-  // 大字写的是引擎此刻的对法：先 (aaaa)；「换一种对法」时改成 (aaa)(a)；f7 要列八种分法，回到不带括号的输入
-  // 标签和大字同在一组里动：两次「对不上」都摇头；「退回去」时退后一步，重试期间一直退着；f7 要列八种分法，带着不带括号的输入回到原位
-  const grp = (k) => `<span class="tk-group">(</span>${'a'.repeat(k)}<span class="tk-group">)</span>`;
-  const inpG = h('div', 'abs', world); px(inpG, 0, 0);
-  const inp = h('div', 'abs mono', inpG); px(inp, 1100, 150); css(inp, { fontSize: '110px', color: 'var(--ink)', letterSpacing: '.08em' });
-  const inpA = h('span', '', inp, grp(4)), inpB = h('span', 'ib', inp, 'b');
-  const inpL = txt(inpG, 'lab', tr('输入', 'input'), 1010, 196);
-  slide(inp, tIn, { x: 60, d: 0.45 }); show(inpL, tIn + 0.1, { d: 0.3 }); sfx('pop', tIn, { g: 0.5, p: 0.5 });
-  to(inpB, tFail, { color: '#FF4D4D', duration: 0.25 }); sfx('error', tFail, { g: 0.4 });
-  keyed(inpA).at(tAgain, { html: grp(3) + grp(1) }).at(tFour, { html: 'aaaa' });
-  let inpX = null;
-  F((t) => {
-    const u = clamp((t - tFail) / 0.45), v = clamp((t - tAgain - 0.5) / 0.45);
-    const shake = (u > 0 && u < 1 ? 14 * Math.sin(u * Math.PI * 3) * (1 - u) : 0)                        // 第一次对不上：摇头，一个半周期来回，逐渐停下
-      + (v > 0 && v < 1 ? 10 * Math.sin(v * Math.PI * 3) * (1 - v) : 0);                                // 第二次对不上：再摇一次，轻一点
-    const back = -36 * ease.out3(clamp((t - tBack) / 0.3)) + 36 * ease.out3(clamp((t - tFour) / 0.3));    // 退后一步 → f7 开头回到原位
-    const x = (shake + back).toFixed(1);
-    if (x !== inpX) { inpG.style.transform = `translateX(${x}px)`; inpX = x; }
+  // ── 3：今天很多引擎回溯：上一章那棵走法树，回溯的一棵 ──
+  const bt = h('div', 'abs', seg3); px(bt, 160, 230, 1600);
+  const btT = h('div', '', bt, tr('<b style="color:var(--ink)">回溯</b>：走不通，就退回上一个岔口，换一条再试', '<b>Backtracking</b>: at a dead end, go back to the last fork and try another way'));
+  css(btT, { font: '500 40px "Sans SC"', color: 'var(--mute)' }); btT.dataset.gloss = '回溯';
+  const btE = h('div', '', bt, tr('这样试的正则引擎：Perl · Python · Java · PHP · Ruby · JavaScript ……', 'engines that work this way: Perl · Python · Java · PHP · Ruby · JavaScript …'));
+  css(btE, { font: '500 32px "Sans SC"', color: 'var(--mute)', marginTop: '18px' });
+  const btSrc = h('div', '', bt, tr('Russ Cox 2007 年的对比；Python 与 JavaScript（Node.js）本机实测', 'Russ Cox (2007); Python and Node.js measured locally')); css(btSrc, { font: '500 26px "Sans SC"', color: '#8E8D9A', marginTop: '8px' });
+  const tree3 = pathTree(seg3, 260, 470, 1300, 380, 'back', { seg: 0.42, sw: 11, r: 20 });
+  show(bt, tTry - 0.2, { y: 14, d: 0.45 }); show(tree3.el, tTry, { y: 16, d: 0.45 }); sfx('whoosh', tTry, { g: 0.5 });
+  const t3 = tTry + 0.35, end3 = tree3.run(t3);                // 「今天很多引擎对不上时」一开口就走起来，「退回去」时正在退
+  for (let i = 0; i < 12; i++) sfx(i % 3 === 2 ? 'error' : 'tick', t3 + i * 0.42, { g: i % 3 === 2 ? 0.25 : 0.3, p: -0.4 + 0.07 * i });
+  fadeOutAt(seg3, tThis - 0.6, 0.35);
+
+  // ── 4：(a+)+$ 与 aaaab ──
+  const PX = 140, PY = 214;
+  const pat = txt(seg4, 'pat', hls('(a+)+$'), PX, PY); css(pat, { fontSize: '120px' });
+  const CW = 72;                                             // 120px 等宽字一个字符宽
+  // 注解：三处托线 + 字
+  // 注解：a+ 与 $ 的托线在第一排，(…)+ 的托线在第二排；字挂在各自托线下面
+  const ann = [[2, 2, tr('一串 a', 'a run of a'), 'esc', tRun - 0.2, 0], [6, 1, tr('行尾', 'end of line'), 'anchor', tEol - 0.1, 0], [1, 5, tr('这样的一组，可以有好几组', 'such a group, one or more times'), 'group', tRun + 0.4, 1]];
+  ann.forEach(([c, n, say, k, tt, r]) => {
+    const x = PX + c * CW + 6, w = n * CW - 12, y = PY + 140 + r * 76;
+    const ln = blk(seg4, '', x, y, w, 5); ln.style.background = `var(--${k})`;
+    const lb = txt(seg4, 'lab', say, x, y + 14); css(lb, { fontSize: '32px', color: `var(--${k})` });
+    wipe(ln, tt, { dir: 'l', d: 0.3 }); show(lb, tt + 0.05, { y: 8, d: 0.3 }); sfx('tick', tt, { g: 0.45, p: -0.5 });
   });
-  // 回溯的说法
-  const labA = h('div', 'lab', world, tr('<b>回溯</b>：对不上 → 退回去 → 换个对法', '<b>backtracking</b>: fail → back up → try another way')); px(labA, 164, 384);
-  wipe(labA, tEng, { dir: 'l', d: 0.5 }); sfx('tick', tEng, { g: 0.45 });
-  // 八种分法逐行列出。f5–f6 先演两行：对不上 → 退回去 → 换一种对法重试；f7 补齐 8 种；f8 游标从头挨个扫一遍，扫到的那一行才标「对不上」
-  const labB = h('div', 'lab', world, tr('四个 a 的括号，有 <b>8</b> 种分法', 'four a’s can be grouped in <b>8</b> ways')); px(labB, 164, 384);
-  fadeOutAt(labA, tFour - 0.2, 0.3);
-  wipe(labB, tFour, { dir: 'l', d: 0.5 }); sfx('tick', tFour, { g: 0.45 });
-  const parts = []; (function rec(n, acc) { if (!n) { parts.push(acc); return; } for (let k = n; k >= 1; k--) rec(n - k, acc.concat(k)); })(4, []);
-  const RY = 450, RH = 58, SW = 0.25, FX = 590, CX0 = 128;
-  const tm = (r) => tOne + r * SW + 0.1;                                   // 游标扫到第 r 行的时刻
-  const partEls = [];
-  // 「对不上」标记的可见性只由 t 算出（不用补间，同一个元素不被两段补间抢）：[a, b) 是第一遍，结尾 0.3 秒淡出；[c, tS4) 是第二遍，结尾 0.4 秒淡出
-  const markVis = (e, a, b, c) => {
-    let last = null;
-    F((t) => {
-      let v = 0;
-      if (t >= a && t < b + 0.3) v = Math.min(1, (b + 0.3 - t) / 0.3);
-      if (t >= c && t < tS4 + 0.4) v = Math.max(v, Math.min(1, (tS4 + 0.4 - t) / 0.4));
-      const s = v.toFixed(3);
-      if (s !== last) { e.style.opacity = s; e.style.visibility = v <= 0.001 ? 'hidden' : 'visible'; last = s; }
+  show(pat, tThis - 0.2, { y: 14, d: 0.4 }); sfx('pop', tThis - 0.2, { g: 0.6, p: -0.5 });
+  // 输入：aaaab，一格一个字；当前在试的分法用琥珀框圈出每一组
+  const IX = 1040, IY = 214, ICW = 112;
+  const inLab = txt(seg4, 'lab', tr('要对的文字', 'the text'), IX, IY - 50); css(inLab, { fontSize: '30px' });
+  const cells = [...'aaaab'].map((ch, i) => { const e = txt(seg4, 'mono', ch, IX + i * ICW, IY); css(e, { width: ICW + 'px', height: '120px', lineHeight: '120px', textAlign: 'center', fontSize: '84px', fontWeight: 600, color: 'var(--ink)' }); return e; });
+  const groupBoxes = [0, 1, 2, 3].map(() => { const b = blk(seg4, '', 0, IY + 6, 0, 108); css(b, { border: '5px solid var(--group)', opacity: 0 }); return b; });
+  // 先摆四个 a：对得上（青），后面一道绿线是行尾；「加个 b」时 b 插进来，行尾被挤到 b 后面；「注定」时 b 变红，四个 a 退回纸色
+  const tA = tRun - 0.1, tB = Q(T('f8', '加个'));
+  [inLab, ...cells.slice(0, 4)].forEach((e, i) => show(e, tA + 0.08 * i, { y: 12, d: 0.3 }));
+  cells.slice(0, 4).forEach((e) => { fromTo(e, tA, { color: '#4FD6E0' }, { color: '#4FD6E0', duration: 0.01 }); to(e, tDoom, { color: '#ECE9E2', duration: 0.3 }); });
+  sfx('key', tA, { g: 0.5, p: 0.5 });
+  const eol = blk(seg4, '', IX + 4 * ICW + 2, IY + 10, 8, 100); eol.style.background = 'var(--anchor)';
+  show(eol, tEol - 0.1, { y: 0, d: 0.3 }); sfx('tick', tEol - 0.1, { g: 0.45, p: 0.6 });
+  to(eol, tB, { x: ICW, duration: 0.35, ease: 'power3.inOut' });
+  slide(cells[4], tB, { y: -40, d: 0.35 }); sfx('pop', tB, { g: 0.55, p: 0.6 });
+  to(cells[4], tDoom, { color: '#FF4D4D', duration: 0.25 }); sfx('error', tDoom, { g: 0.5, p: 0.6 });
+  const why = txt(seg4, 'lab', tr('b：不是 a，也不是行尾', 'b: not an a, not the end'), IX + 4 * ICW - 140, IY + 140); css(why, { fontSize: '30px', color: 'var(--bad)' });
+  show(why, tDoom + 0.1, { y: 8, d: 0.3 });
+  // 八种分法：按引擎试的顺序（L9）逐行列出，每行试完打红叉
+  const SPLITS = [[4], [3, 1], [2, 2], [2, 1, 1], [1, 3], [1, 2, 1], [1, 1, 2], [1, 1, 1, 1]];
+  const r0 = tDoom + 0.8, r1 = tGive - 0.1, rdt = (r1 - r0) / 8;                // b 变红之后 0.8 秒开始试，「认输」前试完（「b：不是 a，也不是行尾」一直留着）
+  const listX = 140, listY = 520, RH = 50;
+  const rows = SPLITS.map((sp, i) => {
+    const html = sp.map((n) => `<span class="tk-group">(</span><span class="tk-esc">${'a'.repeat(n)}</span><span class="tk-group">)</span>`).join('') + ' <span class="bb">b</span>';
+    const e = txt(seg4, 'mono', html, listX, listY + i * RH); css(e, { fontSize: '38px', lineHeight: RH + 'px' });
+    const x = txt(seg4, 'mono', tr('对不上', 'fail'), listX + 420, listY + i * RH); css(x, { fontSize: '30px', lineHeight: RH + 'px', color: 'var(--bad)', fontFamily: '"Sans SC"' });
+    const ti = r0 + i * rdt;
+    show(e, ti, { x: -12, y: 0, d: 0.2 }); show(x, ti + rdt * 0.7, { x: -8, y: 0, d: 0.15 });
+    to(e.querySelector('.bb'), ti + rdt * 0.6, { color: '#FF4D4D', duration: 0.1 });
+    sfx('tick', ti, { g: 0.3, p: -0.6 }); sfx('error', ti + rdt * 0.7, { g: 0.22, p: -0.6 });
+    return e;
+  });
+  const tried = txt(seg4, 'lab', '', listX + 600, listY); css(tried, { fontSize: '34px', color: 'var(--ink)' });
+  let lastTr = null;
+  F((t) => { const k = t < r0 ? 0 : Math.min(8, Math.floor((t - r0) / rdt + 0.3) ); const v = k ? tr(`试了 <b style="font:700 52px Mono">${k}</b> / 8 种`, `tried <b>${k}</b> / 8`) : ''; if (v !== lastTr) { tried.innerHTML = v; lastTr = v; } });
+  // 输入上的琥珀框：跟着当前在试的那一行
+  F((t) => {
+    const k = t < r0 ? -1 : Math.min(7, Math.floor((t - r0) / rdt));
+    const fade = t > tMore ? clamp(1 - (t - tMore) / 0.4) : 1;
+    if (k < 0) { groupBoxes.forEach((b) => (b.style.opacity = 0)); return; }
+    let c = 0;
+    groupBoxes.forEach((b, j) => {
+      const n = SPLITS[k][j];
+      if (!n) { b.style.opacity = 0; return; }
+      b.style.left = (IX + c * ICW + 4) + 'px'; b.style.width = (n * ICW - 8) + 'px'; b.style.opacity = fade.toFixed(3); c += n;
     });
-  };
-  parts.forEach((p, r) => {
-    const gp = p.map(grp).join('');
-    const e = txt(world, 'mono', `${gp}<span class="mute"> b</span>`, 164, RY + r * RH); css(e, { fontSize: '46px' });
-    const f = txt(world, 'sans', tr('对不上', 'fail'), FX, RY + r * RH + 3); css(f, { fontSize: '40px', fontWeight: 700, color: 'var(--bad)' });
-    const t = r === 0 ? tSweep : r === 1 ? tAgain : tWays + (r - 2) * 0.15;      // 后六行从「括号」起每 0.15 秒落一行
-    slide(e, t, { x: -24, d: 0.25 }); sfx('tick', t, { g: 0.35, p: -0.5 });
-    if (r < 2) { markVis(f, r ? tAgain + 0.5 : tFail + 0.1, tFour - 0.2, tm(r)); if (r) sfx('error', tAgain + 0.5, { g: 0.3 }); }
-    else markVis(f, tm(r), tm(r), tm(r));
-    sfx('tick', tm(r), { g: 0.4, p: -0.3 });
-    partEls.push(e);
   });
-  // 游标：引擎此刻试到哪一行。f5 停在第一行行尾；f6 退回行首、再到第二行试到行尾；f8 从第一行起逐行往下
-  const CW = partEls[0].offsetWidth / 8, END = (r) => 170 + CW * (parts[r].length * 2 + 6);   // 第 r 行行尾（b 之后）：每格 CW，组数 × 2 个括号 + 4 个 a + 空格与 b
-  const cur = blk(world, '', CX0, RY + 4, 10, 44); cur.style.background = 'var(--ink)';
-  F((t) => {
-    let x = END(0), y = RY + 4, o = 1;
-    if (t < tSweep) o = 0;
-    else if (t < tFail) x = CX0 + (END(0) - CX0) * ease.io3(clamp((t - tSweep) / (tFail - tSweep)));   // 第一遍：从行首对到行尾，正好「对不上」
-    else if (t < tAgain) x = END(0) + (CX0 - END(0)) * ease.io3(clamp((t - tBack) / 0.4));
-    else if (t < tFour - 0.2) { y = RY + 4 + ease.io3(clamp((t - tAgain) / 0.15)) * RH; x = CX0 + (END(1) - CX0) * ease.io3(clamp((t - tAgain - 0.15) / 0.35)); }
-    else if (t < tOne) o = 0;
-    else { const u = (t - tOne) / SW, k = clamp(Math.floor(u + 1e-6), 0, 7); x = CX0; y = RY + 4 + (k ? k - 1 + ease.io3(clamp((u - k) / 0.4)) : 0) * RH; }
-    if (t >= tS4) o = Math.max(0, 1 - (t - tS4) / 0.4);        // 退场也在这里算：这一帧函数每帧都写不透明度，不能再叠一段补间
-    cur.style.opacity = o.toFixed(3); cur.style.left = x.toFixed(1) + 'px'; cur.style.top = y.toFixed(1) + 'px';
+  // 每多一个 a：本机实测耗时（Python 3.14，L6）与分法个数
+  const BT = DATA.backtrack, CX = 1040, CY = 470, CWd = 760, CH = 360;
+  const chart = h('div', 'abs', seg4); px(chart, CX, CY, CWd, CH + 120);
+  const cTitle = h('div', 'lab', chart, tr('每多一个 a：本机实测耗时（Python）', 'one more a: measured time (Python)')); css(cTitle, { position: 'absolute', left: 0, top: 0, fontSize: '30px', color: 'var(--ink)' });
+  const base = blk(chart, '', 0, CH + 40, CWd, 3); base.style.background = '#4A4C58';
+  const bw = CWd / BT.length;
+  const mx = BT[BT.length - 1].ms;
+  const bars = BT.map((b, i) => {
+    const hgt = Math.max(3, (b.ms / mx) * (CH - 40));
+    const bar = blk(chart, '', i * bw + 8, CH + 40 - hgt, bw - 16, hgt); bar.style.background = 'var(--quant)'; if (i < BT.length - 1) bar.style.opacity = 0.7;
+    const nl = h('div', 'mono', chart, String(b.n)); css(nl, { position: 'absolute', left: (i * bw) + 'px', width: bw + 'px', top: (CH + 52) + 'px', textAlign: 'center', fontSize: '26px', color: '#8E8D9A' });
+    return { bar, hgt, nl };
   });
-  // 计数：已试 n / 8（数字单独一格，变化的只有数字）
-  const tried = h('div', 'abs', world); px(tried, 600, 384); css(tried, { display: 'flex', alignItems: 'baseline', gap: '10px', font: '500 30px "Sans SC"', color: 'var(--mute)' });
-  h('div', '', tried, tr('已试', 'tried')); const triedN = h('div', 'mono', tried, '0'); css(triedN, { color: 'var(--ink)', fontWeight: 700, minWidth: '20px', textAlign: 'right' }); h('div', 'mono', tried, '/ 8');
-  show(tried, tOne - 0.1, { d: 0.25 });
-  F((t) => { const k = t < tOne ? 0 : clamp(Math.floor((t - tOne - 0.1) / SW + 1e-6) + 1, 0, 8); if (triedN.textContent !== String(k)) triedN.textContent = String(k); });
-  // 实测耗时：n 个 a 加一个 b（线性纵轴，取偶数 n）
-  const BT = DATA.backtrack.filter((r) => r.n % 2 === 0), mx = BT[BT.length - 1].ms;
-  const bx = 900, by = 860, bw = 104, H = 470;
-  const fmt = (ms) => (ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : ms >= 10 ? Math.round(ms) + ' ms' : ms.toFixed(1) + ' ms');
-  const head = h('div', 'lab', world, tr('每多一个 a，耗时约 <b class="tk-quant">×2</b>', 'each extra a: time <b class="tk-quant">×2</b>')); px(head, bx, 300); head.style.fontSize = '34px';
-  const sub = h('div', 'lab', world, tr(`同样的输入，${hl('a+$')} 只要 ${BT[BT.length - 1].safe_us} 微秒`, `same input, ${hl('a+$')} takes ${BT[BT.length - 1].safe_us} µs`)); px(sub, bx, 350);
-  const axl = h('div', 'lab', world, tr('a 的个数　·　Python 3.14 实测', 'number of a’s · measured, Python 3.14')); px(axl, bx, by + 52); axl.style.fontSize = '28px';
-  wipe(head, tEach, { dir: 'l', d: 0.4 }); show(axl, tEach, { d: 0.3 }); wipe(sub, tEach + 0.15, { dir: 'l', d: 0.4 });
-  const barEls = [];
-  BT.forEach((r, k) => {
-    const hh = Math.max(4, r.ms / mx * H), x = bx + k * (bw + 30), last = k === BT.length - 1;
-    const b = blk(world, '', x, by - hh, bw, hh); b.style.background = last ? 'var(--quant)' : '#4A4C58';
-    const n = txt(world, 'mono t-s mute', String(r.n), x + bw / 2 - 16, by + 10);
-    const v = h('div', 'abs mono', world, fmt(r.ms)); px(v, x - 10, by - hh - 44, bw + 20); css(v, { textAlign: 'center', fontSize: '28px', color: last ? 'var(--quant)' : 'var(--mute)' });
-    const t = Q(tEach + 0.15 + k * Math.max(0.2, (tDbl - tEach) / BT.length), 0.125);
-    fromTo(b, t, { height: 0, top: by }, { height: hh, top: by - hh, duration: 0.35, ease: 'power3.out', immediateRender: true });
-    show(n, t, { d: 0.2 }); show(v, t + 0.2, { d: 0.2 }); sfx('tick', t, { g: 0.3 + 0.08 * k, p: 0.2 + 0.1 * k });
-    barEls.push(b, n, v);
+  const axl = h('div', 'lab', chart, tr('a 的个数', 'number of a')); css(axl, { position: 'absolute', left: 0, top: (CH + 90) + 'px', fontSize: '26px' });
+  const fmt = (ms) => (ms >= 1000 ? (ms / 1000).toFixed(1) + tr(' 秒', ' s') : Math.round(ms) + ' ms');
+  const LBL = { 18: 1, 20: 1, 22: 1, 24: 1 };   // 只标四根，挨着的两根不同时标
+  const bstep = (tTime + 1.2 - tMore) / BT.length;
+  bars.forEach(({ bar, hgt, nl }, i) => {
+    const tb = tMore + i * bstep;
+    fromTo(bar, tb, { scaleY: 0 }, { scaleY: 1, transformOrigin: '50% 100%', duration: 0.3, ease: 'power2.out', immediateRender: true });
+    show(nl, tb, { d: 0.2, y: 6 });
+    sfx('tick', tb, { g: 0.3 + 0.03 * i, p: 0.2 + 0.05 * i });
+    if (LBL[BT[i].n]) { const v = h('div', '', chart, fmt(BT[i].ms)); css(v, { position: 'absolute', left: (i * bw - 60) + 'px', width: (bw + 52) + 'px', textAlign: 'right', top: (CH + 40 - hgt - 38) + 'px', font: '600 24px "Mono", "Sans SC"', whiteSpace: 'nowrap', color: i === BT.length - 1 ? 'var(--quant)' : 'var(--ink)' }); show(v, tb + 0.2, { d: 0.25, y: 6 }); }
   });
-  [pat, inp, inpL, labB, tried, head, sub, axl, ...barEls, ...partEls].forEach((e) => fadeOutAt(e, tS4, 0.4));
-  gauge(s.start + 0.05, DATE, null, tr('难缠', 'notorious'));
-  gauge(tTry - 0.1, '(a+)+$', 0, tr('回溯', 'backtracking'));
-  gauge(Q(tEach + 0.15 + (BT.length - 1) * Math.max(0.2, (tDbl - tEach) / BT.length), 0.125), '(a+)+$', 0, fmt(mx));
+  // 24 个 a 的分法个数、a+$ 的对照
+  const ways = h('div', 'lab', chart, tr('24 个 a：<b>838 万</b>种分法', '24 a’s: <b>8.4 million</b> ways')); css(ways, { position: 'absolute', left: '0', top: '56px', fontSize: '30px' });
+  show(ways, Q(T('f10', '分法')), { d: 0.3 });
+  const safe = h('div', 'lab', chart, tr(`写成 <span class="pat">${hl('a+$')}</span>：每次 ${BT[0].safe_us}–${BT[BT.length - 1].safe_us} 微秒`, `as <span class="pat">${hl('a+$')}</span>: ${BT[0].safe_us}–${BT[BT.length - 1].safe_us} µs`)); css(safe, { position: 'absolute', left: '0', top: '100px', fontSize: '30px' });
+  show(safe, tTime, { d: 0.3 });
+  show(chart, tMore - 0.3, { d: 0.3 });
+  // 列表与正则在 f10 时退淡，让出注意力给右边的图
+  [...rows, tried].forEach((e) => dimTo(e, tMore + 0.8, 0.45));
+  fadeOutAt(seg4, tCf - 0.75, 0.35);
 
-  // ── 4：Cloudflare 2019 ──
+  // ── 5：Cloudflare 2019 ──
   const CF = '(?:(?:\\"|\'|\\]|\\}|\\\\|\\d|(?:nan|infinity|true|false|null|undefined|symbol|math)|\\`|\\-|\\+)+[)]*;?((?:\\s|-|~|!|{}|\\|\\||\\+)*.*(?:.*=.*)))';
+  const cfH = txt(seg5, '', tr('Cloudflare · 2019 年 7 月 2 日', 'Cloudflare · 2 July 2019'), 140, 214); css(cfH, { font: '700 52px "Sans SC"', color: 'var(--ink)' });
+  const cfS = txt(seg5, 'lab', tr('事故报告里的那条正则：', 'the regex in the incident report:'), 140, 300); css(cfS, { fontSize: '30px' });
   const cut = CF.indexOf('((?:\\s');
-  const cfHead = card(world, 160, 236, 1600, [['k', tr('Cloudflare 事故报告 · 2019 年 7 月 2 日', 'Cloudflare outage report · 2 July 2019')]]);
-  css(cfHead, { padding: '20px 32px', border: 'none', background: 'transparent' });
-  const l1 = txt(world, 'pat', hl(CF.slice(0, cut)), 192, 300), l2 = txt(world, 'pat', hl(CF.slice(cut, CF.length - '.*(?:.*=.*)))'.length)) + '<span style="outline:3px solid var(--bad);outline-offset:4px">' + hl('.*(?:.*=.*)') + '</span>' + hl('))'), 192, 360);
-  [l1, l2].forEach((e) => css(e, { fontSize: '28px' }));
-  wipe(cfHead, Math.min(tCf - 0.1, tS4 + 0.3), { dir: 'l', d: 0.4 }); sfx('tick', Math.min(tCf - 0.1, tS4 + 0.3), { g: 0.45 }); wipe(l1, tCf, { dir: 'l', d: 0.6 }); wipe(l2, tCf + 0.2, { dir: 'l', d: 0.6 }); sfx('thud', tCf, { g: 0.6 });
-  const cpuL = txt(world, 'lab', 'CPU', 192, 470), cpuB = blk(world, '', 290, 476, 1000, 32); cpuB.style.border = '2px solid #4A4C58';
-  const cpuF = blk(world, '', 292, 478, 0, 28); cpuF.style.background = 'var(--bad)';
-  const cpuV = txt(world, 'mono t-n', '', 1310, 470); cpuV.style.color = 'var(--bad)';
-  [cpuL, cpuB, cpuV].forEach((e) => show(e, tCpu - 0.3, { d: 0.3 }));
-  appear(cpuF, tCpu - 0.3);
-  fromTo(cpuF, tCpu, { width: 0 }, { width: 970, duration: 0.8, ease: 'power2.in', immediateRender: true });
-  keyed(cpuV).at(tCpu + 0.8, { html: tr('接近 100%', 'nearly 100%') }); sfx('error', tCpu + 0.8, { g: 0.6 });
-  const cq = quote(world, 192, 540, 1000, 'a regular expression that backtracked enormously and exhausted CPU used for HTTP/HTTPS serving',
-    tr('一条正则表达式大量回溯，耗尽了处理网页请求的 CPU', ''), 'blog.cloudflare.com · 2019-07-12');
-  cq.querySelector('.en').style.fontSize = '32px'; cq.querySelector('.zh').style.fontSize = '30px'; cq.querySelector('.by').style.fontSize = '26px';
-  wipe(cq, tCf + 0.6, { dir: 'l', d: 0.6 });
-  // 时间线：13:42 部署 → 14:09 恢复（UTC），中间满是 502
-  const tlx = 192, tly = 800, tlw = 1000;
-  const tlLine = blk(world, '', tlx, tly, tlw, 3); tlLine.style.background = '#4A4C58';
-  const a1 = txt(world, 'mono t-s mute', '13:42 UTC', tlx - 10, tly + 16), a2 = txt(world, 'mono t-s mute', '14:09', tlx + tlw - 50, tly + 16);
-  const errs = []; for (let i = 0; i < 9; i++) { const e = txt(world, 'mono', '502', tlx + 30 + i * 108, tly - 52); css(e, { fontSize: '30px', color: 'var(--bad)', fontWeight: 800 }); errs.push(e); }
-  [tlLine, a1, a2].forEach((e) => show(e, t502 - 0.3, { d: 0.3 }));
-  const errStep = Math.max(0.07, (tS5 - 0.4 - t502) / errs.length);
-  errs.forEach((e, i) => { show(e, Q(t502 + i * errStep, 0.125), { y: 10, d: 0.2 }); sfx('error', Q(t502 + i * errStep, 0.125), { g: 0.25 + 0.03 * i }); });
-  // 「27 分钟」：数字与「分钟」各一块；数字在数的时候每帧都变，单独成块
-  const min = h('div', 'abs', world); px(min, 1340, 640); css(min, { display: 'flex', alignItems: 'baseline', font: '800 150px "Inter"', color: 'var(--ink)', lineHeight: 1 });
-  const minN = h('div', '', min, '0');
-  const minU = h('div', 'sans', min, tr('分钟', 'min')); css(minU, { fontSize: '48px', fontWeight: 700, marginLeft: '14px' });
-  show(min, t27 - 0.95, { d: 0.25 }); countTo(minN, 0, 27, t27 - 0.4, 0.4); sfx('thud', t27, { g: 0.6 });
-  [cfHead, l1, l2, cpuL, cpuB, cpuF, cpuV, cq, tlLine, a1, a2, min, ...errs].forEach((e) => fadeOutAt(e, tS5, 0.4));
-  gauge(tCf, '.*(?:.*=.*)', null, 'Cloudflare 2019');
+  const cf1 = txt(seg5, 'pat', hl(CF.slice(0, cut)), 140, 350), cf2 = txt(seg5, 'pat', hl(CF.slice(cut)), 140, 400);
+  [cf1, cf2].forEach((e) => css(e, { fontSize: '30px' }));
+  show(cfH, tCf - 0.3, { y: 12, d: 0.4 }); show(cfS, tCf, { d: 0.3 }); wipe(cf1, tCf + 0.1, { dir: 'l', d: 0.6 }); wipe(cf2, tCf + 0.4, { dir: 'l', d: 0.6 }); sfx('thud', tCf, { g: 0.6 }); sfx('key', tCf + 0.1, { g: 0.4 });
+  // CPU：一条长条涨到接近 100%
+  const cpuL = txt(seg5, 'lab', 'CPU', 140, 488); css(cpuL, { fontSize: '34px', color: 'var(--ink)' });
+  const cpuB = blk(seg5, '', 250, 490, 1100, 40); cpuB.style.border = '2px solid #4A4C58';
+  const cpuF = blk(seg5, '', 254, 494, 1092, 32); cpuF.style.background = 'var(--bad)';
+  const cpuV = txt(seg5, 'mono', '', 1380, 486); css(cpuV, { fontSize: '36px', color: 'var(--bad)', fontWeight: 700 });
+  [cpuL, cpuB].forEach((e) => show(e, tCpu - 0.4, { d: 0.3 }));
+  fromTo(cpuF, tCpu - 0.4, { scaleX: 0 }, { scaleX: 0.04, transformOrigin: '0 50%', duration: 0.3, immediateRender: true });
+  to(cpuF, tCpu, { scaleX: 0.98, duration: 0.9, ease: 'power2.in' });
+  let lastCpu = null;
+  F((t) => { const k = clamp((t - tCpu) / 0.9); const v = t < tCpu - 0.4 ? '' : Math.round(4 + 94 * ease.io3(k)) + '%'; if (v !== lastCpu) { cpuV.textContent = v; lastCpu = v; } });
+  sfx('riser', tCpu, { g: 0.5 }); sfx('error', tCpu + 0.9, { g: 0.6 });
+  // 用它的网站：一排浏览器窗口依次变成 502
+  const sites = [];
+  for (let i = 0; i < 6; i++) {
+    const x = 140 + i * 280, y = 600;
+    const w = h('div', 'site', seg5); px(w, x, y, 248, 170);
+    const bar = h('div', 'site-bar', w);
+    const body = h('div', 'site-body', w, '<span class="n">502</span><span class="d">Bad Gateway</span>');
+    sites.push({ w, body });
+  }
+  sites.forEach(({ w, body }, i) => {
+    const tt = t502 - 0.3 + i * 0.16;
+    show(w, tt - 0.3, { y: 10, d: 0.3 });
+    fromTo(body, tt, { opacity: 0 }, { opacity: 1, duration: 0.2, immediateRender: true });
+    sfx('error', tt, { g: 0.22 + 0.03 * i, p: -0.6 + 0.24 * i });
+  });
+  // 时间：13:42 部署，14:09 恢复（UTC），中间 27 分钟
+  const tlx = 140, tly = 850, tlw = 1100;
+  const tlLine = blk(seg5, '', tlx, tly, tlw, 4); tlLine.style.background = 'var(--bad)';
+  const a1 = txt(seg5, 'mono', tr('13:42 上线', '13:42 deployed'), tlx, tly + 16); css(a1, { fontSize: '28px', color: '#8E8D9A', fontFamily: '"Mono","Sans SC"' });
+  const a2 = txt(seg5, 'mono', tr('14:09 恢复（UTC）', '14:09 restored (UTC)'), tlx + tlw - 250, tly + 16); css(a2, { fontSize: '28px', color: '#8E8D9A', fontFamily: '"Mono","Sans SC"' });
+  wipe(tlLine, t27 - 1.0, { dir: 'l', d: 0.8 }); show(a1, t27 - 1.0, { d: 0.3 }); show(a2, t27 - 1.0, { d: 0.3 });
+  const min = h('div', 'abs', seg5); px(min, 1330, 806); css(min, { display: 'flex', alignItems: 'baseline', font: '800 136px "Inter"', color: 'var(--ink)', lineHeight: 1 });
+  const minN = h('div', '', min, '0'); const minU = h('div', 'sans', min, tr('分钟', 'min')); css(minU, { fontSize: '48px', fontWeight: 700, marginLeft: '14px' });
+  show(min, t27 - 0.6, { d: 0.25 }); countTo(minN, 0, 27, t27 - 0.5, 0.5); sfx('thud', t27, { g: 0.65 });
+  fadeOutAt(seg5, tFix - 0.5, 0.35);
 
-  // ── 5：对策、两种引擎的对照、汤普森 ──
-  const fix = card(world, 160, 236, 760, [['k', tr('Cloudflare 的对策之一', 'One of Cloudflare’s fixes')], ['en', 'Switching to either the re2 or Rust regex engine which both have run-time guarantees.'],
-    ['zh', tr('改用 re2 或 Rust 的正则引擎：两者都保证运行时间。', '')]]);
-  slide(fix, tFix, { x: -60, d: 0.5 }); sfx('pop', tFix, { g: 0.6, p: -0.4 });
-  // Rust regex 文档写明的最坏情况：O(m × n)，m 跟正则的长短有关，n 跟文字的长短有关（RS）
-  const tBadge = Q(tChg + 0.25);
-  const badge = h('div', 'abs', world); px(badge, 160, 640, 760); css(badge, { borderLeft: '6px solid var(--anchor)', paddingLeft: '28px', whiteSpace: 'normal' });
-  h('div', 'mono', badge, '<span style="font-size:64px;font-weight:700;color:var(--anchor)">O(m × n)</span>');
-  h('div', 'sans', badge, tr('Rust regex 文档：最坏情况也只和「正则长度 × 文字长度」成正比', 'Rust regex docs: worst case proportional to regex size × text size')).style.cssText = 'font-size:30px;color:var(--mute);margin-top:8px';
-  wipe(badge, tBadge, { dir: 'l', d: 0.5 }); sfx('pop', tBadge, { g: 0.5, p: -0.4 });
-  // 右栏：同一条正则、同一个输入。回溯的引擎把 8 种分法挨个试；不回溯的引擎让所有走法同时走（RC、T1）
-  const PX = 1000, BW = 40, BG = 10, BWALL = 8 * BW + 7 * BG;
-  const ph = h('div', 'abs', world, `<span class="pat" style="font-size:40px">${hls('(a+)+$')}</span><span class="sans" style="font-size:30px;color:var(--mute)">　对　</span><span class="mono" style="font-size:40px">aaaab</span>`); px(ph, PX, 236);
-  const r1 = txt(world, 'lab', tr('<b>回溯</b>：一种一种试', '<b>backtracking</b>: one at a time'), PX, 306);
-  const r2 = txt(world, 'lab', tr('<b>不回溯</b>：所有走法同时走', '<b>no backtracking</b>: all ways at once'), PX, 416);
-  wipe(ph, tChg, { dir: 'l', d: 0.4 }); sfx('tick', tChg, { g: 0.5, p: 0.4 });
-  [r1, r2].forEach((e, i) => wipe(e, tChg + 0.15 + i * 0.12, { dir: 'l', d: 0.35 }));
-  const cells = []; for (let i = 0; i < 8; i++) { const b = blk(world, '', PX + i * (BW + BG), 354, BW, 40); css(b, { border: '2px solid #4A4C58', background: 'var(--panel)', boxSizing: 'border-box' }); cells.push(b); }
-  const bar2 = blk(world, '', PX, 464, BWALL, 40); css(bar2, { border: '2px solid #4A4C58', background: 'var(--panel)', boxSizing: 'border-box' });
-  const fill2 = blk(world, '', PX + 2, 466, BWALL - 4, 36); fill2.style.background = 'var(--anchor)';
-  [...cells, bar2].forEach((e) => show(e, tChg + 0.3, { y: 10, d: 0.3 })); sfx('pop', tChg + 0.3, { g: 0.4, p: 0.4 });
-  const tSw = Q(tChg + 0.5), SW5 = 0.25;
-  cells.forEach((b, i) => { const t = tSw + i * SW5; fromTo(b, t, { backgroundColor: '#14161C', borderColor: '#4A4C58' }, { backgroundColor: '#FF4D4D', borderColor: '#FF4D4D', duration: 0.12, immediateRender: false }); sfx('tick', t, { g: 0.4, p: 0.2 }); });
-  const t5 = h('div', 'abs', world); px(t5, PX + BWALL + 30, 354); css(t5, { display: 'flex', alignItems: 'baseline', gap: '10px', font: '500 30px "Sans SC"', color: 'var(--mute)' });
-  h('div', '', t5, tr('已试', 'tried')); const t5N = h('div', 'mono', t5, '0'); css(t5N, { color: 'var(--ink)', fontWeight: 700, minWidth: '20px', textAlign: 'right' }); h('div', 'mono', t5, '/ 8');
-  show(t5, tChg + 0.4, { d: 0.25 });
-  F((t) => { const k = t < tSw ? 0 : clamp(Math.floor((t - tSw) / SW5 + 1e-6) + 1, 0, 8); if (t5N.textContent !== String(k)) t5N.textContent = String(k); });
-  // 说到「本来」：不回溯那一行一次走完；说到「不回头」：三个字砸在它旁边
-  const tDo = Q(T('f12', '做法')), tOrig = Q(T('f12', '本来')), tFill = Q(tOrig + 0.25);
-  fromTo(fill2, tFill, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: true }); to(bar2, tFill, { borderColor: '#A6E35A', duration: 0.12 }); sfx('thud', tFill, { g: 0.5, p: 0.3 });
-  const no = txt(world, 'sans', tr('不回头', 'no backtracking'), PX + BWALL + 30, 440); css(no, { font: '900 80px "Sans SC"', color: 'var(--anchor)' });
-  slam(no, tNo, { from: 1.25, d: 0.4 }); sfx('chime', tNo, { g: 0.6 });
-  const th = card(world, PX, 572, 760, [['k', 'Ken Thompson · CACM · 1968'], ['en', 'The <span class="par">parallel</span> nature of this algorithm makes it <span class="fast">extremely fast</span>.'],
-    ['zh', tr('这个算法是<span class="par">并行</span>的，因此极快。', '')]]);
-  slide(th, tTh, { x: 60, d: 0.5 }); sfx('thud', tTh, { g: 0.6, p: 0.4 });
-  th.querySelector('.en').style.fontSize = '34px';
-  th.querySelectorAll('.par').forEach((m) => to(m, tDo, { color: '#A6E35A', duration: 0.3 })); sfx('tick', tDo, { g: 0.5, p: 0.4 });
-  th.querySelectorAll('.fast').forEach((m) => to(m, tOrig, { color: '#A6E35A', duration: 0.3 })); sfx('tick', tOrig, { g: 0.5, p: 0.5 });
-  gauge(tFix, '(a+)+$', null, tr('不回溯的引擎', 'no backtracking'));
+  // ── 6：对策之一；汤普森的做法本来就不回头 ──
+  const fix = quote(seg6, 140, 230, 760, tr('「改用 re2 或 Rust 的正则引擎：<br>两者都保证运行时间。」', ''),
+    'Switching to either the re2 or Rust regex engine which both have run-time guarantees.', tr('Cloudflare 事故报告里列出的对策之一', 'one of the fixes listed by Cloudflare'));
+  fix.querySelector('.zh').style.fontSize = '40px';
+  show(fix, tFix - 0.1, { y: 14, d: 0.45 }); sfx('pop', tFix - 0.1, { g: 0.55, p: -0.4 });
+  // 「保证运行时间」是什么意思：Rust regex 文档的原话（RS），白话写在前面
+  const gu = h('div', 'abs', seg6); px(gu, 140, 560, 760); css(gu, { whiteSpace: 'normal' });
+  const guZ = h('div', '', gu, tr('保证运行时间：最坏的情况下，耗时也只和<br><b style="color:var(--ink)">正则的长度 × 文字的长度</b>成正比，不会翻着倍涨', 'run-time guarantee: worst case grows only with regex length × text length'));
+  css(guZ, { font: '500 32px/1.5 "Sans SC"', color: 'var(--mute)' });
+  const guS = h('div', '', gu, tr('Rust regex 的文档：worst case O(m * n)', 'Rust regex docs: worst case O(m * n)')); css(guS, { font: '500 26px "Sans SC"', color: '#8E8D9A', marginTop: '12px' });
+  show(gu, tFix + 0.9, { y: 12, d: 0.4 }); sfx('tick', tFix + 0.9, { g: 0.4, p: -0.4 });
+  const thT = txt(seg6, '', tr('汤普森，1968：所有可能同时往前走', 'Thompson, 1968: all paths at once'), 1000, 230); css(thT, { font: '700 36px "Sans SC"', color: 'var(--esc)' });
+  const tree6 = pathTree(seg6, 1010, 330, 780, 300, 'par', { seg: 0.34 });
+  show(thT, tTh - 0.3, { y: 12, d: 0.4 }); show(tree6.el, tTh - 0.2, { y: 14, d: 0.4 });
+  const end6 = tree6.run(tTh + 0.4);
+  for (let i = 0; i < 4; i++) sfx('tick', tTh + 0.4 + i * 0.34, { g: 0.35, p: 0.5 });
+  sfx('chime', end6, { g: 0.55, p: 0.5 });
+  const nb = txt(seg6, 'lab', tr('一遍走完，不退回去', 'one pass, no going back'), 1010, 670); css(nb, { fontSize: '32px', color: 'var(--ink)' });
+  show(nb, tNoBack, { d: 0.3 });
+
+  gauge(s.start + 0.05, DATE, null, tr('17 个字符', '17 chars'));
+  gauge(tWall, DATE, null, tr('对照：6343 个字符', 'vs 6343 chars'));
+  gauge(tTry, '(a+)+$', null, tr('回溯', 'backtracking'));
+  gauge(tCf, '.*(?:.*=.*)', null, 'Cloudflare 2019');
+  gauge(tFix, '(a+)+$', null, tr('不回头', 'no going back'));
   drift(cam, s, -1);
 });

@@ -93,9 +93,9 @@ def compose(ctx):
 
     # 紧张段与解决段（没有这两句旁白时不启用）
     NONE = 1e9
-    if "f5" in cue and "f12" in cue:
+    if "f5" in cue and "f14" in cue:
         tense_a = float(np.ceil(cue["f5"]["start"] / BAR - 1e-9) * BAR)                       # f5 所在小节的下一条小节线
-        tense_b = float(round((cue["f12"]["start"] + 0.55 * (cue["f12"]["end"] - cue["f12"]["start"])) / BAR) * BAR)   # 「本来」在 f12 的 55% 处（实测 1.81/3.30）
+        tense_b = float(round((cue["f14"]["start"] + 0.55 * (cue["f14"]["end"] - cue["f14"]["start"])) / BAR) * BAR)   # 「本来」在 f14 的 55% 处（第 3 稿的 f12，同一句，实测 1.81/3.30）
     else:
         tense_a = tense_b = NONE
 
