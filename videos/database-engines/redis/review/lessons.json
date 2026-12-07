@@ -4,218 +4,218 @@
   "items": {
     "F01": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：开场 0:00–0:47 提出「内存里的键值对怎样实现」，01–09 章按来历、哈希表、写入、查找、更新、并发、崩溃恢复、删除、对比推进，终章 11:46–13:20 用七列对照表回答；依据通读全稿（r12 改的六句逐句对过上下文，见 NOTES 第 10 稿）与各章总览图，没有按正常速度连续观看。"
     },
     "F02": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片沿用同一批例子（user:2050 / Alice / age 42 与 4,096 个用户）：02 章写进哈希表、04 章 5:07–5:18 按五步查回、05 章把 42 改成 43、06 章并发下加一、07 章崩溃后找回、08 章过期删除；02 章用 4,096 个键与 3813 号桶的链讲哈希表；依据通读全稿与各章抽帧。"
     },
     "F03": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh：Redis 8.12.0、listpack、RDB、AOF、MULTI/EXEC、WATCH 等名称第一次出现时旁白或画面给出定义（scan.js 的 GLOSS 无缺注解）；终章七列对比写明同一口径（改一个年龄的字节）；依据通读全稿与抽帧。"
     },
     "F04": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "readable.js 量出 842 段文字里 68 段不达 F04 下限（计数器、十六进制、引文、闪标、定义卡，以及 e11 的 HGET 1.5 秒需 1.7 秒、e5b 的说明 4.4 秒需 5.3 秒），逐条判断保留；r12 已把「age = 42」「本该是 44」两段补到够下限。没有按正常速度连续观看全片，是否有需要暂停才看得完的画面未核。",
       "evidence": ""
     },
     "F05": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：scan.js 的 ZOOM 无报出；镜头只在站间移动（r11 起全片 4 次）；静止段用对象自己分步变化补回（r12 补 06 章「内存里的值」42→43 等），预演像素静止检测没有 ≥3 秒的段落。章节卡与元素自己的慢推工具量不到，未连续观看核对。"
     },
     "F06": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "配乐由本片 tools/music.py 单独生成，音效 285 个事件、8 种（check.js 音效覆盖通过）；没有人耳试听，配乐与音效的听感、与近期作品的比较未核。",
       "evidence": ""
     },
     "F07": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：src/ 与画面文字里没有个人目录、主机名、凭据或内网地址（源码检索核对）；终端回显只有 redis-cli、127.0.0.1:6379 与通用路径。"
     },
     "F08": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh：成片的规格、时长、响度与真峰值由 finish.js 在最终 MP4 上测量并写入 build/finish.zh.json，check.js --final 逐项复核；README「交付」的数字取自同一份报告。"
     },
     "F09": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "NOTES「意见与处理」逐条记策划者原话与日期（r1–r12），FACTS 记出处，review/approval.json 记授权时间并写明第 10 稿「未经其逐句复核」，README「简报」记会话原话。"
     },
     "F10": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：只有终章 z12 一句「第一集说，实现一个引擎」，后半句「本质上是为这些文件定下读写的规则」自带解释，不看前集也读得懂；其余对其他引擎的引用（InnoDB、PostgreSQL、SQLite、ClickHouse、MongoDB）都是自带结论的对比；依据通读全稿。"
     },
     "F11": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "01 章三处英文引文（antirez 2017 的引文、Google Code 项目页第一句、README 与 Hacker News 回复）画面上没有紧挨的中文释义，中文意思由旁白与字幕带出；只有「Remote Dictionary Server」旁写了「远程字典服务」。策划者 r1–r12 未就此提出意见，是否补译由策划者定。",
       "evidence": ""
     },
     "F12": {
       "rev": 3,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "读法表按词改写（「桶数」等），多音字清单随交审稿导出；本轮没有跑 asr.js，且 ASR 分辨不了声调；「桶数」的第四声改法与全片读音没有人耳确认。",
       "evidence": ""
     },
     "F13": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 01 章 0:47–2:46：先讲 2007 年 LLOOGG 的难处，再讲 2009-02 的 Tcl 原型、用 C 重写与名字、公开时写明的代价与回报；依据通读全稿与 01 章抽帧。"
     },
     "F14": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 片尾 13:20–13:30：script-review.js 核对片尾 cue 无旁白（check.js 文案校对通过）；片尾画面完整出现策划、三个模型与分工、开源视频与仓库地址。"
     },
     "F15": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：场景源码里没有「示意」「本实验」「日志显示」一类制作方说明（源码检索核对）；只有 02 章一行数据来源「实验：8.12.0 源码编译，只用核心服务端」，按「数据来源一行」保留。"
     },
     "F16": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：画面取自 Redis 自己的界面语汇——redis-cli 终端回显、平面内存板（8,192 个桶按真实桶号排）、dump.rdb 与 AOF 文件、命令块；02、04、06、07 章抽帧不看字幕也能认出在讲 Redis。"
     },
     "F17": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "音色与语速在 2026-11-25 用代表句做过数值比较并选定 Chinese (Mandarin)_Sincere_Adult；成片后没有人耳连续试听，语气与断句的听感未核。",
       "evidence": ""
     },
     "F18": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 各章都有一个常驻主对象（02 章桶阵与链、04 章桶阵与五步路径、06 章四条泳道、07 章内存与磁盘两栏、终章七列对照表）；依据 r1–r12 的各章总览图与抽帧，没有按正常速度连续观看。"
     },
     "F19": {
       "rev": 4,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：overlap.js 每 0.25 秒一帧共 155 处（EDGE 104、COVER 42、TIGHT 3、TT 6），逐条看过，都是有意相邻、贴近看不见的色块或过渡帧；r12 修掉 wipe 覆盖裁剪导致翻倍一闪而过与 627.0 秒两条补间叠加；改动区间按 0.1 秒抽帧看过。"
     },
     "F20": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：r11 把纯文字徽标改成图形表达或删掉；r12 的「内存里的值」一格、桶阵搬键与跳表注解都是对象自己的状态或注解；依据各章总览图与抽帧。"
     },
     "F21": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh：check.js 的 F21 检查（样式表与配乐脚本不与模板、系列起点或其他片子完全相同）无报出；r8 起改回与前六集一致的平面 2D 并逐章重排，配乐由本片 tools/music.py 生成。"
     },
     "F22": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：scan.js 的 GLOSS 无缺注解；7 条 data-gloss 注解在术语第一次出现时在场；r12 补了跳表注解与「另存一个键」两行；依据 scan.js 与抽帧。"
     },
     "F23": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh：02 章 3:42–3:50 键逐行搬进新表、04 章 5:07–5:18 查的路径、06 章 6:56–7:26 泳道上的命令与内存里的值、07 章 AOF 追加与断电恢复，都是随时间推进的过程；依据抽帧与每秒一帧的片段。"
     },
     "F24": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：scan.js 的 CUT、CAPZONE 无报出（制作期 check 只有终章 DENSE 一条提示）；镜头只在站间移动，r11 起全片 4 次；依据 scan.js 与各章抽帧。"
     },
     "F25": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：r10 删掉与台词同义的结论块；r12 的 06 章用「内存里的值」一格随写命令变化代替文字结论；依据各章总览图与抽帧。"
     },
     "F26": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "NOTES 逐轮记改动；r12 按策划者授权改写五句、新增一句并通读上下文，改动写进 NOTES 第 10 稿与 FACTS；review/approval.json 记授权与未经逐句复核。"
     },
     "F27": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "没有按正常速度连续看完全片：本轮看的是四个改动区间的抽帧、区间渲染与每秒一帧的片段；全片通看的依据是 r10、r11 的总览图，r12 之后没有重做全片总览。策划者会自己看成片。",
       "evidence": ""
     },
     "F28": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：每个新概念先提问题、再在例子上演一次、最后给名字（02 章先讲「要按名字找 Alice」再讲哈希表与桶；06 章先讲并发下加一丢更新，再给 MULTI/EXEC 与 WATCH）；依据通读全稿。"
     },
     "F29": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 各章：讲解对象常驻并在原地变化（02 章桶阵、06 章泳道、07 章内存与磁盘两栏）；章内换段带对象过去（r11 修掉 01 章引文压磁盘块）；依据各章总览图与抽帧。"
     },
     "F30": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：出现与消失都走 show/hide 的淡入淡出或 wipe/slide；引擎里按时间切类名的 classAt 全片未使用（源码检索）；r9–r11 修掉硬切与闪动，r12 修掉 627.0 秒两条补间叠加；断电那一下是有意的硬切（0.05 秒进、0.5 秒出）。"
     },
     "F31": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh：7 条 data-gloss 注解逐条读过第一句，都是定义（哈希表、键值数据库、listpack、MULTI/EXEC、WATCH、RDB、AOF）；其余名词的注解按各章抽帧核对，r12 补了跳表注解。"
     },
     "F32": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：依据通读全稿与 FACTS 逐句核对；r12 的 a8b、c2 说的是普遍规则（除以桶数取余，FACTS 有出处），a13 用「大多」限定；实验里的具体数字（4,096 个键、10,000 次写入/秒、27 字节）都标在画面上并注明出处。"
     },
     "F33": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片：事务、B 树、索引在台词里直接用，没有重新下定义（源码检索核对）；需要勾连时一句话点到（终章 z4–z9 与 z12）；依据通读全稿。"
     },
     "F34": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "没有逐秒量每个带框内容的左右留白；overlap.js 的 EDGE、TIGHT 条目逐条看过，没有发现内容顶死边框的情况；策划者 r1–r12 未提出此类问题。",
       "evidence": ""
     },
     "F35": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "n/a",
+      "note": "本片是数据库引擎原理讲解，不是产品宣发；旁白讲的是机制与取舍，不涉及功能保证、默认值或免责。",
       "evidence": ""
     },
     "F36": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "没有按本条逐句圈路标句、安抚句与对称两段式；本片是原理讲解，策划者 r1–r12 的意见里没有指出腔调问题。",
       "evidence": ""
     }
   },
