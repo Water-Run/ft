@@ -75,7 +75,7 @@ if (!cj) missing.push('比较图样张（还没有运行 tools/chartframe.js）'
 const charts = cj ? cj.charts : [];
 const chartsHtml = charts.map((k) => '<figure><img src="../../shots/' + esc(k.file) + '" alt="' + esc(k.label) + ' 方向的比较图样张"><figcaption><b>' + esc(k.look.toUpperCase() + '　' + k.label) + '</b>　' + k.rows + ' 行容量数据 · ' + (k.ok ? '自动核对通过' : '<span class="bad">自动核对未通过</span>') + '</figcaption></figure>').join('');
 const approval = readJson(path.join(VIDEO, 'review', 'approval.json'));
-const state = approval && approval.status === 'confirmed' ? '文案已确认' : '文案尚未确认（等你在本页看完后给一句话确认）';
+const state = approval?.languages?.[lang]?.status === 'approved' ? '文案已确认' : '文案尚未确认（等你在本页看完后给一句话确认）';
 const newNote = isNew.size ? '标 <span class="tag">新增</span> 的是相对上一稿新增的句。' : '这是初稿，没有相对上一稿的新增句。';
 
 const html = '<!doctype html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>审片页 · ' + esc(title) + '</title>\n<style>' +
