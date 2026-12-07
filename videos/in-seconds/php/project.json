@@ -75,8 +75,8 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "build",
-  "next": "页面已交审：等策划者确认文案（review/NOTES.md）→ tts.js 配音并按实测时长重排时间线 → tools/music.py 配乐 → 预览迭代",
+  "stage": "review",
+  "next": "审片页已交（out/audition/index.html）：等策划者确认文案并选定配音音色与配乐方向（review/NOTES.md）→ tts.js 配音并按实测时长重排时间线 → tools/music.py 按选定方向配乐 → 预览迭代",
   "credits": {
     "planner": "WaterRun",
     "models": [
