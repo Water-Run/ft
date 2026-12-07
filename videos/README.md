@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-共 212 部：已成片 32，制作中 9，计划中 167，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
+共 216 部：已成片 34，制作中 10，计划中 168，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
 
 [Credit 盘点](CREDITS.md)：按模型汇总参与片目，列出各片分工、服务与交付前署名缺口。
 
@@ -12,6 +12,8 @@
 
 | 片 | 系列 | 语言 · 时长 | 交付 | 发布 | 评分 | 参与模型 |
 |---|---|---|---|---|---|---|
+| [一个数据库引擎是如何实现的？——内存里的键值对：Redis](database-engines/redis/) | [数据库引擎](database-engines/README.md) | zh 13:59 | 2026-12-07 | [哔哩哔哩](https://www.bilibili.com/video/BV1BNkDzcE5D) | — | Claude Opus 5.5、Claude Fable 5.2、MiniMax M4 |
+| [200 秒了解正则表达式](in-seconds/regex/) | [XX 秒速通](in-seconds/README.md) | zh 3:20 | 2026-12-06 | [哔哩哔哩](https://www.bilibili.com/video/BV1cgCMzDEpj/) | — | Claude Opus 5.5、MiniMax M4 |
 | [100秒了解Windows沙盒: 系统自带的便携VM](in-seconds/windows-sandbox/) | [XX 秒速通](in-seconds/README.md) | zh 1:40 | 2026-12-05 | [bilibili](https://www.bilibili.com/video/BV1LBkYzyE48) | — | GPT-6.2 Astra、Claude Opus 5.5 |
 | [192 秒了解虚拟机：第一类、第二类与进程虚拟机](in-seconds/virtual-machine-types/) | [XX 秒速通](in-seconds/README.md) | zh 3:12 | 2026-11-30 | [哔哩哔哩](https://www.bilibili.com/video/BV1hf12zEEHg) | — | GPT-6.2-Sol、Claude Opus 5.5、Claude Fable 5.2 |
 | [一个数据库引擎是如何实现的？——不是SQL：MongoDB的WiredTiger](database-engines/mongodb/) | [数据库引擎](database-engines/README.md) | zh 18:50 | 2026-11-24 | [哔哩哔哩](https://www.bilibili.com/video/BV1mn1cz2ETk) | — | Claude Opus 5.5、Claude Sonnet 5.5 |
@@ -51,14 +53,16 @@
 
 | 片 | 系列 | 阶段 | 下一步 | 规则 | 参与模型 |
 |---|---|---|---|---|---|
-| [一个数据库引擎是如何实现的？——内存里的键值对：Redis](database-engines/redis/) | [数据库引擎](database-engines/README.md) | 预览迭代 | 等策划者看 preview-r7（第 9 稿已确认、终章已重配）；同意后正式渲染（1080p60、mb 1）、调响度、出封面（候选 1）、check.js --final | 最新 | Claude Opus 5.5、Claude Fable 5.2 |
-| [120 秒搞懂 PHP 是如何呈现出一个网站的](in-seconds/php/) | [XX 秒速通](in-seconds/README.md) | 实现 | 页面已交审：等策划者确认文案（review/NOTES.md）→ tts.js 配音并按实测时长重排时间线 → tools/music.py 配乐 → 预览迭代 | 最新 | MiniMax M4 |
-| [PowerPC 时代的麦金塔](eras/powerpc-macintosh/) | [一个电子时代](eras/README.md) | 审稿 | WaterRun 审阅本地审片页，明确中文稿本并选择画面、音色与配乐 | 待同步 | GPT-6.2 Astra |
-| [Lua源码全解析](source-code/lua-source/) | [源码全解析](source-code/README.md) | 审稿 | 等 WaterRun 审读文案第 7 稿（review/script.zh.346de924….md）并明确确认；确认后用 Crisp_Girl（语速 1.15）合成全片，实测响度，做有声代表段，再铺开场景，用 covers.js 出封面 | 待同步 | GPT-6.1 Sol、Claude Opus 5.5、Gemini 4 Neon |
+| [Carbon Design](design-languages/carbon/) | [设计语言与视觉规范](design-languages/README.md) | 审稿 | 策划者确认文案并选定配音、配乐与视觉；确认后配全片 | 最新 | MiniMax M4 |
+| [磁带、磁盘和软盘：利用磁力存储的机械年代](storage-media/magnetic/) | [存储介质](storage-media/README.md) | 审稿 | 本轮交审稿 review/script.zh.a57f82aa562ea15f139a2c19a2ee8f379941a3e0524cab16cb9206a88cc5db7a.md（200 句旁白，预估 953.8 秒）已按策划者 2026-12-07 的要求改写（加入磁鼓与磁芯存储器、叙事按年代推进），主会话复核后重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺 | 最新 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4 |
+| [旋转的光盘年代](storage-media/optical/) | [存储介质](storage-media/README.md) | 审稿 | 本轮交审稿 review/script.zh.19f0ac1f7b4f4cbfc4f73e060cb2f4bf9081252d7d559c45c4408d3068283cdf.md（123 句旁白，预估 537.4 秒）已按策划者 2026-12-07 的要求改写（开场加入 LaserDisc 与「CD 接替磁带」、叙事按年代推进），主会话复核后重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺 | 最新 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4 |
+| [手里的量子力学：闪存的一统天下](storage-media/flash/) | [存储介质](storage-media/README.md) | 审稿 | 本轮交审稿 review/script.zh.b777e82c81226f3548a5237142eefef02ac79d5e676c6b89b71fb4fc6bb46ff0.md（230 句旁白，预估 961.8 秒）已按策划者 2026-12-07 的要求改写（提及手机里的闪存、补软盘与光盘分发软件的历史、叙事按年代推进），主会话复核后重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺 | 最新 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4 |
+| [120 秒搞懂 PHP 是如何呈现出一个网站的](in-seconds/php/) | [XX 秒速通](in-seconds/README.md) | 审稿 | 审片页已交（out/audition/index.html）：等策划者确认文案并选定配音音色与配乐方向（review/NOTES.md）→ tts.js 配音并按实测时长重排时间线 → tools/music.py 按选定方向配乐 → 预览迭代 | 最新 | MiniMax M4 |
+| [PowerPC 时代的麦金塔](eras/powerpc-macintosh/) | [一个电子时代](eras/README.md) | 预览迭代 | 预览 r1 已出（out/zh/preview-r1.mp4），等策划者看片意见：画面与运镜、配音与配乐听感（制作方听不到声音）、配乐电平、封面第一版；逐条处理后出预览 r2 或正式片。真实素材里再分发权利未解决的条目，发布前须取得许可、替换或移除 | 最新 | MiniMax M4 |
+| [Lua源码全解析](source-code/lua-source/) | [源码全解析](source-code/README.md) | 预览迭代 | preview-r1 已交 WaterRun 审看；按意见修改并确认后 render → finish → covers → check --final，再登记交付 | 待同步 | GPT-6.1 Sol、Claude Opus 5.5、Gemini 4 Neon、MiniMax M4 |
 | [道交法中的路权](standalone/traffic-law-right-of-way/) | — | 审稿 | 等 WaterRun 介入大改第 8 稿（第 2 轮 6 项问题待定） | 待同步 | Kimi K2.8、型号未记录（经 Codex 客户端）、Claude Opus 5.5、GPT-6 Astra、Gemini 4 Argon |
 | [怎么打手枪？](standalone/pistol-shooting/) | — | 取证 | 按独立片重新取证并写稿：完整介绍手枪射击；确定几分钟的成片长度与 3D 实现方案 | 待同步 | 未记录 |
-| [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/) | — | 审稿 | 审片页已交出（out/audition/index.html）；等策划者定画面方向、配音、配乐和待定问题 1–5 → 按答案改稿、重新导出 → 文案确认后合成全片配音 | 最新 | GLM-5.4 |
-| [200 秒了解正则表达式](in-seconds/regex/) | [XX 秒速通](in-seconds/README.md) | 预览迭代 | 等策划者看 preview-r1 的意见，逐条处理后出 r2 | 最新 | Claude Opus 5.5 |
+| [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/) | — | 预览迭代 | 预览 r5 已出（out/zh/preview-r5.mp4，3 分 46 秒，226.70 秒）；等策划者看过并明确同意后出正式片、封装并登记交付。第 9 稿没有逐句送审；预览 r4、r4b 已被取代 | 最新 | GLM-5.4、MiniMax-M4 |
 
 ## 已放弃
 
@@ -87,7 +91,7 @@
 | 4 | 一个数据库引擎是如何实现的？——小而强大：SQLite | zh | 已成片 | [`sqlite`](database-engines/sqlite/) | 2026-11-06 发布（哔哩哔哩 BV1RG4h6UEqQ） |
 | 5 | 一个数据库引擎是如何实现的？——OLAP的MergeTree和列式存储：ClickHouse | zh | 已成片 | [`clickhouse`](database-engines/clickhouse/) |  |
 | 6 | 一个数据库引擎是如何实现的？——不是SQL：MongoDB的WiredTiger | zh | 已成片 | [`mongodb`](database-engines/mongodb/) |  |
-| 7 | 一个数据库引擎是如何实现的？——内存里的键值对：Redis | zh | 制作中 | [`redis`](database-engines/redis/) | 2026-10-26 本集只讲 Redis；KeyDB 与 Valkey 另列独立片。 |
+| 7 | 一个数据库引擎是如何实现的？——内存里的键值对：Redis | zh | 已成片 | [`redis`](database-engines/redis/) | 2026-10-26 本集只讲 Redis；KeyDB 与 Valkey 另列独立片。2026-12-07 发布（哔哩哔哩 BV1BNkDzcE5D） |
 
 ### 编程语言哲学
 
@@ -139,7 +143,7 @@
 |---|---|---|---|---|---|
 | 1 | Metro | zh | 计划中 | `metro-design` | Microsoft · Windows Phone 7 的设计语言 |
 | 2 | Spectrum<br>Spectrum | zh | 计划中 | [`spectrum`](design-languages/spectrum/) |  |
-| 3 | Carbon Design | zh | 计划中 | `carbon` | IBM · Carbon Design System |
+| 3 | Carbon Design | zh | 制作中 | [`carbon`](design-languages/carbon/) | IBM · Carbon Design System |
 | 4 | Material 3 | zh | 计划中 | `material-3` | Google · Material Design |
 | 5 | Fluent 2 | zh | 计划中 | `fluent-2` | Microsoft · Fluent 2 Web。2026-11-07 策划者在 11W4 周安排中称本集为「FluentDesign」。 |
 | 6 | Ant Design | zh | 计划中 | `ant-design` | Ant Group · 企业级中后台设计体系 |
@@ -153,9 +157,9 @@
 
 | # | 标题 | 语言 | 状态 | 目录 | 备注 |
 |---|---|---|---|---|---|
-| 1 | 磁带、磁盘和软盘：利用磁力存储的机械年代 | zh | 计划中 | [`magnetic`](storage-media/magnetic/) |  |
-| 2 | 旋转的光盘年代 | zh | 计划中 | `optical` |  |
-| 3 | 手里的量子力学：闪存的一统天下 | zh | 计划中 | `flash` |  |
+| 1 | 磁带、磁盘和软盘：利用磁力存储的机械年代 | zh | 制作中 | [`magnetic`](storage-media/magnetic/) |  |
+| 2 | 旋转的光盘年代 | zh | 制作中 | [`optical`](storage-media/optical/) |  |
+| 3 | 手里的量子力学：闪存的一统天下 | zh | 制作中 | [`flash`](storage-media/flash/) |  |
 
 ### 摄影器材
 
@@ -312,7 +316,7 @@
 | 29 | 192秒速通现代密码学 | zh | 计划中 | `modern-crypto` |  |
 | 30 | 100秒搞明白SVN: 中心化的代码管理 | zh | 计划中 | `svn` | 2026-11-17 策划者新增（原话「100秒搞明白SVN: 中心化的代码管理」）；定长 100 秒。 |
 | 31 | 100秒了解Windows沙盒: 系统自带的便携VM | zh | 已成片 | [`windows-sandbox`](in-seconds/windows-sandbox/) | 2026-12-03 由原定 128 秒改为 100 秒，沿用原集号；现代 Windows 视听风格。 |
-| 32 | 200 秒了解正则表达式 | zh | 制作中 | [`regex`](in-seconds/regex/) |  |
+| 32 | 200 秒了解正则表达式 | zh | 已成片 | [`regex`](in-seconds/regex/) |  |
 
 ### 权限机制的设计
 
@@ -320,12 +324,16 @@
 
 | # | 标题 | 语言 | 状态 | 目录 | 备注 |
 |---|---|---|---|---|---|
-| 1 | Linux 权限机制的设计 | zh | 计划中 | `linux-permissions` | 2026-11-04 从「XX 秒速通」拆入本系列；改为几分钟的完整介绍，覆盖设计思想、历史沿革、机制与边界。 |
-| 2 | Windows 权限机制的设计 | zh | 计划中 | `windows-permissions` | 2026-11-04 从「XX 秒速通」拆入本系列；改为几分钟的完整介绍，覆盖设计思想、历史沿革、机制与边界。 |
-| 3 | macOS 权限机制的设计 | zh | 计划中 | `macos-permissions` |  |
-| 4 | Android 权限机制的设计 | zh | 计划中 | `android-permissions` | 2026-11-04 从「XX 秒速通」拆入本系列；改为几分钟的完整介绍，覆盖设计思想、历史沿革、机制与边界。 |
-| 5 | iOS 权限机制的设计 | zh | 计划中 | `ios-permissions` | 2026-11-04 从「XX 秒速通」拆入本系列；改为几分钟的完整介绍，覆盖设计思想、历史沿革、机制与边界。 |
-| 6 | iPadOS 权限机制的设计 | zh | 计划中 | `ipados-permissions` |  |
+| 1 | 权限机制的设计——分时：一台机器，很多人 | zh | 计划中 | `time-sharing` | 系列引子：批处理到 CTSS、Multics、Unix，权限问题怎样诞生。2026-12-07 策划者重排（原话「计划权限机制的设计系列视频. 参考数据库引擎 该系列是连续的, 包括文件权限 用户权限等. 规划最合适的集布局, 每片片长5-8m, 主要专注权限设计思路. 允许并积极出现真实Logo, 比如Linux等」「你的权限很大 集本身都是可以自主设定的 你也可以引入更早期的操作系统作为引子等 确保叙事的一体连贯性即可 按最佳方案进行」）；按设计问题分 10 集，取代 2026-11-04 登记的按系统分 6 集（均未开工）。 |
+| 2 | 权限机制的设计——文件权限：一张表和九个比特 | zh | 计划中 | `file-permissions` | 主角：Linux 的 rwx 九个比特；对照：Windows NTFS ACL。预期约 7 分钟。 |
+| 3 | 权限机制的设计——用户权限：身份即权力 | zh | 计划中 | `user-permissions` | 主角：Unix 的 uid/gid、root、sudo、Linux capabilities；对照：Windows 令牌与 UAC、Android 每应用一个 uid。预期约 7 分钟。 |
+| 4 | 权限机制的设计——进程权限：把程序关进笼子 | zh | 计划中 | `process-permissions` | 主角：Linux 的 namespaces、seccomp、cgroups（容器）；对照：macOS/iOS Seatbelt、Windows AppContainer、SELinux。预期约 7 分钟。 |
+| 5 | 权限机制的设计——应用权限：把决定权交给用户 | zh | 计划中 | `app-permissions` | 主角：Android 运行时权限；对照：iOS/iPadOS 与 macOS 的 TCC。预期约 6.5 分钟。 |
+| 6 | 权限机制的设计——硬件权限：谁来看着看守者 | zh | 计划中 | `hardware-permissions` | 主角：CPU 特权级与 MMU 页表权限位；延伸：Secure Boot、TPM、TrustZone、SGX。预期约 6 分钟。 |
+| 7 | 权限机制的设计——网络权限：走出这台机器 | zh | 计划中 | `network-permissions` | 主角：SSH 与 agent forwarding；延伸：OAuth 2.0 令牌、零信任。预期约 6 分钟。 |
+| 8 | 权限机制的设计——云上权限：当权限变成代码 | zh | 计划中 | `cloud-permissions` | 主角：AWS IAM；对照：Kubernetes RBAC、OPA、Zanzibar 式关系授权。预期约 7 分钟。 |
+| 9 | 权限机制的设计——数据权限：管到每一行 | zh | 计划中 | `data-permissions` | 主角：PostgreSQL 的 GRANT、视图与行级安全；对照：MySQL 权限层级、多租户隔离。预期约 6 分钟。 |
+| 10 | 权限机制的设计——能力：另一种答案 | zh | 计划中 | `capabilities` | 全系列收束：能力（capability）与 ACL 两种表示；seL4、Capsicum、WASI。预期约 7 分钟。 |
 
 ### 游戏物理学
 

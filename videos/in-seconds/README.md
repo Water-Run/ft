@@ -82,5 +82,5 @@
 | 29 | 192秒速通现代密码学 | zh | 计划中 | `modern-crypto` |
 | 30 | 100秒搞明白SVN: 中心化的代码管理 | zh | 计划中 | `svn` |
 | 31 | 100秒了解Windows沙盒: 系统自带的便携VM | zh | 已成片 | [`windows-sandbox`](windows-sandbox/) |
-| 32 | 200 秒了解正则表达式 | zh | 制作中 | [`regex`](regex/) |
+| 32 | 200 秒了解正则表达式 | zh | 已成片 | [`regex`](regex/) |
 <!-- catalog:end -->

@@ -8,8 +8,23 @@
   "titles": {
     "zh": "一个数据库引擎是如何实现的？——内存里的键值对：Redis"
   },
-  "stage": "accept",
-  "next": "成片 out/redis-zh-1080p60.mp4 已渲染、封装并出封面（2026-12-07，r13 只渲一次）；check.js --final 十一项全通过。等策划者看成片，决定第 11 稿七句（c11–c14b）与第 10 稿六句旁白是否认可、封面（src/cover.html 的 ?v=1，等轴测画法）是否重画；都没问题再登记交付并同步片单",
+  "stage": "released",
+  "delivery": {
+    "date": "2026-12-07",
+    "duration": {
+      "zh": 839.2
+    }
+  },
+  "release": [
+    {
+      "platform": "哔哩哔哩",
+      "url": "https://www.bilibili.com/video/BV1BNkDzcE5D",
+      "date": "2026-12-07",
+      "title": "一个数据库引擎是如何实现的？(7)——内存里的键值对：Redis",
+      "lang": "zh"
+    }
+  ],
+  "next": "已发布（哔哩哔哩 BV1BNkDzcE5D，2026-12-07 16:05，页面数据核对）；交付与发布的登记、片单同步同在 2026-12-07。YouTube 未告知、未核。按发布后冻结，只收集反馈；策划者的评分与原话待记",
   "credits": {
     "planner": "WaterRun",
     "models": [
