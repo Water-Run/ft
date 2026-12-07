@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>今日菜单</title>
+<h1>今日菜单</h1>
+<ul>
+<li>红烧肉 38 元</li>
+<li>番茄炒蛋 18 元</li>
+<li>清炒时蔬 12 元</li>
+</ul>

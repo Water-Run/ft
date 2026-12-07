@@ -1,0 +1,5 @@
+
+wait 1.5 s | req1 04:38:45.301 | edit 04:38:45.373 | req2 04:38:46.879 | req2-req1 1.58 s | new: False
+wait 2.2 s | req1 04:38:47.800 | edit 04:38:47.863 | req2 04:38:50.066 | req2-req1 2.27 s | new: True
+wait 2.8 s | req1 04:38:50.931 | edit 04:38:50.980 | req2 04:38:53.797 | req2-req1 2.87 s | new: True
+wait 3.2 s | req1 04:38:54.660 | edit 04:38:54.708 | req2 04:38:57.909 | req2-req1 3.25 s | new: True

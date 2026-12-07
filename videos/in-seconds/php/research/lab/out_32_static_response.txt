@@ -1,0 +1,13 @@
+HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Date: Sun, 06 Dec 2026 20:44:25 GMT
+Connection: close
+Content-Type: text/html; charset=UTF-8
+Content-Length: 143
+
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>关于本店</title>
+<h1>关于本店</h1>
+<p>营业时间 11:00–21:00</p>

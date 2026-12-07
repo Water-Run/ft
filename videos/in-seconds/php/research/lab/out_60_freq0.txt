@@ -1,0 +1,7 @@
+php args: -S 127.0.0.1:8000 -d extension=pdo_sqlite -d opcache.revalidate_freq=0
+server pid: 216236
+server pid after both requests: 216236
+server exited: False
+wait after edit: 0 s
+a h1: <h1>今日菜单</h1>
+b h1: <h1>今日菜单 · 午市</h1>

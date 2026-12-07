@@ -1,0 +1,96 @@
+/* 本片的视觉系统「标签内外」：取 PHP 官方标志的紫色，单色体系。
+   - 夜（深靛紫）= 底；深紫 = 服务器；PHP 紫 = 服务器上要执行的 PHP；纸白 = 浏览器拿到的 HTML；墨 = 代码底。
+   - 纸白只出现在「浏览器收到的 HTML」上，PHP 紫只出现在「服务器上要执行的 PHP」上，两者不混用。
+   - 平涂，无圆角、无阴影、无渐变。字：代码与数据用 Mono，拉丁字母与数字用 Inter，中文用 Sans SC。
+   对比度（按相对亮度算）：纸白/夜 15.3，浅紫/夜 8.1，纸白/深紫 7.2，墨/纸白 15.3，深紫/纸白 7.2，
+   墨/PHP 紫 4.6（34px 的代码字用它），PHP 紫/墨 4.6（只作 56px 以上的大字）。浅紫/PHP 紫 1.9、深紫/夜 2.1 不用作字色。 */
+:root {
+  --night: #191A3D;
+  --php: #777BB3;
+  --deep: #484C89;
+  --mist: #AEB2D5;
+  --paper: #F5F5FB;
+  --ink: #12132B;
+}
+body { font-family: "Inter", "Sans SC"; color: var(--paper); }
+#bg { background: var(--night); }
+.scene { overflow: hidden; }
+/* world 是镜头拍摄的那块「大画布」，画幅是字幕带以上的 1920×968。里面的文字默认不换行 */
+.world { position: absolute; left: 0; top: 0; width: 1920px; height: 968px; white-space: nowrap; }
+.mono { font-family: "Mono", "Sans SC"; }
+.num { font-family: "Mono"; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.blk { position: absolute; }
+.c-night { color: var(--night); } .c-php { color: var(--php); } .c-deep { color: var(--deep); } .c-mist { color: var(--mist); } .c-paper { color: var(--paper); } .c-ink { color: var(--ink); }
+.bg-night { background: var(--night); } .bg-php { background: var(--php); } .bg-deep { background: var(--deep); } .bg-mist { background: var(--mist); } .bg-paper { background: var(--paper); } .bg-ink { background: var(--ink); }
+
+/* 字号阶梯（1080p）：对比要强。注解不小于 28px */
+.t-0 { font-weight: 900; font-size: 400px; line-height: 1; letter-spacing: -.045em; }
+.t-1 { font-weight: 900; font-size: 168px; line-height: 1; letter-spacing: -.03em; }
+.t-2 { font-weight: 900; font-size: 96px; line-height: 1.05; letter-spacing: -.02em; }
+.t-3 { font-weight: 700; font-size: 60px; line-height: 1.1; }
+.t-4 { font-weight: 700; font-size: 44px; line-height: 1.15; }
+.t-b { font-weight: 500; font-size: 38px; line-height: 1.3; }
+.t-n { font-weight: 500; font-size: 30px; line-height: 1.3; }
+.t-g { font-weight: 500; font-size: 28px; line-height: 1.3; }
+.lab { font: 900 34px/1.2 "Sans SC"; }
+
+/* 代码块：若干行合成一个文字元素，行号是行内的 span */
+.code { white-space: pre; font: 500 34px/48px "Mono", "Sans SC"; }
+/* 行号与插入块顶对齐：按基线对齐时，26px 的行号盒会把 48px 的行盒撑高到 51px，色块与行就对不齐 */
+.code .no { display: inline-block; width: 44px; margin-right: 32px; text-align: right; font-size: 26px; font-weight: 500; vertical-align: top; }
+.code.on-ink { color: var(--paper); } .code.on-ink .no { color: var(--mist); }
+.code.on-php { color: var(--ink); } .code.on-php .no { color: var(--ink); }
+.code.on-paper { color: var(--ink); } .code.on-paper .no { color: var(--deep); }
+.code .ins { display: inline-block; background: var(--php); color: var(--ink); font-weight: 700; vertical-align: top; }
+
+/* 浏览器窗口：深紫的地址栏 + 纸白的页面区 */
+.br { background: var(--paper); }
+.br-bar { background: var(--deep); }
+.br-addr { background: var(--night); color: var(--mist); font: 500 30px/48px "Mono", "Sans SC"; padding-left: 20px; white-space: nowrap; }
+.br-addr .u { display: inline-block; }
+.br-addr .ext { display: inline-block; padding: 0 6px; margin-left: -6px; }
+.br-addr .ext.on { background: var(--php); color: var(--ink); font-weight: 800; }
+
+/* 页面：标题 + 列表项，一个文字元素；kh、ki 是标题与列表项的缩放 */
+.pg { white-space: pre; color: var(--ink); }
+.pg .h { display: inline-block; font-family: "Sans SC"; font-weight: 900; font-size: calc(96px * var(--kh, 1)); line-height: calc(112px * var(--kh, 1)); }
+.pg .i { display: inline-block; font-family: "Inter", "Sans SC"; font-weight: 500; font-size: calc(48px * var(--ki, 1)); line-height: calc(76px * var(--ki, 1)); }
+.pg .i i { display: inline-block; width: calc(16px * var(--ki, 1)); height: calc(16px * var(--ki, 1)); background: var(--ink); margin-right: calc(24px * var(--ki, 1)); vertical-align: calc(-2px * var(--ki, 1)); }
+
+/* 请求包：纸白底、墨色字，后缀可以反白 */
+.chip { background: var(--paper); color: var(--ink); font: 700 30px/64px "Mono", "Sans SC"; padding: 0 22px; white-space: nowrap; }
+.chip .ext { display: inline-block; padding: 0 6px; margin: 0 -6px; }
+.chip .ext.on { background: var(--php); color: var(--ink); }
+.chip .ext.rev { background: var(--ink); color: var(--paper); }
+
+/* 解释器此刻在做什么：抄写 / 执行 */
+.mode { width: 84px; height: 40px; font: 700 28px/40px "Sans SC"; text-align: center; }
+.mode.copy { background: var(--night); color: var(--paper); }
+.mode.exec { background: var(--php); color: var(--ink); }
+
+/* 数据库里的一行菜 */
+.dbchip { background: var(--night); color: var(--paper); font: 500 28px/52px "Inter", "Sans SC"; padding: 0 14px; white-space: nowrap; }
+.dbchip.hot { background: var(--php); color: var(--ink); font-weight: 700; }
+.dbchip.land { background: var(--paper); color: var(--ink); font: 500 34px/48px "Mono", "Sans SC"; padding: 0 14px; }
+
+/* 三次请求的页面卡：底部墨色条写请求号，e5 时补上标签计数 */
+.verdict { display: flex; justify-content: space-between; align-items: center; padding: 0 32px; background: var(--ink); color: var(--paper); font: 700 30px/64px "Inter", "Sans SC"; }
+.verdict .z { font-family: "Mono", "Sans SC"; }
+
+/* 常驻层：字幕带与秒尺、剩余秒数、右上角的请求计数 */
+.band { position: absolute; left: 0; top: 968px; width: 1920px; height: 112px; background: var(--ink); }
+.band svg { position: absolute; left: 0; top: 0; }
+.hud-l { position: absolute; left: 64px; top: 40px; display: flex; align-items: baseline; color: var(--paper); }
+.hud-l .n { font: 800 46px "Mono"; letter-spacing: -.02em; }
+.hud-l .u { font: 700 30px "Inter", "Sans SC"; margin-left: 10px; }
+.hud-r { position: absolute; left: 1560px; top: 40px; width: 300px; height: 72px; display: flex; justify-content: flex-end; align-items: center; gap: 14px; color: var(--paper); }
+.hud-r .k { font: 700 28px "Sans SC"; opacity: .72; }
+.hud-r .v { font: 800 46px "Mono"; letter-spacing: -.02em; min-width: 28px; text-align: right; }
+.hud-r .pips { display: flex; gap: 6px; }
+.hud-r .pips i { width: 14px; height: 14px; border: 3px solid currentColor; }
+.hud-r .pips i.on { background: currentColor; }
+
+/* 字幕：压在字幕带上 */
+#caption { bottom: 30px; height: 60px; z-index: 50; }
+#caption span { font-size: 40px; font-weight: 500; color: var(--paper); font-family: "Inter", "Sans SC"; }
+#caption em { font-style: normal; font-weight: 800; color: var(--php); }

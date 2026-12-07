@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>封面</title>
+<link rel="stylesheet" href="css/base.css">
+<style>
+  /* 投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200；?lang= 切换语言（本片只有中文）。kit/tools/covers.js 按 2 倍像素出图。
+     与正片同一套颜色与字体，单独排版：夜色一侧是主题词、秒数与片名，纸色一侧是取自正片的一个真实读数。
+     4:3 是重新排布（上夜下纸），不是裁切。底部约 15% 不放文字：投稿平台会在那里叠时长与标题。
+     纸色一侧的十条横条是浏览器收到的十行 HTML（条长按各行的显示列数），紫色横条是正片里扫过源代码的那道扫描线。 */
+  :root { --night: #191A3D; --php: #777BB3; --deep: #484C89; --paper: #F5F5FB; --ink: #12132B; }
+  html, body, #stage { width: var(--W); height: var(--H); }
+  .r169 { --W: 1920px; --H: 1080px; }
+  .r43 { --W: 1600px; --H: 1200px; }
+  #stage { background: var(--night); color: var(--paper); font-family: "Inter", "Sans SC"; overflow: hidden; }
+  .abs { position: absolute; white-space: nowrap; }
+  .paper { background: var(--paper); }
+  .big { font: 900 440px "Inter"; letter-spacing: -.04em; line-height: 1; color: var(--php); }
+  .tag { background: var(--php); color: var(--ink); display: flex; align-items: baseline; padding: 6px 34px 16px; }
+  .tag b { font: 800 170px "Mono"; letter-spacing: -.03em; line-height: 1; }
+  .tag i { font: 900 96px "Inter", "Sans SC"; font-style: normal; margin-left: 18px; line-height: 1; }
+  .ttl { font: 900 76px "Inter", "Sans SC"; line-height: 1.16; letter-spacing: -.01em; }
+  .kick { font: 700 40px "Inter", "Sans SC"; color: var(--ink); }
+  .code { font: 800 150px "Mono", "Sans SC"; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
+  svg { position: absolute; overflow: visible; }
+  /* 16:9：左夜右纸 */
+  .r169 .paper { left: 1090px; top: 0; width: 830px; height: 1080px; }
+  .r169 .big { left: 84px; top: 52px; }
+  .r169 .tag { left: 100px; top: 492px; }
+  .r169 .ttl { left: 100px; top: 722px; }
+  .r169 .kick { left: 1150px; top: 64px; }
+  .r169 .code { left: 1212px; top: 716px; }
+  /* 4:3：上夜下纸 */
+  .r43 .paper { left: 0; top: 770px; width: 1600px; height: 430px; }
+  .r43 .big { left: 66px; top: 60px; font-size: 470px; }
+  .r43 .tag { left: 1090px; top: 120px; }
+  .r43 .tag b { font-size: 150px; }
+  .r43 .tag i { font-size: 84px; }
+  .r43 .ttl { left: 84px; top: 548px; font-size: 80px; }
+  .r43 .kick { left: 1090px; top: 388px; color: var(--paper); }
+  .r43 .code { left: 80px; top: 824px; font-size: 168px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs paper"></div>
+  <div class="abs big"></div>
+  <div class="abs tag"><b></b><i></i></div>
+  <div class="abs ttl"></div>
+  <div class="abs kick"></div>
+  <div class="abs code"></div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search), lang = q.get('lang') || 'zh', wide = q.get('r') !== '43';
+  document.documentElement.className = (wide ? 'r169' : 'r43') + ' ' + lang;
+  const TEXT = {
+    zh: { big: 'PHP', n: '120', unit: '秒', title: '搞懂 PHP 是如何<br>呈现出一个网站的', kick: '源代码里的 PHP', code: '0 处' },
+  }[lang] || { big: 'PHP', n: '120', unit: '秒', title: '搞懂 PHP 是如何<br>呈现出一个网站的', kick: '源代码里的 PHP', code: '0 处' };
+  document.querySelector('.big').textContent = TEXT.big; document.querySelector('.tag b').textContent = TEXT.n; document.querySelector('.code').textContent = TEXT.code;
+  document.querySelector('.tag i').textContent = TEXT.unit;
+  document.querySelector('.ttl').innerHTML = TEXT.title;
+  document.querySelector('.kick').textContent = TEXT.kick;
+  // 纸色一侧的图形：十条横条 = 浏览器收到的十行 HTML（research/lab/out_70_times.txt 的响应体；中文算两列），紫色横条 = 正片里扫过源代码的扫描线
+  const NS = 'http://www.w3.org/2000/svg', INK = '#12132B', DEEP = '#484C89', PHP = '#777BB3';
+  const COLS = [15, 20, 22, 23, 17, 4, 21, 23, 23, 5], MAXC = 23;
+  const G = wide ? { x: 1245, y: 130, h: 26, p: 52, w: 460, g: 60 } : { x: 1162, y: 836, h: 20, p: 30, w: 300, g: 46 };
+  const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 10); s.setAttribute('height', 10); s.style.left = G.x + 'px'; s.style.top = G.y + 'px';
+  const rect = (x, y, w, h, fill) => { const e = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ x, y, width: w, height: h, fill })) e.setAttribute(k, v); s.appendChild(e); };
+  COLS.forEach((n, i) => { rect(0, i * G.p, G.h, G.h, DEEP); rect(G.g, i * G.p, Math.round(G.w * n / MAXC), G.h, INK); });
+  rect(-12, 4 * G.p - G.h / 2 - 4, G.g + G.w + 24, 8, PHP);       // 扫描线停在第 4 行与第 5 行之间
+  document.getElementById('stage').appendChild(s);
+  const sample = document.getElementById('stage').textContent;
+  Promise.all([document.fonts.load('900 40px "Sans SC"', sample), document.fonts.load('700 40px "Sans SC"', sample), document.fonts.load('900 40px "Inter"', sample), document.fonts.load('700 40px "Inter"', sample), document.fonts.load('800 40px "Mono"', sample)])
+    .then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>

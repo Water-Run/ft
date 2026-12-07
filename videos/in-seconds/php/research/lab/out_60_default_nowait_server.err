@@ -1,0 +1,7 @@
+[Mon Dec  7 04:36:19 2026] PHP 8.5.12 Development Server (http://127.0.0.1:8000) started
+[Mon Dec  7 04:36:20 2026] 127.0.0.1:50078 Accepted
+[Mon Dec  7 04:36:20 2026] 127.0.0.1:50078 [200]: GET /index.php
+[Mon Dec  7 04:36:20 2026] 127.0.0.1:50078 Closing
+[Mon Dec  7 04:36:20 2026] 127.0.0.1:50079 Accepted
+[Mon Dec  7 04:36:20 2026] 127.0.0.1:50079 [200]: GET /index.php
+[Mon Dec  7 04:36:20 2026] 127.0.0.1:50079 Closing

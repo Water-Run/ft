@@ -1,0 +1,14 @@
+PHP 8.5.12 (cli) (built: Oct 20 2026 04:19:35) (ZTS Visual C++ 2022 x64)
+Copyright (c) The PHP Group
+Built by The PHP Group
+Zend Engine v4.5.12, Copyright (c) Zend Technologies
+    with Zend OPcache v8.5.12, Copyright (c), by Zend Technologies
+PDO drivers: sqlite
+
+opcache.enable => On => On
+opcache.enable_cli => Off => Off
+opcache.revalidate_freq => 2 => 2
+opcache.validate_timestamps => On => On
+ini file: php.ini
+active opcache or zend_extension directives in that ini: 0
+

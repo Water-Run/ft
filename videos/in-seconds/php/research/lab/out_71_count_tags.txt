@@ -1,0 +1,3 @@
+out_70_1.html bytes: 204 | <?php count: 0 | ?> count: 0 | lines: 10
+out_70_2.html bytes: 214 | <?php count: 0 | ?> count: 0 | lines: 10
+out_70_3.html bytes: 240 | <?php count: 0 | ?> count: 0 | lines: 11

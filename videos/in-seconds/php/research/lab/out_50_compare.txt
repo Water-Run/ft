@@ -1,0 +1,20 @@
+site/index.php bytes: 278
+out_30_body.html bytes: 204
+out_41_body.html bytes: 230
+source lines: 14
+body lines: 10
+body2 lines: 11
+source <?php count: 1
+source ?> count: 1
+body   <?php count: 0
+body2  <?php count: 0
+body equals cli output: True
+body li: <li>红烧肉 38 元</li> <li>番茄炒蛋 18 元</li> <li>清炒时蔬 12 元</li>
+body2 li: <li>红烧肉 38 元</li> <li>番茄炒蛋 20 元</li> <li>清炒时蔬 12 元</li> <li>酸辣汤 15 元</li>
+variant default_nowait   a h1: <h1>今日菜单</h1> | b h1: <h1>今日菜单</h1>
+variant default_wait2500 a h1: <h1>今日菜单</h1> | b h1: <h1>今日菜单 · 午市</h1>
+variant freq0            a h1: <h1>今日菜单</h1> | b h1: <h1>今日菜单 · 午市</h1>
+70_1 h1: <h1>今日菜单</h1> | li: <li>红烧肉 38 元</li> <li>番茄炒蛋 18 元</li> <li>清炒时蔬 12 元</li>
+70_2 h1: <h1>今日菜单 · 午市</h1> | li: <li>红烧肉 38 元</li> <li>番茄炒蛋 18 元</li> <li>清炒时蔬 12 元</li>
+70_3 h1: <h1>今日菜单 · 午市</h1> | li: <li>红烧肉 38 元</li> <li>番茄炒蛋 20 元</li> <li>清炒时蔬 12 元</li> <li>酸辣汤 15 元</li>
+70_1 equals body: True

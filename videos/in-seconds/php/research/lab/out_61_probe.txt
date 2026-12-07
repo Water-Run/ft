@@ -1,0 +1,3 @@
+sapi: cli-server
+opcache loaded: true
+opcache enabled: true
