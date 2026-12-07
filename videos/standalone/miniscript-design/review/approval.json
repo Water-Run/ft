@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "519e14e7e2fd9fef4533f3c8ee45ca795b6b4a3bf12dbd5c08bf986cd6add3b5",
+      "content_sha256": "7fd3ad0acc05cddc74adca61aecf8f5a14e2a23ed8cfffe4fae41ebe3b198ed8",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-12-07T04:25:24+08:00",
-      "evidence": "review/NOTES.md「第 8 稿交审说明」与「明确确认」：策划者 2026-12-07 看过预览 r3b 之后说「然后结尾过于冗长 叙事也优化 目前缺乏吸引观众的观看兴趣 比较一脸懵逼 标准是 假设观众从B站首页点进来 看得懂 看得下 你可以自主修改」；第 8 稿由制作方据此自主写成，没有逐句送审，校对者没有看过这一稿的全文"
+      "confirmed_at": "2026-12-07T08:09:05+08:00",
+      "evidence": "review/NOTES.md「第 9 稿交审说明」与「明确确认」：策划者 2026-12-07 看过预览 r4b 之后说「自我对抗迭代一两个版本. 另外片尾那个字幕不要那么拖沓, 然后开场还是直接说MiniScript」；第 9 稿由制作方据此自主写成，没有逐句送审，校对者没有看过这一稿的全文"
     }
   }
 }
