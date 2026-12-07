@@ -69,7 +69,7 @@
 | 16 | 96 秒了解 HTTP 状态码 | zh + en | 已成片 | [`http-status-codes`](http-status-codes/) |
 | 17 | 150 秒认识 EA211 的全家桶：大众的横置四缸家族 | zh | 计划中 | [`ea211-family`](ea211-family/) |
 | 18 | 128 秒了解内存是怎么工作的，以及它为什么这么快 | zh | 计划中 | `how-ram-works` |
-| 19 | 256 秒搞懂 PHP 是如何呈现出一个网站的 | zh | 计划中 | `php` |
+| 19 | 120 秒搞懂 PHP 是如何呈现出一个网站的 | zh | 制作中 | [`php`](php/) |
 | 20 | 150 秒速通 Git | zh | 计划中 | `git` |
 | 21 | 150秒认识五大主流配置文件 | zh | 已成片 | [`config-file-formats`](config-file-formats/) |
 | 22 | 128秒认识冯·诺伊曼架构 | zh | 已成片 | [`von-neumann`](von-neumann/) |
