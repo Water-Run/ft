@@ -106,6 +106,54 @@ def main():
     out['crash'] = {'rdbOnlyKeys': int(re.findall(r'DBSIZE\n(\d+)', x)[1]), 'snapshotAge': 42}
     assert out['crash']['rdbOnlyKeys'] == 0 and re.search(r'HGET user:2050 age\n42', x)                                # X01 X02
     out['aofSize'] = int(re.search(r'incr 文件 (\d+) →', x).group(1)); assert out['aofSize'] == 461764                  # X07
+    # 有序集合与跳表（Z01–Z07）：11_zset.sh 的回显，04 章末尾 c11–c14b
+    z = read('out_11_zset.txt')
+    zkey = re.search(r'==== 有序集合 (\S+)：(\d+) 个成员', z).group(1)
+    def zpairs(block, cmd):
+        rows = re.search(r'(?m)^127\.0\.0\.1:7379> ' + re.escape(cmd) + r'\n((?:user:\d+\n\d+\n)+)', block).group(1).strip().split('\n')   # 锚在提示符后：ZRANGE 是 ZREVRANGE 的子串
+        return [[rows[i], int(rows[i + 1])] for i in range(0, len(rows), 2)]
+    s1 = section(z, '有序集合 ' + zkey)
+    zcard = int(re.search(r'ZCARD ' + re.escape(zkey) + r'\n(\d+)', s1).group(1))
+    zenc = re.search(r'OBJECT ENCODING ' + re.escape(zkey) + r'\n(\w+)', s1).group(1)
+    ztop = zpairs(s1, 'ZREVRANGE %s 0 2 WITHSCORES' % zkey)
+    zbot = zpairs(s1, 'ZRANGE %s 0 2 WITHSCORES' % zkey)
+    zalice = int(re.search(r'ZSCORE %s user:2050\n(\d+)' % re.escape(zkey), s1).group(1))
+    zmem = int(re.search(r'MEMORY USAGE %s\n(\d+)' % re.escape(zkey), s1).group(1))
+    assert zcard == 4096 and zenc == 'btree' and zalice == 42 and zmem == 106127                      # Z01
+    assert ztop == [['user:944', 80], ['user:881', 80], ['user:818', 80]] and zbot == [['user:1008', 18], ['user:1071', 18], ['user:1134', 18]]
+    zusec = {k: [int(x) for x in v.split()] for k, v in re.findall(r'^(\w+) %s[^：]*：([\d ]+)$' % re.escape(zkey), section(z, '取前 3 名'), re.M)}
+    assert zusec == {'ZREVRANGE': [3, 4, 4, 4, 3], 'ZRANK': [4, 3, 3, 4, 3], 'ZSCORE': [3, 3, 3, 3, 4]}
+    assert re.search(r'OBJECT ENCODING top3\nlistpack', section(z, '元素少时')) and re.search(r'MEMORY USAGE top3\n66', section(z, '元素少时'))
+    lp = section(z, 'top3 的 listpack')                                                              # Z02
+    ztotal = int(re.search(r'\{total bytes (\d+)\}', lp).group(1)); zent = int(re.search(r'\{num entries (\d+)\}', lp).group(1))
+    ents = re.findall(r'bytes: ([0-9a-f|]+)\n\t\[str\]([^\n]*)', lp)
+    assert ztotal == 43 and zent == len(ents) == 6
+    body, zparts = b'', []
+    for hx, s in ents:
+        bs = bytes.fromhex(hx.replace('|', ''))
+        assert bs[-1] == len(bs) - 1                                                              # 每项末字节是项长（L05）
+        if bs[0] < 0x80: assert len(bs) == 2 and bs[0] == int(s); v = bs[0]                       # 7 位无符号整数
+        else: assert bs[0] & 0xc0 == 0x80 and (bs[0] & 0x3f) == len(bs) - 2 and bs[1:-1].decode() == s; v = s
+        zparts.append({'from': 6 + len(body), 'len': len(bs), 'what': str(v)}); body += bs
+    zhex = ztotal.to_bytes(4, 'little') + zent.to_bytes(2, 'little') + body + b'\xff'              # 头 6 字节与结束符：按 L05 的格式由实测的总长、项数算出
+    assert len(zhex) == ztotal and zhex[6:16] == bytes.fromhex('88757365723a38313809')
+    zparts = [{'from': 0, 'len': 4, 'what': '总长 %d' % ztotal}, {'from': 4, 'len': 2, 'what': '%d 项' % zent}] + zparts + [{'from': ztotal - 1, 'len': 1, 'what': '结束'}]
+    zorder = [[e[1], int(ents[i + 1][1])] for i, e in enumerate(ents) if i % 2 == 0]
+    assert zorder == [['user:818', 80], ['user:881', 80], ['user:944', 80]]                        # Z03
+    s3 = section(z, 'zset-max-listpack-entries 128')                                               # Z04
+    assert re.search(r'zset-max-listpack-entries\n128\n', s3) and re.search(r'zset-max-listpack-value\n64\n', s3)
+    assert re.search(r'ZCARD size:128\n128\n127\.0\.0\.1:7379> OBJECT ENCODING size:128\nlistpack', s3) and re.search(r'ZCARD size:129\n129\n127\.0\.0\.1:7379> OBJECT ENCODING size:129\nbtree', s3)
+    assert re.search(r'ZCARD longmember\n3\n127\.0\.0\.1:7379> OBJECT ENCODING longmember\nbtree', section(z, '成员超过 zset-max-listpack-value 64 字节'))
+    s4 = section(z, '并集、交集、差集')                                                            # Z07
+    zstore = {}
+    for name in ('union', 'inter', 'diff', 'big'):
+        zstore[name] = [int(re.search(r'Z(?:UNION|INTER|DIFF)STORE out:%s 2 [^\n]+\n(\d+)' % name, s4).group(1)), re.search(r'OBJECT ENCODING out:%s\n(\w+)' % name, s4).group(1)]
+    assert zstore == {'union': [4, 'listpack'], 'inter': [2, 'listpack'], 'diff': [1, 'listpack'], 'big': [4099, 'btree']}
+    zspace = {t: {e: int(n) for e, n in re.findall(r'^%s (\w+) (\d+)$' % t, section(z, '键空间里每一个键的编码'), re.M)} for t in ('zset', 'hash')}
+    assert zspace == {'zset': {'btree': 4, 'listpack': 7}, 'hash': {'listpack': 4096}} and 'skiplist' not in zspace['zset']
+    out['zset'] = {'key': zkey, 'card': zcard, 'encoding': zenc, 'top': ztop, 'bottom': zbot, 'alice': zalice, 'mem': zmem, 'usec': zusec,
+                   'top3': {'encoding': 'listpack', 'mem': 66, 'bytes': ztotal, 'entries': zent, 'hex': zhex.hex(), 'parts': zparts, 'order': zorder},
+                   'limits': {'entries': 128, 'value': 64}, 'store': zstore, 'space': zspace['zset']}
     js = '// 由 tools/gen_data.py 从 research/lab/ 生成，不要手改。\nwindow.DATA = ' + json.dumps(out, ensure_ascii=False) + ';\n'
     open(os.path.join(VIDEO, 'src', 'js', 'data.js'), 'w', encoding='utf-8', newline='\n').write(js)
     print('src/js/data.js', len(js), '字节；Alice 在第', alice, '号桶；最长链', out['buckets']['longest'])

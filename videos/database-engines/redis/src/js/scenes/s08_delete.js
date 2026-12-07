@@ -2,7 +2,8 @@
 // 主画面：桶阵与右边的终端（回显取自 out_06_delete.txt，D01–D04）。
 scene('delete', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
-  P.frame(makeCamera(world), world, s);   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）
+  P.frame(makeCamera(world), world, s, { zmax: 1.04 });   // 镜头：按每段旁白里实际在场的内容取景（parts.js 的 P.frame）。r13：这一章的宽高正好都卡在 60px 安全线上（1080p 实测左缘 60.6px），
+  // 640×360 抽帧里 JPEG 色度外溢把左缘量成 57；取景略松一点（1.052 → 1.04），内容离左右边约 70px，阈值不变
   const ov = overlay(world);
   P.crumb(world, s, '', c0 + 0.1);
 

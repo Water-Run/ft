@@ -97,8 +97,8 @@ scene('dict', ({ root, s, c0 }) => {
   sfx1('whoosh', tA2m + 0.6, { g: 0.3 });   // B 树铺开
   const kf2L = P.txt(world, GX, 540, '4,096 个键', 'nw', `font-size:30px;color:${C.dusk30}`); show(kf2L, tA2m + 1.0, { y: 8 });
   keyed(kf2L).at(T('a6', '字典'), { html: '要放进名字里说的「字典」' });
-  // 注解：有序集合另用跳表等有序结构（a2–a7）。只上画面，旁白不讲
-  const skipN = P.txt(world, 470, 600, '有序集合另用跳表等有序结构<br>本片只讲键值对的哈希表', 'nw', `font-size:26px;line-height:1.5;color:${C.dusk30};padding-left:16px;border-left:3px solid ${C.dusk70}`);
+  // 注解：有序集合按分数排序，结构不同（a2–a7）。只上画面，旁白不讲；它的结构在 04 章末尾讲
+  const skipN = P.txt(world, 470, 600, '有序集合按分数排序，结构不同<br>04 章末尾讲', 'nw', `font-size:26px;line-height:1.5;color:${C.dusk30};padding-left:16px;border-left:3px solid ${C.dusk70}`);
   show(skipN, T('a2', '内存') + 1.2, { x: -12, y: 0 }); hide(skipN, T('a8', '哈希值') - 1.2, { y: 0, d: 0.3 });
   // 「名字里说的字典」：回到 01 章的名字，Remote Dictionary Server 里的 Dictionary
   const dictN = P.txt(world, GX, 200, `Remote <span style="color:${C.redSoft}">Dictionary</span> Server`, 'nw', `font-size:56px;font-weight:800;color:${C.dusk30}`);

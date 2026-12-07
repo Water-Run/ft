@@ -1,0 +1,216 @@
+
+==== 有序集合 users:by-age：4096 个成员，分数是年龄 ====
+127.0.0.1:7379> TYPE users:by-age
+zset
+127.0.0.1:7379> ZCARD users:by-age
+4096
+127.0.0.1:7379> OBJECT ENCODING users:by-age
+btree
+127.0.0.1:7379> ZSCORE users:by-age user:2050
+42
+127.0.0.1:7379> ZREVRANGE users:by-age 0 2 WITHSCORES
+user:944
+80
+user:881
+80
+user:818
+80
+127.0.0.1:7379> ZRANGE users:by-age 0 2 WITHSCORES
+user:1008
+18
+user:1071
+18
+user:1134
+18
+127.0.0.1:7379> ZRANK users:by-age user:2050
+1579
+127.0.0.1:7379> ZREVRANK users:by-age user:2050
+2516
+127.0.0.1:7379> MEMORY USAGE users:by-age
+106127
+
+==== 取前 3 名、按名次取、按成员取分数：服务端各用多少微秒（SLOWLOG，5 次） ====
+127.0.0.1:7379> CONFIG SET slowlog-log-slower-than 0
+OK
+ZREVRANGE users:by-age 0 2 WITHSCORES：3 4 4 4 3 
+ZRANK users:by-age user:2050：4 3 3 4 3 
+ZSCORE users:by-age user:2050：3 3 3 3 4 
+127.0.0.1:7379> CONFIG SET slowlog-log-slower-than 10000
+OK
+
+==== DEBUG OBJECT：btree 的有序集合在服务端日志里记了什么 ====
+127.0.0.1:7379> DEBUG OBJECT users:by-age
+Value at:0x… refcount:1 encoding:btree serializedlength:72623 lru:1452889 lru_seconds_idle:0
+--- 服务端日志（Sorted set size / Skiplist level）---
+
+==== 元素少时：前 3 名放进一个小集合 top3 ====
+127.0.0.1:7379> ZADD top3 80 user:944 80 user:881 80 user:818
+3
+127.0.0.1:7379> OBJECT ENCODING top3
+listpack
+127.0.0.1:7379> ZREVRANGE top3 0 -1 WITHSCORES
+user:944
+80
+user:881
+80
+user:818
+80
+127.0.0.1:7379> MEMORY USAGE top3
+66
+127.0.0.1:7379> DEBUG LISTPACK top3
+Listpack structure printed on stdout
+
+==== zset-max-listpack-entries 128：128 个成员是 listpack，第 129 个换成 btree ====
+127.0.0.1:7379> CONFIG GET zset-max-listpack-entries
+zset-max-listpack-entries
+128
+127.0.0.1:7379> CONFIG GET zset-max-listpack-value
+zset-max-listpack-value
+64
+127.0.0.1:7379> DEL size:128
+0
+127.0.0.1:7379> ZCARD size:128
+128
+127.0.0.1:7379> OBJECT ENCODING size:128
+listpack
+127.0.0.1:7379> DEL size:129
+0
+127.0.0.1:7379> ZCARD size:129
+129
+127.0.0.1:7379> OBJECT ENCODING size:129
+btree
+
+==== 成员超过 zset-max-listpack-value 64 字节：只有 3 个成员也是 btree ====
+127.0.0.1:7379> ZADD longmember 1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 2 bbb 3 ccc
+3
+127.0.0.1:7379> ZCARD longmember
+3
+127.0.0.1:7379> OBJECT ENCODING longmember
+btree
+
+==== 并集、交集、差集：ZUNIONSTORE / ZINTERSTORE / ZDIFFSTORE 的结果存成什么 ====
+127.0.0.1:7379> ZADD set:a 1 x 2 y 3 z
+3
+127.0.0.1:7379> ZADD set:b 2 y 3 z 4 w
+3
+127.0.0.1:7379> ZUNIONSTORE out:union 2 set:a set:b
+4
+127.0.0.1:7379> OBJECT ENCODING out:union
+listpack
+127.0.0.1:7379> ZINTERSTORE out:inter 2 set:a set:b
+2
+127.0.0.1:7379> OBJECT ENCODING out:inter
+listpack
+127.0.0.1:7379> ZDIFFSTORE out:diff 2 set:a set:b
+1
+127.0.0.1:7379> OBJECT ENCODING out:diff
+listpack
+127.0.0.1:7379> ZUNIONSTORE out:big 2 users:by-age set:a
+4099
+127.0.0.1:7379> OBJECT ENCODING out:big
+btree
+
+==== 键空间里每一个键的编码：有没有 skiplist ====
+hash listpack 4096
+zset btree 4
+zset listpack 7
+
+==== top3 的 listpack（DEBUG LISTPACK 打印在服务端的 stdout，停机后读出） ====
+{total bytes 43} {num entries 6}
+{
+	addr: 0x7f11f34449b6,
+	index:  0,
+	offset: 6,
+	hdr+entrylen+backlen: 10,
+	hdrlen:   1,
+	backlen:  1,
+	payload: 8
+	bytes: 88|75|73|65|72|3a|38|31|38|09|
+	[str]user:818
+}
+{
+	addr: 0x7f11f34449c0,
+	index:  1,
+	offset: 16,
+	hdr+entrylen+backlen:  2,
+	hdrlen:   1,
+	backlen:  1,
+	payload: 0
+	bytes: 50|01|
+	[str]80
+}
+{
+	addr: 0x7f11f34449c2,
+	index:  2,
+	offset: 18,
+	hdr+entrylen+backlen: 10,
+	hdrlen:   1,
+	backlen:  1,
+	payload: 8
+	bytes: 88|75|73|65|72|3a|38|38|31|09|
+	[str]user:881
+}
+{
+	addr: 0x7f11f34449cc,
+	index:  3,
+	offset: 28,
+	hdr+entrylen+backlen:  2,
+	hdrlen:   1,
+	backlen:  1,
+	payload: 0
+	bytes: 50|01|
+	[str]80
+}
+{
+	addr: 0x7f11f34449ce,
+	index:  4,
+	offset: 30,
+	hdr+entrylen+backlen: 10,
+	hdrlen:   1,
+	backlen:  1,
+	payload: 8
+	bytes: 88|75|73|65|72|3a|39|34|34|09|
+	[str]user:944
+}
+{
+	addr: 0x7f11f34449d8,
+	index:  5,
+	offset: 40,
+	hdr+entrylen+backlen:  2,
+	hdrlen:   1,
+	backlen:  1,
+	payload: 0
+	bytes: 50|01|
+	[str]80
+}
+{end}
+
+
+==== 源码：8.12 里有序集合的编码与跳表的去向 ====
+20:/* Large ZSETs use the packed B+ tree and compact member hash index
+21- * implemented in zset_btree.c. The skiplist below is only used as a
+22- * temporary structure by ZUNION/ZINTER/ZDIFF and their STORE variants:
+23- * a SKIPLIST-encoded zset is never stored in the keyspace.
+24- *
+25- * The skiplist holds every element in both a hash table and a skiplist. The
+28: * The traditional Redis encoding uses a hash table for the first question
+29- * and a skiplist for the second. This file uses a small hash table and one B+
+30- * tree. Both are made for this exact pair of indexes, so they share
+31- * information and omit everything the sorted set does not need.
+32- *
+1442:robj *zsetTypeCreate(size_t size_hint, size_t val_len_hint) {
+1443-    if (size_hint <= server.zset_max_listpack_entries &&
+1444-        val_len_hint <= server.zset_max_listpack_value)
+1445-    {
+1446-        return createZsetListpackObject();
+1447-    }
+1448-
+1449-    return createZsetBtreeObject();
+1450-}
+3408-     * is not NULL (that is, we are inside an ZUNIONSTORE/ZINTERSTORE/ZDIFFSTORE operation) then
+3409-     * this zset object will be the resulting object to zset into the target key.
+3410-     * In SINTERCARD case, we don't need the temp obj, so we can avoid creating it. */
+3411-    if (!cardinality_only) {
+3412:        dstobj = createZsetObject();
+2407:zset-max-listpack-entries 128
+2408:zset-max-listpack-value 64

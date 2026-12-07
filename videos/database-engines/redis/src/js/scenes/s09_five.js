@@ -21,8 +21,9 @@ scene('five', ({ root, s, c0 }) => {
     fromTo(band, T(id, w) - 0.1, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }); to(band, nx, { autoAlpha: 0, duration: 0.4 });
     const qBg = P.box(world, QX - 14, y + 20, 300, 74, `background:${C.dusk90};border-radius:8px`); qBg.dataset.overlapOk = '';
     const qe = P.txt(world, QX, y + 30, q, 'nw', `font-size:44px;font-weight:800`);
-    const step = Math.min(0.7, (tHead - T('h1', '回头看')) / 5.5);
-    wipe(line, T('h1', '回头看') + i * step, { dir: 'l', d: 0.6 }); wipe(qBg, T('h1', '回头看') + i * step, { dir: 'l', d: 0.4 }); show(qe, T('h1', '回头看') + 0.1 + i * step, { x: -16, y: 0, a: 0.6 }); to(qe, tHead + i * 0.1, { opacity: 1, duration: 0.3 });
+    const tIn = c0 + 0.1;   // r13：章节卡擦出的同时第一行就开始进场（原 T('h1', '回头看')，卡退场后有 0.3 秒只剩章目）
+    const step = Math.min(0.7, (tHead - tIn) / 5.5);
+    wipe(line, tIn + i * step, { dir: 'l', d: 0.6 }); wipe(qBg, tIn + i * step, { dir: 'l', d: 0.4 }); show(qe, tIn + 0.1 + i * step, { x: -16, y: 0, a: 0.6 }); to(qe, tHead + i * 0.1, { opacity: 1, duration: 0.3 });
     // 「一个引擎必须回答的」：五个问题连同底块依次轻跳一下（点到这五问）；底色不动，白字任何一帧都看得清
     const tSweep = T('h1b', '引擎') + i * 0.14;
     [qBg, qe].forEach((e) => { tl.to(e, { y: -10, duration: 0.16, ease: 'power2.out' }, tSweep); tl.to(e, { y: 0, duration: 0.24, ease: 'power2.in' }, tSweep + 0.16); });

@@ -40,13 +40,13 @@ scene('finale', ({ root, s, c0 }) => {
     const bk = P.box(world, x, TOP, W, BOT - TOP, `background:${C.dusk9};border-radius:10px`); bk.dataset.name = e + ' 这一列';
     world.insertBefore(bk, world.firstChild.nextSibling);   // 底板压在最下面（在 SVG 叠加层之上、其他内容之下）
     // z1：七个名字先在画面正中一字排开（统一 40px），随「这个系列的七集里」依次亮出；「生日」前升到表头那一行、缩回原字号，给「年龄 +1」让出正中
-    const sx = 240 + i * 240 - (x + W / 2), sy = 300, ss = 40 / fs, tN = t1 + 0.1 + i * 0.1;
+    const sx = 240 + i * 240 - (x + W / 2), sy = 300, ss = 40 / fs, tN = c0 + 0.1 + i * 0.1;   // r13：章节卡擦出的同时名字就开始亮（原 t1 + 0.1，卡退场后有 0.3 秒只剩章目）
     tl.fromTo(hd, { autoAlpha: 0, x: sx, y: sy + 16, scale: ss }, { autoAlpha: 1, x: sx, y: sy, scale: ss, duration: 0.6, ease: 'power3.out', immediateRender: true }, tN);
     to(hd, tUp + i * 0.02, { x: 0, y: 0, scale: 1, duration: 0.6, ease: 'power2.inOut' });
     wipe(bk, t2 + 0.2 + i * 0.07, { dir: 't', d: 0.6 });   // 底板到 z2 才铺开
     heads.push(hd); backs.push(bk);
   });
-  ENG.forEach((e, i) => sfx1('tick', t1 + 0.1 + i * 0.1, { g: 0.22 }));
+  ENG.forEach((e, i) => sfx1('tick', c0 + 0.1 + i * 0.1, { g: 0.22 }));
   sfx('whoosh', tUp, { g: 0.22 });
   sfx('whoosh', t2 + 0.15, { g: 0.4 });
   // 七列各装进一个容器（零尺寸、原点不动；里面全是绝对定位的子元素，坐标不变）：z3–z9 逐列给一站时，整列一起压暗或隐去。

@@ -84,7 +84,7 @@ const P = {
   // Alice 的 27 个字节；segs 的颜色按段（总长、项数、name、Alice、age、42、结束）
   LP: () => D.listpack.hex.match(/../g),
   bytes(parent, x, y, opt = {}) {
-    const seg = D.listpack.parts, sz = opt.size || 52, gapIn = opt.gapIn != null ? opt.gapIn : 2, gapSeg = opt.gapSeg != null ? opt.gapSeg : 10;
+    const seg = opt.parts || D.listpack.parts, sz = opt.size || 52, gapIn = opt.gapIn != null ? opt.gapIn : 2, gapSeg = opt.gapSeg != null ? opt.gapSeg : 10;
     const cols = opt.colors || [C.dusk90, C.dusk90, C.dusk, C.redDeep, C.dusk, C.redDeep, C.dusk90];
     const bs = opt.bytes || P.LP();
     const el = h('div', 'bytes', parent); px(el, x, y);

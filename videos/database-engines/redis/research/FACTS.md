@@ -2,13 +2,13 @@
 
 画面与旁白里的每一项事实都要有出处。优先级：亲手做实验取得的数据 > 源码 > 官方文档 > 其他。做法见仓库 `docs/guides/research.md`。
 
-取证日期 2026-11-24。对象：Redis Open Source 8.12.0（2026-11-22 GA，当时最新的稳定版）。实验脚本与完整回显在 `research/lab/`，按编号对应（`02_load.sh` ↔ `out_02_load.txt`）；计时与链长分布每次运行略有不同，本文的数一律取自现存的回显文件；源码在 `research/_src/`（不入库），行号都指 8.12.0。
+取证日期 2026-11-24；r13 的有序集合实验（`11_zset.sh` ↔ `out_11_zset.txt`）2026-12-07 补做。对象：Redis Open Source 8.12.0（2026-11-22 GA，当时最新的稳定版）。实验脚本与完整回显在 `research/lab/`，按编号对应（`02_load.sh` ↔ `out_02_load.txt`）；计时与链长分布每次运行略有不同，本文的数一律取自现存的回显文件；源码在 `research/_src/`（不入库），行号都指 8.12.0。
 
 ## 环境与版本
 
 | 项 | 版本 | 获取方式 |
 |---|---|---|
-| Redis | 8.12.0（`redis-server --version`：`v=8.12.0 … malloc=jemalloc-5.3.0 bits=64`） | https://download.redis.io/releases/redis-8.12.0.tar.gz ，SHA-256 `b0100a879b2d45dc97d8fda941127609d648f8913008db1b65a2f72a8ae36c8b`；源码目录 `make -j16 BUILD_TLS=no` 编译，只用核心的 `redis-server`、`redis-cli`、`redis-benchmark`（随源码附带的模块没有编译，也不在实验里） |
+| Redis | 8.12.0（`redis-server --version`：`v=8.12.0 … malloc=jemalloc-5.3.0 bits=64`） | https://download.redis.io/releases/redis-8.12.0.tar.gz ，SHA-256 `b0100a879b2d45dc97d8fda941127609d648f8913008db1b65a2f72a8ae36c8b`；源码目录 `make -j16 BUILD_TLS=no` 编译，只用核心的 `redis-server`、`redis-cli`、`redis-benchmark`（随源码附带的模块没有编译，也不在实验里）；r13 补做 `11_zset.sh` 时重新下载同一压缩包（SHA-256 一致），只编译 `src/`（`make -C src -j16 BUILD_TLS=no`）。补做时第一次在源码顶层跑 `make`：核心二进制编完后它接着去构建随源码附带的模块（需要 Rust，向该机器用户主目录的 `~/.rustup/downloads` 下载工具链组件），发现后中止了这些构建进程，改为只编译 `src/`。没有装上新的工具链（`~/.rustup/toolchains` 仍是 2026-02-11 的），下载缓存里多了当天 11:32 的两个文件（29 MB、21 MB）和 11:42 的一个未完成文件（67 MB） |
 | 系统 | Debian 13（内核 6.12.118，x86_64），13th Gen Intel Core i5-13400，16 个逻辑核；gcc 14.2.0 | 局域网里一台 Linux 机器，经 SSH 运行；本机 Windows 的 WSL 服务停用，没有用 WSL。机器上原有的 Redis（6379 端口）没有碰 |
 | 运行方式 | `redis-server` 不带配置文件、只靠命令行参数启动：`--port 7379 --bind 127.0.0.1 --dir /tmp/redis-lab/run/data --enable-debug-command local`；需要时另加 `--appendonly yes` 等（各脚本写明） | `research/lab/lab_common.sh` 的 `start()`；每个实验都从空的数据目录开始（`fresh()`） |
 | 数据 | 4096 个用户，每人一个哈希键 `user:<编号>`，字段 `name`、`age`；Alice 是 `user:2050`、42 岁；其他人姓名为 50 字节的演示串 `UserNNNNN-abc…MN`，年龄 18 + i % 63（与本系列 InnoDB 起各集同一规则）；Dave 后来注册为 `user:4097`、19 岁（与前几集相同） | `lab_common.sh` 的 `gen_users`，逐条 `HSET` 经 `redis-cli` 写入 |
@@ -75,6 +75,13 @@ Redis 是一个进程，数据主要放在内存里（H01）。整个数据库�
 | c7–c9 | 没有按名字的索引；按名字找只能把 4096 个键都扫一遍 | Q03 | — | 8.12.0 核心（不含 Redis 附带的查询引擎模块，N04） | 已核 |
 | c10 | 扫一遍用了 3,590–4,155 微秒（3 次），比按键找的 4–6 微秒慢几百倍（约 600–1000 倍） | Q03、Q01 | — | 本实验，同一口径（SLOWLOG） | 已核 |
 | c11–c12 | 要按名字找，就另存一个从名字到编号的键 | `out_04_find.txt`「自己维护」：`SET name:Alice 2050`、`GET` → 2050 | — | 本实验 | 已核 |
+| c11（r13） | 这张（键空间的）哈希表只会按键找 | K03、K04；Q03（按名字找要把 4096 个键都看一遍，没有别的索引） | — | 8.12.0 核心 | 已核 |
+| c11b（r13） | 要按分数从高到低取前几名，需要换一种值：有序集合 | Z01（`ZREVRANGE users:by-age 0 2 WITHSCORES` → `user:944 80`、`user:881 80`、`user:818 80`） | `out_11_zset.txt` | 本实验 | 已核 |
+| c12（r13） | 有序集合把成员和分数成对存着，按分数排好 | Z02（listpack 里成员、分数交替）、Z03（按分数排序，分数相同按成员名） | `out_11_zset.txt` | 8.12.0，本实验 | 已核 |
+| c13（r13） | 元素少的时候是一段紧凑的字节（listpack） | Z02（top3 三个成员共 43 字节、6 项）、Z04（成员不超过 128 个且每个不超过 64 字节时用 listpack） | `out_11_zset.txt` | 8.12.0 缺省配置 | 已核 |
+| c13b（r13） | 元素多的时候是一张哈希表加一棵 B+ 树 | Z04（否则用 B+ 树）、Z05 | `out_11_zset.txt`（4096 个成员 → `btree`；129 个 → `btree`；3 个成员里有一个 65 字节 → `btree`） | 8.12.0 缺省配置 | 已核 |
+| c14（r13） | 传统上这里是跳表：分层的链表 | Z06 | `zset_btree.c:28–29`；`t_zset.c:25–26` | 8.12.0 源码 | 已核 |
+| c14b（r13） | 8.12 里跳表只在并集、交集、差集运算时临时用一下 | Z07 | `out_11_zset.txt`「键空间里每一个键的编码」：zset btree 4、zset listpack 7，没有 skiplist | 8.12.0 | 已核 |
 
 ### 04 改（update）
 
@@ -474,11 +481,23 @@ Redis 是一个进程，数据主要放在内存里（H01）。整个数据库�
 | c10 | 要按名字查，得在写入时另存一个键：名字对应用户编号 | `out_04_find.txt`「自己维护」：`SET name:Alice 2050` | 已核 |
 | c10b | 查的时候先拿到编号，再按编号查 | `out_04_find.txt`「自己维护」：`GET name:Alice` → 2050；Q01（按 `user:2050` 查） | 已核 |
 | 画面 · a11–a11c | 翻倍之前表里是 4096 个桶。4096 个键按桶号对 4096 取余，链长分布是空 1501、1 个 1537、2 个 716、3 个 255、4 个 74、5 个 12、6 个 1；最长的链在第 3813 号桶，6 个键（`user:1002`、`user:1905`、`user:2791`、`user:2838`、`user:2961`、`user:3426`）。翻倍后这 6 个键都在第 7909 号桶 | K07 的桶号（`hash & 8191`）对 4096 取余即 `hash & 4095`，是同一批哈希值的低 12 位；N01、R05（写完 4096 个键时表恰在 1:1，定期任务才把它扩到 8192）；K07（翻倍后的分布与 7909） | 已核（由 K07 的实测桶号算出，2026-12-07；算法同 `src/js/parts.js` 的 `countsAfter(n, 4096)`）；4096 桶状态没有单独的回显文件 |
-| 画面 · a2 | 有序集合另用跳表等有序结构，本片只讲键值对的哈希表 | `object.h:81–83`（8.12.0）：`OBJ_ENCODING_SKIPLIST 7 /* Encoded as skiplist */`、`OBJ_ENCODING_BTREE 5 /* Sorted set as a packed B+ tree */`；`t_zset.c:54`「dictType for zset's dict (maps sds to zskiplistNode*)」；N06 | 已核（2026-12-07 取回 8.12.0 源码核对）；只作画面注解，旁白不讲 |
+| 画面 · a2 | 02 章的注解「有序集合按分数排序，结构不同 / 04 章末尾讲」：有序集合的结构与键值对的哈希表不同，在 04 章末尾 c11–c14b 讲 | `object.h:81–83`（8.12.0）：`OBJ_ENCODING_SKIPLIST 7 /* Encoded as skiplist */`、`OBJ_ENCODING_BTREE 5 /* Sorted set as a packed B+ tree */`；Z04–Z07 | 已核（2026-12-07 取回 8.12.0 源码核对）；只作画面注解 |
 | 画面 · a11c–a12 | 键写满 4,096 个时，上半个桶阵按 4,096 个桶的分布亮起；翻倍后下半张（另外 4,096 个桶）铺开，键按旧桶号从小到大逐行搬进新表（每步 256 个旧桶），搬完后的分布就是 K07。画面注解「键不一口气搬完：旧桶从上往下，逐个搬进新表」 | 上一行的 4096 桶分布；K07（搬完后的分布）；R02、R03（渐进式 rehash）；`dict.c:276` `d->rehashidx = 0`、`dict.c:423–433`（旧桶号从 0 起递增，逐个搬） | 已核（2026-12-07 读 8.12.0 的 `dict.c`）；`_dictRehashStepIfNeeded`（`dict.c:1775–1787`）也会顺手搬被访问的那个桶，画面不画这种乱序；搬键用一次过渡表示，不是实测的逐桶记录 |
 | 画面 · e5–e5c | 40 个小方块代表两万次加一（每格 500 次），下面的大数是计数器 visits 的值，从 0 数到 20000 | C02（两个连接各 10000 次 `HINCRBY user:2050 visits 1`，结果 20000） | 已核；「每格 500 次」是画面的换算（20000 ÷ 40） |
 | 画面 · e19–e21 | 「内存里的值」一格随每条写命令变：Alice 读 42、加一成 43、写回 43；Carol 的 `HSET 43` 插进空当，值仍是 43；设回 42 后两边交错：都读 42、各自加一成 43、都写 43，值停在 43。画面注解「本该是 44」 | C04（先读后写两边都读 42、都写 43，结果 43）；42 + 1 + 1 = 44 是算术 | 已核；前半段（插进空当）是示意，不是另一次实验；「本该是 44」只作画面注解，旁白只说「加了两次，只多了一岁」 |
 | 画面 · e6 | A 段主线程右端「内存里的值」一格：HSET 执行后 age = 42 变成 43；Bob 的 HGET 排在后面，读到 43（块旁出现「→ 43」）；「也不必保留旧版本」时这一格再亮一下，里面只有这一份 | e1 的场景句（HGET 排在后面：读到 43）；C05（排队时 Bob 读到 42，EXEC 后读到 43）；U01、本表 d5–d6 行（旧值被直接覆盖，不留旧版本） | 已核；r12 全量闸门标出 e6 有 3 秒静止后补的画面步骤 |
+
+### 第 11 稿新出现或改了说法的句子（2026-12-07）
+
+句号指第 11 稿。c11–c14b 七句的陈述与依据见上面「03 查（find）」的表；这里只记这一段画面上出现的事实。策划者 2026-12-07 11:19:37 授权制作方自主完成这一段（NOTES「第 11 稿」），七句文字未经其逐句复核。
+
+| 句号 | 画面上的内容 | 依据 | 状态 |
+|---|---|---|---|
+| 画面 · c11b–c12 | 命令块 `ZREVRANGE users:by-age 0 2 WITHSCORES`；三行结果 `user:944 80`、`user:881 80`、`user:818 80`；表头「成员」「分数」；「从高到低」的箭头；注解「有序集合 / Redis 里的一种值：成员不重复，每个成员带一个分数，按分数排好序。」 | Z01（命令与三行结果）；Z03（按分数排序，分数相同按成员名） | 已核；命令与结果取自 `out_11_zset.txt` |
+| 画面 · c13 | `top3：3 个成员，43 字节`；43 个字节格，每格是该字节的十六进制（`88 75 73 65 72 3a 38 31 38 09 50 01 88 75 73 65 72 3a 38 38 31 09 50 01 88 75 73 65 72 3a 39 34 34 09 50 01`）；字节条下方标「成员」「分数」 | Z02（`DEBUG LISTPACK`：`{total bytes 43} {num entries 6}` 与六项的字节） | 已核；字节与顺序按 Z02，成员与分数两段用不同底色区分 |
+| 画面 · c13b | 标签 `users:by-age`；面板「哈希表：成员 → 分数（4,096 个成员）」四行 `user:944 → 80`、`user:881 → 80`、`user:818 → 80`、`user:2050 → 42`；「B+ 树（示意）」：根 `41 │ 80`，两个内节点 `27 │ 41`、`55 │ 80`，四个叶子 `18 … 27`、`28 … 41`、`42 … 55`、`56 … 80`，叶子之间双向相连 | Z01（`OBJECT ENCODING` → `btree`；`ZSCORE user:2050` → 42；三行结果）；Z05（哈希表按成员找到分数所在的叶子；内节点记每个孩子下面的最大分数；叶子双向相连） | 成员、分数、编码是实测值；树的形状与分数区间是示意（两端 18 与 80 取自 Z01 的实测，中间 27、41、55 是为画图取的界），按 `docs/standards.md` 在画面上标「示意」 |
+| 画面 · c14 | 「跳表（示意）」：七个节点 `18 27 35 42 55 68 80` 从左到右升序，各节点的层数依次 1、3、2、4、1、2、1，每一层按顺序连着；注解「跳表 / 一种有序结构：在有序链表上叠几层，每高一层节点越少；查找从最高层往下走。」 | Z06（分层的链表，每层按顺序连着节点，越高的层节点越少；每升一层的概率是 1/4） | 18、42、80 是 Z01 实测里出现过的分数（最低 18、Alice 的 42、最高 80），27、35、55、68 与各节点的层数是示意，按 `docs/standards.md` 在画面上标「示意」 |
+| 画面 · c14b | 三条命令块 `ZUNIONSTORE 并集`、`ZINTERSTORE 交集`、`ZDIFFSTORE 差集`；跳表旁的标签「临时用」；结果行「运算结果存成 listpack 或 btree；这张哈希表里没有 skiplist」 | Z07（跳表只作 ZUNION/ZINTER/ZDIFF 及其 STORE 变体的临时结构；STORE 的结果存成 listpack 或 btree；全键空间没有 skiplist） | 已核；三条命令是 Z07 所据的 `t_zset.c:3408–3412` 里的三个运算 |
 
 ### 分镜与封面上的画面事实（2026-11-26）
 
@@ -528,6 +547,19 @@ Redis 是一个进程，数据主要放在内存里（H01）。整个数据库�
 | Q01 | 单次 `HGETALL user:2050` 服务端 4–6 微秒（5、4、6、6、5）；更早的一次运行是 3–5 微秒 | `out_04_find.txt`，5 次 | 已核；计时每次运行略有不同 |
 | Q02 | `redis-benchmark -n 200000 -c 50 HGETALL user:2050`：162,733.94 次/秒，平均 0.160 毫秒，中位数 0.151 毫秒；`cmdstat_hgetall:calls=200000,usec=47635,usec_per_call=0.24`（更早的一次运行 133,690 次/秒、0.35 微秒） | `out_04_find.txt` | 已核 |
 | Q03 | 服务端 Lua 脚本 SCAN 全部键、逐个 `HGET name`：找到 `user:2050`，看了 4096 个键，3 次 3590、3670、4155 微秒 | `out_04_find.txt` | 已核 |
+
+### 有序集合与跳表（r13，2026-12-07）
+
+| 编号 | 陈述 | 依据 | 状态 |
+|---|---|---|---|
+| Z01 | `users:by-age`（同一批 4096 个用户，分数取年龄）：`TYPE` → zset；`OBJECT ENCODING` → `btree`；`ZSCORE user:2050` → 42；`ZREVRANGE … 0 2 WITHSCORES` → `user:944 80`、`user:881 80`、`user:818 80`；`ZRANGE … 0 2 WITHSCORES` → `user:1008 18`、`user:1071 18`、`user:1134 18`；`ZRANK user:2050` → 1579、`ZREVRANK` → 2516；`MEMORY USAGE` → 106127；SLOWLOG 五次：`ZREVRANGE … 0 2 WITHSCORES` 3、4、4、4、3 微秒，`ZRANK` 4、3、3、4、3，`ZSCORE` 3、3、3、3、4 | `out_11_zset.txt`；`research/lab/11_zset.sh` | 已核；计时每次运行略有不同 |
+| Z02 | top3（`ZADD top3 80 user:944 80 user:881 80 user:818`）：`OBJECT ENCODING` → `listpack`；`MEMORY USAGE` → 66；`DEBUG LISTPACK`：`{total bytes 43} {num entries 6}`，六项依次 `88 75 73 65 72 3a 38 31 38 09`（user:818）、`50 01`（80）、`88 75 73 65 72 3a 38 38 31 09`（user:881）、`50 01`（80）、`88 75 73 65 72 3a 39 34 34 09`（user:944）、`50 01`（80） | `out_11_zset.txt` | 已核；`88` 是长度 8 的字符串，`50` 是 7 位无符号整数 80，每项末字节是项长（L05） |
+| Z03 | 成员与分数成对存；按分数排序，分数相同按成员名 | `zset_btree.c:35–36`「The score tree is ordered by (score, member), with the member breaking ties between equal scores」；`out_11_zset.txt`（top3 的 listpack 里按 user:818、user:881、user:944 的顺序存；`ZREVRANGE` 给出 user:944、user:881、user:818） | 已核 |
+| Z04 | 编码选择：成员数不超过 `zset-max-listpack-entries`（缺省 128）且值长不超过 `zset-max-listpack-value`（缺省 64 字节）用 listpack，否则用 B+ 树 | `t_zset.c:1441–1449` `zsetTypeCreate`；`redis.conf:2407–2408` | 已核；实测：128 个成员 → listpack，129 个 → btree；3 个成员里有一个 65 字节 → btree（`out_11_zset.txt`） |
+| Z05 | B+ 树编码里有两样东西：一张小哈希表（按成员找到分数所在的叶子）与一棵按（分数, 成员）排序的 B+ 树；叶子双向相连，按分数取一段只需一次树内查找再顺序读；内节点记每个孩子下面的最大分数与元素个数 | `zset_btree.c:24–31`、`:35–38`、`:69–71`、`:74–76` | 已核；实测 4096 个成员 → `btree`（`out_11_zset.txt`） |
+| Z06 | 传统编码：哈希表（按成员直接找到）+ 跳表（保持分数顺序）；跳表是分层的链表，每层按顺序连着节点，越高的层节点越少；最多 32 层，每升一层的概率是 1/4；最底层有反向指针，可以倒着走 | `t_zset.c:25–26`、`:38–42`；`server.h:694–695`；`t_zset.c:250–260` | 已核 |
+| Z07 | 8.12 里跳表只作 ZUNION/ZINTER/ZDIFF 及其 STORE 变体的临时结构，skiplist 编码的有序集合不存进键空间。实测：STORE 的结果存成 listpack（`out:union` 4 个、`out:inter` 2 个、`out:diff` 1 个成员）或 btree（`out:big` 4099 个成员）；全键空间 `zset btree 4`、`zset listpack 7`，没有 skiplist | `t_zset.c:20–23`、`:3408–3412`；`out_11_zset.txt` | 已核 |
+| Z08 | 8.12 发布说明：「Substantial memory reduction for large sorted set with a new B+ tree encoding」 | `00-RELEASENOTES:25` | 已核（背景，不进成片） |
 
 ### 改
 
@@ -651,7 +683,7 @@ Redis 是一个进程，数据主要放在内存里（H01）。整个数据库�
 | N03 | 8.10 起的「compact hashes」（hash 模板）：字段名相同的哈希可共享一份字段名，`hash-min-template-entries` 缺省 0（关闭） | `redis.conf:2294–2319`；8.10 发布说明 L76「Compact hashes - a new hash encoding that reduces memory usage by storing hash field names just once for keys that share a schema」 |
 | N04 | Redis 8 的发行包附带查询引擎等模块（FT.SEARCH 可建二级索引）；本片的实验只用核心服务端，没有编译模块 | `00-RELEASENOTES`（FT.HYBRID 等条目）；`modules/` |
 | N05 | 主动过期：文档写「超过 25% 过期就再采样一轮」，8.12.0 源码常量 `ACTIVE_EXPIRE_CYCLE_ACCEPTABLE_STALE 10`；口径不一，旁白不讲比例 | H10 所引延迟文档；`expire.c:99` |
-| N06 | Redis 8.12 的主要变化（压缩位图、有序集合的 B+ 树编码 `OBJ_ENCODING_BTREE` 等）与本片无关 | `00-RELEASENOTES:16–40`；`object.h:81` |
+| N06 | Redis 8.12 的主要变化里，压缩位图等与本片无关；有序集合的 B+ 树编码进了成片（Z04–Z08） | `00-RELEASENOTES:16–40`；`object.h:81` |
 | N07 | 2009-03-11 antirez 在 HN 问下一个 beta 之前该选 GPL、LGPL 还是 BSD | https://news.ycombinator.com/item?id=512503 「Before the next beta I've to select a license among GPL, LGPL, and BSD.」 |
 | N08 | Hacker News 上第一个 Redis 帖子（2009-02-25，标题「Redis」）是用户 davidw 发的，不是 antirez | https://news.ycombinator.com/item?id=494649 （HN API：`by: davidw`） |
 | N09 | 默认端口 6379 在手机键盘上拼出 MERZ；原型已用 6379（H19） | https://news.ycombinator.com/item?id=35893871 （2023-05-10）「That's why the Redis port is MERZ on the phone keyboard.」 |
