@@ -59,7 +59,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "review",
-  "next": "本轮交审稿 review/script.zh.2cffc73c77efa752815eee2d149523ac2d06c1b7f22d3b7fcabc377166f18bfd.md（218 句旁白，预估 895.0 秒）已按独立复核修订并重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺",
+  "next": "本轮交审稿 review/script.zh.b777e82c81226f3548a5237142eefef02ac79d5e676c6b89b71fb4fc6bb46ff0.md（230 句旁白，预估 961.8 秒）已按策划者 2026-12-07 的要求改写（提及手机里的闪存、补软盘与光盘分发软件的历史、叙事按年代推进），主会话复核后重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -68,6 +68,7 @@
         "roles": [
           "取证",
           "文案初稿",
+          "文案改稿",
           "真实素材收集",
           "文案复核",
           "事实表同步"
