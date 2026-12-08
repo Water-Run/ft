@@ -72,13 +72,13 @@ scene('open', ({ root, s, c0 }) => {
   const tg2 = txt(card, 'c-paper', '?>', 1344, 580); tg2.style.font = '800 84px/1 "Mono"';
   wipe(card, tCard, { dir: 'l', d: 0.4 }); sfx('whoosh', tCard - 0.1, { g: 0.8 });
   vanish(world, tCard + 0.4);                                           // 卡盖满之后底下的场景不再画
-  wipe(k1, tCard + 0.45, { dir: 'l', d: 0.35 });
-  slam(ttl, tCard + 0.5, { from: 1.3, d: 0.4 }); sfx('thud', tCard + 0.5);
-  wipe(tagBox, tCard + 0.6, { dir: 't', d: 0.4 });
-  wipe(sub, tCard + 0.8, { dir: 'l', d: 0.4 }); sfx('pop', tCard + 0.8, { g: 0.6 });
-  wipe(tg1, tCard + 1.0, { dir: 'l', d: 0.3 });
-  bars.forEach((b, i) => fromTo(b, tCard + 1.15 + i * 0.12, { scaleX: 0 }, { scaleX: 1, transformOrigin: '0 50%', duration: 0.3, ease: 'power3.out' }));
-  wipe(tg2, tCard + 1.6, { dir: 'l', d: 0.3 }); sfx('tick', tCard + 1.6, { g: 0.6, p: 0.4 });
+  wipe(k1, tCard + 0.4, { dir: 'l', d: 0.35 });
+  slam(ttl, tCard + 0.45, { from: 1.3, d: 0.4 }); sfx('thud', tCard + 0.45);
+  wipe(sub, tCard + 0.55, { dir: 'l', d: 0.4 }); sfx('pop', tCard + 0.55, { g: 0.5 });   // 副标题紧跟片名：它是卡上最长的一行，要留够 3.7 秒
+  wipe(tagBox, tCard + 0.7, { dir: 't', d: 0.4 });
+  wipe(tg1, tCard + 0.95, { dir: 'l', d: 0.3 });
+  bars.forEach((b, i) => fromTo(b, tCard + 1.1 + i * 0.12, { scaleX: 0 }, { scaleX: 1, transformOrigin: '0 50%', duration: 0.3, ease: 'power3.out' }));
+  wipe(tg2, tCard + 1.5, { dir: 'l', d: 0.3 }); sfx('tick', tCard + 1.5, { g: 0.6, p: 0.4 });
   // 停留时整张卡极慢推近一次（合计 2.5%），收走前不回拉
   fromTo(card, tCard + 0.4, { scale: 1 }, { scale: 1.025, duration: tOut - tCard - 0.4, ease: 'none', transformOrigin: '50% 50%', immediateRender: false });
   wipeOut(card, tOut, { dir: 'r', d: 0.45 }); sfx('whoosh', tOut, { g: 0.7 });

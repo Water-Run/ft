@@ -36,7 +36,10 @@
     "duck_db": 7,
     "sfx_db": -9,
     "score": {
-      "lift_cue": "c2"
+      "lift_cue": "c2",
+      "peak_cue": "h6",
+      "hold_from": "h9b",
+      "hold_to": "h10"
     }
   },
   "check": {
@@ -85,8 +88,8 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "review",
-  "next": "文案第二稿已交（review/script.zh.f269912f4b760b44e8c8cd29a15ffb21661bac41e97610d58f114b3f978eb256.md；审片页 out/audition/index.html 已按新稿更新）：等策划者确认文案（review/NOTES.md）→ tts.js 配音并按实测时长重排时间线 → tools/music.py 按 C「<?php ?>」配乐 → 预览迭代",
+  "stage": "preview",
+  "next": "预览 r1 已交（out/zh/preview-r1.mp4）：等策划者看片意见——画面与运镜、配音与配乐听感（制作方只有数值自检与音频理解模型的评价，没有连续听过）、配乐电平；逐条处理后出预览 r2 或正式片",
   "credits": {
     "planner": "WaterRun",
     "models": [

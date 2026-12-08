@@ -2,11 +2,11 @@
   "schema": 1,
   "languages": {
     "zh": {
-      "status": "pending",
-      "content_sha256": "635fb921676612d19c6d069cae2a3092ec54f2295334e77027a63078394322a2",
+      "status": "approved",
+      "content_sha256": "f269912f4b760b44e8c8cd29a15ffb21661bac41e97610d58f114b3f978eb256",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2026-12-08T09:45:33+08:00",
+      "evidence": "review/NOTES.md「明确确认」：策划者 2026-12-08 在会话里看过第二稿全文、变更摘要与待决问题后回复「可以, 制作Preview吧」"
     }
   }
 }

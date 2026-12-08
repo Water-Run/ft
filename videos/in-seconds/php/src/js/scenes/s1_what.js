@@ -8,19 +8,31 @@ scene('what', ({ root, s, c0 }) => {
   txt(world, 'lab c-paper', '服务器', 100, 140);
   const name = txt(world, 'c-paper', 'index.php', 300, 142); name.style.font = '500 30px/1.2 "Mono"';
 
-  // w1：一个 PHP 块落在服务器里
-  const t1 = Q(T('w1', 'PHP')), tSrv = Q(T('w1', '服务器'));
-  const box = h('div', 'abs', world); px(box, 660, 330, 600, 310); box.dataset.name = 'PHP';
+  // w1：PHP 块落在服务器里 →「程序语言」标注 →「服务器上」把整块服务器框出来 →「运行」PHP 块亮一下。
+  // 这一句 4.3 秒，分句各有一个动作；只有 PHP 块和一条细线时画面有 3.8 秒不动（预览的像素静止检测查出来的）
+  const t1 = Q(T('w1', 'PHP')), tLang = Q(T('w1', '程序语言')), tSrv = Q(T('w1', '服务器')), tRun = Q(T('w1', '运行'));
+  const grp = h('div', 'abs', world); px(grp, 660, 330, 600, 440);
+  const box = h('div', 'abs', grp); px(box, 0, 0, 600, 310); box.dataset.name = 'PHP';
   blk(box, 'bg-php', 0, 0, 600, 310);
   const phpT = txt(box, 'c-ink', 'PHP', 84, 44); phpT.style.font = '900 210px/1 "Inter"'; phpT.style.letterSpacing = '-.04em';
   const ver = txt(box, 'c-ink', DATA.php, 438, 250); ver.style.font = '500 34px/1 "Mono"';
-  slam(box, t1, { from: 1.25, d: 0.45 }); sfx('thud', t1);
+  const plate = h('div', 'abs', grp); px(plate, 60, 336, 480, 104); plate.dataset.name = '程序语言';
+  blk(plate, 'bg-paper', 0, 0, 480, 104);
+  const plateT = txt(plate, 'c-ink', '程序语言', 104, 14); plateT.style.font = '900 68px/1.1 "Sans SC"';
+  slam(grp, t1, { from: 1.25, d: 0.45 }); sfx('thud', t1);
+  wipe(plate, tLang, { dir: 'l', d: 0.35 }); sfx('pop', tLang, { g: 0.6 });
+  const ov = svg('svg', { class: 'abs', width: 1920, height: VH, viewBox: '0 0 1920 968' }, world);
+  const rim = svg('path', { d: `M${SRV.x} ${SRV.y} H${SRV.x + SRV.w} V${SRV.y + SRV.h} H${SRV.x} Z`, fill: 'none', stroke: C.paper, 'stroke-width': 6 }, ov);
   const ul = blk(world, 'bg-paper', 100, 186, 104, 6);
+  draw(rim, tSrv, 0.4);
   fromTo(ul, tSrv, { scaleX: 0 }, { scaleX: 1, transformOrigin: '0 50%', duration: 0.4, ease: 'power3.out' }); sfx('tick', tSrv, { g: 0.7 });
+  fromTo(grp, tRun, { scale: 1 }, { keyframes: [{ scale: 1.06, duration: 0.16, ease: 'power2.out' }, { scale: 1, duration: 0.3, ease: 'power2.inOut' }], transformOrigin: '50% 50%', immediateRender: false });
+  sfx('pop', tRun, { g: 0.6 });
 
   // w2：index.php 的 14 行；HTML 部分先在，PHP 块随后刷出
   const t2 = Q(T('w2')), tH = Q(T('w2', 'HTML')), tP = Q(T('w2', 'PHP'));
-  wipeOut(box, t2 - 0.4, { dir: 'r', d: 0.3 });
+  wipeOut(grp, t2 - 0.4, { dir: 'r', d: 0.3 });
+  to(rim, t2 - 0.4, { autoAlpha: 0, duration: 0.25 });
   const F0 = fileStrip(world, FILE.x, FILE.y);
   wipe(F0.el, t2 - 0.1, { dir: 'l', d: 0.5 }); sfx('whoosh', t2 - 0.1, { g: 0.5 });
   wipe(name, t2 + 0.2, { dir: 'l', d: 0.3 });
@@ -53,7 +65,7 @@ scene('what', ({ root, s, c0 }) => {
   // w4：浏览器拿到的不是这个文件——右边是十行 HTML
   const t4 = Q(T('w4'));
   const notes = [bTop, bPhp, bBot, hLab, pLab, sLab, eLab, u1, u2, k1, k2];
-  notes.forEach((e) => exit(e, t4 - 0.3, { x: -60, d: 0.3 }));
+  notes.forEach((e) => exit(e, t4 - 0.15, { x: -60, d: 0.3 }));                // 标注退场推后：「开始标签」「结束标签」各要留够 2.3 秒
   const O0 = outStrip(world, OUT.x, OUT.y);
   wipe(O0.el, t4, { dir: 'r', d: 0.5 }); sfx('whoosh', t4, { g: 0.5, p: 0.3 });
   const c1 = txt(world, 't-g c-paper', `${DATA.source.length} 行 · ${DATA.bytes.source} 字节`, FILE.x, FILE.y + 14 * LH + 2 * FILE.pad + 14);
