@@ -20,8 +20,11 @@ scene('how', ({ root, s, c0 }) => {
   const B = browser(world, 120, 150, 1040, 700);
   B.url.textContent = 'example.com/index'; classAt(B.ext, 'on', 0);      // 与开场同一个网址
   const page = menuPage(B.page, 70, 46, DATA.requests[0]);
-  wipeOut(page, Q(T('h1')) - 0.2, { dir: 't', d: 0.3 });
-  const tReq = Q(T('h1', '请求'));
+  const tReq = Q(T('h1', '浏览器'));                                         // 问句之后：「浏览器向服务器要这个文件」
+  // 重放这次请求：页面先在（问「那它拿到的是什么？」时看到的就是它），发出请求前清空。
+  // 后面的 wipe() 在构建时会把元素设成隐藏，所以这里要在本场开始时显式设成可见。
+  set(page, s.start, { autoAlpha: 1, clipPath: 'inset(-30% -2% -30% -2%)' });
+  wipeOut(page, tReq - 0.3, { dir: 't', d: 0.3 });
   vanish(c1.el, 0); appear(c1.el, tReq);
   to(c1.el, tReq, { x: 370, duration: 0.5, ease: 'power2.out' }); sfx('pop', tReq, { g: 0.6 });   // 从浏览器背后滑到右缘外
 
@@ -35,9 +38,9 @@ scene('how', ({ root, s, c0 }) => {
   const ipT = txt(ip, 'c-ink', 'PHP 解释器', 32, 22); ipT.style.font = '900 44px/1.2 "Inter", "Sans SC"';
   const ipV = txt(ip, 'c-ink', DATA.php, 34, 82); ipV.style.font = '500 32px/1.2 "Mono"';
 
-  const tS = Tend('h1') + 0.1;
+  const tS = Q(T('h1', '要这个文件'));                                      // 请求在「要这个文件」时出发
   const tSuf = Q(T('h2', '.php')), tHand = Q(T('h2', '把它交给'));
-  const t2in = Q(T('h3')) - 0.1, tSuf2 = Q(T('h3', '.html')), tBack = Q(T('h3', '服务器'));
+  const t2in = Q(T('h3')) - 0.1, tSuf2 = Q(T('h3', '.html')), tBack = Q(T('h3', '就原样'));
   to(c1.el, tS, { x: 2264 - 830, duration: 1.3, ease: 'power2.inOut' });            // x 是绝对位移，基准位 830：1200 → 2264（服务器左缘）
   classAt(c1.ext, 'on', tSuf);
   wipe(readPhp, tSuf, { dir: 'l', d: 0.3 }); vanish(readPhp, tSuf2 - 0.25); sfx('pop', tSuf, { g: 0.6 });
@@ -56,7 +59,7 @@ scene('how', ({ root, s, c0 }) => {
   vanish(c2.el, tBack + 1.95);
   const backL = txt(world, 't-4 c-paper', '原样发回', SX + 1420, 690);
   const backN = txt(world, 't-g c-mist', `${DATA.static.file} 字节进，${DATA.static.body} 字节出`, SX + 1420, 748);
-  wipe(backL, tSuf2 + 0.5, { dir: 'l', d: 0.3 }); wipe(backN, tSuf2 + 0.7, { dir: 'l', d: 0.3 }); sfx('tick', tSuf2 + 0.5, { g: 0.6, p: 0.4 });   // 服务器读到后缀就给出结论
+  wipe(backL, tSuf2 + 0.1, { dir: 'l', d: 0.3 }); wipe(backN, tSuf2 + 0.3, { dir: 'l', d: 0.3 }); sfx('tick', tSuf2 + 0.1, { g: 0.6, p: 0.4 });   // 服务器读到后缀就给出结论；两条要留够 3.1 秒
 
   // ── 站 I：服务器里。解释器逐行读 index.php，写出输出 ──
   blk(world, 'bg-deep', IX + SRV.x, SRV.y, SRV.w, SRV.h);
@@ -90,7 +93,7 @@ scene('how', ({ root, s, c0 }) => {
   copyT.forEach((t) => sfx('tick', t, { g: 0.55, p: 0.3 }));
 
   // h6：读到 <?php，改成执行
-  const t6 = Q(T('h6')), tExec = Q(T('h6', '改成执行'));
+  const t6 = Q(T('h6')), tExec = Q(T('h6', '执行'));
   step(6, t6);
   keyed(mode).at(tExec, { html: '执行', cls: 'abs mode exec' }); sfx('blip', tExec, { g: 0.7 });
   const py = fy + lineY(6), ph = 7 * LH, frame = [
@@ -128,7 +131,7 @@ scene('how', ({ root, s, c0 }) => {
   });
 
   // h9：PHP 部分读完，输出十行 HTML
-  const t9 = Q(T('h9')), tEnd = Q(T('h9', '读完')), tCount = Q(T('h9', '得到'));
+  const t9 = Q(T('h9')), tCount = Q(T('h9', '得到')), tEnd = tCount - 0.25;      // 「读完」在句首：读头先走到最后一行，再说「得到」
   step(12, t9); step(13, tEnd);
   [cur, und, mode, ...frame].forEach((e) => vanish(e, tEnd + 0.6));
   keyed(outL).at(tCount, { html: `输出 · ${DATA.output.length} 行 · ${DATA.bytes.body} 字节` }); sfx('pop', tCount, { g: 0.6, p: 0.3 });
@@ -171,7 +174,7 @@ scene('how', ({ root, s, c0 }) => {
   [ovS, srv, srvL, readPhp, readHtml, ip, ipT, ipV, backL, backN].forEach((e) => vanish(e, tB - 0.1));
 
   // 镜头：跟着请求走。停留时只朝右极慢横移
-  const tI = Tend('h3') + 0.1;
+  const tI = Tend('h3') + 0.7;
   cam.track(s.start, { x: 957, y: 484, z: 1 }, [
     [s.start + 0.1, { x: 963 }, tS - s.start - 0.2, { ease: 'none', sfx: false }],
     [tS, { x: SX + 872 }, 1.0],

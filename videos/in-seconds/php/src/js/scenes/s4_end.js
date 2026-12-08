@@ -1,4 +1,4 @@
-// 一句结论：PHP 不去浏览器；它在服务器上把 HTML 算出来，发给浏览器。
+// 一句结论：PHP 不去浏览器；它在服务器上把 HTML 算出来，发给浏览器。那几行代码一直都在服务器上。
 scene('end', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
   const cam = makeCamera(world, 1920, VH);
@@ -42,6 +42,11 @@ scene('end', ({ root, s, c0 }) => {
   to(hc, tH + 0.35, { x: -780, duration: 0.7, ease: 'power2.inOut' }); sfx('whoosh', tH + 0.35, { g: 0.4, p: -0.3 });
   vanish(hc, tH + 1.05);
   wipe(page, tH + 1.0, { dir: 't', d: 0.5 }); sfx('chime', tH + 1.1, { g: 0.6, p: -0.4 });
+
+  // 那几行代码，一直都在：PHP 块再亮一下
+  const tC = Q(T('c2', '那几行代码'));
+  fromTo(phpB, tC, { scale: 1 }, { keyframes: [{ scale: 1.08, duration: 0.18, ease: 'power2.out' }, { scale: 1, duration: 0.35, ease: 'power2.inOut' }], transformOrigin: '50% 50%', immediateRender: false });
+  sfx('pop', tC, { g: 0.7, p: 0.3 });
 
   // 停留：朝右极慢横移
   const hold = s.end - s.start - 0.2, dx = Math.min(48, 2 * hold);

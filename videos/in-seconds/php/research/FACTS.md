@@ -23,7 +23,7 @@
 
 | 句号或位置 | 陈述 | 原始出处与定位 | 独立印证 | 适用版本、环境与截至日期 | 核查日期与状态 |
 |---|---|---|---|---|---|
-| o1 | 地址栏里的网址以 `.php` 结尾 | RFC 2606 第 3 节：example.com 保留给文档示例；实验实际请求 `http://127.0.0.1:8000/index.php`（`out_30_server.err`：`[200]: GET /index.php`） | — | 画面地址是示意，实验地址是本机 | 2026-12-07 已核 |
+| o1 | 打开的网址以 `.php` 结尾 | RFC 2606 第 3 节：example.com 保留给文档示例；实验实际请求 `http://127.0.0.1:8000/index.php`（`out_30_server.err`：`[200]: GET /index.php`） | — | 画面地址是示意，实验地址是本机 | 2026-12-07 已核 |
 | o2 | 页面正常显示 | `out_30_response.txt`：`HTTP/1.1 200 OK`、`Content-type: text/html; charset=UTF-8`；响应体 `out_30_body.html`（10 行，204 字节） | 命令行 `php index.php` 的输出与响应体逐字节相同（`out_50_compare.txt`：`body equals cli output: True`） | PHP 8.5.12 | 2026-12-07 已核 |
 | o2 | 查看源代码，找不到一行 PHP | `out_50_compare.txt`：`source <?php count: 1`、`body <?php count: 0` | — | 同上 | 2026-12-07 已核 |
 | o2 注解 | PHP 的全称是 PHP: Hypertext Preprocessor | php.net `introduction.php`：「PHP (recursive acronym for PHP: Hypertext Preprocessor) is a widely-used open source general-purpose scripting language…」 https://www.php.net/manual/en/introduction.php | — | 手册现行页面 | 2026-12-07 已核 |
@@ -35,28 +35,28 @@
 |---|---|---|---|---|---|
 | w1 | PHP 是一种程序语言，主要在服务器上运行 | php.net `introduction.php`：「PHP is a widely-used open source general-purpose scripting language that is especially suited for web development and can be embedded into HTML.」；同页 What can PHP do?：「PHP is mainly focused on server-side scripting」 | 实验：代码在服务器进程里执行，响应体里没有 PHP（`out_50_compare.txt`） | 旁白把「脚本语言」说成「程序语言」，并用「主要」限定服务器场景：PHP 也能在命令行运行（`out_20_cli.txt`） | 2026-12-07 已核 |
 | w1 画面 | 服务器里有一个文件 `index.php` | `research/lab/site/index.php` | — | — | 2026-12-07 已核 |
-| w2 | 一个 .php 文件里，HTML 和 PHP 代码写在一起 | php.net `language.basic-syntax.phpmode.php`：「Everything outside of a pair of opening and closing tags is ignored by the PHP parser which allows PHP files to have mixed content.」 https://www.php.net/manual/en/language.basic-syntax.phpmode.php | 实验：源文件 14 行，第 1–6、14 行是 HTML，第 7–13 行是 PHP（`out_50_compare.txt`） | PHP 8.5.12 | 2026-12-07 已核 |
+| w2 | `.php` 文件里，HTML 和 PHP 代码写在一起 | php.net `language.basic-syntax.phpmode.php`：「Everything outside of a pair of opening and closing tags is ignored by the PHP parser which allows PHP files to have mixed content.」 https://www.php.net/manual/en/language.basic-syntax.phpmode.php | 实验：源文件 14 行，第 1–6、14 行是 HTML，第 7–13 行是 PHP（`out_50_compare.txt`） | PHP 8.5.12 | 2026-12-07 已核 |
 | w2 注解 | HTML 是标记语言，浏览器直接显示 | MDN「HTML: Creating the content」：「HTML is a markup language consisting of a series of elements used to wrap (or enclose) text content to define its structure and cause it to behave in a certain way.」「This HTML will render as follows in a web browser」；MDN `/Web/HTML` 页面标题「HTML: HyperText Markup Language」 https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website/Creating_the_content | — | MDN 现行页面 | 2026-12-07 已核 |
-| w3 | 两种内容，用一对 PHP 标签隔开 | 同上 `language.basic-syntax.phpmode.php` | 实验：源文件里 `<?php` 与 `?>` 各 1 处（`out_50_compare.txt`） | PHP 8.5.12 | 2026-12-07 已核 |
+| w3 | HTML 与 PHP 代码之间，用一对 PHP 标签隔开 | 同上 `language.basic-syntax.phpmode.php` | 实验：源文件里 `<?php` 与 `?>` 各 1 处（`out_50_compare.txt`） | PHP 8.5.12 | 2026-12-07 已核 |
 | w3 注解 | `<?php` 是开始标签，`?>` 是结束标签 | 同上 `language.basic-syntax.phpmode.php` 的说明与示例 | — | 手册现行页面 | 2026-12-07 已核 |
-| w4 | 浏览器拿到的，不是这个文件 | `out_50_compare.txt`：源文件 14 行 278 字节，响应体 10 行 204 字节 | — | PHP 8.5.12 | 2026-12-07 已核 |
+| w4 | 浏览器拿到的并不是这个文件（文件里的 PHP 代码要在服务器上执行） | `out_50_compare.txt`：源文件 14 行 278 字节，响应体 10 行 204 字节 | — | PHP 8.5.12 | 2026-12-07 已核 |
 
 ### how
 
 | 句号或位置 | 陈述 | 原始出处与定位 | 独立印证 | 适用版本、环境与截至日期 | 核查日期与状态 |
 |---|---|---|---|---|---|
-| h1 | 浏览器发出请求，要这个文件 | `out_30_server.err`：`[200]: GET /index.php` | — | PHP 8.5.12 | 2026-12-07 已核 |
-| h2 | Web 服务器看到 .php 后缀，把它交给 PHP 解释器 | php.net `tutorial.firstpage.php`：「The server finds out that this file needs to be interpreted by PHP because you used the ".php" extension, which the server is configured to pass on to PHP.」 https://www.php.net/manual/en/tutorial.firstpage.php | 实验：响应头 `X-Powered-By: PHP/8.5.12`（`out_30_response.txt`） | 手册讲的是「服务器被配置成把 .php 交给 PHP」；片中的分拣是缺省配置的示意 | 2026-12-07 已核 |
+| h1 | 浏览器向服务器要这个文件 | `out_30_server.err`：`[200]: GET /index.php` | — | PHP 8.5.12 | 2026-12-07 已核 |
+| h2 | Web 服务器看到 .php 后缀，就把它交给 PHP 解释器 | php.net `tutorial.firstpage.php`：「The server finds out that this file needs to be interpreted by PHP because you used the ".php" extension, which the server is configured to pass on to PHP.」 https://www.php.net/manual/en/tutorial.firstpage.php | 实验：响应头 `X-Powered-By: PHP/8.5.12`（`out_30_response.txt`） | 手册讲的是「服务器被配置成把 .php 交给 PHP」；片中的分拣是缺省配置的示意 | 2026-12-07 已核 |
 | h2 注解 | 解释器是 PHP 8.5.12 | `out_00_env.txt` | — | PHP 8.5.12 | 2026-12-07 已核 |
-| h3 | 换成 .html 后缀，服务器会原样发回去 | 实验：`about.html` 143 字节，响应体 143 字节，SHA-256 相同（`out_32_static_compare.txt`） | php.net `features.commandline.webserver.php`：「the requested resource is returned as-is」「Standard MIME types are returned for files with extensions: … .htm, .html …」 https://www.php.net/manual/en/features.commandline.webserver.php | PHP 自带服务器；别的服务器可以把别的后缀也配置成交给 PHP，片中不展开 | 2026-12-07 已核 |
+| h3 | 后缀是 .html 时，服务器原样发回（旁白承接上一句的主语） | 实验：`about.html` 143 字节，响应体 143 字节，SHA-256 相同（`out_32_static_compare.txt`） | php.net `features.commandline.webserver.php`：「the requested resource is returned as-is」「Standard MIME types are returned for files with extensions: … .htm, .html …」 https://www.php.net/manual/en/features.commandline.webserver.php | PHP 自带服务器；别的服务器可以把别的后缀也配置成交给 PHP，片中不展开 | 2026-12-07 已核 |
 | h3 画面 | 143 字节进，143 字节出 | `out_32_static_compare.txt` | — | PHP 8.5.12 | 2026-12-07 已核 |
-| h4 | 解释器从上往下读 | 实验：响应体的行序与源文件一致（`out_30_body.html` 对照 `site/index.php`） | php.net `language.basic-syntax.phpmode.php`：标签之外的内容原样通过 | 「从上往下」是对顺序执行的通俗说法 | 2026-12-07 已核 |
+| h4 | 解释器拿到文件，从上往下读 | 实验：响应体的行序与源文件一致（`out_30_body.html` 对照 `site/index.php`） | php.net `language.basic-syntax.phpmode.php`：标签之外的内容原样通过 | 「从上往下」是对顺序执行的通俗说法 | 2026-12-07 已核 |
 | h5 | HTML 部分，原样抄进输出 | `out_50_compare.txt`；`tools/gen_data.py` 的断言 `output[:6] == source[:6]` | 同上手册 | PHP 8.5.12 | 2026-12-07 已核 |
-| h6 | 读到 PHP 标签，改成执行代码 | php.net `language.basic-syntax.phpmode.php` | 实验：响应体第 7–9 行是执行结果（`out_30_body.html`） | PHP 8.5.12 | 2026-12-07 已核 |
-| h7 | 第一句，连上数据库，取出三道菜 | 源文件第 8–9 行：`new PDO('sqlite:menu.db')`、`query('SELECT * FROM dishes')` | 实验 `out_10_seed.txt`：红烧肉 38、番茄炒蛋 18、清炒时蔬 12 | PHP 8.5.12 | 2026-12-07 已核 |
+| h6 | 读到 PHP 标签，就执行里面的代码 | php.net `language.basic-syntax.phpmode.php` | 实验：响应体第 7–9 行是执行结果（`out_30_body.html`） | PHP 8.5.12 | 2026-12-07 已核 |
+| h7 | 第一行代码先连上数据库，取出三道菜 | 源文件第 8–9 行：`new PDO('sqlite:menu.db')`、`query('SELECT * FROM dishes')` | 实验 `out_10_seed.txt`：红烧肉 38、番茄炒蛋 18、清炒时蔬 12 | PHP 8.5.12 | 2026-12-07 已核 |
 | h7 注解 | 数据库是 SQLite 文件 menu.db | 源文件第 8 行的 DSN `sqlite:menu.db`；`out_00_env.txt`：`PDO drivers: sqlite` | — | PHP 8.5.12 | 2026-12-07 已核 |
-| h8 | 把每道菜写成一个列表项 | 源文件第 10–12 行：`foreach … echo "<li>…</li>"` | `out_50_compare.txt`：`body li` 三行 | PHP 8.5.12 | 2026-12-07 已核 |
-| h9 | PHP 部分读完，得到十行 HTML | `out_50_compare.txt`：`body lines: 10`，204 字节 | — | PHP 8.5.12 | 2026-12-07 已核 |
+| h8 | 接着把每道菜写成一个列表项 | 源文件第 10–12 行：`foreach … echo "<li>…</li>"` | `out_50_compare.txt`：`body li` 三行 | PHP 8.5.12 | 2026-12-07 已核 |
+| h9 | 读完，得到十行 HTML | `out_50_compare.txt`：`body lines: 10`，204 字节 | — | PHP 8.5.12 | 2026-12-07 已核 |
 | h9b | 里面没有一行 PHP | `out_50_compare.txt`：`body <?php count: 0` | — | PHP 8.5.12 | 2026-12-07 已核 |
 | h10 | 这份 HTML 发回浏览器，浏览器把它画成页面 | `out_30_response.txt` | — | PHP 8.5.12 | 2026-12-07 已核 |
 
@@ -64,7 +64,7 @@
 
 | 句号或位置 | 陈述 | 原始出处与定位 | 独立印证 | 适用版本、环境与截至日期 | 核查日期与状态 |
 |---|---|---|---|---|---|
-| e1 | 每来一次请求，这段代码就重新执行一遍 | php.net `book.opcache.php`：「OPcache improves PHP performance by storing precompiled script bytecode in shared memory, thereby removing the need for PHP to load and parse scripts on each request.」 https://www.php.net/manual/en/book.opcache.php | 实验 `70_three_requests.ps1`：同一个服务器进程（PID 123528）处理三次请求，第三次响应反映第二次之后改过的数据（`out_70_times.txt`、`out_70_3.html`） | 旁白说的是「执行」；编译结果可以由 OPcache 缓存，所以不是每次都重新编译 | 2026-12-07 已核 |
+| e1 | 这样的过程，每来一次请求就重新来一遍（代码重新执行） | php.net `book.opcache.php`：「OPcache improves PHP performance by storing precompiled script bytecode in shared memory, thereby removing the need for PHP to load and parse scripts on each request.」 https://www.php.net/manual/en/book.opcache.php | 实验 `70_three_requests.ps1`：同一个服务器进程（PID 123528）处理三次请求，第三次响应反映第二次之后改过的数据（`out_70_times.txt`、`out_70_3.html`） | 旁白说的是整段过程重来一遍，包含代码重新执行；编译结果可以由 OPcache 缓存，所以不是每次都重新编译 | 2026-12-07 已核 |
 | e2 | 改一行代码，不用重启服务器 | 实验 `60_hot_update.ps1`：改 `index.php` 第 5 行后不重启，两次请求前后 PID 相同、`server exited: False`（`out_60_default_wait2500.txt`） | `out_70_times.txt`：三次请求全程 PID 123528 | PHP 8.5.12 缺省设置 | 2026-12-07 已核 |
 | e2 画面 | 改的是第 5 行：`<h1>今日菜单</h1>` → `<h1>今日菜单 · 午市</h1>` | `70_three_requests.ps1`、`60_hot_update.ps1` 里的 `$edited` | `out_70_2.html` | PHP 8.5.12 | 2026-12-07 已核 |
 | e2 画面 | 服务器进程号 123528 | `out_70_times.txt` | — | 本机这一次实验的进程号 | 2026-12-07 已核 |
@@ -77,7 +77,7 @@
 
 | 句号或位置 | 陈述 | 原始出处与定位 | 独立印证 | 适用版本、环境与截至日期 | 核查日期与状态 |
 |---|---|---|---|---|---|
-| c1、c2 | PHP 不在浏览器里画页面；它在服务器上，把 HTML 算出来 | 以上各章的出处汇总 | — | PHP 8.5.12 | 2026-12-07 已核 |
+| c1、c2 | PHP 不在浏览器里画页面；它在服务器上，把 HTML 算出来；那几行代码一直都在（服务器上） | 以上各章的出处汇总；`out_50_compare.txt`：源文件 `<?php` 1 处、响应体 0 处，源文件始终留在服务器上 | — | PHP 8.5.12 | 2026-12-07 已核 |
 
 ### 片尾与封面
 

@@ -13,6 +13,16 @@
     "zh": "+6%",
     "en": "+8%"
   },
+  "tts": {
+    "engine": "minimax",
+    "model": "speech-2.8-hd",
+    "voice": {
+      "zh": "Chinese (Mandarin)_Kind-hearted_Antie"
+    },
+    "speed": {
+      "zh": 1.25
+    }
+  },
   "asr_prompts": {
     "zh": "以下是普通话的讲解，介绍 PHP 与 HTML：PHP 在服务器上运行，浏览器只收到 HTML。"
   },
@@ -76,7 +86,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "review",
-  "next": "审片页已交（out/audition/index.html）：等策划者确认文案并选定配音音色与配乐方向（review/NOTES.md）→ tts.js 配音并按实测时长重排时间线 → tools/music.py 按选定方向配乐 → 预览迭代",
+  "next": "文案第二稿已交（review/script.zh.f269912f4b760b44e8c8cd29a15ffb21661bac41e97610d58f114b3f978eb256.md；审片页 out/audition/index.html 已按新稿更新）：等策划者确认文案（review/NOTES.md）→ tts.js 配音并按实测时长重排时间线 → tools/music.py 按 C「<?php ?>」配乐 → 预览迭代",
   "credits": {
     "planner": "WaterRun",
     "models": [
