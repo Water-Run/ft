@@ -35,10 +35,32 @@ scene('capi', ({ root, s, c0 }) => {
   const rgb = (hx) => [1, 3, 5].map((i) => parseInt(hx.slice(i, i + 2), 16));
   const mixc = (a, b, k) => { const x = rgb(a), y = rgb(b); return 'rgb(' + x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(',') + ')'; };
 
+  /* 高亮窗的规矩：一段至少亮 0.45 秒；同一元素的下一段，要么接着上一段，要么隔 0.6 秒以上。
+     挨得太近，条会灭一下又亮起来；亮得太短，条只亮一两帧 —— 两样都看着像闪。
+     窗口在登记时就理顺，画面仍然只由 t 决定。 */
+  const fixWin = (ws) => {
+    const v = ws.map((w) => [w[0], w[1] == null ? Infinity : w[1]]).filter((w) => w[1] > w[0]).sort((a, b) => a[0] - b[0]);
+    const out = [];
+    for (const w of v) {
+      const p = out[out.length - 1];
+      if (p && w[0] - p[1] < 0.6) { if (w[1] > p[1]) p[1] = w[1]; }
+      else out.push([w[0], w[1]]);
+    }
+    for (const p of out) if (p[1] - p[0] < 0.45) p[1] = p[0] + 0.45;
+    ws.length = 0;
+    for (const p of out) ws.push(p);
+    return ws;
+  };
   const ROWW = new Map();
   const barWin = (el, wins) => {
-    if (!ROWW.has(el)) { ROWW.set(el, []); el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
+    if (!ROWW.has(el)) {
+      ROWW.set(el, []);
+      el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild);
+      el._pgr = !el.classList.contains('disc');   /* 圆盘的条不接读入线 */
+      if (el._pgr) pgOf(el._bar);
+    }
     for (const w of wins) ROWW.get(el).push(w);
+    fixWin(ROWW.get(el));
     return el;
   };
   // 元素此刻的实际不透明度：把祖先链上的 opacity 乘起来。
@@ -47,11 +69,12 @@ scene('capi', ({ root, s, c0 }) => {
   // 深蓝底与白字必须同帧切换：条一旦半透明，白字压不住底；条退了字还没换，深蓝字又压深蓝底
   F((t) => {
     for (const [el, wins] of ROWW) {
-      let on = false;
-      for (const [a, e] of wins) if (t >= a && t < e) { on = true; break; }
-      if (on && visOf(el) < 0.6) on = false;
+      let on = false, a = 0, c = 0;
+      for (const [x, e] of wins) if (t >= x && t < e) { on = true; a = x; c = e; break; }
+      if (on && visOf(el) < BARGATE) on = false;
       el._bar.style.opacity = on ? '1' : '0';
       if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
+      if (on && el._pgr) pgLine(el._bar, t, a, c); else pgOff(el._bar);
     }
   });
 
@@ -61,7 +84,7 @@ scene('capi', ({ root, s, c0 }) => {
     for (const o of SOLID) {
       let on = false;
       for (const [a, b] of o.wins) if (t >= a && (b === Infinity || t < b)) { on = true; break; }
-      if (on && visOf(o.el) < 0.6) on = false;
+      if (on && visOf(o.el) < BARGATE) on = false;
       o.el.style.backgroundColor = on ? o.col : PAGE;
       if (o.bd) o.el.style.borderColor = on ? o.col : o.bd;
       if (o.tx) o.tx.style.color = on ? PAGE : o.fg;
@@ -114,6 +137,8 @@ scene('capi', ({ root, s, c0 }) => {
     // 旧的一段要先退干净：两段源码在同一处一起出现，行号与文件名会叠在一起
     if (curCode) { out(curCode.el, t - 0.4); out(curCode.tag, t - 0.4); }
     const c = code(world, { x: LX, y: BY, w: o.w || 1680, lines, kind: o.kind || 'c' });
+    // 上下留白收到 7px：最长的七行摘录块高 343 → 329，底 963 → 949（安全区下界 950）
+    c.el.style.padding = '7px 0';
     const st = o.stagger != null ? o.stagger : 0.22;
     c.rows.forEach((r, i) => oStep(r, t + 0.08 + i * st, 1, 0.01, 'out4'));
     wipe(c.el, t + 0.05, { dir: 'l', d: 0.45 });
@@ -122,10 +147,17 @@ scene('capi', ({ root, s, c0 }) => {
     curCode = { el: c.el, tag, rows: c.rows };
     return curCode;
   };
-  // 只把正在讲的那几行留在亮处，其余退淡：压暗 0.4 秒到 0.32，恢复 0.3 秒到 1（各记成 oStep 的一步）
+  // 只把正在讲的那几行留在亮处，其余退淡：压暗 0.4 秒到 DIMT，恢复 0.3 秒到 1（各记成 oStep 的一步）
+  // 刚亮起来的行又要压暗时，压暗要往后挪 0.6 秒：恢复与压暗挨得太近，这一行的亮度会
+  // 「亮到头又落回来」，合成色在两三帧里转一圈，看着像闪。
+  const lastOn = new WeakMap();
   const focus = (rows, keep, t) => rows.forEach((r, i) => {
-    if (keep.indexOf(i) >= 0) oStep(r, t, 1, 0.3, 'out4');
-    else oStep(r, t, 0.32, 0.4, 'out2');
+    if (keep.indexOf(i) >= 0) { oStep(r, t, 1, 0.3, 'out4'); lastOn.set(r, t); }
+    else {
+      const lo = lastOn.get(r);
+      const t0 = lo != null && t - lo < 0.6 ? lo + 0.6 : t;
+      oStep(r, t0, DIMT, 0.4, 'out2');
+    }
   });
   // 回显行仍走补间：每行只压暗一次，压暗与退场隔得远，不会叠上（tw-overlap.js 会盯住这一条）
   const dimmed = new WeakSet();
@@ -140,7 +172,9 @@ scene('capi', ({ root, s, c0 }) => {
 
   // ═══ a1：两个端点 ═══
   const t1 = T('a1');
-  const hostName = plate(LX + 20, PY + 16, 340, 60, 'lua.c', INK, [[t1 + 0.3, T('a5') - 0.4]], { size: 32, mono: true });
+  /* 牌宽收到 220（140–360）：右边留给来回传递的「Lua 值」值格（384–624），
+     值格原来停在 520–760，一半骑在宿主框右缘 700 上 */
+  const hostName = plate(LX + 20, PY + 16, 220, 60, 'lua.c', INK, [[t1 + 0.3, T('a5') - 0.4]], { size: 32, mono: true });
   const libFiles = ['lapi.c', 'lauxlib.c', 'lbaselib.c', 'lcorolib.c'].map((f, i) => {
     const at = t1 + (i < 2 ? 0.7 + i * 0.1 : 1.7 + (i - 2) * 0.1);
     return { e: plate(RX + 20, PY + 40 + i * 50, 300, 46, f, NAVY, [[at, t1 + 2.6]], { size: 30, mono: true }), at };
@@ -174,13 +208,13 @@ scene('capi', ({ root, s, c0 }) => {
   out(l1, t4 - 0.2); out(l2, t4 - 0.2);
   libFiles.forEach((o) => out(o.e, t4 - 0.4));
   to(w1, t4 - 0.2, { opacity: 0, duration: 0.3 }); to(w2, t4 - 0.2, { opacity: 0, duration: 0.3 });
-  const v1 = cell(world, { x: 520, y: 280, w: 240, h: 60, text: 'Lua 值', cls: 'solid' });
+  const v1 = cell(world, { x: 384, y: 280, w: 240, h: 60, text: 'Lua 值', cls: 'solid' });
   pop(v1, t4, { from: 1.2, g: 0.4 });
-  fromTo(v1, t4 + 0.5, { x: 0 }, { x: 790, duration: 1.15, ease: 'power2.inOut' });
+  fromTo(v1, t4 + 0.5, { x: 0 }, { x: 926, duration: 1.15, ease: 'power2.inOut' });   /* 384 → 1310：Lua 一侧 */
   const v2 = cell(world, { x: 1310, y: 350, w: 240, h: 60, text: 'Lua 值', cls: 'solid' });
   // 只淡入、不碰位移：横移由下面那条补间独自写（同一属性上两条补间会让画面依赖 seek 路径）
   fromTo(v2, t4 + 1.9, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, immediateRender: true });
-  fromTo(v2, t4 + 1.9, { x: 0 }, { x: -790, duration: 1.15, ease: 'power2.inOut' });
+  fromTo(v2, t4 + 1.9, { x: 0 }, { x: -926, duration: 1.15, ease: 'power2.inOut' });  /* 1310 → 384：宿主一侧 */
   out(v1, t4 + 1.75); out(v2, t4 + 3.15);
 
   // ═══ a5：C 的变量有固定类型，Lua 的变量没有 ═══
@@ -229,13 +263,15 @@ scene('capi', ({ root, s, c0 }) => {
   out(tvBox, t7 - 0.05, 0.35); out(tvCode.el, t7 - 0.05, 0.35);
   out(tvTag, t7 - 0.05, 0.3); out(tvWall, t7 - 0.05, 0.3); out(tvNote, t7 - 0.05, 0.3);
   const stackFrame = frame(world, { x: SX, y: 312, w: SW, h: 280, title: '虚拟栈' });
-  wipe(stackFrame, t7 + 0.1, { dir: 'l', d: 0.6 });
+  wipe(stackFrame, t7 + 0.4, { dir: 'l', d: 0.6 });        /* 旧的 TValue 代码块 t7+0.30 才退干净：标题等它退完再出，否则两者相交 */
   // 术语注解：墨蓝标题栏 + 一句定义（data-gloss 留在定义上）
-  const glF = frame(world, { x: SX, y: 112, w: 450, h: 172, cls: 'navy' });
+  // 术语注解框收进安全区：顶 170（原 112 越上界 58px），底 288，与虚拟栈框的标题（295）留 7px
+  const glF = frame(world, { x: SX, y: 170, w: 450, h: 118, cls: 'navy' });
   const glHead = h('div', 'head', glF, '虚拟栈');
-  glHead.style.height = '44px'; glHead.style.lineHeight = '44px'; glHead.style.fontSize = '30px';
-  const gl = gloss(glF, { x: 24, y: 70, w: 402, term: '虚拟栈', text: '' });
+  glHead.style.height = '40px'; glHead.style.lineHeight = '40px'; glHead.style.fontSize = '30px';
+  const gl = gloss(glF, { x: 24, y: 42, w: 402, term: '虚拟栈', text: '' });
   gl.innerHTML = esc('C API 交给宿主的一列值格，压入值，再按位置取出。');
+  gl.style.lineHeight = '1.3';   // 两行注解在 118px 的框里排得下（行高 39.2 → 36.4，字号仍是 28）
   fadeIn(glF, t7 + 0.35, { d: 0.5 });
   sfx('whoosh', t7 + 0.1, { g: 0.4 });
 
@@ -284,7 +320,7 @@ scene('capi', ({ root, s, c0 }) => {
   const tm = term(world, { x: LX + 4, y: PY + 80, w: 566, size: 30 });
   const echoRows = [];
   const echo = (text, t) => {
-    echoRows.forEach((r) => { if (!dimmed.has(r)) { dim(r, t, Infinity, 0.35); dimmed.add(r); } });
+    echoRows.forEach((r) => { if (!dimmed.has(r)) { dim(r, t, Infinity, DIMT); dimmed.add(r); } });
     const r = tm.out(text, t, 'small'); echoRows.push(r);
     barWin(r, [[t, t + 1.2]]);
     return r;
@@ -415,8 +451,8 @@ scene('capi', ({ root, s, c0 }) => {
   // 下标标签跟着各自的值格走
   to(p18a, t19, { y: slotY(0) - 436, duration: 0.5, ease: 'power2.inOut' });
   to(p18b, t19, { y: slotY(1) - 384, duration: 0.5, ease: 'power2.inOut' });
-  to(divider, t19, { opacity: 0, duration: 0.3 });
-  out(seg2, t19);
+  to(divider, t19 - 0.4, { opacity: 0, duration: 0.3 });      /* 值格换位前，「宿主的那段」与分隔线先收掉：否则 42 往上挪时会压过它们 */
+  out(seg2, t19 - 0.4, 0.3);
 
   // ═══ a20：负数下标从栈顶倒着数 ═══
   const t20 = T('a20');
@@ -535,7 +571,9 @@ scene('capi', ({ root, s, c0 }) => {
   const loadedBox = frame(world, { x: RX + 20, y: PY + 62, w: RW - 40, h: 150, cls: 'navy' });
   const loadedHead = h('div', 'head', loadedBox, 'package.loaded');
   loadedHead.style.height = '44px'; loadedHead.style.lineHeight = '44px'; loadedHead.style.fontSize = '28px';
-  const loadedName = plate(RX + 40, PY + 122, 250, 50, 'mymod', NAVY, [[t27 + 0.5, T('a28') - 0.1]], { size: 30, mono: true });
+  /* 实心段一直压到 T('a28')：原来提前 0.1 秒收掉，而 a28 的高亮条正好从 T('a28') 起亮，
+     中间那 0.1 秒里「mymod」既不在实心底色上、条也没亮，白字闪成深蓝又闪回白。 */
+  const loadedName = plate(RX + 40, PY + 122, 250, 50, 'mymod', NAVY, [[t27 + 0.5, T('a28')]], { size: 30, mono: true });
   const loadedArrow = txt(world, RX + 302, PY + 128, '→', 'lab navy');
   const loadedVal = plate(RX + 342, PY + 122, 200, 50, '模块', NAVY, [[t27 + 0.8, T('a29') - 0.2]], { size: 30 });
   wipe(loadedBox, t27 + 0.2, { dir: 'r', d: 0.45 });

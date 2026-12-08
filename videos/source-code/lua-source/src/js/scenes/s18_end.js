@@ -31,6 +31,16 @@ scene('end', ({ root, s, c0 }) => {
   };
   // 文字包进定位的 span：宿主自带普通文字时，深蓝垫条才压不住它
   const inner = (e, html) => h('span', 'v', e, html);
+  /* 讲一句话时在旁边放一块牌子：字先淡入，旁白念到这一段时整块压实心深蓝（此刻正在讲），念完退回白底。
+     条是整块出现、整块消失的（不做淡变），所以每一处都是一次几百像素宽的画面变化，静止门槛测得到。
+     牌子只在这几句旁边出现，说完就撤，不挡住后面的版面。 */
+  const capPlate = (x, y, w, hh, text, tIn, tOn, tOff, tOut) => {
+    const b = block(world, x, y, w, hh, text, { size: 30, color: NAVY, border: '2px solid ' + NAVY });
+    fadeIn(b.e, tIn, { d: 0.3 });
+    hl(b.e, tOn, tOff);
+    if (tOut != null) fadeOut(b.e, tOut, { d: 0.4 });
+    return b.e;
+  };
 
   /* 高亮：深蓝底与白字必须同帧切换。
      hl() 的淡入淡出会经过中间态：条半透明时白字压不住底；条退淡了、字还没换回深蓝，深蓝字又压深蓝底。
@@ -39,11 +49,31 @@ scene('end', ({ root, s, c0 }) => {
   /* 同一个块可以有几段亮起的时间（讲到它，后来又讲到它）：窗口攒在块身上，取并集。
      早先每次高亮都当成独立一条，后一次把前一次盖掉：六块名牌在 z19–z21 段一次也没亮过，
      画面只剩小字弹入，那 7 秒就被判成静止。 */
+  /* 高亮窗的规矩：一段至少亮 0.45 秒；同一元素的下一段，要么接着上一段，要么隔 0.6 秒以上。
+     挨得太近，条会灭一下又亮起来；亮得太短，条只亮一两帧 —— 两样都看着像闪。
+     窗口在登记时就理顺，画面仍然只由 t 决定。 */
+  const fixWin = (ws) => {
+    const v = ws.map((w) => [w[0], w[1] == null ? Infinity : w[1]]).filter((w) => w[1] > w[0]).sort((a, b) => a[0] - b[0]);
+    const out = [];
+    for (const w of v) {
+      const p = out[out.length - 1];
+      if (p && w[0] - p[1] < 0.6) { if (w[1] > p[1]) p[1] = w[1]; }
+      else out.push([w[0], w[1]]);
+    }
+    for (const p of out) if (p[1] - p[0] < 0.45) p[1] = p[0] + 0.45;
+    ws.length = 0;
+    for (const p of out) ws.push(p);
+    return ws;
+  };
   const HLW = new Map();
   const hl = (el, t0, t1 = Infinity) => {
     if (!el) return el;
-    if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
-    const w = HLW.get(el) || []; w.push([t0, t1]); HLW.set(el, w);
+    if (!el._bar) {
+      el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild);
+      el._pgr = !el.classList.contains('disc');   /* 圆盘的条不接读入线 */
+      if (el._pgr) pgOf(el._bar);
+    }
+    const w = HLW.get(el) || []; w.push([t0, t1]); fixWin(w); HLW.set(el, w);
     return el;
   };
   // 元素此刻的实际不透明度：把祖先链上的 opacity 乘起来
@@ -58,12 +88,16 @@ scene('end', ({ root, s, c0 }) => {
   const strip = h('div', 'abs', world); px(strip, X0, RAIL, XS, SH + 16);
   const rail = h('div', 'abs', strip); px(rail, 0, 0, XS, 2); rail.style.background = RULE;
   const so = overlay(strip);
-  for (let i = 0; i < 4; i++) path(so, 'M' + (i * 345 + SW + 6) + ',62 L' + ((i + 1) * 345 - 6) + ',62', 'navy', { w: 2.5 });
+  // 第三站要放下两个文件名（lparser.c lcode.c，28px 等宽字宽 286px）：300px 的框装不下，末字母压在框线上。
+  // 这一站的框向两侧各加宽 10px（站间空隙还剩 25px），文字在框里居中；两旁的箭头跟着缩短。
+  const WIDE = 20;
+  const sx = (i) => i * 345 - (i === 2 ? WIDE / 2 : 0), sw = (i) => SW + (i === 2 ? WIDE : 0);
+  for (let i = 0; i < 4; i++) path(so, 'M' + (sx(i) + sw(i) + 6) + ',62 L' + (sx(i + 1) - 6) + ',62', 'navy', { w: 2.5 });
   const stn = STN.map(([name, file], i) => {
-    const e = h('div', 'abs', strip); px(e, i * 345, 14, SW, SH);
+    const e = h('div', 'abs', strip); px(e, sx(i), 14, sw(i), SH);
     e.style.border = '2px solid ' + RULE; e.style.background = PAGE;
     const t = h('div', 'abs', e, '<span style="font-size:38px;color:' + NAVY + '">' + name + '</span><br><span style="font-family:\'Mono\',\'Sans SC\';font-size:28px;color:' + DIM + '">' + file + '</span>');
-    px(t, 22, 9); t.style.lineHeight = '1.18';
+    px(t, i === 2 ? 15 : 22, 9); t.style.lineHeight = '1.18';
     const sps = t.querySelectorAll('span'); e._nm = sps[0]; e._fl = sps[1];
     return e;
   });
@@ -94,7 +128,7 @@ scene('end', ({ root, s, c0 }) => {
   const CX = [120, 550, 980, 1410], CY = 420, CW = 390, CH = 350;
   const cards = CX.map((x) => { const w = h('div', 'abs', world); px(w, x, CY, CW, CH); const c = h('div', 'abs', w); px(c, 0, 0, CW, CH); c.style.border = '2px solid ' + RULE; return { w, c }; });
   const A = [T('z3') - 0.1, T('z5') - 0.1, T('z6') - 0.1, T('z7') - 0.1];
-  const KEYS = [[[0, 1], [A[1], 0.3]], [[0, 1], [A[0], 0.3], [A[1], 1], [A[2], 0.3]], [[0, 1], [A[0], 0.3], [A[2], 1], [A[3], 0.3]], [[0, 1], [A[0], 0.3], [A[3], 1]]];
+  const KEYS = [[[0, 1], [A[1], DIMT]], [[0, 1], [A[0], DIMT], [A[1], 1], [A[2], DIMT]], [[0, 1], [A[0], DIMT], [A[2], 1], [A[3], DIMT]], [[0, 1], [A[0], DIMT], [A[3], 1]]];
   cards.forEach((k, i) => F((t) => { k.c.style.opacity = ramp(KEYS[i], t).toFixed(3); }));
   const tC = T('z2') + 0.1, tG = T('z2', '好几处');
   cards.forEach((k, i) => fadeIn(k.w, tC + i * 0.12, { d: 0.4 }));
@@ -110,8 +144,11 @@ scene('end', ({ root, s, c0 }) => {
     const dA = mk(46, 'hollow'), dB = mk(214, 'hollow'), dS = mk(130, '');
     pop(dA, tG, { from: 1.15, g: 0.3 }); pop(dB, tG + 0.1, { from: 1.15, g: 0.3 });
     const tM = T('z3', '比较');
-    to(dA, tM, { x: 84, duration: 0.4, ease: 'power3.inOut' }); to(dB, tM, { x: -84, duration: 0.4, ease: 'power3.inOut' });
-    pop(dS, tM + 0.45, { from: 1.2, g: 0.45 }); fade(dA, tM + 0.45, 0.2); fade(dB, tM + 0.45, 0.2);
+    // 两个圆盘相向靠拢，只到「刚好相切」为止：再往里，两个 counter 的字就叠在一起了。
+    // 相切 → 两边同时退场 → 中间弹出驻留后的那一个。
+    to(dA, tM, { x: 19, duration: 0.4, ease: 'power3.inOut' }); to(dB, tM, { x: -19, duration: 0.4, ease: 'power3.inOut' });
+    fade(dA, tM + 0.42, 0.15); fade(dB, tM + 0.42, 0.15);
+    pop(dS, tM + 0.6, { from: 1.2, g: 0.45 });
     const u1 = block(c, 28, 236, 340, 56, '短字符串比较：只看指针', { size: 28, color: NAVY });
     fadeIn(u1.e, T('z3', '指针'), { d: 0.3 }); hl(u1.e, T('z3', '指针'), T('z4', '保留字') - 0.2, { d: 0.22, out: 0.3 });
     const tR = T('z4', '保留字');
@@ -143,8 +180,9 @@ scene('end', ({ root, s, c0 }) => {
     title(c, '表', T('z6') + 0.05);
     HUD.push([T('z6'), 'ltable.c']);
     const fr = h('div', 'abs', c); px(fr, 20, 78, 190, 152); fr.style.border = '2px solid ' + NAVY; fadeIn(fr, tG + 0.4, { d: 0.3 });
-    const cells = [[24, 84, '1'], [86, 84, '2'], [148, 84, '3'], [24, 138, '键'], [148, 138, '值']].map(([x, y, tx], i) => { const e = cell(c, { x, y, w: 60, h: 60, text: tx }); e.style.borderColor = NAVY; pop(e, tG + 0.4 + i * 0.07, { from: 1.15, g: 0.25 }); return e; });
-    const ka = wire(co, [86, 168], [146, 168], { color: 'navy', w: 2.5 }); wireIn(ka, T('z6', '记录'), 0.3);
+    // 两行之间留 4px：原来第二行 y=138 压住第一行的下边框 6px，中间那格的底线比两侧格子的顶线低 4px
+    const cells = [[24, 92, '1'], [86, 92, '2'], [148, 92, '3'], [24, 156, '键'], [148, 156, '值']].map(([x, y, tx], i) => { const e = cell(c, { x, y, w: 60, h: 60, text: tx }); e.style.borderColor = NAVY; pop(e, tG + 0.4 + i * 0.07, { from: 1.15, g: 0.25 }); return e; });
+    const ka = wire(co, [86, 186], [146, 186], { color: 'navy', w: 2.5 }); wireIn(ka, T('z6', '记录'), 0.3);
     const USES = ['数组', '记录', '全局表', '元表', '注册表'];
     const urows = USES.map((n, i) => block(c, 216, 78 + i * 54, 168, 54, n, { size: 28, color: NAVY }));
     USES.forEach((n, i) => fadeIn(urows[i].e, T('z6', n) - 0.05, { d: 0.3 }));
@@ -192,17 +230,19 @@ scene('end', ({ root, s, c0 }) => {
   }
   const tX1 = T('z10') - 0.3;
   cards.forEach((k, i) => fadeOut(k.w, tX1 + i * 0.04, { d: 0.3 }));
-  for (let i = 0; i < 5; i++) OPK[i].push([T('z10'), 0.4], [T('z13') - 0.3, 1]);       // 讲局部时路线带退淡
+  for (let i = 0; i < 5; i++) OPK[i].push([T('z10'), DIMT], [T('z13') - 0.3, 1]);       // 讲局部时路线带退淡
 
   // ── 第二段（z10–z12）：对外同样，对内换过 ──
-  const prog = (x, y) => {
-    const w = h('div', 'abs', world); px(w, x, y, 440, 470);
-    const f = h('div', 'abs frame navy', w); px(f, 0, 0, 440, 470); f.style.borderColor = RULE;
+  const prog = (x, y, hh = 470) => {
+    const w = h('div', 'abs', world); px(w, x, y, 440, hh);
+    const f = h('div', 'abs frame navy', w); px(f, 0, 0, 440, hh); f.style.borderColor = RULE;
     const head = h('div', 'head', f, 'counter.lua · ' + DATA.counter.src.length + ' 行');
-    head.style.fontSize = '26px';
+    head.style.fontSize = '28px';
+    // 28 行代码条按面板高度均分（行距随高度走）
+    const gapY = (hh - 84 - 9 - 10) / (DATA.counter.src.length - 1);
     DATA.counter.src.forEach((line, i) => {
       const ind = line.length - line.replace(/^ +/, '').length, len = line.length - ind;
-      const b = h('div', 'abs', w); px(b, 24 + ind * 7, 84 + i * 13.6, Math.min(392 - ind * 7, Math.max(22, len * 7)), 9); b.style.background = NAVY;
+      const b = h('div', 'abs', w); px(b, 24 + ind * 7, 84 + i * gapY, Math.min(392 - ind * 7, Math.max(22, len * 7)), 9); b.style.background = NAVY;
     });
     return w;
   };
@@ -242,7 +282,7 @@ scene('end', ({ root, s, c0 }) => {
   const c1 = lab(world, 672, 894, '分派：跳转表 或 switch', { size: 30 }), c2 = lab(world, 1160, 894, '错误处理：C++ 异常 或 longjmp', { size: 30 });
   wipe(cf, tK, { dir: 'l', d: 0.5 }); fadeIn(c1, tK + 0.3, { d: 0.3 }); fadeIn(c2, tK + 0.5, { d: 0.3 }); sfx('whoosh', tK, { g: 0.35 });
   HUD.push([tK, 'luaconf.h']);
-  [outLab, ...vcs, ...outs].forEach((e) => to(e, T('z12') - 0.1, { opacity: 0.3, duration: 0.4 }));
+  [outLab, ...vcs, ...outs].forEach((e) => to(e, T('z12') - 0.1, { opacity: DIMT, duration: 0.4 }));
   const tX2 = T('z13') - 0.45;
   [p2, outLab, inLab, ...vcs, ...outs, ...rows.flat(), eff.e, port.e, tl2, cf, c1, c2].forEach((e) => fadeOut(e, tX2, { d: 0.35 }));
 
@@ -300,7 +340,9 @@ scene('end', ({ root, s, c0 }) => {
   const numL = lab(numBox, 24 + 6 * 57.6 + 24, 64, '行 C', { size: 38 }); numL.style.color = PAGE; fadeIn(numL, t18b, { d: 0.3 }); sfx('thud', t18b, { g: 0.45 });
   fadeIn(numBox, t18, { d: 0.3 });
   run(T('z18') + 0.4, 1.6); sfx('drive', T('z18') + 0.4, { g: 0.3 });
-  [qTag, q, ...zh.map((z) => z.e), ch1.e, ch2.e, cA, cB].forEach((e) => to(e, T('z16') - 0.1, { opacity: 0.3, duration: 0.4 }));
+  // z18：数字数完时，旁边给一块牌子说明这个数连注释和空行一起数（数完到下一段之间原本没有画面变化）
+  capPlate(1240, 894, 560, 54, '连注释和空行一起数', t18, 3405.0, 3406.5, 3407.4);
+  [qTag, q, ...zh.map((z) => z.e), ch1.e, ch2.e, cA, cB].forEach((e) => to(e, T('z16') - 0.1, { opacity: DIMT, duration: 0.4 }));
   const tX3 = T('z19') - 0.3;
   [qTag, q, ...zh.map((z) => z.e), ch1.e, ch2.e, cA, cB, ...chips, src, files].forEach((e) => fadeOut(e, tX3, { d: 0.35 }));
   // 白字先退、深蓝条后走：条还半透明的时候，白字压不住底
@@ -379,54 +421,59 @@ scene('end', ({ root, s, c0 }) => {
   const tX4 = T('z24') - 0.4;
   blocks.forEach((w) => fade(w, tX4, 0.35)); [...more, br].forEach((e) => fadeOut(e, tX4, { d: 0.35 }));
   fadeOut(moreL.e, T('z24') + 0.7, { d: 0.4 });
-  for (let i = 0; i < 5; i++) OPK[i].push([T('z19') + 0.3, 0.4]);
+  for (let i = 0; i < 5; i++) OPK[i].push([T('z19') + 0.3, DIMT]);
 
   // ── 第五段（z24–z26）：从 main 读到 luaV_execute ──
   const t25 = T('z25'), tArr = t25 + 2.0, tX5 = T('z27') - 0.4, tRd = T('z24') + 0.15;
   const pass = (i) => { const f = (i * 345 + 150) / 1335; return t25 + 2.0 * (f < 0.5 ? Math.sqrt(f / 2) : 1 - Math.sqrt((1 - f) / 2)); };
   for (let i = 0; i < 5; i++) { if (i < 4) { OPK[i].push([pass(i), 1]); lit(i, pass(i), tX5 + 0.5); } else OPK[i].push([tX5, 1]); }
-  const rdA = block(world, 120, 340, 300, 64, 'lua.c · main', { size: 30, color: PAGE, border: '2px solid ' + INK });
+  // 这一段自上而下：两块入口牌（离路线带 24px）→ 阅读带 → 终端命令行 → 指令列表，层与层之间留 24px 以上
+  const RDY = 360, BARY = 455, TMY = 500, LSTY = 566;
+  const rdA = block(world, 120, RDY, 300, 64, 'lua.c · main', { size: 30, color: PAGE, border: '2px solid ' + INK });
   rdA.e.style.background = INK;
-  const rdB = block(world, 1420, 340, 300, 64, 'luaV_execute', { size: 30, color: PAGE, border: '2px solid ' + INK });
+  const rdB = block(world, 1420, RDY, 300, 64, 'luaV_execute', { size: 30, color: PAGE, border: '2px solid ' + INK });
   rdB.e.style.background = INK;
   fadeIn(rdA.e, tRd, { d: 0.35 }); to(rdA.e, T('z24', 'main'), { scale: 1.08, duration: 0.16, yoyo: true, repeat: 1 });
   fadeIn(rdB.e, tArr, { d: 0.35 });
-  // 从 main 读到 luaV_execute：一条深蓝带按 t 铺开（画面是 t 的纯函数）
-  const rdBar = h('div', 'abs', world); px(rdBar, 120, 409, 0, 30); rdBar.style.background = NAVY;
-  const rd = path(ovT, 'M0,0 L0,0', 'navy', { w: 5, arrow: false });
+  // 从 main 读到 luaV_execute：一条深蓝带按 t 铺开（画面是 t 的纯函数）；带头的箭头在开读之前不画
+  const rdBar = h('div', 'abs', world); px(rdBar, 120, BARY - 15, 0, 30); rdBar.style.background = NAVY;
+  const rd = path(ovT, 'M0,0', 'navy', { w: 5, arrow: false });
   F((t) => {
     const k = clamp((t - t25) / 2.0), ex = 120 + 1335 * k;
     rdBar.style.width = (1335 * k).toFixed(1) + 'px';
-    rd.setAttribute('d', 'M' + (ex - 28).toFixed(1) + ',396 L' + ex.toFixed(1) + ',424 L' + (ex - 28).toFixed(1) + ',452');
+    rd.setAttribute('d', t < t25 ? 'M0,0' : 'M' + (ex - 28).toFixed(1) + ',' + (BARY - 28) + ' L' + ex.toFixed(1) + ',' + BARY + ' L' + (ex - 28).toFixed(1) + ',' + (BARY + 28));
   });
   sfx('drive', t25, { g: 0.3 });
-  const dA = svg('circle', { cx: 120, cy: 424, r: 9, fill: NAVY }, ovT), dB = svg('circle', { cx: 1455, cy: 424, r: 9, fill: NAVY }, ovT);
+  const dA = svg('circle', { cx: 120, cy: BARY, r: 9, fill: NAVY }, ovT), dB = svg('circle', { cx: 1455, cy: BARY, r: 9, fill: NAVY }, ovT);
   fromTo(dA, T('z24') + 0.2, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, immediateRender: true });
   fromTo(dB, tArr, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, immediateRender: true });
   HUD.push([tRd, 'lua.c'], [tArr, 'lvm.c']);
   run(T('z24') + 0.2, 1.6); sfx('drive', T('z24') + 0.2, { g: 0.3 });
   const t26 = T('z26') + 0.1, tL = T('z26', 'luac') + 0.05;
-  const tm2 = term(world, { x: 120, y: 440, w: 900, size: 34 });
+  // z25：读带走到 luaV_execute 时，在带子下面加一块牌子（走到终点到下一句之间原本没有画面变化）
+  capPlate(1060, 600, 620, 80, '读到这里：luaV_execute', T('z25') + 0.2, 3434.2, 3436.1, 3437.9);
+  const tm2 = term(world, { x: 120, y: TMY, w: 900, size: 34 });
   const cmd = tm2.cmd('luac -l counter.lua', t26, { cps: 26, cursorUntil: tX5, sfxGain: 0.5 });
   appear(cmd.row, t26 - 0.05);
   const L5 = DATA.counter.listing[0].code.slice(0, 5);
   const fmt = (c) => String(c.pc).padStart(2) + '  [' + c.line + ']'.padEnd(4) + '  ' + c.op.padEnd(11) + c.args.padEnd(8) + (c.cmt ? '; ' + c.cmt : '');
-  const lst = code(world, { x: 120, y: 510, w: 900, lines: L5.map((c) => [null, fmt(c)]), kind: 'c', size: 30, ln: false });
+  const lst = code(world, { x: 120, y: LSTY, w: 900, lines: L5.map((c) => [null, fmt(c)]), kind: 'c', size: 30, ln: false });
   appear(lst.el, tL - 0.05); lst.rows.forEach((r, i) => appear(r, tL + i * 0.14)); sfx('tick', tL, { g: 0.35 });
-  const y2 = 510 + 14 + 2 * 45, y4 = 510 + 14 + 5 * 45, tB2 = T('z26', '指令');
-  const bk = path(ovT, 'M912,' + (y2 + 6) + ' L940,' + (y2 + 6) + ' L940,' + (y4 - 6) + ' L912,' + (y4 - 6), 'navy', { w: 2.5, arrow: false });
-  const cn = path(ovT, 'M940,' + ((y2 + y4) / 2) + ' L986,' + ((y2 + y4) / 2), 'navy', { w: 2.5, arrow: false });
+  const y2 = LSTY + 14 + 2 * 45, y4 = LSTY + 14 + 5 * 45, tB2 = T('z26', '指令');
+  // 括线画在高亮条右侧（条的右缘在 x=1020）：画在条上就是深蓝压深蓝，看不见；源码那一行也从条的右边起
+  const bk = path(ovT, 'M1022,' + (y2 + 6) + ' L1036,' + (y2 + 6) + ' L1036,' + (y4 - 6) + ' L1022,' + (y4 - 6), 'navy', { w: 2.5, arrow: false });
+  const cn = path(ovT, 'M1036,' + ((y2 + y4) / 2) + ' L1060,' + ((y2 + y4) / 2), 'navy', { w: 2.5, arrow: false });
   draw(bk, tB2, 0.4); draw(cn, tB2 + 0.35, 0.2); sfx('blip', tB2, { g: 0.3 });
-  const srcL = txt(world, 1000, (y2 + y4) / 2 - 19, DATA.counter.src[9], 'mono navy'); srcL.style.fontSize = '28px'; fadeIn(srcL, tB2 + 0.5, { d: 0.3 });
+  const srcL = txt(world, 1060, (y2 + y4) / 2 - 19, DATA.counter.src[9], 'mono navy'); srcL.style.fontSize = '28px'; fadeIn(srcL, tB2 + 0.5, { d: 0.3 });
   [2, 3, 4].forEach((i) => hl(lst.rows[i], tB2, Infinity, { d: 0.25 }));
   HUD.push([t26, 'luac.c']);
-  [rdA.e, rdB.e, rd, dA, dB, cmd.row, lst.el, bk, cn, srcL].forEach((e) => fade(e, tX5, 0.35));
+  [rdA.e, rdB.e, rdBar, rd, dA, dB, cmd.row, lst.el, bk, cn, srcL].forEach((e) => fade(e, tX5, 0.35));
 
   // ── 第六段（z27–z29）：每个解释器都要回答的三件事 ──
   const PX = [120, 680, 1240], PW = 560, PH = 340, PY = 420;
   const panels = PX.map((x) => { const w = h('div', 'abs frame', world); px(w, x, PY, PW, PH); w.style.border = '2px solid ' + RULE; w.style.background = PAGE; return w; });
   panels.forEach((w, i) => fadeIn(w, T('z27') + 0.1 + i * 0.12, { d: 0.4 })); sfx('whoosh', T('z27') + 0.1, { g: 0.4 });
-  for (let i = 0; i < 5; i++) OPK[i].push([T('z27') + 0.1, 0.4], [T('z30') - 0.1, 1]);
+  for (let i = 0; i < 5; i++) OPK[i].push([T('z27') + 0.1, DIMT], [T('z30') - 0.1, 1]);
   const topB = brk(world, { x: 120, y: 398, w: 1680, color: 'navy', drop: 12 }); fadeIn(topB, T('z27', '同样'), { d: 0.4 });
   const tP = [T('z28', '值怎样'), T('z28', '代码怎样'), T('z28', '内存怎样')];
   const headT = [T('z27') + 1.0, T('z27') + 2.2, T('z27') + 3.4];
@@ -438,10 +485,10 @@ scene('end', ({ root, s, c0 }) => {
   HUD.push([tP[0], 'lobject.c'], [tP[1], 'lvm.c'], [tP[2], 'lgc.c']);
   {
     // 值：一个 TValue 的 16 个字节 = 值 8 + 标签 1 + 填充 7
-    const p = panels[0], s1 = cell(p, { x: 40, y: 112, w: 236, h: 64, text: '40' }), s2 = cell(p, { x: 280, y: 112, w: 40, h: 64, text: '03' }), s3 = cell(p, { x: 324, y: 112, w: 206, h: 64, text: '', cls: 'pad' });
-    s1.style.borderColor = NAVY; s2.style.background = NAVY; s2.style.color = PAGE; s2.style.borderColor = NAVY; s2.style.fontSize = '24px'; s3.style.borderColor = RULE;
+    const p = panels[0], s1 = cell(p, { x: 40, y: 112, w: 236, h: 64, text: '40' }), s2 = cell(p, { x: 280, y: 112, w: 56, h: 64, text: '03' }), s3 = cell(p, { x: 340, y: 112, w: 190, h: 64, text: '', cls: 'pad' });
+    s1.style.borderColor = NAVY; s2.style.background = NAVY; s2.style.color = PAGE; s2.style.borderColor = NAVY; s2.style.fontSize = '28px'; s3.style.borderColor = RULE;
     [s1, s2, s3].forEach((e, i) => fadeIn(e, T('z27') + 0.6 + i * 0.08, { d: 0.25 }));
-    [lab(p, 144, 190, '值', { color: NAVY }), lab(p, 272, 190, '标签', { color: NAVY }), lab(p, 385, 190, '填充', { color: DIM })].forEach((e, i) => fadeIn(e, tP[0] + 0.1 + i * 0.08, { d: 0.25 }));
+    [lab(p, 144, 190, '值', { color: NAVY }), lab(p, 280, 190, '标签', { color: NAVY }), lab(p, 407, 190, '填充', { color: DIM })].forEach((e, i) => fadeIn(e, tP[0] + 0.1 + i * 0.08, { d: 0.25 }));
     hl(s1, tP[0] + 0.3, tP[0] + 2.4, { d: 0.22, out: 0.3 });
     hl(s2, tP[0] + 0.3, tP[0] + 2.4, { d: 0.22, out: 0.3 });
   }
@@ -461,7 +508,8 @@ scene('end', ({ root, s, c0 }) => {
     // 回收：一串堆对象里收走一个
     const p = panels[2], po = overlay(p);
     const d3 = [30, 210, 390].map((x) => disc(p, { x, y: 130, d: 150 }));
-    const l3 = [0, 1].map((i) => wire(po, [105 + i * 180, 205], [285 + i * 180, 205], { color: 'navy', w: 3 }));
+    // 箭头尖落在圆盘中心：圆盘不透明时被深蓝盖住，圆盘缩淡收回后就露出一个游离的箭头，所以不要箭头
+    const l3 = [0, 1].map((i) => wire(po, [105 + i * 180, 205], [285 + i * 180, 205], { color: 'navy', w: 3, arrow: false }));
     d3.forEach((e, i) => fadeIn(e, T('z27') + 0.8 + i * 0.06, { d: 0.25 }));
     l3.forEach((e, i) => wireIn(e, T('z27') + 0.9 + i * 0.12, 0.3));
     const tG3 = tP[2] + 0.5;
@@ -487,7 +535,10 @@ scene('end', ({ root, s, c0 }) => {
   fadeOut(nBox, tX6 + 0.2, { d: 0.3 });
 
   // ── 第七段（z30–z34）：标志、宿主、这条路再走一遍 ──
-  const S = 430, LX = 700, LY = 440;
+  // 三栏顶对齐在 y=362（路线带下沿 338 之下 24px）：左 = 那 28 行程序，中 = 宿主框里的标志，右 = 终端。
+  // 标志连同绕行的月亮（轨道半径 1.414 + 月亮半径 0.293 个单位）整个落在标题栏下面的框体里：S=380 时上下各留 20px。
+  const S = 380, FY = 362, FH = 548, PCX = 900, PCY = 668;
+  const LX = Math.round(PCX - 1.53851 / 2.98311 * S), LY = Math.round(PCY - 1.56889 / 2.98311 * S);
   const logo = h('div', 'abs', world); px(logo, LX, LY, S, S);
   const sv = svg('svg', { viewBox: DATA.logo.viewBox, width: S, height: S, style: 'display:block;overflow:visible' }, logo);
   for (const { tag, ...a } of DATA.logo.shapes) svg(tag, a, sv);
@@ -495,23 +546,27 @@ scene('end', ({ root, s, c0 }) => {
   const MR = Math.hypot(+DATA.logo.moon.cx, +DATA.logo.moon.cy), MA = Math.atan2(+DATA.logo.moon.cy, +DATA.logo.moon.cx), tMoon = T('z30', '月亮');
   F((t) => { const a = MA - Math.PI * 2 * Math.max(0, t - tMoon) / 9; moon.setAttribute('cx', (MR * Math.cos(a)).toFixed(4)); moon.setAttribute('cy', (MR * Math.sin(a)).toFixed(4)); });
   pop(logo, T('z30') + 0.05, { from: 1.2, g: 0.55 });
-  const host = h('div', 'abs frame', world); px(host, 640, 400, 520, 480); host.style.borderWidth = '4px';
-  const hostHead = h('div', 'head', host, 'lua.c');
-  fromTo(hostHead, T('z31', '宿主'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, immediateRender: true });
+  /* z30：旁白在说标志上的一颗月亮与一颗行星。
+     这一段原来只有月亮在动 —— 每帧挪两个像素，−48dB 的门槛量不出来，预检量到 3454.8 起连续三秒不动。
+     加一块牌子标出这个标志：字先淡入，旁白念到「月亮」时整块压实心深蓝，念完行星就退回白底。
+     条是整块出现、整块消失的（不做淡变），所以每一处都是一次面积够大的画面变化。 */
+  const z30Plate = block(world, 1200, 690, 560, 100, '标志：一颗月亮绕着一颗行星', { size: 30, color: NAVY, border: '2px solid ' + NAVY });
+  fadeIn(z30Plate.e, T('z30') + 0.15, { d: 0.3 });
+  hl(z30Plate.e, T('z30', '月亮'), T('z30') + 2.6, { d: 0.22, out: 0.3 });
+  const host = h('div', 'abs frame', world); px(host, 640, FY, 520, FH); host.style.borderWidth = '4px';
+  // 标题栏随框一起擦出来（不单独淡入：白字压在半透明的墨色栏上有几帧读不出）
+  const hostHead = h('div', 'head', host, '宿主程序 lua.c');
+  // z31：宿主框擦出来之后，在右下角给一块牌子说明宿主就是命令行程序 lua（框擦完到命令行敲完之间原本没有画面变化）
+  capPlate(1190, 878, 600, 64, '宿主：命令行程序 lua', T('z31', '宿主') - 0.2, 3458.6, 3460.5, 3462.0);
   wipe(host, T('z31', '宿主'), { dir: 'l', d: 0.6 }); sfx('whoosh', T('z31', '宿主'), { g: 0.4 });
-  const cH = block(world, 656, 340, 240, 56, '宿主', { size: 32, color: INK, border: '2px solid ' + INK });
-  fadeIn(cH.e, T('z31', '宿主') + 0.4, { d: 0.3 }); hl(cH.e, T('z31', '宿主') + 0.4, T('z31', 'lua') - 0.3, { d: 0.22, out: 0.3 });
-  const cL = block(world, 1004, 340, 240, 56, 'lua', { size: 32, color: INK, border: '2px solid ' + INK });
-  cL.sp.style.fontFamily = '"Mono", "Sans SC"';
-  fadeIn(cL.e, T('z31', 'lua'), { d: 0.3 }); hl(cL.e, T('z31', 'lua'), T('z32'), { d: 0.22, out: 0.3 });
   HUD.push([T('z31', 'lua'), 'lua.c']);
-  const tm3 = term(world, { x: 1220, y: 440, w: 580, size: 34 });
+  const tm3 = term(world, { x: 1220, y: FY, w: 580, size: 34 });
   const cmd3 = tm3.cmd('lua counter.lua', T('z31', 'lua') + 0.2, { cps: 26, cursorUntil: s.end, sfxGain: 0.5 });
   appear(cmd3.row, T('z31', 'lua') + 0.15);
   const R1 = T('z32') + 0.25, R2 = T('z33') + 0.25, R3 = T('z34') + 0.3;
   run(R1, 2.0); run(R2, 1.4); run(R3, 2.0);
   [R1, R2, R3].forEach((t) => sfx('drive', t, { g: 0.3 }));
-  const p3 = prog(120, 420); wipe(p3, T('z33') + 0.05, { dir: 'l', d: 0.5 });
+  const p3 = prog(120, FY, FH); wipe(p3, T('z33') + 0.05, { dir: 'l', d: 0.5 });
   // 下一次运行：同样的四行，一条一条打印出来（刚打印的那一行压实心深蓝底）
   const outT = [T('zT35') + 0.05, T('zT35') + 0.85, T('zT35') + 1.65, T('zT35') + 2.45];
   const out3 = DATA.counter.out.map((line, i) => { const r = tm3.out(line.replace(/\t/g, '    '), outT[i]); r.style.fontSize = '28px'; hl(r, outT[i], Infinity, { d: 0.22 }); return r; });
@@ -519,15 +574,16 @@ scene('end', ({ root, s, c0 }) => {
 
   // ── 收尾：整屏淡出，把画面交给片尾名单 ──
   const tOut = s.end - 0.4;
-  [strip, logo, host, hostHead, cH.e, cL.e, cmd3.row, p3, ...out3].forEach((e) => fadeOut(e, tOut, { d: 0.5 }));
+  [strip, logo, host, cmd3.row, p3, ...out3].forEach((e) => fadeOut(e, tOut, { d: 0.5 }));
 
   F((t) => {
     for (const [el, ws] of HLW) {
-      let on = false;
-      for (const [a, b] of ws) if (t >= a && t < b) { on = true; break; }
-      on = on && visOf(el) >= 0.85;
+      let on = false, a = 0, c = 0;
+      for (const [x, b] of ws) if (t >= x && t < b) { on = true; a = x; c = b; break; }
+      on = on && visOf(el) >= BARGATE;
       el._bar.style.opacity = on ? '1' : '0';
       if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
+      if (on && el._pgr) pgLine(el._bar, t, a, c); else pgOff(el._bar);
     }
   });
 

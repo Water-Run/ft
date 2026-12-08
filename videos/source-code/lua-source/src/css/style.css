@@ -8,7 +8,7 @@
    字号：正文 38px 起，注解 28px 起；全片不用 28px 以下的字。 */
 :root {
   --page: #FFFFFF; --sheet: #F8F8F8; --navy: #000080; --ink: #000000; --hl: #D0D0FF; --red: #FF0000;
-  --rule: #CCCCCC; --orbit: #808080; --dim: #5A5A5A; --faint: #707070;
+  --rule: #CCCCCC; --orbit: #808080; --dim: #5A5A5A;   /* 次要文字只有一档灰 */
   --M: 120px;
 }
 body { font-family: "Inter", "Sans SC"; color: var(--ink); }
@@ -28,7 +28,7 @@ body { font-family: "Inter", "Sans SC"; color: var(--ink); }
 .navy { color: var(--navy); }
 .ink { color: var(--ink); }
 .dim { color: var(--dim); }
-.faint { color: var(--faint); }
+.faint { color: var(--dim); }
 .red { color: var(--red); }
 .b { font-weight: 700; }
 svg.mark { flex: none; display: block; }
@@ -49,10 +49,10 @@ svg.mark { flex: none; display: block; }
 .chapter .part { position: absolute; left: 120px; top: 232px; font: 400 36px/1 "Inter", "Sans SC"; color: var(--dim); }
 .chapter .no { position: absolute; left: 110px; top: 280px; font: 400 230px/1 "Mono", "Sans SC"; color: var(--navy); letter-spacing: -0.04em; }
 .chapter .ti { position: absolute; left: 120px; top: 566px; display: flex; align-items: center; gap: 30px; font: 400 112px/1.1 "Inter", "Sans SC"; color: var(--navy); }
-.chapter .files { position: absolute; left: 960px; top: 236px; width: 860px; }
+.chapter .files { position: absolute; left: 940px; top: 236px; width: 860px; }
 .chapter .fgroup { font: 400 28px/1 "Inter", "Sans SC"; color: var(--dim); margin: 0 0 14px; }
 .chapter .frow { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 34px; }
-.chapter .fitem { display: flex; align-items: center; gap: 12px; width: 200px; font: 400 28px/1 "Mono", "Sans SC"; color: var(--faint); }
+.chapter .fitem { display: flex; align-items: center; gap: 12px; width: 200px; font: 400 28px/1 "Mono", "Sans SC"; color: var(--dim); }
 .chapter .fitem i { flex: none; width: 20px; height: 12px; background: var(--rule); }
 .chapter .fitem.on { color: var(--page); font-weight: 700; background: var(--navy); padding: 10px 0; }
 .chapter .fitem.on i { background: var(--page); }
@@ -60,16 +60,20 @@ svg.mark { flex: none; display: block; }
 /* ── 代码：Lua 源码蓝字压页底灰，C 源码黑字压白底；左侧色条标明是哪一侧；正在讲的行用淡紫 ── */
 .code { font: 400 30px/1.5 "Mono", "Sans SC"; white-space: pre; padding: 14px 0; }
 .code .row { display: block; position: relative; padding: 0 22px 0 18px; }
-.code .ln { position: relative; color: var(--faint); display: inline-block; width: 2.4em; text-align: right; margin-right: 1em; }
+.code .ln { position: relative; color: var(--dim); display: inline-block; width: 2.4em; text-align: right; margin-right: 1em; }
 .code .tx { position: relative; }
 .code.lua { color: var(--navy); background: var(--sheet); border-left: 4px solid var(--navy); }
 .code.cside { color: var(--ink); background: var(--page); border-left: 4px solid var(--ink); }
-.code .cm { color: var(--faint); }
+.code .cm { color: var(--dim); }
+/* 代码着色：关键字与词汇名加粗，字符串与数字一档深蓝灰（白底 6.9:1），注释灰。
+   正在讲的那一行上 .hlon span 一律转白，着色让位给「实心深蓝底 + 白字」 */
+.code .tx .kw { font-weight: 700; }
+.code .tx .st { color: #4A5A7A; }
 
 /* ── 终端：不画窗框；命令比回显大一级、回显变淡 ── */
 .term { font: 500 40px/1.5 "Mono", "Sans SC"; white-space: pre; }
 .term .cmd { color: var(--ink); }
-.term .pr { color: var(--faint); }
+.term .pr { color: var(--dim); }
 .term .out { position: relative; color: var(--dim); font-size: 34px; font-weight: 400; }
 .term .out .v, .term .cmd .v { position: relative; }
 .term .small { font-size: 30px; }
@@ -77,19 +81,26 @@ svg.mark { flex: none; display: block; }
 /* ── 值格、堆对象、栈格编号 ── */
 /* 高亮条：垫在文字下面的一层实心深蓝（「此刻正在讲」），亮起与退回都由 hl() 补间；
    文字在条亮到一半时反白（.hlon，由 hl() / bandOn() 按 t 加摘），浅紫只留给「已经讲过 / 相关」 */
-.bar { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--navy); opacity: 0; }
+.bar { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--navy); opacity: 0; overflow: hidden; }
+/* 读入线：条底边一条 3px 的白线，随高亮窗单调地从左推到右（不循环、不回头）；圆盘的条不接（会被圆角裁成底部一小段） */
+.pg { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--page); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
 /* 只改文字（span）的颜色，不改元素自身：元素上原有的 color 补间（GSAP 用元素当时的计算色作起点）不受影响，
    倒着跳播时不会把白字留在白底上；元素自己没有子元素（文字直接写在它里面）时才改它自己 */
 .hlon span { color: var(--page) !important; }
 .hlon:not(:has(> *)) { color: var(--page) !important; }
 .hlon .cm { color: #B8B8E0 !important; }
+/* 高亮的是一张卡片时，卡片里的值格 / 圆盘有自己的底色：它们的字不能跟着反白（否则白字压在自己的白底上） */
+.hlon .cell:not(.hlon) .v, .hlon .disc:not(.hlon) .v { color: inherit !important; }
+/* 高亮的是圆盘时，条也要是圆的：方条会把圆盘的形状盖成一个方块 */
+.disc > .bar { border-radius: 50%; }
 .cell { position: absolute; border: 2px solid var(--ink); background: var(--page); display: flex; align-items: center; justify-content: center;
   font: 500 32px/1 "Mono", "Sans SC"; color: var(--navy); white-space: pre; }
 .cell .v, .disc .v, .abs > .v { position: relative; }
-.cell.empty { border-color: var(--rule); color: var(--faint); }
+.vplate:empty { background-color: transparent !important; }   /* 字撤掉时，包住字的底板跟着没 */
+.cell.empty { border-color: var(--rule); color: var(--dim); }
 .cell.c { color: var(--ink); }
 .cell.solid { background: var(--navy); color: var(--page); border-color: var(--navy); }
-.slotno { position: absolute; font: 400 28px/1.2 "Mono", "Sans SC"; color: var(--faint); }
+.slotno { position: absolute; font: 400 28px/1.2 "Mono", "Sans SC"; color: var(--dim); }
 .disc { position: absolute; border-radius: 50%; background: var(--navy); color: var(--page); display: flex; align-items: center; justify-content: center;
   font: 500 30px/1.15 "Inter", "Sans SC"; text-align: center; white-space: normal; }
 .disc.c { background: var(--ink); }
@@ -98,7 +109,7 @@ svg.mark { flex: none; display: block; }
 /* ── 注解、标签、框 ── */
 .gloss { font: 400 28px/1.4 "Inter", "Sans SC"; color: var(--dim); border-left: 3px solid var(--navy); padding-left: 16px; white-space: normal; }
 .gloss b { color: var(--navy); font-weight: 700; }
-.lab { font: 500 28px/1.2 "Mono", "Sans SC"; color: var(--faint); white-space: pre; }
+.lab { font: 500 28px/1.2 "Mono", "Sans SC"; color: var(--dim); white-space: pre; }
 .lab.navy { color: var(--navy); }
 .lab.ink { color: var(--ink); }
 .frame { position: absolute; border: 2px solid var(--ink); }
@@ -115,7 +126,7 @@ svg.mark { flex: none; display: block; }
 
 /* ── 开场用的小部件：宿主框上的标签、版本号、版本矩阵里的勾选格、文件块 ── */
 .chip { position: absolute; border: 2px solid var(--ink); background: var(--page); padding: 6px 22px; font: 500 32px/1.2 "Inter", "Sans SC"; color: var(--ink); }
-.vtag { position: absolute; width: 84px; height: 44px; border: 2px solid var(--rule); background: var(--page); color: var(--faint); font: 500 24px/40px "Mono", "Sans SC"; text-align: center; }
+.vtag { position: absolute; width: 96px; height: 44px; border: 2px solid var(--rule); background: var(--page); color: var(--dim); font: 500 28px/40px "Mono", "Sans SC"; text-align: center; }
 .tick { position: absolute; width: 22px; height: 22px; border: 2px solid var(--rule); background: var(--page); }
 .blk { position: absolute; width: 40px; height: 22px; background: var(--ink); }
 .blk.h { background: var(--page); border: 2px solid var(--ink); }

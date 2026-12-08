@@ -8,7 +8,7 @@ scene('coro', ({ root, s, c0 }) => {
   const { world, cam } = stage(root);
   const ov = overlay(world);
   const V = DATA.chapters.coro;
-  const PAGE = '#FFFFFF', HL = '#D0D0FF', SHEET = '#F8F8F8', GREY = '#505050';
+  const PAGE = '#FFFFFF', HL = '#D0D0FF', SHEET = '#F8F8F8', GREY = '#5A5A5A';
   const T0 = c0 + 0.75;                 // 章节卡收走以后再放字
 
   // ── 工具：透明度、底色、位置与文字都由 t 直接算出（不叠补间，正放倒放一致）──
@@ -23,6 +23,17 @@ scene('coro', ({ root, s, c0 }) => {
   });
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const mixc = (a, b, k) => { const x = rgb(a), y = rgb(b); return 'rgb(' + x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(',') + ')'; };
+  /* 相接的两段窗口并成一段。
+     实心底色取「进场曲线」与「退场曲线」的较小值：前一段退场（0.3 秒）与后一段进场（0.25 秒）叠在一起时，
+     中间那一点会掉到白底再回到深蓝 —— 标题栏白一下又变深蓝，看着像闪。
+     把相接的窗口并成一段：语义没变（本来就是连续的一段），画面也不再掉下去。窗口表变了才重新并一次。 */
+  const mergeWin = (wins) => {
+    const v = wins.map((w) => [w[0], w[1] == null ? Infinity : w[1]]).filter((w) => w[1] > w[0]).sort((a, b) => a[0] - b[0]);
+    const out = [];
+    for (const w of v) { const p = out[out.length - 1]; if (p && w[0] <= p[1]) { if (w[1] > p[1]) p[1] = w[1]; } else out.push([w[0], w[1]]); }
+    return out;
+  };
+  const merged = (o, src) => { if (o._mn !== src.length) { o._mn = src.length; o._mv = mergeWin(src); } return o._mv; };
   const LITE = new Map();
   const lite = (els, t0, t1 = Infinity, base = PAGE) => {
     for (const e of [].concat(els)) {
@@ -34,9 +45,9 @@ scene('coro', ({ root, s, c0 }) => {
   F((t) => {
     for (const [e, o] of LITE) {
       let k = 0;
-      for (const v of o.ivs) {
-        if (t <= v.t0) continue;
-        const a = Math.min(1, (t - v.t0) / 0.25), b = (v.t1 === Infinity || t <= v.t1) ? 1 : Math.max(0, 1 - (t - v.t1) / 0.35);
+      for (const v of merged(o, o.ivs.map((x) => [x.t0, x.t1]))) {
+        if (t <= v[0]) continue;
+        const a = Math.min(1, (t - v[0]) / 0.25), b = (v[1] === Infinity || t <= v[1]) ? 1 : Math.max(0, 1 - (t - v[1]) / 0.35);
         k = Math.max(k, Math.min(1 - (1 - a) * (1 - a), b * b));
       }
       e.style.backgroundColor = k <= 0 ? o.base : mixc(o.base, HL, k);
@@ -83,7 +94,7 @@ scene('coro', ({ root, s, c0 }) => {
       to(p, t + 0.7, { opacity: 0, duration: 0.4 });
     }
   };
-  const ctrlLab = lab(world, 1632, 442, '控制');
+  const ctrlLab = lab(world, 1638, 442, '控制');
   op(ctrlLab, 0, 0); op(ctrlLab, T0, 1, 0.3);
 
   // ═══ 两块面板 ═══
@@ -93,7 +104,7 @@ scene('coro', ({ root, s, c0 }) => {
   F((t) => {
     for (const o of SOLID) {
       let k = 0;
-      for (const [a, b] of o.wins) {
+      for (const [a, b] of merged(o, o.wins)) {
         if (t <= a) continue;
         const u = Math.min(1, (t - a) / 0.25);
         const v = (b === Infinity || t <= b) ? 1 : Math.max(0, 1 - (t - b) / 0.3);
@@ -222,7 +233,7 @@ scene('coro', ({ root, s, c0 }) => {
     srt: { f: 'ltablib.c', k: 'c', rows: [[279, '    lua_pushvalue(L, 2);    /* push function */'], [280, '    lua_pushvalue(L, a-1);  /* -1 to compensate function */'], [281, '    lua_pushvalue(L, b-2);  /* -2 to compensate function and \'a\' */'], [282, '    lua_call(L, 2, 1);      /* call function */'], [283, '    res = lua_toboolean(L, -1);  /* get result */']] },
     pcl: { f: 'lbaselib.c', k: 'c', rows: [[477, '  luaL_checkany(L, 1);'], [478, '  lua_pushboolean(L, 1);  /* first result if no errors */'], [479, '  lua_insert(L, 1);  /* put it in place */'], [480, '  status = lua_pcallk(L, lua_gettop(L) - 2, LUA_MULTRET, 0, 0, finishpcall);'], [481, '  return finishpcall(L, status, 0);']] },
     stt2: { f: 'lstate.h', k: 'c', rows: [[290, '  struct global_State *l_G;'], [291, '  CallInfo *ci;  /* call info for current function */'], [292, '  StkIdRel stack_last;  /* end of stack (last element + 1) */'], [293, '  StkIdRel stack;  /* stack base */'], [294, '  UpVal *openupval;  /* list of open upvalues in this stack */']] },
-    glb: { f: 'lstate.h', k: 'c', rows: [[331, '  l_mem GCdebt;  /* bytes counted but not yet allocated */'], [332, '  l_mem GCmarked;  /* number of objects marked in a GC cycle */'], [333, '  l_mem GCmajorminor;  /* auxiliary counter to control major-minor shifts */'], [334, '  stringtable strt;  /* hash table for strings */'], [335, '  TValue l_registry;']] },
+    glb: { f: 'lstate.h', k: 'c', rows: [[332, '  l_mem GCmarked;  /* number of objects marked in a GC cycle */'], [334, '  stringtable strt;  /* hash table for strings */'], [335, '  TValue l_registry;']] },
     rs2: { f: 'ldo.c', k: 'c', rows: [[984, '  luai_userstateresume(L, nargs);'], [985, '  api_checkpop(L, (L->status == LUA_OK) ? nargs + 1 : nargs);'], [986, '  status = luaD_rawrunprotected(L, resume, &nargs);'], [987, '   /* continue running after recoverable errors */'], [988, '  status = precover(L, status);']] },
     jp: { f: 'ldo.c', k: 'c', rows: [[162, '  lua_longjmp lj;'], [163, '  lj.status = LUA_OK;'], [164, '  lj.previous = L->errorJmp;  /* chain new error handler */'], [165, '  L->errorJmp = &lj;'], [166, "  LUAI_TRY(L, &lj, f, ud);  /* call 'f' catching errors */"]] },
     yk: { f: 'ldo.c', k: 'c', rows: [[1021, '  L->status = LUA_YIELD;'], [1022, '  ci->u2.nyield = nresults;  /* save number of results */'], [1023, '  if (isLua(ci)) {  /* inside a hook? */']] },
@@ -239,43 +250,64 @@ scene('coro', ({ root, s, c0 }) => {
     const e = EX[k];
     const b = code(world, { x: 120, y: 186, w: 1680, lines: e.rows, kind: e.k, size: 30 });
     b.rows.forEach((r) => { r.firstChild.style.color = GREY; });
-    b.el.querySelectorAll('.cm').forEach((e) => { e.style.color = '#4A4A4A'; });
+    b.el.querySelectorAll('.cm').forEach((e) => { e.style.color = '#5A5A5A'; });
     op(b.el, 0, 0);
-    b.rows.forEach((r) => op(r, 0, 0.45));
+    b.rows.forEach((r) => op(r, 0, DIMT));
     BAND[k] = b;
   }
   let CURB = null;
   const band = (k, tIn) => {
-    if (CURB && CURB !== k) op(BAND[CURB].el, tIn - 0.15, 0, 0.15);
+    // 退场要 0.4 秒：退得太快，宿主累计不透明度会一下子跌破 BARGATE，条在半路被掐掉，
+    // 那行字从白字（压深蓝条）一下变回黑字，合成色在两三帧里转一圈，看着像闪。
+    if (CURB && CURB !== k) op(BAND[CURB].el, tIn - 0.4, 0, 0.4);
     CURB = k;
     op(BAND[k].el, tIn, 1, 0.35);
     hudFile(tIn, EX[k].f);
   };
   // 讲到哪里亮到哪里：一行一个深蓝带（同一行可以有多个时间窗，都由 t 直接算），其余行退淡
   const ROWW = new Map();
+  /* 高亮窗的规矩：一段至少亮 0.45 秒；同一元素的下一段，要么接着上一段，要么隔 0.6 秒以上。
+     挨得太近，条会灭一下又亮起来；亮得太短，条只亮一两帧 —— 两样都看着像闪。
+     窗口在登记时就理顺，画面仍然只由 t 决定。 */
+  const fixWin = (ws) => {
+    const v = ws.map((w) => [w[0], w[1] == null ? Infinity : w[1]]).filter((w) => w[1] > w[0]).sort((a, b) => a[0] - b[0]);
+    const out = [];
+    for (const w of v) {
+      const p = out[out.length - 1];
+      if (p && w[0] - p[1] < 0.6) { if (w[1] > p[1]) p[1] = w[1]; }
+      else out.push([w[0], w[1]]);
+    }
+    for (const p of out) if (p[1] - p[0] < 0.45) p[1] = p[0] + 0.45;
+    ws.length = 0;
+    for (const p of out) ws.push(p);
+    return ws;
+  };
   const barWin = (row, wins) => {
-    if (!ROWW.has(row)) { ROWW.set(row, []); row._bar = h('i', 'bar', row); row.insertBefore(row._bar, row.firstChild); }
+    if (!ROWW.has(row)) { ROWW.set(row, []); row._bar = h('i', 'bar', row); row.insertBefore(row._bar, row.firstChild); pgOf(row._bar); }
     for (const w of wins) ROWW.get(row).push(w);
+    fixWin(ROWW.get(row));
   };
   F((t) => {
     for (const [row, wins] of ROWW) {
-      let k = 0;
-      for (const [a, e] of wins) {
-        if (t <= a) continue;
-        const u = Math.min(1, (t - a) / 0.25);
+      let k = 0, a = 0, c = Infinity;
+      for (const [x, e] of wins) {
+        if (t <= x) continue;
+        const u = Math.min(1, (t - x) / 0.25);
         const v = (e === Infinity || t <= e) ? 1 : Math.max(0, 1 - (t - e) / 0.4);
-        k = Math.max(k, Math.min(1 - (1 - u) * (1 - u), v * v));
+        const kk = Math.min(1 - (1 - u) * (1 - u), v * v);
+        if (kk > k) { k = kk; a = x; c = e; }        /* 记下是哪一段窗：读入线按窗单调推进 */
       }
       /* 高亮行：底色要么整块深蓝（配白字），要么没有 —— 半透明的深蓝底上白字只有 2~4:1，看不清，
          所以这里不取中间态：条要么完全不透明，要么完全透明。 */
-      const on = k >= 0.62;
+      const on = k >= 0.62 && effOp(row) >= BARGATE;
       row._bar.style.opacity = on ? '1' : '0';
       if (on !== row._hlon) { row._hlon = on; row.classList.toggle('hlon', on); }
+      if (on) pgLine(row._bar, t, a, c); else pgOff(row._bar);
     }
   });
   const walk = (k, segs) => segs.forEach(([r, t, e]) => {
     op(BAND[k].rows[r], t, 1, 0.25);
-    op(BAND[k].rows[r], e, 0.45, 0.25);
+    op(BAND[k].rows[r], e, DIMT, 0.25);
     barWin(BAND[k].rows[r], [[t, e]]);
   });
   const walkBand = (k, t0, step, order) => walk(k, order.map((r, i) => [r, t0 + i * step, t0 + (i + 1) * step]));
@@ -340,7 +372,7 @@ scene('coro', ({ root, s, c0 }) => {
   setL(0, '', t8 + 0.2); setL(1, '', t8 + 0.2); setR(0, '', t8 + 0.2);
   glossAt(t7, t8 - 0.2, '协程', '一种可以暂停并恢复的函数；暂停时它记住自己停在哪里，恢复后从那里接着执行。');
   sfx('pop', t7, { g: 0.45 });
-  op(tm.el, T('y6'), 0.3, 0.5);
+  op(tm.el, T('y6'), DIMT, 0.5);
 
   // ═══════════════════════════════════════════════════════
   // y8–y11：普通函数调用 与 协程 的对比
@@ -445,17 +477,20 @@ scene('coro', ({ root, s, c0 }) => {
   sfx('blip', T('y16') + 0.2, { g: 0.4 }); sfx('blip', T('y17') + 0.2, { g: 0.35 });
   // y18：resume 递进去的参数成了 yield 的返回值
   setL(0, '', T('y18') - 0.15); setL(1, '', T('y18') - 0.15); setR(0, '', T('y18') - 0.15);
+  /* 「参数」从主线程的栈搬到协程的栈：绕开终端区（芯片横穿过去会盖住命令行与回显）；
+     落进格子之后芯片先收干净，格子里再出现「参数」——两者不同时出现在同一位置 */
   const param = cell(world, { x: 0, y: 0, w: 140, h: 44, text: '' });
   anim(param, [
     { t: 0, x: 130, y: 598, op: 0, text: '' },
     { t: T('y18') + 0.1, x: 130, y: 598, op: 0, text: '' },
     { t: T('y18') + 0.3, x: 130, y: 598, op: 1, text: '参数' },
-    { t: T('y18') + 1.2, x: 1440, y: 598, op: 1, text: '参数' },
-    { t: T('y18') + 1.3, x: 1440, y: 598, op: 1, text: '参数' },
-    { t: T('y18') + 2.6, x: 1440, y: 598, op: 0, text: '' },
+    { t: T('y18') + 0.6, x: 130, y: 782, op: 1, text: '参数' },
+    { t: T('y18') + 1.05, x: 1440, y: 782, op: 1, text: '参数' },
+    { t: T('y18') + 1.35, x: 1440, y: 598, op: 1, text: '参数' },
+    { t: T('y18') + 1.5, x: 1440, y: 598, op: 0, text: '' },
   ], param.firstChild);
   move(T('y18') + 0.2, 300, 1620);
-  setR(0, '参数', T('y18') + 1.25); fillR(0, T('y18') + 1.25, T('y18') + 2.6);
+  setR(0, '参数', T('y18') + 1.6); fillR(0, T('y18') + 1.6, T('y18') + 2.6);
   sfx('chime', T('y18') + 1.2, { g: 0.4 });
   // y19–y20：wrap 把协程包成普通函数，每调用一次唤醒一次
   move(T('y19') + 0.2, 300, 1620);
@@ -486,7 +521,7 @@ scene('coro', ({ root, s, c0 }) => {
   arrowIn(barrier, T('y28') + 0.1, 0.4);
   sfx('error', T('y28') + 0.1, { g: 0.5 });
   to(barrier, T('y29'), { opacity: 0, duration: 0.4 });
-  op(tm.el, T('y29') + 0.2, 0.3, 0.5);
+  op(tm.el, T('y29') + 0.2, DIMT, 0.5);
   op(deepLab, T('y29'), 0, 0.35);
   // y29：换成 pcall：C 帧换成 pcall，并登记续接函数
   const cPcall = mkC('pcall', 490);
@@ -522,20 +557,24 @@ scene('coro', ({ root, s, c0 }) => {
   band('lstate', T('y33'), T('y35') - 0.05);
   walkBand('lstate', T('y33') + 0.25, 1.1, [0, 1, 2, 3, 4]);
   // y34：两个 lua_State
-  const fL = frame(world, { x: 110, y: 548, w: 392, h: 238, cls: 'navy' });
-  const fR = frame(world, { x: 1410, y: 548, w: 392, h: 238, cls: 'navy' });
+  // 左框左缘收进安全区（110→120），右缘仍停在 502（指向 global_State 的那根线与 38px 净空都不变）；
+  // 上缘从 548 下移到 554：标题条的下沿就在 548，框的上边框原来压着标题条（ navy 压 navy ）
+  const fL = frame(world, { x: 120, y: 554, w: 382, h: 232, cls: 'navy' });
+  const fR = frame(world, { x: 1410, y: 554, w: 392, h: 232, cls: 'navy' });
   op(fL, 0, 0); op(fR, 0, 0);
   op(fL, T('y34'), 1, 0.4); op(fR, T('y34'), 1, 0.4);
-  const stL = lab(world, 124, 748, 'lua_State');
-  const stR = lab(world, 1424, 748, 'lua_State');
+  /* 「lua_State」放在各自 CallInfo 链的正下方：芯片要沿 x=1440 上升进右边的栈格，
+     标签原先在框的左下角，正好挡在这条通道上（芯片会压住标签的字） */
+  const stL = lab(world, 290, 748, 'lua_State');
+  const stR = lab(world, 1600, 748, 'lua_State');
   op(stL, 0, 0); op(stR, 0, 0);
   op(stL, T('y34'), 1, 0.4); op(stR, T('y34'), 1, 0.4);
-  glossAt(T('y34') + 0.3, T('y35') + 0.1, 'lua_State', '每个协程一份的运行时状态：自己的栈、自己的 CallInfo 链、自己的状态与错误处理点。');
+  glossAt(T('y34') + 0.3, T('y35') - 0.1, 'lua_State', '每个协程一份的运行时状态：自己的栈、自己的 CallInfo 链、自己的状态与错误处理点。');
   // y35：自己的栈与 CallInfo 链
   band('stt2', T('y35'), T('y36') - 0.2);
   walkBand('stt2', T('y35') + 0.25, 1.4, [0, 1, 2, 3, 4]);
   lite([Lci[0].el, Lci[1].el, Rci[0].el, Rci[1].el], T('y35') + 0.3, T('y36') - 0.1);
-  glossAt(T('y35') + 0.3, T('y37') - 0.2, 'CallInfo', '一次函数调用在栈上占的一层：记着函数、栈顶、上一个调用层，以及这一层执行到哪条指令。');
+  glossAt(T('y35') + 3.0, T('y37') - 0.2, 'CallInfo', '一次函数调用在栈上占的一层：记着函数、栈顶、上一个调用层，以及这一层执行到哪条指令。');
   // y36：共用的一块 global_State
   op(tm.el, T('y36'), 0, 0.5);
   op(G, T('y36') + 0.2, 1, 0.45);
@@ -544,13 +583,27 @@ scene('coro', ({ root, s, c0 }) => {
   gItems.forEach(([, t2]) => { op(t2, T('y38'), 0, 0.45); });   // 三个小标签随源码退场，框和名字留着
   gItems.forEach(([b]) => { op(b, T('y61') - 0.6, 0, 0.45); });
   op(G, T('y61') - 0.6, 0, 0.45);   // 终端回显前把中间让出来
-  walkBand('glb', T('y36') + 0.55, 1.2, [3, 4, 0, 1, 2]);
+  walkBand('glb', T('y36') + 0.55, 1.2, [2, 1, 0]);
   // y37：两个 lua_State 都指着它
   // 两个 lua_State 都指着 global_State：线只走到盒子边上，不从里面的字上横穿过去
   const pL = wire(ov, [500, 657], [562, 657], { color: 'navy', w: 2.5 });
   const pR = wire(ov, [1408, 657], [1380, 657], { color: 'navy', w: 2.5 });
-  wireIn(pL, T('y37') + 0.2, 0.4); wireIn(pR, T('y37') + 0.4, 0.4);
+  /* 两根线等到旁白念到「所有协程共用一份」（词级 2367.5）再画出来：
+     源码带走查完（2365.9）到下一段（2370.4）之间要有画面变化，否则这 4 秒是死的 */
+  wireIn(pL, T('y37') + 2.2, 0.4); wireIn(pR, T('y37') + 2.5, 0.4);
   glossAt(T('y37') + 0.2, T('y39') - 0.2, 'global_State', '一个解释器里所有线程共用的一块：全局表、字符串表、注册表与垃圾回收器都放在这里。');
+  /* y37：global_State 里装着哪几样 —— 代码里的字段与框里的三块一一对应，一样一样点亮。
+     这一段原来只有两根细线指向 global_State：画面连续 4.7 秒没有成块的变化（预检量到 2514.4–2519.1）。
+     现在按注解里写的顺序（全局表、字符串表、垃圾回收器）把代码里对应的那一行与框里的块一起点亮：
+     每一处都是一整条深蓝带（1680×45），面积够 −48dB 的门槛测到；间隔不到 1.8 秒，中间不留死档。 */
+  const gCellWin = [[], [], []];            // 全局表 / 字符串表 / 垃圾回收器
+  gItems.forEach(([b], i) => solid(b, b.firstChild, gCellWin[i], NAVY, INK, NAVY));
+  const y37T = T('y37');
+  [[2, 0], [1, 1], [0, 2]].forEach(([r, gi], i) => {   // 代码里的行 → 框里的第几块
+    const t0 = y37T + 0.7 + i * 1.7, t1 = Math.min(t0 + 1.55, T('y38') - 0.1);
+    walk('glb', [[r, t0, t1]]);
+    gCellWin[gi].push([t0, t1]);
+  });
 
   // ═══════════════════════════════════════════════════════
   // y38–y51：resume 与 yield 之间来回
@@ -558,14 +611,20 @@ scene('coro', ({ root, s, c0 }) => {
   band('rs2', T('y38'), T('y39') + 0.8);
   walkBand('rs2', T('y38') + 0.25, 1.1, [2, 0, 1, 3, 4]);
   op(jpLab, T('y38') + 0.4, 1, 0.3);
+  /* 「参数」从 C 栈上的 resume 帧搬到协程的栈：绕开 global_State 那一块（直穿会盖住「垃圾回收器」）；
+     落进格子之后芯片先收干净，格子里再出现「参数」 */
   const argChip = cell(world, { x: 0, y: 0, w: 140, h: 44, text: '' });
   anim(argChip, [
     { t: 0, x: 280, y: 896, op: 0, text: '' },
-    { t: T('y38') + 0.6, x: 280, y: 896, op: 0, text: '' },
-    { t: T('y38') + 0.8, x: 280, y: 896, op: 1, text: '参数' },
-    { t: T('y38') + 1.6, x: 1440, y: 598, op: 1, text: '参数' },
-    { t: T('y38') + 2.4, x: 1440, y: 598, op: 0, text: '' },
+    { t: T('y38') + 0.55, x: 280, y: 896, op: 0, text: '' },
+    { t: T('y38') + 0.7, x: 280, y: 896, op: 1, text: '参数' },
+    { t: T('y38') + 1.05, x: 620, y: 902, op: 1, text: '参数' },
+    { t: T('y38') + 1.4, x: 1440, y: 902, op: 1, text: '参数' },
+    { t: T('y38') + 1.75, x: 1440, y: 598, op: 1, text: '参数' },
+    { t: T('y38') + 1.95, x: 1440, y: 598, op: 0, text: '' },
   ], argChip.firstChild);
+  setR(0, '', T('y38') + 0.6);            // 旧值先让开：芯片到达之前，格子里不许还有别的字
+  setR(0, '参数', T('y38') + 2.0);        // 芯片收走之后，值才写进格子
   band('jp', T('y39') + 0.8, T('y40') + 0.9);
   walkBand('jp', T('y39') + 1.05, 0.7, [0, 1, 3, 4]);
   glossAt(T('y39') + 0.9, T('y41') - 0.2, '跳转点', 'resume 在 C 栈上记下的一个位置；出错或让出时，longjmp 一步就能跳回那里。');
@@ -632,11 +691,13 @@ scene('coro', ({ root, s, c0 }) => {
   // y58–y60：pcall 登记了续接函数
   band('cont', T('y58') + 0.3, T('y61') - 0.05);
   walkBand('cont', T('y58') + 0.55, 1.1, [0, 3, 1, 2, 4]);
+  // y60：由 Lua 调用续接函数 —— 把 ldo.c 里调用续接函数的那一行再点亮一次（预检量到 2595.0 起连续 2.6 秒不动）
+  walk('cont', [[2, T('y60', '调用'), T('y61') - 0.6]]);
   op(contChip, T('y31'), 0, 0.35);
   op(contChip, T('y41'), 0, 0.35);
   op(contChip, T('y58') + 0.5, 1, 0.35); op(contChip, T('y63') - 0.2, 0, 0.35);
   /* 续接函数这一段：finishpcall 牌子与那根斜箭头都在注解原来的位置上，注解往下挪 */
-  glossAt(T('y59'), T('y62') - 0.2, '续接函数', 'C 函数登记在调用帧上的一个 Lua 函数；协程让出后醒来，由 Lua 调用它接着往下做。', 884, 712);
+  glossAt(T('y59'), T('y62') - 0.2, '续接函数', 'C 函数登记在调用帧上的一个 Lua 函数；协程让出后醒来，由 Lua 调用它接着往下做。', 866, 748);
   const contArrow = wire(ov, [585, 890], [1590, 640], { color: 'navy', w: 2.5 });
   wireIn(contArrow, T('y60') + 0.2, 0.5);
   to(contArrow, T('y61') - 0.2, { opacity: 0, duration: 0.4 });   // 讲完就撤，别斜穿后面的字
@@ -659,9 +720,9 @@ scene('coro', ({ root, s, c0 }) => {
   hl(tmR, T('y65') + 0.3, T('y66') - 0.05);
   sfx('pop', T('y65') - 0.2, { g: 0.45 });
   // 收尾：C 栈空出来，画面交给下一章
-  op(cResume, T('y65') + 0.7, 0.35, 0.8);
+  op(cResume, T('y65') + 0.7, DIMT, 0.8);
   to(jpArrow, T('y65') + 2.0, { opacity: 0, duration: 0.6 });
-  op(jpLab, T('y65') + 2.0, 0.3, 0.6);
+  op(jpLab, T('y65') + 2.0, DIMT, 0.6);
   // y66–y67：程序一直在造对象，却没释放过一个
   op(tm.el, T('y66'), 0, 0.6);
   const objs = [['表', 570], ['闭包', 730], ['协程', 890]].map(([n, x]) => {

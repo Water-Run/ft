@@ -36,6 +36,7 @@ scene('code', ({ root, s, c0 }) => {
     const e = h('div', 'abs', world); px(e, x, y);
     e.style.font = '400 30px "Mono", "Sans SC"';
     e.style.whiteSpace = 'pre';
+    e.style.lineHeight = '32px';      // 行高等于行距（RH=32）：深蓝带正好 32px，压不到上一行的字
     e.style.width = '640px';          // 行带等宽：深蓝带面积够，不靠文字长短
     const a = h('span', '', e); a.style.position = 'relative';
     a.textContent = it.pc + '  [' + it.line + ']  ' + it.op + (it.args ? ' ' + it.args : '');
@@ -54,17 +55,20 @@ scene('code', ({ root, s, c0 }) => {
   // 多时间窗的高亮条：条与反白都只由 t 决定（同一元素可以亮多次）
   // 带与文字同帧切换：带一出现文字立刻转白，带一退文字立刻转回深蓝 ——
   // 带淡入淡出的半路会出现「白字压半透明深蓝」（对比度 2~4:1）或「深蓝字压正在退的深蓝带」（同色压同色），两种都不合格。
-  // 宿主累计不透明度不到 0.6 时先不亮带：那时底色还压不住字。
+  // 宿主累计不透明度不到 BARGATE 时先不亮带：那时底色还压不住字（条必须实心）。
   const barWin = (el, wins, d = 0.25) => {
     if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
     const b = el._bar;
+    const round = el.classList.contains('disc');   /* 圆盘的条不接读入线：线会被圆角裁成底部一小段 */
+    if (!round) pgOf(b);
     F((t) => {
-      let w = false;
-      for (const [a, e] of wins) if (t >= a && t < e) { w = true; break; }
-      const o = w && effOp(el) >= 0.6 ? '1' : '0';
+      let w = false, a = 0, c = 0;
+      for (const [x, e] of wins) if (t >= x && t < e) { w = true; a = x; c = e; break; }
+      const o = w && effOp(el) >= BARGATE ? '1' : '0';
       if (b.style.opacity !== o) b.style.opacity = o;
       const on = o === '1';
       if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
+      if (on && !round) pgLine(b, t, a, c); else pgOff(b);
     });
     return el;
   };
@@ -203,7 +207,7 @@ scene('code', ({ root, s, c0 }) => {
     for (const [a, b] of (SPAN[key] || [])) o = Math.max(o, ramp(t, a, b === Infinity ? null : b));
     return o;
   };
-  const barDim = (t) => (t < t40 ? 1 : 0.42);   // 讲到位条以外时，位条退成参考图
+  const barDim = (t) => (t < t40 ? 1 : DIMT);   // 讲到位条以外时，位条退成参考图
   const segAt = (t) => (t < tABx ? 'iABC' : (t < tISJ ? 'iABx' : (t < tReg ? 'isJ' : 'iABC')));
   const SEGPOS = { iABC: ['op', 'A', 'k', 'B', 'C'], iABx: ['op', 'A', 'Bx'], isJ: ['op', 'sJ'] };
   const REP = { op: 28, A: 20, k: 16, B: 12, C: 4, Bx: 8, sJ: 8 };   // 每个字段取一格代表
@@ -279,21 +283,22 @@ scene('code', ({ root, s, c0 }) => {
   fadeOut(sjNote, tReg, { d: 0.3 });
 
   // ═══ 值牌：字段解出来的值 ═══════════════════════════════
-  const cOp1 = chip(1300, 344, 220, 60, '0x22', tOpHex);
-  const cOp2 = chip(1530, 344, 220, 60, '= 34', tOpDec);
-  const cA = chip(1069, 344, 220, 60, 'A = 0', tAVal);
-  const cK = chip(844, 344, 220, 60, 'k = 0', tKVal);
-  const cB = chip(619, 344, 220, 60, 'B = 1', tBVal);
-  const cC = chip(229, 344, 220, 60, 'C = 3', tCVal);
+  // 值牌下移 8px、高度收 8px（底边不变）：位段标签的下缘（y=348）不再被压住
+  const cOp1 = chip(1300, 352, 220, 52, '0x22', tOpHex);
+  const cOp2 = chip(1530, 352, 220, 52, '= 34', tOpDec);
+  const cA = chip(1069, 352, 220, 52, 'A = 0', tAVal);
+  const cK = chip(844, 352, 220, 52, 'k = 0', tKVal);
+  const cB = chip(619, 352, 220, 52, 'B = 1', tBVal);
+  const cC = chip(229, 352, 220, 52, 'C = 3', tCVal);
   keyed(cOp1.firstChild).at(tOpAdd, { html: '34' });
   keyed(cOp2.firstChild).at(tOpAdd, { html: '= ADD' });
   past(cOp1, tAVal); past(cOp2, tAVal);
   past(cA, tKVal); past(cK, tBVal); past(cB, tCVal);
   [cOp1, cOp2, cA, cK, cB, cC].forEach((e) => fadeOut(e, tABx, { d: 0.3 }));
   // iABx：k、B、C 三块并成一个
-  const subC = chip(229, 344, 220, 60, 'C · 8 位', tABx + 1.2);
-  const subB = chip(619, 344, 220, 60, 'B · 8 位', tABx + 1.2);
-  const subK = chip(844, 344, 220, 60, 'k · 1 位', tABx + 1.2);
+  const subC = chip(229, 352, 220, 52, 'C · 8 位', tABx + 1.2);
+  const subB = chip(619, 352, 220, 52, 'B · 8 位', tABx + 1.2);
+  const subK = chip(844, 352, 220, 52, 'k · 1 位', tABx + 1.2);
   [subC, subB, subK].forEach((e) => fadeOut(e, tMerge, { d: 0.3 }));
 
   // ═══ 指令列表（右边一列）════════════════════════════════
@@ -317,11 +322,11 @@ scene('code', ({ root, s, c0 }) => {
   // 第 3 句：一条条指令依次亮起
   lA1.rows.forEach((e, i) => { if (i !== 6) barWin(e, [[tByte + 0.2 + (i < 6 ? i : i - 1) * 0.3, tByte + 2.9]]); });
   barWin(lA1.rows[6], [[tC1 + 1.35, tOpen], [tOpAdd, tABx], [tReg + 0.9, tC20]]);
-  lA1.rows.forEach((e, i) => { if (i !== 6) to(e, tOp, { opacity: 0.34, duration: 0.35 }); });
+  lA1.rows.forEach((e, i) => { if (i !== 6) to(e, tOp, { opacity: DIMT, duration: 0.35 }); });
   to(lA1.rows[6], tRowC, { color: NAVY, duration: 0.3 });
 
   // ═══ 底部：源码摘录（每块换的时候先退走，不叠字）════════
-  const SX = 130, SY = 790;
+  const SX = 130, SY = 778;   // 源码摘录整块上移 12px：最长的五行块底 962 → 950
   const srcBlock = (x, y, w, lines, t0, lh, rowT) => {
     const c = code(world, { x, y, w, lines: lines.map((t) => [null, t]), kind: 'c', size: 30, ln: false });
     c.el.style.lineHeight = lh || '1.08';
@@ -330,7 +335,10 @@ scene('code', ({ root, s, c0 }) => {
     c.rows.forEach((r, i) => fadeIn(r, rowT ? rowT[i] : t0 + 0.12 + i * 0.06, { d: 0.25 }));
     return c;
   };
-  const dropSrc = (c, t) => to(c.el, t, { autoAlpha: 0, duration: 0.25 });
+  // 源码块退场要留够时间：条与文字在退场那一帧同帧换回深色，之后整块淡出。
+  // 淡出太短（0.25 秒）时，「块已透明 = 合成色回到白底」会在三帧内追上「白字」的旧值，
+  // 看着像整行闪了一下。淡出拉长到 0.45 秒：退场在下一块出现前正好收干净，合成色也不再回头。
+  const dropSrc = (c, t) => to(c.el, t, { autoAlpha: 0, duration: 0.45 });
   const SRC = [
     { t: tC1, lines: ['typedef l_uint32 Instruction;'] },
     { t: tOp, lines: ['#define SIZE_OP\t\t7', '#define POS_OP\t\t0'], bands: { 0: [[tOp + 1.5, tABC - 0.45]] } },
@@ -397,7 +405,8 @@ scene('code', ({ root, s, c0 }) => {
   });
 
   // ═══ 注解 ═══════════════════════════════════════════════
-  const gByte = titled(130, 430, 1000, 150, '字节码', tByte + 2.1, '字节码', '编译好的指令序列：每条指令是一个 32 位整数，解释器照着执行。', 950);
+  // 注解从 y+94 起，两行 78px：框高 190 才装得下（原来 150，底边框横穿第二行「行。」）
+  const gByte = titled(130, 430, 1000, 190, '字节码', tByte + 2.1, '字节码', '编译好的指令序列：每条指令是一个 32 位整数，解释器照着执行。', 950);
   fadeOut(gByte.f, tOp - 0.45, { d: 0.35 });
   fadeOut(gByte.g, tOp - 0.45, { d: 0.35 });
 
@@ -500,7 +509,7 @@ scene('code', ({ root, s, c0 }) => {
   svg('path', { d: 'M12,20 L48,20 M30,2 L30,38', stroke: NAVY, 'stroke-width': 3, fill: 'none' }, plus);
   fromTo(plus, tNoArg, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' });
   past(cellB, tNoArg); past(cellC, tNoArg);
-  l40.rows.forEach((e, i) => { if (i < 3 || i === 7) to(e, tDim40, { opacity: 0.34, duration: 0.35 }); });
+  l40.rows.forEach((e, i) => { if (i < 3 || i === 7) to(e, tDim40, { opacity: DIMT, duration: 0.35 }); });
   // 弹出两个、相加、压回一个
   to(cellB, tPop, { backgroundColor: NAVY, color: PAGE, borderColor: NAVY, duration: 0.2 });
   to(cellC, tPop, { backgroundColor: NAVY, color: PAGE, borderColor: NAVY, duration: 0.2 });
@@ -515,7 +524,8 @@ scene('code', ({ root, s, c0 }) => {
   // 最后弹出来存进 a
   to(cellR, tStore, { x: 270, duration: 0.7, ease: 'power2.inOut' });
   keyed(cellR.firstChild).at(tStore + 0.5, { html: 'a = 5' });
-  const gStack = titled(700, 466, 430, 200, '栈式虚拟机', tStack - 0.35, '栈式虚拟机', '操作数默认在栈顶：取哪两个值、结果放哪，都由栈顶的位置决定。', 390);
+  // 注解三行 118px：框高 230 才装得下（原来 200，底边框横穿第三行）
+  const gStack = titled(700, 466, 430, 230, '栈式虚拟机', tStack - 0.35, '栈式虚拟机', '操作数默认在栈顶：取哪两个值、结果放哪，都由栈顶的位置决定。', 390);
 
   // ═══ 第 29 句起：5.0 的一条 ADD ═════════════════════════
   dropListing(l40, t50);
@@ -561,7 +571,7 @@ scene('code', ({ root, s, c0 }) => {
   barWin(l55.rows[4], [[t31 + 0.9, tMMBIN], [tDim55, tSkip]]);
   barWin(l55.rows[5], [[tMMBIN, tDim55], [tMm, Infinity]]);
   barWin(l55.rows[6], [[tSkip, tMm]]);
-  l55.rows.forEach((e, i) => { if (i < 4) to(e, tDim55, { opacity: 0.34, duration: 0.3 }); });
+  l55.rows.forEach((e, i) => { if (i < 4) to(e, tDim55, { opacity: DIMT, duration: 0.3 }); });
   // 两个数字相加：ADD 做完就跳过 MMBIN
   to(pcMark, tSkip, { top: (LY + 6 * RH + 8) + 'px', duration: 0.5, ease: 'power2.inOut' });
   sfx('blip', tSkip, { g: 0.45 });
@@ -572,10 +582,10 @@ scene('code', ({ root, s, c0 }) => {
   fadeOut(luaSrc3.el, tFall, { d: 0.3 }); fadeOut(luaName3, tFall, { d: 0.3 });
   fadeOut(compW3, tFall, { d: 0.3 }); fadeOut(compLab3, tFall, { d: 0.3 });
   // 由 MMBIN 去查元方法
-  const tmF = frame(world, { x: 130, y: 396, w: 900, h: 334 });
+  const tmF = frame(world, { x: 130, y: 396, w: 940, h: 334 });
   h('div', 'head', tmF, '元方法标记 · ltm.h');
   fadeIn(tmF, tNote, { d: 0.3 });
-  const tmCode = code(world, { x: 154, y: 468, w: 850, lines: [
+  const tmCode = code(world, { x: 154, y: 468, w: 900, lines: [
     'typedef enum {',
     '  TM_INDEX,',
     '  TM_NEWINDEX,',

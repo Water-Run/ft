@@ -67,18 +67,18 @@ scene('map', ({ root, s, c0 }) => {
   };
   const setState = (n, t, st) => {
     pushState(n, t, st === 'cur' ? S_CUR : st === 'lit' ? S_LIT : S_CTX);
-    to(nmOf(n), t, { opacity: st === 'ctx' ? 0.45 : 1, duration: 0.15 });
+    to(nmOf(n), t, { opacity: st === 'ctx' ? DIMT : 1, duration: 0.15 });
     return n;
   };
   // 讲过的文件退回去一点，画面才不会越堆越满
-  const settle = (list, t) => to(list.map(nmOf), t, { opacity: 0.45, duration: 0.6, ease: 'power1.out' });
+  const settle = (list, t) => to(list.map(nmOf), t, { opacity: DIMT, duration: 0.6, ease: 'power1.out' });
   // 一组文件一个接一个地亮成实心深蓝（白字），停留到 tEnd 再一起退成 rest
   const sweep = (list, t0, dt, tEnd, rest) => {
     list.forEach((n, k) => {
       const nm = nmOf(n), tIn = t0 + k * dt;
       pushState(n, tIn, S_CUR);
       pushState(n, tEnd, { bg: rest, bd: RULE, fg: NAVY, fw: 400 });
-      to(nm, tIn, { opacity: rest === CTX ? 0.45 : 1, duration: 0.15 });
+      to(nm, tIn, { opacity: rest === CTX ? DIMT : 1, duration: 0.15 });
     });
   };
   F((t) => {
@@ -186,7 +186,7 @@ scene('map', ({ root, s, c0 }) => {
   show(Object.keys(cellEl).map((n) => cellEl[n]), TE, { d: 0.45, stagger: 0.03 });
   show(card, TE + 0.2, { y: 0, d: 0.5 });
   sfx('whoosh', TE, { g: 0.4 });
-  to(names, T0, { opacity: 0.45, duration: 0.3, stagger: 0.012 });
+  to(names, T0, { opacity: DIMT, duration: 0.3, stagger: 0.012 });
   to([cardTitle, cardLines], T0, { opacity: 1, duration: 0.4, stagger: 0.12 });
 
   // m1：src 目录里的两个程序 —— 说到哪个，哪个是实心深蓝的
@@ -232,7 +232,9 @@ scene('map', ({ root, s, c0 }) => {
   sfx('pop', t5a, { g: 0.45 });
   fromTo(chip, t5b, { x: chx, y: chy }, { x: chx, y: chy, duration: 0.3 });
   setState('lua.c', t5b, 'cur');
-  invOn(t5b + 0.1, T('m6', '库') + 0.15);
+  // 数据片淡入的这 0.3 秒里它还是实心深蓝的：反白（白底深蓝框）要等淡入结束后再开始，
+  // 否则「先白（半透明）→ 深蓝 → 再白」会在两三帧内回到原值，看上去是一下闪烁。
+  invOn(t5b + 0.6, T('m6', '库') + 0.15);
   sfx('blip', t5b, { g: 0.5 });
   sweep(DATA.files.core, t5c, 0.11, T('m6', 'lua 点 c'), LIT);
 
@@ -266,7 +268,8 @@ scene('map', ({ root, s, c0 }) => {
   const t9a = T('m9', 'L parser'), t9b = T('m9', 'L code'), t9i = T('m9', '指令');
   setState('llex.c', t9a, 'lit');
   chipAt('lparser.c', t9a, 1.4);
-  setState('lparser.c', t9a + 1.35, 'cur');
+  // 讲到 lparser.c 的这一刻就把这一格点亮（原来是等数据片飞过去才亮，只亮 0.2 秒，像闪了一下）
+  setState('lparser.c', t9a, 'cur');
   invOn(t9a + 1.45, t9b + 0.15);
   setState('lparser.c', t9b, 'lit');
   chipAt('lcode.c', t9b, 1.4);
@@ -435,7 +438,8 @@ scene('map', ({ root, s, c0 }) => {
   // m22 一开口就把徽标改成「请求」并移向 lapi.c，不再停在 lua.c
   chipKey.at(t22, { html: '请求' });
   chipAt('lapi.c', t22a, 0.6);
-  invOn(t22a + 0.7, t22c + 0.95);
+  // 两段反白必须首尾相接：原来中间留了 0.05 秒的缝，数据片在那一帧变回实心深蓝
+  invOn(t22a + 0.75, t22c + 1.0);
   chipAt('lvm.c', t22c, 0.9);
   setState('lvm.c', t22c + 0.85, 'cur');
   invOn(t22c + 1.0, Infinity);

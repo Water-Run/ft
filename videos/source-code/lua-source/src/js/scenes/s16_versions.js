@@ -18,7 +18,7 @@ scene('versions', ({ root, s, c0 }) => {
     '.vs16chip { position: absolute; box-sizing: border-box; background: var(--navy); }',
     '.vs16tag.on { color: var(--page); }',
     '.vs16cmd { background: var(--navy); color: var(--page); }',
-    '.vs16cmd .pr { color: var(--page); opacity: 0.7; }',
+    '.vs16cmd .pr { color: inherit; opacity: 0.7; }',      /* 跟着命令行：讲过后底色退成浅紫、字回深蓝，$ 也要跟着变 */
     '.vs16cmd .cur { background: var(--page); }',
   ].join('\n');
   document.head.appendChild(st);
@@ -243,9 +243,9 @@ scene('versions', ({ root, s, c0 }) => {
   [srcName, ...srcRows].forEach(e => fadeOut(e, t7, { d: 0.3 }));
   // 协程：一个堆对象
   const co = disc(world, { x: 170, y: 200, d: 140, text: 'co' });
-  fadeIn(co, t7 + 0.1, { d: 0.3 });
+  fadeIn(co, t7 + 0.3, { d: 0.3 });                 /* 5.0.3 的指令列表 t7+0.25 才退干净：圆盘等它退完再出，不压在行文上 */
   const coT = note(160, 356, '协程', { w: 160 });
-  fadeIn(coT, t7 + 0.2, { d: 0.3 });
+  fadeIn(coT, t7 + 0.45, { d: 0.3 });
   // 元表：表上面挂着的两张实心深蓝的格
   const mtTable = [cell(world, { x: 540, y: 300, w: 110, h: 64, text: '' }), cell(world, { x: 660, y: 300, w: 110, h: 64, text: '' })];
   const mtMeta = [cell(world, { x: 540, y: 196, w: 110, h: 64, text: '', cls: 'solid' }), cell(world, { x: 660, y: 196, w: 110, h: 64, text: '', cls: 'solid' })];
@@ -258,7 +258,10 @@ scene('versions', ({ root, s, c0 }) => {
   fadeIn(mtT, t7m + 0.1, { d: 0.3 }); fadeIn(tbT, t7m - 0.1, { d: 0.3 });
   // 词法作用域：外层函数里套着内层函数，各带一条墨色标题栏
   const scope = frame(world, { x: 1080, y: 195, w: 460, h: 200, cls: 'soft' }); h('div', 'head', scope, '外层函数');
-  const inner = frame(world, { x: 1290, y: 250, w: 230, h: 130, cls: 'soft' }); h('div', 'head', inner, '内层函数');
+  // 内层框的上边框原来在 250，正落在外层标题栏（195–259）里：一条浅灰线横在墨色栏上。
+  // 下移到 268（栏下 9px），框高收到 112（底 380，离外层底 395 还有 15px），标题栏收到 48px，格子上沿 326 仍在栏下 10px。
+  const inner = frame(world, { x: 1290, y: 268, w: 230, h: 112, cls: 'soft' });
+  const innerHead = h('div', 'head', inner, '内层函数'); innerHead.style.height = '48px'; innerHead.style.lineHeight = '48px';
   fadeIn(scope, t7s - 0.1, { d: 0.3 }); fadeIn(inner, t7s + 0.15, { d: 0.3 });
   const upOuter = cell(world, { x: 1140, y: 280, w: 80, h: 50, text: 'x' });
   const upInner = cell(world, { x: 1365, y: 326, w: 80, h: 44, text: '' });
@@ -314,7 +317,7 @@ scene('versions', ({ root, s, c0 }) => {
   fadeIn(fnBox, t9, { d: 0.35 });
   const globCells = [cell(world, { x: 220, y: 380, w: 80, h: 56, text: '' }), cell(world, { x: 310, y: 380, w: 80, h: 56, text: '' }), cell(world, { x: 400, y: 380, w: 80, h: 56, text: '' })];
   globCells.forEach((e, i) => fadeIn(e, t9 + 0.3 + i * 0.1, { d: 0.3 }));
-  const globT = note(220, 452, '全局表', { w: 200 });
+  const globT = note(220, 460, '全局表', { w: 200 });   /* 值格到 y=436：标签放到 460，离格 24px */
   fadeIn(globT, t9 + 0.6, { d: 0.3 });
   // 上值 _ENV：实心深蓝的一格，夹在函数与全局表之间
   const envCell = cell(world, { x: 230, y: 268, w: 260, h: 64, text: '_ENV', cls: 'solid' });
@@ -403,7 +406,7 @@ scene('versions', ({ root, s, c0 }) => {
   gCells.forEach((e, i) => fadeIn(e, t13g + 0.15 + i * 0.08, { d: 0.3 }));
   const gW = wire(ov, [450, 219], [520, 220], { color: 'navy', w: 3 });
   wireIn(gW, t13g + 0.35, 0.5);
-  const gT = note(520, 266, '全局表', { w: 180 });
+  const gT = note(520, 276, '全局表', { w: 180 });        /* 实心格到 y=250：标签放到 276，离格 26px */
   fadeIn(gT, t13g + 0.3, { d: 0.3 });
   const gGlo = gloss(world, { x: 1080, y: 820, w: 720, term: 'global', text: '5.5 的 global 声明：把名字声明成全局。没有写声明时仍有隐含的 global *，自由名字照旧是全局的。' });
   fadeIn(gGlo, t13g + 0.1, { d: 0.4 });
@@ -489,7 +492,7 @@ scene('versions', ({ root, s, c0 }) => {
 
   // ═══ h17：5.4.9 编译出的文件，5.5.1 拒绝加载 ═══════════════
   const t17 = T('h17'), t17f = T('h17', '编译出的文件'), t17b = T('h17', '五点五点一'), t17e = T('h17', '拒绝加载');
-  const luac = row(1500, 196, 'counter.luac', 340, { sm: true, h: 54 });
+  const luac = row(1500, 196, 'counter.luac', 300, { sm: true, h: 54 });   // 右缘收到 1800；「counter.luac」12 字 34px 等宽约 245px，牌里还剩 35px
   luac.style.fontSize = '34px'; luac.style.lineHeight = '54px';
   fadeIn(luac, t17f, { d: 0.3 });
   const luacW = wire(ov, [1280, 223], [1500, 223], { color: 'navy', w: 3 });
@@ -535,7 +538,7 @@ scene('versions', ({ root, s, c0 }) => {
       const lb = labels[i];
       if (on !== lb._on) { lb._on = on; lb.classList.toggle('on', on); }
       // 正在讲的那一代（牌在它身下）不许退淡；其余按 only() 记下的名单
-      const base = vs ? (vs.indexOf(VERS[i]) >= 0 ? 1 : 0.45) : (i === 0 ? 1 : 0.45);
+      const base = vs ? (vs.indexOf(VERS[i]) >= 0 ? 1 : DIMT) : (i === 0 ? 1 : DIMT);
       const op = ((on ? 1 : base) * k).toFixed(3);
       if (lb.style.opacity !== op) lb.style.opacity = op;
     }

@@ -16,8 +16,10 @@ scene('value', ({ root, s, c0 }) => {
 
   // ── 小工具 ──
   const fin = (e, t, d = 0.4) => fadeIn(e, t, { d });
-  // 只退不动的淡出：fadeOut 走 hide()，它把 x/y 归零并带 overwrite —— 位移过的元素会被滑回原位
-  const fout = (e, t, d = 0.35) => fromTo(e, t, { autoAlpha: 1 }, { autoAlpha: 0, duration: d, ease: 'power2.in', immediateRender: false });
+  // 只退不动的淡出：fadeOut 走 hide()，它把 x/y 归零并带 overwrite —— 位移过的元素会被滑回原位。
+  // 这里也不写死起点的不透明度：被 dim() 压到 0.71 的元素若从 1 起手淡出，会先跳回不透明，
+  // 合成色在一帧内回到原值，看上去是闪了一下。to() 从当下的不透明度起手。
+  const fout = (e, t, d = 0.35) => to(e, t, { autoAlpha: 0, duration: d, ease: 'power2.in' });
 
   // 「此刻正在讲」= 实心深蓝底 + 白字；讲过后退回白底或浅紫 #D0D0FF。
   // 底色与字色按 t 直接算（不叠补间，正放倒放一致）；同一处可以登记多段，每一帧取最后开始的那一段。
@@ -152,23 +154,40 @@ scene('value', ({ root, s, c0 }) => {
   pop(tru, T('v7', '成立'), { from: 1.2, g: 0.55 }); lite(tru, T('v7', '成立'), T('v8') - 0.1, { after: 'hl' });
   const o4 = tm.out(OUT[3], T('v7', '成立') + 0.3); hl(o4, T('v7', '成立') + 0.3, T('v8') - 0.1);
   // 比较时只看数值：两个标签退淡，值格与结果留着
-  lite([b1, b2], T('v7', '比较'), T('v7', '只看') - 0.05);
-  lite([b1, b2], T('v7', '只看'), T('v8') - 0.1, { after: 'hl' });
-  dim([b1t, b2t], T('v7', '只看') - 0.1, Infinity, 0.3);
+  // 比较与只看数值挨得很近，原来中间夹了 0.05 秒的白底，格子在两三帧里深蓝→白→深蓝：并成一段
+  lite([b1, b2], T('v7', '比较'), T('v8') - 0.1, { after: 'hl' });
+  // 「3 == 3.0」被念到的时候，两个值格先亮起来（整块深蓝底白字，是一次看得见的成块变化），
+  // 免得这一句的前半段画面停住。
+  lite([b1, b2], T('v7', '='), T('v8') - 0.1, { after: 'hl' });
+  dim([b1t, b2t], T('v7', '只看') - 0.1, Infinity, DIMT);
+  // v7「比较时只看数值」：两侧的标签退到一边之后，这一句要有一次看得见的成块变化 ——
+  // 一块深蓝底白字的牌子标出「比较时只看数值」。牌子在 v8 的新画面进场前退场。
+  const onlyVal = h('div', 'abs', world, '比较时只看数值');
+  // 代码块（210–463）与终端（560 起）之间只有这一条空档，牌子放在这里，上下各留 24px。
+  px(onlyVal, 120, 487, 400, 48);
+  onlyVal.style.background = NAVY;
+  onlyVal.style.color = PAGE;
+  onlyVal.style.font = '500 32px/48px "Inter","Sans SC"';
+  onlyVal.style.textAlign = 'center';
+  onlyVal.style.borderRadius = '4px';
+  fin(onlyVal, T('v7', '只看'), 0.35);
+  fout(onlyVal, Tend('v7') - 0.15, 0.35);
   hl(codeB.rows[1], T('v7'), T('v8') - 0.1);
   const beat1 = [b1, b2, eq, tru], tags1 = [b1t, b2t];
-  beat1.forEach((e) => dim(e, T('v8') - 0.1, Infinity, 0.35));
+  beat1.forEach((e) => dim(e, T('v8') - 0.1, Infinity, DIMT));
   // 2) 整数走到尽头，绕回来
-  const NX0 = 930, NX1 = 1770, NY = 640;
+  const NX0 = 930, NX1 = 1764, NY = 640;
   const axis = rule(world, NX0, NY, NX1 - NX0, { color: 'navy', h: 3 });
   const tickL = rule(world, NX0, NY - 9, 3, { color: 'navy', h: 21 }), tickR = rule(world, NX1 - 3, NY - 9, 3, { color: 'navy', h: 21 });
-  const nMax = txt(world, 1450, NY + 18, 'math.maxinteger', 'lab');
-  const vMax = cell(world, { x: 1450, y: NY + 52, w: 320, h: 44, text: '9223372036854775807', cls: 'nav' });
-  vMax.firstChild.style.fontSize = '26px';
+  // 19 位整数在 28px 下宽 319px：格子加宽到 334（右缘仍与数轴右端 1764 对齐）；最小值 20 位要 336px，加宽到 360
+  // 数轴右端原来在 1770，读入头（72×72）右缘落到 1806，越过右安全区 6px；整段收到 1764，读入头右缘正好 1800
+  const nMax = txt(world, 1430, NY + 18, 'math.maxinteger', 'lab');
+  const vMax = cell(world, { x: 1430, y: NY + 52, w: 334, h: 44, text: '9223372036854775807', cls: 'nav' });
+  vMax.firstChild.style.fontSize = '28px';
   // 最小值这一侧往右挪：读入头最后停在 894–966，正压着这个标签
-  const nMin = txt(world, 1010, NY + 18, 'math.mininteger', 'lab');
-  const vMin = cell(world, { x: 1010, y: NY + 52, w: 320, h: 44, text: '-9223372036854775808', cls: 'nav' });
-  vMin.firstChild.style.fontSize = '26px';
+  const nMin = txt(world, 990, NY + 18, 'math.mininteger', 'lab');
+  const vMin = cell(world, { x: 990, y: NY + 52, w: 360, h: 44, text: '-9223372036854775808', cls: 'nav' });
+  vMin.firstChild.style.fontSize = '28px';
   const dotW = h('div', 'abs', world); px(dotW, NX1 - 36, NY - 36, 72, 72);
   const dot = cell(dotW, { x: 0, y: 0, w: 72, h: 72, cls: 'solid' });
   const arc = path(ov, 'M' + NX1 + ',' + NY + ' Q1350,500 ' + NX0 + ',' + NY, 'navy', { w: 14 });
@@ -190,15 +209,31 @@ scene('value', ({ root, s, c0 }) => {
   const o5 = tm.out(OUT[4], Tend('v9') - 0.1); hl(o5, Tend('v9') - 0.1, T('v10') + 0.2);
   // 3) 浮点数：53 位精度，个位已经表示不出来
   const FY = 760;
-  const r1 = cell(world, { x: 900, y: FY, w: 500, h: 52, text: '2^53  →  9007199254740992.0', cls: 'nav' });
-  const r2 = cell(world, { x: 900, y: FY + 46, w: 500, h: 52, text: '2^53 + 1  →  9007199254740992.0', cls: 'nav' });
-  r1.firstChild.style.fontSize = '26px'; r2.firstChild.style.fontSize = '26px';
-  const f1 = cell(world, { x: 1500, y: FY - 4, w: 170, h: 52, text: 'float', cls: 'nav' }), f2 = cell(world, { x: 1500, y: FY + 42, w: 170, h: 52, text: 'float', cls: 'nav' });
+  // 两行上下对齐：左栏固定 7.5ch（「2^53 + 1」正好 7ch，多出的半格让箭头不贴着那个 1），箭头与结果数字才在一条竖线上；
+  // 28px 下整行 478px，格宽 504（左右各留 13px）。
+  // 格高回到 46：两行首尾相接（上一版 52 高、间距 46，互相叠了 6px），底边 852 离 53 位格条（878）还有 26px。
+  const row = (left, y) => {
+    const c = cell(world, { x: 900, y, w: 504, h: 46, cls: 'nav' });
+    c.firstChild.style.fontSize = '28px';
+    c.firstChild.innerHTML = '<span style="display:inline-block;width:7.5ch;text-align:left">' + left + '</span> → 9007199254740992.0';
+    return c;
+  };
+  const r1 = row('2^53', FY), r2 = row('2^53 + 1', FY + 46);
+  const f1 = cell(world, { x: 1500, y: FY - 4, w: 170, h: 46, text: 'float', cls: 'nav' }), f2 = cell(world, { x: 1500, y: FY + 42, w: 170, h: 46, text: 'float', cls: 'nav' });
   const bits = [];
-  for (let i = 0; i < 53; i++) { const c = cell(world, { x: 930 + i * 14, y: 878, w: 12, h: 40 }); c.style.borderWidth = '1.5px'; bits.push(c); }
-  const one = cell(world, { x: 1680, y: 862, w: 170, h: 84, cls: 'nav' });
-  const l53 = txt(world, 930, 922, '53 位精度', 'lab'), lOne = ctr(txt(world, 1680, 826, '个位', 'lab'), 170);
-  const plus1 = mono(1420, 822, '+1', 28, 'ink');
+  // 位条原来从 930 起、格距 14（930–1670），左边的「53 位精度」标签只能放在 772–906 ——
+  // 那正好落在终端（x 120–850）的高亮条里：灰字 #5A5A5A 压深蓝底只有 2.32:1（闸门报）。
+  // 位条右移到 1036、格距收到 12、格宽 10（1036–1670），标签改放 874–1009：
+  // 离终端右缘 24px、离位条 27px，位条离「个位」格（1694）24px，三处都够。
+  for (let i = 0; i < 53; i++) { const c = cell(world, { x: 1036 + i * 12, y: 878, w: 10, h: 40 }); c.style.borderWidth = '1.5px'; bits.push(c); }
+  // 「个位」那一格原来右缘到 1850，越过右安全区（1800）约 50px，离 53 位格条只隔 10px，
+  // 上面的标签又几乎贴着格顶：整组左移到 1694、宽度收到 100，右缘落在 1794，与格条隔 24px
+  const one = cell(world, { x: 1694, y: 862, w: 100, h: 84, cls: 'nav' });
+  // 「53 位精度」原来压在位条下面（922–956）：行框越下界 6px，字墨也压到 950 上；位条（878–918）与下界之间只有 32px，放不下 34px 的标签。
+  // 改到位条左侧（772–906，与位条隔 24px），和右侧的「个位」一左一右。
+  const l53 = txt(world, 874, 881, '53 位精度', 'lab'), lOne = ctr(txt(world, 1694, 802, '个位', 'lab'), 100);
+  // 没能加进结果的那一位：放在格子右缘之外 24px（不能压在格子里——格子实心深蓝时黑字看不见），基线与行内文字对齐
+  const plus1 = mono(1428, 812, '+1', 28, 'ink');
   [one, l53, lOne].forEach((e) => fin(e, T('v11', '一样'), 0.3));
   pop(r1, T('v10', '相邻'), { from: 1.1, g: 0.4 }); lite(r1, T('v10', '相邻'), T('v11') - 0.05, { after: 'hl' });
   pop(r2, T('v11', '加 1'), { from: 1.1, g: 0.4 }); lite(r2, T('v11', '加 1'), T('v12') - 0.05, { after: 'hl' });
@@ -213,7 +248,7 @@ scene('value', ({ root, s, c0 }) => {
   const o6 = tm.out(OUT[5], T('v12', '用完') + 0.3); hl(o6, T('v12', '用完') + 0.3, Tend('v12') + 0.6);
   const beat2 = [axis, tickL, tickR, nMax, vMax, nMin, vMin, dotW, arc, plus];
   const beat3 = [r1, r2, f1, f2, ...bits, one, l53, lOne, plus1];
-  beat2.forEach((e) => dim(e, T('v10') - 0.1, Infinity, 0.35));
+  beat2.forEach((e) => dim(e, T('v10') - 0.1, Infinity, DIMT));
   // 两种数在解释器里是两样东西
   const t13 = T('v13') - 0.25;
   [...beat2, ...beat3].forEach((e) => fout(e, t13));
@@ -268,11 +303,15 @@ scene('value', ({ root, s, c0 }) => {
   const valSpan = slots[0].firstChild;
   valSpan.className = 'v plate'; valSpan.style.padding = '2px 14px';
   // 值本身另画一个元素，压在八个字节格之上（DOM 在字节格之后）；
-  // 它自带一小块不透明底板（原来 .plate 的做法）：盖住格线，
-  // 否则白字正落在两格之间的白缝上，字会被断开
+  // 底板就是包住这个字的那一小块（.vplate）：只盖住字附近的格线与两格之间的竖缝，
+  // 否则白字正落在两格之间的白缝上，字会被断开。字撤掉时（:empty）底板跟着没；
+  // 八个字节格自己的上下边框、竖缝的上下两头都还看得见，八格始终是八格。
   const valText = cell(world, { x: 1090, y: 250, w: 48, h: 52, text: '' });
   valText.style.border = 'none';
+  valText.style.background = 'transparent';
+  valText.firstChild.className = 'v vplate';
   valText.firstChild.style.fontSize = '44px';
+  valText.firstChild.style.padding = '0 6px';
   keyed(valSpan).at(t17 + 0.8, { html: '' });          // 旧的字让位给字节格上的新字
   keyed(valText.firstChild).at(t17 + 0.8, { html: '1' });
   F((t) => {
@@ -280,7 +319,7 @@ scene('value', ({ root, s, c0 }) => {
     const fg = st === 'n' ? '#FFFFFF' : st === 'p' ? '#000080' : '#000000';
     const bg = st === 'n' ? '#000080' : st === 'p' ? '#D0D0FF' : '#FFFFFF';
     if (valText.firstChild.style.color !== fg) valText.firstChild.style.color = fg;
-    if (valText.style.backgroundColor !== bg) valText.style.backgroundColor = bg;
+    if (valText.firstChild.style.backgroundColor !== bg) valText.firstChild.style.backgroundColor = bg;
   });
   to(slots[0], t17 + 0.15, { left: 900, top: 250, width: 428, height: 52, duration: 0.8, ease: 'power3.inOut' });
   to(xLab, t17 + 0.15, { x: -62, y: -176, duration: 0.8, ease: 'power3.inOut' });
@@ -307,9 +346,9 @@ scene('value', ({ root, s, c0 }) => {
   const tOnce = T('v19', '一次');
   const MEMBERS = [['gc', '指针'], ['i', '整数'], ['n', '浮点数']];
   const mChips = MEMBERS.map(([m, zh], i) => {
-    const c = cell(world, { x: 900 + i * 144, y: 312, w: 140, h: 64, text: '', cls: 'c' });
+    const c = cell(world, { x: 900 + i * 160, y: 312, w: 152, h: 64, text: '', cls: 'c' });   // 「n  浮点数」28px 宽 134px，140 的格子只剩 3px 留白
     c.firstChild.innerHTML = mHtml(m, zh);
-    c.firstChild.style.fontSize = '26px';
+    c.firstChild.style.fontSize = '28px';
     return c;
   });
   const mTurn = [mT[0], mT[1], mT[2], mT[2] + 0.77, mT[2] + 1.57, tOnce, tOnce + 0.5, tOnce + 1.0];
@@ -323,7 +362,7 @@ scene('value', ({ root, s, c0 }) => {
   [mT[0], mT[1], mT[2], tOnce, tOnce + 0.3, tOnce + 0.6].forEach((t) => sfx('tick', t, { g: 0.45 }));
   // 另一半是 1 字节的标签
   const bT = brk(world, { x: 1356, y: 236, w: 50, text: 'tt_', color: 'navy', cls: 'navy' });
-  lite(tt, T('v20'), T('v21') - 0.05, { after: 'hl' }); fin(bT, T('v20'), 0.3);
+  lite(tt, T('v20'), Infinity, { after: 'hl' }); fin(bT, T('v20'), 0.3);
   keyed(bT.lastChild).at(T('v20', '标签') - 0.1, { html: 'tt_ · 1 字节' });
   fout(codeC1.el, T('v20') - 0.1);
   const codeC2 = csrc([[65, '#define TValuefields'], ['', '  Value value_; lu_byte tt_'], [67, 'typedef struct TValue {'], [68, '  TValuefields;'], [69, '} TValue;']]);
@@ -342,7 +381,7 @@ scene('value', ({ root, s, c0 }) => {
   // 16 字节：7 个字节空着，只为对齐（只代表本平台）
   lite([...valCells, tt], T('v22'), T('v23') - 0.05, { after: 'hl' });
   const plat = cell(world, { x: 900, y: 380, w: 430, h: 64, text: '本平台 · 64 位 Windows', cls: 'nav' });
-  plat.firstChild.style.fontSize = '26px';
+  plat.firstChild.style.fontSize = '28px';
   pop(plat, T('v22', 'Windows'), { from: 1.08, g: 0.4 }); lite(plat, T('v22', 'Windows'), T('v22', '占') - 0.05, { after: 'hl' });
   fout(bTV, T('v22', '一个') - 0.1);
   padCells.forEach((c, j) => { fin(c, T('v22', '占') - 0.3 + j * 0.05, 0.25); lite(c, T('v22', '占')); });
@@ -389,10 +428,12 @@ scene('value', ({ root, s, c0 }) => {
   const mkRow = (name, no, y, tNo) => {
     const r = h('div', 'abs', world); px(r, LX, y, 620, 40);
     r.style.backgroundColor = 'rgb(208,208,255)';
-    const n = h('span', '', r, ''); n.style.cssText = 'display:inline-block;width:44px;text-align:right;margin-right:18px;font:400 28px/40px "Mono","Sans SC";color:#505050';
+    // 序号自己是一块实心深蓝底，字必须跟着它自己这一段状态走（深蓝底上白字），
+    // 所以它带上 .v 类，好让 lite() 把它收进自己的文字表
+    const n = h('span', 'v', r, ''); n.style.cssText = 'display:inline-block;width:44px;text-align:right;margin-right:18px;font:400 28px/40px "Mono","Sans SC";color:#5A5A5A';
     const nmS = h('span', '', r, name); nmS.style.cssText = 'font:400 32px/40px "Inter","Sans SC";color:var(--ink)';
-    if (no != null) { keyed(n).at(tNo, { html: no }); lite(n, tNo, T('v32'), { after: 'hl' }); }
-    return { r, n, nm: nmS };
+    if (no != null) keyed(n).at(tNo, { html: no });
+    return { r, n, nm: nmS, tNo };
   };
   const TYPES = [['nil', '0'], ['boolean', '1'], ['number', '3'], ['string', '4'], ['function', '6'], ['table', '5'], ['userdata', '7'], ['thread', '8']];
   const rowsT = TYPES.map(([name, no], i) => mkRow(name, no, LY + i * LH, T('v30') + i * 0.08));
@@ -432,6 +473,10 @@ scene('value', ({ root, s, c0 }) => {
   [cBox, wC, th1, th2, tb1, tb2].forEach((e) => to(e, tIns, { y: LH, duration: 0.5, ease: 'power3.inOut' }));
   lite(lu.r, T('v31', '轻量'), T('v31', '完整'), { after: 'hl' });
   lite(rowsT[6].r, T('v31', '完整'), Tend('v31') + 0.3, { after: 'hl' });
+  // 序号的深蓝底与白字：这些登记必须排在整行的登记之后 —— lite() 每帧按登记顺序写，
+  // 排在后面的一份赢，序号的底色与字色才是同一套状态，不会被整行的浅紫盖成灰字
+  rowsT.forEach((x) => lite(x.n, x.tNo, T('v32'), { after: 'hl' }));
+  lite(lu.n, lu.tNo, T('v32'), { after: 'hl' });
   // 变体与可回收
   const codeD1 = csrc([[42, '#define makevariant(t,v)'], [42, '  ((t) | ((v) << 4))']], 650);
   wipe(codeD1.el, T('v32') - 0.1, { dir: 'l', d: 0.5 });
@@ -452,9 +497,10 @@ scene('value', ({ root, s, c0 }) => {
   lite(bitsD[6], T('v35') + 0.1, T('v36') - 0.2); fin(kC, T('v35') + 0.1, 0.3);
   cur(numsD[6], T('v35', '记着') - 0.1, T('v36') - 0.2);
   fout(vI, T('v35') - 0.2); fout(vF, T('v35') - 0.2);
-  const cN = cell(world, { x: BX(5), y: 620, w: 440, h: 56, text: '0    number · boolean · nil', cls: 'nav' });
-  const cY = cell(world, { x: BX(5), y: 680, w: 440, h: 56, text: '1    string · table', cls: 'nav' });
-  cN.firstChild.style.fontSize = '26px'; cY.firstChild.style.fontSize = '26px';
+  // 较长那行在 28px 下宽 454px：格子加宽到 480
+  const cN = cell(world, { x: BX(5), y: 620, w: 480, h: 56, text: '0    number · boolean · nil', cls: 'nav' });
+  const cY = cell(world, { x: BX(5), y: 680, w: 480, h: 56, text: '1    string · table', cls: 'nav' });
+  cN.firstChild.style.fontSize = '28px'; cY.firstChild.style.fontSize = '28px';
   pop(cN, T('v35', '垃圾回收') - 0.1, { from: 1.1, g: 0.4 }); lite(cN, T('v35', '垃圾回收') - 0.1, T('v36') - 0.2, { after: 'hl' });
   pop(cY, T('v35', '管') - 0.1, { from: 1.1, g: 0.4 }); lite(cY, T('v35', '管') - 0.1, T('v36') - 0.2, { after: 'hl' });
   wipe(codeD2.el, T('v35') + 0.4, { dir: 'l', d: 0.5 });
@@ -463,7 +509,8 @@ scene('value', ({ root, s, c0 }) => {
   // ── E：值住在哪里（v36–v43）──
   const tE = T('v36') - 0.2;
   [...bitsD, ...numsD, kB, kV, kC, cN, cY, c1, c2].forEach((e) => fout(e, tE));
-  const read = cell(world, { x: 1430, y: 246, w: 260, h: 72, text: 'integer', cls: 'nav' });
+  // 读数牌正好盖住五个填充字节格（1426–1692）：原来左缘内缩 4px，padCells[0] 的左边框会从牌外露出半截虚线
+  const read = cell(world, { x: 1426, y: 246, w: 266, h: 72, text: 'integer', cls: 'nav' });
   read.firstChild.style.fontSize = '34px';
   pop(read, T('v36'), { from: 1.1, g: 0.4 });
   lite(valCells, T('v36', '住在那'), T('v37') - 0.05, { after: 'hl' });
@@ -478,15 +525,19 @@ scene('value', ({ root, s, c0 }) => {
   lite(rowsT[1].r, tD37 - 0.05, T('v38') - 0.1, { after: 'hl' });
   lite(rowsT[0].r, tD37 - 0.05, Tend('v37') - 0.6, { after: 'hl' });
   // 堆上的对象：大小不定，只能另外分配；TValue 里存的是指向它们的指针
-  const heap = frame(world, { x: 900, y: 520, w: 900, h: 380, title: '堆', cls: 'soft' });
-  heap.style.backgroundColor = 'rgb(208,208,255)';
+  // 浅紫的底画在伪元素上，不画在框自己身上：框整体淡出时，白底的标题牌压在浅紫上，
+  // 合成色会「沉一下再浮回来」（0.3 秒内回到原值）。底挪到伪元素上，标题牌的底就一直是纸色，不动。
+  const heapStyle = document.createElement('style');
+  heapStyle.textContent = '.heap-frame::before { content:""; position:absolute; left:0; top:0; width:100%; height:100%; background:rgb(208,208,255); }';
+  document.head.appendChild(heapStyle);
+  const heap = frame(world, { x: 900, y: 520, w: 900, h: 380, title: '堆', cls: 'soft heap-frame' });
   const dS = disc(world, { x: 1060, y: 660, d: 130, text: '"one"' }), dT = disc(world, { x: 1400, y: 630, d: 170, text: '{}' });
   pop(dS, T('v38', '字符串'), { from: 1.2, g: 0.45 }); pop(dT, T('v38', '表'), { from: 1.2, g: 0.45 });
   wipe(heap, T('v39') - 0.05, { dir: 'l', d: 0.5 });
   hl(heap, T('v39') + 0.5, T('v40') - 0.1);
   keyed(ttSpan).at(T('v40'), { html: '44' }); keyed(read.firstChild).at(T('v40'), { html: 'string' });
   const pSa = wire(ov, [1114, 302], [1120, 658], { color: 'navy', w: 3 });
-  wireIn(pSa, T('v40'), 0.6); lite(valCells, T('v40', '指针') - 0.1, T('v41') - 0.3);
+  wireIn(pSa, T('v40'), 0.6); lite(valCells, T('v40', '指针') - 0.1, Infinity, { after: 'hl' });
   // x 从 1 换成字符串、又换成表：变的只是这 16 个字节
   const t41 = T('v41') - 0.3;
   [...rowsT.map((x) => x.r), lu.r, cBox, wC, th1, th2, tb1, tb2, codeD1.el, codeD2.el].forEach((e) => fout(e, t41));
@@ -502,7 +553,7 @@ scene('value', ({ root, s, c0 }) => {
   const pSb = wire(ov, [1114, 302], [1120, 658], { color: 'navy', w: 3 }), pT = wire(ov, [1114, 302], [1485, 628], { color: 'navy', w: 3 });
   wireIn(pSb, tStr, 0.4); vanish(pSb, tTab - 0.05); wireIn(pT, tTab, 0.4);
   hl(codeE.rows[0], T('v41') - 0.1, tStr - 0.1); hl(codeE.rows[1], tStr, tTab - 0.1); hl(codeE.rows[2], tTab, T('v42') - 0.1);
-  lite(valCells, T('v41') - 0.1, tStr - 0.3, { after: 'hl' });
+  lite(valCells, T('v41') - 0.1, tStr - 0.6, { after: 'hl' });
   lite(valCells, tStr, tTab - 0.05, { after: 'hl' });
   lite([...valCells, tt, ...padCells], T('v42'), T('v43', '标签') - 0.7, { after: 'hl' });
   // 标签换了，内容从一个整数换成一个指针
@@ -520,7 +571,7 @@ scene('value', ({ root, s, c0 }) => {
     [T('v36'), 'n'], [T('v36', '不用'), 'p'],
     [tB37, 'n'], [tN37, 'p'], [tD37, 'n'], [Tend('v37') - 0.6, 'p'],
     [T('v40'), 'n'], [T('v40', '指针') + 0.4, 'p'],
-    [tStr, 'n'], [tStr + 0.4, 'p'], [tTab, 'n'], [T('v42') - 0.05, 'p'],
+    [tStr, 'n'], [tTab, 'n'], [T('v42') - 0.05, 'p'],
     [tI43, 'n'], [tP43, 'p'],
   ]);
 
@@ -549,7 +600,7 @@ scene('value', ({ root, s, c0 }) => {
   const tNx = T('v46', 'next'), tLk = T('v46', '挂到'), tOn = T('v46', '一个个');
   lite([oT.nx, oS.nx], tNx - 0.1, Tend('v46') - 0.9, { after: 'hl' }); hl(codeF.rows[1], tNx - 0.1, Tend('v46') + 0.3);
   const allgc = cell(world, { x: 960, y: 496, w: 300, h: 60, text: 'allgc  回收器链表', cls: 'nav' });
-  allgc.firstChild.style.fontSize = '26px';
+  allgc.firstChild.style.fontSize = '28px';
   const w1 = wire(ov, [1010, 546], [1010, 596], { color: 'navy', w: 3 }), w2 = wire(ov, [1010, 682], [1010, 766], { color: 'navy', w: 3 });
   pop(allgc, tLk - 0.1, { from: 1.1, g: 0.4 }); lite(allgc, tLk - 0.1, Tend('v46') + 0.3, { after: 'hl' }); wireIn(w1, tLk, 0.4); wireIn(w2, tOn, 0.4);
   lite([oT.mk, oS.mk], tMk - 0.1, Tend('v46') - 0.9, { after: 'hl' });
@@ -603,10 +654,18 @@ scene('value', ({ root, s, c0 }) => {
     [235, '  ts = createstrobj(L, sizestrshr(l),'],
     ['', '      LUA_VSHRSTR, h);'],
   ], 210, 920);
+  // 这两块里最长的一行（43 个字符）宽 828px：默认的行号列（2.4em + 1em）把它顶到 x=1072，越出块右缘 32px，
+  // 高亮时（v57）那截白字正落在白底上——看不见。行号列收到 2em、间距 0.3em、行内左右留白 8/6px，文字右缘落到 1029。
+  const tight = (b) => b.rows.forEach((r) => {
+    r.style.paddingLeft = '8px'; r.style.paddingRight = '6px';
+    const ln = r.querySelector('.ln'); if (ln) { ln.style.width = '2em'; ln.style.marginRight = '0.3em'; }
+  });
+  tight(codeG1);
   wipe(codeG1.el, T('v51'), { dir: 'l', d: 0.6 });
   hl(codeG1.rows[0], T('v51') + 0.3, T('v52') - 0.1);
-  const tab = frame(world, { x: 1090, y: 396, w: 760, h: 140, title: '全局字符串表' });
-  const bk = []; for (let i = 0; i < 8; i++) bk.push(cell(world, { x: 1100 + i * 94, y: 446, w: 88, h: 66, cls: 'c' }));
+  // 表格原来占 1090–1850，越过右安全区 50px；左边贴着代码块（高亮条到 1040），只能收到 1064–1800
+  const tab = frame(world, { x: 1064, y: 396, w: 736, h: 140, title: '全局字符串表' });
+  const bk = []; for (let i = 0; i < 8; i++) bk.push(cell(world, { x: 1075 + i * 90, y: 446, w: 84, h: 66, cls: 'c' }));
   wipe(tab, T('v51', '40') - 0.3, { dir: 'l', d: 0.5 });
   show(bk, T('v51', '40') - 0.1, { y: 0, d: 0.25, stagger: 0.05 });
   lite(bk, T('v51', '40') - 0.1, T('v51', '40') + 0.5, { after: 'hl' });
@@ -614,13 +673,16 @@ scene('value', ({ root, s, c0 }) => {
   l40.firstChild.style.fontSize = '30px';
   const rq = cell(world, { x: 1160, y: 262, w: 240, h: 72, text: '"label"', cls: 'nav' });
   rq.firstChild.style.fontSize = '30px';
-  const wRq = wire(ov, [1280, 334], [1500, 444], { color: 'navy', w: 3 });
-  const tCap = mono(1260, 620, '<span class="ink">TString</span>  <span style="font:400 28px Inter;color:var(--dim)">字符串对象</span>', 28);
-  const tHash = cell(world, { x: 1260, y: 660, w: 120, h: 88, text: 'hash', cls: 'c' });
-  const tShr = cell(world, { x: 1380, y: 660, w: 130, h: 88, text: 'shrlen', cls: 'c' });
-  const tHn = cell(world, { x: 1510, y: 660, w: 110, h: 88, text: 'hnext', cls: 'c' });
-  const tData = cell(world, { x: 1620, y: 660, w: 170, h: 88, text: '"label"', cls: 'nav' });
-  const wB = wire(ov, [1500, 502], [1560, 658], { color: 'navy', w: 3 });
+  // 两条请求连线原来都指到 x=1500（第 5 只桶），命中的却是第 4 只（1345–1429）；现在都落在命中桶的上沿，一左一右，箭头不叠在一起
+  const wRq = wire(ov, [1280, 334], [1365, 444], { color: 'navy', w: 3 });
+  // 「TString 字符串对象」原来在格子上面（620–654），正好横在桶与格子之间的连线路上：两条连线都会从字上穿过。
+  // 改到格子下面（732–766），连线的通道（536–620）空出来；格子整体上移到 620，注解仍在 800。
+  const tCap = mono(1260, 732, '<span class="ink">TString</span>  <span style="font:400 28px Inter;color:var(--dim)">字符串对象</span>', 28);
+  const tHash = cell(world, { x: 1260, y: 620, w: 120, h: 88, text: 'hash', cls: 'c' });
+  const tShr = cell(world, { x: 1380, y: 620, w: 130, h: 88, text: 'shrlen', cls: 'c' });
+  const tHn = cell(world, { x: 1510, y: 620, w: 110, h: 88, text: 'hnext', cls: 'c' });
+  const tData = cell(world, { x: 1620, y: 620, w: 170, h: 88, text: '"label"', cls: 'nav' });
+  const wB = wire(ov, [1387, 514], [1560, 618], { color: 'navy', w: 3 });
   const tF = T('v52', '找');
   pop(l40, T('v51', '40') - 0.1, { from: 1.1, g: 0.4 });
   lite(l40, [[T('v51', '40') - 0.1, 'n'], [Tend('v51') - 1.15, 'p']]);
@@ -628,22 +690,24 @@ scene('value', ({ root, s, c0 }) => {
   wireIn(wRq, tF - 0.5, 0.5);
   show([tHash, tShr, tHn, tData], tF - 0.1, { y: 0, d: 0.3, stagger: 0.06 }); fin(tCap, tF - 0.1, 0.3);
   wireIn(wB, tF + 0.3, 0.5);
-  // 去表里找：桶从左到右扫一遍，命中的是第 3 个
-  const tScan = T('v52', '全局') - 0.1, scanStep = (tF - 0.1 - tScan) / bk.length;
-  bk.forEach((c, i) => lite(c, tScan + i * scanStep, tScan + (i + 1) * scanStep));
-  lite(bk, tScan + scanStep * bk.length, T('v53') - 0.1, { after: 'hl' });
-  lite(bk[3], tF - 0.1, T('v53') - 0.1);
+  // 去表里找：桶从左到右扫，扫到第 4 只命中就停。原来扫完 8 只后整行一起亮、命中的那只再变回白底，
+  // 命中桶反而看不出来；现在命中的那只一直亮到「就用那一个」说完，再和其余的一起退回浅紫。
+  const HIT = 3;
+  const tScan = T('v52', '全局') - 0.1, scanStep = (tF - 0.1 - tScan) / (HIT + 1);
+  for (let i = 0; i <= HIT; i++) lite(bk[i], tScan + i * scanStep, i === HIT ? T('v53') - 0.1 : tScan + (i + 1) * scanStep, { after: 'hl' });
   hl(codeG1.rows[3], T('v52', '全局') - 0.1, T('v53') - 0.1); hl(codeG1.rows[4], T('v52', '全局') - 0.1, T('v53') - 0.1);
   const found = mono(1484, 196, '找到', 28, 'navy');
-  lite([tHn, tData], T('v53'), Tend('v53') + 0.3, { after: 'hl' }); fin(found, T('v53', '一模一样'), 0.3);
+  lite([tHn, tData], T('v53'), Infinity, { after: 'hl' }); fin(found, T('v53', '一模一样'), 0.3);
   [7, 8, 9].forEach((i) => hl(codeG1.rows[i], T('v53'), T('v53', '就用') - 0.1)); hl(codeG1.rows[10], T('v53', '就用') - 0.1, Tend('v53') + 0.3);
-  const gl2 = gloss(world, { x: 1090, y: 800, w: 760, term: '驻留', text: '内容相同的短字符串，在全局字符串表里只留一个对象。' });
+  // 28 个字在 28px 下要 803px，736 的框里断行会把「象。」孤零零留在第二行；在逗号后断行，两行都短
+  const gl2 = gloss(world, { x: 1064, y: 800, w: 736, term: '驻留', text: '内容相同的短字符串，在全局字符串表里只留一个对象。' });
+  gl2.innerHTML = '<b>驻留</b>：内容相同的短字符串，<br>在全局字符串表里只留一个对象。';
   fin(gl2, T('v54'), 0.4);
   lite([tHn, tData], T('v54'), T('v55') - 0.5, { after: 'hl' });
   // 3) 只有一个对象：比较只比指针；哈希值出生时就带着
   const rq2 = cell(world, { x: 1470, y: 262, w: 240, h: 72, text: '"label"', cls: 'nav' });
   rq2.firstChild.style.fontSize = '30px';
-  const wRq2 = wire(ov, [1590, 334], [1500, 444], { color: 'navy', w: 3 });
+  const wRq2 = wire(ov, [1590, 334], [1409, 444], { color: 'navy', w: 3 });
   const tOne = T('v55', '只有一个');
   fout(found, T('v55') - 0.1);
   // 第二个同样的短字符串：在「只有一个」之前一点点砸进来——正被查的就是它
@@ -661,8 +725,8 @@ scene('value', ({ root, s, c0 }) => {
   lite(tHash, T('v57') + 0.2, T('v58') - 0.1);
   hl(codeG1.rows[2], T('v57'), T('v58') - 0.1); hl(codeG1.rows[13], tCarry - 0.1, T('v58') - 0.1); hl(codeG1.rows[14], tCarry - 0.1, T('v58') - 0.1);
   lite([tShr, tHn, tData], tCarry - 0.1, T('v58') - 0.1, { after: 'hl' });
-  const wH = wire(ov, [1320, 658], [1500, 518], { color: 'ink', w: 3 });
-  wireIn(wH, T('v58'), 0.5); lite(bk[3], T('v58'), Tend('v58') + 0.2);
+  const wH = wire(ov, [1320, 618], [1365, 516], { color: 'ink', w: 3 });
+  wireIn(wH, T('v58'), 0.5); lite(bk[3], T('v58'), Tend('v58') + 0.2, { after: 'hl' });
   hl(codeG1.rows[3], T('v58'), Tend('v58') + 0.3); hl(codeG1.rows[4], T('v58'), Tend('v58') + 0.3);
 
   // 4) 长字符串不驻留：两块内存各造一次
@@ -683,6 +747,7 @@ scene('value', ({ root, s, c0 }) => {
     [259, '  }'],
     [260, '}'],
   ], 210, 920);
+  tight(codeG2);
   wipe(codeG2.el, T('v59'), { dir: 'l', d: 0.5 });
   hl(codeG2.rows[2], T('v59') + 0.2, T('v60') - 0.1);
   const sCap = txt(world, 1100, 206, '≤ 40 字节', 'lab'), lCap = txt(world, 1100, 520, '> 40 字节', 'lab');

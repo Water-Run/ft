@@ -14,16 +14,16 @@ scene('gc', ({ root, s, c0 }) => {
   const ovF = overlay(world);                      // 描边：指认正在讲的那一处（画在最上层）
 
   // ── 透明度：元素按若干时间段淡入淡出；同一元素可以反复进出，任意 seek 一致 ──
-  const OP = new Map(), DIM = new Map();
+  const OP = new Map(), DIMIV = new Map();       // 注意：不能叫 DIM —— 那是 parts.js 里次要文字的灰色 #5A5A5A
   const op = (els, t0, t1 = Infinity, a = 1, d = 0.35) => {
     for (const e of [].concat(els)) { if (!OP.has(e)) OP.set(e, []); OP.get(e).push({ t0, t1, a, d }); }
   };
   // 退淡：区间内降到 a，区间前后回到 1；a = 0 即隐藏
-  const dimTo = (els, t0, t1 = Infinity, a = 0.35, d = 0.35) => {
-    for (const e of [].concat(els)) { if (!DIM.has(e)) DIM.set(e, []); DIM.get(e).push({ t0, t1, a, d }); }
+  const dimTo = (els, t0, t1 = Infinity, a = DIMT, d = 0.35) => {
+    for (const e of [].concat(els)) { if (!DIMIV.has(e)) DIMIV.set(e, []); DIMIV.get(e).push({ t0, t1, a, d }); }
   };
   const dimOf = (e, t) => {
-    const ivs = DIM.get(e); if (!ivs) return 1;
+    const ivs = DIMIV.get(e); if (!ivs) return 1;
     let d = 1;
     for (const iv of ivs) {
       const k = Math.min(1, (t - iv.t0) / iv.d);
@@ -53,7 +53,7 @@ scene('gc', ({ root, s, c0 }) => {
       }
       e.style.opacity = (v * dimOf(e, t)).toFixed(3);
     }
-    for (const [e] of DIM) if (!OP.has(e)) e.style.opacity = dimOf(e, t).toFixed(3);
+    for (const [e] of DIMIV) if (!OP.has(e)) e.style.opacity = dimOf(e, t).toFixed(3);
   });
 
   // ── 颜色：标记色（白 / 灰 / 黑）与两种白，由时刻直接算出 ──
@@ -93,30 +93,50 @@ scene('gc', ({ root, s, c0 }) => {
     // 行号写进源码板左上角的标题（lgc.c 1669–1672），代码行留出整行宽度，长行不会顶出板子
     const cb = code(world, { x, y, w, lines, kind, size: 30, ln: false });
     cb.el.style.tabSize = '4';
-    cb.el.querySelectorAll('.cm').forEach((e) => { e.style.color = '#505050'; });
+    cb.el.querySelectorAll('.cm').forEach((e) => { e.style.color = DIM; });
     return cb;
   };
   // 指认：正在讲的那一处，深蓝条亮起再退回。
   // 深蓝底与白字必须同帧切换：条一旦半透明，深蓝字压深蓝底谁也读不出，浅紫底上的白字也读不出。
   // 所以条不再淡入淡出，而是整块出现、整块消失，.hlon（白字）与它同一帧换。
   // 条与 .hlon 都由 t 直接算出（不靠补间的起始态），所以倒着跳播与顺着播的画面一致。
+  /* 高亮窗的规矩：一段至少亮 0.45 秒；同一元素的下一段，要么接着上一段，要么隔 0.6 秒以上。
+     挨得太近，条会灭一下又亮起来；亮得太短，条只亮一两帧 —— 两样都看着像闪。 */
+  const fixBars = (ws) => {
+    const v = ws.filter((w) => w.t1 > w.t0).sort((a, b) => a.t0 - b.t0);
+    const o = [];
+    for (const w of v) {
+      const p = o[o.length - 1];
+      if (p && w.t0 - p.t1 < 0.6) { if (w.t1 > p.t1) p.t1 = w.t1; }
+      else o.push({ t0: w.t0, t1: w.t1 });
+    }
+    for (const p of o) if (p.t1 - p.t0 < 0.45) p.t1 = p.t0 + 0.45;
+    ws.length = 0;
+    for (const p of o) ws.push(p);
+    return ws;
+  };
   const foc = (el, t, dur = 1.6) => {
     if (!el) return el;
     const t0 = Math.max(t, el._ready || 0), t1 = t + dur;   // 代码行要等整块显出来再压条
-    if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
+    if (!el._bar) {
+      el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild);
+      el._pgr = !el.classList.contains('disc');   /* 圆盘的条不接读入线：线会被圆角裁成底部一小段 */
+      if (el._pgr) pgOf(el._bar);
+    }
     if (!el._bars) {
       el._bars = [];
       F((tt) => {
-        let v = 0;
-        for (const w of el._bars) if (tt >= w.t0 && tt < w.t1) { v = 1; break; }
-        // 元素自己还在淡入淡出时，深蓝条也半透明，白字压不住它：这时先不点亮
-        // 元素退淡到 0.62 时深蓝条也跟着退，但白字压浅底仍读得出；退得更狠才不点亮
-        const on = v === 1 && opOf(el, tt) >= 0.6;
+        let v = 0, a = 0, c = 0;
+        for (const w of el._bars) if (tt >= w.t0 && tt < w.t1) { v = 1; a = w.t0; c = w.t1; break; }
+        // 元素自己还在淡入淡出或被压淡时，深蓝条也半透明，白字压不住它：这时先不点亮（条必须实心）
+        const on = v === 1 && opOf(el, tt) >= BARGATE;
         el._bar.style.opacity = on ? '1' : '0';
         if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
+        if (on && el._pgr) pgLine(el._bar, tt, a, c); else pgOff(el._bar);
       });
     }
     el._bars.push({ t0, t1 });
+    fixBars(el._bars);
     return el;
   };
   // 一组对象同时「正在讲」
@@ -154,8 +174,9 @@ scene('gc', ({ root, s, c0 }) => {
   name(gtab, 20, 32, '全局表');
   const watch = card(world, 870, 185, 280, 210);
   name(watch, 18, 8, 'watch');
-  const cycleC = cell(watch, { x: 18, y: 96, w: 96, h: 46, text: 'cycle' });
-  const valC = cell(watch, { x: 130, y: 96, w: 60, h: 46, text: 'a' });
+  // 「cycle」在 32px 下宽 96px，原来正好撑满 96px 的格子（左右留白 0）：加宽到 124，valC 跟着右移
+  const cycleC = cell(watch, { x: 16, y: 84, w: 124, h: 46, text: 'cycle' });
+  const valC = cell(watch, { x: 154, y: 84, w: 60, h: 46, text: 'a' });
   const mathT = card(world, 870, 430, 280, 180);
   name(mathT, 18, 8, '表 math');
   const tblA = card(world, 1210, 430, 280, 180);
@@ -207,11 +228,11 @@ scene('gc', ({ root, s, c0 }) => {
   const eBA = edge('M1620,430 L1620,410 L1450,410 L1450,430', t1 + 2.1);
   sfx('drive', t1 + 1.6, { g: 0.3 });
   const cyc = svg('ellipse', { cx: 1350, cy: 510, rx: 172, ry: 122, fill: 'none', stroke: ORBIT, 'stroke-width': 3, 'stroke-dasharray': '9 8' }, ov);
-  draw(cyc, t1 + 2.4, 0.8);
+  draw(cyc, t1 + 2.4, 0.8); op([cyc], t1 + 2.4, Infinity, 1, 0.1);   // 描线前先藏住：椭圆的 stroke-dashoffset 被取整，末端会露出一条细缝
   foc(out2, t4, 1.8);
 
   // ── 源码板（下方常驻）：代码一行一行出现，深蓝带跟着旁白走 ──
-  card(world, 600, 668, 1190, 290, { border: RULE, bg: '#F8F8F8' });
+  card(world, 600, 668, 1190, 282, { border: RULE, bg: '#F8F8F8' });   // 底边收到 950（越下界 8px）；板内最深的代码行到 924，仍在板内
   const fileLbl = name(world, 620, 672, 'c15_gc.lua', { size: 28, mono: true, color: DIM });
   let srcRows = [], prevBlock = null;
   const setSrc = (t, file, lines, kind, label, reveal) => {
@@ -310,7 +331,7 @@ scene('gc', ({ root, s, c0 }) => {
   // ── ④ 走不到的就是垃圾（g15–g17）──
   foc(tblA, t15, t17 + 0.4 - t15);
   foc(tblB, t15, t17 + 0.4 - t15);
-  dimTo([thread, registry, gtab, mathT, watch], t16, G(18), 0.62);   // 退到 0.62：再淡字就读不出来了
+  dimTo([thread, registry, gtab, mathT, watch], t16, G(18), DIMT);   // 退到 DIMT：再淡字就读不出来了
   sfx('thud', t17, { g: 0.35 });
   foc(tblA, t17 + 0.8, 1.4);
   foc(tblB, t17 + 1.0, 1.4);
@@ -319,9 +340,11 @@ scene('gc', ({ root, s, c0 }) => {
   const t18 = G(18), t19 = G(19), t20 = G(20), t21 = G(21);
   // watch 里的两个值格不再退淡：它们压在会涂成深蓝的 watch 框上，一退就压不住字了
   foc(watch, t18, t21 - t18);
-  const weakLbl = name(world, 1064, 326, '弱引用', { size: 28, color: DIM });
+  /* 标签放进 watch 框里（坐标相对框内）：框被高亮时它跟着反白，不会灰字压深蓝 */
+  /* 标签离右边框 20px、离值格 22px、离框底 23px：原先贴着右边框（4px）又顶着「a」格的角 */
+  const weakLbl = name(watch, 176, 152, '弱引用', { size: 28, color: DIM });
   op(weakLbl, t19 + 0.1, t21, 1, 0.3);
-  edge('M1150,370 L1180,370 L1180,450 L1210,450', t19);
+  const eWA = edge('M1150,370 L1180,370 L1180,450 L1210,450', t19);   // watch 的弱引用指向表 a
   const rowsE = setSrc(t18, 'c15_gc.lua', [
     [null, 'local watch = setmetatable({}, {__mode = "v"})'],
     [null, '  watch.cycle = a'],
@@ -358,7 +381,7 @@ scene('gc', ({ root, s, c0 }) => {
   paint(legend, [{ t: 0, ...WHITE }, { t: t21 + 0.3, ...BLACK }, { t: t22(), ...WHITE }]);
   const triG = gloss(world, { x: 120, y: 620, w: 420, term: '三色标记', text: '用白、灰、黑三色记录每个对象被访问到哪一步' });
   op(triG, t21 + 0.15, t25 + 0.3, 1, 0.35);
-  dimTo([arrT], t21, Infinity, 0.62);    // 三色演示时，这个字段不再讲（退到 0.62，再淡字就读不出）
+  dimTo([arrT], t21, Infinity, DIMT);    // 三色演示时，这个字段不再讲（退到 0.62，再淡字就读不出）
   op(chainLbl, t28 + 0.2, Infinity, 1, 0.3);
   // 一轮开始：所有对象都是白的，根被涂成灰色
   const roots = [thread, registry, gtab, mathT, watch];
@@ -435,7 +458,7 @@ scene('gc', ({ root, s, c0 }) => {
   paint(tblA, [{ t: 0, ...WHITE }, { t: t29 + 0.4, ...BLACK }]);
   paint(tblB, [{ t: 0, ...WHITE }, { t: t29 + 0.4, ...BLACK }]);
   dimTo([tblA, tblB, ...arrCells, arrT], t29 + 0.9, Infinity, 0, 0.4);
-  dimTo([eAB, eBA, cyc], t29 + 0.9, Infinity, 0, 0.4);   // 表被收走了，连线与那个圈也一并撤掉
+  dimTo([eAB, eBA, cyc, eWA], t29 + 0.9, Infinity, 0, 0.4);   // 表被收走了，连线与那个圈也一并撤掉（watch→a 那条也是，不然指着空处）
   dimTo([chain[0], chain[1]], t29 + 0.9, Infinity, 0, 0.4);
   // 「对象链表」不再退淡：它是这行的说明，退淡了就压不住字了
   sfx('thud', t29 + 0.9, { g: 0.45 });
@@ -528,11 +551,13 @@ scene('gc', ({ root, s, c0 }) => {
   foc(rowsL[0], t44 + 2.4, 1.1);
   foc(abLbl, t43, t44 + 0.3 - t43);
   foc(objB, t43, 1.8);
-  dimTo([objB], t44 + 0.1, Infinity, 0, 0.4);      // 白色对象被当成垃圾释放
+  // 白色对象被当成垃圾释放：整张卡退场，原地留一个 ✗（箭头还指着这里：A.x 仍指向已被释放的 B）
+  dimTo([objB], t44 + 0.1, t46 - 0.2, 0, 0.35);
   sfx('thud', t44 + 0.1, { g: 0.4 });
   const xMark = svg('path', { d: 'M1512,252 L1658,338 M1658,252 L1512,338', fill: 'none', stroke: NAVY, 'stroke-width': 4, opacity: 0 }, ov);
   tl.fromTo(xMark, { opacity: 0 }, { opacity: 1, duration: 0.25, immediateRender: true }, t44 + 0.5);
-  tl.to(xMark, { opacity: 0, duration: 0.4, ease: 'power1.in' }, t44 + 2.2);
+  // 讲到写屏障（g46「黑色对象一旦指向白色对象」）：✗ 退场，B 回到画面里 —— 有写屏障，B 不会被释放
+  tl.to(xMark, { opacity: 0, duration: 0.3, ease: 'power1.in' }, t46 - 0.6);
   const barG = gloss(world, { x: 120, y: 620, w: 420, term: '写屏障', text: '往对象里写入引用时当场做的事：黑色对象一旦指向白色对象，就在这里补救' });
   op(barG, t45 + 0.15, G(49) - 0.4, 1, 0.35);
   const rowsM = setSrc(t45 + 0.3, 'lgc.c', [
@@ -559,9 +584,11 @@ scene('gc', ({ root, s, c0 }) => {
   clObj.firstChild.style.fontSize = '28px'; uvObj.firstChild.style.fontSize = '28px';
   const uvLbl = name(world, 1240, 360, '直接把被指向的对象涂灰', { size: 28, color: DIM });
   op([clObj, uvObj, uvLbl], t48, G(49), 1, 0.4);
-  paint(clObj, [{ t: 0, ...BLACK }]); paint(uvObj, [{ t: 0, ...OBJ }]);
+  // 闭包是黑的；上值起初是白的，讲到「涂灰」时被写屏障直接涂灰
+  paint(clObj, [{ t: 0, ...BLACK }]); paint(uvObj, [{ t: 0, ...OBJ }, { t: T('g48', '涂灰'), ...GRAY }]);
   const eB2A = edge('M1366,298 L1490,298', t48 + 0.2);
-  dimTo([eA2B, eB2A], G(49) + 0.1, Infinity, 0, 0.4);   // 写屏障这一段讲完，两条线也撤掉
+  dimTo([eA2B], t48, Infinity, 0, 0.4);                 // 表 A、表 B 退场时 A→B 那条线一起走（不然它指着空处）
+  dimTo([eB2A], G(49) + 0.1, Infinity, 0, 0.4);        // 写屏障这一段讲完，这条线也撤掉
   ring(1240, 240, 170, 110, t41, 1.6);
   foc(objB, t42 + 0.8, 1.4);
   foc(objB, t43 + 2.4, 1.4);
@@ -656,12 +683,13 @@ scene('gc', ({ root, s, c0 }) => {
   const t59 = G(59), t60 = G(60), t61 = G(61), t62 = G(62), t63 = G(63), t64 = G(64), t65 = G(65), t66 = G(66), t67 = G(67), t68 = G(68), t69 = G(69), t70 = G(70), t71 = G(71);
   // 增量：每一轮都把活着的对象全部标记一遍
   const loop = svg('ellipse', { cx: 1010, cy: 396, rx: 162, ry: 218, fill: 'none', stroke: ORBIT, 'stroke-width': 3, 'stroke-dasharray': '9 8' }, ov);
-  draw(loop, t58 + 0.2, 0.9);
+  draw(loop, t58 + 0.2, 0.9); op([loop], t58 + 0.2, Infinity, 1, 0.1);   // 同上：这条圈从场景开头起就在右端露出一条细缝
   const roundLbl = name(world, 1240, 205, '', { size: 30, color: DIM });
   op(roundLbl, t58 + 0.2, t60, 1, 0.3);
-  keyed(roundLbl).at(t58 + 0.2, { html: '第 1 轮' }).at(t58 + 1.6, { html: '第 2 轮' }).at(t59 + 0.3, { html: '第 3 轮' }).at(t59 + 1.6, { html: '第 4 轮' }).at(t59 + 2.6, { html: '第 5 轮' });
+  keyed(roundLbl).at(t58 + 0.2, { html: '第 1 轮' }).at(t58 + 1.6, { html: '第 2 轮' }).at(t59 + 0.3, { html: '第 3 轮' }).at(t59 + 1.7, { html: '第 4 轮' }).at(t59 + 3.1, { html: '第 5 轮' });
   // 每一轮都把活着的对象重新标记一遍：五个方格先清空，再一个一个涂黑；一轮一轮重来
-  const ROUND = [t58 + 0.2, t58 + 1.6, t59 + 0.3, t59 + 1.6, t59 + 2.6];
+  // 第 4、5 轮各往后挪一点：原来第 4 轮只有 1 秒，装不下「涂黑留 0.45 秒 + 清空后隔 0.45 秒再涂」
+  const ROUND = [t58 + 0.2, t58 + 1.6, t59 + 0.3, t59 + 1.7, t59 + 3.1];
   const ROUND_END = [ROUND[1], ROUND[2], ROUND[3], ROUND[4], t60];
   const roundSq = [0, 1, 2, 3, 4].map((i) => card(world, 1240 + i * 86, 250, 72, 72, { border: NAVY }));
   const roundNote = name(world, 1240, 334, '活着的对象', { size: 28, color: DIM });
@@ -670,8 +698,12 @@ scene('gc', ({ root, s, c0 }) => {
     const fr = [{ t: 0, ...WHITE }];
     ROUND.forEach((rs, r) => {
       if (r > 0) fr.push({ t: rs, ...WHITE });            // 上一轮的标记清掉，重新来
-      const step = (ROUND_END[r] - rs) / 6;
-      fr.push({ t: rs + step * (i + 1), ...BLACK });
+      /* 一深一浅两个方向都要留够 0.45 秒：涂黑要亮够 0.45 秒，下一轮清空之后也要隔够 0.45 秒才重新涂上。
+         否则同一个方格在两三帧里深→浅→深（底色白→深蓝→白），看着像闪。
+         五个涂黑的点就挤在「本轮开始+0.45 秒」到「本轮结束-0.45 秒」这一段里。 */
+      const span = ROUND_END[r] - rs;
+      const step = Math.max(0.05, (span - 0.9) / 4);
+      fr.push({ t: rs + 0.45 + step * i, ...BLACK });
     });
     paint(sq, fr);
   });
@@ -742,7 +774,8 @@ scene('gc', ({ root, s, c0 }) => {
   sfx('blip', t67, { g: 0.3 }); sfx('thud', t69, { g: 0.4 });
   // 老对象占的内存涨到一定程度
   const oldCells = [];
-  for (let i = 0; i < 6; i++) oldCells.push(card(world, 1420 + i * 70, 250, 60, 60, { border: RULE }));
+  // 六个 55 见方、间距仍 10px：左缘 1420 不动（离「小回收」虚线框还有 35px），右缘收到 1800
+  for (let i = 0; i < 6; i++) oldCells.push(card(world, 1420 + i * 65, 250, 55, 55, { border: RULE }));
   oldCells.forEach((c, i) => op(c, t68 + 0.2 + i * 0.45, Infinity, 1, 0.3));
   // 官方命令行程序一启动就切到分代
   const rowsU = setSrc(t70 + 0.3, 'lua.c', [

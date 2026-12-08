@@ -56,9 +56,11 @@ scene('closure', ({ root, s, c0 }) => {
       for (const v of ivs) {
         if (t <= v.t0) continue;
         const a = Math.min(1, (t - v.t0) / v.d), b = v.t1 === Infinity || t <= v.t1 ? 1 : Math.max(0, 1 - (t - v.t1) / v.out);
-        k = Math.max(k, Math.min(1 - (1 - a) * (1 - a), b * b));
+        // 重叠的窗口按亮度相加并封顶 1（不是取最大）：一段退淡与下一段亮起搭在一起时，
+        // 取最大会让底色中途掉下去又回来（浅紫 → 白 → 浅紫），那一下就是闪。
+        k = Math.min(1, k + Math.min(1 - (1 - a) * (1 - a), b * b));
       }
-      e.style.backgroundColor = k <= 0 ? PAGE : k >= 1 ? HL : 'rgb(255,' + Math.round(255 - 47 * k) + ',255)';
+      e.style.backgroundColor = k <= 0 ? PAGE : k >= 1 ? HL : 'rgb(' + Math.round(255 - 47 * k) + ',' + Math.round(255 - 47 * k) + ',255)';
     }
   });
   const lab = (x, y, text, cls = 'lab navy', size = 28) => { const e = txt(world, x, y, text, cls); e.style.fontSize = size + 'px'; return e; };
@@ -67,7 +69,7 @@ scene('closure', ({ root, s, c0 }) => {
   const SC_X = 140, SC_W = 170, SC_H = 50;                 // 栈列（竖排）
   const SC_Y = { 5: 556, 4: 612, 3: 668, 2: 724, 1: 780, 0: 836 };
   const CH_X = 457, CH_D = 76;                              // 开放上值链表
-  const CL_X = [660, 830, 1000], CL_D = 92, CL_A = 535, ATT_Y = 660, CL_B = 760;
+  const CL_X = [640, 820, 1000], CL_D = 92, CL_A = 535, ATT_Y = 660, CL_B = 760;
 
   // ═══ 证据面板：程序源码 / luac 列表 / C 源码（最多六行）═══
   const B = {};
@@ -81,21 +83,44 @@ scene('closure', ({ root, s, c0 }) => {
   // 整行带子 1676×45 ≈ 24‰，换一行就是一次够得着门槛的大变化。
   // 带与文字同帧切换：带一出现文字立刻转白，带一退文字立刻转回深蓝 ——
   // 带自己淡入淡出的半路会出现「白字压半透明深蓝」（对比度 2~4:1）或「深蓝字压正在退的深蓝带」（同色压同色）。
-  // 宿主累计不透明度不到 0.6 时先不亮带：那时底色还压不住字。
+  // 宿主累计不透明度不到 BARGATE 时先不亮带：那时底色还压不住字（条必须实心）。
   // 同一行先后被讲到多次：所有时段取并集（否则后一次登记会盖掉前一次，那一段就没有高亮）
   const BW = new Map();
+  // 高亮窗规范化（与 s05_parse 同一套口径）：同一目标上的窗口，短于 HL_MIN 的拉到 HL_MIN，
+  // 间隔小于 HL_GAP 的并成一段 —— 短窗会让条闪一两帧，小缝会让条与读入线掉一两帧。
+  // 状态仍只由 t 决定：规范化只依赖登记下来的窗口表，窗口数变了就重算。
+  const HL_MIN = 0.45, HL_GAP = 0.6;
+  const BNN = new Map();
+  const normWin = (win) => {
+    const hit = BNN.get(win);
+    if (hit && hit.n === win.length) return hit.out;
+    const s = win.map(([a, b]) => [a, b]).sort((x, y) => x[0] - y[0]);
+    for (const w of s) if (w[1] !== Infinity && w[1] - w[0] < HL_MIN) w[1] = w[0] + HL_MIN;
+    const out = [];
+    for (const w of s) {
+      const last = out[out.length - 1];
+      if (last && w[0] - last[1] < HL_GAP) { if (w[1] > last[1]) last[1] = w[1]; }
+      else out.push(w);
+    }
+    BNN.set(win, { n: win.length, out });
+    return out;
+  };
   const bandEl = (el, t0, t1) => {
-    if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
+    if (!el._bar) {
+      el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild);
+      if (!el.classList.contains('disc')) pgOf(el._bar);   // 读入线：圆盘的条不接（会被圆角裁成底部一小段）
+    }
     if (!BW.has(el)) {
       BW.set(el, []);
       const b = el._bar;
       F((t) => {
-        let w = false;
-        for (const [a, c] of BW.get(el)) if (t >= a && t < c) { w = true; break; }
-        const on = w && effOp(el) >= 0.6;
+        let on = false, a = 0, c = 0;
+        for (const [x, y] of normWin(BW.get(el))) if (t >= x && t < y) { on = true; a = x; c = y; break; }
+        if (on && effOp(el) < BARGATE) on = false;
         if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
         const o = on ? '1' : '0';
         if (b.style.opacity !== o) b.style.opacity = o;
+        if (on) pgLine(b, t, a, c); else pgOff(b);   // 读入线：条亮着就一直有东西在动
       });
     }
     BW.get(el).push([t0, t1 === undefined ? Infinity : t1]);
@@ -137,7 +162,7 @@ scene('closure', ({ root, s, c0 }) => {
   // 暂时不讲的行退淡（仍是画面上的一部分，只是退到后面）
   const dimRows = (key, keep, t) => {
     const b = B[key];
-    b.rows.forEach((r, i) => { if (keep.indexOf(i) < 0) op(r, t, 0.45); });
+    b.rows.forEach((r, i) => { if (keep.indexOf(i) < 0) op(r, t, DIMT); });
   };
 
   // ═══ 主画面：栈列 ═══
@@ -146,7 +171,7 @@ scene('closure', ({ root, s, c0 }) => {
     const c = cell(world, { x: SC_X, y: SC_Y[i], w: SC_W, h: SC_H, text: '' });
     const v = c.firstChild;
     const ix = h('span', '', v, String(i));
-    css(ix, { fontSize: '22px', color: '#707070', fontWeight: '400', marginRight: '12px' });
+    css(ix, { fontSize: '28px', color: '#5A5A5A', fontWeight: '400', marginRight: '12px' });
     const val = h('span', '', v, '');
     css(val, { fontSize: '28px' });
     cells.push({ el: c, val, kf: keyed(val) });
@@ -160,7 +185,7 @@ scene('closure', ({ root, s, c0 }) => {
   op(stFrame, 0, 0);
   const chainLab = lab(620, 486, '开放上值链表', 'lab navy', 28);
   op(chainLab, 0, 0);
-  const heapLab = lab(800, 486, '堆上的闭包', 'lab navy', 28);
+  const heapLab = lab(820, 486, '堆上的闭包', 'lab navy', 28);   // 右移 20px：与「开放上值链表」(x=620..788) 拉开到 32px
   show(heapLab, T('u6') - 0.3, 1, 0.4);
   const stArrow = path(ov, 'M495,552 L495,560', 'navy', { w: 2.5 });
 
@@ -310,7 +335,7 @@ scene('closure', ({ root, s, c0 }) => {
   // for 循环：每一圈一个新 i、一个新闭包、一个新上值；圈末 CLOSE 把这一格的值复制进上值
   const uvFor = [];
   // u6：只有用到的寄存器是实的，其余的退到后面
-  [0, 1, 2, 3, 4].forEach((i) => op(cells[i].el, T('u6') - 0.2, 0.45, 0.5));
+  [0, 1, 2, 3, 4].forEach((i) => op(cells[i].el, T('u6') - 0.2, DIMT, 0.5));
   const tIt = [T('u6') + 0.35, T('u6') + 1.45, T('u6') + 2.55];
   const tCls = [T('u6') + 1.25, T('u6') + 2.35, T('u6') + 3.45];
   for (let k = 0; k < 3; k++) {
@@ -348,11 +373,11 @@ scene('closure', ({ root, s, c0 }) => {
   band('lua3', 4, T('u10'), T('u10') + 1.3);               // u10：它们都用到了外面一层的变量
   band('lua3', 1, T('u10') + 1.3, T('u11'));               // u10 尾：j 是外层的局部变量
   // u8：for 循环那三个闭包先退场，现在看 while 循环那三个
-  uvFor.forEach((o) => { op(o.c.el, T('u8') - 0.7, 0.45, 0.5); op(o.u.el, T('u8') - 0.7, 0.45, 0.5); });
+  uvFor.forEach((o) => { op(o.c.el, T('u8') - 0.7, DIMT, 0.5); op(o.u.el, T('u8') - 0.7, DIMT, 0.5); });
   op(cells[4].el, T('u8') + 0.2, 1, 0.4);        // while 循环的 j 进场
-  op(cells[5].el, T('u8') + 0.4, 0.45, 0.4);     // for 循环的 i 退场
-  const uvWhile = uvAdd({ level: 4, chY: SC_Y[4] - 13, tShow: T('u8') + 0.6, tClose: Infinity });
-  uvWhile.pos.push({ t: T('u8') + 0.6, x: CH_X, y: SC_Y[4] - 13 });
+  op(cells[5].el, T('u8') + 0.4, DIMT, 0.4);     // for 循环的 i 退场
+  const uvWhile = uvAdd({ level: 4, chY: 580, tShow: T('u8') + 0.6, tClose: Infinity });
+  uvWhile.pos.push({ t: T('u8') + 0.6, x: CH_X, y: 580 });
   uvWhile.open.push([T('u8') + 0.6, Infinity]);
   show(uvWhile.el, T('u8') + 0.6, 1, 0.3);
   const tWhile = [T('u8') + 0.6, T('u8') + 1.6, T('u8') + 2.6];
@@ -365,16 +390,19 @@ scene('closure', ({ root, s, c0 }) => {
     show(lc, tWhile[k] + 0.12, 1, 0.3);
     linkB.push(lc);
     setCell(4, tWhile[k], 'j = ' + (k + 1));
-    lite([cells[4].el], tWhile[k], tWhile[k] + 0.9);
     sfx('tick', tWhile[k], { g: 0.4 });
   }
+  // 三圈连着讲，这一格从头到尾都是「此刻正在讲」的那一格：一次点亮到底。
+  // 分成三段（每段 0.9 秒、隔 0.1 秒）的话，退淡与下一次亮起会搭在一起，
+  // 底色中途掉下去又回来 —— 闪。
+  lite([cells[4].el], tWhile[0], tWhile[2] + 0.9);
   sfx('chime', T('u9', '3') - 0.3, { g: 0.5 });
   setCell(4, T('u9'), 'j = 3');
   setCell(5, T('u10'), 'i = 3');
 
   // u21：三个闭包各带一份上值，逐个标出
   // 标签放在上值圆盘的右上方空档：不压圆盘里的数字（1、2、3），也不跨在圆盘的边上
-  const uvTags = [0, 1, 2].map((k) => { const e = lab(CL_X[k] + 92, 640, '上值', 'lab navy', 28); op(e, 0, 0); return e; });
+  const uvTags = [0, 1, 2].map((k) => { const e = lab(CL_X[k] + 108, 660, '上值', 'lab navy', 28); op(e, 0, 0); return e; });
   uvTags.forEach((e, k) => { op(e, T('u21') + 0.8 + k * 1.4, 1, 0.35); op(e, T('u22') + 0.2, 0, 0.35); });
 
   // ═══════════════════════════════════════════════════════
@@ -382,7 +410,7 @@ scene('closure', ({ root, s, c0 }) => {
   // ═══════════════════════════════════════════════════════
   panel('lclo', T('u11'), T('u16'), 'lobject.h');
   uvFor.forEach((o) => { op(o.c.el, T('u11') + 0.3, 1, 0.5); op(o.u.el, T('u11') + 0.3, 1, 0.5); });
-  closB.forEach((c) => op(c.el, T('u11') + 0.4, 0.45, 0.5));
+  closB.forEach((c) => op(c.el, T('u11') + 0.4, DIMT, 0.5));
   dimRows('lclo', [0, 2, 3], T('u11') + 1.0);
   // u11–u15：闭包长什么样 —— 深蓝带在 LClosure 的几行之间走
   band('lclo', 0, T('u11'), T('u11', '运行时'));           // u11：函数定义本身是这样一个结构
@@ -395,7 +423,7 @@ scene('closure', ({ root, s, c0 }) => {
   band('lclo', 2, T('u14') + 1.78, T('u15'));              // u14 尾：原型加上外层的变量
   band('lclo', 0, T('u15'), T('u15') + 1.9);               // u15：那个作用域早已结束，闭包还在
   band('lclo', 3, T('u15') + 1.9, T('u16'));               // u15 尾：上值表还在
-  const upNote = lab(1180, 196, '闭包 = 原型 + 上值', 'lab navy', 28);
+  const upNote = lab(1180, 463, '闭包 = 原型 + 上值', 'lab navy', 28);
   show(upNote, T('u11') + 1.2, 1, 0.35);
   keyed(upNote).at(T('u14') + 0.5, { html: '闭包 = 原型 + 外层的变量' });
   op(upNote, T('u16') - 0.2, 0, 0.35);
@@ -403,7 +431,7 @@ scene('closure', ({ root, s, c0 }) => {
   sfx('pop', T('u13', '闭包') - 0.5, { g: 0.5 });
   lite([uvFor[0].u.el, uvFor[1].u.el, uvFor[2].u.el], T('u14'), T('u16'), { d: 0.3 });
   // u11 起整个栈退到后面；u15 用一行字交代那个作用域早已结束
-  cells.forEach((c) => op(c.el, T('u11') - 0.25, 0.45, 0.5));
+  cells.forEach((c) => op(c.el, T('u11') - 0.25, DIMT, 0.5));
   const scopeLab = lab(140, 486, '那个作用域早已结束', 'lab navy', 28);
   op(scopeLab, 0, 0);
   op(scopeLab, T('u15') + 0.2, 1, 0.35);
@@ -437,9 +465,9 @@ scene('closure', ({ root, s, c0 }) => {
   glossAt(T('u21'), T('u24'), '上值', '闭包捕获的外层局部变量；外层函数返回后，闭包仍能读写它。');
   lite([uvFor[0].u.el, uvFor[1].u.el, uvFor[2].u.el], T('u21'), T('u24'), { d: 0.3 });
   // u9 之后：终端的回显说完了，退到后面，把右列让给注解
-  op(tm.el, T('u9') + 0.6, 0.45, 0.6);
+  op(tm.el, T('u10') + 0.25, DIMT, 0.6);   // u9 末那条「3 3 3」的深蓝带亮到 u10，终端退淡要等带熄灭之后
   // u24 之后：for 循环那三个闭包也退到后面
-  uvFor.forEach((o) => { op(o.c.el, T('u24') + 0.5, 0.45, 0.5); op(o.u.el, T('u24') + 0.5, 0.45, 0.5); });
+  uvFor.forEach((o) => { op(o.c.el, T('u24') + 0.5, DIMT, 0.5); op(o.u.el, T('u24') + 0.5, DIMT, 0.5); });
 
   // ═══════════════════════════════════════════════════════
   // u22–u33：分析器怎么记下上值
@@ -514,8 +542,8 @@ scene('closure', ({ root, s, c0 }) => {
   band('find2', 1, T('u33'), T('u33') + 1.06);              // u33：串进链表
   band('find2', 4, T('u33') + 1.06, T('u34'));              // u33 尾：上值指着栈上那一格
   op(cells[3].el, T('u32') + 0.5, 1, 0.4);
-  const uvNew = uvAdd({ level: 3, chY: SC_Y[3] - 13, tShow: T('u33'), tClose: Infinity });
-  uvNew.pos.push({ t: T('u33'), x: CH_X, y: SC_Y[3] - 13 });
+  const uvNew = uvAdd({ level: 3, chY: 680, tShow: T('u33'), tClose: Infinity });
+  uvNew.pos.push({ t: T('u33'), x: CH_X, y: 680 });
   uvNew.open.push([T('u33'), T('u35') + 0.3]);
   show(uvNew.el, T('u33'), 1, 0.35);
   setCell(3, T('u33'), 'i = 1');
@@ -535,14 +563,14 @@ scene('closure', ({ root, s, c0 }) => {
   band('close', 5, T('u37') + 0.75, T('u37') + 2.86);       // u37 尾：值住在上值里
   band('close', 1, T('u37') + 2.86, T('u38'));              // u37 尾：值在上值里的新位置
   // u35–u37：值复制进上值，指针改指这份复制
-  const copyLab = lab(455, 742, '值复制进来', 'lab navy', 28);
+  const copyLab = lab(420, 780, '值复制进来', 'lab navy', 28);
   op(copyLab, 0, 0);
   op(copyLab, T('u35') + 0.5, 1, 0.35);
   keyed(copyLab).at(T('u36') + 0.3, { html: '指针改指这里' });
   keyed(copyLab).at(T('u37') + 0.3, { html: '不再经过栈' });
   op(copyLab, T('u38') - 1.6, 0, 0.35);
   uvNew.kf.at(T('u35') + 0.3, { html: '1' });
-  op(cells[3].el, T('u35') + 0.6, 0.45, 0.4);
+  op(cells[3].el, T('u35') + 0.6, DIMT, 0.4);
   sfx('chime', T('u35', '复制'), { g: 0.5 });
   lite([uvNew.el], T('u35') + 0.3, T('u37') + 0.4, { d: 0.3 });
   op(uvNew.el, T('u37') + 0.5, 0, 0.4);
@@ -561,7 +589,7 @@ scene('closure', ({ root, s, c0 }) => {
   });
   closB.forEach((c, k) => { op(c.el, T('u38') - 0.25, 0, 0.3); op(linkB[k], T('u38') - 0.25, 0, 0.3); });
   op(cells[5].el, T('u38') - 0.25, 1, 0.35);
-  [0, 1, 2, 3, 4].forEach((i) => op(cells[i].el, T('u38') - 0.25, 0.45, 0.35));
+  [0, 1, 2, 3, 4].forEach((i) => op(cells[i].el, T('u38') - 0.25, DIMT, 0.35));
   dimRows('list1', [0, 1, 2, 3, 4], T('u38') + 0.6);
   band('list1', 0, T('u38'), T('u38') + 1.6);               // u38：每一圈都从这里开始
   band('list1', 1, T('u38') + 1.6, T('u39'));              // u38 尾/u39：每圈造一个闭包
@@ -627,7 +655,7 @@ scene('closure', ({ root, s, c0 }) => {
     lite([cells[4].el], tWhile2[k], tWhile2[k] + 0.9);
     sfx('tick', tWhile2[k], { g: 0.4 });
   }
-  uvFor.forEach((o) => { op(o.c.el, T('u41') + 2.5, 0.45); op(o.u.el, T('u41') + 2.5, 0.45); });
+  uvFor.forEach((o) => { op(o.c.el, T('u41') + 2.5, DIMT); op(o.u.el, T('u41') + 2.5, DIMT); });
   lite([uvWhile.el], T('u44'), T('u46') + 0.5, { d: 0.3 });
   lite([cells[4].el], T('u45'), T('u47'), { d: 0.3 });
   sfx('chime', T('u45', '3') - 0.2, { g: 0.5 });
@@ -657,18 +685,19 @@ scene('closure', ({ root, s, c0 }) => {
   op(chainLab, T('u48') - 0.2, 0, 0.3);
   op(stFrame, T('u48') - 0.2, 0, 0.3);
   op(uvWhile.el, T('u48') - 0.2, 0, 0.4);
-  const mainDisc = disc(world, { x: 660, y: 812, d: CL_D, text: '主函数' });
-  css(mainDisc.firstChild, { fontSize: '26px' });
+  // 圆盘要装得下字：「主函数」28px 宽 84px、「_ENV」30px 宽 74px，原来的 92 / 76 会把字顶到圆边，放大到 108 / 96
+  const mainDisc = disc(world, { x: 652, y: 804, d: 108, text: '主函数' });
+  css(mainDisc.firstChild, { fontSize: '28px' });
   op(mainDisc, 0, 0);
-  const envDisc = disc(world, { x: 820, y: 820, d: CH_D, text: '_ENV', cls: 'hollow' });
+  const envDisc = disc(world, { x: 810, y: 810, d: 96, text: '_ENV', cls: 'hollow' });
   op(envDisc, 0, 0);
   const gtBox = frame(world, { x: 950, y: 796, w: 190, h: 132, title: '全局表' });
   op(gtBox, 0, 0);
   const gtField = cell(world, { x: 962, y: 846, w: 166, h: 60, text: 'print' });
   op(gtField, 0, 0);
-  const l1 = path(ov, 'M752,858 L818,858', 'navy', { w: 2.5 });
+  const l1 = path(ov, 'M760,858 L810,858', 'navy', { w: 2.5 });
   op(l1, 0, 0);
-  const l2 = path(ov, 'M896,858 L946,858', 'navy', { w: 2.5 });
+  const l2 = path(ov, 'M906,858 L946,858', 'navy', { w: 2.5 });
   op(l2, 0, 0);
   show(mainDisc, T('u48'), 1, 0.4);
   show(envDisc, T('u49'), 1, 0.4);
@@ -686,7 +715,7 @@ scene('closure', ({ root, s, c0 }) => {
   keyed(envNote).at(T('u53') + 1.7, { html: '_ENV["print"]' });
   keyed(fieldLab).at(T('u53') + 3.2, { html: '全局变量 = 全局表的一个字段' });
   sfx('pop', T('u49'), { g: 0.45 });
-  cells.forEach((c) => op(c.el, T('u48'), 0.45));
+  cells.forEach((c) => op(c.el, T('u48'), DIMT));
   panel('bg', T('u49'), T('u51'), 'lparser.c');
   dimRows('bg', [0, 3, 4, 5], T('u49') + 1.0);
   band('bg', 0, T('u49'), T('u49') + 1.9);                 // u49：这个名字是全局的
@@ -727,10 +756,11 @@ scene('closure', ({ root, s, c0 }) => {
   lite([envDisc], T('u56') + 0.2, T('u57'), { d: 0.3 });
   // u56：默认环境表与创建它的函数共用 —— 亮出这张全局表和表里的字段（navy = Lua 一侧的值）
   to(gtBox, T('u56') + 0.7, { backgroundColor: NAVY, duration: 0.35, ease: 'power1.out' });
+  to(gtBox.querySelector('.cap'), T('u56') + 0.7, { top: '-46px', duration: 0.35, ease: 'power1.out' });   // 标题挪到框外上方
   to(gtField, T('u56') + 1.5, { backgroundColor: NAVY, color: PAGE, duration: 0.35, ease: 'power1.out' });
   panel('bvar', T('u57'), null, 'lparser.c');   // 留到本章结束：末帧右上是实内容
   op(envNote, T('u54'), 0, 0.35);
-  dimRows('bvar', [0, 2, 3, 4, 5], T('u57') + 0.8);
+  // 这一段每一行都会轮到（u57–u61），所以不压淡任何一行：深蓝带走到哪一行，哪一行就是此刻在讲的
   band('bvar', 2, T('u57'), T('u57') + 1.69);               // u57：global 声明管住这一段作用域
   band('bvar', 5, T('u57') + 1.69, T('u58'));               // u57 尾：声明了就走 buildglobal
   band('bvar', 0, T('u58'), T('u58') + 1.37);               // u58：这个名字是全局的

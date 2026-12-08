@@ -46,6 +46,18 @@ window.ENGINE = {
     ['400 20px "Mono"', 'A0'], ['500 20px "Mono"', 'A0'], ['700 20px "Mono"', 'A0']],
   sceneFade: false,         // 不做整屏淡入淡出：每章开始时由章节卡盖住硬切
   sceneCut: 0.45,
+  // 场景之间硬切（与引擎在 sceneFade = false 且没有 after() 时的默认行为一致）：
+  // 每个场景只在「本场开始后 sceneCut 秒」到「下一场开始后 sceneCut 秒」之间显示，切换那一刻由常驻层的整屏色块盖住。
+  after() {
+    const cut = window.ENGINE.sceneCut != null ? window.ENGINE.sceneCut : 0.45;
+    for (const s of L.scenes) {
+      const root = document.getElementById('sc-' + s.id);
+      const idx = L.scenes.indexOf(s), nx = L.scenes[idx + 1];
+      const a = idx === 0 ? -1 : s.start + cut, b = nx ? nx.start + cut : Infinity;
+      F((t) => { root.style.display = (t >= a && t < b) ? '' : 'none'; });
+    }
+    F(() => dimPass());          // 灰字对比度补偿（见 parts.js）
+  },
   chrome() {
     OPEN_DOCK = Tend('o3') + 1.0; OPEN_UNDOCK = T('oT15') + 0.1; OPEN_MAP = T('o12') - 0.3;
     const hud = document.getElementById('hud');

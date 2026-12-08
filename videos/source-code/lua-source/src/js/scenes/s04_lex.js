@@ -22,16 +22,16 @@ if (!document.getElementById('lex-style')) {
     '.lx-key { position:absolute; font:500 30px/1.2 "Mono","Sans SC"; color:#000080; white-space:pre; }',
     '.lx-lua { position:absolute; font:500 92px/1.15 "Mono","Sans SC"; color:#000080; white-space:pre; }',
     '.lx-lua span { position:relative; }',
-    '.lx-lua .cm { color:#505050; }',
+    '.lx-lua .cm { color:#5A5A5A; }',
     '.lx-lbar { position:absolute; width:7px; background:#000080; }',
     '.lx-hrow { position:absolute; white-space:nowrap; }',
     '.lx-hrow > span { display:inline-block; vertical-align:top; }',
     '.lx-cell { display:inline-block; position:relative; box-sizing:border-box; width:100px; height:96px; border:2px solid #000080; background:#FFFFFF; text-align:center; font:500 44px/90px "Mono","Sans SC"; color:#000080; vertical-align:top; }',
     '.lx-cell .v { position:relative; }',
-    '.lx-cell.dim { color:#707070; }',
-    '.lx-cell.cur { color:#505050; }',
+    '.lx-cell.dim { color:#5A5A5A; }',
+    '.lx-cell.cur { color:#5A5A5A; }',
     '.lx-chip { position:absolute; box-sizing:border-box; border:2px solid #000080; background:#FFFFFF; text-align:center; white-space:nowrap; padding-top:8px; }',
-    '.lx-chip .t { position:relative; display:inline-block; font:500 30px/1.2 "Mono","Sans SC"; color:#505050; }',
+    '.lx-chip .t { position:relative; display:inline-block; font:500 30px/1.2 "Mono","Sans SC"; color:#5A5A5A; }',
     '.lx-chip .v { position:relative; display:inline-block; font:500 40px/1.25 "Mono","Sans SC"; color:#000080; }',
     // 此刻正在讲 = 实心深蓝底 + 白字；已经讲过 = 浅紫。
     // 状态挂在 data-state 上（不是 class）：keyed() 会把 className 复位，挂在属性上才不会被它抹掉
@@ -41,7 +41,7 @@ if (!document.getElementById('lex-style')) {
     '.lx-chip[data-state="done"] .t, .lx-chip[data-state="done"] .v, .lx-chip[data-state="done"] .lx-lgk, .lx-chip[data-state="done"] .lx-lgv { color:#000080; }',
     '.lx-ptr { position:absolute; width:0; height:0; border-top:13px solid transparent; border-bottom:13px solid transparent; border-left:17px solid #000080; }',
     '.lx-needle { position:absolute; width:10px; background:#000080; }',
-    '.lx-strip { position:absolute; white-space:nowrap; font:500 26px/80px "Mono","Sans SC"; }',
+    '.lx-strip { position:absolute; white-space:nowrap; font:500 28px/80px "Mono","Sans SC"; }',
     '.lx-strip .sc { display:inline-block; box-sizing:border-box; width:44px; height:84px; border:2px solid #000080; background:#FFFFFF; color:#000080; text-align:center; vertical-align:top; }',
     '.lx-ntip { position:absolute; width:0; height:0; border-left:11px solid transparent; border-right:11px solid transparent; border-bottom:16px solid #000080; }',
     '.term .out.lx-out { font-size:36px; }',
@@ -62,7 +62,7 @@ scene('lex', ({ root, s, c0 }) => {
 
   // ── 补间小工具：起点写死，画面只由时刻决定 ──
   const tf = (e, t, a, b) => tl.fromTo(e, a, { ...b, immediateRender: false }, t);
-  const DIMA = 0.35;                       // 退到半格：此刻不是正在讲的那一处
+  const DIMA = DIMT;                       // 退到半格：此刻不是正在讲的那一处
   const fin = (e, t, d = 0.35) => tl.fromTo(e, { autoAlpha: 0, y: 0 }, { autoAlpha: 1, y: 0, duration: d, ease: 'power3.out', immediateRender: true }, t);
   const inDim = (e, t, d = 0.35) => tl.fromTo(e, { autoAlpha: 0, y: 0 }, { autoAlpha: DIMA, y: 0, duration: d, ease: 'power3.out', immediateRender: true }, t);
   const fout = (e, t, d = 0.35, from = 1) => tf(e, t, { opacity: from }, { opacity: 0, duration: d, ease: 'power1.in' });
@@ -83,11 +83,14 @@ scene('lex', ({ root, s, c0 }) => {
   const barWin = (el, wins) => {
     if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
     const b = el._bar;
+    pgOf(b);
     F((t) => {
-      let on = false;
-      for (const [a, e] of wins) if (t >= a && t < e) { on = true; break; }
+      let on = false, wa = 0, wc = 0;
+      for (const [a, e] of wins) if (t >= a && t < e) { on = true; wa = a; wc = e; break; }
+      if (on && effOp(el) < BARGATE) on = false;   // 宿主被压淡时条不亮：条必须永远是实心深蓝
       if (b.style.opacity !== (on ? '1' : '0')) b.style.opacity = on ? '1' : '0';
       if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
+      if (on) pgLine(b, t, wa, wc); else pgOff(b);   // 读入线：条亮着就一直有东西在动
     });
     return el;
   };
@@ -120,6 +123,9 @@ scene('lex', ({ root, s, c0 }) => {
     for (const r of LIT) {
       let now = false, past = false;
       for (const [a, b] of r.wins) { if (t >= a && t < b) now = true; else if (t >= b) past = true; }
+      // 条必须实心：宿主还没淡入到位（自己的不透明度 < BARGATE）时不算「正在讲」，条不亮；
+      // 宿主一到位条立刻亮。宿主若在窗口里始终没到 BARGATE，条就不亮 —— 由测量保证没有这种漏亮。
+      if (now && effOp(r.el) < BARGATE) now = false;
       const st = now ? 'now' : (past ? 'done' : '');
       if (r.st === st) continue;
       r.st = st;
@@ -152,10 +158,30 @@ scene('lex', ({ root, s, c0 }) => {
   const BY = 542, BH = 96, CWD = 100, N = 16, BX = 120;
   const TY2 = 668;                         // 中带：记号的抬头
   const TY = 710, CHW = 310, CHH = 104, CHG = 25;
-  const CY = 844, ITY = 878;               // 下带：注解与图示
+  const CY = 832, ITY = 866;               // 下带：注解与图示（整带上移 12px，格底 950 正好压在下界上）
 
   // ── 指针：跟着正在讲的那一行走（海军蓝；红只表示控制流）──
+  // 计划表登记完之后按时刻排一次；相邻两段（间隔 ≤ PTR_GAP）并成一段：
+  // 段内指针一直亮着，只在窗口起点之间滑动；段首淡入、段尾淡出。
+  // 不并段的话，两段之间那 0.05–0.6 秒的缝会让指针掉到 0 再回来（一两帧的闪）。
+  const PTR_GAP = 0.65;
   const ptrPlan = [];
+  let ptrSegs = null;
+  const getPtrSegs = () => {
+    if (ptrSegs) return ptrSegs;
+    const s = ptrPlan
+      .map((p) => ({ t: p.t, until: p.until == null ? Infinity : p.until, x: p.x, y: p.y }))
+      .sort((a, b) => a.t - b.t);
+    ptrSegs = [];
+    for (const p of s) {
+      const last = ptrSegs[ptrSegs.length - 1];
+      if (last && p.t - last.until <= PTR_GAP) {
+        if (p.until > last.until) last.until = p.until;
+        last.wps.push(p);
+      } else ptrSegs.push({ t: p.t, until: p.until, wps: [p] });
+    }
+    return ptrSegs;
+  };
   const ptr = h('div', 'lx-ptr', world);
   px(ptr, 94, 200);
   ptr.style.opacity = 0;
@@ -164,15 +190,18 @@ scene('lex', ({ root, s, c0 }) => {
   // ── 代码块：行号压深一点，正文黑字；正在讲的那一行垫实心深蓝条 ──
   const mkCode = (lines, x, y, w) => {
     const blk = code(world, { x, y, w, lines, kind: 'c', size: 30 });
-    blk.rows.forEach((r) => { r.firstChild.style.color = '#505050'; });
-    blk.el.querySelectorAll('.cm').forEach((e) => { e.style.color = '#505050'; });
+    blk.rows.forEach((r) => { r.firstChild.style.color = '#5A5A5A'; });
+    blk.el.querySelectorAll('.cm').forEach((e) => { e.style.color = '#5A5A5A'; });
     blk.x = x; blk.y = y;
     return blk;
   };
+  // idx = 这块代码马上要聚焦的那一行：它不参与「整块压淡」，保持不透明，
+  // 这样高亮条在 focus 的时刻就能立刻亮（否则那一行要先暗到 DIMA 再提亮，0.5 秒里来回一次）
   const showCode = (blk, t, idx) => {
     fin(blk.el, t, 0.4);
-    tf(blk.rows, t + 0.02, { opacity: 1 }, { opacity: DIMA, duration: 0.15 });
-    blk.rows.forEach((r) => { r._lit = false; });
+    const others = blk.rows.filter((r, j) => j !== idx);
+    if (others.length) tf(others, t + 0.02, { opacity: 1 }, { opacity: DIMA, duration: 0.15 });
+    blk.rows.forEach((r, j) => { r._lit = j === idx; });
   };
   const hideCode = (blk, t) => { fout(blk.el, t, 0.4); };
   const focus = (blk, i, t0, t1) => {
@@ -217,7 +246,7 @@ scene('lex', ({ root, s, c0 }) => {
   const hdr = h('div', 'abs lx-hrow', world); px(hdr, BX, HY, N * CWD);
   const hdrLab = h('span', 'lx-hx', hdr, '读入缓冲');
   const hdrCtr = h('span', 'lx-hx', hdr, '');
-  hdrCtr.style.marginLeft = '1120px';
+  hdrCtr.style.marginLeft = '1080px';   // 右端收到 1578：读入头走到最右（1616）时不再与这行字相碰
   const bufRow = h('div', 'abs lx-hrow', world); px(bufRow, BX, BY, N * CWD);
   const cells = [];
   for (let i = 0; i < N; i++) {
@@ -300,11 +329,14 @@ scene('lex', ({ root, s, c0 }) => {
     const ct2 = tc > 0 ? '切出 ' + tc + ' 个' : '';
     if (hdr2Ctr.textContent !== ct2) hdr2Ctr.textContent = ct2;
     // 指针：走到正在讲的那一行
-    let prev = null, cur = null;
-    for (const p of ptrPlan) { if (t >= p.t) { prev = cur; cur = p; } }
-    if (!cur || t >= cur.until) {
+    const segs = getPtrSegs();
+    let seg = null;
+    for (const g of segs) if (t >= g.t) seg = g;
+    if (!seg || t >= seg.until) {
       if (ptr.style.opacity !== '0') ptr.style.opacity = '0';
     } else {
+      let prev = null, cur = null;
+      for (const w of seg.wps) if (t >= w.t) { prev = cur; cur = w; }
       let x = cur.x, y = cur.y;
       if (prev) {
         const kk = Math.min(1, (t - cur.t) / 0.35);
@@ -314,7 +346,7 @@ scene('lex', ({ root, s, c0 }) => {
       }
       ptr.style.left = x.toFixed(1) + 'px';
       ptr.style.top = y.toFixed(1) + 'px';
-      const a = Math.max(0, Math.min(1, (t - cur.t) / 0.25, (cur.until - t) / 0.25));
+      const a = Math.max(0, Math.min(1, (t - seg.t) / 0.25, (seg.until - t) / 0.25));
       const o = a.toFixed(2);
       if (ptr.style.opacity !== o) ptr.style.opacity = o;
     }
@@ -332,35 +364,40 @@ scene('lex', ({ root, s, c0 }) => {
     const e = txt(world, 168, s.y, s.html, 'lx-lua');
     return { bar, e };
   });
-  fin(srcEls[0].e, 468.0, 0.4); fin(srcEls[0].bar, 468.0, 0.4);
-  inDim(srcEls[1].e, 468.4, 0.4); inDim(srcEls[1].bar, 468.4, 0.4);
-  inDim(srcEls[2].e, 468.8, 0.4); inDim(srcEls[2].bar, 468.8, 0.4);
+  fin(srcEls[0].e, T('x1') + 0.147, 0.4); fin(srcEls[0].bar, T('x1') + 0.147, 0.4);
+  inDim(srcEls[1].e, T('x1') + 0.547, 0.4); inDim(srcEls[1].bar, T('x1') + 0.547, 0.4);
+  inDim(srcEls[2].e, T('x1') + 0.947, 0.4); inDim(srcEls[2].bar, T('x1') + 0.947, 0.4);
   // 此刻正在讲的那一行源码：实心深蓝底 + 白字；讲过后退回浅紫
-  lit(srcEls[0].e, 468.0, 474.3);
-  lit(srcEls[1].e, 478.0, 483.3);
-  lit(srcEls[2].e, 483.4, 488.4);
+  lit(srcEls[0].e, T('x1') + 0.147, T('x3') - 0.044);
+  lit(srcEls[1].e, T('x4') + 0.03, T('x5') - 0.039);
+  lit(srcEls[2].e, T('x5') + 0.061, T('x6') - 0.052);
 
   const tm = term(world, { x: 120, y: 640, w: 1680, size: 48 });
-  const cmd = tm.cmd('lua c05_lex.lua', 468.2, { cps: 13, cursorUntil: T('x2') + 0.4 });
-  appear(cmd.row, 468.15);
+  const cmd = tm.cmd('lua c05_lex.lua', T('x1') + 0.347, { cps: 13, cursorUntil: T('x2') + 0.4 });
+  appear(cmd.row, T('x1') + 0.297);
   const outRows = [];
-  const putOut = (i, t, dim) => {
+  // 压淡的时刻由高亮条决定：条亮着的时候宿主必须是不透明的，条才是实心深蓝，
+  // 白字也才压得住底色；压淡要等条熄灭之后再开始
+  const putOut = (i, t, dimAt) => {
     const r = tm.out(OUT[i], t, 'lx-out');
-    if (dim) tf(r, t + 0.02, { opacity: 1 }, { opacity: DIMA, duration: 0.15 });
+    if (dimAt != null) tf(r, dimAt, { opacity: 1 }, { opacity: DIMA, duration: 0.15 });
     outRows[i] = r;
     return r;
   };
-  putOut(0, T('x2') + 0.2, false);
-  putOut(1, T('x4') + 0.2, true);
-  putOut(2, T('x5') + 0.2, true);
-  sfx('tick', 468.6, { g: 0.4 });
+  putOut(0, T('x2') + 0.2, null);
+  putOut(1, T('x4') + 0.2, T('x4') + 3.93);
+  putOut(2, T('x5') + 0.2, T('x6') - 0.152);
+  sfx('tick', T('x1') + 0.747, { g: 0.4 });
   // 回显里正在讲的那一行，垫一条实心深蓝带
-  band(outRows[0], T('x2') + 0.2, 476.4);
-  band(outRows[1], T('x4') + 0.25, 481.9);
-  band(outRows[2], T('x5') + 0.25, 488.3);
+  band(outRows[0], T('x2') + 0.2, T('x3') + 2.056);
+  band(outRows[1], T('x4') + 0.25, T('x4') + 3.93);
+  band(outRows[2], T('x5') + 0.25, T('x6') - 0.152);
   // 报错里点名的那个 while
-  band(srcEls[0].e.querySelector('.kw'), 474.9, 477.6);
+  band(srcEls[0].e.querySelector('.kw'), T('x3') + 0.556, T('x4') - 0.37);
 
+  // 亮起之前先把这行源码提到不透明：条必须实心，0.71 的半透明底配白字既不是深蓝也不是浅紫
+  spot(srcEls[1].e, T('x4') - 0.22, T('x5') - 0.039);
+  spot(srcEls[2].e, T('x5') - 0.19, T('x6') - 0.052);
   spot(srcEls[1].bar, T('x4') + 0.3, T('x5') - 0.1);
   spot(srcEls[2].bar, T('x5') + 0.3, T('x6') + 0.1);
   tf(cmd.row, T('x3') + 0.3, { opacity: 1 }, { opacity: DIMA, duration: 0.3 });
@@ -369,9 +406,11 @@ scene('lex', ({ root, s, c0 }) => {
   pulse(srcEls[0].e, T('x3') + 1.2, 1.03);
   pulse(srcEls[1].e, T('x4') + 2.6, 1.03);
   pulse(srcEls[2].e, T('x5') + 2.4, 1.03);
+  // 退场的起点必须接此刻的不透明度：第二、三行与它们的左竖条此时已被压淡到 DIMA，
+  // 从 1 起淡出会先亮一下再淡（字色补偿也跟着跳，画面上是一帧的闪）
   fout(srcEls[0].e, T('x6') + 0.85, 0.4, 1); fout(srcEls[0].bar, T('x6') + 0.85, 0.4, 1);
-  fout(srcEls[1].e, T('x6') + 0.85, 0.4, 1); fout(srcEls[1].bar, T('x6') + 0.85, 0.4, 1);
-  fout(srcEls[2].e, T('x6') + 0.85, 0.4, 1); fout(srcEls[2].bar, T('x6') + 0.85, 0.4, 1);
+  fout(srcEls[1].e, T('x6') + 0.85, 0.4, DIMA); fout(srcEls[1].bar, T('x6') + 0.85, 0.4, DIMA);
+  fout(srcEls[2].e, T('x6') + 0.85, 0.4, DIMA); fout(srcEls[2].bar, T('x6') + 0.85, 0.4, DIMA);
   fout(tm.el, T('x6') + 0.95, 0.4);
 
   // ══ B：第一个字节（x7–x10）══
@@ -390,7 +429,7 @@ scene('lex', ({ root, s, c0 }) => {
     [1150, '    cl = luaY_parser(L, p->z, anchor, &p->buff, &p->dyd, p->name, c);'],
   ], 120, 300, 1680);
   showCode(exSig, T('x6') + 1.4, 1);
-  showCode(exRead, T('x6') + 1.6, 1);
+  showCode(exRead, T('x6') + 1.6, 0);
   focus(exSig, 1, T('x6') + 1.8, T('x7') + 0.1);
   focus(exRead, 0, T('x7') + 0.15, T('x8') + 0.4);
 
@@ -416,8 +455,24 @@ scene('lex', ({ root, s, c0 }) => {
   lit(undBox, T('x9') + 0.1, T('x10') + 0.1);
   lit(parBox, T('x10') + 0.15, T('x11') - 0.2);
   pulse(sigCell, T('x7') + 0.5, 1.05);
+  // x7「库先读第一个字节」：0x1B 那一格旁边立一块牌子，说明它是读到的第一个字节 ——
+  // 一整块深蓝底白字，是一次看得见的成块变化；念完退场。
+  const firstTag = h('div', 'abs', world, '读到的第一个字节');
+  px(firstTag, 1180, 470, 520, 120);
+  firstTag.style.background = NAVY;
+  firstTag.style.color = '#FFFFFF';
+  firstTag.style.font = '500 40px/120px "Inter","Sans SC"';
+  firstTag.style.textAlign = 'center';
+  firstTag.style.borderRadius = '6px';
+  fin(firstTag, T('x7', '第'), 0.35);
+  fout(firstTag, T('x7', '节') + 0.55, 0.35);
   pulse(sigCell, T('x8') + 2.2, 1.05);
-  focus(exRead, 1, T('x8') + 0.45, T('x10') + 0.2);
+  // 「是 0x1B」：这个字节的值写在 lua.h 的 LUA_SIGNATURE 里 —— 指针与高亮条移到那一行，
+  // 说完「二进制块」再回到 ldo.c。高亮条整块换行，是一次看得见的成块变化（整行深蓝，很宽）。
+  const tSig = T('x8', '便'), tBack = tSig + 1.8;
+  focus(exRead, 1, T('x8') + 0.45, tSig);
+  focus(exSig, 1, tSig, tBack);
+  focus(exRead, 1, tBack, T('x10') + 0.2);
   showCode(exElse, T('x10') + 0.4, 2);
   focus(exElse, 2, T('x10') + 0.7, T('x11') - 0.2);
   hideCode(exRead, T('x10') + 0.3);
@@ -441,7 +496,7 @@ scene('lex', ({ root, s, c0 }) => {
     [59, '  lua_Reader reader;\t\t/* reader function */'],
   ], 120, AY + 59, 1680);
   showCode(exZgetc, T('x11') + 0.1, 0);
-  showCode(exZio, T('x11') + 0.4, 0);
+  showCode(exZio, T('x11') + 0.4, 1);
   focus(exZgetc, 0, T('x11') + 0.7, T('x12') - 0.15);
   focus(exZio, 1, T('x12') + 0.9, T('x13') + 0.3);
   focus(exZio, 2, T('x13') + 0.3, T('x13') + 1.94);
@@ -449,7 +504,9 @@ scene('lex', ({ root, s, c0 }) => {
   focus(exZgetc, 0, T('x14') + 0.47, T('x15') - 0.1);
   fin(hdr, T('x11') + 0.5, 0.35);
   fin(hdr2, T('x11') + 0.6, 0.35);
-  chipEls.forEach((e, i) => inDim(e, T('x11') + 0.8 + i * 0.08, 0.3));
+  // 只把已经切出记号的牌子压淡留着；还没用的空牌不点亮 ——
+  // 否则第 5 块（x30 之前从未装过记号）会以 0.71 的不透明度空着停一分多钟（x11 → x30）
+  chipEls.forEach((e, i) => { if (chipLive[i]) inDim(e, T('x11') + 0.8 + i * 0.08, 0.3); });
   tf(needle, T('x11') + 0.5, { opacity: 0 }, { opacity: 1, duration: 0.3 });
   tf(ntip, T('x11') + 0.5, { opacity: 0 }, { opacity: 1, duration: 0.3 });
   pulse(hdrLab, T('x11') + 2.0, 1.06);
@@ -465,17 +522,21 @@ scene('lex', ({ root, s, c0 }) => {
   const titled = (x, y, w, hh, title, term, text) => {
     const f = frame(world, { x, y, w, h: hh });
     h('div', 'head', f, title);
-    // 注解下移到框底，并且只写一行：两行会顶出框外、压到字幕条
-    const g = gloss(f, { x: 24, y: hh - 60, w: w - 48, term, text });
+    // 注解下移到框底，并且只写一行：两行会顶出框外、压到字幕条。
+    // 标题栏 .frame .head 高 64px，注解原来从 74px 起排，只隔 10px（闸门报 TIGHT）；
+    // 改从 88px 起：与标题栏隔 24px，注解底 127 仍在框（134）内。
+    const g = gloss(f, { x: 24, y: hh - 46, w: w - 48, term, text });
     return { f, g };
   };
-  const gLex = titled(BX, 816, 830, 148, '词法分析', '词法分析', '把字符流切成记号的工作。');
-  const gTok = titled(980, 816, 800, 148, '记号', '记号', '切分字符流得到的每一个单位。');
+  const gLex = titled(BX, 816, 830, 134, '词法分析', '词法分析', '把字符流切成记号的工作。');
+  const gTok = titled(980, 816, 800, 134, '记号', '记号', '切分字符流得到的每一个单位。');
   fin(gLex.f, T('x16') + 0.2, 0.4);
   fin(gLex.g, T('x16') + 0.3, 0.4);
   fin(gTok.f, T('x17') + 0.2, 0.4);
   fin(gTok.g, T('x17') + 0.3, 0.4);
-  const tokFrame = path(ov, 'M108,700 L1782,700 L1782,812 L108,812 Z', 'navy', { w: 3, arrow: false });
+  // 托架原来上边在 y=700，正好从「记号」「切出 N 个」两行字的下面横穿过去（看着像划掉了）：
+  // 改成开口的托架，只留左右两条边与下边，牌子挂在托架上
+  const tokFrame = path(ov, 'M108,706 L108,812 L1782,812 L1782,706', 'navy', { w: 3, arrow: false });
   draw(tokFrame, T('x16') + 0.4, 2.4);
   // x16：旁白说「把字符流切成这些单位」——这几个单位一个一个被点出来。
   // 整块换色才是画面上看得见的变化：只换字，静止检测看不出来。
@@ -504,7 +565,7 @@ scene('lex', ({ root, s, c0 }) => {
     [53, '} SemInfo;  /* semantics information */'],
   ], 960, AY, 840);
   showCode(exToken, T('x18') + 0.2, 1);
-  showCode(exSem, T('x18') + 1.9, 2);
+  showCode(exSem, T('x18') + 1.9, 0);
   focus(exToken, 1, T('x18') + 0.9, T('x18') + 2.85);
   focus(exToken, 2, T('x18') + 2.85, T('x19') + 1.1);
   focus(exSem, 0, T('x19') + 1.1, T('x20') + 0.2);
@@ -522,9 +583,10 @@ scene('lex', ({ root, s, c0 }) => {
   fin(lVal, T('x19') + 0.5, 0.3); fin(cVal, T('x19') + 0.65, 0.3);
   lit(cKind, T('x19') + 0.35, T('x21') + 0.2);
   lit(cVal, T('x19') + 0.65, T('x21') + 0.2);
-  const strDisc = disc(world, { x: 780, y: 828, d: 170, text: '字符串', cls: 'hollow' });
-  strDisc.style.fontSize = '40px';
-  const wPtr = wire(ov, [BX + 600, ITY + 42], [790, 900], { color: 'navy', w: 2.5 });
+  // 圆盘缩到 120 并上收到 828：底 948，不再压进字幕带；「字符串」三字仍装得进圆里
+  const strDisc = disc(world, { x: 780, y: 828, d: 120, text: '字符串', cls: 'hollow' });
+  strDisc.style.fontSize = '30px';   // 120px 的圆里三字 30px 才留得出边（40px 会顶到圆边）
+  const wPtr = wire(ov, [BX + 600, ITY + 42], [790, 879], { color: 'navy', w: 2.5 });
   fin(strDisc, T('x20') + 0.35, 0.3);
   wireIn(wPtr, T('x20') + 0.5, 0.4);
   keyed(cKind).at(T('x20') + 2.8, { html: '<span class="v">TK_NAME</span>' });
@@ -614,7 +676,7 @@ scene('lex', ({ root, s, c0 }) => {
   // 引号 / 数字 / 字母：三个方框，讲到哪一个哪一个就实心深蓝
   const legendEls = [['"', 'TK_STRING'], ['0–9', 'TK_INT / TK_FLT'], ['a–z', 'TK_NAME']].map(([k, v], i) => {
     const e = h('div', 'abs lx-chip', world);
-    px(e, BX + i * 350, CY + 4, 330, 84);
+    px(e, BX + i * 350, CY + 8, 330, 84);
     e.style.opacity = 0;
     const g = h('div', 'lx-lg', e);
     g.style.textAlign = 'center';
@@ -703,7 +765,9 @@ scene('lex', ({ root, s, c0 }) => {
   tf(qAns, T('x35') + 0.5, { opacity: 1 }, { opacity: DIMA, duration: 0.3 });
   pulse(qTab, T('x35') + 2.3, 1.04);
   [qLook, wQ, wQ2].forEach((e) => fout(e, T('x36') - 0.2, 0.3));
-  [qName, qTab, qAns].forEach((e) => fout(e, T('x36') - 0.2, 0.3, 1));
+  // qAns 在 T('x35') + 0.5 已经被压淡到 DIMA，退场从 DIMA 接上
+  [qName, qTab].forEach((e) => fout(e, T('x36') - 0.2, 0.3, 1));
+  fout(qAns, T('x36') - 0.2, 0.3, DIMA);
 
   // ══ I：extra 字节与 23 个保留字（x36–x43）══
   const exNumRes = mkCode([
@@ -720,7 +784,7 @@ scene('lex', ({ root, s, c0 }) => {
     [82, '    ts->extra = cast_byte(i+1);  /* reserved word */'],
     [83, '  }'],
   ], 120, AY, 1680);
-  showCode(exInit, T('x37') + 1.9, 3);
+  showCode(exInit, T('x37') + 1.9, 1);
   focus(exInit, 1, T('x37') + 2.6, T('x38') + 0.3);
   focus(exInit, 3, T('x38') + 0.4, T('x39') - 0.2);
   hideCode(exInit, T('x39') - 0.2);
@@ -756,7 +820,7 @@ scene('lex', ({ root, s, c0 }) => {
     lit(stripCells[i], waveT(i), T('x39') + 0.5);
   }
   const plainLab = txt(world, BX + 1560, CY, '普通名字', 'lx-note');
-  const plainBox = cell(world, { x: BX + 1560, y: ITY, w: 200, h: 84, text: '0' });
+  const plainBox = cell(world, { x: BX + 1560, y: ITY, w: 120, h: 84, text: '0' });
   fin(plainLab, T('x39') + 0.2, 0.3); fin(plainBox, T('x39') + 0.35, 0.3);
   lit(plainBox, T('x39') + 0.35, T('x43') + 1.2);
   const mkName = cell(world, { x: BX + 520, y: ITY, w: 240, h: 84, text: '名字' });
@@ -797,7 +861,7 @@ scene('lex', ({ root, s, c0 }) => {
   showCode(exEnum, T('x44') + 0.2, 5);
   focus(exEnum, 5, T('x44') + 0.6, T('x46') - 0.15);
   focus(exEnum, 4, T('x46') + 0.3, T('x48') - 0.3);
-  const tm3 = term(world, { x: 760, y: CY + 4, w: 1040, size: 30 });
+  const tm3 = term(world, { x: 760, y: CY + 8, w: 1040, size: 30 });
   const errRow = tm3.out("<name> expected near 'while'", T('x45') + 0.6, 'small');
   band(errRow, T('x45') + 0.6, T('x45') + 3.6);
   const wantName = txt(world, BX, CY, '要的是', 'lx-note');
@@ -830,7 +894,7 @@ scene('lex', ({ root, s, c0 }) => {
     [194, '  ls->glbn->extra = 0;  /* mark it as not reserved */'],
     [195, '#endif'],
   ], 120, AY, 1680);
-  showCode(exCompat, T('x48') + 0.4, 3);
+  showCode(exCompat, T('x48') + 0.4, 0);
   focus(exCompat, 0, T('x48') + 0.8, T('x49') - 0.1);
   focus(exCompat, 3, T('x49') - 0.1, T('x53') - 0.3);
   hideCode(exEnum, T('x48') - 0.2);
