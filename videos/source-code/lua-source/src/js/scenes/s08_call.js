@@ -385,9 +385,9 @@ scene('call', ({ root, s, c0 }) => {
   const flFn = h('div', 'abs bk', world); h('span', '', flFn, '函数'); px(flFn, 1450, 548, 300, 110); flFn.style.fontSize = '30px'; HIDE(flFn);
 
   // ── 注解 ──
-  const gl1 = gloss(world, { x: 940, y: 592, w: 700, term: '寄存器', text: '解释器执行栈上相对函数基址的一个槽位，一个值占一格；不是 CPU 的寄存器' });
-  const gl2 = gloss(world, { x: 940, y: 556, w: 700, term: '调用帧', text: '一次函数调用在解释器里留下的记录，类型名 CallInfo；里面记着这一层函数的寄存器从哪一格到哪一格，以及眼下执行到哪条指令' });
-  const gl3 = gloss(world, { x: 940, y: 556, w: 700, term: '尾调用', text: '函数在返回前最后一步调用的另一个函数；被调用的函数直接占用当前这一帧，栈不再增长' });
+  const gl1 = gloss(world, { x: 940, y: 564, w: 700, term: '寄存器', text: '解释器执行栈上相对函数基址的一个槽位，一个值占一格；不是 CPU 的寄存器' });
+  const gl2 = gloss(world, { x: 940, y: 528, w: 700, term: '调用帧', text: '一次函数调用在解释器里留下的记录，类型名 CallInfo；里面记着这一层函数的寄存器从哪一格到哪一格，以及眼下执行到哪条指令' });
+  const gl3 = gloss(world, { x: 940, y: 528, w: 700, term: '尾调用', text: '函数在返回前最后一步调用的另一个函数；被调用的函数直接占用当前这一帧，栈不再增长' });
   [gl1, gl2, gl3].forEach(HIDE);
 
   // ── 源码摘录（底部整条）：reveal 给出每一行出现的时刻；

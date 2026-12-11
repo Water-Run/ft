@@ -222,6 +222,7 @@ scene('end', ({ root, s, c0 }) => {
     });
     sfx('tick', R1[0], { g: 0.3 }); sfx('tick', R2[0], { g: 0.3 });
     lit(3, T('z7', '快路'), T('z7', '后备') + 0.4);
+    lit(3, T('z8') + 0.25, T('z8', '跳过') + 0.45);
   }
   const tX1 = T('z10') - 0.3;
   cards.forEach((k, i) => fadeOut(k.w, tX1 + i * 0.04, { d: 0.3 }));
@@ -248,12 +249,12 @@ scene('end', ({ root, s, c0 }) => {
   vcs.forEach((e, i) => { const tk = T('z10', '5点1') + i * 0.22; hl(e, tk, T('z10', '打印') - 0.1, { d: 0.22, out: 0.3 }); sfx('tick', tk, { g: 0.35 }); });
   lit(0, T('z10'), T('z10', '打印')); lit(4, T('z10', '打印'), T('z11'));
   const tm = term(world, { x: 640, y: 546, w: 600, size: 30 });
-  const outs = DATA.counter.out.map((line, i) => { const r = tm.out(line.replace(/\t/g, '    '), T('z10', '打印') + i * 0.12); r.style.fontSize = '28px'; return r; });
+  const outs = DATA.counter.out.map((line, i) => { const r = tm.out(line.replace(/\t/g, '  '), T('z10', '打印') + i * 0.12); r.style.fontSize = '28px'; return r; });
   sfx('pop', T('z10', '打印'), { g: 0.4 });
   outs.forEach((r, i) => hl(r, T('z10', '同样') + i * 0.14, T('z11') - 0.2, { d: 0.22, out: 0.3 }));
   const rows = [['指令', '指令'], ['回收', '回收'], ['数组的存法', '数组']].map(([name, w], i) => {
     const y = 442 + i * 112, t = T('z11', w);
-    const lb = lab(world, 1240, y + 32, name, { w: 500, size: 32, color: NAVY }); fadeIn(lb, t, { d: 0.25 });
+    const lb = lab(world, 1236, y + 32, name, { w: 500, size: 28, color: NAVY }); fadeIn(lb, t, { d: 0.25 });
     const o = cell(world, { x: 1400, y: y + 6, w: 130, h: 76, cls: 'empty' }), n = cell(world, { x: 1580, y, w: 190, h: 100 });
     n.style.background = NAVY; n.style.borderColor = NAVY;
     pop(o, t + 0.1, { from: 1.2, g: 0.3 });

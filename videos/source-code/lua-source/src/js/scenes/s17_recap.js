@@ -218,7 +218,9 @@ scene('recap', ({ root, s, c0 }) => {
     [T('w36', 'index'), [13]],
     [T('w37', 'counter'), [13]],
     [T('w38', 'next value'), [16]],
+    [T('w38') + 1.6, [4]],
     [T('w39', 'get tab up'), [5]],
+    [T('w39', 'state'), [3, 5]],
     [T('w39', '40'), [3]],
     [T('w40', 'add'), [5]],
     [T('w40', '42'), [6]],
@@ -588,7 +590,7 @@ scene('recap', ({ root, s, c0 }) => {
   const inner = DATA.counter.listing.find((f) => f.where === '02_counter.lua:4,7');
   // 右边收在 1800：29px 等宽字留足 18px 左侧深蓝轨与 10px 右内距
   const lst = code(world, {
-    x: 1184, y: 185, w: 616, kind: 'c', size: 29, ln: false,
+    x: 1178, y: 185, w: 602, kind: 'c', size: 27, ln: false,
     lines: inner.code.map((c) => [null, c.pc + '  ' + c.op + '  ' + c.args + (c.cmt ? '  ' + c.cmt : '')]),
   });
   lst.el.style.background = 'transparent'; lst.el.style.borderLeft = 'none'; lst.el.style.borderTop = 'none'; lst.el.style.borderBottom = 'none'; lst.el.style.padding = '6px 0'; lst.el.style.lineHeight = '1.25';
@@ -608,7 +610,7 @@ scene('recap', ({ root, s, c0 }) => {
   fadeIn(valCells[0].e, T('w39') + 0.4, { d: 0.35 });
   fadeIn(valCells[1].e, T('w40') + 0.6, { d: 0.35 });
   fadeIn(valCells[2].e, T('w42') + 0.2, { d: 0.35 });
-  const skipArc = path(ov, 'M1782,268 Q1794,300 1782,330', 'red', { w: 3 });   /* 弧顶墨迹 1789.5，收在 1800 以内；第 2、3 行墨迹最远到 1590，不压字 */
+  const skipArc = path(ov, 'M1784,264 Q1798,294 1784,322', 'red', { w: 3 });   /* 紧贴清单右侧净空，绝不压过 "value" */
   P[5].push(skipArc);
   fromTo(skipArc, T('w40', 'M M bin') - 0.15, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, immediateRender: true });
   const printBox = mk(world, 1656, 454, 144, 88, 'print', { border: INK, color: INK, size: 28 });
@@ -650,7 +652,7 @@ scene('recap', ({ root, s, c0 }) => {
 
   /* ⑦ 协程（w45–w55） */
   const resumeBox = mk(world, 1330, 185, 250, 76, 'resume', { border: INK, color: INK });
-  const jumpMark = box(world, 1200, 200, 118, 46, 'setjmp', { border: RED, color: RED, size: 28 });
+  const jumpMark = box(world, 1200, 200, 118, 46, 'setjmp', { border: RED, color: INK, size: 28 });
   const coMain = card(world, 1200, 300, 284, 128, '主线程');
   const coThread = card(world, 1510, 300, 290, 128, '协程');
   const mainSlots = ['fn', 'st', 'co'].map((nm, i) => {
@@ -733,7 +735,7 @@ scene('recap', ({ root, s, c0 }) => {
 
   /* ⑧ 保护调用与错误（w56–w59） */
   const pcallBox = mk(world, 1330, 196, 260, 78, 'pcall', { border: INK, color: INK });
-  const pcallMark = box(world, 1200, 212, 118, 46, 'setjmp', { border: RED, color: RED, size: 28 });
+  const pcallMark = box(world, 1200, 212, 118, 46, 'setjmp', { border: RED, color: INK, size: 28 });
   const errCell = mk(world, 1330, 386, 300, 82, 'counter-error', {});
   const cFrames2 = ['pcall', 'error'].map((nm, i) => box(world, 1350 + i * 124, 300, 108, 48, nm, { border: RULE, color: DIM, size: 28 }));
   P[7].push(pcallBox.e, pcallMark, errCell.e, ...cFrames2);

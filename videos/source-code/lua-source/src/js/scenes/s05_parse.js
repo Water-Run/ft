@@ -103,7 +103,7 @@ scene('parse', ({ root }) => {
       const v = w && effOp(el) >= BARGATE ? 1 : 0;
       const on = v > 0;
       if (s.isRow) {
-        if (on !== s.on) { s.on = on; el.classList.toggle('hlon', on); }
+        if (on !== s.on) { s.on = on; el._hlon = on; el.classList.toggle('hlon', on); }
         const ovs = on ? '1' : '0';
         if (s.bar.style.opacity !== ovs) s.bar.style.opacity = ovs;
         if (on) pgLine(s.bar, t, wa, wb); else pgOff(s.bar);
@@ -112,7 +112,7 @@ scene('parse', ({ root }) => {
           s.v = v;
           el.style.backgroundColor = on ? 'rgba(0,0,128,1)' : '';
         }
-        if (on !== s.on) { s.on = on; el.classList.toggle('hlon', on); }
+        if (on !== s.on) { s.on = on; el._hlon = on; el.classList.toggle('hlon', on); }
         if (on) pgLine(el, t, wa, wb); else pgOff(el);   // 读入线：带亮着就一直有东西在动
       }
     }
@@ -223,11 +223,14 @@ scene('parse', ({ root }) => {
   focus(vals[0], T('p1') + 1.258, T('p1') + 2.358);
   focus(vals[1], T('p1') + 2.458, T('p1') + 3.558);
   focus(vals[2], T('p1') + 3.658, T('p1') + 4.958);
-  // 然后 a 等于 b 加 c 乘 2，d 等于 2 乘 3：后两行接着出来
+  // 然后 a 等于 b 加 c 乘 2，d 等于 2 乘 3：后两行接着出来，同时点亮参与运算的 b、c 值格与最终的 a
   look(srcRows[1], T('p2') + 0.058, 1, 0.3, 0);
-  focus(srcRows[1], T('p2') + 0.158, T('p2') + 1.458);
+  focus(srcRows[1], T('p2') + 0.158, T('p2') + 1.858);
+  focus(vals[1], T('p2') + 0.35, T('p2') + 1.35);
+  focus(vals[2], T('p2') + 1.35, T('p2') + 2.15);
   look(srcRows[2], T('p2') + 2.258, 1, 0.3, 0);
   focus(srcRows[2], T('p2') + 2.358, T('p2') + 3.958);
+  focus(vals[0], T('p2') + 2.35, T('p2') + 3.65);
   vals.forEach((c) => look(c, T('p3') - 0.469, 0, 0.3));
 
   // ═══ 二、luac 的输出：十条指令（p3–p7）═══
@@ -254,15 +257,16 @@ scene('parse', ({ root }) => {
   // 两处轮流点亮（都是整行高亮条），这一句上画面才不会停住。
   focus(listRows[8], T('p5') - 0.18, T('p5') + 1.07, mkList, 950, listRowY(8));
   srcFocus(2, T('p5') + 1.17, T('p5') + 2.37);
-  // a 那一行，乘法排在加法前面
-  focus(listRows[4], T('p6') + 0.126, T('p6') + 1.326, mkList, 950, listRowY(4));
-  focus(listRows[6], T('p6') + 1.426, T('p7') - 0.063, mkList, 950, listRowY(6));
+  // a 那一行，乘法排在加法前面（避免 p6/p7 在 listRows[6] 上无缝合并导致长静止）
+  focus(listRows[4], T('p6') + 0.126, T('p6') + 1.45, mkList, 950, listRowY(4));
+  focus(listRows[5], T('p6') + 1.45, T('p6') + 2.15, mkList, 950, listRowY(5));
+  focus(listRows[6], T('p6') + 2.15, T('p7') - 0.35, mkList, 950, listRowY(6));
   look(fold.box, T('p7') + 0.637, 0, 0.3);
   // 加法的结果直接落进 a，中间没有多余的搬运
-  focus(listRows[6], T('p7') + 0.137, T('p7') + 1.637, mkList, 950, listRowY(6));
+  focus(listRows[6], T('p7') + 0.35, T('p7') + 1.85, mkList, 950, listRowY(6));
   // 「加法的结果直接落进 a」：加法那一行亮着的同时，把赋值的源码那一行也点亮（整行高亮条）
-  srcFocus(1, T('p7') - 0.153, T('p7') + 3.237);
-  // 「加法的结果直接落进 a，中间没有多余的搬运」：结果落进 a 就写在 ADD 那一条里 —— 把它整行点亮
+  srcFocus(1, T('p7') - 0.153, T('p7') + 2.15);
+  focus(listRows[7], T('p7') + 2.15, T('p7') + 3.15, mkList, 950, listRowY(7));
   focus(listRows[6], T('p7') + 3.45, T('p7') + 4.55, mkList, 950, listRowY(6));
 
   // ═══ 三、没有语法树（p8–p12）═══
@@ -457,12 +461,10 @@ scene('parse', ({ root }) => {
     for (let i = 0; i < 4; i++) {
       const c = regs.cells[i];
       const filled = t >= regFillT[i];
-      if (c._filled !== filled) {
-        c._filled = filled;
-        c.classList.toggle('empty', !filled);
-        c.classList.toggle('nav', filled);
-      }
-      const th = c._hlon ? 'navy' : (filled ? 'sheet' : 'soft');
+      const isHl = c.classList.contains('hlon');
+      const nextCls = 'abs cell ' + (filled ? 'nav' : 'empty') + (isHl ? ' hlon' : '');
+      if (c.className !== nextCls) c.className = nextCls;
+      const th = isHl ? 'navy' : (filled ? 'sheet' : 'soft');
       if (c._th3d !== th) { c._th3d = th; c._box3d.setTheme(th); }
     }
   });
@@ -679,15 +681,15 @@ scene('parse', ({ root }) => {
   focus(regs.cells[1], T('p55') + 0.103, T('p55') + 1.503, mkReg, regPtrX(1), regPtrY);
   ledger.at(T('p55') + 1.603, 'expdesc  b : VLOCAL  ridx=1 · 已在寄存器里，不必写指令');
   focus(ledger.box, T('p55') + 1.703, T('p55') + 3.403);
-  // 记号走到哪儿，账本就跟到哪儿：加号一出现，账本改成「等右侧」
+  // 记号走到哪儿，账本就跟到哪儿：各段留足 >=0.7s 呼吸间隙，避免 normWin 合并成连续长条
   ledger.at(T('p56') + 0.193, 'expdesc  b + … : 读到加号，等右侧');
-  focus(ledger.box, T('p56') + 0.243, T('p56') + 1.643);
-  ledger.at(T('p56') + 1.693, 'expdesc  b + c … : 右边是 c，继续读');
-  focus(ledger.box, T('p56') + 1.743, T('p56') + 3.143);
-  ledger.at(T('p56') + 3.193, 'expdesc  b + c * … : 右边还有一层');
-  focus(ledger.box, T('p56') + 3.243, T('p57') + 0.174);
+  focus(ledger.box, T('p56') + 0.243, T('p56') + 1.35);
+  ledger.at(T('p56') + 1.98, 'expdesc  b + c … : 右边是 c，继续读');
+  focus(ledger.box, T('p56') + 2.05, T('p56') + 3.05);
+  ledger.at(T('p56') + 3.68, 'expdesc  b + c * … : 右边还有一层');
+  focus(ledger.box, T('p56') + 3.75, T('p56') + 4.75);
   ledger.at(T('p57') + 0.224, 'expdesc  b + c * … : 查 lparser.c 的优先级表');
-  focus(ledger.box, T('p57') + 0.274, T('p58') + 3.088);
+  focus(ledger.box, T('p57') + 0.274, T('p57') + 1.05);
   // 接着是加号，加号后面是 c，c 后面是乘号
   tokFocus(3, T('p56') + 0.143, T('p56') + 1.443);
   tokFocus(4, T('p56') + 1.643, T('p56') + 2.943);
@@ -710,8 +712,8 @@ scene('parse', ({ root }) => {
   // 处理加号时，分析器带着加法的优先级，递归去读右边
   focus(prioCode.rows[0], T('p58') + 0.088, T('p58') + 1.488);
   tokFocus(3, T('p58') + 1.688, T('p58') + 2.988);
-  ledger.at(T('p58') + 3.088, 'expdesc  b + … : 带着 + 的优先级 10，递归去读右边');
-  focus(ledger.box, T('p58') + 3.188, T('p58') + 4.488);
+  ledger.at(T('p58') + 2.48, 'expdesc  b + … : 带着 + 的优先级 10，递归去读右边');
+  focus(ledger.box, T('p58') + 2.55, T('p58') + 4.45);
   // 里面那一层看见乘号的优先级更高
   focus(prioCode.rows[1], T('p59') + 0.133, T('p59') + 1.533);
   ledger.at(T('p59') + 1.633, 'expdesc  里面那层：* 的优先级 11 更高，先读 c * 2');

@@ -299,6 +299,11 @@ scene('intro', ({ root, s, c0 }) => {
     return r;
   });
   outs.forEach((r, i) => sfx('pop', tOut + i * 0.4, { g: 0.4 }));
+  // 终端压淡必须先于 bandStep 注册，确保任意 seek 顺序下 effOp(el) 都是当帧值
+  F((t) => {
+    const k = curve(t, [[T('i12') + 0.2, T('i12') + 0.65, 1, DIMT], [T('i13'), T('i13') + 0.45, DIMT, 1]], 1);
+    for (const el of [cmdRow.row, ...outs]) el.style.opacity = k;
+  });
   // hostA 整块亮起到 i11 前结束，接着再单行点亮命令行与回显，不叠双层深蓝条
   bandStep(cmdRow.row, T('i11'), tOut);
   outs.forEach((r, i) => bandStep(r, tOut + i * 0.4, i < 3 ? tOut + (i + 1) * 0.4 : tOut + 1.9));
@@ -385,14 +390,9 @@ scene('intro', ({ root, s, c0 }) => {
   fadeIn(chipC.e, T('i12') + 0.2, { d: 0.3 }); fadeIn(numBox.e, T('i12') + 0.9, { d: 0.3 });
   countTo(numSpan, 0, 794, T('i12') + 0.9, 2.1, (v) => String(Math.round(v)));
   sfx('blip', T('i12') + 0.2, { g: 0.5 });
-  light(chipC, [[T('i12') + 0.2, T('i12') + 1.8]]);
-  light(numBox, [[T('i12') + 0.9, T('i12') + 3.1]]);
-  past(numBox, T('i12') + 3.1, T('i13') - 0.1);
-  // 终端先退淡（讲 lua.c 时），到讲 C 库时再回来。
-  F((t) => {
-    const k = curve(t, [[T('i12') + 0.2, T('i12') + 0.65, 1, DIMT], [T('i13'), T('i13') + 0.45, DIMT, 1]], 1);
-    for (const el of [cmdRow.row, ...outs]) el.style.opacity = k;
-  });
+  light(chipC, [[T('i12') + 0.2, T('i12') + 1.4], [T('i12', '源码') + 0.4, T('i12', '794') - 0.1]]);
+  light(numBox, [[T('i12') + 0.9, T('i12') + 3.1], [T('i12', '794') - 0.1, T('i13') - 0.4]]);
+  past(numBox, T('i12') + 3.1, T('i12', '794') - 0.1);
   fadeOut(chipC.e, T('i13') - 0.35, { d: 0.35 }); fadeOut(numBox.e, T('i13') - 0.35, { d: 0.35 });
 
   // 「此刻正在讲」的几块大板：谁在被讲，谁就填成实心深蓝
@@ -405,7 +405,7 @@ scene('intro', ({ root, s, c0 }) => {
   const hostABar = h('i', 'bar', hostA); hostA.insertBefore(hostABar, hostA.children[1] || null);
   pgOf(hostABar);
   F((t) => {
-    const a = T('i19') - 0.3, b = T('i19') + 2.0, c = T('i21') - 1.2, d2 = T('i21') + 0.4;
+    const a = T('i19') - 0.3, b = Tend('i19') - 0.15, c = T('i21') - 1.2, d2 = T('i21') + 0.4;
     const e3 = T('i10', 'lua') + 0.2, f3 = T('i11') - 0.15;
     let on = false, wa = 0, wb = 0;
     for (const [x, y] of [[a, b], [c, d2], [e3, f3]]) if (t >= x && t < y) { on = true; wa = x; wb = y; break; }

@@ -20,24 +20,25 @@ if (!document.getElementById('lex-style')) {
     '.lx-hx { display:inline-block; font:500 34px/1.25 "Inter","Sans SC"; color:#000080; white-space:nowrap; vertical-align:top; }',
     '.lx-note { position:absolute; font:500 30px/1.3 "Inter","Sans SC"; color:#5A5A5A; white-space:nowrap; }',
     '.lx-key { position:absolute; font:500 30px/1.2 "Mono","Sans SC"; color:#000080; white-space:pre; }',
-    '.lx-lua { position:absolute; font:500 92px/1.15 "Mono","Sans SC"; color:#000080; white-space:pre; }',
+    '.lx-lua { position:absolute; font:500 84px/1.15 "Mono","Sans SC"; color:#000080; white-space:pre; padding:4px 20px; }',
     '.lx-lua span { position:relative; }',
-    '.lx-lua .cm { color:#5A5A5A; }',
+    '.lx-lua .cm { color:#525766; font-style:italic; }',
     '.lx-lbar { position:absolute; width:7px; background:#000080; }',
     '.lx-hrow { position:absolute; white-space:nowrap; }',
+    '.lx-hrow.flex { display:flex; justify-content:space-between; align-items:baseline; }',
     '.lx-hrow > span { display:inline-block; vertical-align:top; }',
-    '.lx-cell { display:inline-block; position:relative; box-sizing:border-box; width:100px; height:96px; border:2px solid #000080; background:#FFFFFF; text-align:center; font:500 44px/90px "Mono","Sans SC"; color:#000080; vertical-align:top; }',
+    '.lx-cell { display:inline-block; position:relative; box-sizing:border-box; width:100px; height:96px; border:2px solid #B8BCD0; background:#FFFFFF; text-align:center; font:500 44px/90px "Mono","Sans SC"; color:#000080; vertical-align:top; }',
     '.lx-cell .v { position:relative; }',
     '.lx-cell.dim { color:#5A5A5A; }',
     '.lx-cell.cur { color:#5A5A5A; }',
-    '.lx-chip { position:absolute; box-sizing:border-box; border:2px solid #000080; background:#FFFFFF; text-align:center; white-space:nowrap; padding-top:8px; }',
+    '.lx-chip { position:absolute; box-sizing:border-box; border:2px solid #B8BCD0; border-top:5px solid #000080; background:#F6F7FC; text-align:center; white-space:nowrap; padding-top:8px; }',
     '.lx-chip .t { position:relative; display:inline-block; font:500 30px/1.2 "Mono","Sans SC"; color:#5A5A5A; }',
     '.lx-chip .v { position:relative; display:inline-block; font:500 40px/1.25 "Mono","Sans SC"; color:#000080; }',
-    // 此刻正在讲 = 实心深蓝底 + 白字；已经讲过 = 浅紫。
+    // 此刻正在讲 = 实心深蓝底 + 白字；已经讲过 = 柔和淡紫 #E6E8FA（告别刺眼大面积色块）。
     // 状态挂在 data-state 上（不是 class）：keyed() 会把 className 复位，挂在属性上才不会被它抹掉
     '.lx-chip[data-state="now"] { background:#000080; border-color:#000080; }',
     '.lx-chip[data-state="now"] .t, .lx-chip[data-state="now"] .v, .lx-chip[data-state="now"] .lx-lgk, .lx-chip[data-state="now"] .lx-lgv { color:#FFFFFF; }',
-    '.lx-chip[data-state="done"] { background:#D0D0FF; border-color:#7B7BD0; }',
+    '.lx-chip[data-state="done"] { background:#E6E8FA; border-color:#7B80C0; border-top-color:#000080; }',
     '.lx-chip[data-state="done"] .t, .lx-chip[data-state="done"] .v, .lx-chip[data-state="done"] .lx-lgk, .lx-chip[data-state="done"] .lx-lgv { color:#000080; }',
     '.lx-ptr { position:absolute; width:0; height:0; border-top:13px solid transparent; border-bottom:13px solid transparent; border-left:17px solid #000080; }',
     '.lx-needle { position:absolute; width:10px; background:#000080; }',
@@ -187,11 +188,9 @@ scene('lex', ({ root, s, c0 }) => {
   ptr.style.opacity = 0;
   ptr.dataset.name = '指针';
 
-  // ── 代码块：行号压深一点，正文黑字；正在讲的那一行垫实心深蓝条 ──
+  // ── 代码块：继承全局 .code .row.hlon（lua.org 淡紫选区 + 10px 深蓝轨 + 深蓝反白行号徽标）──
   const mkCode = (lines, x, y, w) => {
     const blk = code(world, { x, y, w, lines, kind: 'c', size: 30 });
-    blk.rows.forEach((r) => { r.firstChild.style.color = '#5A5A5A'; });
-    blk.el.querySelectorAll('.cm').forEach((e) => { e.style.color = '#5A5A5A'; });
     blk.x = x; blk.y = y;
     return blk;
   };
@@ -233,8 +232,8 @@ scene('lex', ({ root, s, c0 }) => {
     { t: T('x46') + 0.3, k: 'E' },
   ];
   const READ = [
-    ['A', T('x12') + 0.25, 1], ['A', T('x12') + 0.75, 2], ['A', T('x12') + 1.25, 3], ['A', T('x12') + 1.75, 4],
-    ['A', T('x12') + 2.25, 5], ['A', T('x12') + 2.75, 6], ['A', T('x12') + 3.25, 7],
+    ['A', T('x12') + 0.25, 1], ['A', T('x12') + 0.85, 2], ['A', T('x12') + 1.45, 3], ['A', T('x12') + 2.05, 4],
+    ['A', T('x12') + 2.65, 5],
     ['A', T('x15') + 0.25, 5], ['A', T('x15') + 1.35, 11], ['A', T('x15') + 2.45, 13], ['A', T('x15') + 3.55, 15],
     ['B', T('x26') + 0.2, 1], ['B', T('x26') + 0.8, 12], ['B', T('x26') + 1.3, 13],
     ['C', T('x29') + 0.2, 4], ['C', T('x29') + 1.5, 5], ['C', T('x29') + 2.4, 6], ['C', T('x29') + 3.4, 7], ['C', T('x29') + 4.3, 8],
@@ -243,10 +242,10 @@ scene('lex', ({ root, s, c0 }) => {
     ['E', T('x46') + 0.9, 5], ['E', T('x46') + 1.5, 12],
     ['E', T('x47') - 0.6, 14], ['E', T('x47') + 0.55, 16],
   ];
-  const hdr = h('div', 'abs lx-hrow', world); px(hdr, BX, HY, N * CWD);
+  const hdr = h('div', 'abs lx-hrow flex', world); px(hdr, BX, HY, N * CWD);
   const hdrLab = h('span', 'lx-hx', hdr, '读入缓冲');
   const hdrCtr = h('span', 'lx-hx', hdr, '');
-  hdrCtr.style.marginLeft = '1080px';   // 右端收到 1578：读入头走到最右（1616）时不再与这行字相碰
+  hdrCtr.style.fontFamily = '"Mono", "Sans SC"';
   const bufRow = h('div', 'abs lx-hrow', world); px(bufRow, BX, BY, N * CWD);
   const cells = [];
   for (let i = 0; i < N; i++) {
@@ -262,10 +261,10 @@ scene('lex', ({ root, s, c0 }) => {
   ntip.dataset.name = '读入头尖';
 
   // ── 中带：记号（一排五块牌子）──
-  const hdr2 = h('div', 'abs lx-hrow', world); px(hdr2, BX, TY2, N * CWD);
+  const hdr2 = h('div', 'abs lx-hrow flex', world); px(hdr2, BX, TY2, N * CWD);
   h('span', 'lx-hx', hdr2, '记号');
   const hdr2Ctr = h('span', 'lx-hx', hdr2, '');
-  hdr2Ctr.style.marginLeft = '1290px';
+  hdr2Ctr.style.fontFamily = '"Mono", "Sans SC"';
   const chipEls = [];
   for (let i = 0; i < 5; i++) {
     const e = h('div', 'abs lx-chip', world);
@@ -309,11 +308,14 @@ scene('lex', ({ root, s, c0 }) => {
       if (c.v.textContent !== ch) c.v.textContent = ch;
       const op = ch ? '1' : '0';
       if (c.c.style.opacity !== op) c.c.style.opacity = op;
-      // 读过的字符填成实心深蓝：一个字符被读入 = 一次状态改变
-      const rd = live && i < n;
-      const bg = rd ? NAVY : '#FFFFFF';
+      // 刚刚读到的当前字符实心深蓝反白，之前已读的字符退为柔和淡紫，未读保持冷白
+      const isCur = live && n > 0 && i === n - 1;
+      const isPast = live && i < n - 1;
+      const bg = isCur ? NAVY : isPast ? '#C8CCFF' : '#FFFFFF';
       if (c.c.style.background !== bg) c.c.style.background = bg;
-      const co = rd ? '#FFFFFF' : (ch ? NAVY : '#A8A8A8');
+      const bc = isCur ? NAVY : isPast ? '#7B80C0' : '#B8BCD0';
+      if (c.c.style.borderColor !== bc) c.c.style.borderColor = bc;
+      const co = isCur ? '#FFFFFF' : (ch ? NAVY : '#A8A8A8');
       if (c.c.style.color !== co) c.c.style.color = co;
     }
     // 读入头停在「下一个要读的字符」前面（两个记号各自按时刻定位，互不影响）
@@ -322,7 +324,7 @@ scene('lex', ({ root, s, c0 }) => {
     if (needle.style.left !== nl) needle.style.left = nl;
     const tl2 = (BX + head * CWD - 8) + 'px';
     if (ntip.style.left !== tl2) ntip.style.left = tl2;
-    const ct = live ? '已读 ' + (n < 10 ? '0' + n : String(n)) + ' / 16 字符' : '';
+    const ct = live ? '已读 ' + String(n).padStart(2, '0') + ' / ' + String(s.length).padStart(2, '0') + ' 字符' : '';
     if (hdrCtr.textContent !== ct) hdrCtr.textContent = ct;
     let tc = 0;
     for (const e of tokCount) if (t >= e[0]) tc = e[1];
@@ -417,7 +419,7 @@ scene('lex', ({ root, s, c0 }) => {
   hudFile(T('x7'), 'ldo.c');
   const exSig = mkCode([
     [31, "/* mark for precompiled code ('<esc>Lua') */"],
-    [32, '#define LUA_SIGNATURE\t"\\x1bLua"'],
+    [32, '#define LUA_SIGNATURE   "\\x1bLua"'],
   ], 120, 176, 960);
   const exRead = mkCode([
     [1139, '  c = zgetc(p->z);  /* read first character */'],
@@ -433,42 +435,45 @@ scene('lex', ({ root, s, c0 }) => {
   focus(exSig, 1, T('x6') + 1.8, T('x7') + 0.1);
   focus(exRead, 0, T('x7') + 0.15, T('x8') + 0.4);
 
-  const firstLab = txt(world, 576, 516, '第一个字节', 'lx-mid');
-  const sigCell = cell(world, { x: 770, y: 470, w: 380, h: 140, text: '0x1B', cls: 'solid' });
-  sigCell.style.fontSize = '64px';
+  const firstLab = txt(world, 560, 520, '首字节判别', 'lx-mid');
+  const sigSlab = slab3d(world, { x: 770, y: 472, w: 380, h: 136, d: 14, theme: 'navy', text: '0x1B', size: 64 });
+  const sigCell = sigSlab.el;
   sigCell.dataset.name = '第一个字节';
-  const undBox = cell(world, { x: 280, y: 715, w: 480, h: 120, text: 'luaU_undump' });
-  undBox.style.fontSize = '46px';
-  const parBox = cell(world, { x: 1160, y: 715, w: 480, h: 120, text: 'luaY_parser' });
-  parBox.style.fontSize = '46px';
-  const undLab = txt(world, 355, 850, '读预先编译好的二进制块', 'lx-note');
-  const parLab = txt(world, 1310, 850, '当作源码文本', 'lx-note');
-  const wU = wire(ov, [960, 614], [520, 709], { color: 'navy', w: 3 });
-  const wP = wire(ov, [960, 614], [1400, 709], { color: 'navy', w: 3 });
+  const undSlab = slab3d(world, { x: 280, y: 718, w: 480, h: 116, d: 12, theme: 'white', text: 'luaU_undump', size: 44 });
+  const parSlab = slab3d(world, { x: 1160, y: 718, w: 480, h: 116, d: 12, theme: 'white', text: 'luaY_parser', size: 44 });
+  const undBox = undSlab.el, parBox = parSlab.el;
+  const undLab = txt(world, 355, 852, '读预先编译好的二进制块', 'lx-note');
+  const parLab = txt(world, 1310, 852, '当作源码文本', 'lx-note');
+  const brEq = txt(world, 588, 636, '== 0x1B', 'lx-key');
+  const brNe = txt(world, 1212, 636, '!= 0x1B', 'lx-key');
+  const wU = wire(ov, [960, 610], [520, 712], { color: 'navy', w: 3 });
+  const wP = wire(ov, [960, 610], [1400, 712], { color: 'navy', w: 3 });
   fin(firstLab, T('x6') + 2.0, 0.35);
   fin(sigCell, T('x6') + 2.2, 0.4);
   fin(undBox, T('x6') + 2.6, 0.35); fin(parBox, T('x6') + 2.7, 0.35);
+  fin(brEq, T('x8') + 0.3, 0.3); fin(brNe, T('x10') + 0.5, 0.3);
   fin(undLab, T('x8') + 0.4, 0.35); fin(parLab, T('x10') + 0.9, 0.35);
   wireIn(wU, T('x6') + 2.8, 0.5); wireIn(wP, T('x6') + 2.9, 0.5);
   sfx('pop', T('x6') + 2.2, { g: 0.45 });
-  // 两条去路：此刻讲哪一条，哪一条就实心深蓝
-  lit(undBox, T('x9') + 0.1, T('x10') + 0.1);
-  lit(parBox, T('x10') + 0.15, T('x11') - 0.2);
+  // 两条去路：用 3D 斜二测体块切换主题（正在讲 = navy，讲过 = lav）
+  const slabLight = (sb, t0, t1) => {
+    let last = '';
+    F((t) => {
+      const st = (t >= t0 && t < t1 && effOp(sb.el) >= BARGATE) ? 'navy' : (t >= t1 ? 'lav' : 'white');
+      if (st !== last) { last = st; sb.setTheme(st); }
+    });
+  };
+  slabLight(undSlab, T('x9') + 0.1, T('x10') + 0.1);
+  slabLight(parSlab, T('x10') + 0.15, T('x11') - 0.2);
   pulse(sigCell, T('x7') + 0.5, 1.05);
-  // x7「库先读第一个字节」：0x1B 那一格旁边立一块牌子，说明它是读到的第一个字节 ——
-  // 一整块深蓝底白字，是一次看得见的成块变化；念完退场。
-  const firstTag = h('div', 'abs', world, '读到的第一个字节');
-  px(firstTag, 1180, 470, 520, 120);
-  firstTag.style.background = NAVY;
-  firstTag.style.color = '#FFFFFF';
-  firstTag.style.font = '500 40px/120px "Inter","Sans SC"';
-  firstTag.style.textAlign = 'center';
-  firstTag.style.borderRadius = '6px';
-  fin(firstTag, T('x7', '第'), 0.35);
-  fout(firstTag, T('x7', '节') + 0.55, 0.35);
+  // x7：在 0x1B 右侧以斜二测 3D 注解块给出 ASCII 码值（ESC = 27），替代旧版钝牌
+  const escSpec = slab3d(world, { x: 1200, y: 492, w: 460, h: 96, d: 10, theme: 'lav', text: 'ESC (27) · 二进制签名', size: 32 });
+  fin(escSpec.el, T('x7', '第'), 0.35);
+  slabLight(escSpec, T('x7', '第') + 0.15, T('x7', '节') + 0.45);
+  fout(escSpec.el, T('x7', '节') + 0.55, 0.35);
   pulse(sigCell, T('x8') + 2.2, 1.05);
   // 「是 0x1B」：这个字节的值写在 lua.h 的 LUA_SIGNATURE 里 —— 指针与高亮条移到那一行，
-  // 说完「二进制块」再回到 ldo.c。高亮条整块换行，是一次看得见的成块变化（整行深蓝，很宽）。
+  // 说完「二进制块」再回到 ldo.c。
   const tSig = T('x8', '便'), tBack = tSig + 1.8;
   focus(exRead, 1, T('x8') + 0.45, tSig);
   focus(exSig, 1, tSig, tBack);
@@ -476,7 +481,7 @@ scene('lex', ({ root, s, c0 }) => {
   showCode(exElse, T('x10') + 0.4, 2);
   focus(exElse, 2, T('x10') + 0.7, T('x11') - 0.2);
   hideCode(exRead, T('x10') + 0.3);
-  [firstLab, undLab, parLab].forEach((e) => fout(e, T('x11') - 0.2, 0.35, 1));
+  [firstLab, brEq, brNe, undLab, parLab].forEach((e) => fout(e, T('x11') - 0.2, 0.35, 1));
   fout(undBox, T('x11') - 0.2, 0.35, 1);
   fout(parBox, T('x11') - 0.2, 0.35, 1);
   fout(sigCell, T('x11') - 0.2, 0.35, 1);
@@ -491,22 +496,20 @@ scene('lex', ({ root, s, c0 }) => {
   ], 120, AY, 1680);
   const exZio = mkCode([
     [56, 'struct Zio {'],
-    [57, '  size_t n;\t\t\t/* bytes still unread */'],
-    [58, '  const char *p;\t\t/* current position in buffer */'],
-    [59, '  lua_Reader reader;\t\t/* reader function */'],
+    [57, '  size_t n;             /* bytes still unread */'],
+    [58, '  const char *p;        /* current position in buffer */'],
+    [59, '  lua_Reader reader;    /* reader function */'],
   ], 120, AY + 59, 1680);
   showCode(exZgetc, T('x11') + 0.1, 0);
   showCode(exZio, T('x11') + 0.4, 1);
-  focus(exZgetc, 0, T('x11') + 0.7, T('x12') - 0.15);
+  focus(exZgetc, 0, T('x11') + 0.7, T('x11') + 2.0);
+  focus(exZio, 0, T('x11') + 2.0, T('x12') - 0.15);
   focus(exZio, 1, T('x12') + 0.9, T('x13') + 0.3);
   focus(exZio, 2, T('x13') + 0.3, T('x13') + 1.94);
   focus(exZio, 3, T('x13') + 1.94, T('x14') + 0.47);
   focus(exZgetc, 0, T('x14') + 0.47, T('x15') - 0.1);
   fin(hdr, T('x11') + 0.5, 0.35);
   fin(hdr2, T('x11') + 0.6, 0.35);
-  // 只把已经切出记号的牌子压淡留着；还没用的空牌不点亮 ——
-  // 否则第 5 块（x30 之前从未装过记号）会以 0.71 的不透明度空着停一分多钟（x11 → x30）
-  chipEls.forEach((e, i) => { if (chipLive[i]) inDim(e, T('x11') + 0.8 + i * 0.08, 0.3); });
   tf(needle, T('x11') + 0.5, { opacity: 0 }, { opacity: 1, duration: 0.3 });
   tf(ntip, T('x11') + 0.5, { opacity: 0 }, { opacity: 1, duration: 0.3 });
   pulse(hdrLab, T('x11') + 2.0, 1.06);
@@ -520,16 +523,16 @@ scene('lex', ({ root, s, c0 }) => {
 
   // ══ D：词法分析与记号（x16–x17）══
   const titled = (x, y, w, hh, title, term, text) => {
-    const f = frame(world, { x, y, w, h: hh });
-    h('div', 'head', f, title);
-    // 注解下移到框底，并且只写一行：两行会顶出框外、压到字幕条。
-    // 标题栏 .frame .head 高 64px，注解原来从 74px 起排，只隔 10px（闸门报 TIGHT）；
-    // 改从 88px 起：与标题栏隔 24px，注解底 127 仍在框（134）内。
-    const g = gloss(f, { x: 24, y: hh - 46, w: w - 48, term, text });
+    const f = frame(world, { x, y, w, h: hh, cls: 'navy' });
+    f.style.background = '#F6F7FC';
+    const hd = h('div', 'head', f, title);
+    hd.style.height = '44px'; hd.style.lineHeight = '44px'; hd.style.fontSize = '28px';
+    const g = gloss(f, { x: 20, y: 70, w: w - 40, term, text });
+    g.style.background = '#FFFFFF';
     return { f, g };
   };
-  const gLex = titled(BX, 816, 830, 134, '词法分析', '词法分析', '把字符流切成记号的工作。');
-  const gTok = titled(980, 816, 800, 134, '记号', '记号', '切分字符流得到的每一个单位。');
+  const gLex = titled(BX, 810, 830, 140, '词法分析', '词法分析', '把字符流切成记号的工作。');
+  const gTok = titled(980, 810, 800, 140, '记号', '记号', '切分字符流得到的每一个单位。');
   fin(gLex.f, T('x16') + 0.2, 0.4);
   fin(gLex.g, T('x16') + 0.3, 0.4);
   fin(gTok.f, T('x17') + 0.2, 0.4);
@@ -583,16 +586,16 @@ scene('lex', ({ root, s, c0 }) => {
   fin(lVal, T('x19') + 0.5, 0.3); fin(cVal, T('x19') + 0.65, 0.3);
   lit(cKind, T('x19') + 0.35, T('x21') + 0.2);
   lit(cVal, T('x19') + 0.65, T('x21') + 0.2);
-  // 圆盘缩到 120 并上收到 828：底 948，不再压进字幕带；「字符串」三字仍装得进圆里
-  const strDisc = disc(world, { x: 780, y: 828, d: 120, text: '字符串', cls: 'hollow' });
-  strDisc.style.fontSize = '30px';   // 120px 的圆里三字 30px 才留得出边（40px 会顶到圆边）
-  const wPtr = wire(ov, [BX + 600, ITY + 42], [790, 879], { color: 'navy', w: 2.5 });
+  // 圆盘右移到 x=816，指针箭头从 cVal 右沿(750) 干净指向圆盘左沿(814)，绝不穿框
+  const strDisc = disc(world, { x: 816, y: 828, d: 120, text: '字符串', cls: 'hollow' });
+  strDisc.style.fontSize = '30px';
+  const wPtr = wire(ov, [750, ITY + 42], [814, 888], { color: 'navy', w: 2.5 });
   fin(strDisc, T('x20') + 0.35, 0.3);
   wireIn(wPtr, T('x20') + 0.5, 0.4);
-  keyed(cKind).at(T('x20') + 2.8, { html: '<span class="v">TK_NAME</span>' });
-  keyed(cVal).at(T('x20') + 2.8, { html: '<span class="v">TString *</span>' });
-  keyed(cKind).at(T('x21') + 0.2, { html: '<span class="v">TK_FLT</span>' });
-  keyed(cVal).at(T('x21') + 0.2, { html: '<span class="v">r = 100.0</span>' });
+  keyed(cKind.querySelector('.v')).at(T('x20') + 2.8, { html: 'TK_NAME' });
+  keyed(cVal.querySelector('.v')).at(T('x20') + 2.8, { html: 'TString *' });
+  keyed(cKind.querySelector('.v')).at(T('x21') + 0.2, { html: 'TK_FLT' });
+  keyed(cVal.querySelector('.v')).at(T('x21') + 0.2, { html: 'r = 100.0' });
   lit(strDisc, T('x20') + 2.8, T('x21') + 2.5);
   lit(cKind, T('x21') + 0.2, T('x22') - 0.2);
   lit(cVal, T('x21') + 0.2, T('x22') - 0.2);
@@ -608,8 +611,10 @@ scene('lex', ({ root, s, c0 }) => {
     [469, '  for (;;) {'],
     [470, '    switch (ls->current) {'],
   ], 120, AY, 1680);
-  showCode(exSwitch, T('x22') + 0.2, 3);
-  focus(exSwitch, 3, T('x22') + 0.6, T('x23') + 0.3);
+  showCode(exSwitch, T('x22') + 0.2, 0);
+  focus(exSwitch, 0, T('x22') + 0.35, T('x22') + 1.45);
+  focus(exSwitch, 2, T('x22') + 1.45, T('x22') + 2.35);
+  focus(exSwitch, 3, T('x22') + 2.35, T('x23') + 0.3);
   hideCode(exToken, T('x22') - 0.25);
   hideCode(exSem, T('x22') - 0.25);
   const exSkip = mkCode([
@@ -642,9 +647,12 @@ scene('lex', ({ root, s, c0 }) => {
     [488, '            read_long_string(ls, NULL, sep);  /* skip long comment */'],
     [489, "            luaZ_resetbuffer(ls->buff);  /* previous call may dirty the buff. */"],
   ], 120, AY, 1680);
-  showCode(exLong, T('x25') + 0.1, 3);
+  showCode(exLong, T('x25') + 0.1, 0);
   hideCode(exComment, T('x25') + 0.05);
-  focus(exLong, 3, T('x25') + 0.5, T('x28') - 0.4);
+  focus(exLong, 0, T('x25') + 0.3, T('x25') + 1.5);
+  focus(exLong, 2, T('x25') + 1.5, T('x25') + 2.6);
+  focus(exLong, 3, T('x25') + 2.6, T('x26') + 0.8);
+  focus(exLong, 4, T('x26') + 0.8, T('x28') - 0.4);
   pulse(exSwitch.rows[3], T('x22') + 2.2, 1.03);
   pulse(exLong.rows[3], T('x25') + 1.8, 1.03);
 
@@ -759,7 +767,7 @@ scene('lex', ({ root, s, c0 }) => {
   wireIn(wQ2, T('x34') + 0.95, 0.4); fin(qLook, T('x34') + 0.7, 0.3);
   lit(qName, T('x34') + 0.3, T('x35') - 0.1);
   lit(qTab, T('x34') + 0.45, T('x35') + 0.25);
-  keyed(qTab).at(T('x35') + 0.2, { html: '字符串驻留表' });
+  keyed(qTab.querySelector('.v')).at(T('x35') + 0.2, { html: '字符串驻留表' });
   keyed(qAns).at(T('x35') + 0.2, { html: '就是它' });
   lit(qTab, T('x35') + 0.25, T('x35') + 2.9);
   tf(qAns, T('x35') + 0.5, { opacity: 1 }, { opacity: DIMA, duration: 0.3 });
@@ -772,7 +780,7 @@ scene('lex', ({ root, s, c0 }) => {
   // ══ I：extra 字节与 23 个保留字（x36–x43）══
   const exNumRes = mkCode([
     [45, '/* number of reserved words */'],
-    [46, '#define NUM_RESERVED\t(cast_int(TK_WHILE-FIRST_RESERVED + 1))'],
+    [46, '#define NUM_RESERVED   (cast_int(TK_WHILE-FIRST_RESERVED + 1))'],
   ], 120, AY, 1480);
   showCode(exNumRes, T('x37') + 0.2, 1);
   focus(exNumRes, 1, T('x37') + 0.7, T('x37') + 1.7);
@@ -823,11 +831,11 @@ scene('lex', ({ root, s, c0 }) => {
   const plainBox = cell(world, { x: BX + 1560, y: ITY, w: 120, h: 84, text: '0' });
   fin(plainLab, T('x39') + 0.2, 0.3); fin(plainBox, T('x39') + 0.35, 0.3);
   lit(plainBox, T('x39') + 0.35, T('x43') + 1.2);
-  const mkName = cell(world, { x: BX + 520, y: ITY, w: 240, h: 84, text: '名字' });
-  const mkTable = cell(world, { x: BX + 780, y: ITY, w: 280, h: 84, text: '驻留表' });
-  const mkBack = cell(world, { x: BX + 1080, y: ITY, w: 300, h: 84, text: '同一个对象' });
-  const wMk1 = wire(ov, [BX + 760, ITY + 42], [BX + 780, ITY + 42], { color: 'navy', w: 2.5 });
-  const wMk2 = wire(ov, [BX + 1060, ITY + 42], [BX + 1080, ITY + 42], { color: 'navy', w: 2.5 });
+  const mkName = cell(world, { x: BX + 520, y: ITY, w: 200, h: 84, text: '名字' });
+  const mkTable = cell(world, { x: BX + 780, y: ITY, w: 230, h: 84, text: '驻留表' });
+  const mkBack = cell(world, { x: BX + 1070, y: ITY, w: 280, h: 84, text: '同一个对象' });
+  const wMk1 = wire(ov, [BX + 720, ITY + 42], [BX + 780, ITY + 42], { color: 'navy', w: 2.5 });
+  const wMk2 = wire(ov, [BX + 1010, ITY + 42], [BX + 1070, ITY + 42], { color: 'navy', w: 2.5 });
   fin(mkName, T('x40') + 0.2, 0.3); fin(mkTable, T('x40') + 0.35, 0.3);
   wireIn(wMk1, T('x40') + 0.5, 0.4);
   lit(mkName, T('x40') + 0.2, T('x40') + 2.3);
@@ -861,13 +869,13 @@ scene('lex', ({ root, s, c0 }) => {
   showCode(exEnum, T('x44') + 0.2, 5);
   focus(exEnum, 5, T('x44') + 0.6, T('x46') - 0.15);
   focus(exEnum, 4, T('x46') + 0.3, T('x48') - 0.3);
-  const tm3 = term(world, { x: 760, y: CY + 8, w: 1040, size: 30 });
+  const tm3 = term(world, { x: 750, y: ITY + 14, w: 1050, size: 30 });
   const errRow = tm3.out("<name> expected near 'while'", T('x45') + 0.6, 'small');
   band(errRow, T('x45') + 0.6, T('x45') + 3.6);
   const wantName = txt(world, BX, CY, '要的是', 'lx-note');
-  const gotRes = txt(world, BX + 330, CY, '来的是', 'lx-note');
-  const wName = cell(world, { x: BX, y: ITY, w: 280, h: 84, text: '一个名字' });
-  const wRes = cell(world, { x: BX + 330, y: ITY, w: 300, h: 84, text: '保留字 while' });
+  const gotRes = txt(world, BX + 290, CY, '来的是', 'lx-note');
+  const wName = cell(world, { x: BX, y: ITY, w: 250, h: 84, text: '一个名字' });
+  const wRes = cell(world, { x: BX + 290, y: ITY, w: 290, h: 84, text: '保留字 while' });
   fin(wantName, T('x45') + 0.6, 0.3); fin(wName, T('x45') + 0.75, 0.3);
   fin(gotRes, T('x45') + 0.85, 0.3); fin(wRes, T('x45') + 1.0, 0.3);
   lit(wName, T('x45') + 0.75, T('x45') + 2.6);
@@ -881,12 +889,18 @@ scene('lex', ({ root, s, c0 }) => {
   hudFile(T('x48'), 'llex.c');
   const manLab = txt(world, BX, CY, '手册', 'lx-note');
   const manRes = cell(world, { x: BX, y: ITY, w: 320, h: 84, text: 'global 保留字' });
+  const manNote = cell(world, { x: BX + 390, y: ITY, w: 420, h: 84, text: 'Lua 5.5 声明关键字' });
+  const wMan = wire(ov, [BX + 320, ITY + 42], [BX + 390, ITY + 42], { color: 'navy', w: 2.5 });
   fin(manLab, T('x47') - 1.2, 0.3); fin(manRes, T('x47') - 0.85, 0.3);
+  fin(manNote, T('x47') - 0.55, 0.3); wireIn(wMan, T('x47') - 0.65, 0.35);
   lit(manRes, T('x47') + 0.75, T('x48') + 0.25);
   fout(manLab, T('x48') - 0.15, 0.3, 1);
   fout(manRes, T('x48') + 0.25, 0.3, 1);
-  const compLab = txt(world, BX, CY, 'LUA_COMPAT_GLOBAL', 'lx-key');
-  fin(compLab, T('x48') + 0.25, 0.3);
+  fout(manNote, T('x48') + 0.25, 0.3, 1);
+  fout(wMan, T('x48') + 0.2, 0.3, 1);
+  const compBox = cell(world, { x: BX, y: ITY, w: 390, h: 84, text: 'LUA_COMPAT_GLOBAL', cls: 'c' });
+  fin(compBox, T('x48') + 0.25, 0.3);
+  lit(compBox, T('x48') + 0.4, T('x49') + 0.6);
   const exCompat = mkCode([
     [191, '#if LUA_COMPAT_GLOBAL'],
     [192, '  /* compatibility mode: "global" is not a reserved word */'],
@@ -898,25 +912,26 @@ scene('lex', ({ root, s, c0 }) => {
   focus(exCompat, 0, T('x48') + 0.8, T('x49') - 0.1);
   focus(exCompat, 3, T('x49') - 0.1, T('x53') - 0.3);
   hideCode(exEnum, T('x48') - 0.2);
-  const gBox = cell(world, { x: BX + 520, y: ITY, w: 240, h: 84, text: 'extra = 0' });
-  fin(gBox, T('x49') + 0.6, 0.3);
+  const gBox = cell(world, { x: BX + 460, y: ITY, w: 240, h: 84, text: 'extra = 0' });
+  const wCompat1 = wire(ov, [BX + 390, ITY + 42], [BX + 460, ITY + 42], { color: 'navy', w: 2.5 });
+  const globBox = cell(world, { x: BX + 770, y: ITY, w: 370, h: 84, text: 'TK_NAME（普通名字）' });
+  const wCompat2 = wire(ov, [BX + 700, ITY + 42], [BX + 770, ITY + 42], { color: 'navy', w: 2.5 });
+  fin(gBox, T('x49') + 0.6, 0.3); wireIn(wCompat1, T('x49') + 0.4, 0.35);
   lit(gBox, T('x49') + 0.6, T('x50') + 0.3);
-  fout(compLab, T('x50') - 0.15, 0.3);
-  fout(gBox, T('x50') + 0.3, 0.3, 1);
-  const globLab = txt(world, BX + 860, CY, '普通的名字', 'lx-note');
-  fin(globLab, T('x50') + 0.4, 0.3);
+  fin(globBox, T('x50') + 0.3, 0.3); wireIn(wCompat2, T('x50') + 0.15, 0.35);
+  lit(globBox, T('x50') + 0.3, T('x51') - 0.3);
+  [compBox, gBox, globBox, wCompat1, wCompat2].forEach((e) => fout(e, T('x51') - 0.35, 0.3, 1));
   const condA = cell(world, { x: BX, y: ITY, w: 280, h: 84, text: '语句开头' });
-  const condB = cell(world, { x: BX + 330, y: ITY, w: 340, h: 84, text: '后面是名字或 *' });
-  const condC = cell(world, { x: BX + 720, y: ITY, w: 300, h: 84, text: '认它是声明' });
-  fin(condA, T('x51') + 0.3, 0.3); fin(condB, T('x51') + 1.4, 0.3);
-  fin(condC, T('x51') + 3.8, 0.3);
-  lit(condA, T('x51') + 0.1, T('x51') + 2.4);
+  const condPlus = txt(world, BX + 296, ITY + 20, '+', 'lx-mid');
+  const condB = cell(world, { x: BX + 340, y: ITY, w: 340, h: 84, text: '后面是名字或 *' });
+  const wCond = wire(ov, [BX + 680, ITY + 42], [BX + 744, ITY + 42], { color: 'navy', w: 2.5 });
+  const condC = cell(world, { x: BX + 744, y: ITY, w: 300, h: 84, text: '认它是声明' });
+  fin(condA, T('x51') + 0.3, 0.3); fin(condPlus, T('x51') + 1.2, 0.25); fin(condB, T('x51') + 1.4, 0.3);
+  wireIn(wCond, T('x51') + 3.5, 0.35); fin(condC, T('x51') + 3.8, 0.3);
+  lit(condA, T('x51') + 0.3, T('x51') + 2.4);
   lit(condB, T('x51') + 2.4, T('x51') + 4.4);
   lit(condC, T('x51') + 4.4, T('x52') + 1.5);
-  fout(globLab, T('x51') - 0.35, 0.3);
-  fout(condA, T('x53') + 0.3, 0.3, 1);
-  fout(condB, T('x53') + 0.3, 0.3, 1);
-  fout(condC, T('x53') + 0.3, 0.3, 1);
+  [condA, condPlus, condB, wCond, condC].forEach((e) => fout(e, T('x53') + 0.3, 0.3, 1));
   const exNext = mkCode([
     [588, 'void luaX_next (LexState *ls) {'],
     [589, '  ls->lastline = ls->linenumber;'],
@@ -928,9 +943,14 @@ scene('lex', ({ root, s, c0 }) => {
   hideCode(exCompat, T('x53') - 0.3);
   showCode(exNext, T('x53') + 0.2, 2);
   focus(exNext, 2, T('x53') + 0.6, T('x54') - 0.1);
-  const lookCell = cell(world, { x: BX, y: ITY, w: 320, h: 84, text: '多看的那个记号' });
+  const curTokCell = cell(world, { x: BX, y: ITY, w: 340, h: 84, text: 'ls->t（当前记号）' });
+  const lookCell = cell(world, { x: BX + 420, y: ITY, w: 420, h: 84, text: 'ls->lookahead（预看格）' });
+  const wLook = wire(ov, [BX + 420, ITY + 42], [BX + 340, ITY + 42], { color: 'navy', w: 2.5 });
+  fin(curTokCell, T('x53') + 1.8, 0.3);
   fin(lookCell, T('x53') + 2.3, 0.3);
+  wireIn(wLook, T('x54') + 0.2, 0.35);
   lit(lookCell, T('x53') + 2.3, T('x54') + 2.5);
+  lit(curTokCell, T('x54') + 2.5, T('x55') + 0.6);
   const exAhead = mkCode([
     [599, 'int luaX_lookahead (LexState *ls) {'],
     [600, '  lua_assert(ls->lookahead.token == TK_EOS);'],
@@ -950,5 +970,5 @@ scene('lex', ({ root, s, c0 }) => {
   clsState(chipEls[3], T('x55') + 2.3, 'done');
   sfx('chime', T('x55') + 0.9, { g: 0.45 });
   pulse(exCompat.rows[3], T('x48') + 2.2, 1.03);
-  fout(lookCell, T('x55') + 0.6, 0.3, 1);
+  [curTokCell, lookCell, wLook].forEach((e) => fout(e, T('x55') + 0.6, 0.3, 1));
 });

@@ -14,7 +14,7 @@ scene('versions', ({ root, s, c0 }) => {
     '.vs16led { font: 400 28px/1.38 "Mono", "Sans SC"; color: var(--navy); white-space: pre-line; background: var(--sheet); border-left: 4px solid var(--navy); padding: 10px 18px; }',
     '.vs16row { position: absolute; box-sizing: border-box; background: var(--navy); color: var(--page); font: 400 36px/50px "Mono", "Sans SC"; white-space: pre; padding-left: 20px; }',
     '.vs16row.sm { font-size: 30px; line-height: 46px; }',
-    '.vs16code { position: absolute; box-sizing: border-box; background: #D2D4FF; color: var(--navy); border-left: 8px solid var(--navy); font: 600 30px/36px "Mono", "Sans SC"; white-space: pre; padding-left: 14px; }',
+    '.vs16code { position: absolute; box-sizing: border-box; background: #AEB4FF; color: var(--navy); border-left: 8px solid var(--navy); font: 600 30px/36px "Mono", "Sans SC"; white-space: pre; padding-left: 14px; }',
     '.vs16tag.on { color: var(--page); font-weight: 700; }',
     '.vs16cmd { background: var(--navy); color: var(--page); }',
     '.vs16cmd .pr { color: inherit; opacity: 0.7; }',
@@ -474,6 +474,16 @@ scene('versions', ({ root, s, c0 }) => {
       const s = it.pc + '  ' + it.op + (it.args ? ' ' + it.args : '') + (it.cmt ? '  ' + it.cmt : '');
       const e = codeRow(c.x, 240 + i * 44, s, c.w);
       fadeIn(e, k < 2 || i === 0 ? c.t + 0.15 : t15d, { d: 0.25 });
+      if (k === 2 && i === 1) {
+        let on2 = null;
+        F((t) => {
+          const hot = t >= t15d + 0.15 && t < t16;
+          if (hot === on2) return;
+          on2 = hot;
+          e.style.backgroundColor = hot ? NAVY : '#AEB4FF';
+          e.style.color = hot ? PAGE : NAVY;
+        });
+      }
       h15els.push(e);
     });
   });

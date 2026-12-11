@@ -354,7 +354,7 @@ scene('error', ({ root, s, c0 }) => {
   const axL = sans(world, 750, 392, 'C 程序的执行', { color: DIM });
   const axis = path(ov, 'M830,440 L830,780', 'rule', { w: 3, arrow: false });
   const pin = svg('path', { d: 'M830,504 L846,520 L830,536 L814,520 Z', fill: INK }, ov);
-  const pinL = mono(world, 860, 502, 'setjmp', { size: 28, color: INK });
+  const pinL = mono(world, 696, 502, 'setjmp', { size: 28, color: INK });
   const tick1 = path(ov, 'M814,660 L846,660', 'rule', { w: 3, arrow: false });
   const tick2 = path(ov, 'M814,720 L846,720', 'rule', { w: 3, arrow: false });
   const deepL = sans(world, 656, 676, '更深的调用', { color: DIM });
@@ -490,13 +490,13 @@ scene('error', ({ root, s, c0 }) => {
   hlF(Fd1, t29c, T('f30') - 0.1);
   const stLbl = sans(world, 172, 500, '已退出的帧', { color: DIM });
   const strip3 = [0, 1, 2].map((i) => { const c = cell(world, { x: 172 + i * 100, y: 556, w: 92, h: 58, text: i === 1 ? 'n' : '' }); c.style.borderColor = NAVY; return c; });
-  const DClo = disc(world, { x: 239, y: 700, d: 158, text: '<span class="v">闭包</span>' });
+  const DClo = disc(world, { x: 195, y: 700, d: 158, text: '<span class="v">闭包</span>' });
   DClo.style.flexDirection = 'column'; DClo.style.gap = '6px';
   const uvC = h('span', '', DClo);
   css(uvC, { display: 'inline-block', width: 64, height: 40, border: '2px solid ' + PAGE, color: PAGE, font: '500 28px/36px ' + MONO, textAlign: 'center', boxSizing: 'border-box' });
-  /* 开放上值连线：从 DClo 顶部圆缘 y=698 出发，绝不横切「闭包」文字 */
-  const wUV = path(ov, 'M318,698 L318,620', 'navy', { w: 3 });
-  const uvL = sans(world, 336, 646, '开放上值', { color: DIM });
+  /* 开放上值连线：从 DClo 顶部圆缘出发，DClo 右缘 353 与右侧 chip(x=380) 保持 27px 净空 */
+  const wUV = path(ov, 'M274,698 L304,620', 'navy', { w: 3 });
+  const uvL = sans(world, 314, 646, '开放上值', { color: DIM });
   [stLbl, ...strip3, DClo, wUV, uvL].forEach((e, i) => fadeIn(e, t29 + i * 0.05, { d: 0.3 }));
   fade(wUV, t29c, 0.3); fade(uvL, t29c + 0.1, 0.3);
   keyed(uvC).at(t29c + 0.35, { html: 'n' });

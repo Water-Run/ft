@@ -132,14 +132,16 @@ window.ENGINE = {
       const sc = L.scenes.find((x) => t >= x.start && t < x.end) || L.scenes[L.scenes.length - 1];
       let cur = '';
       for (const f of window.HUD_FILES) { if (f.t > t) break; if (f.t >= sc.start) cur = f.name; }
-      const key = sc.id + '|' + cur;
+      const bare = !sc.chap, inOpen = sc.id === 'open';
+      const logoVis = inOpen && (t < OPEN_DOCK || t >= OPEN_UNDOCK) ? 'hidden' : 'visible';
+      const mapDisp = sc.id === 'credits' || (inOpen && t < OPEN_MAP) ? 'none' : '';
+      const key = sc.id + '|' + cur + '|' + logoVis + '|' + mapDisp;
       if (key === lastKey) return;
       lastKey = key;
-      const bare = !sc.chap, inOpen = sc.id === 'open';
-      logoEl.style.visibility = inOpen && (t < OPEN_DOCK || t >= OPEN_UNDOCK) ? 'hidden' : 'visible';
+      logoEl.style.visibility = logoVis;
       ch.style.display = bare ? 'none' : '';
       file.style.display = bare || !cur ? 'none' : '';
-      map.style.display = sc.id === 'credits' || (inOpen && t < OPEN_MAP) ? 'none' : '';
+      map.style.display = mapDisp;
       no.textContent = sc.chap ? sc.chap[0] : '';
       ti.textContent = sc.chap ? sc.chap[1] : '';
       file.textContent = cur;
@@ -217,9 +219,13 @@ window.ENGINE = {
       if (chFiles.length > shown.length) pills.push(h('span', 'ch-pill', fList, `… 等 ${chFiles.length} 个`));
 
       const t0 = s.start + 0.05, t1 = s.start + s.lead - 0.45;
-      const nLit = litSlabs.length, litSpan = Math.max(0.4, t1 - t0 - 1.1);
+      const span = Math.max(1.2, t1 - t0);
+      const tMap = t0 + Math.min(0.65, span * 0.25);
+      const tLit0 = t0 + Math.min(1.25, span * 0.46);
+      const litSpan = Math.max(0.35, t1 - tLit0 - 0.45);
+      const nLit = litSlabs.length;
       litSlabs.forEach((sl, k) => {
-        const tk = nLit > 1 ? t0 + 0.55 + k * litSpan / (nLit - 1) : t0 + 1.1;
+        const tk = nLit > 1 ? tLit0 + k * litSpan / (nLit - 1) : tLit0 + 0.15;
         let last = null;
         F((t) => {
           const on = t >= tk;
@@ -244,10 +250,12 @@ window.ENGINE = {
         orbMoon.setAttribute('cx', (OCX + OR * Math.cos(ang)).toFixed(1));
         orbMoon.setAttribute('cy', (OCY + OR * Math.sin(ang)).toFixed(1));
       });
-      // 文件徽标错峰入场
+      // 分阶段呈现：卡片入场 → 右侧 3D 源码建筑擦入 → 文件徽标组渐入，杜绝章节卡长停留静止
+      wipe(mapWrap, tMap, { dir: 'l', d: 0.5 });
+      wipe(fBox, tLit0, { dir: 'l', d: 0.4 });
       pills.forEach((el, k) => {
-        const tk = t0 + 0.65 + k * Math.min(0.22, litSpan / Math.max(1, pills.length));
-        fadeIn(el, tk, { d: 0.25 });
+        const tk = tLit0 + 0.1 + k * Math.min(0.18, litSpan / Math.max(1, pills.length));
+        fadeIn(el, tk, { d: 0.22 });
       });
 
       wipe(card, t0, { dir: 'l', d: 0.4 }); wipeOut(card, t1, { dir: 'r', d: 0.4 });

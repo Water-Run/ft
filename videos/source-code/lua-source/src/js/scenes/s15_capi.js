@@ -263,16 +263,17 @@ scene('capi', ({ root, s, c0 }) => {
   const t7 = T('a7');
   out(tvBox, t7 - 0.05, 0.35); out(tvCode.el, t7 - 0.05, 0.35);
   out(tvTag, t7 - 0.05, 0.3); out(tvWall, t7 - 0.05, 0.3); out(tvNote, t7 - 0.05, 0.3);
-  const stackFrame = frame(world, { x: SX, y: 302, w: SW, h: 294, title: '虚拟栈' });
+  const stackFrame = frame(world, { x: SX, y: 314, w: SW, h: 282, title: '虚拟栈' });
   stackFrame.style.background = PAGE;
   wipe(stackFrame, t7 + 0.4, { dir: 'l', d: 0.6 });        /* 旧的 TValue 代码块 t7+0.30 才退干净：标题等它退完再出，否则两者相交 */
-  // 术语注解：墨蓝标题栏 + 一句定义（data-gloss 留在定义上）
-  const glF = frame(world, { x: SX, y: 168, w: 450, h: 118, cls: 'navy' });
+  // 术语注解：墨蓝标题栏 + 一句定义（data-gloss 留在定义上），底部 272 距虚拟栈标题（297）留 25px 净空
+  const glF = frame(world, { x: SX, y: 158, w: 450, h: 120, cls: 'navy' });
+  glF.style.background = '#F6F7FC';
   const glHead = h('div', 'head', glF, '虚拟栈');
-  glHead.style.height = '40px'; glHead.style.lineHeight = '40px'; glHead.style.fontSize = '30px';
-  const gl = gloss(glF, { x: 24, y: 42, w: 402, term: '虚拟栈', text: '' });
+  glHead.style.height = '38px'; glHead.style.lineHeight = '38px'; glHead.style.fontSize = '28px';
+  const gl = gloss(glF, { x: 16, y: 44, w: 418, term: '虚拟栈', text: '' });
   gl.innerHTML = esc('C API 交给宿主的一列值格，压入值，再按位置取出。');
-  gl.style.lineHeight = '1.3';
+  css(gl, { background: 'transparent', borderLeft: 'none', padding: '0', lineHeight: '1.28' });
   fadeIn(glF, t7 + 0.35, { d: 0.5 });
   sfx('whoosh', t7 + 0.1, { g: 0.4 });
 
@@ -688,13 +689,14 @@ scene('capi', ({ root, s, c0 }) => {
     [793, '}'],
   ], t33 + 0.2, { tag: 'lua.c', stagger: 0.26 });
   focus(c33.rows, [0], t33 + 0.9);
-  markRow(c33.rows[0], t33 + 0.9, t33 + 1.8);
+  markRow(c33.rows[0], t33 + 0.9, Tend('a33') + 0.35);
   out(c32cell, t33 + 0.5, 0.5);
-  curHost.forEach((e) => out(e, t33 + 0.5, 0.5));
-  curLua.forEach((e) => out(e, t33 + 0.5, 0.5));
+  curHost.forEach((e) => out(e, t33 + 1.2, 0.5));
+  curLua.forEach((e) => out(e, t33 + 1.2, 0.5));
   sfx('whoosh', t33 + 0.5, { g: 0.4 });
-  out(curCode.el, t33 + 2.4, 0.4); out(curCode.tag, t33 + 2.4, 0.4);
-  out(hostFrame, t33 + 1.8, 0.5);
-  out(stackFrame, t33 + 1.8, 0.5);
-  out(luaFrame, t33 + 1.8, 0.5);
+  const tEndOut = Math.max(Tend('a33') + 0.45, s.end - 0.55);
+  out(curCode.el, tEndOut, 0.4); out(curCode.tag, tEndOut, 0.4);
+  out(hostFrame, tEndOut, 0.45);
+  out(stackFrame, tEndOut, 0.45);
+  out(luaFrame, tEndOut, 0.45);
 });

@@ -99,7 +99,9 @@ scene('map', ({ root, s, c0 }) => {
       if (e.style.top !== ty) e.style.top = ty;
       if (nm.style.color !== s.fg) nm.style.color = s.fg;
       if (nm.style.fontWeight !== String(s.fw)) nm.style.fontWeight = String(s.fw);
-      if (g3.topP.getAttribute('fill') !== s.top) {
+      const gkey = s.top + '|' + s.side + '|' + s.bd;
+      if (g3._key !== gkey) {
+        g3._key = gkey;
         g3.topP.setAttribute('fill', s.top); g3.topP.setAttribute('stroke', s.bd);
         g3.sideP.setAttribute('fill', s.side); g3.sideP.setAttribute('stroke', s.bd);
       }
@@ -354,7 +356,7 @@ scene('map', ({ root, s, c0 }) => {
 
   // m11–m12：可程序还一行都没有执行；lua.c 调用这个函数，程序才真正开始
   // 卡片在深蓝期间，28 行条改为亮白/浅紫（绝不深蓝压深蓝隐身）；下方集成紧凑的实时状态条取代巨大深蓝横幅
-  const t11 = T('m11', '一行都没有'), t12 = T('m12'), t12a = T('m12', '调用'), t12b = T('m12', '真正开始'), t15 = T('m15');
+  const t11 = T('m11', '一行都没有'), t12 = T('m12'), t12a = T('m12', '调用'), t12b = T('m12', '真正开始'), t14d = T('m14', 'L do'), t15 = T('m15');
   cardOn(t11, t12b, PAGE);
   const statusCard = h('div', 'abs m-status', world); px(statusCard, X0, 824, 620, 82);
   const stLabel = h('div', 'abs', statusCard, '状态：已编译为函数，尚未执行');
@@ -369,9 +371,9 @@ scene('map', ({ root, s, c0 }) => {
   F((t) => {
     const cBg = cardBgAt(t);
     const k = t < t12b ? 0 : Math.min(28, Math.floor((t - t12b) / Math.max(0.1, t15 - t12b) * 28) + 1);
-    const pFill = t < t12b ? 0 : clamp((t - t12b) / Math.max(0.1, t15 - t12b));
+    const pCall = t < t12 ? 0 : (t < t12b ? 0.18 * clamp((t - t12) / Math.max(0.1, t12b - t12)) : 0.18 + 0.82 * clamp((t - t12b) / Math.max(0.1, t15 - t12b)));
     if (cBg === NAVY) {
-      const col = t >= t12 ? PAGE : HL;
+      const col = t >= t12a ? PAGE : HL;
       barEls.forEach((b) => { if (b.style.background !== col) b.style.background = col; });
     } else {
       barEls.forEach((b, i) => {
@@ -379,11 +381,20 @@ scene('map', ({ root, s, c0 }) => {
         if (b.style.background !== col) b.style.background = col;
       });
     }
-    const msg = t < t12 ? '状态：已编译为函数，尚未执行' : (t < t12b ? '状态：lua.c 发起调用' : '状态：开始逐条执行');
+    const msg = t < t12 ? '状态：已编译为函数，尚未执行' : (t < t12a ? '状态：准备调用主函数' : (t < t12b ? '状态：lua.c 发起调用' : (t < t14d ? '状态：开始逐条执行' : '状态：ldo.c 接管调用、返回与跳转')));
     if (msg !== lastSt) { lastSt = msg; stLabel.textContent = msg; }
+    const callHot = (t >= t12 && t < t12b) || (t >= t14d && t < t15 - 0.25);
+    const scBg = callHot ? NAVY : '#F6F7FC';
+    if (statusCard.style.backgroundColor !== scBg) {
+      statusCard.style.backgroundColor = scBg;
+      stLabel.style.color = callHot ? PAGE : NAVY;
+      stCount.style.color = callHot ? HL : DIM;
+      stTrack.style.background = callHot ? '#3B3BA0' : '#D8DCF0';
+      stFill.style.background = callHot ? PAGE : NAVY;
+    }
     const cnt = k + ' / 28 行';
     if (stCount.textContent !== cnt) stCount.textContent = cnt;
-    const fw = (580 * pFill).toFixed(1) + 'px';
+    const fw = (580 * pCall).toFixed(1) + 'px';
     if (stFill.style.width !== fw) stFill.style.width = fw;
   });
 
@@ -398,7 +409,7 @@ scene('map', ({ root, s, c0 }) => {
   hudFile(t13a, 'lvm.c');
 
   // m14：函数的调用与返回、出错时的跳转归 ldo 管 —— 红色往返弧线收在 lvm.c 与 ldo.c 的 40px 通道内，绝不穿格
-  const t14a = T('m14', '调用'), t14d = T('m14', 'L do');
+  const t14a = T('m14', '调用');
   const arc = path(ov, 'M' + (cx(1) + CW + 8) + ',' + (ry(1) + 26) + ' Q' + (cx(1) + CW + 23) + ',' + (ry(1) + 18) + ' ' + (cx(2) - 3) + ',' + (ry(1) + 26), 'red', { w: 3 });
   const arcRet = path(ov, 'M' + (cx(2) - 3) + ',' + (ry(1) + 52) + ' Q' + (cx(1) + CW + 23) + ',' + (ry(1) + 60) + ' ' + (cx(1) + CW + 8) + ',' + (ry(1) + 52), 'red', { w: 2.5, dashed: '5 4' });
   arrowLater(arc, t14a);
@@ -504,11 +515,13 @@ scene('map', ({ root, s, c0 }) => {
   DATA.files.lib.forEach((n) => setState(n, t22a, 'ctx'));
   sfx('blip', t22a, { g: 0.45 });
   hudFile(t22a, 'lapi.c');
-  DATA.files.core.forEach((n) => { if (n !== 'lapi.c' && n !== 'lvm.c') setState(n, t22c, 'lit'); });
+  DATA.files.core.forEach((n) => { if (n !== 'lapi.c') setState(n, t22a, 'lit'); });
   chipKey.at(t22, { html: '请求' });
   chipAt('lapi.c', t22a, 0.6);
   chipAt('lvm.c', t22c, 0.9);
-  setState('lvm.c', t22c + 0.85, 'cur');
+  setState('lvm.c', t22c, 'cur');
+  setState('lapi.c', t22c + 1.25, 'lit');
+  setState('ltable.c', t22c + 1.25, 'cur');
   // 三条正交通道走线：沿列间沟道与核心/库横沟汇入 lapi.c，绝不斜穿任何文件格
   const w1 = path(ov, 'M' + (X0 + CW + 7) + ',' + (ry(0) + 38) + ' L383,' + (ry(0) + 38) + ' L383,' + (ry(3) + 38) + ' L' + (cx(1) - 2) + ',' + (ry(3) + 38), 'navy', { w: 2.5 });
   arrowLater(w1, t22b);

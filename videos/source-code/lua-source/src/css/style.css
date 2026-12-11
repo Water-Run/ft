@@ -8,7 +8,7 @@
    字号：正文 38px 起，注解 28px 起；全片平涂（flat: true），无阴影、无渐变、无模糊。 */
 :root {
   --page: #FFFFFF; --sheet: #F6F7FC; --navy: #000080; --navy-top: #3B3BA0; --navy-side: #000058;
-  --ink: #000000; --hl: #D0D0FF; --hl-code: #D2D4FF; --hl-soft: #E8E9FF; --red: #FF0000;
+  --ink: #000000; --hl: #D0D0FF; --hl-code: #AEB4FF; --hl-soft: #E8E9FF; --red: #FF0000;
   --rule: #CCCCCC; --rule-soft: #E2E4EE; --orbit: #808080; --dim: #5A5A5A;
   --M: 120px;
 }
@@ -96,14 +96,14 @@ svg.mark { flex: none; display: block; }
 
 /* 代码行高亮（严格限定于 .code）：回归 lua.org 淡紫选区 + 10px 实心深蓝左轨 + 深蓝反白行号徽标 + 深蓝底边读入线，词法着色保持深色清晰可读 */
 .code .row > .bar, .code > .bar { background: var(--hl-code); border-left: 10px solid var(--navy); box-sizing: border-box; }
-.code .row > .bar .pg, .code > .bar .pg { background: var(--navy); height: 3px; }
+.code .row > .bar .pg, .code > .bar .pg { background: var(--navy); height: 4px; }
 .code .row.hlon > .ln:not(:empty) { background: var(--navy); color: var(--page) !important; font-weight: 700; }
 .code .row.hlon .tx .kw { color: var(--navy) !important; }
-.code .row.hlon .tx .ty { color: #122B6E !important; }
-.code .row.hlon .tx .bi { color: #1E1C66 !important; }
-.code .row.hlon .tx .st { color: #084444 !important; }
-.code .row.hlon .tx .num { color: #4A145C !important; }
-.code .row.hlon .tx .cm { color: #3B4050 !important; }
+.code .row.hlon .tx .ty { color: #0E2460 !important; }
+.code .row.hlon .tx .bi { color: #18165C !important; }
+.code .row.hlon .tx .st { color: #063B3B !important; }
+.code .row.hlon .tx .num { color: #401052 !important; }
+.code .row.hlon .tx .cm { color: #2E3344 !important; }
 
 .cell { position: absolute; border: 2px solid var(--ink); background: var(--page); display: flex; align-items: center; justify-content: center;
   font: 500 32px/1 "Mono", "Sans SC"; color: var(--navy); white-space: pre; box-sizing: border-box; }

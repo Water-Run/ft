@@ -262,13 +262,16 @@ scene('meta', ({ root, s, c0 }) => {
   css(gl, { borderLeft: '8px solid ' + NAVY, borderTop: '1px solid #D0D0FF', borderRight: '1px solid #D0D0FF', borderBottom: '1px solid #D0D0FF', padding: '22px 26px', fontSize: '30px' });
   fadeIn(gl, t13, { d: 0.35 });
   const lAdd = sans(world, 360, 786, '加法', { size: 38 }), lIdx = sans(world, 700, 786, '读一个不存在的键', { size: 38 });
+  hl(cAdd, t12b + 0.35, t13 + 0.3);
+  hl(cIdx, t13 + 0.3, t14 - 0.35);
   hl(cAdd, t14 - 0.2, t15 - 0.2); fadeIn(lAdd, t14, { d: 0.3 });
   hl(cIdx, t15 - 0.2, T('e16') + 0.1); fadeIn(lIdx, t15, { d: 0.3 });
+  hl(cAdd, T('e16', '加'), t16h);
   [S2[1].rs[0].ks, S2[2].rs[0].ks].forEach((e, i) => pulse(e, t15b + i * 0.2, 1.15, 0.5, 'left center'));
   hlR(S2[1].rs[0], t15b, t16); hlR(S2[2].rs[0], t15b + 0.35, t16);
   const mtF = h('div', 'abs mt-branch', world); px(mtF, 1140, 596, 420, 152);
   mtF.style.borderColor = NAVY; mtF.style.background = PAGE;
-  h('div', 'mt-branch-hd', mtF, '字符串元表');
+  const mtHd = h('div', 'mt-branch-hd', mtF, '字符串元表');
   const mtK = h('div', 'abs', mtF); px(mtK, 20, 76, 196, 48);
   const mtKs = h('span', 'v', mtK, '__add'); mtKs.style.cssText = 'position:relative;display:inline-block;padding:0 10px;font:500 30px/48px ' + MONO + ';color:' + NAVY;
   const mtV = mono(mtF, 228, 76, 'function', { size: 30, color: KEY });
@@ -282,6 +285,14 @@ scene('meta', ({ root, s, c0 }) => {
   [...S2.map((c) => c.g), L1, L2].forEach((e) => to(e, t16, { opacity: DIMT, duration: 0.4 }));
   [...S2.map((c) => c.g), L1, L2].forEach((e) => to(e, t17, { opacity: 1, duration: 0.3 }));
   fadeIn(mtF, t16m, { d: 0.35 }); wireIn(w16, t16m + 0.2, 0.4); sfx('blip', t16m + 0.2, { g: 0.3 });
+  let mtHdOn = null;
+  F((t) => {
+    const on = t >= t16h && t < t17;
+    if (on === mtHdOn) return;
+    mtHdOn = on;
+    mtHd.style.backgroundColor = on ? NAVY : '#E8E9FF';
+    mtHd.style.color = on ? PAGE : NAVY;
+  });
   hlIn(mtK, t16h, t17); pulse(mtK, t16h, 1.2);
   wireIn(ar16, t16r - 0.35, 0.35); pop(r11, t16r, { from: 1.25, g: 0 });
 
@@ -372,6 +383,22 @@ scene('meta', ({ root, s, c0 }) => {
     }
   });
   hlC(cb.rows[0], T('e25') + 0.85, T('e26') - 0.1);
+  let cbHOn = null;
+  F((t) => {
+    const on = t >= T('e25', 'finish') - 0.3 && t < t25l;
+    if (on === cbHOn) return;
+    cbHOn = on;
+    cbH.style.backgroundColor = on ? NAVY : '#D0D0FF';
+    cbH.style.color = on ? PAGE : NAVY;
+  });
+  let cbSubOn = null;
+  F((t) => {
+    const on = t >= t25l && t < T('e26') - 0.1;
+    if (on === cbSubOn) return;
+    cbSubOn = on;
+    cbSub.style.backgroundColor = on ? NAVY : '#F6F7FC';
+    cbSub.style.color = on ? PAGE : '#000000';
+  });
   fromTo(loopA, t25l + 0.1, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, immediateRender: true });
   /* 循环的三个分支：冷瓷底 + 深蓝左轨 + 淡紫顶栏（去掉沉重的 64px 黑头框） */
   const mkBranch = (y, hh, hd, bd) => {
@@ -535,16 +562,16 @@ scene('meta', ({ root, s, c0 }) => {
   wireIn(fall, t38d, 0.5); pulse(mmC, t38d + 0.5, 1.15, 0.5); sfx('beep', t38d, { g: 0.3 });
   const SWAP = [];
   F((t) => {
-    for (const [el, tx, t0, onBg, onFg, offBg, offFg, bd] of SWAP) {
-      const lit = t >= t0;
+    for (const [el, tx, pred, onBg, onFg, offBg, offFg, bd] of SWAP) {
+      const lit = pred(t);
       const bg = lit ? onBg : offBg, fg = lit ? onFg : offFg;
       if (el.style.backgroundColor !== bg) el.style.backgroundColor = bg;
       if (el.style.borderColor !== bd) el.style.borderColor = bd;
       if (tx && tx.style.color !== fg) tx.style.color = fg;
     }
   });
-  SWAP.push([addC, addC.firstChild, t38d, PAGE, NAVY, NAVY, PAGE, NAVY]);
-  SWAP.push([mmC, mmC.firstChild, t38d + 1.6, NAVY, PAGE, PAGE, NAVY, NAVY]);
+  SWAP.push([addC, addC.querySelector('.v'), (t) => t >= t38d, PAGE, NAVY, NAVY, PAGE, NAVY]);
+  SWAP.push([mmC, mmC.querySelector('.v'), (t) => (t >= t37m + 0.55 && t < t38 - 0.15) || t >= t38d + 1.6, NAVY, PAGE, PAGE, NAVY, NAVY]);
   const evC = cell(world, { x: 340, y: 750, w: 150, h: 110, text: '6', cls: 'solid' });
   const eqL = bandLine(world, 520, 778, 600, '事件号 6 = __add', { size: 34 });
   pop(evC, t39, { from: 1.25, g: 0.4 }); fadeIn(eqL.e, t39 + 0.5, { d: 0.3 }); lit(eqL, t39 + 0.5, Infinity);

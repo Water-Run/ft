@@ -89,7 +89,7 @@ scene('table', ({ root, s, c0 }) => {
   // 深蓝底 + 白字的牌子：一句结论、一个等式或一个量
   const plate = (x, y, w, hh) => {
     const e = h('div', 'abs tb-plate', world); px(e, x, y, w, hh);
-    const sp = h('span', '', e, '');
+    const sp = h('span', '', e, ''); sp.style.position = 'relative';
     return { el: e, sp };
   };
   // 值格（下标作为独立 div 悬在格子正上方，绝不压值字，也不被 .hlon span 规则反白）
@@ -260,10 +260,20 @@ scene('table', ({ root, s, c0 }) => {
   sfx('tick', T('t8', 'nil'), { g: 0.5 });
   to(br2, T('t9', '2'), { stroke: NAVY, duration: 0.4 });
   to(br4, T('t9', '2') + 0.25, { stroke: NAVY, duration: 0.4 });
-  // 2 和 4 都是边界：先看 2 那一对，再看 4 那一对，最后两个边界一起亮
+  // 2 和 4 都是边界：先看 2 那一对，再看 4 那一对，并同步高亮两个版本对应的结果牌
   hotAll([U[1], U[2]], T('t9'), T('t9') + 1.0);
   hotAll([U[3], ghost], T('t9') + 1.5, T('t9') + 2.4);
   hotAll([U[1], U[3]], T('t9') + 2.9, T('t9') + 3.7);
+  let t9St = -1;
+  F((t) => {
+    const st = t < T('t9') + 0.4 ? 0 : (t < T('t9') + 1.7 ? 1 : (t < T('t9') + 3.0 ? 2 : 0));
+    if (st === t9St) return;
+    t9St = st;
+    v54.el.style.backgroundColor = st === 1 ? '#D0D0FF' : NAVY;
+    v54.sp.style.color = st === 1 ? NAVY : '#FFFFFF';
+    v55.el.style.backgroundColor = st === 2 ? '#D0D0FF' : NAVY;
+    v55.sp.style.color = st === 2 ? NAVY : '#FFFFFF';
+  });
   sfx('chime', T('t9', '2'), { g: 0.4 });
 
   // t10-t11：镜头转回表 t 的存法（v54/v55 持续留场到 t12，不再淡出又立刻淡入闪烁）
@@ -362,7 +372,7 @@ scene('table', ({ root, s, c0 }) => {
   fadeOut(arrowIdx, T('t19') - 0.2, { d: 0.3 });
 
   // t19：其余的键进哈希部分
-  const gHash = glossType({ x: 1150, y: 372, w: 610, term: '哈希部分', text: '一张表里放其余键的那一半。每个键先算出一个哈希值，落到某个节点上；节点之间用 next 串成链。' }, T('t19', '哈希部分'), 9);
+  const gHash = glossType({ x: 1150, y: 386, w: 610, term: '哈希部分', text: '一张表里放其余键的那一半。每个键先算出一个哈希值，落到某个节点上；节点之间用 next 串成链。' }, T('t19', '哈希部分'), 9);
   sfx('blip', T('t19', '哈希部分'), { g: 0.4 });
   const nameNode = nodeOf(NX, NY, 0);
   nameNode.set(0, { key: 'name' });
@@ -461,7 +471,15 @@ scene('table', ({ root, s, c0 }) => {
   wireIn(lC, T('t26', '1') + 0.5, 0.7);
   wireIn(lD, T('t26', '1') + 1.3, 0.7);
   sfx('blip', T('t26', '1'), { g: 0.45 });
-  hot(A[0], T('t26', '1') + 0.5, T('t26', '1') + 2.4);
+  hot(A[0], T('t26', '1') + 0.5, Tend('t26') - 0.35);
+  let kp2Sw = null;
+  F((t) => {
+    const on = t >= Tend('t26') - 1.1 && t < T('t27') - 0.15;
+    if (on === kp2Sw) return;
+    kp2Sw = on;
+    kP2.el.style.backgroundColor = on ? '#D0D0FF' : NAVY;
+    kP2.sp.style.color = on ? NAVY : '#FFFFFF';
+  });
   [lC, lD].forEach((e) => fadeOut(e, T('t27') - 0.15, { d: 0.3 }));
   fadeOut(kP2.el, T('t27') + 1.1, { d: 0.3 });
   fadeOut(gMain, T('t27') - 0.2, { d: 0.35 });
@@ -1047,11 +1065,13 @@ scene('table', ({ root, s, c0 }) => {
   band(cbLay, 2, T('t68') + 0.2, T('t69') + 0.2);
   fadeOut(cbTv.el, t67 - 0.6, { d: 0.3 });
 
-  // t68：8 字节的值放一边，1 字节的标签放另一边
+  // t68：8 字节的值放一边，1 字节的标签放另一边（按旁白分两拍先后点亮值段与标签段）
   const t68 = T('t68');
   setCalc(t68, '值 8 字节 · 标签 1 字节');
-  lightSeg(barB, 0, t68);
-  lightSeg(barB, 2, t68 + 0.5);
+  lightSeg(barB, 0, t68 + 0.15);
+  lightSeg(barB, 2, t68 + 1.75);
+  band(cbLay, 0, t68 + 0.2, t68 + 1.75);
+  band(cbLay, 2, t68 + 1.75, T('t69') + 0.2);
   sfx('tick', t68, { g: 0.45 });
 
   // t69：两边中间夹着一个 4 字节的长度提示
@@ -1081,6 +1101,15 @@ scene('table', ({ root, s, c0 }) => {
   lightSeg(barA, 0, t70 + 1.9);
   lightSeg(barA, 1, t70 + 1.9);
   sfx('tick', t70 + 1.9, { g: 0.35 });
+  band(cbHint, 3, t70 + 1.5, T('t71') + 0.2);
+  let legASw = null;
+  F((t) => {
+    const on = t >= t70 + 1.4 && t < t70 + 3.2;
+    if (on === legASw) return;
+    legASw = on;
+    legA.el.style.backgroundColor = on ? '#D0D0FF' : NAVY;
+    legA.sp.style.color = on ? NAVY : '#FFFFFF';
+  });
   setCalc(t70, '16 × 1024 = 16384');
   keyed(legA.sp).at(t70, { html: '5.4.9：16 字节/格 × 1024 格 =' });
   const totA = plate(1230, 294, 530, 52);
@@ -1111,7 +1140,26 @@ scene('table', ({ root, s, c0 }) => {
   setCalc(t72, '1024 × 9 = 9216');
   lightSeg(barB, 1, t72);
   sfx('blip', t72, { g: 0.45 });
+  band(cbHint, 3, t72 + 0.2, t72 + 1.7);
   band(cbHint, 4, t72 + 1.7, T('t73') + 0.2);
+  let legBSw = null;
+  F((t) => {
+    const on = t >= t72 + 1.6 && t < t72 + 3.3;
+    if (on === legBSw) return;
+    legBSw = on;
+    legB.el.style.backgroundColor = on ? '#D0D0FF' : NAVY;
+    legB.sp.style.color = on ? NAVY : '#FFFFFF';
+  });
+  let hintSw = null;
+  F((t) => {
+    const on = t >= t72 + 4.35 && t < t73;
+    if (on === hintSw) return;
+    hintSw = on;
+    bigB.el.style.backgroundColor = on ? '#D0D0FF' : NAVY;
+    bigB.sp.style.color = on ? NAVY : '#FFFFFF';
+    hintLbl.el.style.backgroundColor = on ? '#D0D0FF' : NAVY;
+    hintLbl.sp.style.color = on ? NAVY : '#FFFFFF';
+  });
   setCalc(t72 + 3.3, '9216 + 4 = 9220');
 
   // ═══ t73-t82：u 的两个长度 ══════════════════════════════
@@ -1187,6 +1235,8 @@ scene('table', ({ root, s, c0 }) => {
   fadeIn(scanMark, t76 + 0.2, { d: 0.3 });
   const t77 = T('t77');
   setCalc(t77, '第 4 格有值，后面没有 → 长度 4');
+  band(cb54, 1, t77 + 0.2, t77 + 1.6);
+  band(cb54, 2, t77 + 1.6, T('t78') - 0.8);
   const brAns4 = path(ov, 'M460,336 L460,344 L552,344 L552,336', 'navy', { w: 3, arrow: false });
   drawIn(brAns4, t77, 0.4);
   const ans4 = plate(455, 424, 200, 64);
@@ -1255,7 +1305,8 @@ scene('table', ({ root, s, c0 }) => {
     fadeIn(c, t82 + 0.1 + i * 0.05, { d: 0.3 });
     cap8.push(c);
   }
-  hotAll(cap8, t82 + 0.8, t82 + 1.3, { keep: true });
+  hotAll(cap8.slice(0, 4), t82 + 0.8, t82 + 1.8, { keep: true });
+  hotAll(cap8.slice(4, 8), t82 + 1.8, t82 + 2.8, { keep: true });
   const lenLbl = plate(1000, 268, 420, 62);
   fadeIn(lenLbl.el, t82 + 0.9, { d: 0.25 });
   typeText(lenLbl.sp, '容量 8 格 · 长度 0', t82 + 0.95, 10, { cursor: false, sfx: false });

@@ -87,12 +87,12 @@ scene('gc', ({ root, s, c0 }) => {
     }
   });
 
-  // ── 三色标记状态卡（保持卡内白底清爽，用顶栏 + 角标表达白/灰/黑，彻底消除 173s 实心深蓝墙） ──
+  // ── 三色标记状态卡（顶栏 + 轻层次体色区分白/灰/黑，清晰可读且状态切换能量充足） ──
   const TRI_ST = {
-    obj:   { bd: NAVY, bw: '2px',   hbg: SHEET,  hbd: '#E2E4EE', ti: NAVY, bdg: '',   bbg: PAGE, bfg: DIM,  bbd: ORBIT },
-    white: { bd: RULE, bw: '2px',   hbg: PAGE,   hbd: RULE,      ti: NAVY, bdg: '白', bbg: PAGE, bfg: DIM,  bbd: ORBIT },
-    gray:  { bd: NAVY, bw: '2.5px', hbg: HL,     hbd: NAVY,      ti: NAVY, bdg: '灰', bbg: PAGE, bfg: NAVY, bbd: NAVY  },
-    black: { bd: NAVY, bw: '3px',   hbg: NAVY,   hbd: NAVY,      ti: PAGE, bdg: '黑', bbg: HL,   bfg: NAVY, bbd: HL    },
+    obj:   { bd: NAVY, bw: '2px',   bg: PAGE,      hbg: SHEET,     hbd: '#E2E4EE', ti: NAVY, bdg: '',   bbg: PAGE, bfg: DIM,  bbd: ORBIT },
+    white: { bd: RULE, bw: '2px',   bg: PAGE,      hbg: PAGE,      hbd: RULE,      ti: NAVY, bdg: '白', bbg: PAGE, bfg: DIM,  bbd: ORBIT },
+    gray:  { bd: NAVY, bw: '2.5px', bg: '#E2E5FF', hbg: '#B6BCFF', hbd: NAVY,      ti: NAVY, bdg: '灰', bbg: PAGE, bfg: NAVY, bbd: NAVY  },
+    black: { bd: NAVY, bw: '3px',   bg: '#C2C7FF', hbg: NAVY,      hbd: NAVY,      ti: PAGE, bdg: '黑', bbg: HL,   bfg: NAVY, bbd: HL    },
   };
   const TRIS = new Map();
   const triPaint = (el, frames) => {
@@ -109,6 +109,7 @@ scene('gc', ({ root, s, c0 }) => {
       const c = TRI_ST[st] || TRI_ST.obj;
       el.style.borderColor = c.bd;
       el.style.borderWidth = c.bw;
+      el.style.backgroundColor = c.bg;
       el._hd.style.backgroundColor = c.hbg;
       el._hd.style.borderBottomColor = c.hbd;
       el._ti.style.color = c.ti;
@@ -276,8 +277,9 @@ scene('gc', ({ root, s, c0 }) => {
   foc(out2, t4, 1.8);
 
   // ── 源码板（下方常驻，w=1220 适配 28px 62 字符 C 源码行，与左栏 gloss 保持 36px 净空） ──
-  card(world, 576, 668, 1224, 282, { border: RULE, bg: '#F6F7FC' });
+  const srcBox = card(world, 576, 668, 1224, 282, { border: RULE, bg: '#F6F7FC' });
   const fileLbl = name(world, 596, 672, 'c15_gc.lua', { size: 28, mono: true, color: DIM });
+  op([srcBox, fileLbl], c0, Infinity, 1, 0.4);
   let srcRows = [], prevBlock = null;
   const setSrc = (t, file, lines, kind, label, reveal) => {
     if (prevBlock) dimTo(prevBlock, t, Infinity, 0, 0.35);
@@ -506,10 +508,10 @@ scene('gc', ({ root, s, c0 }) => {
 
   // ── ⑦ 设了 __gc 的对象是个例外（g30–g33）──
   const t30 = G(30), t32 = G(32), t34 = G(34);
-  const gcObj = card(world, 1240, 215, 200, 110);
+  const gcObj = card(world, 1240, 204, 200, 104);
   name(gcObj, 18, 10, '设了 __gc');
-  const gcTag = name(world, 1240, 336, '先调用 __gc', { size: 28, color: DIM });
-  const aliveTag = name(world, 1240, 372, '暂时复活', { size: 28, color: DIM });
+  const gcTag = name(world, 1240, 322, '先调用 __gc', { size: 28, color: DIM });
+  const aliveTag = name(world, 1240, 368, '暂时复活', { size: 28, color: DIM });
   op([gcObj, gcTag], t30 + 0.2, t34, 1, 0.4);
   op(aliveTag, t32 + 0.2, t34, 1, 0.3);
   sfx('blip', t30 + 0.2, { g: 0.3 }); sfx('chime', t32 + 0.2, { g: 0.3 });

@@ -171,14 +171,10 @@ scene('value', ({ root, s, c0 }) => {
   fin(eq, T('v7'), 0.3);
   pop(tru, T('v7', '成立'), { from: 1.2, g: 0.55 }); lite(tru, T('v7', '成立'), T('v8') - 0.1, { after: 'hl' });
   const o4 = tm.out(OUT[3], T('v7', '成立') + 0.3); hl(o4, T('v7', '成立') + 0.3, T('v8') - 0.1);
-  // 比较时只看数值：两个标签退淡，值格与结果留着
-  // 比较与只看数值挨得很近，原来中间夹了 0.05 秒的白底，格子在两三帧里深蓝→白→深蓝：并成一段
-  lite([b1, b2], T('v7', '比较'), T('v8') - 0.1, { after: 'hl' });
-  // 「3 == 3.0」被念到的时候，两个值格先亮起来（整块深蓝底白字，是一次看得见的成块变化），
-  // 免得这一句的前半段画面停住。
-  lite([b1, b2], T('v7', '='), T('v8') - 0.1, { after: 'hl' });
-  dim([b1t, b2t], T('v7', '只看') - 0.1, Infinity, DIMT);
-  // v7「比较时只看数值」：紧贴右侧 3 == 3.0 → true 下方的集成标注，不再塞成左侧悬浮深蓝砖
+  const tOnly = T('v7', '只看');
+  lite([b1, b2], T('v7', '='), tOnly, { after: 'hl' });
+  dim([b1t, b2t], tOnly - 0.1, Infinity, DIMT);
+  // v7「比较时只看数值」：紧贴右侧 3 == 3.0 → true 下方的集成标注，念到「只看」时同步深蓝反白强调
   const onlyVal = h('div', 'abs', world, '比较时只看数值');
   px(onlyVal, 1554, 448, 246, 48);
   css(onlyVal, {
@@ -188,6 +184,14 @@ scene('value', ({ root, s, c0 }) => {
     font: '500 28px/48px "Inter","Sans SC"',
     textAlign: 'center',
     boxSizing: 'border-box',
+  });
+  let ovHot = null;
+  F((t) => {
+    const on = t >= tOnly && t < T('v8') - 0.1;
+    if (on === ovHot) return;
+    ovHot = on;
+    onlyVal.style.backgroundColor = on ? NAVY : '#E8E9FF';
+    onlyVal.style.color = on ? '#FFFFFF' : NAVY;
   });
   fin(onlyVal, T('v7', '只看'), 0.35);
   fout(onlyVal, T('v8') - 0.1, 0.3);
@@ -207,7 +211,7 @@ scene('value', ({ root, s, c0 }) => {
   const dotW = h('div', 'abs', world); px(dotW, NX1 - 19, NY - 19, 38, 38);
   const dot = cell(dotW, { x: 0, y: 0, w: 38, h: 38, cls: 'solid' });
   const arc = path(ov, 'M' + NX1 + ',' + (NY - 8) + ' Q1347,510 ' + NX0 + ',' + (NY - 12), 'navy', { w: 4 });
-  const plus = mono(1326, 504, '+1', 34, 'navy b');
+  const plus = mono(1326, 534, '+1', 34, 'navy b');
   const tGo = T('v9', '变成了');
   F((t) => {
     const u = ease.io3(clamp((t - tGo) / 1.0));
@@ -501,11 +505,23 @@ scene('value', ({ root, s, c0 }) => {
   const vF = cell(world, { x: BX(5), y: 680, w: 340, h: 56, text: '01   float', cls: 'nav' });
   vI.firstChild.style.fontSize = '28px'; vF.firstChild.style.fontSize = '28px';
   vI.style.backgroundColor = 'rgb(208,208,255)'; vF.style.backgroundColor = 'rgb(208,208,255)';
-  pop(vI, T('v33', '数字'), { from: 1.1, g: 0.4 });
+  pop(vI, T('v33', '整数'), { from: 1.1, g: 0.4 });
   pop(vF, T('v33', '浮点数'), { from: 1.1, g: 0.4 });
-  // v34：math.type 看的是第 4、5 位——两个变体格先后退回浅紫
-  lite(vI, T('v34', 'integer') - 0.05, T('v34', '看的是') - 0.05, { after: 'hl' });
-  lite(vF, [[T('v34', 'float') - 0.05, 'n'], [T('v34', '看的是') + 1.1, 'p']]);
+  // v33–v34：整数与浮点数依次亮起，再一起亮起呼应「数字的两个变体」，v34 由 math.type 依次点名
+  lite(vI, [
+    [T('v33', '整数'), 'n'],
+    [T('v33', '浮点数'), 'p'],
+    [T('v33', '数字'), 'n'],
+    [T('v34') - 0.25, 'p'],
+    [T('v34', 'integer') - 0.05, 'n'],
+    [T('v34', '看的是') - 0.05, 'p'],
+  ]);
+  lite(vF, [
+    [T('v33', '浮点数'), 'n'],
+    [T('v34') - 0.25, 'p'],
+    [T('v34', 'float') - 0.05, 'n'],
+    [T('v34', '看的是') + 1.1, 'p'],
+  ]);
   const codeD2 = csrc([[312, '#define BIT_ISCOLLECTABLE'], [312, '  (1 << 6)']], 790);
   lite(bitsD[6], T('v35') + 0.1, T('v36') - 0.2); fin(kC, T('v35') + 0.1, 0.3);
   cur(numsD[6], T('v35', '记着') - 0.1, T('v36') - 0.2);
