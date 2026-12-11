@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "languages": {
+    "zh": {
+      "status": "approved",
+      "content_sha256": "aef54699e6c13ccc526bed8dc0017f81d47487c7ed0830e33faf4187cdc35b1b",
+      "reviewer": "WaterRun",
+      "confirmed_at": "2026-12-11T15:40:52+08:00",
+      "evidence": "2026-12-11 会话审片后回复：温柔学姐 / 硅晶脉动 / 视觉1 / 实现Preview吧（详见 review/NOTES.md「明确确认」）"
+    }
+  }
+}

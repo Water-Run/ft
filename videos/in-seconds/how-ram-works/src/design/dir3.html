@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>方向 3 · 示波器与逻辑分析仪 — 关键帧</title>
+<link rel="stylesheet" href="/css/base.css">
+<style>
+:root {
+  --slate: #11161B;
+  --panel: #171E26;
+  --grid: #25323F;
+  --cyan: #18C9A4;
+  --cyan-dim: #164C44;
+  --amber: #E8922D;
+  --ink: #EEF3F7;
+  --muted: #93A6B8;
+}
+#bg { background: var(--slate); }
+.f-sans { font-family: "Sans SC"; }
+.f-inter { font-family: "Inter"; }
+.f-mono { font-family: "Mono"; }
+
+.band {
+  position: absolute; left: 0; top: 968px; width: 1920px; height: 112px;
+  background: #0A0E12; border-top: 2px solid var(--grid);
+}
+.cap-text {
+  position: absolute; left: 0; right: 0; top: 44px; text-align: center;
+  font: 600 40px/1.2 "Sans SC"; color: var(--ink);
+}
+.cap-text em { font-style: normal; color: var(--cyan); }
+
+.hud-l {
+  position: absolute; left: 68px; top: 32px; display: flex; align-items: baseline; gap: 8px;
+  color: var(--ink);
+}
+.hud-l .n { font: 800 54px/1 "Inter"; letter-spacing: -0.02em; }
+.hud-l .u { font: 600 28px/1 "Sans SC"; color: var(--muted); }
+
+.hud-r {
+  position: absolute; right: 68px; top: 30px; width: 380px;
+  border-left: 4px solid var(--cyan); padding-left: 16px;
+}
+.hud-r .k { font: 700 26px/1.15 "Mono"; color: var(--cyan); white-space: nowrap; }
+.hud-r .v { font: 600 26px/1.2 "Mono"; color: var(--ink); margin-top: 6px; white-space: nowrap; }
+
+.gloss {
+  position: absolute; background: var(--panel);
+  border: 2px solid var(--grid); border-left: 6px solid var(--cyan);
+  padding: 16px 24px;
+}
+.gloss .gt { font: 800 28px/1.2 "Sans SC"; color: var(--cyan); margin-bottom: 6px; }
+.gloss .gd { font: 500 26px/1.42 "Sans SC"; color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="scenes"></div>
+  <div id="hud"></div>
+</div>
+<script src="/js/data.js"></script>
+<script>
+const frame = new URLSearchParams(location.search).get('f') || 'title';
+const root = document.getElementById('scenes');
+const hud = document.getElementById('hud');
+
+function renderHUD(secLeft, elapsed, capHtml, mTop, mBot) {
+  hud.innerHTML = `
+    <div class="hud-l"><span class="n">${String(secLeft).padStart(3, '0')}</span><span class="u">秒</span></div>
+    <div class="hud-r"><div class="k">${mTop}</div><div class="v">${mBot}</div></div>
+    <div class="band">
+      <svg width="1920" height="36" viewBox="0 0 1920 36" style="display:block;">
+        ${Array.from({ length: 129 }, (_, i) => {
+          const x = 16 + i * (1888 / 128);
+          const big = i % 32 === 0, mid = i % 8 === 0;
+          const h = big ? 22 : mid ? 14 : 7;
+          const w = big ? 3.5 : 2;
+          const fill = i <= elapsed ? '#18C9A4' : '#2D3C4B';
+          return `<rect x="${(x - w/2).toFixed(1)}" y="0" width="${w}" height="${h}" fill="${fill}"/>`;
+        }).join('')}
+        <path d="M${(16 + elapsed * (1888 / 128)).toFixed(1)},22 l-7,12 h14 z" fill="#18C9A4"/>
+      </svg>
+      <div class="cap-text">${capHtml}</div>
+    </div>
+  `;
+}
+
+if (frame === 'title') {
+  renderHUD(120, 8, '这台电脑读字母 A，内存只用 129 纳秒', 'CH1 · RAM 128.5 ns', 'CH2 · SSD 112.2 µs');
+  root.innerHTML = `
+    <svg class="ov" viewBox="0 0 1920 1080">
+      <rect x="68" y="132" width="1784" height="792" fill="#141B22" stroke="#25323F" stroke-width="2"/>
+      ${Array.from({ length: 11 }, (_, i) => `<line x1="${68 + (i+1)*148.6}" y1="132" x2="${68 + (i+1)*148.6}" y2="924" stroke="#1D2833" stroke-width="1.5"/>`).join('')}
+      ${Array.from({ length: 5 }, (_, i) => `<line x1="68" y1="${132 + (i+1)*132}" x2="1852" y2="${132 + (i+1)*132}" stroke="#1D2833" stroke-width="1.5"/>`).join('')}
+      <line x1="68" y1="528" x2="1852" y2="528" stroke="#2F4051" stroke-width="2.5"/>
+
+      <polyline points="260,642 320,642 320,574 392,574 392,642 1810,642" fill="none" stroke="#18C9A4" stroke-width="4.5"/>
+      <rect x="320" y="574" width="72" height="68" fill="#18C9A4" opacity="0.22"/>
+
+      <polyline points="260,774 320,774 320,706 1680,706 1680,774 1810,774" fill="none" stroke="#E8922D" stroke-width="4.5"/>
+      <rect x="320" y="706" width="1360" height="68" fill="#E8922D" opacity="0.16"/>
+
+      <polyline points="${Array.from({ length: 34 }, (_, k) => {
+        const x0 = 260 + k * 46;
+        return `${x0},886 ${x0 + 23},886 ${x0 + 23},842 ${x0 + 46},842`;
+      }).join(' ')}" fill="none" stroke="#4D6278" stroke-width="2.5"/>
+    </svg>
+
+    <div class="abs f-inter" style="left:110px; top:166px; font-size:286px; font-weight:900; color:#18C9A4; line-height:0.86; letter-spacing:-0.04em;">128</div>
+    <div class="abs f-mono" style="left:626px; top:188px; font-size:28px; font-weight:700; color:#93A6B8;">LOGIC ANALYZER · DDR5-5600 REAL TRACE</div>
+    <div class="abs f-sans" style="left:626px; top:242px; font-size:56px; font-weight:900; color:#EEF3F7; line-height:1.2;">秒了解内存是怎么工作的<br>以及它<span style="color:#18C9A4;">为什么这么快</span></div>
+    <div class="abs f-mono" style="left:626px; top:420px; font-size:30px; font-weight:700; color:#E8922D;">同台电脑实测：内存 129 ns vs 固态硬盘 112 µs（慢 873 倍）</div>
+
+    <div class="abs f-mono" style="left:98px; top:590px; font-size:28px; font-weight:800; color:#18C9A4;">CH1 · RAM</div>
+    <div class="abs f-mono" style="left:416px; top:586px; font-size:32px; font-weight:900; color:#18C9A4;">128.5 ns 读出 'A' (01000001)</div>
+
+    <div class="abs f-mono" style="left:98px; top:722px; font-size:28px; font-weight:800; color:#E8922D;">CH2 · SSD</div>
+    <div class="abs f-mono" style="left:348px; top:718px; font-size:32px; font-weight:800; color:#E8922D;">112,162 ns（无缓冲随机 4 KB 读 · 漫长等待）</div>
+
+    <div class="abs f-mono" style="left:98px; top:848px; font-size:26px; font-weight:700; color:#93A6B8;">CH3 · CLK</div>
+  `;
+} else if (frame === 'read') {
+  renderHUD(64, 64, '读取会耗光原电荷，放大器把弱信号拉成 0 和 1', 'TRIG · ACT → RD', 'RESTORE · 01000001');
+  root.innerHTML = `
+    <div class="abs f-sans" style="left:68px; top:108px; font-size:48px; font-weight:900; color:#EEF3F7;">一次读取的时序追踪：开行、放空、放大回写、按列输出</div>
+
+    <svg class="ov" viewBox="0 0 1920 1080">
+      <rect x="68" y="188" width="1280" height="740" fill="#141B22" stroke="#25323F" stroke-width="2.5"/>
+      <!-- 阶段标线拉开间距：t1=380, t2=740, t3=1056，文字绝不碰虚线 -->
+      <line x1="380" y1="188" x2="380" y2="928" stroke="#18C9A4" stroke-width="2" stroke-dasharray="6 6"/>
+      <line x1="740" y1="188" x2="740" y2="928" stroke="#E8922D" stroke-width="2" stroke-dasharray="6 6"/>
+      <line x1="1056" y1="188" x2="1056" y2="928" stroke="#18C9A4" stroke-width="2" stroke-dasharray="6 6"/>
+      <line x1="68" y1="366" x2="1348" y2="366" stroke="#25323F" stroke-width="2"/>
+      <line x1="68" y1="552" x2="1348" y2="552" stroke="#25323F" stroke-width="2"/>
+      <line x1="68" y1="738" x2="1348" y2="738" stroke="#25323F" stroke-width="2"/>
+
+      <polyline points="290,322 380,322 380,248 1250,248 1250,322 1316,322" fill="none" stroke="#18C9A4" stroke-width="4.5"/>
+
+      <polyline points="290,420 380,420 422,498 740,500 784,420 1316,420" fill="none" stroke="#E8922D" stroke-width="5"/>
+      <polygon points="380,420 422,498 740,500 784,420" fill="#E8922D" opacity="0.18"/>
+      <line x1="290" y1="506" x2="1316" y2="506" stroke="#4D6278" stroke-width="1.5" stroke-dasharray="6 6"/>
+
+      <polygon points="740,644 768,596 1288,596 1316,644 1288,692 768,692" fill="#164C44" stroke="#18C9A4" stroke-width="3.5"/>
+      <line x1="290" y1="644" x2="740" y2="644" stroke="#4D6278" stroke-width="3"/>
+
+      <line x1="290" y1="836" x2="1056" y2="836" stroke="#4D6278" stroke-width="3"/>
+      ${['A', 'B', 'C', 'D'].map((ch, k) => {
+        const x = 1056 + k * 66;
+        return `<polygon points="${x},836 ${x+10},798 ${x+56},798 ${x+66},836 ${x+56},874 ${x+10},874" fill="${k===0 ? '#18C9A4' : '#1E3A38'}" stroke="#18C9A4" stroke-width="2.5"/>`;
+      }).join('')}
+
+      <rect x="1384" y="188" width="468" height="320" fill="#171E26" stroke="#25323F" stroke-width="2.5"/>
+      ${Array.from({ length: 6 }, (_, r) =>
+        Array.from({ length: 8 }, (_, c) => {
+          const onRow = r === 3;
+          const isOne = onRow && [0,1,0,0,0,0,0,1][c] === 1;
+          return `<rect x="${1418 + c * 50}" y="${258 + r * 38}" width="40" height="28" fill="${isOne ? '#18C9A4' : (onRow ? '#1C4B44' : '#1F2A35')}" stroke="${onRow ? '#18C9A4' : '#2D3C4B'}" stroke-width="1.5"/>`;
+        }).join('')
+      ).join('')}
+    </svg>
+
+    <div class="abs f-mono" style="left:396px; top:198px; font-size:25px; font-weight:800; color:#18C9A4;">① ACT 开行</div>
+    <div class="abs f-mono" style="left:756px; top:198px; font-size:25px; font-weight:800; color:#E8922D;">② 放大并回写</div>
+    <div class="abs f-mono" style="left:1072px; top:198px; font-size:25px; font-weight:800; color:#18C9A4;">③ RD 选列读</div>
+
+    <div class="abs f-mono" style="left:94px; top:258px; font-size:28px; font-weight:800; color:#18C9A4;">WL 字线</div>
+    <div class="abs f-sans" style="left:94px; top:298px; font-size:25px; color:#93A6B8;">整行晶体管导通</div>
+
+    <div class="abs f-mono" style="left:94px; top:432px; font-size:28px; font-weight:800; color:#E8922D;">C_cell</div>
+    <div class="abs f-sans" style="left:94px; top:472px; font-size:25px; color:#93A6B8;">电容电荷变化</div>
+    <div class="abs f-sans" style="left:438px; top:444px; font-size:26px; font-weight:800; color:#E8922D;">破坏性读取：电荷耗损</div>
+    <div class="abs f-sans" style="left:776px; top:380px; font-size:26px; font-weight:800; color:#18C9A4;">放大器立刻充回满电</div>
+
+    <div class="abs f-mono" style="left:94px; top:614px; font-size:28px; font-weight:800; color:#18C9A4;">ROW BUF</div>
+    <div class="abs f-sans" style="left:94px; top:654px; font-size:25px; color:#93A6B8;">行缓存锁存</div>
+    <div class="abs f-mono" style="left:788px; top:624px; font-size:34px; font-weight:900; color:#EEF3F7;">01000001 ('A') + 相邻整行</div>
+
+    <div class="abs f-mono" style="left:94px; top:802px; font-size:28px; font-weight:800; color:#EEF3F7;">DQ 总线</div>
+    <div class="abs f-sans" style="left:94px; top:842px; font-size:25px; color:#93A6B8;">并行输出 CPU</div>
+    ${['A', 'B', 'C', 'D'].map((ch, k) => `<div class="abs f-mono" style="left:${1056 + k * 66}px; top:816px; width:66px; text-align:center; font-size:32px; font-weight:900; color:${k===0?'#11161B':'#EEF3F7'};">${ch}</div>`).join('')}
+
+    <div class="abs f-mono" style="left:1418px; top:206px; font-size:26px; font-weight:800; color:#18C9A4;">阵列定位 · ROW 04</div>
+
+    <div class="gloss" data-gloss="行缓存" style="left:1384px; top:534px; width:468px;">
+      <div class="gt">行缓存（Row Buffer）</div>
+      <div class="gd">位于芯片底部的感应放大器暂存区。读出并放大的整行数据（每颗粒 1–2 KB）先留在此处，相邻读取直接命中。</div>
+    </div>
+    <div class="gloss" style="left:1384px; top:748px; width:468px; border-left-color:#E8922D;">
+      <div class="gt" style="color:#E8922D;">为什么必须回写</div>
+      <div class="gd">打开字线会让电容电荷流出耗散（US 3,387,286），放大器在读出同时把完整电压灌回原单元。</div>
+    </div>
+  `;
+} else {
+  renderHUD(34, 94, '64 位总线一次送八字节，<em>DDR</em> 在上下沿各传一次', 'BW · 29.19 GB/s', '64B / 2.19 ns');
+  root.innerHTML = `
+    <div class="abs f-sans" style="left:68px; top:108px; font-size:48px; font-weight:900; color:#EEF3F7;">速度来源：双沿高频波形 × 64 位并行，以及存储分层代价</div>
+
+    <svg class="ov" viewBox="0 0 1920 1080">
+      <rect x="68" y="186" width="1784" height="360" fill="#141B22" stroke="#25323F" stroke-width="2.5"/>
+      <polyline points="260,312 360,312 360,236 560,236 560,312 760,312 760,236 960,236 960,312 1160,312 1160,236 1360,236 1360,312 1460,312"
+                fill="none" stroke="#93A6B8" stroke-width="4"/>
+      ${[360, 560, 760, 960, 1160, 1360].map((px, k) => `
+        <line x1="${px}" y1="224" x2="${px}" y2="496" stroke="#18C9A4" stroke-width="2" stroke-dasharray="5 5"/>
+        <circle cx="${px}" cy="274" r="9" fill="#18C9A4"/>
+        ${k < 5 ? `<polygon points="${px},432 ${px+18},386 ${px+182},386 ${px+200},432 ${px+182},478 ${px+18},478" fill="${k%2===0 ? '#18C9A4' : '#184A44'}" stroke="#18C9A4" stroke-width="2.5"/>` : ''}
+      `).join('')}
+
+      <rect x="1488" y="216" width="332" height="298" fill="#171E26" stroke="#18C9A4" stroke-width="2.5"/>
+
+      <!-- 左下：四级存储延迟条收窄至合理宽度，确保最右侧文字距框右缘保留充裕留白（F34） -->
+      <rect x="68" y="578" width="1140" height="352" fill="#141B22" stroke="#25323F" stroke-width="2.5"/>
+      ${[
+        { y: 642, w: 28,  fill: '#18C9A4' },
+        { y: 714, w: 204, fill: '#18C9A4' },
+        { y: 786, w: 496, fill: '#E8922D' },
+        { y: 858, w: 650, fill: '#52657A' },
+      ].map((b) => `<rect x="356" y="${b.y}" width="${b.w}" height="42" fill="${b.fill}"/>`).join('')}
+
+      <!-- 右下：锯齿波形下移至 y=706..892，上方文字与峰顶之间留足空间 -->
+      <rect x="1240" y="578" width="612" height="352" fill="#141B22" stroke="#E8922D" stroke-width="2.5"/>
+      <line x1="1280" y1="824" x2="1814" y2="824" stroke="#E8922D" stroke-width="2" stroke-dasharray="6 6"/>
+      <polyline points="1280,708 1430,792 1434,708 1584,792 1588,708 1684,768 1796,896"
+                fill="none" stroke="#18C9A4" stroke-width="4.5"/>
+      <polyline points="1684,768 1796,896" fill="none" stroke="#E8922D" stroke-width="5"/>
+      <circle cx="1434" cy="708" r="7" fill="#18C9A4"/>
+      <circle cx="1588" cy="708" r="7" fill="#18C9A4"/>
+      <circle cx="1684" cy="768" r="8" fill="#E8922D"/>
+    </svg>
+
+    <div class="abs f-mono" style="left:98px; top:254px; font-size:28px; font-weight:800; color:#93A6B8;">CLK 时钟</div>
+    <div class="abs f-mono" style="left:98px; top:412px; font-size:28px; font-weight:800; color:#18C9A4;">DQ[63:0]</div>
+    <div class="abs f-mono" style="left:378px; top:414px; width:164px; text-align:center; font-size:26px; font-weight:900; color:#11161B;">ABCDEFGH</div>
+    <div class="abs f-mono" style="left:578px; top:414px; width:164px; text-align:center; font-size:26px; font-weight:800; color:#EEF3F7;">+8 字节</div>
+    <div class="abs f-mono" style="left:778px; top:414px; width:164px; text-align:center; font-size:26px; font-weight:900; color:#11161B;">+8 字节</div>
+    <div class="abs f-mono" style="left:978px; top:414px; width:164px; text-align:center; font-size:26px; font-weight:800; color:#EEF3F7;">+8 字节</div>
+    <div class="abs f-mono" style="left:1178px; top:414px; width:164px; text-align:center; font-size:26px; font-weight:900; color:#11161B;">+8 字节</div>
+    <div class="abs f-sans" style="left:260px; top:502px; font-size:26px; color:#93A6B8;">DDR 上升沿与下降沿各传一拍（每次 64 位 = 8 字节）</div>
+
+    <div class="abs f-sans" style="left:1518px; top:242px; font-size:28px; font-weight:700; color:#93A6B8;">本机 256 MB 连续读</div>
+    <div class="abs f-inter" style="left:1518px; top:298px; font-size:84px; font-weight:900; color:#18C9A4; line-height:1;">29.19</div>
+    <div class="abs f-mono" style="left:1518px; top:392px; font-size:32px; font-weight:800; color:#EEF3F7;">GB / s</div>
+    <div class="abs f-mono" style="left:1518px; top:452px; font-size:25px; color:#93A6B8;">2.19 ns / 64B 行</div>
+
+    <div class="abs f-sans" style="left:98px; top:598px; font-size:28px; font-weight:800; color:#EEF3F7;">四级存储延迟实测对照（对数刻度）</div>
+    <div class="abs f-sans" style="left:98px; top:646px; font-size:26px; font-weight:700; color:#18C9A4;">L1 · SRAM 缓存</div>
+    <div class="abs f-mono" style="left:402px; top:646px; font-size:28px; font-weight:900; color:#18C9A4;">1.59 ns（6 晶体管 · 几十 MB）</div>
+
+    <div class="abs f-sans" style="left:98px; top:718px; font-size:26px; font-weight:800; color:#EEF3F7;">主内存 · DDR5</div>
+    <div class="abs f-mono" style="left:578px; top:718px; font-size:28px; font-weight:900; color:#18C9A4;">128.5 ns（1T1C · 几十 GB）</div>
+
+    <div class="abs f-sans" style="left:98px; top:790px; font-size:26px; font-weight:700; color:#E8922D;">NVMe 固态硬盘</div>
+    <div class="abs f-mono" style="left:870px; top:790px; font-size:28px; font-weight:800; color:#E8922D;">112.2 µs（慢 873×）</div>
+
+    <div class="abs f-sans" style="left:98px; top:862px; font-size:26px; font-weight:700; color:#93A6B8;">7200 转机械硬盘</div>
+    <div class="abs f-mono" style="left:1024px; top:862px; font-size:26px; font-weight:700; color:#93A6B8;">4.17 ms+</div>
+
+    <div class="abs f-sans" style="left:1276px; top:598px; font-size:28px; font-weight:800; color:#E8922D;">速度的代价：电容漏电与断电即失</div>
+    <div class="abs f-mono" style="left:1280px; top:644px; font-size:25px; color:#18C9A4;">DDR5 每 32 ms 补电（DDR4 为 64 ms）</div>
+    <div class="abs f-sans" style="left:1280px; top:838px; font-size:25px; color:#93A6B8;">最低判别阈值（低于此线 1 变 0）</div>
+    <div class="abs f-sans" style="left:1704px; top:722px; font-size:26px; font-weight:800; color:#E8922D;">断电泄空</div>
+  `;
+}
+
+document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>

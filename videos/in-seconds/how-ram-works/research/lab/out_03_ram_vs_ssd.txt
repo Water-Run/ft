@@ -1,0 +1,7 @@
+=== 03_ram_vs_ssd: 同机单次随机读取延迟实测对照 ===
+ram_random_64B_ns       = 128.54 ns
+ssd_random_4KB_us       = 112.16 us  (112162 ns, FILE_FLAG_NO_BUFFERING)
+ratio_ssd_over_ram      = 873x
+hdd_7200rpm_half_rot_ns = 4166667 ns  (4.17 ms, 仅半圈等待下限，未计寻道)
+ratio_hdd_rot_over_ram  = 32415x
+sink_check              = 17820 / 14000

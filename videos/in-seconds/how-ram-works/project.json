@@ -1,0 +1,127 @@
+{
+  "slug": "how-ram-works",
+  "languages": [
+    "zh"
+  ],
+  "titles": {
+    "zh": "128 秒了解内存是怎么工作的，以及它为什么这么快"
+  },
+  "voices": {
+    "zh": "zh-CN-YunyangNeural"
+  },
+  "rates": {
+    "zh": "+6%"
+  },
+  "tts": {
+    "engine": "minimax",
+    "model": "speech-2.8-hd",
+    "voice": {
+      "zh": "Chinese (Mandarin)_Gentle_Senior"
+    },
+    "speed": {
+      "zh": 1.08
+    }
+  },
+  "asr_prompts": {
+    "zh": "以下是普通话科普讲解，介绍计算机内存 DRAM、电容、晶体管、行缓存、DDR 与 SRAM 缓存的工作原理和速度原因。"
+  },
+  "render": {
+    "fps": 60,
+    "mb": 2,
+    "gpu": 1,
+    "encoder": "auto"
+  },
+  "audio": {
+    "music": "tools/music.py",
+    "music_db": -12,
+    "duck_db": 7,
+    "sfx_db": -9,
+    "score": {
+      "lift_cue": "f3"
+    }
+  },
+  "check": {
+    "duration": [
+      127.9,
+      128.1
+    ],
+    "caption_width": {
+      "zh": 26
+    },
+    "max_cue_seconds": 6,
+    "min_font": 24,
+    "margin": 60,
+    "still_seconds": 2.5,
+    "camera": true,
+    "style": {
+      "flat": true,
+      "no_radius": true,
+      "no_emoji": true,
+      "palette": [
+        "0F291E",
+        "091B13",
+        "153B2B",
+        "1E4634",
+        "161A18",
+        "2A6B4F",
+        "355B49",
+        "E5A93B",
+        "F5F6F2",
+        "A7BCB0",
+        "D95B38"
+      ],
+      "fonts": [
+        "Sans SC",
+        "Inter",
+        "Mono"
+      ]
+    },
+    "sfx": {
+      "per_seconds": 2.5,
+      "kinds": 6,
+      "scene_per_seconds": 4,
+      "max_gap": 6
+    }
+  },
+  "layout": 2,
+  "license": "GPL-3.0-or-later",
+  "stage": "build",
+  "next": "全片配音与回听、视觉系统与 6 场场景实现、128 秒硅晶脉动配乐与混音、自对抗审查与 r1 预览",
+  "credits": {
+    "planner": "WaterRun",
+    "models": [
+      {
+        "name": "Gemini 4 Neon",
+        "roles": [
+          "立项与简报",
+          "取证与实验",
+          "文案",
+          "视觉设计",
+          "场景实现",
+          "配乐与声音",
+          "自查与预览"
+        ]
+      }
+    ],
+    "services": [
+      {
+        "name": "MiniMax speech-2.8-hd",
+        "roles": [
+          "配音 · Chinese (Mandarin)_Gentle_Senior",
+          "配音试听（5 个候选音色）"
+        ]
+      },
+      {
+        "name": "Whisper small",
+        "roles": [
+          "读音回听"
+        ]
+      }
+    ],
+    "repository": "https://github.com/Water-Run/ft"
+  },
+  "review": {
+    "required": true,
+    "reviewer": "WaterRun"
+  }
+}

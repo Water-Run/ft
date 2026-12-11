@@ -1,0 +1,13 @@
+=== 02_latency_hierarchy: 缓存到主内存延迟阶梯 (64B pointer-chasing) ===
+working_set        page_local_ns    full_rand_ns
+16 KB (L1)                  1.59            1.84
+256 KB (L2)                 8.45            6.96
+4 MB (L3)                   9.78          126.99
+16 MB (L3)                 58.31          124.98
+128 MB (DRAM)              51.96          129.57
+256 MB (DRAM)              60.90          149.53
+
+=== 256 MB 主内存顺序读取吞吐 (单线程 vs 4 线程) ===
+seq_read_1thread_GBs = 13.46 GB/s (4.75 ns / 64B line)
+seq_read_4thread_GBs = 29.19 GB/s (2.19 ns / 64B line)
+sink_check           = 51114 / 0

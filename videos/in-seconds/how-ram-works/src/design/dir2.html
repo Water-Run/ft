@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>方向 2 · 硅晶显微与白纸图谱 — 关键帧</title>
+<link rel="stylesheet" href="/css/base.css">
+<style>
+:root {
+  --bg: #F7F8FA;
+  --panel: #EDF1F7;
+  --ink: #101E33;
+  --muted: #4E5D73;
+  --rule: #CBD4E1;
+  --blue: #0052CC;
+  --blue-soft: #DCE8FA;
+  --white: #FFFFFF;
+}
+#bg { background: var(--bg); }
+.f-serif { font-family: "Serif SC"; }
+.f-sans { font-family: "Sans SC"; }
+.f-inter { font-family: "Inter"; }
+.f-mono { font-family: "Mono"; }
+
+.band {
+  position: absolute; left: 0; top: 968px; width: 1920px; height: 112px;
+  background: var(--ink);
+}
+.cap-text {
+  position: absolute; left: 0; right: 0; top: 44px; text-align: center;
+  font: 600 40px/1.2 "Sans SC"; color: var(--white);
+}
+.cap-text em { font-style: normal; color: #7EB6FF; }
+
+.hud-l {
+  position: absolute; left: 72px; top: 32px; display: flex; align-items: baseline; gap: 8px;
+  color: var(--ink);
+}
+.hud-l .n { font: 900 54px/1 "Inter"; letter-spacing: -0.02em; }
+.hud-l .u { font: 600 28px/1 "Sans SC"; color: var(--muted); }
+
+.hud-r {
+  position: absolute; right: 72px; top: 30px; width: 410px;
+  border-left: 4px solid var(--blue); padding-left: 16px;
+}
+.hud-r .k { font: 700 26px/1.15 "Mono"; color: var(--blue); white-space: nowrap; }
+.hud-r .v { font: 600 26px/1.2 "Mono"; color: var(--ink); margin-top: 6px; white-space: nowrap; }
+
+.gloss {
+  position: absolute; background: var(--white);
+  border: 2px solid var(--ink); border-left: 8px solid var(--blue);
+  padding: 20px 26px;
+}
+.gloss .gt { font: 800 30px/1.2 "Sans SC"; color: var(--blue); margin-bottom: 8px; }
+.gloss .gd { font: 500 27px/1.45 "Sans SC"; color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="scenes"></div>
+  <div id="hud"></div>
+</div>
+<script src="/js/data.js"></script>
+<script>
+const frame = new URLSearchParams(location.search).get('f') || 'title';
+const root = document.getElementById('scenes');
+const hud = document.getElementById('hud');
+
+function renderHUD(secLeft, elapsed, capHtml, mTop, mBot) {
+  hud.innerHTML = `
+    <div class="hud-l"><span class="n">${String(secLeft).padStart(3, '0')}</span><span class="u">秒</span></div>
+    <div class="hud-r"><div class="k">${mTop}</div><div class="v">${mBot}</div></div>
+    <div class="band">
+      <svg width="1920" height="36" viewBox="0 0 1920 36" style="display:block;">
+        ${Array.from({ length: 129 }, (_, i) => {
+          const x = 16 + i * (1888 / 128);
+          const big = i % 32 === 0, mid = i % 8 === 0;
+          const h = big ? 22 : mid ? 14 : 7;
+          const w = big ? 3.5 : 2;
+          const fill = i <= elapsed ? '#5B9EFF' : '#3C4D66';
+          return `<rect x="${(x - w/2).toFixed(1)}" y="0" width="${w}" height="${h}" fill="${fill}"/>`;
+        }).join('')}
+        <path d="M${(16 + elapsed * (1888 / 128)).toFixed(1)},22 l-7,12 h14 z" fill="#5B9EFF"/>
+      </svg>
+      <div class="cap-text">${capHtml}</div>
+    </div>
+  `;
+}
+
+if (frame === 'title') {
+  renderHUD(120, 8, '内存条里没有转动部件，只有通电即达的硅芯片', 'COORD · ROW 04 COL 00', 'TARGET: A (0x41)');
+  root.innerHTML = `
+    <svg class="ov" viewBox="0 0 1920 1080">
+      <line x1="72" y1="124" x2="1848" y2="124" stroke="#101E33" stroke-width="2.5"/>
+      <line x1="1128" y1="124" x2="1128" y2="916" stroke="#CBD4E1" stroke-width="2"/>
+      <line x1="72" y1="686" x2="1080" y2="686" stroke="#CBD4E1" stroke-width="2"/>
+
+      <rect x="1176" y="180" width="672" height="390" fill="#FFFFFF" stroke="#101E33" stroke-width="2.5"/>
+      <line x1="1176" y1="256" x2="1848" y2="256" stroke="#E2E8F0" stroke-width="1.5"/>
+      <line x1="1232" y1="336" x2="1776" y2="336" stroke="#0052CC" stroke-width="5"/>
+      <line x1="1474" y1="336" x2="1474" y2="394" stroke="#0052CC" stroke-width="4"/>
+      <line x1="1432" y1="394" x2="1516" y2="394" stroke="#101E33" stroke-width="6"/>
+      <line x1="1432" y1="412" x2="1516" y2="412" stroke="#101E33" stroke-width="3.5"/>
+      <line x1="1442" y1="412" x2="1442" y2="546" stroke="#101E33" stroke-width="4"/>
+      <line x1="1506" y1="412" x2="1506" y2="462" stroke="#0052CC" stroke-width="4"/>
+      <line x1="1506" y1="462" x2="1604" y2="462" stroke="#0052CC" stroke-width="4"/>
+      <line x1="1604" y1="416" x2="1604" y2="508" stroke="#0052CC" stroke-width="8"/>
+      <line x1="1632" y1="416" x2="1632" y2="508" stroke="#101E33" stroke-width="8"/>
+      <rect x="1610" y="424" width="16" height="76" fill="#DCE8FA"/>
+      <line x1="1632" y1="462" x2="1708" y2="462" stroke="#101E33" stroke-width="4"/>
+      <line x1="1708" y1="462" x2="1708" y2="516" stroke="#101E33" stroke-width="4"/>
+      <line x1="1682" y1="516" x2="1734" y2="516" stroke="#101E33" stroke-width="4"/>
+      <line x1="1692" y1="528" x2="1724" y2="528" stroke="#101E33" stroke-width="3"/>
+
+      <rect x="1176" y="608" width="672" height="308" fill="#EDF1F7" stroke="#101E33" stroke-width="2"/>
+      ${Array.from({ length: 4 }, (_, bx) =>
+        Array.from({ length: 2 }, (_, by) => {
+          const x = 1206 + bx * 158;
+          const y = 668 + by * 112;
+          const hi = bx === 1 && by === 0;
+          return `
+            <rect x="${x}" y="${y}" width="138" height="92" fill="${hi ? '#0052CC' : '#FFFFFF'}" stroke="#101E33" stroke-width="2"/>
+            ${Array.from({ length: 5 }, (_, k) => `<line x1="${x + 12}" y1="${y + 18 + k * 15}" x2="${x + 126}" y2="${y + 18 + k * 15}" stroke="${hi ? '#DCE8FA' : '#CBD4E1'}" stroke-width="1.5"/>`).join('')}
+          `;
+        }).join('')
+      ).join('')}
+    </svg>
+
+    <div class="abs f-inter" style="left:72px; top:144px; font-size:290px; font-weight:900; color:#0052CC; line-height:0.88; letter-spacing:-0.04em;">128</div>
+    <div class="abs f-mono" style="left:600px; top:200px; font-size:28px; font-weight:700; color:#4E5D73;">FIG. 01 · DRAM 原理图谱</div>
+    <div class="abs f-mono" style="left:600px; top:248px; font-size:28px; font-weight:700; color:#101E33;">1T1C · 行列网格 · DDR 双沿</div>
+    <div class="abs f-serif" style="left:72px; top:438px; font-size:66px; font-weight:900; color:#101E33; line-height:1.2;">了解内存是怎么工作的，<br>以及它<span style="color:#0052CC;">为什么这么快</span></div>
+
+    <div class="abs" style="left:72px; top:722px; width:1000px; display:flex; justify-content:space-between;">
+      <div>
+        <div class="f-sans" style="font-size:26px; font-weight:700; color:#4E5D73;">本机内存随机读 'A'</div>
+        <div class="f-inter" style="font-size:68px; font-weight:900; color:#0052CC; margin-top:8px;">129 ns</div>
+      </div>
+      <div>
+        <div class="f-sans" style="font-size:26px; font-weight:700; color:#4E5D73;">同机 NVMe 固态硬盘</div>
+        <div class="f-inter" style="font-size:68px; font-weight:800; color:#101E33; margin-top:8px;">112 µs</div>
+      </div>
+      <div>
+        <div class="f-sans" style="font-size:26px; font-weight:700; color:#4E5D73;">机械硬盘半圈下限</div>
+        <div class="f-inter" style="font-size:68px; font-weight:700; color:#4E5D73; margin-top:8px;">4.17 ms</div>
+      </div>
+    </div>
+
+    <div class="abs f-mono" style="left:1204px; top:198px; font-size:26px; font-weight:800; color:#101E33;">US PATENT 3,387,286 · R. DENNARD (1968)</div>
+    <div class="abs f-sans" style="left:1232px; top:288px; font-size:28px; font-weight:800; color:#0052CC;">字线（开关控制）</div>
+    <div class="abs f-sans" style="left:1232px; top:444px; font-size:26px; font-weight:600; color:#4E5D73; line-height:1.35;">位线<br>（读出电荷）</div>
+    <div class="abs f-sans" style="left:1654px; top:376px; font-size:28px; font-weight:800; color:#0052CC;">微型电容</div>
+    <div class="abs f-mono" style="left:1206px; top:624px; font-size:26px; font-weight:700; color:#101E33;">DRAM 硅片内部：8 组存储库（BANK）阵列示意</div>
+  `;
+} else if (frame === 'read') {
+  renderHUD(64, 64, '它一边把电写回电容，一边把整行暂存在<em>行缓存</em>里', 'STEP 02/03 · 放大回写', 'A = 01000001');
+  const bitsA = [0,1,0,0,0,0,0,1];
+  root.innerHTML = `
+    <div class="abs f-serif" style="left:72px; top:110px; font-size:50px; font-weight:900; color:#101E33;">读取字母 <span class="f-mono" style="color:#0052CC;">A</span> 的三步物理路径</div>
+
+    <svg class="ov" viewBox="0 0 1920 1080">
+      <line x1="72" y1="184" x2="1848" y2="184" stroke="#101E33" stroke-width="2"/>
+      <rect x="72" y="216" width="684" height="408" fill="#FFFFFF" stroke="#101E33" stroke-width="2.5"/>
+      ${Array.from({ length: 6 }, (_, r) => {
+        const y = 264 + r * 58;
+        const on = r === 3;
+        return `<line x1="146" y1="${y}" x2="732" y2="${y}" stroke="${on ? '#0052CC' : '#CBD4E1'}" stroke-width="${on ? 4 : 1.5}"/>`;
+      }).join('')}
+      ${Array.from({ length: 8 }, (_, c) => {
+        const x = 180 + c * 70;
+        const hi = bitsA[c] === 1;
+        return `<line x1="${x}" y1="230" x2="${x}" y2="704" stroke="${hi ? '#0052CC' : '#CBD4E1'}" stroke-width="${hi ? 3.5 : 1.5}"/>`;
+      }).join('')}
+      ${Array.from({ length: 6 }, (_, r) =>
+        Array.from({ length: 8 }, (_, c) => {
+          const x = 180 + c * 70;
+          const y = 264 + r * 58;
+          const onRow = r === 3;
+          const isOne = onRow && bitsA[c] === 1;
+          return `<rect x="${x - 22}" y="${y - 18}" width="44" height="36" fill="${isOne ? '#0052CC' : (onRow ? '#DCE8FA' : '#F7F8FA')}" stroke="${onRow ? '#0052CC' : '#94A3B8'}" stroke-width="${onRow ? 2.5 : 1.2}"/>`;
+        }).join('')
+      ).join('')}
+
+      <rect x="72" y="704" width="684" height="218" fill="#EDF1F7" stroke="#0052CC" stroke-width="3"/>
+      ${bitsA.map((b, c) => {
+        const x = 180 + c * 70;
+        return `
+          <rect x="${x - 24}" y="778" width="48" height="62" fill="${b ? '#0052CC' : '#FFFFFF'}" stroke="#101E33" stroke-width="2"/>
+          ${b ? `<line x1="${x + 18}" y1="700" x2="${x + 18}" y2="638" stroke="#0052CC" stroke-width="3" stroke-dasharray="5 4"/><polygon points="${x + 18},628 ${x + 11},642 ${x + 25},642" fill="#0052CC"/>` : ''}
+        `;
+      }).join('')}
+
+      <line x1="848" y1="244" x2="848" y2="626" stroke="#101E33" stroke-width="3"/>
+      <circle cx="848" cy="256" r="18" fill="#101E33"/>
+      <circle cx="848" cy="436" r="18" fill="#0052CC"/>
+      <circle cx="848" cy="616" r="18" fill="#101E33"/>
+      <line x1="756" y1="438" x2="812" y2="438" stroke="#0052CC" stroke-width="3"/>
+      <polygon points="822,438 808,430 808,446" fill="#0052CC"/>
+    </svg>
+
+    <!-- R04 完整落在字线左侧空白区，不与线条相交 -->
+    <div class="abs f-mono" style="left:86px; top:421px; font-size:26px; font-weight:900; color:#0052CC;">R04</div>
+    ${bitsA.map((b, c) => `
+      <div class="abs f-mono" style="left:${160 + c * 70}px; top:421px; width:40px; text-align:center; font-size:28px; font-weight:900; color:${b?'#FFFFFF':'#101E33'};">${b}</div>
+    `).join('')}
+
+    <div class="abs f-mono" style="left:102px; top:724px; font-size:26px; font-weight:800; color:#0052CC;">感应放大器 · 行缓存（ROW BUFFER）</div>
+    ${bitsA.map((b, c) => `
+      <div class="abs f-mono" style="left:${156 + c * 70}px; top:788px; width:48px; text-align:center; font-size:34px; font-weight:900; color:${b?'#FFFFFF':'#101E33'};">${b}</div>
+    `).join('')}
+    <div class="abs f-sans" style="left:102px; top:862px; font-size:26px; font-weight:600; color:#101E33;">实测字符 <span class="f-mono" style="color:#0052CC; font-weight:800;">'A' = 0x41</span> · 2 个带电单元，读后立即回写</div>
+
+    <div class="abs f-mono" style="left:839px; top:242px; font-size:25px; font-weight:900; color:#FFFFFF;">1</div>
+    <div class="abs f-sans" style="left:892px; top:224px; font-size:34px; font-weight:900; color:#101E33;">行通电 · 整行开关齐开（ACT）</div>
+    <div class="abs f-sans" style="left:892px; top:276px; width:940px; font-size:28px; color:#4E5D73; line-height:1.4;">行译码器直接通电 ROW 04，这一整行电容把微弱电荷释放到纵线上。</div>
+
+    <div class="abs f-mono" style="left:839px; top:422px; font-size:25px; font-weight:900; color:#FFFFFF;">2</div>
+    <div class="abs f-sans" style="left:892px; top:404px; font-size:34px; font-weight:900; color:#0052CC;">放大信号 · 自动回写并锁入行缓存</div>
+    <div class="abs f-sans" style="left:892px; top:456px; width:940px; font-size:28px; color:#101E33; line-height:1.4;">读取会放空电容电荷；底部放大器将毫伏差拉满成 0/1，立刻回充原单元。</div>
+
+    <div class="abs f-mono" style="left:839px; top:602px; font-size:25px; font-weight:900; color:#FFFFFF;">3</div>
+    <div class="abs f-sans" style="left:892px; top:584px; font-size:34px; font-weight:900; color:#101E33;">按列挑出 · 整批并行送往 CPU（RD）</div>
+    <div class="abs f-sans" style="left:892px; top:636px; width:940px; font-size:28px; color:#4E5D73; line-height:1.4;">按列号直接从行缓存取出 'A' 与相邻字节，无需再次打开存储阵列。</div>
+
+    <div class="gloss" data-gloss="行缓存" style="left:892px; top:732px; width:956px;">
+      <div class="gt">行缓存（Row Buffer）</div>
+      <div class="gd">芯片底部由感应放大器组成的整行暂存区（每颗粒 1–2 KB）。同一行内的连续读取全部直接命中这里，跳过耗时的重新开行。</div>
+    </div>
+  `;
+} else {
+  renderHUD(34, 94, 'CPU 的 <em>SRAM</em> 缓存更快，每比特占六个晶体管', 'SCALE · 6T vs 1T1C', 'L1 1.6 ns · RAM 129 ns');
+  root.innerHTML = `
+    <div class="abs f-serif" style="left:72px; top:110px; font-size:50px; font-weight:900; color:#101E33;">为什么内存快，又为什么不能取代全部缓存与硬盘</div>
+
+    <svg class="ov" viewBox="0 0 1920 1080">
+      <line x1="72" y1="184" x2="1848" y2="184" stroke="#101E33" stroke-width="2"/>
+      <line x1="976" y1="184" x2="976" y2="928" stroke="#CBD4E1" stroke-width="2"/>
+
+      <!-- 左上：就地修改 'A' -> 'B'，8 个格子右移至 x=278，与左侧标签留出宽敞空隙 -->
+      <rect x="72" y="216" width="860" height="316" fill="#FFFFFF" stroke="#101E33" stroke-width="2.5"/>
+      ${'01000001'.split('').map((b, i) => {
+        const x = 278 + i * 76;
+        const flip = i >= 6;
+        return `<rect x="${x}" y="298" width="64" height="62" fill="${b==='1' ? '#0052CC' : '#EDF1F7'}" stroke="${flip ? '#0052CC' : '#94A3B8'}" stroke-width="${flip ? 3 : 1.5}"/>`;
+      }).join('')}
+      ${'01000010'.split('').map((b, i) => {
+        const x = 278 + i * 76;
+        const flip = i >= 6;
+        return `<rect x="${x}" y="416" width="64" height="62" fill="${flip ? (b==='1' ? '#0052CC' : '#DCE8FA') : (b==='1' ? '#101E33' : '#EDF1F7')}" stroke="${flip ? '#0052CC' : '#94A3B8'}" stroke-width="${flip ? 3.5 : 1.5}"/>`;
+      }).join('')}
+      <line x1="766" y1="360" x2="766" y2="408" stroke="#0052CC" stroke-width="3"/>
+      <polygon points="766,414 759,402 773,402" fill="#0052CC"/>
+      <line x1="842" y1="360" x2="842" y2="408" stroke="#0052CC" stroke-width="3"/>
+      <polygon points="842,414 835,402 849,402" fill="#0052CC"/>
+
+      <rect x="72" y="564" width="860" height="364" fill="#EDF1F7" stroke="#101E33" stroke-width="2"/>
+      <polyline points="112,746 180,746 180,668 308,668 308,746 436,746 436,668 564,668 564,746 650,746"
+                fill="none" stroke="#101E33" stroke-width="4.5"/>
+      ${[180, 308, 436, 564].map((px) => `
+        <circle cx="${px}" cy="707" r="10" fill="#0052CC"/>
+        <line x1="${px}" y1="718" x2="${px}" y2="796" stroke="#0052CC" stroke-width="2.5" stroke-dasharray="5 4"/>
+        <rect x="${px - 44}" y="796" width="88" height="44" fill="#0052CC"/>
+      `).join('')}
+
+      <!-- 右上：SRAM 6T vs DRAM 1T1C（蓝框下移 12px 避开文字底线） -->
+      <rect x="1020" y="216" width="828" height="316" fill="#FFFFFF" stroke="#101E33" stroke-width="2.5"/>
+      <rect x="1056" y="324" width="440" height="142" fill="#DCE8FA" stroke="#0052CC" stroke-width="2.5"/>
+      ${Array.from({ length: 6 }, (_, k) => {
+        const x = 1076 + (k % 3) * 136;
+        const y = 342 + Math.floor(k / 3) * 58;
+        return `<rect x="${x}" y="${y}" width="118" height="44" fill="#0052CC"/>`;
+      }).join('')}
+      <rect x="1556" y="350" width="248" height="90" fill="#EDF1F7" stroke="#101E33" stroke-width="2.5"/>
+      <rect x="1576" y="373" width="96" height="44" fill="#101E33"/>
+      <rect x="1690" y="373" width="94" height="44" fill="#0052CC"/>
+
+      <rect x="1020" y="564" width="828" height="364" fill="#FFFFFF" stroke="#101E33" stroke-width="2.5"/>
+      ${[
+        { y: 632, w: 34,  fill: '#0052CC' },
+        { y: 706, w: 176, fill: '#0052CC' },
+        { y: 780, w: 424, fill: '#4E5D73' },
+        { y: 854, w: 556, fill: '#101E33' },
+      ].map((b) => `<rect x="1256" y="${b.y}" width="${b.w}" height="42" fill="${b.fill}"/>`).join('')}
+    </svg>
+
+    <div class="abs f-sans" style="left:102px; top:236px; font-size:30px; font-weight:800; color:#101E33;">按字节就地改写 · 无需整块擦除</div>
+    <div class="abs f-mono" style="left:102px; top:312px; font-size:28px; font-weight:800; color:#101E33;">'A' 0x41</div>
+    <div class="abs f-mono" style="left:102px; top:430px; font-size:28px; font-weight:800; color:#0052CC;">'B' 0x42</div>
+    ${'01000001'.split('').map((b, i) => `<div class="abs f-mono" style="left:${278 + i * 76}px; top:310px; width:64px; text-align:center; font-size:34px; font-weight:900; color:${b==='1'?'#FFFFFF':'#101E33'};">${b}</div>`).join('')}
+    ${'01000010'.split('').map((b, i) => `<div class="abs f-mono" style="left:${278 + i * 76}px; top:428px; width:64px; text-align:center; font-size:34px; font-weight:900; color:${b==='1'?'#FFFFFF':'#101E33'};">${b}</div>`).join('')}
+    <div class="abs f-mono" style="left:278px; top:490px; font-size:25px; font-weight:700; color:#0052CC;">仅翻动末两位比特 · 旁邻字节 +0x01 原封不动</div>
+
+    <div class="abs f-sans" style="left:106px; top:590px; font-size:30px; font-weight:800; color:#101E33;">64 位总线 + DDR 双沿传数</div>
+    ${[180, 308, 436, 564].map((px, i) => `<div class="abs f-mono" style="left:${px - 44}px; top:804px; width:88px; text-align:center; font-size:25px; font-weight:800; color:#FFFFFF;">${i%2===0?'上升沿':'下降沿'}</div>`).join('')}
+    <div class="abs f-inter" style="left:684px; top:662px; font-size:66px; font-weight:900; color:#0052CC; line-height:1;">29.19</div>
+    <div class="abs f-mono" style="left:684px; top:740px; font-size:30px; font-weight:800; color:#101E33;">GB / 秒</div>
+    <div class="abs f-sans" style="left:684px; top:790px; width:224px; font-size:26px; color:#4E5D73; line-height:1.35;">本机 256 MB<br>连续读取实测</div>
+    <div class="abs f-sans" style="left:106px; top:866px; font-size:26px; font-weight:600; color:#4E5D73;">每 64 字节缓存行平均仅需 2.19 纳秒</div>
+
+    <div class="abs f-sans" style="left:1056px; top:234px; font-size:30px; font-weight:800; color:#101E33;">单元代价对比：1 比特需要几个元件</div>
+    <div class="abs f-mono" style="left:1056px; top:280px; font-size:25px; font-weight:800; color:#0052CC;">SRAM · 6 晶体管（L1 1.59 ns）</div>
+    ${Array.from({ length: 6 }, (_, k) => `<div class="abs f-mono" style="left:${1076 + (k%3)*136}px; top:${350 + Math.floor(k/3)*58}px; width:118px; text-align:center; font-size:25px; font-weight:800; color:#FFFFFF;">T${k+1}</div>`).join('')}
+    <div class="abs f-mono" style="left:1556px; top:280px; font-size:25px; font-weight:800; color:#101E33;">DRAM · 1T + 1C</div>
+    <div class="abs f-mono" style="left:1576px; top:381px; width:96px; text-align:center; font-size:25px; font-weight:800; color:#FFFFFF;">1T</div>
+    <div class="abs f-mono" style="left:1690px; top:381px; width:94px; text-align:center; font-size:25px; font-weight:800; color:#FFFFFF;">1C</div>
+    <div class="abs f-sans" style="left:1056px; top:484px; font-size:26px; color:#4E5D73;">SRAM 快却太贵太大（几十 MB）；DRAM 体积小、撑起几十 GB</div>
+
+    <div class="abs f-sans" style="left:1056px; top:584px; font-size:28px; font-weight:800; color:#101E33;">本机单次随机读取延迟（对数尺）</div>
+    <div class="abs f-sans" style="left:1056px; top:636px; font-size:26px; font-weight:700; color:#0052CC;">L1 缓存</div>
+    <div class="abs f-mono" style="left:1306px; top:636px; font-size:28px; font-weight:900; color:#0052CC;">1.59 ns</div>
+
+    <div class="abs f-sans" style="left:1056px; top:710px; font-size:26px; font-weight:800; color:#101E33;">DDR5 内存</div>
+    <div class="abs f-mono" style="left:1448px; top:710px; font-size:28px; font-weight:900; color:#0052CC;">128.5 ns</div>
+
+    <div class="abs f-sans" style="left:1056px; top:784px; font-size:26px; font-weight:700; color:#4E5D73;">NVMe SSD</div>
+    <div class="abs f-mono" style="left:1696px; top:784px; font-size:26px; font-weight:800; color:#4E5D73;">112 µs</div>
+
+    <div class="abs f-sans" style="left:1056px; top:858px; font-size:26px; font-weight:700; color:#101E33;">机械硬盘</div>
+    <div class="abs f-mono" style="left:1416px; top:859px; font-size:25px; font-weight:700; color:#FFFFFF;">4.17 ms（半圈下限）</div>
+  `;
+}
+
+document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>

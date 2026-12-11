@@ -1,0 +1,21 @@
+=== 01_mem_layout: 字节、位与 64 位并行总线对照 ===
+cache_line_bytes = 64
+sample_bytes     = 8 (64 bits, 对应一条 DDR 64-bit 数据总线单拍位宽)
+
+offset  char  dec   hex   binary    charged_1s  empty_0s
++0x00   'A'    65   0x41  01000001   2           6
++0x01   'B'    66   0x42  01000010   2           6
++0x02   'C'    67   0x43  01000011   3           5
++0x03   'D'    68   0x44  01000100   2           6
++0x04   'E'    69   0x45  01000101   3           5
++0x05   'F'    70   0x46  01000110   3           5
++0x06   'G'    71   0x47  01000111   4           4
++0x07   'H'    72   0x48  01001000   2           6
+
+64-bit little-endian word at +0x00..+0x07: 0x4847464544434241
+
+=== 就地修改单个字节 (+0x00: 'A' -> 'B') ===
+before: 'A' 0x41 01000001
+after : 'B' 0x42 01000010
+xor   :     0x03 00000011 (2 bits flipped in-place)
+neighbor +0x01 unchanged: 'B' 0x42
