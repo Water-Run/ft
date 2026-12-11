@@ -7,9 +7,16 @@ scene('intro', ({ root, s, c0 }) => {
   const { world, cam } = stage(root);
   const ov = overlay(world);
   root.classList.add('s01');
-  const style = document.createElement('style');
-  style.textContent = '.s01 .hlon .s01kw { background: transparent !important; }';
-  document.head.appendChild(style);
+  if (!document.getElementById('s01-style')) {
+    const style = document.createElement('style');
+    style.id = 's01-style';
+    style.textContent = [
+      '.s01 .s01kw { color: #000080; font-weight: 700; }',
+      '.s01 .code .row.hlon .s01kw { color: #000080 !important; font-weight: 700; background: transparent !important; }',
+      '.s01 .slab3d > .v { flex-direction: column; gap: 6px; padding: 0 18px; box-sizing: border-box; }',
+    ].join('\n');
+    document.head.appendChild(style);
+  }
 
   const span = (id, f) => T(id) + (Tend(id) - T(id)) * f;
   const label = (x, y, text, color, size) => { const e = txt(world, x, y, text, 't-note'); e.style.fontSize = (size || 30) + 'px'; e.style.color = color; e.style.fontWeight = '500'; return e; };
@@ -62,10 +69,28 @@ scene('intro', ({ root, s, c0 }) => {
       p.e.style.borderColor = on ? '#7B7BD0' : NAVY;
     });
   };
-  // 框：白底描边、墨色标题栏；正在讲时整框（含标题栏）填成实心深蓝，标题字保持反白。
+  // 给 .frame 加上纯平涂斜二测 3D 顶面与右侧面（零阴影、零渐变，严格 flat: true）
+  const addBevel = (fr, w, hh, d = 9, baseTheme = 'white') => {
+    fr.style.background = (OBOX_THEMES[baseTheme] || OBOX_THEMES.white).front;
+    const sv3 = svg('svg', { width: w, height: hh, viewBox: `0 0 ${w} ${hh}`, style: 'position:absolute;left:-2px;top:-2px;overflow:visible;pointer-events:none' }, fr);
+    fr.insertBefore(sv3, fr.firstChild);
+    const dx = +(d * 0.866).toFixed(2), dy = +(d * 0.5).toFixed(2);
+    const th = OBOX_THEMES[baseTheme] || OBOX_THEMES.white;
+    const topP = svg('polygon', { points: `0,0 ${dx},${-dy} ${w + dx},${-dy} ${w},0`, fill: th.top, stroke: th.stroke, 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, sv3);
+    const sideP = svg('polygon', { points: `${w},0 ${w + dx},${-dy} ${w + dx},${hh - dy} ${w},${hh}`, fill: th.side, stroke: th.stroke, 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, sv3);
+    const paint = (name) => {
+      const t = OBOX_THEMES[name] || OBOX_THEMES.white;
+      topP.setAttribute('fill', t.top); topP.setAttribute('stroke', t.stroke);
+      sideP.setAttribute('fill', t.side); sideP.setAttribute('stroke', t.stroke);
+    };
+    fr._bevel = { paint, base: baseTheme };
+    return fr;
+  };
+  // 框：白底描边、墨色标题栏；正在讲时整框（含标题栏与斜二测侧面）填成实心深蓝，标题字保持反白。
   const lightFrame = (fr, head, wins, extra) => {
     const bar = h('i', 'bar', fr);
-    fr.insertBefore(bar, fr.firstChild);
+    const ref = fr._bevel ? fr.children[1] : fr.firstChild;
+    fr.insertBefore(bar, ref || null);
     pgOf(bar);
     const els = extra || [];
     const base = els.map((e) => e.style.color || getComputedStyle(e).color);
@@ -75,6 +100,7 @@ scene('intro', ({ root, s, c0 }) => {
       if (on && effOp(fr) < BARGATE) on = false;   // 宿主被压淡时条不亮
       bar.style.opacity = on ? '1' : '0';
       head.style.background = on ? NAVY : (fr.classList.contains('navy') ? NAVY : INK);
+      if (fr._bevel) fr._bevel.paint(on ? 'navy' : fr._bevel.base);
       for (let i = 0; i < els.length; i++) els[i].style.color = on ? '#FFFFFF' : base[i];
       if (on) pgLine(bar, t, wa, wb); else pgOff(bar);   // 读入线
     });
@@ -106,7 +132,7 @@ scene('intro', ({ root, s, c0 }) => {
 
   // ── 标志：行星、圆洞、字样、轨道，外加一颗月亮（零件取自 DATA.logo）──
   const S = 400, LX = 180, LY = 170;
-  const logo = h('div', 'abs', world); px(logo, LX, LY, S, S);
+  const logo = h('div', 'abs', world); px(logo, LX, LY, S, S); logo.style.transformOrigin = '0 0';
   const sv = svg('svg', { viewBox: DATA.logo.viewBox, width: S, height: S, style: 'display:block;overflow:visible' }, logo);
   const parts = DATA.logo.shapes.map((a) => { const { tag, ...rest } = a; return svg(tag, rest, sv); });
   const planet = parts[0], hole = parts[1], wordmark = parts[2], orbit = parts[3];
@@ -236,94 +262,87 @@ scene('intro', ({ root, s, c0 }) => {
   // 深蓝带跟着旁白走：讲到哪里，带子落到哪一行
   bandStep(head0.rows[0], T('i7'), T('i7') + 0.85);
   bandStep(head0.rows[1], T('i7') + 0.9, T('i7') + 1.8);
-  // 头部先退干净，零件代码再进场：两块代码同位交叉淡变时，后一块的白底会把前一块的字盖住
+  // 头部先退干净，零件代码再进场：planet/moon 先出，orbit 留到 i9 讲虚线时再进场
   hideBlock(head0, tPlanet - 1.25);
-  showBlock(secs, tPlanet - 0.95, 0.3); sfx('whoosh', tPlanet - 0.95, { g: 0.4 });
-  secs.rows.forEach((r, i) => { if (i >= 6) fadeOut(r, tPlanet - 0.95, { d: 0.3 }); });
+  show(secs.el, tPlanet - 0.95, { y: 0, d: 0.3 }); sfx('whoosh', tPlanet - 0.95, { g: 0.4 });
+  show(secs.rows.slice(0, 6), tPlanet - 0.75, { y: 0, d: 0.28, stagger: 0.14 });
+  show(secs.rows.slice(6), tDash - 0.35, { y: 0, d: 0.28, stagger: 0.14 });
   bandStep(secs.rows[0], tPlanet, tMoon);
   bandStep(secs.rows[3], tMoon, tDash);
   bandStep(secs.rows[6], tDash, tOrbit);
-  bandStep(secs.rows[7], tOrbit, T('i10') - 0.3);
+  bandStep(secs.rows[7], tOrbit, T('i10') - 0.6);
   const tagPlanet = partTag(600, 330, 'planet', '行星', tPlanet, [OX + K, OY]);
   const tagMoon = partTag(600, 165, 'moon', '月亮', tMoon, polar(RM, A0));
   const tagOrbit = partTag(600, 520, 'orbit', '轨道', tOrbit, polar(1.29289, 45));
 
-  hideBlock(secs, T('i10') - 0.1);
-  [tagPlanet, tagMoon, tagOrbit].forEach((tg) => { fadeOut(tg.e, T('i10') - 0.1, { d: 0.35 }); fadeOut(tg.ln, T('i10') - 0.1, { d: 0.35 }); });
+  hideBlock(secs, T('i10') - 0.55);
+  [tagPlanet, tagMoon, tagOrbit].forEach((tg) => { fadeOut(tg.e, T('i10') - 0.55, { d: 0.35 }); fadeOut(tg.ln, T('i10') - 0.55, { d: 0.35 }); });
 
-  // ── 三、宿主与 C 库 ──
-  const hostA = frame(world, { x: 880, y: 620, w: 720, h: 320 });
+  // i10–i25：标志收拢到左上偏下（x:120, y:220, S:250），把 x:460..1800 的 1340px 宽舞台留给宿主与 C 库架构图
+  fromTo(logo, T('i10') - 0.45, { x: 0, y: 0, scale: 1 }, { x: 120 - LX, y: 220 - LY, scale: 250 / S, duration: 0.75, ease: 'power3.inOut', immediateRender: false });
+
+  // ── 三、宿主与 C 库（宽幅双列架构图：左列 x:460..940，140px 横沟，右列 x:1080..1580，下方宿主终端 x:960..1780）──
+  const hostA = addBevel(frame(world, { x: 960, y: 665, w: 820, h: 280 }), 820, 280, 9, 'white');
   const capA = h('div', 'head', hostA, '命令行程序 lua');
   wipe(hostA, T('i10'), { dir: 'l', d: 0.7 }); sfx('whoosh', T('i10'), { g: 0.45 });
-  const tm = term(world, { x: 900, y: 690, w: 680, size: 40 });
-  // 命令行程序一露面就把命令敲上去：终端框不再空着等三秒
+  const tm = term(world, { x: 988, y: 734, w: 764, size: 36 });
+  // 命令行程序一露面就把命令敲上去
   const tType = T('i10') + 0.3;
   const cmdRow = tm.cmd('lua counter.lua', tType, { cps: 22, cursorUntil: T('i11', '脚本的名字') + 0.4 });
-  // 高亮条是定位元素，会盖在宿主自己的普通文字之上：命令行的字要放进 position:relative 的子 span
-  // 这一行本身也要定位：否则条的 inset:0 会落在整个终端上，把空着的终端也涂成深蓝
   cmdRow.row.style.position = 'relative';
   for (const ch of cmdRow.row.children) ch.style.position = 'relative';
   vanish(cmdRow.row, 0); appear(cmdRow.row, tType);
   const tOut = T('i11', '脚本的名字');
-  const outs = DATA.counter.out.map((line, i) => { const r = tm.out(line, tOut + i * 0.4); r.style.fontSize = '30px'; return r; });
+  const outs = DATA.counter.out.map((line, i) => {
+    const r = tm.out(line, tOut + i * 0.4);
+    r.style.fontSize = '28px'; r.style.lineHeight = '1.36';
+    return r;
+  });
   outs.forEach((r, i) => sfx('pop', tOut + i * 0.4, { g: 0.4 }));
-  // 回显一行一行出来，带子跟着最新的一行走
-  // 命令敲完才亮起：讲「命令行程序 lua」时指着这一行
-  bandStep(cmdRow.row, cmdRow.end + 0.2, tOut);
+  // hostA 整块亮起到 i11 前结束，接着再单行点亮命令行与回显，不叠双层深蓝条
+  bandStep(cmdRow.row, T('i11'), tOut);
   outs.forEach((r, i) => bandStep(r, tOut + i * 0.4, i < 3 ? tOut + (i + 1) * 0.4 : tOut + 1.9));
 
-  const hostB = frame(world, { x: 880, y: 420, w: 296, h: 170 });   // 宽 296：标题栏要放下 28px 的「宿主 · 别的 C 程序」（268.8px）
+  const hostB = addBevel(frame(world, { x: 460, y: 420, w: 480, h: 165 }), 480, 165, 9, 'white');
   const capB = h('div', 'head', hostB, '别的 C 程序');
-  // 框里不是空的：别的 C 程序做的正是这两件事（FACTS Q30）
-  // 坐标是框内相对位置：框本身在 (880,420)，标题栏占上面 64px
   const hostT1 = h('div', 'abs', hostB, '链接 Lua 的 C 库');
-  px(hostT1, 16, 76); hostT1.style.font = '500 28px "Inter", "Sans SC"'; hostT1.style.color = NAVY;
+  px(hostT1, 24, 78); hostT1.style.font = '500 28px "Inter", "Sans SC"'; hostT1.style.color = NAVY;
   const hostT2 = h('div', 'abs', hostB, '调用库里的函数');
-  px(hostT2, 16, 112); hostT2.style.font = '500 28px "Inter", "Sans SC"'; hostT2.style.color = NAVY;
+  px(hostT2, 24, 118); hostT2.style.font = '500 28px "Inter", "Sans SC"'; hostT2.style.color = NAVY;
   fadeIn(hostT1, T('i15') + 0.5, { d: 0.35 }); fadeIn(hostT2, T('i15') + 0.85, { d: 0.35 });
-  // 标题栏窄：字号降到 28（标签的底线）、留白收到 8px，i18 换成「宿主 · 别的 C 程序」才放得下
-  // （28px 下这行字宽 268.8px，框内净宽 292 - 16 = 276；默认的 32px 要 307px，放不下）
-  capB.style.font = '500 28px/64px "Mono", "Sans SC"';
-  capB.style.padding = '0 8px';
   wipe(hostB, T('i15'), { dir: 'l', d: 0.6 }); sfx('pop', T('i15'), { g: 0.45 });
 
-  // 框收窄到 400：框右边的空地留给「结果取回」徽标，不再压在框里的文件名上
-  const lib = frame(world, { x: 1200, y: 420, w: 400, h: 150 });
+  const lib = addBevel(frame(world, { x: 1080, y: 420, w: 500, h: 165 }), 500, 165, 9, 'white');
   const capL = h('div', 'head', lib, 'C 库');
-  // 框里不是空的：C 库的公共头文件（FACTS F07）
   const libT1 = h('div', 'abs', lib, 'lua.h · lauxlib.h');
-  px(libT1, 24, 72); libT1.style.font = '500 28px "Mono", "Sans SC"'; libT1.style.color = NAVY;
+  px(libT1, 24, 78); libT1.style.font = '500 28px "Mono", "Sans SC"'; libT1.style.color = NAVY;
   const libT2 = h('div', 'abs', lib, 'lualib.h · luaconf.h');
-  px(libT2, 24, 104); libT2.style.font = '500 28px "Mono", "Sans SC"'; libT2.style.color = NAVY;
+  px(libT2, 24, 118); libT2.style.font = '500 28px "Mono", "Sans SC"'; libT2.style.color = NAVY;
   wipe(lib, T('i13'), { dir: 'l', d: 0.7 }); sfx('whoosh', T('i13'), { g: 0.45 });
   fadeIn(libT1, T('i13') + 0.5, { d: 0.35 }); fadeIn(libT2, T('i13') + 0.85, { d: 0.35 });
 
-  const script = frame(world, { x: 1200, y: 185, w: 400, h: 150, cls: 'navy' });
+  const script = addBevel(frame(world, { x: 1080, y: 185, w: 500, h: 145, cls: 'navy' }), 500, 145, 9, 'lav');
   const capS = h('div', 'head', script, 'Lua 脚本');
-  const scriptName = txt(world, 1216, 258, 'counter.lua', 'tag');
+  const scriptName = txt(world, 1108, 268, 'counter.lua', 'tag');
   wipe(script, T('i14') + 0.1, { dir: 'l', d: 0.6 }); sfx('pop', T('i14') + 0.1, { g: 0.45 });
   fadeIn(scriptName, T('i14') + 0.7, { d: 0.35 });
 
-  // 三个动作的标签：讲到哪个，标签就亮成实心深蓝
-  const chipLoad = plate(1420, 340, 260, 66, { html: '加载脚本', font: '500 30px "Inter", "Sans SC"', color: INK });
-  const chipLink = plate(880, 330, 320, 66, { html: '链接 · 调用函数', font: '500 30px "Inter", "Sans SC"', color: INK });
-  // 徽标挪到 C 库框的右边：原来它在框下面，白底盖住了第二行文件名的尾巴
-  // 徽标原来在 x=1624 宽 250，右缘 1874 越过右安全区（1800）约 74px：收窄到 172，右缘落在 1796
-  const chipBack = plate(1624, 552, 172, 66, { html: '结果取回', font: '500 30px "Inter", "Sans SC"', color: INK, pad: '0 20px' });
-  // Lua 没有「主程序」：这个标签亮一下就消失
-  // 这个徽标原来压在终端输出上（counter-error 那行），挪到左下角的空处
-  // 徽标原来落在终端面板左侧的空处，离谁都不挨着：挪到 Lua 标志正下方，再拉一根短线连上去
-  const chipMain = plate(291, 640, 190, 90, { html: '主程序', font: '500 34px "Inter", "Sans SC"', color: INK });
-  const linkMain = wire(ov, [386, 560], [386, 636], { color: 'navy', w: 2.5, arrow: false });
+  // 三个动作徽标：整齐停靠在各自箭头旁边的 80–90px 通道内，全部落在 SAFE.r=1800 之内
+  const chipLoad = plate(1360, 345, 220, 60, { html: '加载脚本', font: '500 28px "Inter", "Sans SC"', color: INK, pad: '0 18px' });
+  const chipLink = plate(910, 596, 300, 58, { html: '链接 · 调用函数', font: '500 28px "Inter", "Sans SC"', color: INK, pad: '0 18px' });
+  const chipBack = plate(1470, 596, 220, 58, { html: '结果取回', font: '500 28px "Inter", "Sans SC"', color: INK, pad: '0 18px' });
+  // Lua 没有「主程序」：挂在收拢后的标志正下方（x=120..370，中线 x=245）
+  const chipMain = plate(145, 514, 200, 78, { html: '主程序', font: '500 32px "Inter", "Sans SC"', color: INK });
+  const linkMain = wire(ov, [245, 474], [245, 510], { color: 'navy', w: 2.5, arrow: false });
   const tLink = T('i14', '链接进来'), tLoad = T('i14', '加载脚本');
   fadeIn(chipLoad.e, tLoad - 0.2, { d: 0.35 });
   fadeIn(chipLink.e, tLink + 0.15, { d: 0.35 });
   fadeIn(chipBack.e, T('i17', '取回去') + 0.15, { d: 0.35 });
-  const arrowLoad = lead([1400, 415], [1400, 320], tLoad - 0.65, { color: 'navy', w: 3, d: 0.6 });
-  const arrowOther = lead([1176, 470], [1200, 470], T('i15') + 0.2, { color: 'ink', w: 3, d: 0.5 });   // 两框之间只剩 24px：箭头从框边画到框边
-  lead([1176, 570], [1176, 618], tLink, { color: 'ink', w: 3, d: 0.7 });   // 箭尖接到宿主面板的标题栏上沿
-  const arrowBack = lead([1470, 615], [1470, 575], T('i17', '取回去'), { color: 'ink', w: 3, d: 0.6 });
-  // 「结果回到宿主」六个字在这个宽度里放不下（要 236px），缩成同样意思的四个字
+  // 四条通道箭头：严格起止于各框外缘，绝不刺入框内；arrowBack 向下指向宿主（匹配「结果取回」）
+  const arrowLoad = lead([1330, 418], [1330, 334], tLoad - 0.65, { color: 'navy', w: 3, d: 0.6 });
+  const arrowOther = lead([944, 502], [1074, 502], T('i15') + 0.2, { color: 'ink', w: 3, d: 0.5 });
+  const arrowHostLink = lead([1230, 663], [1230, 589], tLink, { color: 'ink', w: 3, d: 0.6 });
+  const arrowBack = lead([1440, 587], [1440, 661], T('i17', '取回去'), { color: 'ink', w: 3, d: 0.6 });
   keyed(chipBack.tx).at(T('i21', '宿主') + 0.1, { html: '回到宿主' });
   fadeIn(chipMain.e, T('i20') + 0.1, { d: 0.35 }); sfx('pop', T('i20') + 0.1, { g: 0.45 });
   wireIn(linkMain, T('i20') + 0.1, 0.4);
@@ -334,127 +353,148 @@ scene('intro', ({ root, s, c0 }) => {
   light(chipLink, [[tLink + 0.15, tLink + 1.1], [T('i16') + 2.6, T('i17') - 0.1]]);
   light(chipBack, [[T('i17', '取回去') + 0.15, T('i18') - 0.2], [T('i21', '宿主') + 0.1, T('i21', '宿主') + 1.0]]);
 
-  // 手册把这样的程序叫作宿主
-  // 注解带往左挪 30px：原来它离右边「Lua 脚本／luac」框头只有 22px，贴着框边站
-  const gl = gloss(world, { x: 850, y: 175, w: 300, term: '宿主', text: '' });
-  const glTx = h('span', '', gl); glTx.style.position = 'relative'; glTx.style.display = 'block';
-  glTx.innerHTML = '<b>宿主</b>：链接了 Lua 的 C 库、并调用库中函数的程序';
-  gl.innerHTML = '';
-  gl.appendChild(glTx);
-  const glBar = h('i', 'bar', gl); gl.insertBefore(glBar, glTx);
-  gl.style.background = '#FFFFFF';
-  gl.style.paddingLeft = '16px';
-  glTx.style.color = DIM;
-  const glB = glTx.querySelector('b'); glB.style.color = NAVY;
+  // 手册把这样的程序叫作宿主：克制的编辑风注解卡片（不闪成厚重深蓝砖，保留 data-gloss="宿主"）
+  const gl = gloss(world, { x: 460, y: 185, w: 480, term: '宿主', text: '链接了 Lua 的 C 库、并调用库中函数的程序' });
+  css(gl, {
+    padding: '18px 22px',
+    borderLeft: '6px solid #000080',
+    borderTop: '1px solid #D8DCF0',
+    borderRight: '1px solid #D8DCF0',
+    borderBottom: '1px solid #D8DCF0',
+    background: '#F6F7FC',
+    fontSize: '28px',
+    lineHeight: '1.48',
+  });
+  let glLast = null;
+  F((t) => {
+    const hot = t >= T('i18') + 0.1 && t < T('i19') - 0.1;
+    if (hot === glLast) return;
+    glLast = hot;
+    gl.style.backgroundColor = hot ? '#E8E9FF' : '#F6F7FC';
+  });
   fadeIn(gl, T('i18') + 0.1, { d: 0.45 });
   keyed(capA).at(T('i18') + 0.1, { html: '宿主 · 命令行程序 lua' });
   keyed(capB).at(T('i18') + 0.1, { html: '宿主 · 别的 C 程序' });
   sfx('blip', T('i18'), { g: 0.5 });
-  light({ e: gl, bar: glBar, tx: glTx }, [[T('i18') + 0.1, T('i19') - 0.1]], [glB]);
 
-  // lua 只是个小程序：lua.c 有 794 行（放在右栏上端，C 库与别的 C 程序出现之前收走）
-  const chipC = plate(880, 395, 240, 76, { html: 'lua.c', font: '500 32px "Mono", "Sans SC"', color: INK });
-  const numBox = plate(880, 480, 380, 130, { font: '500 96px "Mono", "Sans SC"', pad: '0 20px' });
-  const numSpan = h('span', '', numBox.tx); numSpan.style.font = '500 96px "Mono", "Sans SC"';
+  // lua 只是个小程序：lua.c 有 794 行（放在左架构列，C 库与别的 C 程序出现前收走）
+  const chipC = plate(460, 384, 240, 72, { html: 'lua.c', font: '500 32px "Mono", "Sans SC"', color: INK });
+  const numBox = plate(460, 472, 380, 124, { font: '500 92px "Mono", "Sans SC"', pad: '0 20px' });
+  const numSpan = h('span', '', numBox.tx); numSpan.style.font = '500 92px "Mono", "Sans SC"';
   const unit = h('span', '', numBox.tx, ' 行'); unit.style.font = '500 30px "Sans SC"';
   fadeIn(chipC.e, T('i12') + 0.2, { d: 0.3 }); fadeIn(numBox.e, T('i12') + 0.9, { d: 0.3 });
   countTo(numSpan, 0, 794, T('i12') + 0.9, 2.1, (v) => String(Math.round(v)));
   sfx('blip', T('i12') + 0.2, { g: 0.5 });
   light(chipC, [[T('i12') + 0.2, T('i12') + 1.8]]);
   light(numBox, [[T('i12') + 0.9, T('i12') + 3.1]]);
-  // 数到 794，这块就讲过了：整块退回浅紫，字仍是深蓝
-  past(numBox, T('i12') + 3.1, T('i13') - 0.1);   /* 退场（i13-0.45 起）期间仍是浅紫，退完才收 */
-  // 终端先退淡（讲 lua.c 时），到讲 C 库时再回来。退淡由 t 直接算：同一元素上叠两个补间会因起点值而 NONDET。
+  past(numBox, T('i12') + 3.1, T('i13') - 0.1);
+  // 终端先退淡（讲 lua.c 时），到讲 C 库时再回来。
   F((t) => {
     const k = curve(t, [[T('i12') + 0.2, T('i12') + 0.65, 1, DIMT], [T('i13'), T('i13') + 0.45, DIMT, 1]], 1);
     for (const el of [cmdRow.row, ...outs]) el.style.opacity = k;
   });
-  // i13 起 C 库框从左边擦入（x 1200 起），与 numBox（到 1260）有 60px 的横向交叠：这一块要先退干净
-  fadeOut(chipC.e, T('i13') - 0.45, { d: 0.35 }); fadeOut(numBox.e, T('i13') - 0.45, { d: 0.35 });
+  fadeOut(chipC.e, T('i13') - 0.35, { d: 0.35 }); fadeOut(numBox.e, T('i13') - 0.35, { d: 0.35 });
 
   // 「此刻正在讲」的几块大板：谁在被讲，谁就填成实心深蓝
   lightFrame(lib, capL, [[T('i13'), T('i13') + 1.5], [tLink + 1.8, tLink + 2.9]], [libT1, libT2]);
   lightFrame(script, capS, [[T('i14') + 0.1, tLoad + 1.1], [T('i16'), T('i16') + 1.1]], [scriptName]);
   lightFrame(hostB, capB, [[T('i15'), T('i15') + 1.2]], [hostT1, hostT2]);
-  // 终端里的字在宿主板变深蓝时也要反白
+  // 终端里的字在宿主板变深蓝时也要反白（与 cmdRow.row 单行高亮错开，绝不叠双层深蓝条）
   const termTexts = [cmdRow.row, cmdRow.row.querySelector('.pr')].concat(outs);
   const termBase = termTexts.map((e) => getComputedStyle(e).color);
-  const hostABar = h('i', 'bar', hostA); hostA.insertBefore(hostABar, hostA.firstChild);
+  const hostABar = h('i', 'bar', hostA); hostA.insertBefore(hostABar, hostA.children[1] || null);
   pgOf(hostABar);
   F((t) => {
     const a = T('i19') - 0.3, b = T('i19') + 2.0, c = T('i21') - 1.2, d2 = T('i21') + 0.4;
-    // 念到「命令行程序 lua」时整块点亮：这句话讲的就是这块面板
-    const e3 = T('i10', 'lua') + 0.2, f3 = tOut;
-    // 底色与字色同时换：半透明的深蓝底上放白字只有 4:1，看不清
+    const e3 = T('i10', 'lua') + 0.2, f3 = T('i11') - 0.15;
     let on = false, wa = 0, wb = 0;
     for (const [x, y] of [[a, b], [c, d2], [e3, f3]]) if (t >= x && t < y) { on = true; wa = x; wb = y; break; }
+    if (on && effOp(hostA) < BARGATE) on = false;
     hostABar.style.opacity = on ? '1' : '0';
     capA.style.background = on ? NAVY : INK;
+    if (hostA._bevel) hostA._bevel.paint(on ? 'navy' : hostA._bevel.base);
     termTexts.forEach((e, i) => { e.style.color = on ? '#FFFFFF' : termBase[i]; });
-    if (on) pgLine(hostABar, t, wa, wb); else pgOff(hostABar);   // 读入线
+    if (on) pgLine(hostABar, t, wa, wb); else pgOff(hostABar);
   });
 
-  // ── 四、发布包 ──
-  const luac = frame(world, { x: 1200, y: 185, w: 400, h: 150 });
+  // ── 四、luac 与发布包 ──
+  const luac = addBevel(frame(world, { x: 1080, y: 185, w: 500, h: 150 }), 500, 150, 9, 'white');
   const capL2 = h('div', 'head', luac, 'luac');
-  // 框里不是空的：luac 是编译与反汇编工具（FACTS F01）
   const luacT1 = h('div', 'abs', luac, '编译与反汇编工具');
-  px(luacT1, 24, 76); luacT1.style.font = '500 30px "Inter", "Sans SC"'; luacT1.style.color = NAVY;
+  px(luacT1, 24, 78); luacT1.style.font = '500 30px "Inter", "Sans SC"'; luacT1.style.color = NAVY;
   wipe(luac, T('i22') + 0.3, { dir: 'l', d: 0.6 }); sfx('pop', T('i22') + 0.3, { g: 0.45 });
   fadeIn(luacT1, T('i22') + 0.55, { d: 0.35 });
   fadeOut(script, T('i22') + 0.05, { d: 0.3 }); fadeOut(capS, T('i22') + 0.05, { d: 0.3 }); fadeOut(scriptName, T('i22') + 0.05, { d: 0.3 });
-  // 发布包这一段不再讲 C 库，那个框收走（否则它的标题栏浮在发布包里）
   fadeOut(lib, T('i22') - 0.1, { d: 0.35 }); fadeOut(capL, T('i22') - 0.1, { d: 0.35 });
   hudFile(T('i12'), 'lua.c'); hudFile(T('i22'), 'luac.c');
   lightFrame(luac, capL2, [[T('i22') + 0.3, T('i22') + 1.9]], [luacT1]);
 
-  const tmL = term(world, { x: 200, y: 640, w: 600, size: 34 });
+  // luac 演示放在左下留白区（x:120..900, y:632..888），与 hostB(y<=585) 和 hostA(x>=960) 各自留足空隙
+  const tmL = term(world, { x: 120, y: 632, w: 780, size: 34 });
   const tLuac = T('i22') + 0.4;
   const cmdL = tmL.cmd('luac -l counter.lua', tLuac, { cps: 18, cursorUntil: T('i23') + 1.0 });
+  cmdL.row.style.position = 'relative';
   for (const ch of cmdL.row.children) ch.style.position = 'relative';
   vanish(cmdL.row, 0); appear(cmdL.row, tLuac);
   hl(cmdL.row, tLuac + 0.6, T('i23'));
-  const lst = code(world, { x: 200, y: 700, w: 660, lines: DATA.counter.listing[0].code.slice(0, 4).map((c) => [null, '  ' + c.pc + '  ' + c.op + '  ' + c.args + (c.cmt ? '  ' + c.cmt : '')]), kind: 'c', size: 30, ln: false });
+  const lst = code(world, { x: 120, y: 696, w: 780, lines: DATA.counter.listing[0].code.slice(0, 4).map((c) => [null, '  ' + c.pc + '  ' + c.op + '  ' + c.args + (c.cmt ? '  ' + c.cmt : '')]), kind: 'c', size: 28, ln: false });
   show(lst.el, T('i23'), { y: 0, d: 0.3 });
   show(lst.rows, T('i23') + 0.1, { y: 0, d: 0.3, stagger: 0.45 });
   sfx('blip', T('i23'), { g: 0.45 });
-  // 指令一条条列出来：带子跟着列表往下走
   lst.rows.forEach((r, i) => hl(r, T('i23') + 0.15 + i * 0.75, T('i23') + 0.15 + (i + 1) * 0.75));
   fadeOut(lst.el, T('i24') - 0.2, { d: 0.35 });
   fadeOut(lst.rows, T('i24') - 0.2, { d: 0.35 });
   fadeOut(cmdL.row, T('i24') - 0.2, { d: 0.35 });
   fadeOut(luac, T('i24') - 0.15, { d: 0.35 }); fadeOut(capL2, T('i24') - 0.15, { d: 0.35 });
   fadeOut(chipLoad.e, T('i22') - 0.1, { d: 0.35 }); fadeOut(chipLink.e, T('i22') - 0.1, { d: 0.35 }); fadeOut(chipBack.e, T('i22') - 0.1, { d: 0.35 });
-  fadeOut(arrowLoad, T('i22') - 0.1, { d: 0.35 });   // 脚本框换成了 luac，这根「加载脚本」的箭头不再指向任何东西
-  to(arrowBack, T('i22') - 0.1, { opacity: 0, duration: 0.35 });   // C 库框收走了，这根箭头也不再有目标：留着只剩一截没有箭头的残线
-  fadeOut(arrowOther, T('i22') - 0.1, { d: 0.35 });   // 同理：「别的 C 程序 → C 库」的箭头跟着 C 库框一起收走，否则指向空处
+  fadeOut(arrowLoad, T('i22') - 0.1, { d: 0.35 });
+  fadeOut(arrowHostLink, T('i22') - 0.1, { d: 0.35 });
+  to(arrowBack, T('i22') - 0.1, { opacity: 0, duration: 0.35 });
+  fadeOut(arrowOther, T('i22') - 0.1, { d: 0.35 });
 
-  // 发布包原来高 775，把「宿主·命令行程序 lua」整个包了进去，而箭头又从包里指向它：层级反了。
-  // 框只包住包里自己的东西（到 y=596），宿主面板留在框外，箭头从包里出来指向它。
-  const pack = frame(world, { x: 860, y: 175, w: 940, h: 421, cls: 'soft' });
-  const capPack = h('div', 'head', pack, '发布包');
+  // 建筑感 3D 斜二测发布包容器（398,643 B），内置六个斜二测模块块
+  const pack = addBevel(frame(world, { x: 460, y: 192, w: 1300, h: 420, cls: 'navy' }), 1300, 420, 16, 'sheet');
+  const capPack = h('div', 'head', pack, '<span>发布包 · lua-5.5.1.tar.gz</span><span style="font-weight:700">398,643 B</span>');
+  css(capPack, { display: 'flex', justifyContent: 'space-between', alignItems: 'center' });
   wipe(pack, T('i24'), { dir: 'l', d: 0.8 }); sfx('whoosh', T('i24'), { g: 0.5 });
-  // 发布包里没有「别的 C 程序」，那是用户自己的程序；注解也已经讲完，收走
   fadeOut(hostB, T('i24') - 0.1, { d: 0.35 });
   fadeOut(capB, T('i24') - 0.1, { d: 0.35 });
   fadeOut(gl, T('i24') - 0.1, { d: 0.35 });
-  const bytes = plate(880, 248, 300, 72, { html: '398 643 字节', font: '500 34px "Mono", "Sans SC"' });
-  fadeIn(bytes.e, T('i24') + 1.0, { d: 0.4 });
-  light(bytes, [[T('i24') + 1.0, T('i24') + 2.9]]);
-  // 发布包右半边：包里还有些什么（FACTS V02、P56、F01）
-  [['32 202 行 C', 300, 248], ['解压后约 1.5 MB', 360, 332], ['lua.c · 命令行宿主', 360, 416], ['luac.c · 编译工具', 360, 500]]
-    .forEach(([html, w, y], i) => {
-      const pl = plate(1210, y, w, 72, { html, font: '500 32px "Inter", "Sans SC"' });
-      const t = T('i24') + 0.6 + i * 0.9;
-      fadeIn(pl.e, t, { d: 0.35 });
-      light(pl, [[t, t + 0.9]]);
+
+  const mkTile = (x, y, w, hh, main, sub) => {
+    const html = '<span class="t-m" style="font:700 32px/1.15 Mono,\'Sans SC\'">' + esc(main) + '</span>'
+      + (sub ? '<span class="t-s" style="font:400 26px/1.2 Inter,\'Sans SC\'">' + esc(sub) + '</span>' : '');
+    const sb = slab3d(world, { x, y, w, h: hh, d: 9, theme: 'white', text: html, raw: true });
+    sb.el.style.backgroundColor = OBOX_THEMES.white.front;
+    return sb;
+  };
+  const lightSlab = (sb, t0, t1) => {
+    let last = '';
+    F((t) => {
+      const st = (t >= t0 && t < t1 && effOp(sb.el) >= BARGATE) ? 'navy' : (t >= t1 ? 'lav' : 'white');
+      if (st === last) return;
+      last = st;
+      sb.setTheme(st);
+      sb.el.style.backgroundColor = OBOX_THEMES[st].front;
+      const subEl = sb.v.querySelector('.t-s');
+      if (subEl) subEl.style.color = st === 'navy' ? '#D8DAFF' : (st === 'lav' ? '#000080' : '#5A5A5A');
     });
-  const cStd = plate(880, 332, 260, 72, { html: '标准库', font: '500 34px "Inter", "Sans SC"' });
-  const cMan = plate(880, 416, 300, 72, { html: '参考手册', font: '500 34px "Inter", "Sans SC"' });
-  fadeIn(cStd.e, T('i25', '标准库') + 0.1, { d: 0.35 }); sfx('pop', T('i25', '标准库') + 0.1, { g: 0.45 });
-  fadeIn(cMan.e, T('i25', '参考手册') + 0.1, { d: 0.35 }); sfx('pop', T('i25', '参考手册') + 0.1, { g: 0.45 });
-  light(cStd, [[T('i25', '标准库') + 0.1, T('i25', '标准库') + 1.7]]);
-  light(cMan, [[T('i25', '参考手册') + 0.1, T('i25', '参考手册') + 1.5]]);
+  };
+  const tBytes = mkTile(492, 286, 364, 124, '398,643 B', '解压后约 1.5 MB');
+  const tLines = mkTile(492, 440, 364, 124, '32 202 行 C', '核心与全部源码');
+  const tLua = mkTile(892, 286, 404, 124, 'lua.c', '命令行宿主');
+  const tileLuac = mkTile(1326, 286, 404, 124, 'luac.c', '编译与反汇编工具');
+  const tStd = mkTile(892, 440, 404, 124, '标准库', '12 个库文件');
+  const tMan = mkTile(1326, 440, 404, 124, '参考手册', '完整语言与 API 文档');
+
+  fadeIn(tBytes.el, T('i24') + 0.7, { d: 0.35 }); lightSlab(tBytes, T('i24') + 0.7, T('i24') + 2.4);
+  fadeIn(tLines.el, T('i24') + 1.4, { d: 0.35 }); lightSlab(tLines, T('i24') + 2.4, T('i25') - 0.1);
+  fadeIn(tLua.el, T('i25') - 0.1, { d: 0.35 }); lightSlab(tLua, T('i25') - 0.1, T('i25', '标准库'));
+  fadeIn(tileLuac.el, T('i25') + 0.35, { d: 0.35 }); lightSlab(tileLuac, T('i25') + 0.35, T('i25', '标准库'));
+  fadeIn(tStd.el, T('i25', '标准库') + 0.1, { d: 0.35 }); sfx('pop', T('i25', '标准库') + 0.1, { g: 0.45 });
+  lightSlab(tStd, T('i25', '标准库') + 0.1, T('i25', '参考手册') + 0.1);
+  fadeIn(tMan.el, T('i25', '参考手册') + 0.1, { d: 0.35 }); sfx('pop', T('i25', '参考手册') + 0.1, { g: 0.45 });
+  lightSlab(tMan, T('i25', '参考手册') + 0.1, T('i25', '参考手册') + 1.6);
 
   // 镜头：全程只朝一个方向极慢横移
   cam.track(s.start, { x: 960, y: 540, z: 1 }, [[c0 + 0.4, { x: 976 }, 92, { ease: 'none', sfx: false }]]);

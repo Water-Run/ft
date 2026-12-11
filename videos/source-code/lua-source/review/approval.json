@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "3c693cde9dd219b2401925a7605352a04c0c25ebc1ff371818cca77de972f0ff",
+      "content_sha256": "7d28020318d329d056a60fa9602b06cd13c509b6fd1a48d1c0bf8edffdfd93e9",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-12-06T01:42:00+08:00",
-      "evidence": "review/NOTES.md「明确确认」2026-12-06：WaterRun 授权制作方自主修改文案并直接出预览（会话原话）；非逐句审读确认"
+      "confirmed_at": "2026-12-11T14:07:51+08:00",
+      "evidence": "review/NOTES.md「明确确认」2026-12-11：WaterRun 授权制作方（Gemini 4 Neon）自主优化前端和文案并直接出下一版预览（preview-r4，会话原话）；非逐句审读确认"
     }
   }
 }

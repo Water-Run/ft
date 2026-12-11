@@ -110,33 +110,30 @@ scene('recap', ({ root, s, c0 }) => {
   /* ── ① 左侧：这份 28 行程序本身（窗口位置不动，内容在窗口里滚动）── */
   const CX = 120, CY = 175, CW = 1040, CH = 647;
   const wrap = h('div', 'abs', world); px(wrap, CX, CY, CW, CH);
-  css(wrap, { background: '#F8F8F8', borderLeft: '4px solid ' + NAVY, clipPath: 'inset(0px)' });
+  css(wrap, { background: '#F6F7FC', borderLeft: '5px solid ' + NAVY, borderTop: '1px solid #D4D6E4', borderBottom: '2px solid #D4D6E4', clipPath: 'inset(0px)' });
   const viewport = h('div', 'abs', wrap); px(viewport, 0, 0, CW, CH);
   viewport.style.clipPath = 'inset(62px 0px 0px 0px)';     // 标题条之下才是窗口；视口不动，代码在里面滚
   const scroller = h('div', 'abs', viewport); px(scroller, 0, 0, CW, 4000);
-  // 底沿渐隐：代码在窗口里滚动时，最下面那一行总会被切到一半。
-  // 盖一条渐变（只在滚动时显出来），那半行就化掉，不会留下一行被拦腰切断的字。
-  const fadeBot = h('div', 'abs', wrap); px(fadeBot, 0, CH - 46, CW, 46);
-  fadeBot.style.cssText = 'background:linear-gradient(to bottom, rgba(248,248,248,0) 0%, rgba(248,248,248,0.9) 76%, #F8F8F8 100%);pointer-events:none;'
   // y=62：代码块从视口的标题条下沿开始，行高 39px 整除可见带（585=15×39），
-  // 上下沿始终落在行边界上，底沿不会切到半行字（原来 y=66，开头那一份差 4px）
+  // 上下沿始终落在行边界上，纯扁平设计不叠渐变遮罩
   const cb = code(scroller, {
     x: 0, y: 62, w: CW, kind: 'lua', size: 30,
     lines: DATA.counter.src.map((t, i) => [i + 1, t]),
   });
   cb.el.style.background = 'transparent';
   cb.el.style.borderLeft = 'none';
+  cb.el.style.borderTop = 'none';
+  cb.el.style.borderBottom = 'none';
   cb.el.style.padding = '0 0 40px';
   cb.el.style.lineHeight = '1.3';
   cb.rows.forEach((r) => {
+    r.style.padding = '0 16px 0 18px';
     const ln = r.firstChild, tx = r.lastChild;
-    ln.style.color = DIM; ln.style.width = '1.6em'; ln.style.marginRight = '0.8em';
+    ln.style.minWidth = '2.2em'; ln.style.width = '2.2em'; ln.style.marginRight = '0.7em'; ln.style.padding = '0 6px';
     tx.style.display = 'inline-block'; tx.style.verticalAlign = 'top';
-    tx.style.width = '928px'; tx.style.whiteSpace = 'pre-wrap';
+    tx.style.width = '910px'; tx.style.whiteSpace = 'pre-wrap';
   });
-  cb.el.querySelectorAll('.cm').forEach((e) => { e.style.color = DIM; });
-  cb.rows.forEach((r) => { r.cm = r.querySelector('.cm'); });
-  // 每行一条深蓝带：与行并列（不插进行内），一行代码仍算一段文字
+  // 每行一条 lua.org 淡紫选区带 + 10px 深蓝左轨（样式由 .code > .bar 与 .code .row.hlon 统一接管）
   const bars = cb.rows.map((r) => {
     const b = h('i', 'bar', cb.el);
     b.style.left = '0px'; b.style.right = '0px';
@@ -148,16 +145,15 @@ scene('recap', ({ root, s, c0 }) => {
   const rowTop = cb.rows.map((r) => r.offsetTop);
   // 每行的高度：折成两行的代码行是 78px，不是 39px（可见带 585 = 15×39，行高都是 39 的倍数）
   const rowH = cb.rows.map((r) => r.offsetHeight);
-  const fileName = mono(wrap, 18, 16, '02_counter.lua', { size: 34, color: NAVY });
+  const fileName = mono(wrap, 18, 15, '02_counter.lua', { size: 32, color: NAVY, w: 600 });
   fileName.setAttribute('data-overlap-ok', '');   // 标题条压在滚动的代码之上，代码从它底下过
-  // 标题栏右侧：这份文件的小地图 —— 一行一根；讲到哪一行，哪一根变深
-  const mapN = DATA.counter.src.length, mapX0 = 470, mapX1 = 1150;
-  const mapPitch = (mapX1 - mapX0 - 20) / Math.max(1, mapN - 1);
-  const mapTicks = DATA.counter.src.map((_, i) => {
-    const e = h('div', 'abs', world); px(e, mapX0 + i * mapPitch, 192, 20, 20);
-    e.style.background = RULE;
-    return e;
-  });
+  // 标题栏右侧：实时等宽行号读数 + 4px 连续进度轨，替代 28 个杂乱灰块
+  const mapN = DATA.counter.src.length;
+  const lineCounter = mono(wrap, CW - 250, 18, '第 01 / ' + mapN + ' 行', { size: 28, color: DIM });
+  lineCounter.style.width = '230px'; lineCounter.style.textAlign = 'right';
+  lineCounter.setAttribute('data-overlap-ok', '');
+  const progTrack = h('div', 'abs', wrap); px(progTrack, 0, 58, CW, 4); progTrack.style.background = '#D4D6E4';
+  const progFill = h('div', 'abs', wrap); px(progFill, 0, 58, 0, 4); progFill.style.background = NAVY;
   const maxScroll = Math.max(0, cb.el.offsetTop + cb.el.offsetHeight - CH);
 
   /* 当前讲到的行：一条时刻表。相邻两条讲同一组行时合成一条（带子不退回）。
@@ -312,39 +308,31 @@ scene('recap', ({ root, s, c0 }) => {
   };
   F((t) => {
     scroller.style.transform = 'translateY(' + (-scrollAt(t)).toFixed(1) + 'px)';
-    // 渐隐只在滚动时显出来：停下来时底沿正好落在行边界上，不用遮
-    const sp = Math.abs(scrollAt(t + 0.1) - scrollAt(t - 0.1));
-    fadeBot.style.opacity = Math.min(1, sp / 10).toFixed(3);
     for (let i = 0; i < cb.rows.length; i++) {
       const rv = clamp((t - (c0 + 0.45 + i * 0.28)) / 0.25);      // 文件一行一行出现
       const v = litOf(t, i + 1);
       const w = litWin(t, i + 1);
       cb.rows[i].style.opacity = ((DIMT + (1 - DIMT) * v) * rv).toFixed(3);
-      const on = v === 1 && rv >= BARGATE;              /* 行自己还没显实时不亮条：那时底色压不住白字 */
+      const on = v === 1 && rv >= BARGATE;
       bars[i].style.opacity = on ? '1' : '0';
       if (on) pgLine(bars[i], t, w[0], w[1]); else pgOff(bars[i]);
-      cb.rows[i].lastChild.style.color = on ? PAGE : NAVY;
-      cb.rows[i].firstChild.style.color = on ? PAGE : DIM;
-      if (cb.rows[i].cm) cb.rows[i].cm.style.color = on ? '#B8B8E0' : DIM;
-      const sts = cb.rows[i]._st || (cb.rows[i]._st = [...cb.rows[i].querySelectorAll('.st')]);   /* 字符串与数字（.st，#4A5A7A）压深蓝条只有 2.31:1：亮条时与其它文字同帧转白 */
-      for (const s of sts) s.style.color = on ? PAGE : '';
+      if (on !== cb.rows[i]._hlon) { cb.rows[i]._hlon = on; cb.rows[i].classList.toggle('hlon', on); }
     }
   });
-  // 小地图：28 根一根一根摆出来，当前行的那根变深
+  // 标题栏右侧读数与连续进度轨：随当前高亮行平滑推进
   const curLine = (t) => { let l = 1; for (const st of STATES) if (st.t <= t && st.lines.length) l = st.lines[0]; return l; };
   F((t) => {
     const cur = curLine(t);
-    for (let i = 0; i < mapTicks.length; i++) {
-      const rv = clamp((t - (T('w2') + 0.9 + i * 0.06)) / 0.2);
-      mapTicks[i].style.opacity = rv.toFixed(3);
-      mapTicks[i].style.background = (i + 1) === cur ? NAVY : RULE;
-    }
+    const tx = '第 ' + String(cur).padStart(2, '0') + ' / ' + mapN + ' 行';
+    if (tx !== lineCounter._tx) { lineCounter.textContent = tx; lineCounter._tx = tx; }
+    progFill.style.width = (CW * cur / mapN).toFixed(1) + 'px';
   });
   fadeIn(wrap, c0 + 0.05, { d: 0.5 });
   fadeIn(fileName, c0 + 0.05, { d: 0.4 });
+  fadeIn(lineCounter, c0 + 0.2, { d: 0.4 });
 
   /* ── ② 右下：它的四行输出（讲到一处多出一行；刚出来的那一行整行压实心深蓝底、白字）── */
-  const tm = term(world, { x: 1200, y: 600, w: 600, size: 32 });
+  const tm = term(world, { x: 1200, y: 572, w: 600, size: 32 });
   const cmdRow = tm.cmd('lua 02_counter.lua', T('w3') - 0.4, { cps: 24, cursorUntil: T('w4'), sfxGain: 0.35 });
   // $ 提示符等到开始敲命令才出现：章节卡还在屏上时，它会压住卡上的文件名
   fromTo(cmdRow.row, T('w3') - 0.4, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, immediateRender: true });
@@ -393,8 +381,8 @@ scene('recap', ({ root, s, c0 }) => {
   fadeIn(A6.e, T('w6') + 0.2, { d: 0.4 });
   P[0].push(link(1370, 236, 1400, 236, 'ink', T('w4') + 0.7, { d: 0.4 }));
   P[0].push(link(1600, 236, 1630, 236, 'red', T('w4') + 2.3, { d: 0.4 }));
-  P[0].push(link(1660, 282, 1580, 315, 'ink', T('w5') + 0.8, { d: 0.45 }));
-  P[0].push(link(1740, 282, 1660, 315, 'ink', T('w5') + 1.2, { d: 0.45 }));
+  P[0].push(link(1670, 282, 1360, 315, 'ink', T('w5') + 0.8, { d: 0.45 }));
+  P[0].push(link(1715, 282, 1625, 315, 'ink', T('w5') + 1.2, { d: 0.45 }));
   P[0].push(link(1250, 282, 1250, 445, 'ink', T('w6') + 0.5, { d: 0.5 }));
   seq([A1, A2, A3, A4, A5, A6],
     [T('w3') + 0.6, T('w4') + 0.9, T('w4') + 2.5, T('w5') + 0.9, T('w5') + 2.5, T('w6') + 0.6],
@@ -464,13 +452,13 @@ scene('recap', ({ root, s, c0 }) => {
   fadeIn(E6.e, T('w14') + 1.4, { d: 0.35 });
   fadeIn(E7.e, T('w15') + 0.2, { d: 0.35 });
   fadeIn(E8.e, T('w16') + 0.3, { d: 0.35 });
-  const treeLine = path(ov, 'M1455,272 L1455,300 L1315,300 L1315,330 M1455,300 L1485,300 L1485,330 M1455,300 L1655,300 L1655,330', 'navy', { w: 2.5, arrow: false });
+  const treeLine = path(ov, 'M1455,272 L1455,300 L1315,300 L1315,330 M1455,300 L1485,300 L1485,330 M1455,300 L1655,300 L1655,330 M1655,300 L1758,300 L1758,465 L1745,465 M1297,412 L1297,425', 'navy', { w: 2.5, arrow: false });
   P[2].push(treeLine);
   fromTo(treeLine, T('w13') + 1.4, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, immediateRender: true });
   sfx('pop', T('w13') + 0.9, { g: 0.5 });            // 编译产物（原型树）出现
   P[2].push(link(1380, 465, 1400, 465, 'navy', T('w16') + 0.8, { d: 0.45 }));
   const E9 = mk(world, 1620, 190, 180, 82, '全局表', {});
-  const envLab = mono(world, 1620, 300, '', { size: 28, color: NAVY });
+  const envLab = mono(world, 1550, 148, '', { size: 28, color: NAVY });
   const envTx = h('span', '', envLab, '_ENV'); envTx.style.position = 'relative';   // 文字包进定位的 span，实心条才压不住它
   P[2].push(E9.e, envLab);
   fadeIn(E9.e, T('w19') + 0.2, { d: 0.4 });
@@ -495,18 +483,18 @@ scene('recap', ({ root, s, c0 }) => {
   const instrBox = box(world, 1220, 185, 560, 56, '', { border: RULE });
   const instrTx = mono(instrBox, 18, 12, '', { size: 30, color: INK });
   const instrTag = box(world, 1220, 250, 240, 44, '主函数', { border: RULE, color: DIM, size: 28 });
-  const frameMain = frameBox(world, 1220, 380, 330, 66, '主函数', {});
+  const frameMain = frameBox(world, 1220, 400, 330, 66, '主函数', {});
   const frameMc = frameBox(world, 1220, 310, 330, 66, 'make_counter', {});
   // 「40」是新一层的 0 号寄存器：画在 make_counter 这一层里面（名字右边留 24px；脉冲放大到 1.12 也不出框）
   const regCell = put(world, 1474, 321, 64, 44, '40', {});
-  // 右簇整体右移到调用帧右边 24px 之外：state 表 → 计数函数 → UpVal 上下各隔 24px 以上，不再互相压
-  const stateTbl = card(world, 1574, 250, 214, 88, 'state');
-  const stateVal = mono(stateTbl, 24, 46, 'value = 40', { size: 28, color: NAVY });
+  // 右簇整体右移到调用帧右边 24px 之外：state 表 → 计数函数 → UpVal 上下各隔 20px 以上，底沿留足与终端间距
+  const stateTbl = card(world, 1574, 248, 214, 84, 'state');
+  const stateVal = mono(stateTbl, 24, 44, 'value = 40', { size: 28, color: NAVY });
   // 「哈希」是这张表的一部分：收进卡片右上角，不再压住卡片角、也不再伸出右边界
   const hashTag = box(stateTbl, 124, 8, 76, 36, '哈希', { border: RULE, color: DIM, size: 28 });
-  const cloObj = obj(world, 1663, 374, 125, '计数函数', { size: 28 });
-  const upvalBox = box(world, 1574, 523, 214, 56, 'UpVal', { border: RULE, color: INK });
-  const hands = mono(world, 1220, 462, '', { size: 28, color: NAVY });
+  const cloObj = obj(world, 1666, 356, 120, '计数函数', { size: 28 });
+  const upvalBox = box(world, 1574, 498, 214, 54, 'UpVal', { border: RULE, color: INK });
+  const hands = mono(world, 1220, 480, '', { size: 28, color: NAVY });
   // 两个局部变量分两行写：字尾离 UpVal 框（左边框 x=1574）还隔 50px 以上
   const handsTx = h('span', '', hands, 'next_value<br>state'); handsTx.style.position = 'relative';
   P[3].push(instrBox, instrTx, instrTag, frameMain, frameMc, regCell, stateTbl, stateVal, hashTag, cloObj, upvalBox, hands);
@@ -524,7 +512,7 @@ scene('recap', ({ root, s, c0 }) => {
   fadeIn(frameMc, T('w23') - 0.3, { d: 0.4 });      // CALL 一取到，新的一层就压上来
   fadeIn(regCell, T('w23') + 0.5, { d: 0.35 });
   pulse(frameMc, T('w23') + 2.0, 1.06, 0.6);
-  P[3].push(link(1350, 400, 1350, 382, 'red', T('w24') + 0.9, { d: 0.4 }));
+  P[3].push(link(1350, 400, 1350, 376, 'red', T('w24') + 0.9, { d: 0.4 }));
   pulse(regCell, T('w24') + 2.2, 1.12, 0.6);
   // w25 起换到 make_counter：框上的名字跟着换，指令也从它的第一条开始
   keyed(instrTag.firstChild).at(T('w25') + 0.2, { html: 'make_counter' });
@@ -539,10 +527,10 @@ scene('recap', ({ root, s, c0 }) => {
   fadeIn(hashTag, T('w26') + 0.3, { d: 0.35 });
   pulse(stateTbl, T('w26') + 1.6, 1.06, 0.6);
   fadeIn(cloObj, T('w27') + 0.9, { d: 0.4 });
-  P[3].push(link(1725, 374, 1725, 340, 'navy', T('w28') + 0.4, { d: 0.5 }));   // 计数函数 → state 表（箭头停在表的下边框外 2px）
+  P[3].push(link(1726, 356, 1726, 334, 'navy', T('w28') + 0.4, { d: 0.5 }));   // 计数函数 → state 表（箭头停在表的下边框外 2px）
   pulse(cloObj, T('w28') + 1.6, 1.1, 0.6);
   fadeIn(upvalBox, T('w27') + 0.9, { d: 0.35 });
-  P[3].push(link(1681, 481, 1640, 521, 'navy', T('w29') + 1.3, { d: 0.5 }));   // 计数函数 → UpVal
+  P[3].push(link(1684, 464, 1644, 496, 'navy', T('w29') + 1.3, { d: 0.5 }));   // 计数函数 → UpVal
   pulse(stateTbl, T('w30') + 0.6, 1.06, 0.6);
   pulse(upvalBox, T('w30') + 2.0, 1.08, 0.6);
   fadeIn(hands, T('w31') + 0.3, { d: 0.35 });
@@ -554,8 +542,8 @@ scene('recap', ({ root, s, c0 }) => {
   const G5 = { e: stateTbl, p: [{ el: stateTbl.firstChild, base: NAVY }, { el: stateVal, base: NAVY }] };
   const G6 = { e: upvalBox, p: [{ el: upvalBox.querySelector('span'), base: INK }] };
   const G7 = { e: hands, p: [{ el: handsTx, base: NAVY }] };
-  // 指令行、调用帧、寄存器、那张 state 表、上值：谁正在被讲，谁就实心
-  seq([G1, G2, G1, G3, G1, G4, G3, G4, G3, G5, G1, G5, G1, G6, G5, G6, G1, G5, G6, G5, G7, G1],
+  // 指令行、调用帧、寄存器、那张 state 表、上值：谁正在被讲，谁就实心（21 项与 21 个时刻严格对齐）
+  seq([G1, G2, G1, G3, G1, G4, G3, G4, G3, G5, G1, G5, G1, G6, G5, G6, G1, G5, G6, G5, G7],
     [T('w21') + 0.9, T('w21') + 2.6, T('w22') + 0.3, T('w22') + 2.0, T('w22') + 3.4, T('w23') + 0.9, T('w24') + 0.1,
      T('w24') + 1.8, T('w24') + 3.5, T('w25') + 1.4, T('w25') + 2.6, T('w25') + 3.7, T('w27') + 0.6, T('w28') + 0.4,
      T('w28') + 2.4, T('w29') + 1.0, T('w29') + 2.4, T('w30') + 0.8, T('w30') + 2.5, T('w31') + 0.3, T('w31') + 2.0],
@@ -563,17 +551,17 @@ scene('recap', ({ root, s, c0 }) => {
   fadePhase(3, T('w32') - 0.5);
 
   /* ⑤ 元表与 __index（w32–w37） */
-  const H1 = card(world, 1390, 230, 270, 120, '元表');
+  const H1 = card(world, 1404, 230, 264, 120, '元表');
   const mtIdx = mono(H1, 24, 56, '__index', { size: 30, color: NAVY });
-  const mtFn = obj(world, 1680, 235, 110, '函数', { size: 28 });
-  const labelCell = mk(world, 1200, 230, 180, 90, 'label', { border: RULE, color: INK });
-  const mtState = mk(world, 1200, 345, 180, 90, 'state', {});
-  const resCell = mk(world, 1400, 405, 250, 90, 'counter', {});
+  const mtFn = obj(world, 1684, 234, 112, '函数', { size: 28 });
+  const labelCell = mk(world, 1200, 230, 168, 90, 'label', { border: RULE, color: INK });
+  const mtState = mk(world, 1200, 345, 168, 90, 'state', {});
+  const resCell = mk(world, 1404, 405, 250, 90, 'counter', {});
   // 同上：缩成小角标，挪到空档里，「label」与角标之间留出净空
   const missX = path(ov, 'M1167,262 L1191,286 M1191,262 L1167,286', 'dim', { w: 3.5, arrow: false });
   P[4].push(H1, mtIdx, mtFn, labelCell.e, mtState.e, resCell.e, missX);
   fadeIn(H1, T('w32') + 0.3, { d: 0.4 });
-  P[4].push(link(1390, 345, 1390, 350, 'navy', T('w32') + 0.8, { d: 0.5 }));
+  P[4].push(link(1368, 376, 1404, 326, 'navy', T('w32') + 0.8, { d: 0.5 }));
   fadeIn(mtState.e, T('w32') + 1.2, { d: 0.4 });
   fadeIn(mtIdx, T('w33') + 0.3, { d: 0.35 });
   fadeIn(mtFn, T('w33') + 0.9, { d: 0.35 });
@@ -582,11 +570,11 @@ scene('recap', ({ root, s, c0 }) => {
   fromTo(missX, T('w35') + 0.3, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, immediateRender: true });
   to(labelCell.e, T('w35') + 0.7, { borderColor: RULE, duration: 0.3 });
   pulse(labelCell.e, T('w35') + 2.0, 1.12, 0.5);
-  P[4].push(link(1380, 275, 1390, 275, 'red', T('w36') + 0.4, { d: 0.5 }));
+  P[4].push(link(1368, 275, 1404, 275, 'red', T('w36') + 0.4, { d: 0.5 }));
   pulse(mtFn, T('w36') + 1.4, 1.15, 0.6);
   pulse(mtIdx, T('w36') + 2.6, 1.12, 0.6);
   fadeIn(resCell.e, T('w37') + 0.3, { d: 0.35 });
-  P[4].push(link(1500, 355, 1520, 405, 'navy', T('w37') + 0.7, { d: 0.45 }));
+  P[4].push(link(1510, 355, 1524, 405, 'navy', T('w37') + 0.7, { d: 0.45 }));
   const K1 = { e: H1, p: [{ el: H1.firstChild, base: NAVY }, { el: mtIdx, base: NAVY }] };
   const K2 = { e: mtState.e, p: [{ el: mtState.e.querySelector('span'), base: NAVY }] };
   const K3 = { e: labelCell.e, p: [{ el: labelCell.e.querySelector('span'), base: INK }] };
@@ -598,13 +586,13 @@ scene('recap', ({ root, s, c0 }) => {
 
   /* ⑥ 内层函数的指令与算术（w38–w44） */
   const inner = DATA.counter.listing.find((f) => f.where === '02_counter.lua:4,7');
-  // 右边收在 1800：块内最长的一行墨迹 594px（1194→1788），行内边距 10px，留 596 的可用宽，616 刚好装下
+  // 右边收在 1800：29px 等宽字留足 18px 左侧深蓝轨与 10px 右内距
   const lst = code(world, {
-    x: 1184, y: 185, w: 616, kind: 'c', size: 30, ln: false,
+    x: 1184, y: 185, w: 616, kind: 'c', size: 29, ln: false,
     lines: inner.code.map((c) => [null, c.pc + '  ' + c.op + '  ' + c.args + (c.cmt ? '  ' + c.cmt : '')]),
   });
-  lst.el.style.background = 'transparent'; lst.el.style.borderLeft = 'none'; lst.el.style.padding = '6px 0'; lst.el.style.lineHeight = '1.25';
-  lst.rows.forEach((r) => { r.style.padding = '0 10px'; r.style.opacity = String(DIMT); });
+  lst.el.style.background = 'transparent'; lst.el.style.borderLeft = 'none'; lst.el.style.borderTop = 'none'; lst.el.style.borderBottom = 'none'; lst.el.style.padding = '6px 0'; lst.el.style.lineHeight = '1.25';
+  lst.rows.forEach((r) => { r.style.padding = '0 10px 0 18px'; r.style.opacity = String(DIMT); });
   const lstBars = lst.rows.map((r) => {
     const b = h('i', 'bar', lst.el);
     b.style.left = '0px'; b.style.right = '0px';
@@ -615,7 +603,7 @@ scene('recap', ({ root, s, c0 }) => {
   });
   P[5].push(lst.el);
   fadeIn(lst.el, T('w38') + 0.2, { d: 0.4 });
-  const valCells = [40, 42, 45].map((v, i) => mk(world, 1215 + i * 145, 460, 140, 92, String(v), {}));
+  const valCells = [40, 42, 45].map((v, i) => mk(world, 1200 + i * 142, 454, 132, 88, String(v), {}));
   P[5].push(...valCells.map((c) => c.e));
   fadeIn(valCells[0].e, T('w39') + 0.4, { d: 0.35 });
   fadeIn(valCells[1].e, T('w40') + 0.6, { d: 0.35 });
@@ -623,25 +611,24 @@ scene('recap', ({ root, s, c0 }) => {
   const skipArc = path(ov, 'M1782,268 Q1794,300 1782,330', 'red', { w: 3 });   /* 弧顶墨迹 1789.5，收在 1800 以内；第 2、3 行墨迹最远到 1590，不压字 */
   P[5].push(skipArc);
   fromTo(skipArc, T('w40', 'M M bin') - 0.15, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, immediateRender: true });
-  const printBox = mk(world, 1655, 460, 145, 92, 'print', { border: INK, color: INK, size: 28 });
+  const printBox = mk(world, 1656, 454, 144, 88, 'print', { border: INK, color: INK, size: 28 });
   P[5].push(printBox.e);
   fadeIn(printBox.e, T('w43') + 0.3, { d: 0.4 });
-  P[5].push(link(1655, 506, 1655, 506, 'ink', T('w43') + 0.8, { d: 0.45 }));
-  // 指令一条一条取：深蓝带跟着指令往下走
+  P[5].push(link(1616, 498, 1656, 498, 'ink', T('w43') + 0.8, { d: 0.45 }));
+  // 指令一条一条取：lua.org 淡紫带 + 10px 深蓝轨跟着指令往下走
   const ROWT = [T('w39', 'get tab up'), T('w40', 'add'), T('w40', 'M M bin'), T('w41', 'set tab up'), T('w41') + 0.9, T('w41', 'return'), T('w42', 'next value')];
   F((t) => {
     for (let i = 0; i < lst.rows.length; i++) {
       let v = 0, a = 0, b = Infinity;
       for (let k = 0; k < ROWT.length; k++) {
         const x = ROWT[k], y = k + 1 < ROWT.length ? ROWT[k + 1] : Infinity;
-        if (i === k && t >= x && t < y) { v = 1; a = x; b = y; }   /* 整块亮、整块退：条与白字同帧 */
+        if (i === k && t >= x && t < y) { v = 1; a = x; b = y; }
       }
       lst.rows[i].style.opacity = (DIMT + (1 - DIMT) * v).toFixed(3);
       lstBars[i].style.opacity = v ? '1' : '0';
       if (v) pgLine(lstBars[i], t, a, b); else pgOff(lstBars[i]);
-      lst.rows[i].lastChild.style.color = v ? PAGE : INK;
-      const sts = lst.rows[i]._st || (lst.rows[i]._st = [...lst.rows[i].querySelectorAll('.st')]);   /* 同上：清单里的字符串与数字亮条时转白 */
-      for (const s of sts) s.style.color = v ? PAGE : '';
+      const on = !!v;
+      if (on !== lst.rows[i]._hlon) { lst.rows[i]._hlon = on; lst.rows[i].classList.toggle('hlon', on); }
     }
   });
   const V0 = { e: valCells[0].e, p: [{ el: valCells[0].e.querySelector('span'), base: NAVY }] };
@@ -662,14 +649,27 @@ scene('recap', ({ root, s, c0 }) => {
   fadePhase(5, T('w45') - 0.4);
 
   /* ⑦ 协程（w45–w55） */
-  const resumeBox = mk(world, 1330, 185, 260, 80, 'resume', { border: INK, color: INK });
-  const coMain = card(world, 1210, 300, 270, 135, '主线程');
-  const coThread = card(world, 1510, 300, 270, 150, '协程');
-  const mainSlots = [0, 1, 2].map((i) => put(coMain, 24 + i * 74, 62, 64, 44, ''));
-  const coSlots = [0].map((i) => put(coThread, 24, 62, 64, 44, ''));
-  const globCard = card(world, 1210, 450, 270, 62, '全局表');
-  const gcCard = card(world, 1520, 450, 270, 62, '回收器', { border: INK, color: INK });
-  P[6].push(resumeBox.e, coMain, coThread, ...mainSlots, ...coSlots, globCard, gcCard);
+  const resumeBox = mk(world, 1330, 185, 250, 76, 'resume', { border: INK, color: INK });
+  const jumpMark = box(world, 1200, 200, 118, 46, 'setjmp', { border: RED, color: RED, size: 28 });
+  const coMain = card(world, 1200, 300, 284, 128, '主线程');
+  const coThread = card(world, 1510, 300, 290, 128, '协程');
+  const mainSlots = ['fn', 'st', 'co'].map((nm, i) => {
+    const e = put(coMain, 14 + i * 86, 62, 78, 46, nm);
+    e.style.fontSize = '28px';
+    return e;
+  });
+  const coSlots = [0].map(() => {
+    const e = put(coThread, 24, 60, 146, 52, '—');
+    e.style.fontSize = '30px';
+    return e;
+  });
+  keyed(coSlots[0].querySelector('span'))
+    .at(T('w48') + 0.4, { html: '45' })
+    .at(T('w53') + 0.4, { html: '46' })
+    .at(T('w54') + 0.4, { html: '—' });
+  const globCard = card(world, 1200, 468, 284, 62, '全局表');
+  const gcCard = card(world, 1510, 468, 290, 62, '回收器', { border: INK, color: INK });
+  P[6].push(resumeBox.e, jumpMark, coMain, coThread, ...mainSlots, ...coSlots, globCard, gcCard);
   fadeIn(resumeBox.e, T('w47') + 0.3, { d: 0.4 });
   fadeIn(coMain, T('w45') + 0.2, { d: 0.4 });
   fadeIn(coThread, T('w45') + 0.6, { d: 0.4 });
@@ -680,44 +680,39 @@ scene('recap', ({ root, s, c0 }) => {
   pulse(coThread, T('w45') + 3.4, 1.05, 0.6);
   fadeIn(globCard, T('w46') + 0.2, { d: 0.4 });
   fadeIn(gcCard, T('w46') + 0.6, { d: 0.4 });
-  P[6].push(link(1300, 435, 1300, 450, 'navy', T('w46') + 1.0, { d: 0.45 }));
-  P[6].push(link(1700, 435, 1700, 450, 'navy', T('w46') + 1.3, { d: 0.45 }));
-  P[6].push(link(1450, 240, 1580, 300, 'red', T('w47') + 0.8, { d: 0.5 }));
-  const jumpMark = svg('circle', { cx: 1330, cy: 210, r: 12, fill: 'none', stroke: RED, 'stroke-width': 4, opacity: 0 }, ov);
-  P[6].push(jumpMark);
-  fromTo(jumpMark, T('w47') + 1.4, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, immediateRender: true });
+  P[6].push(link(1342, 428, 1342, 468, 'navy', T('w46') + 1.0, { d: 0.45 }));
+  P[6].push(link(1655, 428, 1655, 468, 'navy', T('w46') + 1.3, { d: 0.45 }));
+  const resArrow1 = link(1470, 261, 1590, 300, 'red', T('w47') + 0.8, { d: 0.5 });
+  P[6].push(resArrow1);
+  fadeIn(jumpMark, T('w47') + 1.4, { d: 0.3 });
   pulse(resumeBox.e, T('w47') + 1.8, 1.1, 0.6);
   pulse(coThread, T('w47') + 3.2, 1.06, 0.6);
-  const yvCell = put(world, 1525, 350, 150, 85, '45', {});
-  const suspLab = mono(world, 1620, 236, 'suspended', { size: 28, color: INK });
-  P[6].push(yvCell, suspLab);
-  fadeIn(yvCell, T('w48') + 0.4, { d: 0.35 });
-  pulse(yvCell, T('w48') + 1.6, 1.12, 0.6);
+  const suspLab = mono(world, 1606, 204, 'suspended', { size: 28, color: INK });
+  P[6].push(suspLab);
+  pulse(coSlots[0], T('w48') + 1.6, 1.12, 0.6);
   pulse(coThread, T('w48') + 2.8, 1.06, 0.6);
-  P[6].push(link(1500, 300, 1550, 360, 'red', T('w49') + 0.3, { d: 0.5 }));
+  to(resArrow1, T('w49') + 0.1, { autoAlpha: 0, duration: 0.25 });
+  const yieldArrow = link(1555, 300, 1440, 261, 'red', T('w49') + 0.3, { d: 0.5, bend: -22 });
+  P[6].push(yieldArrow);
   pulse(resumeBox.e, T('w49') + 2.0, 1.1, 0.6);
-  const cFrames = [0, 1, 2].map((i) => box(world, 1600 + i * 68, 190, 60, 46, '', { border: RULE }));
+  const cFrames = ['resume', 'yield'].map((nm, i) => box(world, 1596 + i * 104, 200, 98, 46, nm, { border: RULE, color: DIM, size: 28 }));
   P[6].push(...cFrames);
-  cFrames.forEach((c, i) => fadeIn(c, T('w50') + 0.2 + i * 0.15, { d: 0.3 }));
-  cFrames.forEach((c, i) => to(c, T('w50') + 1.2 + i * 0.15, { autoAlpha: 0, duration: 0.3 }));
+  cFrames.forEach((c, i) => fadeIn(c, T('w50') + 0.2 + i * 0.18, { d: 0.3 }));
+  cFrames.forEach((c, i) => to(c, T('w50') + 1.2 + i * 0.18, { autoAlpha: 0, duration: 0.3 }));
   pulse(coThread, T('w50') + 2.2, 1.06, 0.6);
   fadeIn(suspLab, T('w51') + 0.5, { d: 0.35 });
   pulse(suspLab, T('w51') + 1.8, 1.1, 0.6);
   pulse(coThread, T('w51') + 3.0, 1.06, 0.6);
-  P[6].push(link(1450, 240, 1580, 300, 'red', T('w52') + 0.3, { d: 0.5 }));
+  to(yieldArrow, T('w52') + 0.1, { autoAlpha: 0, duration: 0.25 });
+  P[6].push(link(1470, 261, 1590, 300, 'red', T('w52') + 0.3, { d: 0.5 }));
   pulse(resumeBox.e, T('w52') + 1.6, 1.1, 0.6);
-  const v46 = put(world, 1525, 350, 150, 85, '46', {});
-  P[6].push(v46);
-  fadeIn(v46, T('w53') + 0.4, { d: 0.35 });
-  to(yvCell, T('w53') + 0.4, { autoAlpha: 0, duration: 0.3 });
-  pulse(v46, T('w53') + 1.6, 1.12, 0.6);
+  pulse(coSlots[0], T('w53') + 1.6, 1.12, 0.6);
   pulse(coThread, T('w53') + 2.8, 1.06, 0.6);
-  const deadLab = mono(world, 1620, 236, 'dead', { size: 28, color: INK });
+  const deadLab = mono(world, 1606, 204, 'dead', { size: 28, color: INK });
   P[6].push(deadLab);
   // 「suspended」退场走完，「dead」才进场：两个标签同位，交叉淡变会叠印成 "deadended"
   fadeIn(deadLab, T('w54') + 0.7, { d: 0.3 });
   to(suspLab, T('w54') + 0.4, { autoAlpha: 0, duration: 0.3 });
-  to(v46, T('w54') + 0.4, { autoAlpha: 0, duration: 0.3 });
   pulse(deadLab, T('w55') + 1.2, 1.1, 0.6);
   pulse(coThread, T('w55') + 2.6, 1.06, 0.6);
   const C1 = { e: resumeBox.e, p: [{ el: resumeBox.e.querySelector('span'), base: INK }] };
@@ -725,12 +720,9 @@ scene('recap', ({ root, s, c0 }) => {
   const C3 = { e: coThread, p: [{ el: coThread.firstChild, base: NAVY }] };
   const C4 = { e: globCard, p: [{ el: globCard.firstChild, base: NAVY }] };
   const C5 = { e: gcCard, p: [{ el: gcCard.firstChild, base: INK }] };
-  const C6 = { e: yvCell, p: [{ el: yvCell.querySelector('span'), base: NAVY }] };
-  const C7 = { e: suspLab, p: [{ el: suspLab, base: INK }] };
-  const C8 = { e: v46, p: [{ el: v46.querySelector('span'), base: NAVY }] };
-  const C9 = { e: deadLab, p: [{ el: deadLab, base: INK }] };
-  // 主线程那张卡、协程那张卡、resume、那个值：谁正在被讲，谁就实心
-  seq([C2, C3, C4, C5, C1, C3, C1, C3, C6, C1, C3, C1, C3, C1, C3, C1, C3, C1, C8, C3, C1, C2, C3, C2, C3, C1],
+  const C6 = { e: coSlots[0], p: [{ el: coSlots[0].querySelector('span'), base: NAVY }] };
+  // 主线程那张卡、协程那张卡、resume、协程栈顶值槽：谁正在被讲，谁就实心
+  seq([C2, C3, C4, C5, C1, C3, C1, C3, C6, C1, C3, C1, C3, C1, C3, C1, C3, C1, C6, C3, C1, C2, C3, C2, C3, C1],
     [T('w45') + 0.6, T('w45') + 2.6, T('w46') + 0.9, T('w46') + 1.6, T('w47') + 0.9, T('w48') + 0.1,
      T('w48') + 1.2, T('w48') + 1.8, T('w48') + 3.0, T('w49') + 0.3, T('w49') + 1.4, T('w49') + 2.6,
      T('w50') + 0.4, T('w50') + 1.6, T('w50') + 3.2, T('w51') + 1.0, T('w51') + 2.4, T('w52') + 0.8,
@@ -740,18 +732,18 @@ scene('recap', ({ root, s, c0 }) => {
   fadePhase(6, T('w56') - 0.4);
 
   /* ⑧ 保护调用与错误（w56–w59） */
-  const pcallBox = mk(world, 1330, 200, 260, 80, 'pcall', { border: INK, color: INK });
-  const pcallMark = svg('circle', { cx: 1330, cy: 200, r: 11, fill: 'none', stroke: RED, 'stroke-width': 4, opacity: 0 }, ov);
-  const errCell = mk(world, 1330, 385, 300, 85, 'counter-error', {});
-  const cFrames2 = [0, 1].map((i) => box(world, 1390 + i * 80, 300, 70, 50, '', { border: RULE }));
+  const pcallBox = mk(world, 1330, 196, 260, 78, 'pcall', { border: INK, color: INK });
+  const pcallMark = box(world, 1200, 212, 118, 46, 'setjmp', { border: RED, color: RED, size: 28 });
+  const errCell = mk(world, 1330, 386, 300, 82, 'counter-error', {});
+  const cFrames2 = ['pcall', 'error'].map((nm, i) => box(world, 1350 + i * 124, 300, 108, 48, nm, { border: RULE, color: DIM, size: 28 }));
   P[7].push(pcallBox.e, pcallMark, errCell.e, ...cFrames2);
   fadeIn(pcallBox.e, T('w56') + 0.3, { d: 0.4 });
-  fromTo(pcallMark, T('w56') + 0.9, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, immediateRender: true });
+  fadeIn(pcallMark, T('w56') + 0.9, { d: 0.3 });
   cFrames2.forEach((c, i) => fadeIn(c, T('w56') + 1.2 + i * 0.15, { d: 0.3 }));
   fadeIn(errCell.e, T('w57') + 0.3, { d: 0.35 });
-  P[7].push(link(1420, 385, 1400, 280, 'red', T('w57') + 0.8, { d: 0.5 }));
+  P[7].push(link(1420, 386, 1404, 274, 'red', T('w57') + 0.8, { d: 0.5 }));
   cFrames2.forEach((c, i) => to(c, T('w58') + 0.2 + i * 0.15, { autoAlpha: 0, duration: 0.3 }));
-  P[7].push(link(1540, 320, 1560, 240, 'red', T('w58') + 0.7, { d: 0.45 }));
+  P[7].push(link(1532, 348, 1532, 274, 'red', T('w58') + 0.7, { d: 0.45 }));
   pulse(pcallBox.e, T('w58') + 1.8, 1.1, 0.6);
   pulse(pcallBox.e, T('w59') + 1.4, 1.1, 0.6);
   const D1 = { e: pcallBox.e, p: [{ el: pcallBox.e.querySelector('span'), base: INK }] };

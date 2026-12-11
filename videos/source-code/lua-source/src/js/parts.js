@@ -1,12 +1,13 @@
-// 本片共用的部件。颜色与图形的语义写在 src/css/style.css 开头；位置一律用 px() 写死像素，动作只通过引擎的登记函数。
-// 版面约定：左上角（y < 150）是常驻的标志与章节，右上角（x > 1560, y < 170）是源码小地图，底部 y ≥ 968 是字幕条；
+// 本片共用的部件（r4 审美升级版）。颜色与图形的语义写在 src/css/style.css 开头；位置一律用 px() 写死像素，动作只通过引擎的登记函数。
+// 版面约定：左上角（y < 150）是常驻的标志与章节，右上角（x > 1560, y < 170）是 3D 源码小地图，底部 y ≥ 968 是字幕条；
 // 内容排在这三块之外。镜头画布用 stage() 建；多数章节不需要移动镜头，画面靠内容自己的变化推进。
 const SAFE = { l: 120, r: 1800, t: 170, b: 950 };
-const NAVY = '#000080', INK = '#000000', RED = '#FF0000', RULE = '#CCCCCC', ORBIT = '#808080', DIM = '#5A5A5A', PAGE = '#FFFFFF', SHEET = '#F8F8F8';
+const NAVY = '#000080', NAVY_TOP = '#3B3BA0', NAVY_SIDE = '#000058';
+const INK = '#000000', RED = '#FF0000', RULE = '#CCCCCC', ORBIT = '#808080', DIM = '#5A5A5A', PAGE = '#FFFFFF', SHEET = '#F6F7FC', HL = '#D0D0FF';
 // 压淡的稳态不透明度，全片统一：压淡后的字仍须 ≥4.5:1 —— navy 压白 7.47:1、ink 压白 8.86:1、白字压深蓝 7.47:1；
-// 次要文字的灰 #5A5A5A 压淡后只有 3.46:1，由下面的 dimPass() 逐帧把字色反算得更深，使它压淡后合成出来的颜色仍等于 #5A5A5A。
+// 次要文字与词法着色由下面的 dimPass() 逐帧反算，使压淡后的合成对比度始终 ≥4.5:1。
 const DIMT = 0.71;
-// 高亮条的闸门：宿主（自己与祖先）的累计不透明度达到这个值才亮条 —— 条永远是实心深蓝，被压淡的元素不亮条。
+// 高亮条的闸门：宿主（自己与祖先）的累计不透明度达到这个值才亮条 —— 被压淡的元素不亮条。
 const BARGATE = 0.99;
 
 // 镜头画布
@@ -32,18 +33,72 @@ function h2(parent, x, y, text, o = {}) {
   return e;
 }
 
-// 高亮：给元素垫一层实心深蓝的底（「此刻正在讲」）。hl(元素, 起, 止)；第四个参数（{ d, out }）已不再使用，保留只为兼容旧调用。
-// 元素须是定位元素（.abs / .row / .cell / .disc / .out），文字由各部件包成定位的 span 压在底上。
-// 条与文字反白（.hlon，见 style.css）必须同帧切换：条自己淡入淡出的半路会出现「白字压半透明深蓝」（2~4:1）
-// 或「深蓝字压正在退的深蓝带」（同色压同色），两种都不合格。所以条整块出现、整块消失，不再淡变。
-// 宿主（自己与祖先）的累计不透明度不到 BARGATE 时先不亮带：条必须实心，宿主被压淡时不亮条。
-// 同一元素多次高亮取各时间窗的并集；状态只由 t 决定（引擎先 seek 时间线再跑 F()，这里读到的是当帧的不透明度）。
-// 浅紫（--hl）留给「已经讲过 / 相关的一处」，不再表示「此刻正在讲」：预览的像素静止门槛只认大面积的深色变化。
-// 读入线：任何高亮条都能接（.bar，或 parse 那样直接把底色换成深蓝的元素）。
-// 条亮着的那一帧调用 pgLine(条, t, 起, 止)，条不亮时调用 pgOff(条)。
-// 线是条底边一条 3px 的白线，随高亮窗单调地从左推到右 —— 不循环、不回头，
-// 让「此刻正在讲」的那一处一直在动（画面不再是纯静态）。状态只由 t 决定。
-// 有限窗：线性推到满，正好在窗尾走完；无限窗：指数逼近，永不走完也不跳回。
+// ── 斜二测 3D 建筑体块工具（纯平涂 SVG 多边形，零阴影零渐变，与 cover.html / fusion.html 同源） ──
+// 正面是不变形矩形 (x, y, w, h)，顶面与右侧面沿 30° 右上方收进，深度 d（默认 14px）。
+const OBOX_THEMES = {
+  navy:   { front: '#000080', top: '#3B3BA0', side: '#000058', stroke: '#000080', text: '#FFFFFF' },
+  lav:    { front: '#D0D0FF', top: '#E6E7FF', side: '#A6A8E8', stroke: '#000080', text: '#000080' },
+  white:  { front: '#FFFFFF', top: '#F3F4FA', side: '#D8DAE6', stroke: '#000000', text: '#000080' },
+  sheet:  { front: '#F6F7FC', top: '#FFFFFF', side: '#DCDFE8', stroke: '#000080', text: '#000080' },
+  soft:   { front: '#F6F7FC', top: '#FFFFFF', side: '#E2E4EE', stroke: '#CCCCCC', text: '#5A5A5A' },
+  ink:    { front: '#18181F', top: '#42424E', side: '#000000', stroke: '#000000', text: '#FFFFFF' },
+  hollow: { front: 'none',    top: 'none',    side: 'none',    stroke: '#BBBBBB', text: '#5A5A5A', dash: '5 4' },
+  cobalt: { front: '#1B3B8C', top: '#4662AD', side: '#11265C', stroke: '#000080', text: '#FFFFFF' },
+  slate:  { front: '#5C6BC0', top: '#8390D4', side: '#3F4B8E', stroke: '#000080', text: '#FFFFFF' },
+  periw:  { front: '#909AE0', top: '#B4BCEE', side: '#6A74BA', stroke: '#000080', text: '#000080' },
+  red:    { front: '#FF0000', top: '#FF5A5A', side: '#B30000', stroke: '#B30000', text: '#FFFFFF' },
+};
+function oboxFaces(x, y, w, h, d = 14) {
+  const dx = +(d * 0.866).toFixed(2), dy = +(d * 0.5).toFixed(2);
+  return {
+    top:   `${x},${y} ${x + dx},${y - dy} ${x + w + dx},${y - dy} ${x + w},${y}`,
+    side:  `${x + w},${y} ${x + w + dx},${y - dy} ${x + w + dx},${y + h - dy} ${x + w},${y + h}`,
+    front: `${x},${y} ${x + w},${y} ${x + w},${y + h} ${x},${y + h}`,
+    dx, dy,
+  };
+}
+function obox(parentSvg, x, y, w, h, d = 14, themeName = 'navy', o = {}) {
+  const th = typeof themeName === 'string' ? (OBOX_THEMES[themeName] || OBOX_THEMES.navy) : themeName;
+  const f = oboxFaces(x, y, w, h, d);
+  const g = svg('g', o.cls ? { class: o.cls } : {}, parentSvg);
+  const sw = o.sw != null ? o.sw : 1.5;
+  const mk = (pts, fill) => svg('polygon', {
+    points: pts, fill, stroke: th.stroke, 'stroke-width': sw, 'stroke-linejoin': 'round',
+    ...(th.dash ? { 'stroke-dasharray': th.dash } : {}),
+  }, g);
+  const topEl = mk(f.top, th.top);
+  const sideEl = mk(f.side, th.side);
+  const frontEl = mk(f.front, th.front);
+  const setTheme = (name) => {
+    const t = typeof name === 'string' ? (OBOX_THEMES[name] || OBOX_THEMES.navy) : name;
+    topEl.setAttribute('fill', t.top); topEl.setAttribute('stroke', t.stroke);
+    sideEl.setAttribute('fill', t.side); sideEl.setAttribute('stroke', t.stroke);
+    frontEl.setAttribute('fill', t.front); frontEl.setAttribute('stroke', t.stroke);
+    if (t.dash) { topEl.setAttribute('stroke-dasharray', t.dash); sideEl.setAttribute('stroke-dasharray', t.dash); frontEl.setAttribute('stroke-dasharray', t.dash); }
+    else { topEl.removeAttribute('stroke-dasharray'); sideEl.removeAttribute('stroke-dasharray'); frontEl.removeAttribute('stroke-dasharray'); }
+  };
+  return { g, topEl, sideEl, frontEl, setTheme, cx: x + w / 2, cy: y + h / 2 };
+}
+// DOM 封装的斜二测 3D 块：适合带文字、可做 GSAP 位移/不透明度补间的体块（文字压在正面之上，由 inspect.js 正常采集）
+function slab3d(parent, o) {
+  const w = o.w || 120, hh = o.h || 64, d = o.d != null ? o.d : 14;
+  const th = typeof o.theme === 'string' ? (OBOX_THEMES[o.theme] || OBOX_THEMES.white) : (o.theme || OBOX_THEMES.white);
+  const wrap = h('div', 'abs slab3d ' + (o.cls || ''), parent);
+  px(wrap, o.x, o.y, w, hh);
+  const sv = svg('svg', { width: w, height: hh, viewBox: `0 0 ${w} ${hh}` }, wrap);
+  const bx = obox(sv, 0, 0, w, hh, d, th, { sw: o.sw || 1.8 });
+  const v = h('span', 'v', wrap, o.text != null ? (o.raw ? o.text : esc(o.text)) : '');
+  v.style.color = o.color || th.text;
+  if (o.size) v.style.fontSize = o.size + 'px';
+  const setTheme = (name) => {
+    const t = typeof name === 'string' ? (OBOX_THEMES[name] || OBOX_THEMES.white) : name;
+    bx.setTheme(t);
+    v.style.color = t.text;
+  };
+  return { el: wrap, v, box: bx, setTheme };
+}
+
+// ── 读入线与高亮 ──
 function pgOf(b) {
   let pg = b._pg;
   if (!pg || pg.parentNode !== b) { pg = h('i', 'pg', b); b._pg = pg; }
@@ -59,20 +114,14 @@ function pgOff(b) {
   const pg = b && b._pg;
   if (pg && pg.style.transform !== 'scaleX(0.0000)') pg.style.transform = 'scaleX(0.0000)';
 }
-// 高亮：给元素垫一层实心深蓝的底（「此刻正在讲」）。hl(元素, 起, 止)；第四个参数（{ d, out }）已不再使用，保留只为兼容旧调用。
-// 元素须是定位元素（.abs / .row / .cell / .disc / .out），文字由各部件包成定位的 span 压在底上。
-// 条与文字反白（.hlon，见 style.css）必须同帧切换：条自己淡入淡出的半路会出现「白字压半透明深蓝」（2~4:1）
-// 或「深蓝字压正在退的深蓝带」（同色压同色），两种都不合格。所以条整块出现、整块消失，不再淡变。
-// 宿主（自己与祖先）的累计不透明度不到 BARGATE 时先不亮带：条必须实心，宿主被压淡时不亮条。
-// 同一元素多次高亮取各时间窗的并集；状态只由 t 决定（引擎先 seek 时间线再跑 F()，这里读到的是当帧的不透明度）。
-// 浅紫（--hl）留给「已经讲过 / 相关的一处」，不再表示「此刻正在讲」：预览的像素静止门槛只认大面积的深色变化。
+// 高亮：给元素垫一层高亮底（非代码用深蓝反白，.code .row 用 lua.org 淡紫 + 10px 深蓝左轨 + 深蓝反白行号徽标）。
 function hl(el, t0, t1 = Infinity) {
   if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
   const w = el._barw || (el._barw = []);
   w.push([t0, t1]);
   if (w.length === 1) {
     const b = el._bar;
-    const round = el.classList.contains('disc');   // 圆盘的条不接读入线：线会被圆角裁成底部一小段，看着像脏点
+    const round = el.classList.contains('disc');
     if (!round) pgOf(b);
     F((t) => {
       let on = false, a = 0, c = 0;
@@ -95,9 +144,7 @@ function effOp(el) {
   }
   return o;
 }
-// 与 hl() 配套：自己画高亮条的场合（条不在 hl() 里）也要给文字所在的元素加 .hlon。bandOn(元素, 起, 止)
-// 窗口就是 [起, 止)：文字反白与条同帧，不再留「条亮到一半才反白 / 条退到一半才摘掉」的错位；
-// 宿主累计不透明度不到 BARGATE 时先不反白（条必须实心）。同一个元素多次高亮取各时间窗的并集，状态只由 t 决定。
+// 与 hl() 配套：自己画高亮条的场合（条不在 hl() 里）也要给文字所在的元素加 .hlon。
 function bandOn(el, t0, t1 = Infinity) {
   const w = el._hlw || (el._hlw = []);
   w.push([t0, t1]);
@@ -114,17 +161,10 @@ function dim(el, t0, t1 = Infinity, a = DIMT) {
   if (t1 !== Infinity) to(el, t1, { opacity: 1, duration: 0.4, ease: 'power1.in' });
   return el;
 }
-// ── 灰字对比度补偿（帧函数，由 config.js 的 after() 登记）──
-// 压淡靠 opacity 把元素连同文字一起调淡：navy / ink / 白字压淡后仍 ≥4.5:1，但次要文字的灰 #5A5A5A 压淡后只剩 3.46:1。
-// 这里每帧按「压淡后合成出来的颜色应当等于原来的灰」反算一个更深的字色，写进内联 color：
-//   合成色 = 字色 × A + 底色 × (1 − A)，A 是自己与祖先相乘的累计不透明度，底色取渲染后真正看到的底色；
-//   于是 字色 = 内部底色 + (原灰 − 渲染底色) / A。白底上压淡后仍是 #5A5A5A（6.90:1），浅紫底上 5.30:1。
-// 只写 color，不动 opacity：GSAP 的 to() 在初始化时读内联值作起点，改 opacity 会让后续补间从错误的起点出发。
-// 状态只由当帧的 DOM 决定：每帧先把记下的元素还原成场景写的原色再量，场景或 GSAP 改过颜色就放弃记录，
-// 所以任意时刻跳播、倒着播，结果都一样。
-// 不处理 SVG <text>（用 fill）与伪元素里的文字；底色不够亮（不是白 / 页底灰 / 浅紫）时不补偿，免得把深底上的灰字压得更暗。
-const DIMREC = new WeakMap();      // 元素 → { inline: 场景写的原内联色, mine: 本函数写进去的值 }
-const DIMSET = new Set();          // 上一帧补偿过的元素（WeakMap 不能遍历，另记一份；每帧还原后清空）
+
+// ── 灰字与词法着色对比度补偿（帧函数，由 config.js 的 after() 登记）──
+const DIMREC = new WeakMap();
+const DIMSET = new Set();
 function dimPass() {
   const stage = document.getElementById('stage');
   if (!stage) return;
@@ -137,15 +177,15 @@ function dimPass() {
     }
     return false;
   };
-  for (const el of DIMSET) {                    // 先还原：上一帧补偿过的元素回到场景写的原色
+  for (const el of DIMSET) {
     const rec = DIMREC.get(el);
     if (!rec) continue;
-    if (el.style.color !== rec.mine || el.style.getPropertyPriority('color') !== '') { DIMREC.delete(el); continue; }   // 场景或 GSAP 改过颜色
+    if (el.style.color !== rec.mine || el.style.getPropertyPriority('color') !== '') { DIMREC.delete(el); continue; }
     if (rec.inline) el.style.color = rec.inline; else el.style.removeProperty('color');
   }
   DIMSET.clear();
   const walk = (el, A, inn, fin) => {
-    if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;        // SVG 里的 <text> 用 fill，不走这里
+    if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') return;
     const a = A * parseFloat(cs.opacity);
@@ -161,9 +201,9 @@ function dimPass() {
       const c = num(getComputedStyle(el).color);
       if (c && c.length === 3) {
         const lv = (c[0] + c[1] + c[2]) / 3;
-        // 灰字（三通道相差 ≤6）与代码着色里的字符串 / 数字（.st，#4A5A7A）：后者压淡到 0.71 只剩 3.48:1，与灰字一样要补偿
-        const gray = Math.abs(c[0] - c[1]) <= 6 && Math.abs(c[1] - c[2]) <= 6;
-        if ((gray || el.classList.contains('st')) && lv >= 40 && lv <= 200) {
+        const gray = Math.abs(c[0] - c[1]) <= 12 && Math.abs(c[1] - c[2]) <= 18;
+        const tok = el.classList.contains('st') || el.classList.contains('cm') || el.classList.contains('num') || el.classList.contains('ty');
+        if ((gray || tok) && lv >= 35 && lv <= 200) {
           const t = [0, 1, 2].map((i) => Math.round(Math.min(255, Math.max(0, in2[i] + (c[i] - fin2[i]) / a))));
           if (Math.abs(t[0] - c[0]) + Math.abs(t[1] - c[1]) + Math.abs(t[2] - c[2]) > 3) {
             const inline = el.style.color;
@@ -179,49 +219,66 @@ function dimPass() {
   walk(stage, 1, [255, 255, 255], [255, 255, 255]);
 }
 
-// 代码块：code(父, { x, y, w, lines: [[行号|null, 文本], …], kind: 'lua'|'c', size, ln })
-// Lua 源码蓝字压页底灰；C 源码黑字压白底。返回 { el, rows }；用 hl(rows[i], 起, 止) 标出正在讲的行。
-// ── 代码着色 ──
-// 只认三类：注释（灰）、字符串与数字（一档深蓝灰）、关键字与这套源码里的词汇名（加粗）。
-// 绝不用红；C 一侧不用海军蓝（蓝是 Lua 一侧）。着色只加 span、不改字符，等宽字体的加粗不改变字宽，
-// 所以行宽与折行都不变；高亮条亮起时 .hlon span 一律转白（见 style.css），那一行上不着色。
+// ── 代码块与高对比度词法着色（Lua + C） ──
+// 分类：关键字（深蓝加粗 .kw）、C API/类型/宏（钴蓝半粗 .ty）、Lua 内建/元方法（靛蓝半粗 .bi）、
+// 字符串（深青 .st）、数字与十六进制（深梅紫 .num）、注释（暖石板灰斜体 .cm）。
+// 支持 Lua 行内长注释 --[[...]] 而不误吞后面的代码（如 1--[[ 注释 ]]+2）。
 const KW_C = new Set(('if else for while do return break continue switch case default goto sizeof ' +
   'static const unsigned signed struct union enum typedef void volatile extern inline register auto ' +
-  'int char long short float double size_t').split(' '));
+  'int char long short float double size_t NULL').split(' '));
 const KW_LUA = new Set(('and break do else elseif end false for function goto if in local nil not or ' +
-  'repeat return then true until while').split(' '));
-// C 一侧的语言词汇：lua / lu_ / l_ / cast_ 开头的 API 与类型名，大写开头的类型名，全大写的宏与记号名
-const VOCAB_C = /^(?:lua[A-Za-z_]|lu_[A-Za-z_]|l_[A-Za-z_]|cast_[A-Za-z_]|[A-Z][A-Za-z0-9_]+)$/;
+  'repeat return then true until while global').split(' '));
+const BI_LUA = new Set(('print pcall xpcall error assert type load require setmetatable getmetatable ' +
+  'rawget rawset collectgarbage pairs ipairs next tonumber tostring coroutine math table string package ' +
+  '_ENV _G __index __newindex __add __eq __gc __close __mode __call close').split(' '));
+const VOCAB_C = /^(?:lua[A-Za-z_]|lu_[A-Za-z_]|l_[A-Za-z_]|cast_[A-Za-z_]|vm(?:case|fetch|dispatch)|[A-Z][A-Za-z0-9_]+)$/;
 const RE_PRE = /^#\s*[A-Za-z_]+/;
 const RE_STR = /^"(?:\\[\s\S]|[^"\\])*"|^'(?:\\[\s\S]|[^'\\])*'/;
 const RE_NUM = /^0[xX][0-9a-fA-F]+[uUlL]*|^\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[uUlLfF]*/;
 const RE_ID = /^[A-Za-z_][A-Za-z0-9_]*/;
 function codeText(text, kind) {
   const isC = kind === 'c';
-  const m = isC ? /(\/\/.*$|\/\*.*?\*\/)/ : /(--.*$)/;
-  const hit = text.match(m);
-  const head = hit ? text.slice(0, hit.index) : text;
-  const tail = hit ? hit[1] : '';
   const KW = isC ? KW_C : KW_LUA;
   let out = '', i = 0;
-  while (i < head.length) {
-    const rest = head.slice(i);
-    const pre = RE_PRE.exec(rest);
+  while (i < text.length) {
+    const rest = text.slice(i);
+    // 注释：C 的 // 与 /*...*/；Lua 的 --[[...]]（行内长注释）与 --...
+    if (isC) {
+      if (rest.startsWith('//')) { out += '<span class="cm">' + esc(rest) + '</span>'; break; }
+      if (rest.startsWith('/*')) {
+        const end = rest.indexOf('*/', 2);
+        const seg = end >= 0 ? rest.slice(0, end + 2) : rest;
+        out += '<span class="cm">' + esc(seg) + '</span>';
+        i += seg.length; continue;
+      }
+    } else {
+      if (rest.startsWith('--[[')) {
+        const end = rest.indexOf(']]', 4);
+        const seg = end >= 0 ? rest.slice(0, end + 2) : rest;
+        out += '<span class="cm">' + esc(seg) + '</span>';
+        i += seg.length; continue;
+      }
+      if (rest.startsWith('--')) { out += '<span class="cm">' + esc(rest) + '</span>'; break; }
+    }
+    const pre = isC ? RE_PRE.exec(rest) : null;
     if (pre) { out += '<span class="kw">' + esc(pre[0]) + '</span>'; i += pre[0].length; continue; }
     const s = RE_STR.exec(rest);
     if (s) { out += '<span class="st">' + esc(s[0]) + '</span>'; i += s[0].length; continue; }
     const n = RE_NUM.exec(rest);
-    if (n && !(i > 0 && /[A-Za-z0-9_.]/.test(head[i - 1]))) { out += '<span class="st">' + esc(n[0]) + '</span>'; i += n[0].length; continue; }
+    if (n && !(i > 0 && /[A-Za-z0-9_.]/.test(text[i - 1]))) { out += '<span class="num">' + esc(n[0]) + '</span>'; i += n[0].length; continue; }
     const w = RE_ID.exec(rest);
     if (w) {
       const t = w[0];
-      out += (KW.has(t) || (isC && VOCAB_C.test(t))) ? '<span class="kw">' + esc(t) + '</span>' : esc(t);
+      if (KW.has(t)) out += '<span class="kw">' + esc(t) + '</span>';
+      else if (isC && VOCAB_C.test(t)) out += '<span class="ty">' + esc(t) + '</span>';
+      else if (!isC && BI_LUA.has(t)) out += '<span class="bi">' + esc(t) + '</span>';
+      else out += esc(t);
       i += t.length; continue;
     }
-    out += esc(head[i]);
+    out += esc(text[i]);
     i++;
   }
-  return out + (tail ? '<span class="cm">' + esc(tail) + '</span>' : '');
+  return out;
 }
 function code(parent, o) {
   const el = h('div', 'abs code ' + (o.kind === 'c' ? 'cside' : 'lua'), parent);
@@ -230,15 +287,13 @@ function code(parent, o) {
   const rows = (o.lines || []).map(([no, text]) => {
     const r = h('div', 'row', el);
     if (o.ln !== false) h('span', 'ln', r, no == null ? '' : String(no));
-    h('span', 'tx', r, codeText(text, o.kind));
+    h('span', 'tx', r, text === '' ? '&nbsp;' : codeText(text, o.kind));
     return r;
   });
   return { el, rows };
 }
 
 // 终端：不画窗框。term(父, { x, y, w, size })
-//   .cmd(命令, 时刻, { cps, cursorUntil })  敲入一行命令（打字机），返回 { row, end }
-//   .out(回显, 时刻, 类名)                  整行瞬间出现的一行输出，返回该行元素（可 hl）
 function term(parent, o) {
   const el = h('div', 'abs term', parent); px(el, o.x, o.y, o.w);
   if (o.size) el.style.fontSize = o.size + 'px';
@@ -284,7 +339,7 @@ function slots(parent, o) {
   return { el: wrap, cells, idxs };
 }
 
-// 一排字节格（内存条），带编号。strip(父, { x, y, n, w, h, gap, from, texts, cls })；cls: 'c'（C 一侧，黑字黑框）| 'empty'（空着）| 'pad'（虚线框）| 'navy'
+// 一排字节格（内存条），带编号。
 function strip(parent, o) {
   const wrap = h('div', 'abs', parent); px(wrap, o.x, o.y);
   const w = o.w || 64, hh = o.h || 64, gap = o.gap != null ? o.gap : 4, cells = [], idxs = [];
@@ -300,12 +355,12 @@ function bit(parent, o) {
   h('span', 'v', e, o.text != null ? esc(o.text) : '');
   return e;
 }
-// 一条横线。rule(父, x, y, 宽, { color: 'ink' | 'navy' | 'gray' | 'orbit' | 'red', h })
+// 一条横线。
 function rule(parent, x, y, w, o = {}) {
   const e = h('div', 'rule ' + (o.color || 'ink'), parent); px(e, x, y, w, o.h || 3);
   return e;
 }
-// 括线：一段横线，两端各垂下一小段，上方居中写标签。brk(父, { x, y, w, text, color, drop, cls, below })；below 为 true 时线在下、标签在线下
+// 括线：一段横线，两端各垂下一小段，上方（或下方）居中写标签。
 function brk(parent, o) {
   const wrap = h('div', 'abs', parent); px(wrap, o.x, o.y);
   const d = o.drop != null ? o.drop : 14, col = { ink: INK, navy: NAVY, rule: RULE, orbit: ORBIT, dim: DIM }[o.color || 'rule'];
@@ -315,21 +370,20 @@ function brk(parent, o) {
   return wrap;
 }
 
-// 注解：术语第一次出现时交代它是什么。gloss(父, { x, y, w, term, text })；text 写成定义，第一句说清它是什么。
+// 注解：术语第一次出现时交代它是什么。
 function gloss(parent, o) {
   const e = h('div', 'abs gloss', parent, '<b>' + esc(o.term) + '</b>' + (o.text ? '：' + esc(o.text) : ''));
   px(e, o.x, o.y, o.w);
   e.dataset.gloss = o.term;
   return e;
 }
-// 带标题的框。frame(父, { x, y, w, h, title, cls })；cls: 'soft' | 'navy'
+// 带标题的框。
 function frame(parent, o) {
   const e = h('div', 'abs frame ' + (o.cls || ''), parent); px(e, o.x, o.y, o.w, o.h);
   if (o.title) h('div', 'cap', e, o.title);
   return e;
 }
-// 连线 / 指针。wire(叠加层, [x1, y1], [x2, y2], { color, w, bend, dashed, arrow, opacity })
-// color 用 PALETTE 里的名字：navy（指针、Lua 一侧）、ink（C 一侧）、red（控制流）、orbit（循环）、dim
+// 连线 / 指针。
 function wire(ov, a, b, o = {}) {
   const [x1, y1] = a, [x2, y2] = b;
   let d;
@@ -339,7 +393,6 @@ function wire(ov, a, b, o = {}) {
   } else d = 'M' + x1 + ',' + y1 + ' L' + x2 + ',' + y2;
   return path(ov, d, o.color || 'navy', { w: o.w || 2.5, arrow: o.arrow !== false, dashed: o.dashed, opacity: o.opacity });
 }
-// 画一条线并让它在时刻 t 描出来（不带箭头时用 draw；带箭头用 arrowIn）
 function wireIn(p, t, d = 0.7) { if (p.getAttribute('marker-end')) arrowIn(p, t, d); else draw(p, t, d); return p; }
 
 // 常用的小动作（都登记在时间线上，画面只由 t 决定）

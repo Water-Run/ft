@@ -8,29 +8,28 @@ scene('table', ({ root, s, c0 }) => {
   const HL = '#D0D0FF';
   const sty = h('style', '', document.head);
   sty.textContent = [
-    '.tb-node{position:absolute;box-sizing:border-box;border:2px solid #000000;background:#FFFFFF;}',
+    '.tb-node{position:absolute;box-sizing:border-box;}',
+    '.tb-node > svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}',
     '.tb-node .tb-i{position:absolute;left:12px;top:8px;font:400 28px/1 "Mono","Sans SC";color:#5A5A5A;}',
-    '.tb-node .tb-k{position:absolute;left:58px;top:44px;font:500 48px/1 "Mono","Sans SC";color:#000080;}',
-    '.tb-node .tb-v{position:absolute;right:8px;top:100px;width:58px;height:58px;border:2px solid #000080;display:inline-block;}',
-    '.tb-node .tb-v::after{content:"";display:block;width:26px;height:26px;margin:14px auto;background:#000080;}',
-    '.tb-node .tb-x{position:absolute;left:14px;bottom:6px;font:400 28px/1 "Mono","Sans SC";color:#5A5A5A;}',
-    '.tb-node.hlon .tb-v{border-color:#FFFFFF;}',
+    '.tb-node .tb-k{position:absolute;left:54px;top:44px;font:500 46px/1 "Mono","Sans SC";color:#000080;}',
+    '.tb-node .tb-v{position:absolute;right:10px;top:98px;width:54px;height:54px;border:2px solid #000080;display:inline-block;background:#FFFFFF;}',
+    '.tb-node .tb-v::after{content:"";display:block;width:24px;height:24px;margin:13px auto;background:#000080;}',
+    '.tb-node .tb-x{position:absolute;left:12px;bottom:8px;font:400 28px/1 "Mono","Sans SC";color:#5A5A5A;}',
+    '.tb-node.hlon .tb-v{border-color:#FFFFFF;background:transparent;}',
     '.tb-node.hlon .tb-v::after{background:#FFFFFF;}',
     '.tb-cell{position:absolute;box-sizing:border-box;border:2px solid #000080;background:#FFFFFF;color:#000080;display:flex;align-items:center;justify-content:center;font:500 30px/1 "Mono","Sans SC";}',
     '.tb-cell.solid{background:#000080;color:#FFFFFF;border-color:#000080;}',
-    '.tb-calc{position:absolute;box-sizing:border-box;background:#000080;color:#FFFFFF;display:flex;align-items:center;padding:0 24px;font:500 32px/1.2 "Mono","Sans SC";}',
+    '.tb-calc{position:absolute;box-sizing:border-box;background:#000080;color:#FFFFFF;display:flex;align-items:center;padding:0 24px;font:500 30px/1.2 "Mono","Sans SC";}',
     '.tb-code{font:400 30px/1.3 "Mono","Sans SC";color:#000000;}',
-    '.tb-code .ln{color:#5A5A5A;}',
-    '.tb-ix{position:absolute;left:8px;top:5px;font:400 28px/1 "Mono","Sans SC";color:#5A5A5A;}',
-    '.tb-plate{position:absolute;box-sizing:border-box;background:#000080;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font:500 38px/1.2 "Mono","Sans SC";white-space:nowrap;}',
+    '.tb-ix{position:absolute;left:0;right:0;top:-32px;text-align:center;font:500 28px/1 "Mono","Sans SC";color:#5A5A5A;pointer-events:none;}',
+    '.cell.hlon > .tb-ix{color:#5A5A5A !important;}',
+    '.tb-plate{position:absolute;box-sizing:border-box;background:#000080;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font:500 36px/1.2 "Mono","Sans SC";white-space:nowrap;}',
     '.tb-tile{position:absolute;background:#000080;}',
-    '.tb-title{justify-content:flex-start;padding:0 26px;font-size:32px;}',
-    /* 16 格这一排：编号在左上角，值挪到格子底部 —— 第 10 格的编号「10」与值「10」原来会叠在一起 */
-    '.cell.tb-arr .v{position:absolute;left:0;right:0;bottom:0;text-align:center;}',
+    '.tb-title{justify-content:flex-start;padding:0 26px;font-size:30px;}',
   ].join('\n');
 
-  const CX = 160, CY = 244, CW = 92, CH = 76, CG = 8;     // 数组部分的值格
-  const NX = 160, NY = 410, NW = 190, NH = 190, NG = 12;  // 哈希部分的节点
+  const CX = 160, CY = 270, CW = 92, CH = 62, CG = 8;     // 数组部分的值格（下标在格顶之外，绝不与值碰撞）
+  const NX = 160, NY = 422, NW = 186, NH = 182, NG = 16;  // 哈希部分的 3D 斜二测节点
   const BAND = 714;                                       // 源码摘录带（大框底边 690 之下 24px）
 
   hudFile(T('t16'), 'lobject.h');
@@ -58,7 +57,12 @@ scene('table', ({ root, s, c0 }) => {
   const hotBar = (el) => {
     if (el._tb) return el._tb;
     const b = h('i', 'bar', el);
-    el.insertBefore(b, el.firstChild);
+    if (el._obox) {
+      b.style.background = 'transparent';
+      el.insertBefore(b, el.firstChild ? el.firstChild.nextSibling : null);
+    } else {
+      el.insertBefore(b, el.firstChild);
+    }
     pgOf(b);                       // 条底边的读入线：条亮着的时候随高亮窗从左往右推
     const st = { win: [], norm: null, n: 0, on: null };
     F((t) => {
@@ -68,7 +72,11 @@ scene('table', ({ root, s, c0 }) => {
       if (on && effOp(el) < BARGATE) on = false;
       const ov = on ? '1' : '0';
       if (b.style.opacity !== ov) b.style.opacity = ov;
-      if (on !== st.on) { st.on = on; el.classList.toggle('hlon', on); }
+      if (on !== st.on) {
+        st.on = on;
+        el.classList.toggle('hlon', on);
+        if (el._obox) el._obox.setTheme(on ? 'navy' : (el._hasKey ? 'white' : 'soft'));
+      }
       if (on) pgLine(b, t, a, c); else pgOff(b);
     });
     el._tb = st;
@@ -84,20 +92,23 @@ scene('table', ({ root, s, c0 }) => {
     const sp = h('span', '', e, '');
     return { el: e, sp };
   };
-  // 值格（可带下标小标）
+  // 值格（下标作为独立 div 悬在格子正上方，绝不压值字，也不被 .hlon span 规则反白）
   const cellOf = (x, y, text, idx, w, cls, hh) => {
     const c = cell(world, { x, y, w: w || CW, h: hh || CH, text, cls });
     if (idx != null) {
-      const sp = h('span', 'tb-ix', c, String(idx));
+      const sp = h('div', 'tb-ix', c, String(idx));
       sp.style.opacity = '0';
       c._ix = sp;
     }
     return c;
   };
-  // 哈希节点：左上角序号，中间是键，右侧一个值格，下面是 next 偏移
+  // 哈希节点（斜二测 3D 体块）：左上角序号，中间是键，右侧一个值格，下面是 next 偏移
   const nodeOf = (x, y, idx) => {
     const e = h('div', 'abs tb-node', world); px(e, x, y, NW, NH);
-    const ix = h('span', 'tb-i', e, String(idx));      /* 序号放在方格里面：覆盖层在方格下面，画在覆盖层里会被方格的白底盖住 */
+    const sv = svg('svg', { width: NW, height: NH, viewBox: `0 0 ${NW} ${NH}` }, e);
+    const bx = obox(sv, 0, 0, NW, NH, 12, 'soft', { sw: 1.8 });
+    e._obox = bx; e._hasKey = false;
+    const ix = h('span', 'tb-i', e, String(idx));
     ix.style.opacity = '0';
     const k = h('span', 'tb-k', e, '');
     const v = h('span', 'tb-v', e);
@@ -109,10 +120,15 @@ scene('table', ({ root, s, c0 }) => {
       for (const ev of st.ev) { if (ev.t <= t) { if (ev.key !== undefined) key = ev.key; if (ev.next !== undefined) nxt = ev.next; } }
       if (k.textContent !== key) k.textContent = key;
       if (nx.textContent !== nxt) nx.textContent = nxt;
-      v.style.opacity = key ? '1' : '0';
+      const hasK = !!key;
+      v.style.opacity = hasK ? '1' : '0';
+      if (e._hasKey !== hasK) {
+        e._hasKey = hasK;
+        if (!e.classList.contains('hlon')) bx.setTheme(hasK ? 'white' : 'soft');
+      }
     });
     return {
-      el: e, k, v, x: nx, ix,
+      el: e, k, v, x: nx, ix, bx,
       set(t, o) { st.ev.push(Object.assign({ t }, o)); },
     };
   };
@@ -155,15 +171,15 @@ scene('table', ({ root, s, c0 }) => {
   const band = (c, i, t0, t1) => hot(c.rows[i], t0, t1);
 
   // ═══ 表 t ═══════════════════════════════════════════════
-  const tf = frame(world, { x: 120, y: 176, w: 620, h: 280 });
-  const tBar = h('div', 'abs tb-plate tb-title', world); px(tBar, 120, 152, 620, 46);
+  const tf = frame(world, { x: 120, y: 174, w: 620, h: 280 });
+  const tBar = h('div', 'abs tb-plate tb-title', world); px(tBar, 120, 144, 620, 42);
   h('span', '', tBar, '表 t');
   fadeIn(tBar, T('t1'), { d: 0.3 });
-  const arrLbl = txt(world, 160, 196, '数组部分', 'lab navy');
-  const hashLbl = txt(world, 160, 372, '哈希部分', 'lab navy');
-  const midRule = rule(world, 160, 350, 1616, { color: 'gray' });
-  const A = [cellOf(160, 244, '10', 1), cellOf(260, 244, '20', 2), cellOf(360, 244, '30', 3)];
-  const FC = cellOf(460, 244, 'name = "lua"', null, 248);
+  const arrLbl = txt(world, 160, 192, '数组部分', 'lab navy');
+  const hashLbl = txt(world, 160, 370, '哈希部分', 'lab navy');
+  const midRule = rule(world, 160, 354, 1616, { color: 'gray' });
+  const A = [cellOf(160, CY, '10', 1), cellOf(260, CY, '20', 2), cellOf(360, CY, '30', 3)];
+  const FC = cellOf(460, CY, 'name = "lua"', null, 248);
 
   wipe(tf, T('t1'), { dir: 'l', d: 0.7 }); sfx('whoosh', T('t1'), { g: 0.5 });
   A.forEach((c, i) => pop(c, T('t1') + 0.35 + i * 0.4, { from: 1.12, g: 0.45 }));
@@ -177,8 +193,8 @@ scene('table', ({ root, s, c0 }) => {
   hot(FC, T('t2', 'name') + 0.1, T('t2', 'name') + 1.6, { keep: true });
 
   // t3：t.name 与 t["name"] 指向同一格
-  const eq = plate(432, 446, 470, 70);
-  const eqLead = wire(ov, [584, 458], [584, 326], { color: 'navy', w: 2, arrow: true });
+  const eq = plate(432, 472, 470, 68);
+  const eqLead = wire(ov, [584, 470], [584, 336], { color: 'navy', w: 2, arrow: true });
   fadeIn(eq.el, T('t3', 'name') + 0.2, { d: 0.25 });
   typeText(eq.sp, 't.name = t["name"]', T('t3', 'name') + 0.25, 12, { cursor: false, sfx: false });
   wireIn(eqLead, T('t3', 'name') + 0.9, 0.6);
@@ -187,27 +203,25 @@ scene('table', ({ root, s, c0 }) => {
   fadeOut(eq.el, T('t4') - 0.35, { d: 0.3 }); fadeOut(eqLead, T('t4') - 0.35, { d: 0.3 });
 
   // t4：t[1.0] 与 t[1] 是同一个位置
-  const kA = txt(world, 160, 462, '', 'tb-code');
-  const kB = txt(world, 268, 462, '', 'tb-code');
-  const kP = plate(150, 448, 400, 68);
-  const lA = wire(ov, [205, 458], [206, 326], { color: 'navy', w: 2, arrow: true });
-  const lB = wire(ov, [300, 458], [218, 326], { color: 'navy', w: 2, arrow: true });
+  const kP = plate(150, 472, 400, 68);
+  const lA = wire(ov, [205, 470], [200, 336], { color: 'navy', w: 2, arrow: true });
+  const lB = wire(ov, [300, 470], [218, 336], { color: 'navy', w: 2, arrow: true });
   fadeIn(kP.el, T('t4', '1') + 0.1, { d: 0.25 });
   typeText(kP.sp, 't[1.0]  =  t[1]', T('t4', '1') + 0.15, 12, { cursor: false, sfx: false });
   wireIn(lA, T('t4', '1') + 0.5, 0.6);
   wireIn(lB, T('t4', '1') + 1.2, 0.6);
   sfx('blip', T('t4', '1'), { g: 0.45 });
   hot(A[0], T('t4', '1') + 0.5, T('t4', '1') + 2.0);
-  [kA, kB, lA, lB].forEach((e) => fadeOut(e, T('t5') - 0.15, { d: 0.3 }));
+  [lA, lB].forEach((e) => fadeOut(e, T('t5') - 0.15, { d: 0.3 }));
   fadeOut(kP.el, T('t4', '1') + 2.4, { d: 0.3 });
 
   // ═══ 表 u ═══════════════════════════════════════════════
-  const uf = frame(world, { x: 780, y: 176, w: 660, h: 280 });
-  const uBar = h('div', 'abs tb-plate tb-title', world); px(uBar, 780, 152, 660, 46);
+  const uf = frame(world, { x: 780, y: 174, w: 660, h: 280 });
+  const uBar = h('div', 'abs tb-plate tb-title', world); px(uBar, 780, 144, 660, 42);
   h('span', '', uBar, '表 u');
   fadeIn(uBar, T('t5'), { d: 0.3 });
-  const U = [cellOf(830, 244, '1', 1, 110), cellOf(950, 244, '2', 2, 110), cellOf(1070, 244, '', 3, 110, 'empty'), cellOf(1190, 244, '4', 4, 110)];
-  const ghost = cellOf(1310, 244, '', 5, 110, 'empty');
+  const U = [cellOf(830, CY, '1', 1, 110), cellOf(950, CY, '2', 2, 110), cellOf(1070, CY, '', 3, 110, 'empty'), cellOf(1190, CY, '4', 4, 110)];
+  const ghost = cellOf(1310, CY, '', 5, 110, 'empty');
   ghost.style.borderStyle = 'dashed';
   wipe(uf, T('t5'), { dir: 'l', d: 0.7 }); sfx('whoosh', T('t5'), { g: 0.45 });
   U.forEach((c, i) => pop(c, T('t5') + 0.15 + i * 0.35, { from: 1.12, g: 0.4 }));
@@ -217,22 +231,22 @@ scene('table', ({ root, s, c0 }) => {
   hotAll([U[0], U[1], U[3]], T('t5') + 1.1, T('t5') + 2.3, { keep: true });
 
   // t6：两个版本各答一个
-  const v54 = plate(1120, 384, 300, 66);
-  const v55 = plate(790, 384, 300, 66);
+  const v54 = plate(1120, 374, 300, 64);
+  const v55 = plate(790, 374, 300, 64);
   fadeIn(v54.el, T('t6', '5点4') + 0.05, { d: 0.25 });
   typeText(v54.sp, '5.4.9：4', T('t6', '5点4') + 0.1, 10, { cursor: false, sfx: false });
   fadeIn(v55.el, T('t6', '5点5') + 0.05, { d: 0.25 });
   typeText(v55.sp, '5.5.1：2', T('t6', '5点5') + 0.1, 10, { cursor: false, sfx: false });
   sfx('tick', T('t6', '5点4'), { g: 0.5 }); sfx('tick', T('t6', '5点5'), { g: 0.5 });
-  const br2 = path(ov, 'M950,332 L950,326 L1052,326 L1052,332', 'rule', { w: 3, arrow: false });
-  const br4 = path(ov, 'M1190,332 L1190,326 L1292,326 L1292,332', 'rule', { w: 3, arrow: false });
+  const br2 = path(ov, 'M950,338 L950,346 L1060,346 L1060,338', 'rule', { w: 3, arrow: false });
+  const br4 = path(ov, 'M1190,338 L1190,346 L1300,346 L1300,338', 'rule', { w: 3, arrow: false });
   drawIn(br2, T('t6', '5点5') + 0.4, 0.5);
   drawIn(br4, T('t6', '5点4') + 0.4, 0.5);
   hot(U[3], T('t6', '5点4') + 0.5, T('t6', '5点4') + 1.6);
   hot(U[1], T('t6', '5点5') + 0.5, T('t6', '5点5') + 1.6);
 
   // t7：手册只承诺「边界」
-  const gEdge = glossType({ x: 780, y: 496, w: 780, term: '边界', text: '长度 #t 只保证返回一个边界：这个位置上有值，紧挨着的下一个位置没有值。两个位置都算边界时，取哪一个都合规。' }, T('t7'), 7);
+  const gEdge = glossType({ x: 780, y: 484, w: 780, term: '边界', text: '长度 #t 只保证返回一个边界：这个位置上有值，紧挨着的下一个位置没有值。两个位置都算边界时，取哪一个都合规。' }, T('t7'), 7);
   sfx('blip', T('t7'), { g: 0.4 });
   // 整排都是「长度」这件事的对象
   hotAll([U[0], U[1], U[2], U[3], ghost], T('t7') + 0.3, T('t7') + 1.8);
@@ -252,11 +266,8 @@ scene('table', ({ root, s, c0 }) => {
   hotAll([U[1], U[3]], T('t9') + 2.9, T('t9') + 3.7);
   sfx('chime', T('t9', '2'), { g: 0.4 });
 
-  // t10-t11：镜头转回表 t 的存法
-  [uf, uBar, ...U, ghost, v54.el, v55.el, br2, br4, gEdge].forEach((e) => fadeOut(e, T('t10'), { d: 0.4 }));
-  // 两个版本各答一个，并排摆出来
-  fadeIn(v54.el, T('t10') + 0.4, { d: 0.3 });
-  fadeIn(v55.el, T('t10') + 0.8, { d: 0.3 });
+  // t10-t11：镜头转回表 t 的存法（v54/v55 持续留场到 t12，不再淡出又立刻淡入闪烁）
+  [uf, uBar, ...U, ghost, br2, br4, gEdge].forEach((e) => fadeOut(e, T('t10'), { d: 0.4 }));
   A.forEach((c, i) => to(c, T('t11') + i * 0.08, { backgroundColor: HL, duration: 0.4 }));
   hotAll(A, T('t11') + 0.2, T('t12') - 0.15);
   hot(FC, T('t11') + 0.45, T('t12') - 0.15);
@@ -315,7 +326,7 @@ scene('table', ({ root, s, c0 }) => {
   const t16 = T('t16', 'L table 点 c');
   /* 框底落在 690：哈希节点下面那一排（「待插入的键」芯片 614–670、它的标签 630–658）要整个收在框里，
      芯片原来探出框底 4px、标签离框底只有 8px。源码摘录带与术语注解跟着下移 24px，仍与框底隔 24px */
-  to(tf, t16, { width: 1680, height: 514, duration: 1.0, ease: 'power3.inOut' });
+  to(tf, t16, { width: 1680, height: 516, duration: 1.0, ease: 'power3.inOut' });
   to(tBar, t16, { width: 1680, duration: 1.0, ease: 'power3.inOut' });
   fadeIn(midRule, t16 + 0.5, { d: 0.5 });
   fadeIn(arrLbl, t16 + 0.55, { d: 0.4 });
@@ -343,8 +354,8 @@ scene('table', ({ root, s, c0 }) => {
   hotAll(A, T('t17') + 0.4, T('t17') + 2.4, { keep: true });
   fadeOut(tb.el, T('t18'), { d: 0.35 });
 
-  // t18：按下标直接找到
-  const arrowIdx = wire(ov, [340, 232], [340, 244], { color: 'navy', w: 3, arrow: true });
+  // t18：按下标直接找到（箭头居中指在 A[2] 下标 3 正上方）
+  const arrowIdx = wire(ov, [406, 200], [406, 234], { color: 'navy', w: 3, arrow: true });
   wireIn(arrowIdx, T('t18'), 0.4);
   sfx('blip', T('t18'), { g: 0.4 });
   hot(A[2], T('t18'), T('t18') + 1.1);
@@ -362,19 +373,19 @@ scene('table', ({ root, s, c0 }) => {
   fadeOut(gArr, T('t21') - 0.4, { d: 0.4 });
 
   // ═══ t20-t21：节点的样子 ═══════════════════════════════
-  const pows = plate(380, 356, 720, 64);
+  const pows = plate(380, 364, 680, 52);
   fadeIn(pows.el, T('t20'), { d: 0.25 });
   typeText(pows.sp, '1 · 2 · 4 · 8 · 16 · 32', T('t20') + 0.05, 8, { cursor: false, sfx: false });
   sfx('tick', T('t20'), { g: 0.5 });
   hot(nameNode.el, T('t20') + 1.4, T('t20') + 2.6);
   fadeOut(pows.el, T('t21') - 0.15, { d: 0.3 });
 
-  const anKey = txt(world, 420, 396, '键', 'lab navy');
-  const anVal = txt(world, 420, 468, '值', 'lab navy');
-  const anNext = txt(world, 420, 546, 'next 偏移', 'lab navy');
-  const lk1 = wire(ov, [430, 412], [230, 452], { color: 'navy', w: 1.5, arrow: true });
-  const lk2 = wire(ov, [430, 486], [292, 532], { color: 'navy', w: 1.5, arrow: true });
-  const lk3 = wire(ov, [430, 558], [278, 578], { color: 'navy', w: 1.5, arrow: true });
+  const anKey = txt(world, 434, 428, '键', 'lab navy');
+  const anVal = txt(world, 434, 498, '值', 'lab navy');
+  const anNext = txt(world, 434, 568, 'next 偏移', 'lab navy');
+  const lk1 = wire(ov, [422, 444], [322, 480], { color: 'navy', w: 2, arrow: true });
+  const lk2 = wire(ov, [422, 514], [340, 544], { color: 'navy', w: 2, arrow: true });
+  const lk3 = wire(ov, [422, 584], [274, 588], { color: 'navy', w: 2, arrow: true });
   const cbStruct = codeAt([
     [754, '    TValuefields;  /* fields for value */'],
     [755, '    lu_byte key_tt;  /* key type */'],
@@ -396,7 +407,7 @@ scene('table', ({ root, s, c0 }) => {
   const gMain = glossType({ x: 1150, y: 396, w: 610, term: '主位置', text: '一个键按哈希值算出来应该待的那个节点。查找总是从主位置出发，再沿链往后找。' }, T('t22', '主位置'), 9);
   sfx('blip', T('t22', '主位置'), { g: 0.4 });
   fadeOut(gHash, T('t21') - 0.3, { d: 0.35 });
-  const mainMark = path(ov, 'M152,404 L152,398 L358,398 L358,404', 'navy', { w: 3, arrow: false });
+  const mainMark = path(ov, 'M152,412 L152,406 L354,406 L354,412', 'navy', { w: 3, arrow: false });
   drawIn(mainMark, T('t22', '主位置') + 0.15, 0.4);
   hot(nameNode.el, T('t22') + 0.5, T('t22') + 2.6);
   fadeOut(mainMark, T('t23') - 0.2, { d: 0.3 });
@@ -442,18 +453,16 @@ scene('table', ({ root, s, c0 }) => {
   fadeOut(cbFlt.el, T('t26'), { d: 0.35 });
 
   // t26：于是落在同一个位置
-  const kA2 = txt(world, 1150, 250, '', 'tb-code');
-  const kB2 = txt(world, 1330, 250, '', 'tb-code');
-  const kP2 = plate(1136, 236, 380, 68);
+  const kP2 = plate(1136, 240, 380, 64);
   fadeIn(kP2.el, T('t26', '1') + 0.1, { d: 0.25 });
   typeText(kP2.sp, 't[1.0] = t[1]', T('t26', '1') + 0.15, 12, { cursor: false, sfx: false });
-  const lC = wire(ov, [1200, 292], [240, 326], { color: 'navy', w: 2, arrow: true });
-  const lD = wire(ov, [1380, 292], [250, 326], { color: 'navy', w: 2, arrow: true });
+  const lC = path(ov, 'M1210,306 Q720,348 200,336', 'navy', { w: 2, arrow: true });
+  const lD = path(ov, 'M1390,306 Q800,352 216,336', 'navy', { w: 2, arrow: true });
   wireIn(lC, T('t26', '1') + 0.5, 0.7);
   wireIn(lD, T('t26', '1') + 1.3, 0.7);
   sfx('blip', T('t26', '1'), { g: 0.45 });
   hot(A[0], T('t26', '1') + 0.5, T('t26', '1') + 2.4);
-  [kA2, kB2, lC, lD].forEach((e) => fadeOut(e, T('t27') - 0.15, { d: 0.3 }));
+  [lC, lD].forEach((e) => fadeOut(e, T('t27') - 0.15, { d: 0.3 }));
   fadeOut(kP2.el, T('t27') + 1.1, { d: 0.3 });
   fadeOut(gMain, T('t27') - 0.2, { d: 0.35 });
   [anKey, anVal, anNext, lk1, lk2, lk3].forEach((e) => fadeOut(e, T('t27') - 0.2, { d: 0.3 }));
@@ -470,7 +479,7 @@ scene('table', ({ root, s, c0 }) => {
   dim(arrLbl, T('t28'), Infinity, DIMT);
 
   // 算式栏：一块深蓝板，写着此刻的算式；换一条算式时整块换掉
-  const calc = h('div', 'abs tb-calc', world); px(calc, 380, 362, 820, 44);
+  const calc = h('div', 'abs tb-calc', world); px(calc, 380, 364, 820, 42);
   const calcSp = h('span', '', calc, '');
   const calcEv = [];
   const setCalc = (t, s) => calcEv.push([t, s]);
@@ -522,8 +531,8 @@ scene('table', ({ root, s, c0 }) => {
   hotAll(nodes.map((n) => n.el), T('t29', '8'), T('t29', '7') + 0.4);
   sfx('tick', T('t29', '8'), { g: 0.4 });
   // 除数 7：大字
-  const seven = plate(1240, 190, 220, 150);
-  seven.sp.style.fontSize = '120px';
+  const seven = plate(1240, 198, 220, 140);
+  seven.sp.style.fontSize = '112px';
   fadeIn(seven.el, T('t29') + 0.6, { d: 0.25 });
   typeText(seven.sp, '7', T('t29') + 0.65, 4, { cursor: false, sfx: false });
   fadeOut(seven.el, T('t30') + 0.2, { d: 0.3 });
@@ -560,9 +569,10 @@ scene('table', ({ root, s, c0 }) => {
   setCalc(T('t35'), '3 住在 3 号：主位置');
   hot(nodes[3].el, T('t35') + 0.3, T('t35') + 1.6);
 
-  // t36：空节点从表尾往前找 → 找到 7 号
+  // t36：空节点从表尾往前找 → 找到 7 号（箭头向上指入 7 号节点底边）
   const t36 = T('t36');
-  const scan = path(ov, 'M' + (NX + 7 * (NW + NG) + NW / 2) + ',600 L' + (NX + 7 * (NW + NG) + NW / 2) + ',648', 'navy', { w: 4, arrow: true });
+  const scanX = NX + 7 * (NW + NG) + NW / 2;
+  const scan = path(ov, 'M' + scanX + ',658 L' + scanX + ',610', 'navy', { w: 4, arrow: true });
   drawIn(scan, t36 - 0.2, 0.4);
   sfx('tick', t36, { g: 0.5 });
   putKey(nodes[7], 10, t36 + 1.4);
@@ -574,7 +584,8 @@ scene('table', ({ root, s, c0 }) => {
   const t37 = T('t37');
   setCalc(t37, '3 号的 next = 4');
   setNext(nodes[3], 4, t37 + 0.3);
-  const arc37 = wire(ov, [NX + 3 * (NW + NG) + 40, 600], [NX + 7 * (NW + NG) + 40, 600], { color: 'navy', w: 3, bend: 70, arrow: false });
+  const ARC_Y = NY + NH, ARC_B = 64;
+  const arc37 = wire(ov, [NX + 3 * (NW + NG) + 40, ARC_Y], [NX + 7 * (NW + NG) + 40, ARC_Y], { color: 'navy', w: 3, bend: ARC_B, arrow: false });
   drawIn(arc37, t37 + 0.4, 0.6);
   sfx('blip', t37 + 0.3, { g: 0.5 });
   hot(nodes[3].el, t37 + 0.4, t37 + 1.8);
@@ -584,8 +595,8 @@ scene('table', ({ root, s, c0 }) => {
   setCalc(t38, '查 10：3 号 → 7 号');
   const marker = svg('circle', { r: 22, fill: NAVY }, ov);
   const walkAt = (t, i, j, t0, t1) => {
-    const x1 = NX + i * (NW + NG) + 40, x2 = NX + j * (NW + NG) + 40, y = 600;
-    const cx = (x1 + x2) / 2, cy = y + 70;
+    const x1 = NX + i * (NW + NG) + 40, x2 = NX + j * (NW + NG) + 40, y = ARC_Y;
+    const cx = (x1 + x2) / 2, cy = y + ARC_B;
     const k = clamp((t - t0) / (t1 - t0), 0, 1), u = 1 - k;
     return [u * u * x1 + 2 * u * k * cx + k * k * x2, u * u * y + 2 * u * k * cy + k * k * y];
   };
@@ -620,7 +631,7 @@ scene('table', ({ root, s, c0 }) => {
   const t42 = T('t42');
   setCalc(t42, '0 号的 next = 6');
   setNext(nodes[0], 6, t42 + 0.2);
-  const arc42 = wire(ov, [NX + 0 * (NW + NG) + 40, 600], [NX + 6 * (NW + NG) + 40, 600], { color: 'navy', w: 3, bend: 70, arrow: false });
+  const arc42 = wire(ov, [NX + 0 * (NW + NG) + 40, ARC_Y], [NX + 6 * (NW + NG) + 40, ARC_Y], { color: 'navy', w: 3, bend: ARC_B, arrow: false });
   drawIn(arc42, t42 + 0.3, 0.6);
   sfx('blip', t42 + 0.2, { g: 0.5 });
   hot(nodes[0].el, t42 + 0.2, t42 + 1.4);
@@ -647,23 +658,23 @@ scene('table', ({ root, s, c0 }) => {
 
   const t45 = T('t45');
   setCalc(t45, '7 → 5 号');
-  // 7 从 6 号搬到 5 号：整块挪过去
+  // 7 从 6 号搬到 5 号：在 t45 准时起飞，到达 5 号（t45+0.55）才写入并收走芯片
   const chip = h('div', 'abs tb-cell solid', world);
-  px(chip, NX + 6 * (NW + NG) + 46, NY + 40, 110, 72);
+  px(chip, NX + 6 * (NW + NG) + 44, NY + 36, 104, 68);
   h('span', '', chip, '7');
-  fromTo(chip, t45 - 0.15, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 });
-  to(chip, t45 + 0.55, { x: (NX + 5 * (NW + NG) + 46) - (NX + 6 * (NW + NG) + 46), y: 0, duration: 0.55, ease: 'power2.inOut' });
+  fromTo(chip, t45 - 0.12, { autoAlpha: 0, x: 0, y: 0 }, { autoAlpha: 1, x: 0, y: 0, duration: 0.12 });
+  fromTo(chip, t45, { x: 0, y: 0 }, { x: -(NW + NG), y: 0, duration: 0.55, ease: 'power2.inOut', immediateRender: false });
   sfx('whoosh', t45, { g: 0.45 });
-  nodes[6].set(t45 - 0.15, { key: '' });      /* 键起飞前就把节点里的键名清掉：芯片从键名原来的位置飞出去，两个「7」叠着，键名会被盖得一字不剩 */
-  nodes[5].set(t45 + 0.58, { key: '7' });
-  fadeOnly(chip, t45 + 0.62, 0.2);
-  hot(nodes[5].el, t45 + 0.6, t45 + 2.0);
+  nodes[6].set(t45 - 0.12, { key: '' });
+  nodes[5].set(t45 + 0.55, { key: '7' });
+  fadeOnly(chip, t45 + 0.55, 0.18);
+  hot(nodes[5].el, t45 + 0.58, t45 + 2.0);
 
   const t46 = T('t46');
   setCalc(t46, '0 号的 next = 5');
   nodes[0].set(t46 + 0.2, { next: 'next 5' });
   fadeOut(arc42, t46 + 0.2, { d: 0.25 });
-  const arc46 = wire(ov, [NX + 0 * (NW + NG) + 40, 600], [NX + 5 * (NW + NG) + 40, 600], { color: 'navy', w: 3, bend: 70, arrow: false });
+  const arc46 = wire(ov, [NX + 0 * (NW + NG) + 40, ARC_Y], [NX + 5 * (NW + NG) + 40, ARC_Y], { color: 'navy', w: 3, bend: ARC_B, arrow: false });
   arc46.style.opacity = '0';
   fromTo(arc46, t46 + 0.3, { opacity: 0 }, { opacity: 1, duration: 0.4 });
   sfx('blip', t46 + 0.2, { g: 0.5 });
@@ -705,10 +716,10 @@ scene('table', ({ root, s, c0 }) => {
   hotAll(nodes.map((n) => n.el), t51 + 1.3, t51 + 2.1, { keep: true });
   // 这个键谁也没住下：它单独待着，数键的时候算它一份
   const x5 = h('div', 'abs tb-cell solid', world);
-  px(x5, NX + 5 * (NW + NG), 614, 92, 56);
+  px(x5, NX + 5 * (NW + NG), 618, 92, 54);
   h('span', '', x5, '5');
   fadeIn(x5, t51 + 1.0, { d: 0.3 });
-  const x5l = txt(world, NX + 5 * (NW + NG) + 112, 630, '待插入的键', 'lab navy');
+  const x5l = txt(world, NX + 5 * (NW + NG) + 112, 632, '待插入的键', 'lab navy');
   fadeIn(x5l, t51 + 1.2, { d: 0.3 });
 
   // t52：整张表要重新散列
@@ -716,9 +727,8 @@ scene('table', ({ root, s, c0 }) => {
   setCalc(t52, '整张表重新散列');
   const gRe = glossType({ x: 140, y: 724, w: 1240, term: '重新散列', text: '节点不够用时，把所有键重新数一遍，再按新的比例把一张表重新分成数组部分与哈希部分两份。' }, t52, 7);
   sfx('whoosh', t52, { g: 0.5 });
-  // 重新散列：八个键一个接一个退成背景。原先这里是「闪一下」——字色 0.12 秒掉到黑、再 0.12 秒跳回蓝，
-  // 同一个元素 0.3 秒内回到原值，正是闪烁。压淡是单调的：只退不回。
-  nodes.forEach((n, i) => dim(n.k, t52 + 0.3 + i * 0.13, Infinity, DIMT));
+  // 重新散列：八个键依次退淡；0 号键留到哈希部分，在 t59 恢复全不透明以便清晰高亮
+  nodes.forEach((n, i) => dim(n.k, t52 + 0.3 + i * 0.13, i === 0 ? T('t59') : Infinity, DIMT));
   fadeOut(gRe, T('t53') - 0.35, { d: 0.3 });
   nodes[0].set(t52, { next: '' });
   nodes[3].set(t52, { next: '' });
@@ -749,7 +759,7 @@ scene('table', ({ root, s, c0 }) => {
   A.forEach((c) => { fadeOut(c, t54 - 0.35, { d: 0.3 }); to(c._ix, t54 - 0.35, { opacity: 0, duration: 0.3 }); });
   to(arrLbl, t54 - 0.35, { opacity: 1, duration: 0.3 });
   const cand = [1, 2, 4, 8, 16, 32].map((v, i) => {
-    const c = cell(world, { x: 160 + i * 120, y: 244, w: 104, h: 76, text: String(v) });
+    const c = cell(world, { x: 160 + i * 120, y: CY, w: 104, h: CH, text: String(v) });
     fadeIn(c, t54 + i * 0.16, { d: 0.3 });
     return c;
   });
@@ -785,56 +795,54 @@ scene('table', ({ root, s, c0 }) => {
   cand.forEach((c) => fadeOut(c, t57 - 0.35, { d: 0.3 }));
   const arr16 = [], idx16 = [];
   for (let i = 0; i < 16; i++) {
-    const c = cell(world, { x: 160 + i * 100, y: 244, w: 92, h: 76, text: '', cls: 'tb-arr' });
-    const ix = h('span', 'tb-ix', c, String(i + 1));
+    const c = cell(world, { x: 160 + i * 100, y: CY, w: 92, h: CH, text: '' });
+    const ix = h('div', 'tb-ix', c, String(i + 1));
     ix.style.opacity = '0';
     fadeIn(c, t57, { d: 0.35 });
     arr16.push(c); idx16.push(ix);
   }
-  // 键从节点飞进数组
+  // 键从节点飞进数组：t0 起飞，t0+0.8 落地后才写入格子并收走芯片
   const MOVE = [[1, 1], [2, 2], [3, 3], [4, 4], [6, 6], [5, 7], [7, 10]];
   const landT = {};
   MOVE.forEach(([ni, key], i) => {
-    const sx = NX + ni * (NW + NG) + 40, sy = NY + 40;
-    const dx = 160 + (key - 1) * 100 + 6, dy = 240;
+    const sx = NX + ni * (NW + NG) + 44, sy = NY + 36;
+    const dx = 160 + (key - 1) * 100, dy = CY;
     const chip = h('div', 'abs tb-cell solid', world);
-    px(chip, sx, sy, 110, 72);
+    px(chip, sx, sy, 92, CH);
     h('span', '', chip, String(key));
     const t0 = t57 + 0.5 + i * 0.16;
-    /* 键起飞的那一刻就把节点里的键名清掉：芯片正是从键名原来的位置飞出去的，
-       两个同样的数字叠在一起，键名会被芯片盖得一字不剩 */
     nodes[ni].set(t0, { key: '' });
-    hot(nodes[ni].el, t0, t0 + 0.8);          /* 键在飞的这一段，源节点亮着 */
-    fromTo(chip, t0, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12 });
-    to(chip, t0 + 0.8, { x: dx - sx, y: dy - sy, duration: 0.8, ease: 'power2.inOut' });
-    to(chip, t0 + 0.88, { autoAlpha: 0, duration: 0.12 });
-    keyed(arr16[key - 1].firstChild).at(t0 + 1.0, { html: String(key) });   /* 芯片收干净了再把值写进格子 */
-    landT[key] = t0 + 1.0;
+    hot(nodes[ni].el, t0, t0 + 0.8);
+    fromTo(chip, t0, { autoAlpha: 0, x: 0, y: 0 }, { autoAlpha: 1, x: 0, y: 0, duration: 0.12 });
+    fromTo(chip, t0, { x: 0, y: 0 }, { x: dx - sx, y: dy - sy, duration: 0.8, ease: 'power2.inOut', immediateRender: false });
+    fadeOnly(chip, t0 + 0.8, 0.12);
+    keyed(arr16[key - 1].querySelector('.v')).at(t0 + 0.8, { html: String(key) });
+    landT[key] = t0 + 0.82;
     sfx('tick', t0 + 0.8, { g: 0.4 });
   });
-  // 新键 5：重新散列以后落进数组部分（它从 t51 起就单独待着）
+  // 新键 5：重新散列以后落进数组部分（单段确定性起飞 → 落地）
   {
-    const t0 = t57 + 2.2;
-    to(x5, t0 - 0.5, { x: 556 - (NX + 5 * (NW + NG)), y: 176 - 614, duration: 0.5, ease: 'power2.inOut' });
-    to(x5, t0, { y: 244 - 614, duration: 0.5, ease: 'power2.in' });
-    to(x5, t0 + 0.56, { autoAlpha: 0, duration: 0.12 });
-    keyed(arr16[4].firstChild).at(t0 + 0.56, { html: '5' });
-    landT[5] = t0 + 0.56;
+    const t0 = t57 + 2.0;
+    fromTo(x5, t0 - 0.5, { x: 0, y: 0 }, { x: 560 - (NX + 5 * (NW + NG)), y: CY - 618, duration: 0.75, ease: 'power2.inOut', immediateRender: false });
+    fadeOnly(x5, t0 + 0.25, 0.14);
+    keyed(arr16[4].querySelector('.v')).at(t0 + 0.25, { html: '5' });
+    landT[5] = t0 + 0.28;
     fadeOut(x5l, t0 - 0.6, { d: 0.3 });
-    sfx('tick', t0 + 0.5, { g: 0.4 });
+    sfx('tick', t0 + 0.25, { g: 0.4 });
   }
   // 搬进来的 8 个键所在的格子一起亮起来：1 到 7 与 10
-  hotAll([1, 2, 3, 4, 5, 6, 7, 10].map((k) => arr16[k - 1]), t57 + 3.0, t57 + 4.0);
+  hotAll([1, 2, 3, 4, 5, 6, 7, 10].map((k) => arr16[k - 1]), t57 + 2.8, t57 + 3.9);
 
   // t58：16 格里有 8 个键
   const t58 = T('t58');
-  // 格子的序号：值搬进去的时候才出现；空着的格子等整排摆好（t58）再补上号
   for (let k = 1; k <= 16; k++) {
     const t = landT[k] != null ? landT[k] : t58 + (k % 8) * 0.06;
     fromTo(idx16[k - 1], t, { opacity: 0 }, { opacity: 1, duration: 0.3 });
   }
   setCalc(t58, '16 格里有 8 个键');
-  const cntLbl = plate(1000, 180, 400, 58);
+  // 放在 arrLbl 同行右侧，彻底清开顶部标题条 tBar（144..186）与下方格顶下标（238..266）
+  const cntLbl = plate(1320, 192, 420, 38);
+  cntLbl.sp.style.fontSize = '28px';
   fadeIn(cntLbl.el, t58 + 0.1, { d: 0.25 });
   typeText(cntLbl.sp, '8 个键 / 16 格', t58 + 0.15, 10, { cursor: false, sfx: false });
 
@@ -848,16 +856,16 @@ scene('table', ({ root, s, c0 }) => {
   });
   hot(nodes[0].el, t59 + 0.9, t59 + 2.4);
 
-  // t60：数组部分从 1 开始，0 进不去
+  // t60：数组部分从 1 开始，0 进不去（只点亮真正有值的 8 格：1..7 与 10，并在 t61 结束）
   const t60 = T('t60');
   setCalc(t60, '数组下标从 1 开始：0 进不去');
-  const brRange = path(ov, 'M160,326 L160,336 L1560,336 L1560,326', 'navy', { w: 3, arrow: false });
+  const brRange = path(ov, 'M160,336 L160,346 L1752,346 L1752,336', 'navy', { w: 3, arrow: false });
   drawIn(brRange, t60, 0.5);
-  // 从 1 开始的一排格子依次点亮
-  for (let i = 0; i < 8; i++) hot(arr16[i], t60 + 0.2 + i * 0.14, Infinity);
+  [0, 1, 2, 3, 4, 5, 6, 9].forEach((idx, k) => hot(arr16[idx], t60 + 0.2 + k * 0.12, T('t61') - 0.15));
+  hot(nodes[0].el, T('t60', '0') - 0.1, T('t61') - 0.15);
   fadeOut(brRange, T('t64'), { d: 0.3 });
 
-  // ═══ t61-t63：字符串键落在哪个节点 ═══════════════════════
+  // ═══ t61-t63：字符串键落在哪个节点（放入 tf 下半右侧空白区，彻底消除 1420×330 空白空洞） ═══
   const t61 = T('t61');
   setCalc(t61, '字符串键：看哈希值');
   const cbStr = codeAt([
@@ -869,6 +877,17 @@ scene('table', ({ root, s, c0 }) => {
   band(cbStr, 1, t61 + 0.4, t61 + 1.6);
   band(cbStr, 2, t61 + 1.6, T('t62') + 0.2);
   fadeOut(cbX.el, t57 - 0.35, { d: 0.3 });   /* 搬键之前源码带先退场：16 格这一排要看得清 */
+
+  const shKey = slab3d(world, { x: 420, y: 444, w: 180, h: 60, d: 12, theme: 'lav', text: '"name"', size: 30 });
+  const shFn = slab3d(world, { x: 670, y: 444, w: 460, h: 60, d: 12, theme: 'white', text: 'luaS_hash(str, l, seed)', size: 28 });
+  const shOut = slab3d(world, { x: 1200, y: 444, w: 280, h: 60, d: 12, theme: 'navy', text: '哈希值 → 节点', size: 28 });
+  const shW1 = wire(ov, [614, 474], [666, 474], { color: 'navy', w: 2.5 });
+  const shW2 = wire(ov, [1144, 474], [1196, 474], { color: 'navy', w: 2.5 });
+  fadeIn(shKey.el, t61 + 0.15, { d: 0.3 });
+  wireIn(shW1, t61 + 0.45, 0.35);
+  fadeIn(shFn.el, t61 + 0.65, { d: 0.3 });
+  wireIn(shW2, t61 + 1.2, 0.35);
+  fadeIn(shOut.el, t61 + 1.45, { d: 0.3 });
 
   const t62 = T('t62');
   setCalc(t62, '种子 = 内存地址 + 时间');
@@ -883,34 +902,47 @@ scene('table', ({ root, s, c0 }) => {
   band(cbSeed, 3, t62 + 1.7, T('t63') + 0.2);
   fadeOut(cbStr.el, t62 - 0.7, { d: 0.3 });
 
-  // t63：同一个字符串键，两次运行可能落在不同的节点
+  const sdAddr = slab3d(world, { x: 420, y: 562, w: 290, h: 58, d: 12, theme: 'sheet', text: '栈变量地址 &buff', size: 28 });
+  const sdPlus = txt(world, 732, 574, '+', 'lab navy');
+  const sdTime = slab3d(world, { x: 774, y: 562, w: 290, h: 58, d: 12, theme: 'sheet', text: '启动时间 time()', size: 28 });
+  const sdSeed = slab3d(world, { x: 1134, y: 562, w: 230, h: 58, d: 12, theme: 'lav', text: 'g->seed', size: 30 });
+  const sdW1 = wire(ov, [1078, 591], [1130, 591], { color: 'navy', w: 2.5 });
+  const sdW2 = path(ov, 'M1220,556 L1220,530 L980,530 L980,510', 'navy', { w: 2.5 });
+  fadeIn(sdAddr.el, t62 + 0.2, { d: 0.3 });
+  fadeIn(sdPlus, t62 + 0.65, { d: 0.25 });
+  fadeIn(sdTime.el, t62 + 0.85, { d: 0.3 });
+  wireIn(sdW1, t62 + 1.45, 0.35);
+  fadeIn(sdSeed.el, t62 + 1.65, { d: 0.3 });
+  wireIn(sdW2, t62 + 2.05, 0.45);
+
+  // t63：同一个字符串键，两次运行可能落在不同的节点（放在 tf 下半右侧 y: 446..608）
   const t63 = T('t63');
   setCalc(t63, '同一个键，两次运行位置不同');
   fadeOut(cbSeed.el, t63 - 0.6, { d: 0.3 });
+  [shKey.el, shFn.el, shOut.el, shW1, shW2, sdAddr.el, sdPlus, sdTime.el, sdSeed.el, sdW1, sdW2].forEach((e) => fadeOut(e, t63 - 0.35, { d: 0.28 }));
   const miniRow = (y, pos, label, d) => {
     const parts = [];
-    const g = txt(world, 280, y + 8, label, 'lab navy');
+    const g = txt(world, 416, y + 10, label, 'lab navy');
     fadeIn(g, d, { d: 0.3 });
     parts.push(g);
     for (let i = 0; i < 8; i++) {
-      const b = cell(world, { x: 460 + i * 84, y, w: 76, h: 48, text: '', cls: 'solid' });
+      const b = cell(world, { x: 536 + i * 84, y, w: 76, h: 52, text: '', cls: 'solid' });
       fadeIn(b, d + i * 0.04, { d: 0.25 });
       parts.push(b);
     }
-    // 「name」在 28px 下宽 67px：整行格子从 60 加宽到 76、间距从 70 改 84（22px 是全片最小的字）
-    const k = cell(world, { x: 460 + pos * 84, y, w: 76, h: 48, text: 'name' });
+    const k = cell(world, { x: 536 + pos * 84, y, w: 76, h: 52, text: 'name' });
     k.style.fontSize = '28px';
     fadeIn(k, d + 0.5, { d: 0.25 });
     parts.push(k);
     return parts;
   };
-  const row1 = miniRow(700, 2, '第 1 次', t63);
-  const row2 = miniRow(790, 5, '第 2 次', t63 + 1.3);
-  const seedLbl = plate(1150, 600, 400, 66);
-  fadeIn(seedLbl.el, t63 + 2.6, { d: 0.25 });
-  typeText(seedLbl.sp, '两次运行：种子不同', t63 + 2.65, 10, { cursor: false, sfx: false });
+  const row1 = miniRow(448, 2, '第 1 次', t63);
+  const row2 = miniRow(540, 5, '第 2 次', t63 + 1.2);
+  const seedLbl = plate(1260, 488, 440, 64);
+  fadeIn(seedLbl.el, t63 + 2.2, { d: 0.25 });
+  typeText(seedLbl.sp, '两次运行：种子不同', t63 + 2.25, 10, { cursor: false, sfx: false });
 
-  // ═══ t64-t72：5.5 改了数组部分的存法 ═════════════════════
+  // ═══ t64-t72：5.5 改了数组部分的存法（斜二测 3D 字节体块 + 无重叠对照布局） ═════
   const t64 = T('t64');
   setCalc(t64, '5.5 改了数组部分的存法');
   [...row1, ...row2, seedLbl.el].forEach((e) => fadeOut(e, t64, { d: 0.3 }));
@@ -922,43 +954,57 @@ scene('table', ({ root, s, c0 }) => {
   to(nodes[0].ix, t64 + 0.2, { opacity: 0, duration: 0.4 });
   fadeOut(cntLbl.el, t64, { d: 0.3 });
 
-  // 一条内存条：分段画，段里的字节数用 SVG 文字
-  const mkBar = (x, y, w, segs, t) => {
+  // 3D 斜二测字节条：每段 [dx, w, text, baseTheme, litTheme]；SVG 文字用 fill 属性控制颜色
+  const mkBar = (x, y, segs, t) => {
     const g = svg('g', { opacity: 0 }, ov);
-    svg('rect', { x: x, y: y, width: w, height: 58, fill: '#FFFFFF', stroke: '#000080', 'stroke-width': 2 }, g);
-    const txts = [], rects = [];
-    segs.forEach((s, i) => {
-      if (i > 0) svg('line', { x1: x + s[0], y1: y, x2: x + s[0], y2: y + 58, stroke: '#000080', 'stroke-width': 2 }, g);
-      const r = svg('rect', { x: x + s[0] + 2, y: y + 2, width: s[1] - 4, height: 54, fill: '#FFFFFF', stroke: '#000080', 'stroke-width': 2, opacity: 0 }, g);
-      rects.push(r);
-      if (s[2]) {
-        const tx = svg('text', { x: x + s[0] + s[1] / 2, y: y + 39, 'font-size': 32, 'font-family': 'Mono, Sans SC', 'text-anchor': 'middle', style: 'color:#000080' }, g);
-        tx.textContent = s[2];
-        txts.push(tx);
+    const items = segs.map(([sx, sw, label, baseTh, litTh]) => {
+      const th0 = OBOX_THEMES[baseTh] || OBOX_THEMES.white;
+      const th1 = OBOX_THEMES[litTh || 'navy'] || OBOX_THEMES.navy;
+      const bx = obox(g, x + sx, y, sw, 56, 12, th0, { sw: 1.8 });
+      let tx = null;
+      if (label) {
+        tx = svg('text', {
+          x: x + sx + sw / 2, y: y + 38,
+          'font-size': 28, 'font-family': 'Mono, Sans SC', 'font-weight': 500,
+          'text-anchor': 'middle', fill: th0.text,
+        }, g);
+        tx.textContent = label;
       }
+      return { bx, tx, th0, th1, on: null };
     });
     fromTo(g, t, { opacity: 0 }, { opacity: 1, duration: 0.4 });
-    return { g, txts, rects };
+    return { g, items };
   };
-  // 点亮一段：底色与字色同帧切换（不用补间 —— 底色由白变深蓝、字色由深蓝变白同时走 0.25 秒，
-  // 中点两者是同一个灰蓝，那 0.1 秒里数字等于消失）。状态只由 t 决定，正放倒放一致。
   const SEGS = [];
-  const lightSeg = (bar, i, t) => { SEGS.push([bar.rects[i], bar.txts[i] || null, t]); };
+  const lightSeg = (bar, i, t) => {
+    const it = bar.items[i];
+    if (!it) return;
+    let rec = SEGS.find((s) => s.it === it);
+    if (!rec) { rec = { it, times: [] }; SEGS.push(rec); }
+    rec.times.push(t);
+  };
   F((t) => {
-    for (const [r, tx, t0] of SEGS) {
-      const on = t >= t0;
-      const rf = on ? NAVY : '#FFFFFF', ro = on ? '1' : '0';
-      if (r.style.fill !== rf) r.style.fill = rf;
-      if (r.style.opacity !== ro) r.style.opacity = ro;
-      if (tx) { const tf = on ? '#FFFFFF' : ''; if (tx.style.fill !== tf) tx.style.fill = tf; }
+    for (const rec of SEGS) {
+      const on = rec.times.some((t0) => t >= t0);
+      if (on !== rec.it.on) {
+        rec.it.on = on;
+        const th = on ? rec.it.th1 : rec.it.th0;
+        rec.it.bx.setTheme(th);
+        if (rec.it.tx) rec.it.tx.setAttribute('fill', th.text);
+      }
     }
   });
 
-  // t65：5.4 的数组，每格是一个 16 字节的 TValue
+  // t65：5.4 的数组，每格是一个 16 字节的 TValue（上区 y: 214..346，右侧预留给 16,384 字节大板）
   const t65 = T('t65');
   setCalc(t65, '5.4 的数组：每格 16 字节');
-  const barA = mkBar(160, 240, 1600, [[0, 800, '8'], [800, 100, '1'], [900, 700, '7']], t65);
-  const legA = plate(160, 300, 1080, 58);
+  const barA = mkBar(160, 224, [
+    [0, 500, '值 8B', 'navy', 'navy'],
+    [514, 72, '1B', 'lav', 'navy'],
+    [600, 430, '对齐空隙 7B', 'hollow', 'navy'],
+  ], t65);
+  const legA = plate(160, 294, 960, 52);
+  legA.sp.style.fontSize = '30px';
   fadeIn(legA.el, t65 + 0.2, { d: 0.25 });
   keyed(legA.sp).at(t65 + 0.25, { html: '5.4.9：值 8 · 标签 1 · 对齐 7 = 16 字节/格' });
   const cbTv = codeAt([
@@ -977,11 +1023,16 @@ scene('table', ({ root, s, c0 }) => {
   lightSeg(barA, 2, t66);
   sfx('blip', t66, { g: 0.4 });
 
-  // t67：5.5.1 把它拆开
+  // t67：5.5.1 把它拆开（下区 y: 452..578，与中栏 calc 364..406 及右侧大板 1230..1760 零碰撞）
   const t67 = T('t67');
   setCalc(t67, '5.5.1：值与标签分开');
-  const barB = mkBar(160, 440, 900, [[0, 800, '8'], [800, 6, ''], [806, 94, '1']], t67);
-  const legB = plate(160, 506, 1080, 58);
+  const barB = mkBar(160, 452, [
+    [0, 500, '值 8B', 'sheet', 'navy'],
+    [514, 58, '4B', 'soft', 'cobalt'],
+    [586, 72, '1B', 'lav', 'navy'],
+  ], t67);
+  const legB = plate(160, 522, 960, 52);
+  legB.sp.style.fontSize = '30px';
   fadeIn(legB.el, t67 + 0.2, { d: 0.25 });
   keyed(legB.sp).at(t67 + 0.25, { html: '5.5.1：值 8 · 标签 1 = 9 字节/格' });
   const cbLay = codeAt([
@@ -1007,10 +1058,11 @@ scene('table', ({ root, s, c0 }) => {
   const t69 = T('t69');
   setCalc(t69, '中间夹一个 4 字节的长度提示');
   lightSeg(barB, 1, t69);
-  const hintLbl = plate(1080, 430, 620, 60);
+  const hintLbl = plate(846, 452, 360, 56);
+  hintLbl.sp.style.fontSize = '28px';
   fadeIn(hintLbl.el, t69 + 0.1, { d: 0.25 });
-  typeText(hintLbl.sp, '长度提示 4 字节（整表一个）', t69 + 0.15, 12, { cursor: false, sfx: false });
-  const hintLead = wire(ov, [966, 470], [1076, 470], { color: 'navy', w: 2, arrow: true });
+  typeText(hintLbl.sp, '4B 长度提示（整表 1 个）', t69 + 0.15, 12, { cursor: false, sfx: false });
+  const hintLead = path(ov, 'M703,444 L703,426 L1026,426 L1026,448', 'navy', { w: 2.5 });
   wireIn(hintLead, t69 + 0.3, 0.5);
   const cbHint = codeAt([
     [119, '/*'],
@@ -1024,30 +1076,30 @@ scene('table', ({ root, s, c0 }) => {
   band(cbHint, 2, t69 + 1.6, T('t70') + 0.2);
   fadeOut(cbLay.el, t69 - 0.5, { d: 0.3 });
 
-  // t70-t71：两个版本各要多少字节
+  // t70-t71：两个版本各要多少字节（右栏 x: 1230..1760，彻底清开 legA / legB / calc / hintLbl）
   const t70 = T('t70');
-  // 「16 字节/格」：把这条内存条剩下的两段也点亮，整条变成一整块 16 字节
   lightSeg(barA, 0, t70 + 1.9);
   lightSeg(barA, 1, t70 + 1.9);
   sfx('tick', t70 + 1.9, { g: 0.35 });
   setCalc(t70, '16 × 1024 = 16384');
   keyed(legA.sp).at(t70, { html: '5.4.9：16 字节/格 × 1024 格 =' });
-  const totA = plate(1260, 300, 480, 58);
+  const totA = plate(1230, 294, 530, 52);
+  totA.sp.style.fontSize = '34px';
   fadeIn(totA.el, t70, { d: 0.25 });
   countTo(totA.sp, 0, 16384, t70, 3.0, (v) => Math.round(v).toLocaleString('en-US') + ' 字节');
-  // 数字滚完，答案换一块大板
-  const bigA = plate(1180, 292, 560, 132);
-  bigA.sp.style.fontSize = '80px';
+  const bigA = plate(1230, 220, 530, 126);
+  bigA.sp.style.fontSize = '72px';
   fadeIn(bigA.el, t70 + 3.2, { d: 0.2 });
   typeText(bigA.sp, '16,384 字节', t70 + 3.25, 12, { cursor: false, sfx: false });
   fadeOut(totA.el, t70 + 3.2, { d: 0.2 });
   const t71 = T('t71');
   keyed(legB.sp).at(t71, { html: '5.5.1：9 字节/格 × 1024 格 + 4 =' });
-  const totB = plate(1260, 506, 480, 58);
+  const totB = plate(1230, 522, 530, 52);
+  totB.sp.style.fontSize = '34px';
   fadeIn(totB.el, t71, { d: 0.25 });
   countTo(totB.sp, 0, 9220, t71, 1.7, (v) => Math.round(v).toLocaleString('en-US') + ' 字节');
-  const bigB = plate(1180, 500, 560, 130);
-  bigB.sp.style.fontSize = '80px';
+  const bigB = plate(1230, 448, 530, 126);
+  bigB.sp.style.fontSize = '72px';
   fadeIn(bigB.el, t71 + 1.8, { d: 0.2 });
   typeText(bigB.sp, '9,220 字节', t71 + 1.85, 12, { cursor: false, sfx: false });
   fadeOut(totB.el, t71 + 1.8, { d: 0.2 });
@@ -1059,7 +1111,6 @@ scene('table', ({ root, s, c0 }) => {
   setCalc(t72, '1024 × 9 = 9216');
   lightSeg(barB, 1, t72);
   sfx('blip', t72, { g: 0.45 });
-  // 宏定义那一行：长度提示就长这样
   band(cbHint, 4, t72 + 1.7, T('t73') + 0.2);
   setCalc(t72 + 3.3, '9216 + 4 = 9220');
 
@@ -1074,32 +1125,27 @@ scene('table', ({ root, s, c0 }) => {
   fadeOut(hintLbl.el, t73, { d: 0.3 }); fadeOut(hintLead, t73, { d: 0.3 });
   fadeOut(cbHint.el, t73, { d: 0.35 });
   to(hashLbl, t73, { autoAlpha: 1, duration: 0.3 });
-  const hashEmpty = txt(world, 280, 372, '', 'lab navy');
+  const hashEmpty = txt(world, 280, 370, '', 'lab navy');
   typeText(hashEmpty, '（空）', t73 + 0.3, 8, { cursor: false, sfx: false });
-  const brU = path(ov, 'M160,326 L160,336 L552,336 L552,326', 'navy', { w: 3, arrow: false });
+  const brU = path(ov, 'M160,336 L160,344 L552,344 L552,336', 'navy', { w: 3, arrow: false });
   drawIn(brU, t73 + 0.3, 0.5);
   const U2 = [1, 2, 3, 4].map((i) => {
-    const c = cell(world, { x: 160 + (i - 1) * 100, y: 244, w: 92, h: 76, text: i === 3 ? '' : String(i), cls: i === 3 ? 'empty' : '' });
-    const ix = h('span', 'tb-ix', c, String(i));
+    const c = cell(world, { x: 160 + (i - 1) * 100, y: CY, w: 92, h: CH, text: i === 3 ? '' : String(i), cls: i === 3 ? 'empty' : '' });
+    const ix = h('div', 'tb-ix', c, String(i));
     ix.style.opacity = '0';
     fadeIn(c, t73 + 0.2 + i * 0.12, { d: 0.35 });
     fromTo(ix, t73 + 0.2 + i * 0.12, { opacity: 0 }, { opacity: 1, duration: 0.35 });
     return { c, ix };
   });
-  // u 的数组部分：4 格
   hotAll(U2.map((u) => u.c), t73 + 1.4, t73 + 2.6);
   const t74 = T('t74');
   setCalc(t74, '两个版本的数组部分都是 4 格');
-  const u4Lbl = plate(620, 236, 560, 66);
+  const u4Lbl = plate(620, 268, 540, 62);
   fadeIn(u4Lbl.el, t74 + 0.3, { d: 0.25 });
   typeText(u4Lbl.sp, '5.4.9 与 5.5.1：都是 4 格', t74 + 0.35, 10, { cursor: false, sfx: false });
-  // 说到「都是」：4 格整排一起点亮
   const t74b = T('t74', '都是');
   hotAll(U2.map((u) => u.c), t74b, t74b + 0.9);
   sfx('tick', t74b, { g: 0.35 });
-  // 同一个元素上叠多条 x 补间时，GSAP 倒着渲染会把最早那条补间的起点最后写进去，
-  // 「顺着播到这里」与「直接跳到这里」的画面就不一样了。这类扫描标记的位置改成由 t 直接算出：
-  // 每段移动的起点取那一刻标记真正在的位置，段与段首尾相接。
   const xSeq = (el, moves) => {
     moves.sort((a, b) => a[0] - b[0]);
     const M = [];
@@ -1116,7 +1162,7 @@ scene('table', ({ root, s, c0 }) => {
     for (const [t, tx, d] of moves) M.push({ t, to: tx, d, from: posAt(t) });
     F((t) => { const v = 'translateX(' + posAt(t).toFixed(2) + 'px)'; if (el.style.transform !== v) el.style.transform = v; });
   };
-  const scanU = h('div', 'abs tb-cell solid', world); px(scanU, 160, 326, 92, 36);
+  const scanU = h('div', 'abs tb-cell solid', world); px(scanU, 160, 336, 92, 22);
   h('span', '', scanU, '');
   fadeIn(scanU, t74 + 0.3, { d: 0.2 });
   const t75 = T('t75');
@@ -1125,7 +1171,7 @@ scene('table', ({ root, s, c0 }) => {
   fadeOut(scanU, t75 + 0.9, { d: 0.3 });
   hot(U2[2].c, t75, t75 + 1.2);
 
-  // t76-t77：5.4 从数组末尾找起
+  // t76-t77：5.4 从数组末尾找起（scanMark 基座落在 U2[3] x=460，全程严格在 SAFE.l=120 内）
   const t76 = T('t76');
   setCalc(t76, '5.4：从数组末尾找起');
   const cb54 = codeAt([
@@ -1136,14 +1182,14 @@ scene('table', ({ root, s, c0 }) => {
   codeIn(cb54, t76, 0.12);
   band(cb54, 2, t76 + 0.4, t76 + 1.8);
   band(cb54, 2, t76 + 1.8, T('t77') + 0.2);
-  const scanMark = h('div', 'abs tb-cell solid', world); px(scanMark, 0, 326, 92, 36);
+  const scanMark = h('div', 'abs tb-cell solid', world); px(scanMark, 460, 336, 92, 22);
   h('span', '', scanMark, '');
   fadeIn(scanMark, t76 + 0.2, { d: 0.3 });
   const t77 = T('t77');
   setCalc(t77, '第 4 格有值，后面没有 → 长度 4');
-  const brAns4 = path(ov, 'M460,326 L460,336 L552,336 L552,326', 'navy', { w: 3, arrow: false });
+  const brAns4 = path(ov, 'M460,336 L460,344 L552,344 L552,336', 'navy', { w: 3, arrow: false });
   drawIn(brAns4, t77, 0.4);
-  const ans4 = plate(455, 420, 200, 66);
+  const ans4 = plate(455, 424, 200, 64);
   fadeIn(ans4.el, t77, { d: 0.25 });
   typeText(ans4.sp, '4', t77 + 0.05, 6, { cursor: false, sfx: false });
   hot(U2[3].c, t77 + 0.2, t77 + 1.4);
@@ -1163,24 +1209,23 @@ scene('table', ({ root, s, c0 }) => {
   band(cb55, 1, t78 + 1.8, T('t79') + 0.2);
   band(cb55, 4, T('t79') + 0.2, T('t80') + 0.2);
   fadeOut(cb54.el, t78 - 0.7, { d: 0.3 });
-  const hintBox = cell(world, { x: 700, y: 420, w: 150, h: 56, text: '提示 2', cls: 'empty' });
+  const hintBox = cell(world, { x: 700, y: 424, w: 150, h: 56, text: '提示 2', cls: 'empty' });
   fadeIn(hintBox, t78 + 0.3, { d: 0.3 });
   const t79 = T('t79');
   setCalc(t79, '扩到 4 格那一刻，提示被设成一半');
-  keyed(hintBox.firstChild).at(t79, { html: '提示 2' });
+  keyed(hintBox.querySelector('.v')).at(t79, { html: '提示 2' });
   hot(hintBox, t79 + 0.2, t79 + 1.4);
   const t80 = T('t80');
   setCalc(t80, '第 2 格有值，第 3 格空着 → 长度 2');
-  xSeq(scanMark, [[t76 + 0.2, 536, 0.4], [t78 + 0.4, 260, 0.6], [t80 + 0.3, 360, 0.5]]);
-  const brAns2 = path(ov, 'M260,326 L260,336 L352,336 L352,326', 'navy', { w: 3, arrow: false });
+  // 从 U2[3]（460）出发 → t78 移到 U2[1]（260，偏移 -200）→ t80 探到 U2[2]（360，偏移 -100）
+  xSeq(scanMark, [[t78 + 0.4, -200, 0.6], [t80 + 0.3, -100, 0.5]]);
+  const brAns2 = path(ov, 'M260,336 L260,344 L352,344 L352,336', 'navy', { w: 3, arrow: false });
   drawIn(brAns2, t80 + 0.6, 0.4);
-  const ans2 = plate(255, 420, 200, 66);
+  const ans2 = plate(255, 424, 200, 64);
   fadeIn(ans2.el, t80 + 0.6, { d: 0.25 });
   typeText(ans2.sp, '2', t80 + 0.65, 6, { cursor: false, sfx: false });
-  // 第 2 格有值：从这里一直亮到答案说完
   const tAns = T('t80', '答');
   hot(U2[1].c, t80 + 0.8, tAns + 1.5);
-  // 说到「答」：长度里的 1、2 两格与空着的第 3 格一起亮，长度提示也亮——提示说 2
   hotAll([U2[0].c, U2[2].c], tAns, tAns + 1.5);
   hot(hintBox, tAns, tAns + 1.5);
   sfx('chime', tAns, { g: 0.4 });
@@ -1191,43 +1236,43 @@ scene('table', ({ root, s, c0 }) => {
   // t81-t82：容量不等于长度
   const t81 = T('t81');
   setCalc(t81, '数组的容量 ≠ 表的长度');
-  const capLbl = plate(620, 300, 380, 60);
+  const capLbl = plate(1200, 268, 340, 62);
   fadeIn(capLbl.el, t81, { d: 0.25 });
   typeText(capLbl.sp, '容量 4 格', t81 + 0.05, 8, { cursor: false, sfx: false });
   const t82 = T('t82');
   setCalc(t82, 'table.create 预留 8 格，长度仍是 0');
-  U2.forEach((u, i) => { fadeOut(u.c, t82, { d: 0.3 }); to(u.ix, t82, { opacity: 0, duration: 0.3 }); });
+  U2.forEach((u) => { fadeOut(u.c, t82, { d: 0.3 }); to(u.ix, t82, { opacity: 0, duration: 0.3 }); });
   fadeOut(capLbl.el, t82, { d: 0.3 });
   fadeOut(hintBox, t82, { d: 0.3 });
   fadeOut(hashEmpty, t82, { d: 0.3 });
   fadeOut(brU, t82, { d: 0.3 });
+  fadeOut(brAns2, t82, { d: 0.3 });
   fadeOut(u4Lbl.el, t82, { d: 0.3 });
   fadeOut(ans2.el, t82, { d: 0.3 });
   const cap8 = [];
   for (let i = 0; i < 8; i++) {
-    const c = cell(world, { x: 160 + i * 100, y: 244, w: 92, h: 76, text: '', cls: 'empty' });
+    const c = cell(world, { x: 160 + i * 100, y: CY, w: 92, h: CH, text: '', cls: 'empty' });
     fadeIn(c, t82 + 0.1 + i * 0.05, { d: 0.3 });
     cap8.push(c);
   }
-  // 预留的 8 格整排摆出来。窗口从最后一格完全不透明之后起（格子的淡入到 t82+0.75 才结束）：
-  // 宿主累计不透明度不到 BARGATE 时条不亮，窗口早了条只会晚亮几帧。
   hotAll(cap8, t82 + 0.8, t82 + 1.3, { keep: true });
-  const lenLbl = plate(1000, 270, 420, 66);
+  const lenLbl = plate(1000, 268, 420, 62);
   fadeIn(lenLbl.el, t82 + 0.9, { d: 0.25 });
   typeText(lenLbl.sp, '容量 8 格 · 长度 0', t82 + 0.95, 10, { cursor: false, sfx: false });
 
-  // ═══ t83-t84：默认行为可以被改写 ════════════════════════
+  // ═══ t83-t84：默认行为可以被改写（mtLead 在 calc 左侧，彻底清开算式栏；同帧硬切描边态） ═══
   const t83 = T('t83');
   fadeOut(cb55.el, t83 - 0.3, { d: 0.3 });
   setCalc(t83, '读、写、求长度：默认行为');
-  const mt = plate(400, 440, 320, 76);
+  const mt = plate(160, 444, 280, 74);
+  mt.el.style.border = '2px solid ' + NAVY;
   fadeIn(mt.el, t83 + 0.2, { d: 0.3 });
   typeText(mt.sp, '元表', t83 + 0.25, 8, { cursor: false, sfx: false });
-  const mtLead = wire(ov, [495, 440], [495, 336], { color: 'navy', w: 2, arrow: true });
+  const mtLead = wire(ov, [260, 442], [260, 338], { color: 'navy', w: 3, arrow: true });
   wireIn(mtLead, t83 + 0.5, 0.6);
-  // 读、写、求长度：三个默认行为一块一块摆出来，元表可以改写它们
   const ops = [['读', 0.3], ['写', 0.95], ['#t', 1.6]].map(([label, dt], i) => {
-    const p = plate(760 + i * 260, 440, 240, 80);
+    const p = plate(520 + i * 270, 444, 240, 74);
+    p.el.style.border = '2px solid ' + NAVY;
     p.sp.textContent = label;
     fadeIn(p.el, t83 + dt, { d: 0.2 });
     sfx('tick', t83 + dt, { g: 0.35 });
@@ -1235,13 +1280,20 @@ scene('table', ({ root, s, c0 }) => {
   });
   const t84 = T('t84');
   setCalc(t84, '程序可以改写它们');
-  // 「改写」两个字说出来的时候，箭头才变红
   const t84b = T('t84', '改写');
-  to(mtLead, t84b, { stroke: RED, duration: 0.4 });
-  to(mt.el, t84b, { backgroundColor: '#FFFFFF', duration: 0.3 });
-  to(mt.sp, t84b, { color: NAVY, duration: 0.3 });
-  // 被改写的就是这三个默认行为：它们和元表一起退成描边，红箭头留下
-  ops.forEach((p) => { to(p.el, t84b, { backgroundColor: '#FFFFFF', duration: 0.3 }); to(p.sp, t84b, { color: NAVY, duration: 0.3 }); });
+  const mtCards = [mt, ...ops];
+  let mtSwapped = null;
+  F((t) => {
+    const on = t >= t84b;
+    if (on === mtSwapped) return;
+    mtSwapped = on;
+    mtLead.setAttribute('stroke', on ? RED : NAVY);
+    mtLead.setAttribute('marker-end', `url(#ah${ov._seq}-${on ? 'red' : 'navy'})`);
+    mtCards.forEach((p) => {
+      p.el.style.backgroundColor = on ? '#FFFFFF' : NAVY;
+      p.sp.style.color = on ? NAVY : '#FFFFFF';
+    });
+  });
   sfx('blip', t84, { g: 0.5 });
 
 });

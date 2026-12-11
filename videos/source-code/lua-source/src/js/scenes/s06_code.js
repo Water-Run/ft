@@ -31,12 +31,21 @@ scene('code', ({ root, s, c0 }) => {
     const sp = h('span', '', e); sp.style.position = 'relative'; sp.textContent = t;
     return e;
   };
+  // 给值格/框加纯平涂斜二测 3D 顶面与右侧面（正面留给元素自身底色与高亮条，零阴影零渐变）
+  const add3d = (el, w, hh, d = 10, theme = 'navy', sw = 1.6) => {
+    const sv = svg('svg', { width: w, height: hh, viewBox: `0 0 ${w} ${hh}`, style: 'position:absolute;left:-2px;top:-2px;overflow:visible;pointer-events:none' }, el);
+    el.insertBefore(sv, el.firstChild);
+    const bx = obox(sv, 0, 0, w, hh, d, theme, { sw });
+    bx.frontEl.style.display = 'none';
+    el._box3d = bx;
+    return bx;
+  };
   // 指令列表的一行：pc、行号、助记符、操作数、注释
-  const row = (x, y, it) => {
+  const row = (x, y, it, rh = 36, fs = 28) => {
     const e = h('div', 'abs', world); px(e, x, y);
-    e.style.font = '400 30px "Mono", "Sans SC"';
+    e.style.font = '400 ' + fs + 'px "Mono", "Sans SC"';
     e.style.whiteSpace = 'pre';
-    e.style.lineHeight = '32px';      // 行高等于行距（RH=32）：深蓝带正好 32px，压不到上一行的字
+    e.style.lineHeight = rh + 'px';
     e.style.width = '640px';          // 行带等宽：深蓝带面积够，不靠文字长短
     const a = h('span', '', e); a.style.position = 'relative';
     a.textContent = it.pc + '  [' + it.line + ']  ' + it.op + (it.args ? ' ' + it.args : '');
@@ -119,27 +128,35 @@ scene('code', ({ root, s, c0 }) => {
   hudFile(tC1, 'lobject.h');
   hudFile(tOp, 'lopcodes.h');
 
-  // ═══ 主画面：32 位指令的位条 ═══════════════════════════
-  const BX = 140, BP = 50, BW = 48, BY = 230, BH = 58;
+  // ═══ 主画面：32 位指令的位条（五段分色 + 字段间隙 + 斜二测 3D 体块）═══
+  // 位序：左高右低（bit 31 .. 0），按 C(8) | B(8) | k(1) | A(8) | Op(7) 留 16px 字段间隙，
+  // 宽 32×48 + 4×16 = 1600px，总深 d=10（dx=8.66），每个字段独立成块，一眼看清 32 位解剖结构。
+  const BX = 140, BP = 48, BW = 48, BY = 230, BH = 58, FGAP = 16, BD = 10;
+  const fieldGap = (i) => (i >= 25 ? 4 : i >= 17 ? 3 : i >= 16 ? 2 : i >= 8 ? 1 : 0) * FGAP;
+  const bitX = (i) => i * BP + fieldGap(i);
   const barSvg = svg('svg', { width: 1600, height: BH, viewBox: '0 0 1600 ' + BH, style: 'display:block;overflow:visible' }, world);
   barSvg.style.position = 'absolute'; px(barSvg, BX, BY);
+  const bitsLayer = svg('g', {}, barSvg);
+  const textLayer = svg('g', {}, barSvg);
   const bits = [], bstate = [], bin = [];
   const BIN = '00000011000000010000000000100010';
   const bitOf = (i) => 31 - i;
   const FIELD = (i) => { const b = bitOf(i); return b <= 6 ? 'op' : b <= 14 ? 'A' : b === 15 ? 'k' : b <= 23 ? 'B' : 'C'; };
+  const FIELD_THEME = { op: 'navy', A: 'cobalt', k: 'ink', B: 'slate', C: 'periw' };
   const g4 = (i) => (i >= 24 ? 0 : i >= 16 ? 1 : i >= 8 ? 2 : 3);       // 32 格分四组
   const g25 = (i) => (i <= 6 ? 0 : i <= 12 ? 1 : i <= 18 ? 2 : 3);       // 其余 25 位分四组
   for (let i = 0; i < 32; i++) {
-    const r = svg('rect', { x: i * BP, y: 0, width: BW, height: BH, fill: '#F8F8F8', stroke: '#CCCCCC', 'stroke-width': 2 }, barSvg);
-    bits.push(r); bstate.push('');
-    const tx = svg('text', { x: i * BP + BW / 2, y: BH / 2 + 11, 'text-anchor': 'middle', 'font-family': 'Mono, sans-serif', 'font-size': 30, fill: INK, opacity: 0 }, barSvg);
+    const x = bitX(i);
+    const bx = obox(bitsLayer, x, 0, BW, BH, BD, 'soft', { sw: 1.5 });
+    bits.push(bx); bstate.push('');
+    const tx = svg('text', { x: x + BW / 2, y: BH / 2 + 11, 'text-anchor': 'middle', 'font-family': 'Mono, sans-serif', 'font-size': 30, fill: INK, opacity: 0 }, textLayer);
     tx.textContent = BIN[i];
     bin.push(tx);
-    fromTo(r, tC1 + g4(i) * 0.9, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' });
+    fromTo(bx.g, tC1 + g4(i) * 0.9, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' });
     fromTo(tx, tOpen + g4(i) * 0.5, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: 'none' });
     to(tx, t40 - 0.2, { opacity: 0, duration: 0.4, ease: 'power2.in' });
   }
-  // 字段状态表：cur = 此刻正在讲（实心深蓝），done = 已经讲过（浅紫）
+  // 字段状态表：cur = 此刻正在讲（按五字段配色亮起），done = 已经讲过（浅紫 lav）
   const MAPS = [
     [tABC,  { op: 'cur',  A: 'done', k: 'done', B: 'done', C: 'done' }],
     [tA,    { op: 'cur',  A: 'cur',  k: 'done', B: 'done', C: 'done' }],
@@ -168,13 +185,13 @@ scene('code', ({ root, s, c0 }) => {
     if (t < t40) return 'done';
     return 'none';
   };
-  const FILLS = { none: ['#F8F8F8', '#CCCCCC'], cur: [NAVY, NAVY], done: [PAST, NAVY] };
+  const bitTheme = (i, st) => (st === 'cur' ? FIELD_THEME[FIELD(i)] : st === 'done' ? 'lav' : 'soft');
 
-  // 字段标签：位置随分段变，文字随讲解变
+  // 字段标签：位置随分段变，文字随讲解变（t40 起随位条一并彻底退场，不留残影）
   const LW = { op: 280, A: 200, k: 180, B: 200, C: 200, Bx: 340, sJ: 340 };
   const L = {};
   ['op', 'A', 'k', 'B', 'C', 'Bx', 'sJ'].forEach((key) => {
-    const e = h('div', 'abs', world); px(e, 0, 312, LW[key]);
+    const e = h('div', 'abs', world); px(e, 0, 300, LW[key]);
     e.style.font = '400 30px/1.2 "Inter", "Sans SC"';
     e.style.textAlign = 'center';
     e.style.color = DIM;
@@ -182,17 +199,17 @@ scene('code', ({ root, s, c0 }) => {
     const sp = h('span', '', e); sp.style.position = 'relative';
     L[key] = { el: e, sp, w: LW[key] };
   });
-  const center = { op: 1564, A: 1189, k: 964, B: 739, C: 339, Bx: 564, sJ: 764 };
+  const center = { op: 1572, A: 1196, k: 964, B: 732, C: 332, Bx: 564, sJ: 764 };
   const TEXT = { op: '操作码 Op · 7 位', A: 'A · 8 位', k: 'k · 1 位', B: 'B · 8 位', C: 'C · 8 位', Bx: 'Bx', sJ: 'sJ' };
   Object.keys(TEXT).forEach((k) => { L[k].sp.textContent = TEXT[k]; });
   keyed(L.Bx.sp).at(tMerge, { html: 'Bx = k + B + C' }).at(tBx17, { html: 'Bx · 17 位' });
   keyed(L.sJ.sp).at(tSJ, { html: 'sJ · 25 位' });
   const SPAN = {
-    op: [[tOp, Infinity]],
-    A: [[tABC, tISJ], [tReg, Infinity]],
-    k: [[tABC, tABx], [tReg, Infinity]],
-    B: [[tABC, tABx], [tReg, Infinity]],
-    C: [[tABC, tABx], [tReg, Infinity]],
+    op: [[tOp, t40]],
+    A: [[tABC, tISJ], [tReg, t40]],
+    k: [[tABC, tABx], [tReg, t40]],
+    B: [[tABC, tABx], [tReg, t40]],
+    C: [[tABC, tABx], [tReg, t40]],
     Bx: [[tABx, tISJ]],
     sJ: [[tISJ, tReg]],
   };
@@ -207,7 +224,7 @@ scene('code', ({ root, s, c0 }) => {
     for (const [a, b] of (SPAN[key] || [])) o = Math.max(o, ramp(t, a, b === Infinity ? null : b));
     return o;
   };
-  const barDim = (t) => (t < t40 ? 1 : DIMT);   // 讲到位条以外时，位条退成参考图
+  const barDim = (t) => (t < t40 ? 1 : Math.max(0, 1 - (t - t40) / 0.35));   // t40 起随位条一起淡出到 0
   const segAt = (t) => (t < tABx ? 'iABC' : (t < tISJ ? 'iABx' : (t < tReg ? 'isJ' : 'iABC')));
   const SEGPOS = { iABC: ['op', 'A', 'k', 'B', 'C'], iABx: ['op', 'A', 'Bx'], isJ: ['op', 'sJ'] };
   const REP = { op: 28, A: 20, k: 16, B: 12, C: 4, Bx: 8, sJ: 8 };   // 每个字段取一格代表
@@ -216,17 +233,18 @@ scene('code', ({ root, s, c0 }) => {
       const st = stateAt(i, t);
       if (bstate[i] !== st) {
         bstate[i] = st;
-        bits[i].setAttribute('fill', FILLS[st][0]);
-        bits[i].setAttribute('stroke', FILLS[st][1]);
-        bin[i].setAttribute('fill', st === 'cur' ? PAGE : st === 'done' ? NAVY : INK);
+        const thName = bitTheme(i, st);
+        bits[i].setTheme(thName);
+        bin[i].setAttribute('fill', st === 'none' ? INK : (OBOX_THEMES[thName].text || PAGE));
       }
     }
     const alive = SEGPOS[segAt(t)], dim = barDim(t);
     for (const key in L) {
       const el = L[key].el;
       const o = (alive.indexOf(key) >= 0 ? spanOp(key, t) : 0) * dim;
-      if (el.style.opacity !== String(o)) el.style.opacity = String(o);
-      if (o > 0) {
+      const os = o < 0.002 ? '0' : o.toFixed(3);
+      if (el.style.opacity !== os) el.style.opacity = os;
+      if (o > 0.002) {
         const left = Math.round(center[key] - L[key].w / 2);
         if (el.style.left !== left + 'px') el.style.left = left + 'px';
         const c = stateAt(REP[key], t) === 'cur' ? NAVY : DIM;
@@ -243,27 +261,28 @@ scene('code', ({ root, s, c0 }) => {
   barWin(L.Bx.el, [[tBx17 - 1.2, tISJ]]);
   barWin(L.sJ.el, [[tS25, t85a]]);
 
-  // 十六进制：八个深蓝字牌，一个一个写出来
+  // 十六进制：八个 3D 斜二测深蓝字牌，一个一个写出来
   const HEX = '03010022';
   const hexSvg = svg('svg', { width: 888, height: 64, viewBox: '0 0 888 64', style: 'display:block;overflow:visible' }, world);
   hexSvg.style.position = 'absolute'; px(hexSvg, 140, 152);
   const hx = [];
   for (let k = 0; k < 8; k++) {
-    const r = svg('rect', { x: k * 112, y: 0, width: 104, height: 64, fill: NAVY, stroke: NAVY, 'stroke-width': 2, opacity: 0 }, hexSvg);
-    const tx = svg('text', { x: k * 112 + 52, y: 45, 'text-anchor': 'middle', 'font-family': 'Mono, sans-serif', 'font-size': 40, fill: PAGE, opacity: 0 }, hexSvg);
+    const bx = obox(hexSvg, k * 112, 0, 102, 62, 8, 'navy', { sw: 1.6 });
+    bx.g.setAttribute('opacity', '0');
+    const tx = svg('text', { x: k * 112 + 51, y: 44, 'text-anchor': 'middle', 'font-family': 'Mono, sans-serif', 'font-size': 40, fill: PAGE, opacity: 0 }, hexSvg);
     tx.textContent = HEX[k];
-    hx.push({ r, tx, k });
+    hx.push({ bx, tx, k });
   }
   F((t) => {
     for (const g of hx) {
       const tIn = tHex + g.k * 0.3;
       const o = t >= tIn ? Math.min(1, (t - tIn) / 0.2) : 0;
       const isPast = g.k >= 6 && t >= tOpHex;          // 最低两位就是操作码
-      const fill = isPast ? PAST : NAVY, tcol = isPast ? NAVY : PAGE;
+      const th = isPast ? 'lav' : 'navy', tcol = isPast ? NAVY : PAGE;
       const fo = t >= t40 ? Math.max(0, 1 - (t - t40) / 0.35) : 1;
       const op = (o * fo).toFixed(3);
-      if (g._o !== op) { g._o = op; g.r.setAttribute('opacity', op); g.tx.setAttribute('opacity', op); }
-      if (g._f !== fill) { g._f = fill; g.r.setAttribute('fill', fill); g.tx.setAttribute('fill', tcol); }
+      if (g._o !== op) { g._o = op; g.bx.g.setAttribute('opacity', op); g.tx.setAttribute('opacity', op); }
+      if (g._f !== th) { g._f = th; g.bx.setTheme(th); g.tx.setAttribute('fill', tcol); }
     }
   });
   const hexTag = mono(1050, 172, '第 7 条指令', { size: 28, color: DIM });
@@ -271,42 +290,41 @@ scene('code', ({ root, s, c0 }) => {
   fadeOut(hexTag, tOp, { d: 0.3 });
 
   // 其余 25 位：先是一整块，讲到格式时才拆开
-  const rest = mono(704, 304, '25 位', { size: 30, color: DIM, w: 120, center: true });
+  const rest = mono(704, 300, '25 位', { size: 30, color: DIM, w: 120, center: true });
   fadeIn(rest, t25, { d: 0.3 });
   fadeOut(rest, tABC - 0.65, { d: 0.3 });
   // Bx 与 sJ 各是什么
-  const bxNote = note(424, 356, '常量表下标', { w: 280, size: 28 });
+  const bxNote = note(424, 358, '常量表下标', { w: 280, size: 28 });
   fadeIn(bxNote, tKx, { d: 0.35 });
   fadeOut(bxNote, tISJ, { d: 0.3 });
-  const sjNote = note(624, 356, '跳转偏移量', { w: 280, size: 28 });
+  const sjNote = note(624, 358, '跳转偏移量', { w: 280, size: 28 });
   fadeIn(sjNote, tSJ, { d: 0.35 });
   fadeOut(sjNote, tReg, { d: 0.3 });
 
-  // ═══ 值牌：字段解出来的值 ═══════════════════════════════
-  // 值牌下移 8px、高度收 8px（底边不变）：位段标签的下缘（y=348）不再被压住
-  const cOp1 = chip(1300, 352, 220, 52, '0x22', tOpHex);
-  const cOp2 = chip(1530, 352, 220, 52, '= 34', tOpDec);
-  const cA = chip(1069, 352, 220, 52, 'A = 0', tAVal);
-  const cK = chip(844, 352, 220, 52, 'k = 0', tKVal);
-  const cB = chip(619, 352, 220, 52, 'B = 1', tBVal);
-  const cC = chip(229, 352, 220, 52, 'C = 3', tCVal);
+  // ═══ 值牌：字段解出来的值（y=358 距上方 L.* 底 336 留 22px；底 406 距下方 luac 表头 430 留 24px；横向间距 ≥20px）═══
+  const cOp1 = chip(1356, 358, 196, 48, '0x22', tOpHex);
+  const cOp2 = chip(1572, 358, 200, 48, '= 34', tOpDec);
+  const cA = chip(1098, 358, 196, 48, 'A = 0', tAVal);
+  const cK = chip(866, 358, 196, 48, 'k = 0', tKVal);
+  const cB = chip(634, 358, 196, 48, 'B = 1', tBVal);
+  const cC = chip(234, 358, 196, 48, 'C = 3', tCVal);
   keyed(cOp1.firstChild).at(tOpAdd, { html: '34' });
   keyed(cOp2.firstChild).at(tOpAdd, { html: '= ADD' });
   past(cOp1, tAVal); past(cOp2, tAVal);
   past(cA, tKVal); past(cK, tBVal); past(cB, tCVal);
   [cOp1, cOp2, cA, cK, cB, cC].forEach((e) => fadeOut(e, tABx, { d: 0.3 }));
   // iABx：k、B、C 三块并成一个
-  const subC = chip(229, 352, 220, 52, 'C · 8 位', tABx + 1.2);
-  const subB = chip(619, 352, 220, 52, 'B · 8 位', tABx + 1.2);
-  const subK = chip(844, 352, 220, 52, 'k · 1 位', tABx + 1.2);
+  const subC = chip(234, 358, 196, 48, 'C · 8 位', tABx + 1.2);
+  const subB = chip(634, 358, 196, 48, 'B · 8 位', tABx + 1.2);
+  const subK = chip(866, 358, 196, 48, 'k · 1 位', tABx + 1.2);
   [subC, subB, subK].forEach((e) => fadeOut(e, tMerge, { d: 0.3 }));
 
   // ═══ 指令列表（右边一列）════════════════════════════════
-  const LX = 1150, LY = 454, RH = 32;
-  const listing = (code, t0, head) => {
-    const hd = mono(LX, LY - 42, head, { size: 28, color: DIM, w: 640 });
+  const LX = 1150, LY = 466, RH = 36;
+  const listing = (code, t0, head, rh = RH) => {
+    const hd = mono(LX, LY - 36, head, { size: 28, color: DIM, w: 640 });
     fadeIn(hd, t0, { d: 0.3 });
-    const rows = code.map((it, i) => row(LX, LY + i * RH, it));
+    const rows = code.map((it, i) => row(LX, LY + i * rh, it, rh, rh <= 32 ? 28 : 30));
     rows.forEach((e, i) => fadeIn(e, t0 + 0.1 + i * 0.1, { d: 0.25 }));
     return { hd, rows };
   };
@@ -318,69 +336,66 @@ scene('code', ({ root, s, c0 }) => {
   const V40 = DATA.add.listings['4.0.1'][0].code;
   const V50 = DATA.add.listings['5.0.3'][0].code;
   const V55 = DATA.add.listings['5.5.1'][0].code;
-  const lA1 = listing(A1, tC1, 'c06_compile.lua · luac -l');
+  const lA1 = listing(A1, tC1, 'c06_compile.lua · luac -l', 32);
   // 第 3 句：一条条指令依次亮起
   lA1.rows.forEach((e, i) => { if (i !== 6) barWin(e, [[tByte + 0.2 + (i < 6 ? i : i - 1) * 0.3, tByte + 2.9]]); });
   barWin(lA1.rows[6], [[tC1 + 1.35, tOpen], [tOpAdd, tABx], [tReg + 0.9, tC20]]);
   lA1.rows.forEach((e, i) => { if (i !== 6) to(e, tOp, { opacity: DIMT, duration: 0.35 }); });
   to(lA1.rows[6], tRowC, { color: NAVY, duration: 0.3 });
 
-  // ═══ 底部：源码摘录（每块换的时候先退走，不叠字）════════
-  const SX = 130, SY = 778;   // 源码摘录整块上移 12px：最长的五行块底 962 → 950
-  const srcBlock = (x, y, w, lines, t0, lh, rowT) => {
-    const c = code(world, { x, y, w, lines: lines.map((t) => [null, t]), kind: 'c', size: 30, ln: false });
-    c.el.style.lineHeight = lh || '1.08';
+  // ═══ 底部：源码摘录（每块换的时候先退走，不叠字；全部用定宽空格替代原始 \t）════════
+  const SX = 130, SY = 804;
+  const srcBlock = (x, y, w, lines, t0, lh, rowT, fs = 28) => {
+    const c = code(world, { x, y, w, lines: lines.map((t) => [null, t]), kind: 'c', size: fs, ln: false });
+    c.el.style.lineHeight = lh || '1.12';
     c.el.style.padding = '5px 0';
     fromTo(c.el, t0, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' });
     c.rows.forEach((r, i) => fadeIn(r, rowT ? rowT[i] : t0 + 0.12 + i * 0.06, { d: 0.25 }));
     return c;
   };
-  // 源码块退场要留够时间：条与文字在退场那一帧同帧换回深色，之后整块淡出。
-  // 淡出太短（0.25 秒）时，「块已透明 = 合成色回到白底」会在三帧内追上「白字」的旧值，
-  // 看着像整行闪了一下。淡出拉长到 0.45 秒：退场在下一块出现前正好收干净，合成色也不再回头。
   const dropSrc = (c, t) => to(c.el, t, { autoAlpha: 0, duration: 0.45 });
   const SRC = [
     { t: tC1, lines: ['typedef l_uint32 Instruction;'] },
-    { t: tOp, lines: ['#define SIZE_OP\t\t7', '#define POS_OP\t\t0'], bands: { 0: [[tOp + 1.5, tABC - 0.45]] } },
+    { t: tOp, lines: ['#define SIZE_OP  7', '#define POS_OP   0'], bands: { 0: [[tOp + 1.5, tABC - 0.45]] } },
     { t: tABC, lines: ['enum OpMode {iABC, ivABC, iABx, iAsBx, iAx, isJ};'] },
     // 讲到 k 时把取 k 的那行也摆出来：k 就是 POS_k 处的 1 位
     { t: tA, rowT: [tA + 0.12, tA + 0.18, tA + 0.24, tK + 0.4],
-      lines: ['#define SIZE_A\t\t8', '#define POS_A\t\t(POS_OP + SIZE_OP)', '#define POS_k\t\t(POS_A + SIZE_A)', '#define GETARG_k(i)\tgetarg(i, POS_k, 1)'],
+      lines: ['#define SIZE_A       8', '#define POS_A        (POS_OP + SIZE_OP)', '#define POS_k        (POS_A + SIZE_A)', '#define GETARG_k(i)  getarg(i, POS_k, 1)'],
       bands: { 0: [[tA + 0.3, tA + 1.5]], 1: [[tA + 1.5, tK]], 3: [[tK + 0.4, tB - 0.45]] } },
-    { t: tB, lines: ['#define SIZE_B\t\t8', '#define SIZE_C\t\t8', '#define POS_B\t\t(POS_k + 1)', '#define POS_C\t\t(POS_B + SIZE_B)'] },
-    { t: tOpen, bands: { 0: [[tOpHex, tOpAdd]], 1: [[tOpAdd, tKVal - 0.45]] },
+    { t: tB, lines: ['#define SIZE_B  8', '#define SIZE_C  8', '#define POS_B   (POS_k + 1)', '#define POS_C   (POS_B + SIZE_B)'] },
+    { t: tOpen, bands: { 0: [[tOpHex, tOpDec]], 1: [[tOpDec, tOpAdd - 0.45]] },
       lines: [
-        '#define GET_OPCODE(i)\t(cast(OpCode, ((i)>>POS_OP) & MASK1(SIZE_OP,0)))',
-        '#define getarg(i,pos,size)\t(cast_int(((i)>>(pos)) & MASK1(size,0)))',
-        '#define GETARG_A(i)\tgetarg(i, POS_A, SIZE_A)',
-        '#define GETARG_k(i)\tgetarg(i, POS_k, 1)',
+        '#define GET_OPCODE(i)       (cast(OpCode, ((i)>>POS_OP) & MASK1(SIZE_OP,0)))',
+        '#define getarg(i,pos,size)  (cast_int(((i)>>(pos)) & MASK1(size,0)))',
+        '#define GETARG_A(i)         getarg(i, POS_A, SIZE_A)',
+        '#define GETARG_k(i)         getarg(i, POS_k, 1)',
       ] },
     { t: tOpAdd, bands: { 3: [[tOpAdd + 1.2, tKVal - 0.45]] },
       lines: [
-        '#define GET_OPCODE(i)\t(cast(OpCode, ((i)>>POS_OP) & MASK1(SIZE_OP,0)))',
-        '#define GETARG_A(i)\tgetarg(i, POS_A, SIZE_A)',
-        '#define GETARG_k(i)\tgetarg(i, POS_k, 1)',
-        'OP_ADD,/*\tA B C\tR[A] := R[B] + R[C]\t\t\t\t*/',
+        '#define GET_OPCODE(i)  (cast(OpCode, ((i)>>POS_OP) & MASK1(SIZE_OP,0)))',
+        '#define GETARG_A(i)    getarg(i, POS_A, SIZE_A)',
+        '#define GETARG_k(i)    getarg(i, POS_k, 1)',
+        'OP_ADD,  /* A B C   R[A] := R[B] + R[C] */',
       ] },
-    { t: tKVal, bands: { 1: [[tBVal, tCVal]], 3: [[tCVal, tRow - 0.45]] },
+    { t: tKVal, y: 782, w: 1000, lh: '1.08', bands: { 1: [[tBVal, tCVal]], 3: [[tCVal, tRow - 0.45]] },
       lines: [
-        '#define GETARG_A(i)\tgetarg(i, POS_A, SIZE_A)',
+        '#define GETARG_A(i)  getarg(i, POS_A, SIZE_A)',
         '#define GETARG_B(i)  \\',
-        '\tcheck_exp(checkopm(i, iABC), getarg(i, POS_B, SIZE_B))',
+        '  check_exp(checkopm(i, iABC), getarg(i, POS_B, SIZE_B))',
         '#define GETARG_C(i)  \\',
-        '\tcheck_exp(checkopm(i, iABC), getarg(i, POS_C, SIZE_C))',
+        '  check_exp(checkopm(i, iABC), getarg(i, POS_C, SIZE_C))',
       ] },
-    { t: tRow, bands: { 0: [[tRow, tABx - 0.45]] }, lines: ['OP_ADD,/*\tA B C\tR[A] := R[B] + R[C]\t\t\t\t*/'] },
+    { t: tRow, bands: { 0: [[tRow, tABx - 0.45]] }, lines: ['OP_ADD,  /* A B C   R[A] := R[B] + R[C] */'] },
     { t: tABx, bands: { 0: [[tMerge, tBx17]], 1: [[tBx17, tKx - 0.45]] },
-      lines: ['#define SIZE_Bx\t(SIZE_C + SIZE_B + 1)', '#define POS_Bx\tPOS_k'] },
+      lines: ['#define SIZE_Bx  (SIZE_C + SIZE_B + 1)', '#define POS_Bx   POS_k'] },
     { t: tKx, bands: { 2: [[tKx + 1.0, tISJ - 0.45]] },
-      lines: ['#define SIZE_Bx\t(SIZE_C + SIZE_B + 1)', '#define POS_Bx\tPOS_k', 'OP_LOADK,/*\tA Bx\tR[A] := K[Bx]\t\t\t\t\t*/'] },
+      lines: ['#define SIZE_Bx   (SIZE_C + SIZE_B + 1)', '#define POS_Bx    POS_k', 'OP_LOADK,  /* A Bx   R[A] := K[Bx] */'] },
     { t: tISJ, bands: { 0: [[tS25 + 1.4, tS25 + 2.5]], 2: [[tS25 + 2.5, t85a - 0.45]] },
-      lines: ['#define SIZE_sJ\t(SIZE_Bx + SIZE_A)', '#define POS_sJ\tPOS_A', 'OP_JMP,/*\tsJ\tpc += sJ\t\t\t\t\t*/'] },
+      lines: ['#define SIZE_sJ  (SIZE_Bx + SIZE_A)', '#define POS_sJ   POS_A', 'OP_JMP,  /* sJ     pc += sJ */'] },
     { t: t85a, drop: tRegA - 0.45, bands: { 0: [[t85 + 0.9, tRegA - 0.45]] },
-      lines: ['#define NUM_OPCODES\t((int)(OP_EXTRAARG) + 1)'] },
-    { t: tFlow + 2.6, drop: t50 - 0.85, lines: ['OP_ADD,/*\tA B C\tR[A] := R[B] + R[C]\t\t\t\t*/'] },
-    { t: tSkip, bands: { 1: [[tSkip + 0.9, tFall - 0.45]] },
+      lines: ['#define NUM_OPCODES  ((int)(OP_EXTRAARG) + 1)'] },
+    { t: tFlow + 2.6, drop: t50 - 0.85, lines: ['OP_ADD,  /* A B C   R[A] := R[B] + R[C] */'] },
+    { t: tSkip, y: 778, lh: '1.08', bands: { 1: [[tSkip + 0.9, tFall - 0.45]] },
       lines: [
         '#define op_arith_aux(L,v1,v2,iop,fop) {  \\',
         '  if (ttisinteger(v1) && ttisinteger(v2)) {  \\',
@@ -388,7 +403,7 @@ scene('code', ({ root, s, c0 }) => {
         '    lua_Integer i1 = ivalue(v1); lua_Integer i2 = ivalue(v2);  \\',
         '    pc++; setivalue(s2v(ra), iop(L, i1, i2));  \\',
       ] },
-    { t: tFall, drop: tNote - 0.1, bands: { 0: [[tFall + 1.0, tNote - 0.1]] },
+    { t: tFall, y: 778, lh: '1.08', drop: tNote - 0.1, bands: { 0: [[tFall + 1.0, tNote - 0.1]] },
       lines: [
         '      vmcase(OP_MMBIN) {',
         '        StkId ra = RA(i);',
@@ -397,7 +412,7 @@ scene('code', ({ root, s, c0 }) => {
         '        TMS tm = (TMS)GETARG_C(i);',
       ] },
   ];
-  const srcs = SRC.map((o) => srcBlock(SX, SY, 1620, o.lines, o.t, undefined, o.rowT));
+  const srcs = SRC.map((o) => srcBlock(SX, o.y != null ? o.y : SY, o.w || 1620, o.lines, o.t, o.lh, o.rowT));
   SRC.forEach((o, i) => {
     const d = o.drop != null ? o.drop : (i + 1 < SRC.length ? SRC[i + 1].t - 0.45 : null);
     if (d != null) dropSrc(srcs[i], d);
@@ -422,7 +437,7 @@ scene('code', ({ root, s, c0 }) => {
   fromTo(gridSvg, t85a, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: 'power2.out' });
   const gAdd = note(150, 498, 'ADD', { w: 120, size: 28, color: NAVY });
   fadeIn(gAdd, t85, { d: 0.3 });
-  const gRange = note(300, 638, '操作码 0 … 84', { w: 320, size: 28 });
+  const gRange = note(300, 650, '操作码 0 … 84', { w: 320, size: 28 });
   fadeIn(gRange, t85 + 0.4, { d: 0.3 });
   F((t) => {
     for (const g of gcell) {
@@ -438,14 +453,24 @@ scene('code', ({ root, s, c0 }) => {
 
   // ═══ 第 18–20 句：操作数就是寄存器 ═════════════════════
   const RX = 150, RY = 500, RCW = 170, RCH = 64;
-  const regCells = [0, 1, 2, 3].map((i) => cell(world, { x: RX + i * 190, y: RY, w: RCW, h: RCH, text: 'R' + i + ' = ' + [1, 2, 3, 6][i], cls: 'solid' }));
+  const regCells = [0, 1, 2, 3].map((i) => {
+    const c = cell(world, { x: RX + i * 190, y: RY, w: RCW, h: RCH, text: 'R' + i + ' = ' + [1, 2, 3, 6][i], cls: 'solid' });
+    add3d(c, RCW, RCH, 10, 'navy');
+    return c;
+  });
   regCells.forEach((e, i) => fadeIn(e, tRegA + i * 0.08, { d: 0.3 }));
-  const regEq = chip(RX, 440, 420, 56, 'R[0] = R[1] + R[3]', tFlow, 34);
+  const regEq = chip(RX, 414, 420, 54, 'R[0] = R[1] + R[3]', tFlow, 34);
   past(regCells[2], tFlow);
+  F((t) => {
+    const t2 = t >= tFlow ? 'lav' : 'navy';
+    if (regCells[2]._th3d !== t2) { regCells[2]._th3d = t2; regCells[2]._box3d.setTheme(t2); }
+    const t13 = t >= tFlow23 ? 'lav' : 'navy';
+    if (regCells[1]._th3d !== t13) { regCells[1]._th3d = t13; regCells[1]._box3d.setTheme(t13); regCells[3]._box3d.setTheme(t13); }
+  });
   const w1 = path(ov, 'M' + (RX + 190 + RCW / 2) + ',' + (RY + RCH) + ' L' + (RX + 190 + RCW / 2) + ',' + (RY + RCH + 20) + ' L' + (RX + RCW / 2) + ',' + (RY + RCH + 20) + ' L' + (RX + RCW / 2) + ',' + (RY + RCH + 4), 'navy', { w: 2.5 });
   const w2 = path(ov, 'M' + (RX + 570 + RCW / 2) + ',' + (RY + RCH) + ' L' + (RX + 570 + RCW / 2) + ',' + (RY + RCH + 32) + ' L' + (RX + 40) + ',' + (RY + RCH + 32) + ' L' + (RX + 40) + ',' + (RY + RCH + 4), 'navy', { w: 2.5 });
   arrowIn(w1, tFlow, 0.5); arrowIn(w2, tFlow + 0.2, 0.5);
-  swapAt(regCells[0].firstChild, 'R0 = 1', 'R0 = 8', tFlow + 0.45);
+  swapAt(regCells[0].querySelector('.v'), 'R0 = 1', 'R0 = 8', tFlow + 0.45);
   past(regCells[1], tFlow23); past(regCells[3], tFlow23);
   past(regEq, tRvm + 1.2);
   const gRvm = titled(130, 596, 1000, 150, '寄存器式虚拟机', tRvm - 0.3, '寄存器式虚拟机', '操作数就是寄存器编号：读哪几格、写哪一格。', 950);
@@ -460,13 +485,12 @@ scene('code', ({ root, s, c0 }) => {
   // 位条到这里已经没有意义了（讲的是 4.0 的指令），整块收走；
   // 空出来的上半屏换成「寄存器式 vs 栈式」的对照，不留一排空灰条。
   to(barSvg, t40, { opacity: 0, duration: 0.4 });
-  // 对照框放在字段标签（y=312）上方：框底 288 与标签之间留 24px，两行并排放在框里
-  const cmpF = frame(world, { x: 140, y: 140, w: 960, h: 148 });
+  const cmpF = frame(world, { x: 140, y: 160, w: 960, h: 148 });
   h('div', 'head', cmpF, '同一条加法，两种指令');
-  const cmpA = h('div', 'abs', cmpF, '寄存器式　ADD 2 0 1');
+  const cmpA = h('div', 'abs', cmpF, '寄存器式　ADD 0 1 2');
   px(cmpA, 24, 76); cmpA.style.font = '400 30px "Mono", "Sans SC"'; cmpA.style.color = NAVY;
   const cmpB = h('div', 'abs', cmpF, '栈式　　　ADD');
-  px(cmpB, 420, 76); cmpB.style.font = '400 30px "Mono", "Sans SC"'; cmpB.style.color = NAVY;
+  px(cmpB, 460, 76); cmpB.style.font = '400 30px "Mono", "Sans SC"'; cmpB.style.color = NAVY;
   fadeIn(cmpF, t40 + 0.4, { d: 0.35 });
   fadeOut(cmpF, t31, { d: 0.35 });
   const l40 = listing(V40, t40 + 0.25, '4.0.1 · add.lua');
@@ -492,20 +516,28 @@ scene('code', ({ root, s, c0 }) => {
   fadeOut(luaSrc.el, tC24 - 0.35, { d: 0.3 }); fadeOut(luaName, tC24 - 0.35, { d: 0.3 });
   fadeOut(compW, tC24 - 0.35, { d: 0.3 }); fadeOut(compLab, tC24 - 0.35, { d: 0.3 });
   const stF = frame(world, { x: 170, y: 396, w: 260, h: 290 });
+  add3d(stF, 260, 290, 10, 'white');
   h('div', 'head', stF, '栈');
   fadeIn(stF, tC24, { d: 0.3 });
   const STX = 200, STW = 200, STH = 68;
   const cellB = cell(world, { x: STX, y: 606, w: STW, h: STH, text: 'b = 2', cls: 'solid' });
   const cellC = cell(world, { x: STX, y: 538, w: STW, h: STH, text: 'c = 3', cls: 'solid' });
   const cellR = cell(world, { x: STX, y: 470, w: STW, h: STH, text: '5', cls: 'solid' });
-  const topLab = note(440, 482, '栈顶', { w: 120, size: 28 });
+  add3d(cellB, STW, STH, 10, 'navy');
+  add3d(cellC, STW, STH, 10, 'navy');
+  add3d(cellR, STW, STH, 10, 'navy');
+  F((t) => {
+    const th = (t >= tNoArg && t < tPop) ? 'lav' : 'navy';
+    if (cellB._th3d !== th) { cellB._th3d = th; cellB._box3d.setTheme(th); cellC._box3d.setTheme(th); }
+  });
+  const topLab = note(454, 482, '栈顶', { w: 120, size: 28 });
   fadeIn(topLab, tPush - 0.2, { d: 0.3 });
   fadeIn(cellB, tPush, { d: 0.3 });
   fadeIn(cellC, tPush + 0.4, { d: 0.3 });
   sfx('key', tPush, { g: 0.3 });
   // ADD 不带操作数：栈顶两格被圈住
   const plus = svg('svg', { width: 60, height: 40, viewBox: '0 0 60 40', style: 'display:block;overflow:visible' }, world);
-  plus.style.position = 'absolute'; px(plus, STX + STW + 34, 572);
+  plus.style.position = 'absolute'; px(plus, STX + STW + 52, 572);
   svg('path', { d: 'M12,20 L48,20 M30,2 L30,38', stroke: NAVY, 'stroke-width': 3, fill: 'none' }, plus);
   fromTo(plus, tNoArg, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' });
   past(cellB, tNoArg); past(cellC, tNoArg);
@@ -520,10 +552,10 @@ scene('code', ({ root, s, c0 }) => {
   pop(cellR, tPop + 0.55, { from: 1.2, g: 0.5 });
   fadeOut(topLab, tPop, { d: 0.25 });
   fadeOut(plus, tPop, { d: 0.25 });
-  keyed(cellR.firstChild).at(tSum, { html: '2 + 3 = 5' });
+  keyed(cellR.querySelector('.v')).at(tSum, { html: '2 + 3 = 5' });
   // 最后弹出来存进 a
   to(cellR, tStore, { x: 270, duration: 0.7, ease: 'power2.inOut' });
-  keyed(cellR.firstChild).at(tStore + 0.5, { html: 'a = 5' });
+  keyed(cellR.querySelector('.v')).at(tStore + 0.5, { html: 'a = 5' });
   // 注解三行 118px：框高 230 才装得下（原来 200，底边框横穿第三行）
   const gStack = titled(700, 466, 430, 230, '栈式虚拟机', tStack - 0.35, '栈式虚拟机', '操作数默认在栈顶：取哪两个值、结果放哪，都由栈顶的位置决定。', 390);
 
@@ -533,15 +565,17 @@ scene('code', ({ root, s, c0 }) => {
   fadeOut(stF, t50, { d: 0.3 });
   fadeOut(gStack.f, t50, { d: 0.3 });
   fadeOut(gStack.g, t50, { d: 0.3 });
-  fadeOut(compW, t50, { d: 0.3 }); fadeOut(compLab, t50, { d: 0.3 });
-  fadeOut(luaSrc.el, t50 - 0.3, { d: 0.3 }); fadeOut(luaName, t50 - 0.3, { d: 0.3 });
   const l50 = listing(V50, t50 + 0.25, '5.0.3 · add.lua');
   barWin(l50.rows[3], [[tAdd2, tFew + 1.6]]);
   to(l50.rows[3], tAdd2, { color: NAVY, duration: 0.3 });
-  const reg2 = [0, 1, 2].map((i) => cell(world, { x: RX + i * 190, y: RY, w: RCW, h: RCH, text: 'R' + i + ' = ' + [1, 2, 3][i], cls: 'solid' }));
+  const reg2 = [0, 1, 2].map((i) => {
+    const c = cell(world, { x: RX + i * 190, y: RY, w: RCW, h: RCH, text: 'R' + i + ' = ' + [1, 2, 3][i], cls: 'solid' });
+    add3d(c, RCW, RCH, 10, 'navy');
+    return c;
+  });
   reg2.forEach((e, i) => fadeIn(e, t50 + 0.5 + i * 0.08, { d: 0.3 }));
-  const eq2 = chip(RX, 440, 420, 56, 'R[0] = R[1] + R[2]', tEq2, 34);
-  swapAt(reg2[0].firstChild, 'R0 = 1', 'R0 = 5', tFew + 0.6);
+  const eq2 = chip(RX, 414, 420, 54, 'R[0] = R[1] + R[2]', tEq2, 34);
+  swapAt(reg2[0].querySelector('.v'), 'R0 = 1', 'R0 = 5', tFew + 0.6);
   const n40 = DATA.add.listings['4.0.1'][0].n, n50 = DATA.add.listings['5.0.3'][0].n;
   swapAt(l50.hd._sp, '5.0.3 · add.lua', '4.0.1 ' + n40 + ' 条  →  5.0.3 ' + n50 + ' 条', tFew);
   barWin(l50.hd, [[tFew, t31 - 0.2]]);
@@ -563,7 +597,7 @@ scene('code', ({ root, s, c0 }) => {
   arrowIn(compW3, t31 - 0.1, 0.6);
   const compLab3 = mono(790, 468, 'luac -l', { size: 28, color: DIM });
   fadeIn(compLab3, t31 - 0.4, { d: 0.3 });
-  const pcMark = h('div', 'abs', world); px(pcMark, 1104, LY + 4 * RH + 8, 26, 22);
+  const pcMark = h('div', 'abs', world); px(pcMark, 1104, LY + 4 * RH + 7, 26, 22);
   const pcSvg = svg('svg', { width: 26, height: 22, viewBox: '0 0 26 22' }, pcMark);
   svg('path', { d: 'M0,0 L26,11 L0,22 Z', fill: RED }, pcSvg);
   fadeIn(pcMark, tMMBIN, { d: 0.3 });
@@ -573,16 +607,16 @@ scene('code', ({ root, s, c0 }) => {
   barWin(l55.rows[6], [[tSkip, tMm]]);
   l55.rows.forEach((e, i) => { if (i < 4) to(e, tDim55, { opacity: DIMT, duration: 0.3 }); });
   // 两个数字相加：ADD 做完就跳过 MMBIN
-  to(pcMark, tSkip, { top: (LY + 6 * RH + 8) + 'px', duration: 0.5, ease: 'power2.inOut' });
+  to(pcMark, tSkip, { top: (LY + 6 * RH + 7) + 'px', duration: 0.5, ease: 'power2.inOut' });
   sfx('blip', tSkip, { g: 0.45 });
   // 不是数字：执行才落到 MMBIN
   to(l55.rows[5], tMm, { color: NAVY, duration: 0.3 });
-  to(pcMark, tFall, { top: (LY + 5 * RH + 8) + 'px', duration: 0.5, ease: 'power2.inOut' });
+  to(pcMark, tFall, { top: (LY + 5 * RH + 7) + 'px', duration: 0.5, ease: 'power2.inOut' });
 
   fadeOut(luaSrc3.el, tFall, { d: 0.3 }); fadeOut(luaName3, tFall, { d: 0.3 });
   fadeOut(compW3, tFall, { d: 0.3 }); fadeOut(compLab3, tFall, { d: 0.3 });
   // 由 MMBIN 去查元方法
-  const tmF = frame(world, { x: 130, y: 396, w: 940, h: 334 });
+  const tmF = frame(world, { x: 130, y: 396, w: 940, h: 342 });
   h('div', 'head', tmF, '元方法标记 · ltm.h');
   fadeIn(tmF, tNote, { d: 0.3 });
   const tmCode = code(world, { x: 154, y: 468, w: 900, lines: [
@@ -594,11 +628,12 @@ scene('code', ({ root, s, c0 }) => {
     '  TM_LEN,',
     '  TM_EQ,  /* last tag method with fast access */',
     '  TM_ADD,',
-  ].map((t) => [null, t]), kind: 'c', size: 30, ln: false });
-  tmCode.el.style.lineHeight = '1.0';
-  tmCode.el.style.padding = '8px 0';
+  ].map((t) => [null, t]), kind: 'c', size: 28, ln: false });
+  tmCode.el.style.lineHeight = '1.12';
+  tmCode.el.style.padding = '6px 0';
   fromTo(tmCode.el, tNote, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' });
-  const tmNote = chip(130, 750, 520, 56, 'MMBIN：C = 6 → TM_ADD', tRule, 30);
+  barWin(tmCode.rows[7], [[tRule, Infinity]]);
+  const tmNote = chip(130, 758, 520, 56, 'MMBIN：C = 6 → TM_ADD', tRule, 30);
 
   // ── 声音 ────────────────────────────────────────────────
   sfx('whoosh', tC1, { g: 0.45 });

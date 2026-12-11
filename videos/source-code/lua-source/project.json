@@ -9,7 +9,7 @@
     "zh": "Lua源码全解析"
   },
   "stage": "preview",
-  "next": "preview-r1 已交 WaterRun 审看；按意见修改并确认后 render → finish → covers → check --final，再登记交付",
+  "next": "preview-r4 阶段性暂停（2026-12-11，Gemini 4 Neon）：第 9 稿文案优化与 40 句增量配音（timing.zh.js，58:07）已完成；视觉系统（style.css/parts.js/config.js/s99_credits.js）与 19/20 场景（s00–s03、s05–s18、s99）已升级；恢复后补完 s04_lex.js 升级、全片 check.js/scan.js/overlap.js/联系表自对抗审查、audio.js 混音与 preview.js --round r4 渲染",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -33,7 +33,10 @@
       {
         "name": "Gemini 4 Neon",
         "roles": [
-          "文案审读"
+          "文案审读",
+          "文案优化",
+          "视觉与前端优化",
+          "预览迭代"
         ]
       },
       {

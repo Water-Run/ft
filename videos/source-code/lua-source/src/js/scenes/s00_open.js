@@ -40,14 +40,38 @@ scene('open', ({ root }) => {
   // 倒放回开场时标志就再也看不见（scan.js 的 NONDET 与两句 NOTEXT 就是这么来的）。
   F((t) => { logo.style.opacity = (t < OPEN_DOCK || t >= tTitle) ? '1' : '0'; });
 
-  // ── 28 行程序（左）与它的四行输出（右）──
-  // 28 行要一屏放下：27 行 × 26.88px + 20px 内边距 = 746px；30px 需要 974px，超过安全区高度 780px。
-  // y=170 让整块落在安全区内（170..916）。
-  const prog = code(world, { x: 120, y: 170, w: 990, lines: DATA.counter.src.map((t) => [null, t]), kind: 'lua', size: 24, ln: false });
-  prog.el.style.lineHeight = '1.12'; prog.el.style.padding = '10px 0';
-  // 第一行是一句长注释，比代码块宽：按编辑器的习惯折行显示（仍是 28 行）
-  prog.rows[0].style.whiteSpace = 'normal'; prog.rows[0].firstChild.style.display = 'inline-block'; prog.rows[0].firstChild.style.width = '930px'; prog.rows[0].firstChild.style.whiteSpace = 'pre-wrap';
-  wipe(prog.el, T('o4') - 0.1, { dir: 'l', d: 0.7 }); sfx('whoosh', T('o4') - 0.1, { g: 0.4 });
+  // ── 28 行程序（左，28px 可读字号 + 视口确定性滚动）与它的四行输出（右）──
+  const progWrap = h('div', 'abs', world);
+  px(progWrap, 120, 170, 990, 750);
+  css(progWrap, {
+    overflow: 'hidden',
+    background: 'var(--sheet)',
+    borderTop: '1px solid var(--rule-soft)',
+    borderRight: '1px solid var(--rule-soft)',
+    borderBottom: '1px solid var(--rule-soft)',
+    borderLeft: '5px solid var(--navy)',
+    boxSizing: 'border-box',
+  });
+  const prog = code(progWrap, { x: 0, y: 0, w: 985, lines: DATA.counter.src.map((t, i) => [i + 1, t]), kind: 'lua', size: 28, ln: true });
+  css(prog.el, { lineHeight: '1.38', padding: '12px 0', border: 'none', background: 'transparent' });
+  prog.rows.forEach((r, idx) => {
+    r.style.padding = '0 20px 0 18px';
+    const ln = r.querySelector('.ln'), tx = r.querySelector('.tx');
+    if (ln) css(ln, { minWidth: '2.0em', marginRight: '0.45em', padding: '0 4px', verticalAlign: 'top' });
+    if (DATA.counter.src[idx].length > 50) {
+      r.style.whiteSpace = 'normal';
+      css(tx, { display: 'inline-block', verticalAlign: 'top', width: '862px', whiteSpace: 'pre-wrap' });
+    }
+  });
+  // 右缘细滚动轨与深蓝滑块，随确定性视口滚动同步指示当前所在行段
+  const rail = h('div', 'abs', progWrap);
+  px(rail, 976, 14, 4, 722);
+  rail.style.background = '#E2E4EE';
+  const thumb = h('div', 'abs', rail);
+  px(thumb, 0, 0, 4, 430);
+  thumb.style.background = NAVY;
+
+  wipe(progWrap, T('o4') - 0.1, { dir: 'l', d: 0.7 }); sfx('whoosh', T('o4') - 0.1, { g: 0.4 });
   const fName = txt(world, 1150, 176, 'counter.lua', 'lab navy'), fLines = txt(world, 1150 + 11 * 16.8 + 22, 176, '28 行', 'lab');
   fadeIn(fName, T('o4', '28')); fadeIn(fLines, T('o4', '28') + 0.15);
 
@@ -80,6 +104,25 @@ scene('open', ({ root }) => {
   allRows.forEach((r) => to(prog.rows[r], T('o9') - 0.1, { opacity: DIMT, duration: 0.3, ease: 'power1.out' }));
   outs.forEach((r, i) => hl(r, T('o' + (5 + i)) + 0.3, i < 3 ? T('o' + (6 + i)) : Tend('o8') + 0.5, { d: 0.25, out: 0.3 }));
 
+  // 确定性视口滚动：紧跟当前讲解的源码行（o4 四个 print → o5 计数器与第 16 行 → o6–o8 协程与 pcall）
+  const scrollSegs = [
+    [tPrint - 0.1, tPrint + 1.0, 0, 468],
+    [T('o5') - 0.15, T('o5') + 0.45, 468, 205],
+    [T('o6') - 0.15, T('o6') + 0.45, 205, 476],
+  ];
+  const maxScroll = 476;
+  F((t) => {
+    let sy = 0;
+    for (const [a, b, v0, v1] of scrollSegs) {
+      if (t < a) break;
+      sy = lerp(v0, v1, ease.io3(clamp((t - a) / Math.max(0.05, b - a))));
+    }
+    const tr = 'translateY(' + (-sy).toFixed(1) + 'px)';
+    if (prog.el.style.transform !== tr) prog.el.style.transform = tr;
+    const ty = (sy / maxScroll * (722 - 430)).toFixed(1) + 'px';
+    if (thumb.style.top !== ty) thumb.style.top = ty;
+  });
+
   // 第一行：计数器从 40 走到 42，又走到 45——每走到一个值，那个值格是实心的（此刻正在讲），前一个退回白底
   const strip = [40, 42, 45].map((v, i) => { const c = cell(world, { x: 1150 + i * 220, y: 524, w: 170, h: 120, text: String(v) }); c.style.fontSize = '56px'; return c; });
   const sArrows = [0, 1].map((i) => txt(world, 1150 + i * 220 + 181, 557, '→', 't-body navy'));
@@ -88,20 +131,29 @@ scene('open', ({ root }) => {
   sArrows.forEach((a, i) => fadeIn(a, sT[i + 1] - 0.1, { d: 0.25 }));
   [...strip, ...sArrows].forEach((e) => fadeOut(e, T('o6') - 0.1, { d: 0.3 }));
 
-  // ── 五个版本：每一列是一个版本，四行输出各打一个勾 ──
+  // ── 五个版本：每一列是一个版本，四行输出各打一个 SVG 勾选标记 ──
   const VER = ['5.1.5', '5.2.4', '5.3.6', '5.4.9', '5.5.1'];
   // 版本号在 28px 下宽 84px：标签加宽到 96、列距 102（原来 24px / 84px / 86px）。留 6px 间隙，点亮的标签才不会连成一条
   const MY = 600, colX = (k) => 1338 + k * 102, rowY = (r) => MY + 62 + r * 42;
   const mTags = VER.map((v, k) => txt(world, colX(k) - 48, MY, v, 'vtag'));
   const mLabs = DATA.counter.out.map((line, r) => txt(world, 1150, rowY(r) + 1, line.split('\t')[0], 'lab'));
-  const ticks = VER.map((v, k) => DATA.counter.out.map((line, r) => { const e = h('div', 'tick', world); px(e, colX(k) - 11, rowY(r) + 7); return e; }));
+  const ticks = VER.map((v, k) => DATA.counter.out.map((line, r) => {
+    const e = h('div', 'tick', world); px(e, colX(k) - 11, rowY(r) + 7);
+    const ckSvg = svg('svg', { width: 18, height: 18, viewBox: '0 0 18 18', style: 'display:block' }, e);
+    const ck = svg('path', { d: 'M3.5 9.5 L7.2 13.2 L14.5 5.2', fill: 'none', stroke: PAGE, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0 }, ckSvg);
+    return { e, ck };
+  }));
   const tM = T('o9') - 0.1;
-  show([...mTags, ...mLabs, ...ticks.flat()], tM, { y: 0, d: 0.3, stagger: 0.02 });
+  show([...mTags, ...mLabs, ...ticks.flat().map((x) => x.e)], tM, { y: 0, d: 0.3, stagger: 0.02 });
   const tRun = T('o9', '再跑');
   VER.forEach((v, k) => {
     const tk = tRun + k * 0.42;
-    to(mTags[k], tk, { backgroundColor: NAVY, color: PAGE, borderColor: NAVY, duration: 0.25 });
-    ticks[k].forEach((e, r) => to(e, tk + 0.1 + r * 0.08, { backgroundColor: NAVY, borderColor: NAVY, duration: 0.2 }));
+    fromTo(mTags[k], tk, { backgroundColor: PAGE, color: DIM, borderColor: RULE }, { backgroundColor: NAVY, color: PAGE, borderColor: NAVY, duration: 0.25, immediateRender: false });
+    ticks[k].forEach(({ e, ck }, r) => {
+      const tr = tk + 0.1 + r * 0.08;
+      fromTo(e, tr, { backgroundColor: PAGE, borderColor: RULE }, { backgroundColor: NAVY, borderColor: NAVY, duration: 0.2, immediateRender: false });
+      fromTo(ck, tr + 0.04, { opacity: 0 }, { opacity: 1, duration: 0.18, immediateRender: false });
+    });
     sfx('tick', tk, { g: 0.6 });
   });
   const tSame = T('o10', '同样');
@@ -109,8 +161,8 @@ scene('open', ({ root }) => {
 
   // ── 四行输出收到左上；右边是那个 C 解释器 ──
   const tD = T('o11') - 0.35;
-  fadeOut(prog.el, tD, { d: 0.4 });
-  [fName, fLines, ...mTags, ...mLabs, ...ticks.flat()].forEach((e) => fadeOut(e, tD, { d: 0.3 }));
+  fadeOut(progWrap, tD, { d: 0.4 });
+  [fName, fLines, ...mTags, ...mLabs, ...ticks.flat().map((x) => x.e)].forEach((e) => fadeOut(e, tD, { d: 0.3 }));
   vanish(cmd.row, tD);
   outs.forEach((r) => to(r, tD + 0.1, { x: -1030, y: -104, duration: 0.8, ease: 'power3.inOut' }));
   sfx('whoosh', tD + 0.1, { g: 0.4 });
@@ -119,11 +171,11 @@ scene('open', ({ root }) => {
 
   const box = frame(world, { x: 820, y: 200, w: 980, h: 700 }); box.style.borderWidth = '4px';
   h('div', 'head', box, '<span>C 解释器</span>');
-  // 框和框里的内容一起进场：原来框在 40.9s 画好，内容 42.3s 才到，中间空着一个巨大的框
+  // 框和框里的内容一起进场
   const tBox = T('o12') - 0.85;
   wipe(box, tBox, { dir: 'l', d: 0.7 }); sfx('whoosh', tBox, { g: 0.5 });
-  // 箭头顶到输出表实际的最右缘（最长的一行到 x=750），不再落在两行之间的空白里
-  const w = wire(ov, [820, 357], [756, 357], { color: 'ink', w: 4 });
+  // 箭头垂直居中对准移到左上的四行输出（y=200..380，中线 y=290），顶到最右缘 x=756
+  const w = wire(ov, [820, 290], [756, 290], { color: 'ink', w: 4 });
   wireIn(w, T('o11', '解释器'), 0.5);
 
   const INT = (v) => String(Math.round(v));
@@ -135,49 +187,85 @@ scene('open', ({ root }) => {
     F((t2) => { const k = o.linear ? clamp((t2 - t) / dur) : ease.out5(clamp((t2 - t) / dur)), s = INT(n * k); if (s !== last) { v.textContent = s; last = s; } });
     const l = txt(world, 860 + String(n).length * 57.6 + 24, y + 21, label, 't-body');
     fadeIn(l, o.lt != null ? o.lt : t + 0.15, { d: 0.3 });
-    const blocks = [];
-    for (let i = 0; i < (o.blocks || 0); i++) { const b = h('div', 'blk' + (o.hollow ? ' h' : ''), world); px(b, 860 + (i % o.per) * 52, y + 118 + Math.floor(i / o.per) * 34); blocks.push(b); }
-    if (blocks.length) show(blocks, t + 0.1, { y: 0, d: 0.25, stagger: 0.018 });
-    // 随计数一起长出来的墨色长条：三万多行有多长，一眼看到
-    let bar = null;
-    if (o.bar) { bar = h('div', 'blk', world); px(bar, 860, y + 102, 0, 48); F((t2) => { bar.style.width = (900 * clamp((t2 - t) / (o.bdur || dur))).toFixed(1) + 'px'; }); }
+    let blkWrap = null;
+    if (o.blocks) {
+      blkWrap = h('div', 'abs', world); px(blkWrap, 860, y + 108, 900, 86);
+      const bSvg = svg('svg', { width: 900, height: 86, viewBox: '0 0 900 86', style: 'display:block;overflow:visible' }, blkWrap);
+      const bw = o.bw || 38, bh = 22, d3 = 8, stepX = o.stepX || 52, stepY = 36;
+      const gs = [];
+      for (let i = 0; i < o.blocks; i++) {
+        const col = i % o.per, row = Math.floor(i / o.per);
+        const bx = obox(bSvg, col * stepX, 10 + row * stepY, bw, bh, d3, o.theme || 'navy', { sw: 1.4 });
+        bx.g.style.opacity = '0';
+        gs.push(bx.g);
+      }
+      show(gs, t + 0.1, { y: 0, d: 0.22, stagger: 0.016 });
+    }
+    let barWrap = null;
+    if (o.bar) {
+      // 32 段斜二测 3D 长条：前 26 段深蓝为主体代码，末尾 6 段淡紫标示包含在内的注释与空行
+      barWrap = h('div', 'abs', world); px(barWrap, 860, y + 106, 900, 54);
+      const barSvg = svg('svg', { width: 900, height: 54, viewBox: '0 0 900 54', style: 'display:block;overflow:visible' }, barWrap);
+      const SEGS = 32, sw3 = 24, sh3 = 30, sd3 = 10, sp = 27.6;
+      const segs = [];
+      for (let i = 0; i < SEGS; i++) {
+        const bx = obox(barSvg, i * sp, 14, sw3, sh3, sd3, i < 26 ? 'navy' : 'lav', { sw: 1.4 });
+        bx.g.style.opacity = '0';
+        segs.push(bx.g);
+      }
+      const bdur = o.bdur || dur;
+      F((t2) => {
+        const p = clamp((t2 - t) / bdur);
+        const litN = Math.round(p * SEGS);
+        for (let i = 0; i < SEGS; i++) {
+          const op = i < litN ? '1' : '0';
+          if (segs[i].style.opacity !== op) segs[i].style.opacity = op;
+        }
+      });
+    }
     sfx('pop', t, { g: 0.6 });
-    return { e, l, blocks, bar };
+    return { e, l, blkWrap, barWrap };
   };
   // 计数提前 0.62 秒开始，正好在旁白念出「34」的那一刻到位
-  const s1 = sec(292, 34, '个 C 文件', T('o12') - 0.62, { d: 0.62, lt: T('o12') - 0.12, blocks: 34, per: 17 });
-  const s2 = sec(506, 27, '个头文件', T('o12', '27'), { blocks: 27, per: 14, hollow: true });
-  // 三万多行：数字在旁白念出「32202」的那一刻到位（画面与旁白对得上），
-  // 墨色长条再往前长一点，画面不会在那一刻停住。
-  const t3 = T('o13') + 0.15, t3end = T('o13', '32202'), t3bar = t3end + 1.25;
-  const s3 = sec(720, 32202, '行', t3, { d: t3end - t3, linear: true, bar: true, bdur: t3bar - t3, lt: t3end + 0.25 });
+  const s1 = sec(286, 34, '个 C 文件', T('o12') - 0.62, { d: 0.62, lt: T('o12') - 0.12, blocks: 34, per: 17, bw: 38, stepX: 52, theme: 'navy' });
+  const s2 = sec(498, 27, '个头文件', T('o12', '27'), { blocks: 27, per: 14, bw: 46, stepX: 63, theme: 'white' });
+  // 三万多行：数字在旁白念出「32202」的那一刻到位，3D 分段条继续延展至 o13 结束，随后亮出右端集成标注「含注释与空行」
+  const t3 = T('o13') + 0.15, t3end = T('o13', '32202'), t3bar = Tend('o13') + 0.15;
+  const s3 = sec(710, 32202, '行', t3, { d: t3end - t3, linear: true, bar: true, bdur: t3bar - t3, lt: t3end + 0.2 });
   sfx('thud', t3end, { g: 0.5 });
-  // o13 说完「一共 32202 行」到 o14 之间，画面会停住将近三秒：把这一句的另一半说清楚 ——
-  // 「注释和空行也算在里头」做成一块深蓝底白字的牌子，压在 32202 行旁边。
-  // 牌子出现与退场各是一次成块变化（面积够大，540p 的静止门槛测得到），不是呼吸式的微动。
-  const notePlate = h('div', 'abs', world, '注释和空行也算在里头');
-  px(notePlate, 1250, 716, 520, 70);
-  notePlate.style.background = NAVY;
-  notePlate.style.color = PAGE;
-  notePlate.style.font = '500 34px/70px "Inter","Sans SC"';
-  notePlate.style.textAlign = 'center';
-  notePlate.style.borderRadius = '4px';
-  fadeIn(notePlate, 50.5, { d: 0.35 });
-  fadeOut(notePlate, 52.4, { d: 0.35 });
-  // 这一问：左边四行，右边三万多行
-  // o14 的第一行提前一点亮：o13 说完到下一句之间有近三秒的静默，先把「这四行」指出来，
-  // 画面不会停住。条整块出现（读入线随条走），不是闪烁。
-  outs.forEach((r, i) => hl(r, (i === 0 ? 52.4 : T('o14') + 0.1 + i * 0.12), T('o14') + 1.3 + i * 0.12, { d: 0.2, out: 0.4 }));
+  const subTag = h('div', 'abs', world, '含注释与空行');
+  px(subTag, 1528, 734, 232, 46);
+  css(subTag, {
+    background: 'var(--hl-soft)',
+    borderLeft: '5px solid var(--navy)',
+    color: NAVY,
+    font: '500 28px/46px "Inter","Sans SC"',
+    textAlign: 'center',
+    boxSizing: 'border-box',
+  });
+  fadeIn(subTag, Tend('o13') - 0.25, { d: 0.35 });
+  // 这一问：左边四行，右边三万多行（第一行高亮以 Tend('o13') + 0.35 相对衔接，无硬编码时刻）
+  outs.forEach((r, i) => hl(r, i === 0 ? Tend('o13') + 0.35 : T('o14') + 0.1 + i * 0.12, T('o14') + 1.3 + i * 0.12, { d: 0.2, out: 0.4 }));
   hl(s3.e, T('o14', '三万'), T('o14', '三万') + 1.3, { d: 0.2, out: 0.4 });
 
-  // ── 片名 ──
-  [box, w, s1.e, s1.l, ...s1.blocks, s2.e, s2.l, ...s2.blocks, s3.e, s3.l, s3.bar].forEach((e) => fadeOut(e, tTitle - 0.1, { d: 0.4 }));
+  // ── 片名（呼应 key-fusion-1 建筑感刊面）──
+  [box, w, s1.e, s1.l, s1.blkWrap, s2.e, s2.l, s2.blkWrap, s3.e, s3.l, s3.barWrap, subTag].forEach((e) => fadeOut(e, tTitle - 0.1, { d: 0.4 }));
   // 四行输出已经被移到左上：只退不动的淡出（fadeOut 走 hide()，会把 x/y 归零，让它们一路滑回原位、压过右边的框）
   outs.forEach((r) => fromTo(r, tTitle - 0.1, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.4, ease: 'power2.in', immediateRender: false }));
-  to(logo, tTitle, { x: 217 - LX, y: 320 - LY, scale: 400 / S, duration: 0.9, ease: 'power3.inOut' });
-  const title = h('div', 'abs h1', world); px(title, 687, 447);
+  to(logo, tTitle, { x: 217 - LX, y: 314 - LY, scale: 400 / S, duration: 0.9, ease: 'power3.inOut' });
+  const title = h('div', 'abs h1', world); px(title, 687, 386);
   title.style.display = 'flex'; title.style.alignItems = 'center'; title.style.gap = '32px';
   mark(title, 96);
   h('span', '', title, 'Lua源码全解析');
   slam(title, tTitle + 0.45, { from: 1.12 }); sfx('thud', tTitle + 0.55, { g: 0.7 });
+  const subTitle = txt(world, 692, 554, 'Lua 5.5.1 · 34 个 C 文件 · 27 个头文件 · 32202 行', 'mono ink');
+  subTitle.style.fontSize = '34px'; subTitle.style.fontWeight = '500';
+  fadeIn(subTitle, tTitle + 0.68, { d: 0.45 });
+  // 标题下方的斜二测建筑色带（纯平涂 SVG，呼应五层源码建筑图）
+  const stripWrap = h('div', 'abs', world); px(stripWrap, 692, 626, 940, 44);
+  const stripSvg = svg('svg', { width: 940, height: 44, viewBox: '0 0 940 44', style: 'display:block;overflow:visible' }, stripWrap);
+  [['white', 0, 148], ['lav', 162, 136], ['navy', 312, 236], ['cobalt', 562, 212], ['navy', 788, 140]].forEach(([th, sx, sw3]) => {
+    obox(stripSvg, sx, 12, sw3, 20, 11, th, { sw: 1.5 });
+  });
+  wipe(stripWrap, tTitle + 0.85, { dir: 'l', d: 0.65 });
 });

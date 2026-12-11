@@ -15,10 +15,30 @@ scene('closure', ({ root, s, c0 }) => {
   const V = DATA.chapters.closure;
   const PAGE = '#FFFFFF', HL = '#D0D0FF';
 
-  // ── 透明度按 t 直接算：同一属性不叠补间，正放倒放一致 ──
+  // 给栈格与全局表加纯平涂斜二测 3D 顶面与右侧面（正面留给元素自身底色与高亮，零阴影零渐变）
+  const add3d = (el, w, hh, d = 8, theme = 'sheet', sw = 1.5) => {
+    const sv = svg('svg', { width: w, height: hh, viewBox: `0 0 ${w} ${hh}`, style: 'position:absolute;left:-2px;top:-2px;overflow:visible;pointer-events:none' }, el);
+    el.insertBefore(sv, el.firstChild);
+    const bx = obox(sv, 0, 0, w, hh, d, theme, { sw });
+    bx.frontEl.style.display = 'none';
+    el._box3d = bx;
+    return bx;
+  };
+
+  // ── 透明度按 t 直接算：同一属性不叠补间，数组按时刻排序，正放倒放一致 ──
   const OP = new Map();
-  const op = (el, t, a, d = 0.34) => { if (!OP.has(el)) OP.set(el, []); OP.get(el).push({ t, a, d }); return el; };
-  const show = (el, t, a, d) => { op(el, 0, 0, 0.01); op(el, t, a == null ? 1 : a, d || 0.35); return el; };
+  const op = (el, t, a, d = 0.34) => {
+    if (!OP.has(el)) OP.set(el, []);
+    const arr = OP.get(el);
+    arr.push({ t, a, d });
+    arr.sort((x, y) => x.t - y.t);
+    return el;
+  };
+  const show = (el, t, a, d) => {
+    if (!OP.has(el)) op(el, 0, 0, 0.01);
+    op(el, t, a == null ? 1 : a, d || 0.35);
+    return el;
+  };
   F((t) => {
     for (const [el, ks] of OP) {
       let cv = 1, prev = 1;
@@ -61,20 +81,27 @@ scene('closure', ({ root, s, c0 }) => {
         k = Math.min(1, k + Math.min(1 - (1 - a) * (1 - a), b * b));
       }
       e.style.backgroundColor = k <= 0 ? PAGE : k >= 1 ? HL : 'rgb(' + Math.round(255 - 47 * k) + ',' + Math.round(255 - 47 * k) + ',255)';
+      if (e._box3d) {
+        const th = k > 0.5 ? 'lav' : 'sheet';
+        if (e._th3d !== th) { e._th3d = th; e._box3d.setTheme(th); }
+      }
     }
   });
   const lab = (x, y, text, cls = 'lab navy', size = 28) => { const e = txt(world, x, y, text, cls); e.style.fontSize = size + 'px'; return e; };
 
-  // ═══ 版面 ═══
-  const SC_X = 140, SC_W = 170, SC_H = 50;                 // 栈列（竖排）
-  const SC_Y = { 5: 556, 4: 612, 3: 668, 2: 724, 1: 780, 0: 836 };
-  const CH_X = 457, CH_D = 76;                              // 开放上值链表
-  const CL_X = [640, 820, 1000], CL_D = 92, CL_A = 535, ATT_Y = 660, CL_B = 760;
+  // ═══ 版面：上方代码区（y=174..≤421），下方三区闭包图（y=442..940）═══
+  const SC_X = 140, SC_W = 172, SC_H = 48;                 // 左区：栈列（竖排，间距 6px）
+  const SC_Y = { 5: 572, 4: 626, 3: 680, 2: 734, 1: 788, 0: 842 };
+  const CH_X = 452, CH_D = 72;                             // 中区：开放上值链表（圆心 x=488）
+  const CL_X = [640, 816, 992], CL_D = 88, CL_A = 508, ATT_Y = 636, CL_B = 758;
 
-  // ═══ 证据面板：程序源码 / luac 列表 / C 源码（最多六行）═══
+  // ═══ 证据面板：程序源码 / luac 列表 / C 源码（最多六行，底边 ≤421px，给下方闭包图留足净空）═══
   const B = {};
   const mk = (key, lines, kind, ln = true) => {
-    const b = code(world, { x: 120, y: 186, w: 1680, lines, kind, size: 30, ln });
+    const fs = lines.length >= 6 ? 28 : 30;
+    const b = code(world, { x: 120, y: 174, w: 1680, lines, kind, size: fs, ln });
+    b.el.style.lineHeight = '1.35';
+    b.el.style.padding = '10px 0';
     op(b.el, 0, 0);
     B[key] = b;
     return b;
@@ -148,16 +175,11 @@ scene('closure', ({ root, s, c0 }) => {
   mk('load', [[1131, "    if (f->nupvalues >= 1) {  /* does it have an upvalue? */"], [1132, "      /* get global table from registry */"], [1133, "      TValue gt;"], [1134, "      getGlobalTable(L, &gt);"], [1135, "      /* set global table as 1st upvalue of 'f' (may be LUA_ENV) */"], [1136, "      setobj(L, f->upvals[0]->v.p, &gt);"]], 'c');
   mk('bvar', [[524, "  if (var->k == VGLOBAL) {  /* global name? */"], [525, "    int info = var->u.info;"], [526, "    /* global by default in the scope of a global declaration? */"], [527, "    if (info == -2)"], [528, "      luaK_semerror(ls, \"variable '%s' not declared\", getstr(varname));"], [529, "    buildglobal(ls, varname, var);"]], 'c');
 
-  const fileLab = lab(1500, 196, '', 'lab ink', 28);
-  op(fileLab, 0, 0);
-  const fkf = keyed(fileLab);
-  const panel = (key, tIn, tOut, file) => {
+  const panel = (key, tIn, tOut) => {
     const b = B[key];
     // 旧代码块先退干净，新代码块才淡进来（两者错开 0.30 秒）：两块字不会叠在一起
     op(b.el, tIn - 0.02, 1, 0.30);
     if (tOut != null) op(b.el, tOut - 0.32, 0, 0.30);
-    fkf.at(tIn, { html: file });
-    if (tOut != null) fkf.at(tOut, { html: '' });
   };
   // 暂时不讲的行退淡（仍是画面上的一部分，只是退到后面）
   const dimRows = (key, keep, t) => {
@@ -165,29 +187,37 @@ scene('closure', ({ root, s, c0 }) => {
     b.rows.forEach((r, i) => { if (keep.indexOf(i) < 0) op(r, t, DIMT); });
   };
 
-  // ═══ 主画面：栈列 ═══
+  // ═══ 主画面：栈列（斜二测 3D 值格）═══
   const cells = [];
   for (let i = 0; i < 6; i++) {
-    const c = cell(world, { x: SC_X, y: SC_Y[i], w: SC_W, h: SC_H, text: '' });
-    const v = c.firstChild;
+    const c = cell(world, { x: SC_X, y: SC_Y[i], w: SC_W, h: SC_H, text: '', cls: 'nav' });
+    const v = c.querySelector('.v');
     const ix = h('span', '', v, String(i));
     css(ix, { fontSize: '28px', color: '#5A5A5A', fontWeight: '400', marginRight: '12px' });
     const val = h('span', '', v, '');
     css(val, { fontSize: '28px' });
+    add3d(c, SC_W, SC_H, 8, 'sheet');
     cells.push({ el: c, val, kf: keyed(val) });
   }
-  const stkLab = lab(140, 894, '外层函数的栈（寄存器）', 'lab navy', 28);
+  const stkLab = lab(140, 906, '外层函数的栈（寄存器）', 'lab navy', 28);
   show(stkLab, T('u1') + 0.1, 1, 0.4);
   const setCell = (i, t, text) => cells[i].kf.at(t, { html: text });
 
-  // ═══ 主画面：lua_State 与开放上值链表 ═══
-  const stFrame = frame(world, { x: 400, y: 496, w: 200, h: 56, title: 'lua_State' });
-  op(stFrame, 0, 0);
-  const chainLab = lab(620, 486, '开放上值链表', 'lab navy', 28);
+  // ═══ 主画面：lua_State 与开放上值链表（正中对齐开放上值列 x=488，彻底避开下方圆环）═══
+  const chainLab = lab(388, 442, '开放上值链表', 'lab navy', 28);
+  chainLab.style.width = '200px';
+  chainLab.style.textAlign = 'center';
   op(chainLab, 0, 0);
-  const heapLab = lab(820, 486, '堆上的闭包', 'lab navy', 28);   // 右移 20px：与「开放上值链表」(x=620..788) 拉开到 32px
+  const stFrame = h('div', 'abs', world, 'lua_State');
+  px(stFrame, 398, 478, 180, 42);
+  css(stFrame, { border: '2px solid var(--navy)', background: 'var(--sheet)', color: 'var(--navy)', font: '500 28px/38px "Mono","Sans SC"', textAlign: 'center', boxSizing: 'border-box' });
+  op(stFrame, 0, 0);
+  const heapLab = lab(760, 442, '堆上的闭包', 'lab navy', 28);   // 与 fs[1..3] 顶（508）拉开 34px
+  heapLab.style.width = '200px';
+  heapLab.style.textAlign = 'center';
   show(heapLab, T('u6') - 0.3, 1, 0.4);
-  const stArrow = path(ov, 'M495,552 L495,560', 'navy', { w: 2.5 });
+  const stArrow = path(ov, 'M488,522 L488,556', 'navy', { w: 2.5 });
+  stArrow.style.opacity = '0';
 
   // ═══ 主画面：堆上的闭包 ═══
   const clos = [];
@@ -218,13 +248,13 @@ scene('closure', ({ root, s, c0 }) => {
   const linkChain = (from, to) => {
     const p = path(ov, 'M0,0 L0,0', 'navy', { w: 2.5 });
     op(p, 0, 0);
-    p.setAttribute('d', 'M' + from.x + ',' + from.cy + ' L' + (to.x + CH_D) + ',' + to.cy);
+    p.setAttribute('d', 'M' + from.x + ',' + from.cy + ' L' + (to.x + CH_D + 2) + ',' + to.cy);
     return p;
   };
   const linkDown = (from, to) => {
     const p = path(ov, 'M0,0 L0,0', 'navy', { w: 2.5 });
     op(p, 0, 0);
-    p.setAttribute('d', 'M' + (from.x + CL_D / 2) + ',' + (from.y + CL_D) + ' L' + (to.x + CH_D / 2) + ',' + to.y);
+    p.setAttribute('d', 'M' + (from.x + CL_D / 2) + ',' + (from.y + CL_D) + ' L' + (to.x + CH_D / 2) + ',' + (to.y - 2));
     return p;
   };
   F((t) => {
@@ -239,12 +269,13 @@ scene('closure', ({ root, s, c0 }) => {
       }
       u.el.style.left = x.toFixed(1) + 'px';
       u.el.style.top = y.toFixed(1) + 'px';
+      // 指针起于上值圆盘左缘（不穿透圆心与数字），并在关闭滑移开始前完全淡出
       let po = 0;
       for (const iv of u.open) {
-        if (t >= iv[0] && t < iv[1]) po = 1;
-        else if (t >= iv[1] && t < iv[1] + 0.3) po = Math.max(po, 1 - (t - iv[1]) / 0.3);
+        if (t >= iv[0] && t < iv[1] - 0.16) po = 1;
+        else if (t >= iv[1] - 0.16 && t < iv[1]) po = Math.max(po, (iv[1] - t) / 0.16);
       }
-      u.ptr.setAttribute('d', 'M' + (x + CH_D / 2) + ',' + (y + CH_D / 2) + ' L' + (SC_X + SC_W) + ',' + (SC_Y[u.level] + SC_H / 2));
+      u.ptr.setAttribute('d', 'M' + x.toFixed(1) + ',' + (y + CH_D / 2).toFixed(1) + ' L' + (SC_X + SC_W + 9) + ',' + (SC_Y[u.level] + SC_H / 2));
       u.ptr.style.opacity = t > T('u48') - 0.2 ? '0' : po.toFixed(3);
     }
     let head = null;
@@ -253,8 +284,10 @@ scene('closure', ({ root, s, c0 }) => {
       for (const iv of u.open) if (t >= iv[0] && t < iv[1]) on = true;
       if (on && (!head || u.chY < head.chY)) head = u;
     }
-    if (head && t > T('u28') + 0.3 && t < T('u48') - 0.2) { stArrow.setAttribute('d', 'M495,552 L495,' + head.chY); stArrow.style.opacity = '1'; }
-    else stArrow.style.opacity = '0';
+    if (head && t > T('u28') + 0.3 && t < T('u48') - 0.2) {
+      stArrow.setAttribute('d', 'M488,522 L488,' + (head.chY - 4));
+      stArrow.style.opacity = '1';
+    } else stArrow.style.opacity = '0';
   });
 
   // ═══ 终端：真实回显 ═══
@@ -330,29 +363,31 @@ scene('closure', ({ root, s, c0 }) => {
   bandEl(o2, T('u7'), T('u7') + 1.8);                      // u7：三个函数分别答出 1、2、3
   band('lua2', 4, T('u7') + 1.8, T('u8'));                // u7 尾：那一行 print 把答案打出来
   sfx('blip', T('u5'), { g: 0.45 });
-  const loopBrk = path(ov, 'M318,560 L344,560 L344,602 L318,602', 'orbit', { w: 2.5, dashed: '9 7' });
+  const loopBrk = path(ov, 'M324,574 L344,574 L344,618 L324,618', 'orbit', { w: 2.5, dashed: '9 7' });
   show(loopBrk, T('u5') + 1.5, 1, 0.35);
   // for 循环：每一圈一个新 i、一个新闭包、一个新上值；圈末 CLOSE 把这一格的值复制进上值
   const uvFor = [];
+  const uvForY = SC_Y[5] + SC_H / 2 - CH_D / 2;   // 560：圆心 596 对齐 cells[5]，顶边距 stFrame 底（520）留 40px
   // u6：只有用到的寄存器是实的，其余的退到后面
   [0, 1, 2, 3, 4].forEach((i) => op(cells[i].el, T('u6') - 0.2, DIMT, 0.5));
   const tIt = [T('u6') + 0.35, T('u6') + 1.45, T('u6') + 2.55];
   const tCls = [T('u6') + 1.25, T('u6') + 2.35, T('u6') + 3.45];
   for (let k = 0; k < 3; k++) {
-    const u = uvAdd({ level: 5, chY: SC_Y[5] - 13, tShow: tIt[k], tClose: tCls[k] });
-    u.pos.push({ t: tIt[k], x: CH_X, y: SC_Y[5] - 13 });
-    u.pos.push({ t: tCls[k] + 0.1, x: CL_X[k] + 8, y: ATT_Y });
-    u.open.push([tIt[k], tCls[k]]);
+    const u = uvAdd({ level: 5, chY: uvForY, tShow: tIt[k], tClose: tCls[k] });
+    u.pos.push({ t: tIt[k], x: CH_X, y: uvForY, jump: true });
+    u.pos.push({ t: tCls[k] - 0.04, x: CH_X, y: uvForY });
+    u.pos.push({ t: tCls[k] + 0.28, x: CL_X[k] + 8, y: ATT_Y });
+    u.open.push([tIt[k], tCls[k] - 0.04]);
     const c = clos[k];
     show(c.el, tIt[k], 1, 0.3);
     show(u.el, tIt[k], 1, 0.3);
     c.kf.at(tIt[k], { html: 'fs[' + (k + 1) + ']' });
-    const lc = linkChain({ x: CL_X[k], cy: CL_A + CL_D / 2 }, { x: CH_X, cy: SC_Y[5] - 13 + CH_D / 2 });
+    const lc = linkChain({ x: CL_X[k], cy: CL_A + CL_D / 2 }, { x: CH_X, cy: uvForY + CH_D / 2 });
     show(lc, tIt[k] + 0.12, 1, 0.3);
     const ld = linkDown({ x: CL_X[k], y: CL_A }, { x: CL_X[k] + 8, y: ATT_Y });
     op(ld, 0, 0);
     u.kf.at(tCls[k], { html: String(k + 1) });
-    op(lc, tCls[k], 0, 0.3);
+    op(lc, tCls[k] - 0.05, 0, 0.25);
     show(ld, tCls[k] + 0.25, 1, 0.3);
     setCell(5, tIt[k], 'i = ' + (k + 1));
     lite([cells[5].el], tIt[k], tCls[k] + 0.3);
@@ -376,17 +411,33 @@ scene('closure', ({ root, s, c0 }) => {
   uvFor.forEach((o) => { op(o.c.el, T('u8') - 0.7, DIMT, 0.5); op(o.u.el, T('u8') - 0.7, DIMT, 0.5); });
   op(cells[4].el, T('u8') + 0.2, 1, 0.4);        // while 循环的 j 进场
   op(cells[5].el, T('u8') + 0.4, DIMT, 0.4);     // for 循环的 i 退场
-  const uvWhile = uvAdd({ level: 4, chY: 580, tShow: T('u8') + 0.6, tClose: Infinity });
-  uvWhile.pos.push({ t: T('u8') + 0.6, x: CH_X, y: 580 });
-  uvWhile.open.push([T('u8') + 0.6, Infinity]);
+  // uvWhile 圆心严格对齐 cells[4] 中线（SC_Y[4] + SC_H/2 = 650）；在 u38–u41 for 循环重播期间干净隐藏，绝不与 uvFor 重叠
+  const uvWhileCy = SC_Y[4] + SC_H / 2;
+  const uvWhileY = uvWhileCy - CH_D / 2;         // 614
+  const uvWhile = uvAdd({ level: 4, chY: uvWhileY, tShow: T('u8') + 0.6, tClose: Infinity });
+  uvWhile.pos.push({ t: T('u8') + 0.6, x: CH_X, y: uvWhileY });
+  uvWhile.open.push([T('u8') + 0.6, T('u38') - 0.25], [T('u42') - 0.1, T('u48') - 0.2]);
   show(uvWhile.el, T('u8') + 0.6, 1, 0.3);
+  op(uvWhile.el, T('u38') - 0.25, 0, 0.3);
+  op(uvWhile.el, T('u42') - 0.1, 1, 0.35);
   const tWhile = [T('u8') + 0.6, T('u8') + 1.6, T('u8') + 2.6];
   const linkB = [];
   for (let k = 0; k < 3; k++) {
     const c = closB[k];
     show(c.el, tWhile[k], 1, 0.3);
     c.kf.at(tWhile[k], { html: 'gs[' + (k + 1) + ']' });
-    const lc = linkChain({ x: CL_X[k], cy: CL_B + CL_D / 2 }, { x: CH_X, cy: SC_Y[4] - 13 + CH_D / 2 });
+    // 三条独立总线：从 gs[k] 顶缘起，走已关闭上值（底 708）与 gs（顶 758）之间的净空走廊（y=740/733/726），
+    // 在 uvNew 右侧（x=566/576/586）折向上方并平接入 uvWhile 真圆心高度（y=650），零穿圆零压字
+    const cxk = CL_X[k] + CL_D / 2;
+    const busY = 740 - k * 7;
+    const turnX = 566 + k * 10;
+    const dBus = 'M' + cxk + ',' + CL_B +
+      ' L' + cxk + ',' + (busY + 8) + ' Q' + cxk + ',' + busY + ' ' + (cxk - 8) + ',' + busY +
+      ' L' + (turnX + 8) + ',' + busY + ' Q' + turnX + ',' + busY + ' ' + turnX + ',' + (busY - 8) +
+      ' L' + turnX + ',' + (uvWhileCy + 8) + ' Q' + turnX + ',' + uvWhileCy + ' ' + (turnX - 8) + ',' + uvWhileCy +
+      ' L' + (CH_X + CH_D + 2) + ',' + uvWhileCy;
+    const lc = path(ov, dBus, 'navy', { w: 2.5 });
+    op(lc, 0, 0);
     show(lc, tWhile[k] + 0.12, 1, 0.3);
     linkB.push(lc);
     setCell(4, tWhile[k], 'j = ' + (k + 1));
@@ -401,8 +452,8 @@ scene('closure', ({ root, s, c0 }) => {
   setCell(5, T('u10'), 'i = 3');
 
   // u21：三个闭包各带一份上值，逐个标出
-  // 标签放在上值圆盘的右上方空档：不压圆盘里的数字（1、2、3），也不跨在圆盘的边上
-  const uvTags = [0, 1, 2].map((k) => { const e = lab(CL_X[k] + 108, 660, '上值', 'lab navy', 28); op(e, 0, 0); return e; });
+  // 标签放在已关闭上值圆盘右侧空档（y=656，底 690 远在下方走廊 726 之上）
+  const uvTags = [0, 1, 2].map((k) => { const e = lab(CL_X[k] + 90, 656, '上值', 'lab navy', 28); op(e, 0, 0); return e; });
   uvTags.forEach((e, k) => { op(e, T('u21') + 0.8 + k * 1.4, 1, 0.35); op(e, T('u22') + 0.2, 0, 0.35); });
 
   // ═══════════════════════════════════════════════════════
@@ -432,7 +483,7 @@ scene('closure', ({ root, s, c0 }) => {
   lite([uvFor[0].u.el, uvFor[1].u.el, uvFor[2].u.el], T('u14'), T('u16'), { d: 0.3 });
   // u11 起整个栈退到后面；u15 用一行字交代那个作用域早已结束
   cells.forEach((c) => op(c.el, T('u11') - 0.25, DIMT, 0.5));
-  const scopeLab = lab(140, 486, '那个作用域早已结束', 'lab navy', 28);
+  const scopeLab = lab(140, 516, '那个作用域早已结束', 'lab navy', 28);
   op(scopeLab, 0, 0);
   op(scopeLab, T('u15') + 0.2, 1, 0.35);
   op(scopeLab, T('u17'), 0, 0.35);
@@ -445,7 +496,7 @@ scene('closure', ({ root, s, c0 }) => {
   band('upv1', 4, T('u18') + 0.25, T('u19') - 1.13);       // u18 尾：那一格在栈里的位置
   band('upv1', 3, T('u19') - 1.13, T('u19'));             // u18/u19：上值就指着那一格
   glossAt(T('u16', '寄存器') - 0.4, T('u21') - 0.2, '寄存器', '执行栈上的一格，用来放一个值；当前函数的寄存器从 base 起排。');
-  const takenLab = lab(140, 486, '已被别的调用占去', 'lab', 28);
+  const takenLab = lab(140, 516, '已被别的调用占去', 'lab', 28);
   show(takenLab, T('u17'), 1, 0.35);
   op(takenLab, T('u22'), 0, 0.35);
   setCell(4, T('u17'), '');
@@ -484,13 +535,13 @@ scene('closure', ({ root, s, c0 }) => {
   band('singB', 3, T('u24') + 1.3, T('u25') + 0.6);         // u24 尾/u25：是局部变量还是上值
   band('singB', 4, T('u25') + 0.6, T('u25') + 2.13);        // u25：0 号上值，来自外层的寄存器
   band('singB', 3, T('u25') + 2.13, T('u26'));              // u25 尾：是局部变量还是上值
-  // 标签挪到引线上方 47px：引线是 y=637 那条横线，标签不再压在线上
-  const uvNote = lab(350, 556, '0 号上值', 'lab navy', 28);
+  // 标签正中落在 uvWhile（顶 614）上方 40px 处，垂直箭头向下指入圆盘上缘，绝不压圆盘或引线
+  const uvNote = lab(428, 540, '0 号上值', 'lab navy', 28);
   show(uvNote, T('u25'), 1, 0.3);
-  const uvArrow = path(ov, 'M438,590 L456,608', 'navy', { w: 2.5 });
+  const uvArrow = path(ov, 'M488,576 L488,610', 'navy', { w: 2.5 });
   show(uvArrow, T('u25') + 0.1, 1, 0.3);
-  op(uvNote, T('u27'), 0, 0.3);
-  op(uvArrow, T('u27'), 0, 0.3);
+  op(uvNote, T('u27') - 0.15, 0, 0.3);
+  op(uvArrow, T('u27') - 0.15, 0, 0.3);
   glossAt(T('u24') + 0.6, T('u25') + 2.2, '函数原型', '编译期产生的一份函数说明书：指令、常量、要用到的上值。');
   // u26：CLOSURE 指令才去找那个寄存器
   closB.forEach((c) => op(c.el, T('u26') + 0.2, 1, 0.5));
@@ -510,7 +561,7 @@ scene('closure', ({ root, s, c0 }) => {
   band('open', 4, T('u29') - 0.76, T('u29'));              // u29：链表记的是这块栈上的格子
   // u28：这一格被闭包捉住了
   lite([cells[4].el], T('u28') + 0.2, T('u29') + 0.8, { d: 0.3 });
-  const caughtLab = lab(140, 486, '被闭包捉住的一格', 'lab navy', 28);
+  const caughtLab = lab(140, 516, '被闭包捉住的一格', 'lab navy', 28);
   op(caughtLab, 0, 0);
   op(caughtLab, T('u28') + 1.6, 1, 0.35);
   op(caughtLab, T('u34'), 0, 0.35);
@@ -527,7 +578,7 @@ scene('closure', ({ root, s, c0 }) => {
   band('find1', 5, T('u31'), T('u31') + 2.12);              // u31：同一个 level 就是同一个上值
   band('find1', 3, T('u31') + 2.12, T('u32'));             // u31 尾：复用链表里那个
   // u31：这一格已经在链表里，复用同一个上值对象
-  const reuseLab = lab(320, 690, '复用链表里这个', 'lab ink', 28);
+  const reuseLab = lab(380, 708, '复用链表里这个', 'lab ink', 28);
   op(reuseLab, 0, 0);
   op(reuseLab, T('u31') + 1.1, 1, 0.35);
   cur(reuseLab, T('u31') + 2.5, null);
@@ -542,8 +593,9 @@ scene('closure', ({ root, s, c0 }) => {
   band('find2', 1, T('u33'), T('u33') + 1.06);              // u33：串进链表
   band('find2', 4, T('u33') + 1.06, T('u34'));              // u33 尾：上值指着栈上那一格
   op(cells[3].el, T('u32') + 0.5, 1, 0.4);
-  const uvNew = uvAdd({ level: 3, chY: 680, tShow: T('u33'), tClose: Infinity });
-  uvNew.pos.push({ t: T('u33'), x: CH_X, y: 680 });
+  const uvNewY = 706;                                       // 距 uvWhile 底（686）留 20px，不重叠
+  const uvNew = uvAdd({ level: 3, chY: uvNewY, tShow: T('u33'), tClose: Infinity });
+  uvNew.pos.push({ t: T('u33'), x: CH_X, y: uvNewY });
   uvNew.open.push([T('u33'), T('u35') + 0.3]);
   show(uvNew.el, T('u33'), 1, 0.35);
   setCell(3, T('u33'), 'i = 1');
@@ -563,7 +615,7 @@ scene('closure', ({ root, s, c0 }) => {
   band('close', 5, T('u37') + 0.75, T('u37') + 2.86);       // u37 尾：值住在上值里
   band('close', 1, T('u37') + 2.86, T('u38'));              // u37 尾：值在上值里的新位置
   // u35–u37：值复制进上值，指针改指这份复制
-  const copyLab = lab(420, 780, '值复制进来', 'lab navy', 28);
+  const copyLab = lab(416, 796, '值复制进来', 'lab navy', 28);
   op(copyLab, 0, 0);
   op(copyLab, T('u35') + 0.5, 1, 0.35);
   keyed(copyLab).at(T('u36') + 0.3, { html: '指针改指这里' });
@@ -584,7 +636,7 @@ scene('closure', ({ root, s, c0 }) => {
     op(o.c.el, T('u38') - 0.25, 0, 0.3);
     op(o.ld, T('u38') - 0.25, 0, 0.3);
     op(o.u.el, T('u38') - 0.25, 0, 0.3);
-    o.u.pos.push({ t: T('u38') - 0.25, x: CH_X, y: SC_Y[5] - 13, jump: true });
+    o.u.pos.push({ t: T('u38') - 0.25, x: CH_X, y: uvForY, jump: true });
     o.u.kf.at(T('u38') - 0.25, { html: '' });
   });
   closB.forEach((c, k) => { op(c.el, T('u38') - 0.25, 0, 0.3); op(linkB[k], T('u38') - 0.25, 0, 0.3); });
@@ -598,7 +650,7 @@ scene('closure', ({ root, s, c0 }) => {
   band('list1', 3, T('u40'), T('u40') + 1.73);             // u40 尾：这一圈的 i 就此关闭
   band('list1', 1, T('u40') + 1.73, T('u41') + 0.67);      // u41：三个闭包各是各的
   band('list1', 2, T('u41') + 0.67, T('u42') - 1.5);       // u41 尾：各带走一份
-  const closeLab = lab(140, 486, '循环末尾：CLOSE', 'lab navy', 28);
+  const closeLab = lab(140, 516, '循环末尾：CLOSE', 'lab navy', 28);
   op(closeLab, 0, 0);
   op(closeLab, T('u39') - 0.4, 1, 0.35);
   op(closeLab, T('u42'), 0, 0.35);
@@ -607,24 +659,25 @@ scene('closure', ({ root, s, c0 }) => {
   for (let k = 0; k < 3; k++) {
     const o = uvFor[k];
     const u = o.u;
-    u.open.push([tIt2[k], tCls2[k]]);
-    u.pos.push({ t: tIt2[k], x: CH_X, y: SC_Y[5] - 13 });
-    u.pos.push({ t: tCls2[k] + 0.1, x: CL_X[k] + 8, y: ATT_Y });
+    u.open.push([tIt2[k], tCls2[k] - 0.04]);
+    u.pos.push({ t: tIt2[k], x: CH_X, y: uvForY, jump: true });
+    u.pos.push({ t: tCls2[k] - 0.04, x: CH_X, y: uvForY });
+    u.pos.push({ t: tCls2[k] + 0.26, x: CL_X[k] + 8, y: ATT_Y });
     show(o.c.el, tIt2[k], 1, 0.3);
     show(u.el, tIt2[k], 1, 0.3);
     o.c.kf.at(tIt2[k], { html: 'fs[' + (k + 1) + ']' });
     show(o.lc, tIt2[k] + 0.1, 1, 0.3);
     op(o.ld, tIt2[k] + 0.25, 0, 0.3);
     u.kf.at(tCls2[k], { html: String(k + 1) });
-    op(o.lc, tCls2[k], 0, 0.3);
+    op(o.lc, tCls2[k] - 0.05, 0, 0.25);
     show(o.ld, tCls2[k] + 0.2, 1, 0.3);
     setCell(5, tIt2[k], 'i = ' + (k + 1));
     lite([cells[5].el], tIt2[k], tCls2[k] + 0.3);
     sfx('tick', tIt2[k], { g: 0.4 });
     sfx('chime', tCls2[k], { g: 0.45 });
   }
-  // u40–u41：三个闭包各自带走一份
-  const threeLab = lab(620, 742, '三个闭包，三份上值', 'lab navy', 28);
+  // u40–u41：三个闭包各自带走一份（位于已关闭上值下方 30px，与 gs 隐藏期错开）
+  const threeLab = lab(640, 738, '三个闭包，三份上值', 'lab navy', 28);
   op(threeLab, 0, 0);
   op(threeLab, T('u40') + 1.1, 1, 0.35);
   keyed(threeLab).at(T('u41') + 0.2, { html: '1、2、3 各不相同' });
@@ -664,8 +717,8 @@ scene('closure', ({ root, s, c0 }) => {
   keyed(sameLab).at(T('u45') + 0.7, { html: '共用同一个 j' });
   keyed(sameLab).at(T('u47') + 1.1, { html: '一个变量，三个闭包共用' });
   op(sameLab, T('u48') - 0.2, 0, 0.35);
-  // u45：读到的是同一个 j
-  const shareLab = lab(320, 690, '同一个 j', 'lab navy', 28);
+  // u45：读到的是同一个 j（正落于 uvWhile 正下方净空处，绝不与指针、栈格或总线相交）
+  const shareLab = lab(424, 706, '同一个 j', 'lab navy', 28);
   op(shareLab, 0, 0);
   op(shareLab, T('u45') + 2.6, 1, 0.35);
   op(shareLab, T('u48'), 0, 0.35);
@@ -685,19 +738,22 @@ scene('closure', ({ root, s, c0 }) => {
   op(chainLab, T('u48') - 0.2, 0, 0.3);
   op(stFrame, T('u48') - 0.2, 0, 0.3);
   op(uvWhile.el, T('u48') - 0.2, 0, 0.4);
-  // 圆盘要装得下字：「主函数」28px 宽 84px、「_ENV」30px 宽 74px，原来的 92 / 76 会把字顶到圆边，放大到 108 / 96
-  const mainDisc = disc(world, { x: 652, y: 804, d: 108, text: '主函数' });
+  // 圆盘要装得下字：「主函数」28px 宽 84px、「_ENV」30px 宽 74px；全局表用斜二测 3D 框 + 内置 .head 标题条
+  const mainDisc = disc(world, { x: 640, y: 796, d: 108, text: '主函数' });
   css(mainDisc.firstChild, { fontSize: '28px' });
   op(mainDisc, 0, 0);
-  const envDisc = disc(world, { x: 810, y: 810, d: 96, text: '_ENV', cls: 'hollow' });
+  const envDisc = disc(world, { x: 796, y: 802, d: 96, text: '_ENV', cls: 'hollow' });
   op(envDisc, 0, 0);
-  const gtBox = frame(world, { x: 950, y: 796, w: 190, h: 132, title: '全局表' });
+  const gtBox = frame(world, { x: 944, y: 772, w: 210, h: 152, cls: 'navy' });
+  add3d(gtBox, 210, 152, 10, 'sheet');
+  const gtHead = h('div', 'head', gtBox, '全局表');
+  css(gtHead, { height: '48px', lineHeight: '48px', fontSize: '28px', padding: '0 18px' });
   op(gtBox, 0, 0);
-  const gtField = cell(world, { x: 962, y: 846, w: 166, h: 60, text: 'print' });
+  const gtField = cell(world, { x: 964, y: 840, w: 170, h: 62, text: 'print', cls: 'nav' });
   op(gtField, 0, 0);
-  const l1 = path(ov, 'M760,858 L810,858', 'navy', { w: 2.5 });
+  const l1 = path(ov, 'M748,850 L794,850', 'navy', { w: 2.5 });
   op(l1, 0, 0);
-  const l2 = path(ov, 'M906,858 L946,858', 'navy', { w: 2.5 });
+  const l2 = path(ov, 'M892,850 L942,850', 'navy', { w: 2.5 });
   op(l2, 0, 0);
   show(mainDisc, T('u48'), 1, 0.4);
   show(envDisc, T('u49'), 1, 0.4);
@@ -705,7 +761,7 @@ scene('closure', ({ root, s, c0 }) => {
   show(gtField, T('u50'), 1, 0.4);
   show(l1, T('u49') + 1.5, 1, 0.35);
   show(l2, T('u50') + 0.2, 1, 0.35);
-  const envNote = lab(960, 736, '_ENV.print', 'lab ink', 28);
+  const envNote = lab(944, 720, '_ENV.print', 'lab ink', 28);
   show(envNote, T('u50') + 0.3, 1, 0.35);
   // u53：全局变量原来只是全局表里的一个字段
   const fieldLab = lab(620, 636, '全局表里的一个字段', 'lab navy', 28);
@@ -745,7 +801,7 @@ scene('closure', ({ root, s, c0 }) => {
   // ═══════════════════════════════════════════════════════
   // u54–u61：5.1、5.2、5.5
   // ═══════════════════════════════════════════════════════
-  const env51 = path(ov, 'M752,824 C830,762 900,762 946,798', 'navy', { w: 2.5, dashed: '9 7' });
+  const env51 = path(ov, 'M736,808 C816,742 886,742 942,782', 'navy', { w: 2.5, dashed: '9 7' });
   show(env51, T('u55'), 1, 0.35);
   const v52Lab = lab(1200, 850, '5.2 起：_ENV 上值', 'lab navy', 28);
   show(v52Lab, T('u54'), 1, 0.35);
@@ -756,8 +812,11 @@ scene('closure', ({ root, s, c0 }) => {
   lite([envDisc], T('u56') + 0.2, T('u57'), { d: 0.3 });
   // u56：默认环境表与创建它的函数共用 —— 亮出这张全局表和表里的字段（navy = Lua 一侧的值）
   to(gtBox, T('u56') + 0.7, { backgroundColor: NAVY, duration: 0.35, ease: 'power1.out' });
-  to(gtBox.querySelector('.cap'), T('u56') + 0.7, { top: '-46px', duration: 0.35, ease: 'power1.out' });   // 标题挪到框外上方
-  to(gtField, T('u56') + 1.5, { backgroundColor: NAVY, color: PAGE, duration: 0.35, ease: 'power1.out' });
+  to(gtField, T('u56') + 1.5, { backgroundColor: NAVY, color: PAGE, borderColor: PAGE, duration: 0.35, ease: 'power1.out' });
+  F((t) => {
+    const th = t >= T('u56') + 0.7 ? 'navy' : 'sheet';
+    if (gtBox._th3d !== th) { gtBox._th3d = th; gtBox._box3d.setTheme(th); }
+  });
   panel('bvar', T('u57'), null, 'lparser.c');   // 留到本章结束：末帧右上是实内容
   op(envNote, T('u54'), 0, 0.35);
   // 这一段每一行都会轮到（u57–u61），所以不压淡任何一行：深蓝带走到哪一行，哪一行就是此刻在讲的
@@ -771,10 +830,10 @@ scene('closure', ({ root, s, c0 }) => {
   band('bvar', 0, T('u60') + 4.05, T('u61'));               // u60 尾：改写成 _ENV 字段之前
   band('bvar', 2, T('u61'), T('u61') + 1.81);               // u61：没有 global 声明
   band('bvar', 0, T('u61') + 1.81, T('u61') + 3.54);        // u61 尾：和从前一样
-  // 名字 x：声明过就改写成 _ENV 字段，没声明就报错
-  const nameBox = cell(world, { x: 985, y: 656, w: 120, h: 60, text: 'x' });
+  // 名字 x：声明过就改写成 _ENV 字段，没声明就报错（箭头干净止于全局表顶缘 766，绝不穿过标题）
+  const nameBox = cell(world, { x: 989, y: 656, w: 120, h: 58, text: 'x' });
   op(nameBox, 0, 0);
-  const nameLink = path(ov, 'M1045,716 L1045,846', 'ink', { w: 2.5 });
+  const nameLink = path(ov, 'M1049,714 L1049,766', 'ink', { w: 2.5 });
   op(nameLink, 0, 0);
   show(nameBox, T('u58'), 1, 0.35);
   show(nameLink, T('u58') + 0.2, 1, 0.35);
@@ -794,11 +853,11 @@ scene('closure', ({ root, s, c0 }) => {
   op(beforeLab, T('u61'), 0, 0.35);
   sfx('error', T('u60'), { g: 0.5 });
   op(nameBox, T('u61'), 0, 0.35);
-  op(errMark, T('u61') + 0.4, 0, 0.3);
-  op(errLab, T('u61') + 0.8, 0, 0.35);
-  // u61 末帧：主画面（函数原型的代码 + 全局表那张图）留着，结论叠在上面
+  op(errMark, T('u61') + 0.25, 0, 0.3);
+  op(errLab, T('u61') + 0.35, 0, 0.35);
+  // u61 末帧：errLab 退干净（+0.70）之后结论再登场（+0.90），不叠字
   const endLab = lab(380, 620, '结论：没有 global 声明，名字照旧查 _ENV', 'lab navy', 32);
-  show(endLab, T('u61') + 1.0, 1, 0.35);
+  show(endLab, T('u61') + 0.9, 1, 0.35);
 
   // ── 当前源文件 ──
   hudFile(T('u11'), 'lobject.h');

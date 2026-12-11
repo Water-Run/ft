@@ -8,8 +8,8 @@ scene('coro', ({ root, s, c0 }) => {
   const { world, cam } = stage(root);
   const ov = overlay(world);
   const V = DATA.chapters.coro;
-  const PAGE = '#FFFFFF', HL = '#D0D0FF', SHEET = '#F8F8F8', GREY = '#5A5A5A';
-  const T0 = c0 + 0.75;                 // 章节卡收走以后再放字
+  const PAGE = '#FFFFFF', HL = '#D0D0FF', SHEET = '#F6F7FC', GREY = '#5A5A5A';
+  const T0 = c0 + 0.05;                 // 紧贴章节卡收走即就位，消除 0.75s 入场滞后
 
   // ── 工具：透明度、底色、位置与文字都由 t 直接算出（不叠补间，正放倒放一致）──
   const OP = new Map();
@@ -98,29 +98,32 @@ scene('coro', ({ root, s, c0 }) => {
   op(ctrlLab, 0, 0); op(ctrlLab, T0, 1, 0.3);
 
   // ═══ 两块面板 ═══
-  // 实心深蓝的时间窗：窗口内底色是实心深蓝、字反白（「此刻正在讲」），窗外回到原样
+  // 高对比度建筑切换：同帧整块切换实心深蓝/墨黑（白字）与冷白瓷底，杜绝补间中点低对比度灰蓝态；同时原生支持 slab3d
   const SOLID = [];
-  const solid = (el, tx, wins, fg = NAVY, bd = INK, col = NAVY) => { SOLID.push({ el, tx, wins, fg, bd, col }); return el; };
+  const solid = (el, tx, wins, fg = NAVY, bd = INK, col = NAVY) => { SOLID.push({ el, tx, wins, fg, bd, col, on: null }); return el; };
+  const solid3d = (sl, wins, onTh = 'navy', offTh = 'white') => { SOLID.push({ sl, wins, onTh, offTh, on: null }); return sl; };
   F((t) => {
     for (const o of SOLID) {
-      let k = 0;
-      for (const [a, b] of merged(o, o.wins)) {
-        if (t <= a) continue;
-        const u = Math.min(1, (t - a) / 0.25);
-        const v = (b === Infinity || t <= b) ? 1 : Math.max(0, 1 - (t - b) / 0.3);
-        k = Math.max(k, Math.min(1 - (1 - u) * (1 - u), v * v));
+      let on = false;
+      for (const [a, b] of merged(o, o.wins)) { if (t >= a && t < b) { on = true; break; } }
+      if (on === o.on) continue;
+      o.on = on;
+      if (o.sl) {
+        o.sl.setTheme(on ? o.onTh : o.offTh);
+      } else {
+        o.el.style.backgroundColor = on ? o.col : PAGE;
+        if (o.bd) o.el.style.borderColor = on ? o.col : o.bd;
+        if (o.tx) o.tx.style.color = on ? PAGE : o.fg;
       }
-      o.el.style.backgroundColor = k <= 0 ? PAGE : mixc(PAGE, o.col, k);
-      if (o.bd) o.el.style.borderColor = k <= 0 ? o.bd : mixc(o.bd, o.col, k);
-      if (o.tx) o.tx.style.color = k >= 0.5 ? PAGE : o.fg;
     }
   });
   // 面板标题条：控制在哪一侧，那一侧的标题条就是实心深蓝 + 白字
   const mkPanel = (x, title) => {
     const w = h('div', 'abs', world); px(w, x, 490, PW, 300);
-    const tb = h('div', 'abs', w); px(tb, 0, 4, PW, 60);
-    const ti = txt(tb, 12, 9, title, '');
-    ti.style.font = '400 38px/1.2 "Inter", "Sans SC"'; ti.style.color = NAVY;
+    const tb = h('div', 'abs', w); px(tb, 0, 4, PW, 56);
+    tb.style.borderBottom = '2px solid ' + NAVY;
+    const ti = txt(tb, 12, 7, title, '');
+    ti.style.font = '500 36px/1.2 "Inter", "Sans SC"'; ti.style.color = NAVY;
     op(tb, 0, 0); op(tb, T0, 1, 0.35);
     w._tb = tb; w._ti = ti;
     return w;
@@ -134,36 +137,70 @@ scene('coro', ({ root, s, c0 }) => {
   const lStack = lab(wL, 10, LAB_Y - 490, 'Lua 栈');
   const rStack = lab(wR, 20, LAB_Y - 490, 'Lua 栈');
   [lStack, rStack].forEach((e) => { op(e, 0, 0); op(e, T0, 1, 0.35); });
-  const Lcell = ROW_Y.map((y) => cell(wL, { x: 10, y: y - 490, w: 150, h: 50, text: '' }));
-  const Rcell = ROW_Y.map((y) => cell(wR, { x: 20, y: y - 490, w: 150, h: 50, text: '' }));
-  Lcell.forEach((e) => { op(e, 0, 0); op(e, T0, 1, 0.35); });
-  Rcell.forEach((e) => { op(e, 0, 0); op(e, T0, 1, 0.35); });
-  const setL = (i, s, t) => keyed(Lcell[i].firstChild).at(t, { html: s });
-  const setR = (i, s, t) => keyed(Rcell[i].firstChild).at(t, { html: s });
-  // 格子放上值的时候填实心深蓝（白字），空了就回到白底
+  /* 斜二测 3D Lua 栈槽（对照 fusion.html f===7 架构） */
+  const Lcell = ROW_Y.map((y) => slab3d(wL, { x: 10, y: y - 490, w: 144, h: 46, d: 10, theme: 'white', text: '', size: 28 }));
+  const Rcell = ROW_Y.map((y) => slab3d(wR, { x: 20, y: y - 490, w: 144, h: 46, d: 10, theme: 'white', text: '', size: 28 }));
+  Lcell.forEach((s) => { op(s.el, 0, 0); op(s.el, T0, 1, 0.35); });
+  Rcell.forEach((s) => { op(s.el, 0, 0); op(s.el, T0, 1, 0.35); });
+  const setL = (i, s, t) => keyed(Lcell[i].v).at(t, { html: s });
+  const setR = (i, s, t) => keyed(Rcell[i].v).at(t, { html: s });
   const LW = [[], [], []], RW = [[], [], []];
   const fillL = (i, t0, t1) => LW[i].push([t0, t1]);
   const fillR = (i, t0, t1) => RW[i].push([t0, t1]);
-  Lcell.forEach((e, i) => solid(e, e.firstChild, LW[i], NAVY, INK));
-  Rcell.forEach((e, i) => solid(e, e.firstChild, RW[i], NAVY, INK));
+  Lcell.forEach((s, i) => solid3d(s, LW[i], 'navy', 'white'));
+  Rcell.forEach((s, i) => solid3d(s, RW[i], 'navy', 'white'));
 
-  // CallInfo 链：一张卡 = 一层；卡里一排小格是这一层的指令，红标是指针 pc
+  // CallInfo 链：3D 斜二测卡片；卡里一排可见指令槽，红标 pc 由时间纯函数步进
+  const CI_TH = { front: '#FFFFFF', top: '#E8E9FF', side: '#C5C8EC', stroke: NAVY, text: NAVY };
+  const CI_HI = { front: '#D0D0FF', top: '#E8E9FF', side: '#A6A8E8', stroke: NAVY, text: NAVY };
+  const ALL_CI = [];
   const mkCI = (parent, x, y, lv) => {
-    const c = h('div', 'abs', parent); px(c, x, y - 490, 190, 64);
-    c.style.border = '2px solid ' + NAVY; c.style.background = PAGE;
-    const nm = h('div', 'abs', c, '层 ' + lv); px(nm, 12, 4); nm.style.font = '500 28px/1.2 "Inter", "Sans SC"'; nm.style.color = NAVY;
+    const c = h('div', 'abs', parent); px(c, x, y - 490, 186, 62);
+    const sv = svg('svg', { width: 186, height: 62, viewBox: '0 0 186 62', style: 'position:absolute;left:0;top:0;overflow:visible;pointer-events:none' }, c);
+    const bx = obox(sv, 0, 0, 186, 62, 8, CI_TH, { sw: 1.8 });
+    const nm = h('div', 'abs', c, '层 ' + lv); px(nm, 12, 4); nm.style.font = '500 26px/1.2 "Inter", "Sans SC"'; nm.style.color = NAVY;
     const ins = [];
-    for (let i = 0; i < 4; i++) { const e = cell(c, { x: 12 + i * 42, y: 38, w: 34, h: 14, text: '' }); e.style.borderColor = RULE; e.style.background = '#F2F2F2'; ins.push(e); }
-    const pc = h('div', 'abs', c); px(pc, 6, 38, 4, 14); pc.style.background = RED;
+    for (let i = 0; i < 4; i++) {
+      const e = cell(c, { x: 12 + i * 42, y: 38, w: 34, h: 14, text: '' });
+      e.style.borderColor = NAVY; e.style.background = '#F2F4FC';
+      ins.push(e);
+    }
+    const pc = h('div', 'abs', c); px(pc, 6, 36, 5, 18); pc.style.background = RED;
     op(c, 0, 0); op(nm, 0, 0); op(pc, 0, 0); ins.forEach((e) => op(e, 0, 0));
-    return { el: c, nm, ins, pc };
+    const o = { el: c, nm, ins, pc, bx, pcKeys: [{ t: 0, i: 0 }], hiWins: [], curI: -1, curHi: null };
+    ALL_CI.push(o);
+    return o;
   };
-  const Lci = [mkCI(wL, 170, CI_Y[0], 1), mkCI(wL, 170, CI_Y[1], 2)];
-  const Rci = [mkCI(wR, 180, CI_Y[0], 1), mkCI(wR, 180, CI_Y[1], 2)];
+  const Lci = [mkCI(wL, 174, CI_Y[0], 1), mkCI(wL, 174, CI_Y[1], 2)];
+  const Rci = [mkCI(wR, 184, CI_Y[0], 1), mkCI(wR, 184, CI_Y[1], 2)];
   const ciLab = (parent, x) => { const e = lab(parent, x, LAB_Y - 490, 'CallInfo 链'); op(e, 0, 0); return e; };
-  const lChain = ciLab(wL, 170), rChain = ciLab(wR, 180);
-  const ciOn = (t) => { [...Lci, ...Rci].forEach((o) => { op(o.el, t, 1, 0.35); op(o.nm, t, 1, 0.35); op(o.pc, t, 1, 0.3); }); };
-  const pcAt = (o, i) => { o.pc.style.left = (6 + i * 42) + 'px'; o.ins.forEach((e, k) => { e.style.background = k === i ? HL : '#F2F2F2'; }); };
+  const lChain = ciLab(wL, 174), rChain = ciLab(wR, 184);
+  /* 修复 Bug 1：ciOn 同时显出 4 个指令槽 o.ins，让红色 pc 标落在真实可见指令格上 */
+  const ciOn = (t) => {
+    [...Lci, ...Rci].forEach((o) => {
+      op(o.el, t, 1, 0.35); op(o.nm, t, 1, 0.35); op(o.pc, t, 1, 0.3);
+      o.ins.forEach((e) => op(e, t, 1, 0.3));
+    });
+  };
+  /* 修复 Bug 2：pcAt 按时间登记关键帧，由帧函数纯函数求值，正放倒放完全一致 */
+  const pcAt = (o, i, t) => { o.pcKeys.push({ t, i }); o.pcKeys.sort((a, b) => a.t - b.t); };
+  const ciLite = (list, t0, t1) => list.forEach((o) => o.hiWins.push([t0, t1]));
+  F((t) => {
+    for (const o of ALL_CI) {
+      let idx = 0;
+      for (const k of o.pcKeys) if (t >= k.t) idx = k.i; else break;
+      if (idx !== o.curI) {
+        o.curI = idx;
+        o.pc.style.left = (6 + idx * 42) + 'px';
+        o.ins.forEach((e, k) => { e.style.background = k === idx ? HL : '#F2F4FC'; });
+      }
+      const hi = o.hiWins.some(([a, b]) => t >= a && t < b);
+      if (hi !== o.curHi) {
+        o.curHi = hi;
+        o.bx.setTheme(hi ? CI_HI : CI_TH);
+      }
+    }
+  });
 
   // ═══ C 栈：resume 设下的跳转点 ═══
   const cstLab = lab(world, 120, 900, 'C 栈', 'lab ink');
@@ -197,13 +234,14 @@ scene('coro', ({ root, s, c0 }) => {
     op(r, 0, 0); op(r, t, 1, 0.3);
     return r;
   };
-  const G = frame(world, { x: MX, y: 570, w: MW, h: 200, title: 'global_State（所有协程共用）' });
+  /* 共享底座 global_State（参照 fusion.html f===7：底部实心深蓝斜二测 3D 基座 + 上方三块斜二测子系统体块） */
+  const G = h('div', 'abs', world); px(G, MX, 566, 830, 212);
   op(G, 0, 0);
+  const gBase = slab3d(G, { x: 0, y: 146, w: 820, h: 56, d: 12, theme: 'navy', text: 'global_State（所有协程共用）', size: 28 });
   const gItems = [['全局表', '注册表里'], ['字符串表', 'strt'], ['垃圾回收器', 'GCmarked']].map(([n, s2], i) => {
-    const b = cell(world, { x: MX + 24 + i * 278, y: 620, w: 258, h: 74, text: n });
-    b.firstChild.style.fontSize = '30px';
-    const t2 = lab(world, MX + 24 + i * 278, 704, s2);
-    op(b, 0, 0); op(t2, 0, 0);
+    const b = slab3d(G, { x: 12 + i * 272, y: 20, w: 248, h: 72, d: 10, theme: 'white', text: n, size: 30 });
+    const t2 = lab(G, 12 + i * 272, 102, s2);
+    op(b.el, 0, 0); op(t2, 0, 0);
     return [b, t2];
   });
   const glossAt = (t0, t1, term, text, y, x) => {
@@ -248,9 +286,9 @@ scene('coro', ({ root, s, c0 }) => {
   const BAND = {};
   for (const k in EX) {
     const e = EX[k];
-    const b = code(world, { x: 120, y: 186, w: 1680, lines: e.rows, kind: e.k, size: 30 });
-    b.rows.forEach((r) => { r.firstChild.style.color = GREY; });
-    b.el.querySelectorAll('.cm').forEach((e) => { e.style.color = '#5A5A5A'; });
+    const maxLen = Math.max(0, ...e.rows.map((r) => (r[1] || '').length));
+    const sz = maxLen > 68 ? 23 : maxLen > 56 ? 25 : 28;
+    const b = code(world, { x: 120, y: 186, w: 1180, lines: e.rows, kind: e.k, size: sz });
     op(b.el, 0, 0);
     b.rows.forEach((r) => op(r, 0, DIMT));
     BAND[k] = b;
@@ -352,7 +390,14 @@ scene('coro', ({ root, s, c0 }) => {
   setL(0, '', t4 + 0.25); setL(1, '', t4 + 0.25); setL(2, '', t4 + 0.25);
   setR(0, 'lua', t4 + 0.25); fillR(0, t4 + 0.25, t4 + 2.1);
   side('R', t4 + 0.25, t4 + 2.1); side('L', t4 + 2.1, t5 + 0.2);
-  const pause = h('div', 'abs', world); px(pause, 1600, 606, 6, 34); pause.style.background = RED;
+  /* 修复 Bug 3：用清晰独立的 suspended 暂停徽标替代压边框红条，停在控制通道上方空白处（1420..1616），恢复时干净关闭 */
+  const pause = h('div', 'abs', world); px(pause, 1420, 432, 198, 40);
+  css(pause, { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', background: SHEET, border: '2px solid ' + RED, borderLeft: '6px solid ' + RED, boxSizing: 'border-box' });
+  const pSvg = svg('svg', { width: 14, height: 18, viewBox: '0 0 14 18', style: 'display:block;flex:none' }, pause);
+  svg('rect', { x: 1, y: 1, width: 4, height: 16, fill: RED }, pSvg);
+  svg('rect', { x: 9, y: 1, width: 4, height: 16, fill: RED }, pSvg);
+  const pTxt = h('span', '', pause, 'suspended');
+  pTxt.style.cssText = 'font:500 24px/1 "Mono","Sans SC";color:' + NAVY;
   op(pause, 0, 0); op(pause, t4 + 2.1, 1, 0.3);
   move(t4 + 2.1, 1620, 300, true);
   setR(0, '', t4 + 2.1); setL(0, 'LUA', t4 + 2.1); fillL(0, t4 + 2.1, t8 + 0.2);
@@ -507,7 +552,8 @@ scene('coro', ({ root, s, c0 }) => {
   ciOn(T('y25'));
   op(lChain, T('y25'), 1, 0.35); op(rChain, T('y25'), 1, 0.35);
   op(pause, T('y25'), 1, 0.3);
-  pcAt(Rci[0], 2);
+  op(pause, T('y27'), 0, 0.25);
+  pcAt(Rci[0], 2, T('y25'));
   // y26：sort 的 C 帧上栈
   op(deepLab, T('y26') + 0.3, 1, 0.35);
   // y27：协程走进 table.sort 的比较函数
@@ -546,25 +592,22 @@ scene('coro', ({ root, s, c0 }) => {
   setR(0, 'w', T('y31') + 0.2); fillR(0, T('y31') + 0.2, T('y33'));
   setL(0, 'out', T('y31') + 0.5); fillL(0, T('y31') + 0.5, T('y33'));
   // y32：每层走到哪条指令
-  pcAt(Rci[0], 3); pcAt(Lci[0], 1);
+  pcAt(Rci[0], 3, T('y32')); pcAt(Lci[0], 1, T('y32'));
   sfx('tick', T('y32') + 0.2, { g: 0.35 });
-  // y33：基本类型里的线程就是协程
+  // y33：基本类型里的线程就是协程（停在 1180px 代码带右侧空白处，绝不与 5 行 lstate 代码重叠）
   const threadChip = h('div', 'abs', world, '线程类型');
-  px(threadChip, 1440, 420, 170, 42);
-  threadChip.style.border = '2px solid ' + NAVY; threadChip.style.background = PAGE;
+  px(threadChip, 1420, 412, 200, 44);
+  threadChip.style.border = '2px solid ' + NAVY; threadChip.style.background = SHEET;
   threadChip.style.font = '500 28px/40px "Mono", "Sans SC"'; threadChip.style.color = NAVY; threadChip.style.textAlign = 'center';
   op(threadChip, 0, 0); op(threadChip, T('y33') + 0.2, 1, 0.35); op(threadChip, T('y34'), 0, 0.35);
   band('lstate', T('y33'), T('y35') - 0.05);
   walkBand('lstate', T('y33') + 0.25, 1.1, [0, 1, 2, 3, 4]);
-  // y34：两个 lua_State
-  // 左框左缘收进安全区（110→120），右缘仍停在 502（指向 global_State 的那根线与 38px 净空都不变）；
-  // 上缘从 548 下移到 554：标题条的下沿就在 548，框的上边框原来压着标题条（ navy 压 navy ）
+  // y34：两个 lua_State（fR 右缘收到 1798 <= SAFE.r=1800）
   const fL = frame(world, { x: 120, y: 554, w: 382, h: 232, cls: 'navy' });
-  const fR = frame(world, { x: 1410, y: 554, w: 392, h: 232, cls: 'navy' });
+  const fR = frame(world, { x: 1410, y: 554, w: 388, h: 232, cls: 'navy' });
+  fL.style.borderTopWidth = '6px'; fR.style.borderTopWidth = '6px';
   op(fL, 0, 0); op(fR, 0, 0);
   op(fL, T('y34'), 1, 0.4); op(fR, T('y34'), 1, 0.4);
-  /* 「lua_State」放在各自 CallInfo 链的正下方：芯片要沿 x=1440 上升进右边的栈格，
-     标签原先在框的左下角，正好挡在这条通道上（芯片会压住标签的字） */
   const stL = lab(world, 290, 748, 'lua_State');
   const stR = lab(world, 1600, 748, 'lua_State');
   op(stL, 0, 0); op(stR, 0, 0);
@@ -573,31 +616,26 @@ scene('coro', ({ root, s, c0 }) => {
   // y35：自己的栈与 CallInfo 链
   band('stt2', T('y35'), T('y36') - 0.2);
   walkBand('stt2', T('y35') + 0.25, 1.4, [0, 1, 2, 3, 4]);
-  lite([Lci[0].el, Lci[1].el, Rci[0].el, Rci[1].el], T('y35') + 0.3, T('y36') - 0.1);
+  ciLite([Lci[0], Lci[1], Rci[0], Rci[1]], T('y35') + 0.3, T('y36') - 0.1);
   glossAt(T('y35') + 3.0, T('y37') - 0.2, 'CallInfo', '一次函数调用在栈上占的一层：记着函数、栈顶、上一个调用层，以及这一层执行到哪条指令。');
   // y36：共用的一块 global_State
   op(tm.el, T('y36'), 0, 0.5);
   op(G, T('y36') + 0.2, 1, 0.45);
-  gItems.forEach(([b, t2], i) => { op(b, T('y36') + 0.4 + i * 0.15, 1, 0.35); op(t2, T('y36') + 0.4 + i * 0.15, 1, 0.35); });
+  gItems.forEach(([b, t2], i) => { op(b.el, T('y36') + 0.4 + i * 0.15, 1, 0.35); op(t2, T('y36') + 0.4 + i * 0.15, 1, 0.35); });
   band('glb', T('y36') + 0.3, T('y38') - 0.05);
-  gItems.forEach(([, t2]) => { op(t2, T('y38'), 0, 0.45); });   // 三个小标签随源码退场，框和名字留着
-  gItems.forEach(([b]) => { op(b, T('y61') - 0.6, 0, 0.45); });
-  op(G, T('y61') - 0.6, 0, 0.45);   // 终端回显前把中间让出来
+  gItems.forEach(([, t2]) => { op(t2, T('y38'), 0, 0.45); });
+  gItems.forEach(([b]) => { op(b.el, T('y61') - 0.6, 0, 0.45); });
+  op(G, T('y61') - 0.6, 0, 0.45);
   walkBand('glb', T('y36') + 0.55, 1.2, [2, 1, 0]);
-  // y37：两个 lua_State 都指着它
-  // 两个 lua_State 都指着 global_State：线只走到盒子边上，不从里面的字上横穿过去
-  const pL = wire(ov, [500, 657], [562, 657], { color: 'navy', w: 2.5 });
-  const pR = wire(ov, [1408, 657], [1380, 657], { color: 'navy', w: 2.5 });
-  /* 两根线等到旁白念到「所有协程共用一份」（词级 2367.5）再画出来：
-     源码带走查完（2365.9）到下一段（2370.4）之间要有画面变化，否则这 4 秒是死的 */
+  // y37：两个 lua_State 都指着 global_State 底座（精准停在 G 边缘 538 与 1374，绝不刺入内部；并随 G 在 y61-0.6 一起退场）
+  const pL = wire(ov, [504, 740], [536, 740], { color: 'navy', w: 3 });
+  const pR = wire(ov, [1408, 740], [1374, 740], { color: 'navy', w: 3 });
   wireIn(pL, T('y37') + 2.2, 0.4); wireIn(pR, T('y37') + 2.5, 0.4);
+  to(pL, T('y61') - 0.6, { opacity: 0, duration: 0.45 });
+  to(pR, T('y61') - 0.6, { opacity: 0, duration: 0.45 });
   glossAt(T('y37') + 0.2, T('y39') - 0.2, 'global_State', '一个解释器里所有线程共用的一块：全局表、字符串表、注册表与垃圾回收器都放在这里。');
-  /* y37：global_State 里装着哪几样 —— 代码里的字段与框里的三块一一对应，一样一样点亮。
-     这一段原来只有两根细线指向 global_State：画面连续 4.7 秒没有成块的变化（预检量到 2514.4–2519.1）。
-     现在按注解里写的顺序（全局表、字符串表、垃圾回收器）把代码里对应的那一行与框里的块一起点亮：
-     每一处都是一整条深蓝带（1680×45），面积够 −48dB 的门槛测到；间隔不到 1.8 秒，中间不留死档。 */
-  const gCellWin = [[], [], []];            // 全局表 / 字符串表 / 垃圾回收器
-  gItems.forEach(([b], i) => solid(b, b.firstChild, gCellWin[i], NAVY, INK, NAVY));
+  const gCellWin = [[], [], []];
+  gItems.forEach(([b], i) => solid3d(b, gCellWin[i], 'navy', 'white'));
   const y37T = T('y37');
   [[2, 0], [1, 1], [0, 2]].forEach(([r, gi], i) => {   // 代码里的行 → 框里的第几块
     const t0 = y37T + 0.7 + i * 1.7, t1 = Math.min(t0 + 1.55, T('y38') - 0.1);
@@ -642,25 +680,26 @@ scene('coro', ({ root, s, c0 }) => {
   wireIn(ljArrow, T('y43') + 0.6, 0.5);
   sfx('whoosh', T('y43') + 0.6, { g: 0.4 });
   move(T('y44') + 0.4, 1620, 300);
+  op(pause, T('y44') + 0.4, 1, 0.25);
   // y45：C 栈上比 resume 更深的部分整个被丢下
   to(ljArrow, T('y45') + 0.5, { opacity: 0, duration: 0.5 });
   sfx('thud', T('y45') + 0.2, { g: 0.5 });
   band('ci2', T('y45'), T('y48') - 0.05);
   walkBand('ci2', T('y45') + 0.25, 1.9, [1, 2, 4, 0, 3]);
   // y46：协程自己的栈与 CallInfo 原封不动
-  lite([Rci[0].el, Rci[1].el], T('y46'), T('y48'));
-  lite([Lci[0].el, Lci[1].el], T('y46'), T('y48'));
+  ciLite([Rci[0], Rci[1], Lci[0], Lci[1]], T('y46'), T('y48'));
   fillR(0, T('y46'), T('y48')); fillL(0, T('y46'), T('y48'));
-  // y48：下一次 resume
+  // y48：下一次 resume（恢复执行时关掉 suspended 暂停徽标）
   band('rs3', T('y48'), T('y49') + 0.4);
   walkBand('rs3', T('y48') + 0.25, 0.6, [3, 1, 0, 4]);
   move(T('y48') + 0.3, 300, 1620);
+  op(pause, T('y48') + 0.3, 0, 0.25);
   // y49–y51：先替上次那个 yield 收尾，再沿 CallInfo 链接着走
   band('fin', T('y49') + 0.4, T('y50') + 1.6);
   walkBand('fin', T('y49') + 0.65, 1.3, [0, 2]);
   band('unr', T('y50') + 1.6, T('y52') - 0.05);
   walkBand('unr', T('y50') + 1.85, 0.7, [0, 2, 3, 4, 1]);
-  pcAt(Rci[0], 0); pcAt(Rci[1], 2);
+  pcAt(Rci[0], 0, T('y51')); pcAt(Rci[1], 2, T('y51'));
   sfx('chime', T('y51'), { g: 0.45 });
 
   // ═══════════════════════════════════════════════════════
@@ -687,20 +726,21 @@ scene('coro', ({ root, s, c0 }) => {
   const barrier2 = path(ov, 'M468,896 L468,942 M456,904 L480,934 M480,904 L456,934', 'red', { w: 3.5 });
   arrowIn(barrier2, T('y57') + 0.4, 0.4);
   sfx('error', T('y57') + 0.4, { g: 0.5 });
+  /* 讲完 table.sort 报错后立刻撤掉红叉，绝不留到后面讲 pcall 可以 yield */
+  to(barrier2, T('y58') + 0.1, { opacity: 0, duration: 0.35 });
   op(nccChip, T('y58'), 0, 0.35);
   // y58–y60：pcall 登记了续接函数
   band('cont', T('y58') + 0.3, T('y61') - 0.05);
   walkBand('cont', T('y58') + 0.55, 1.1, [0, 3, 1, 2, 4]);
-  // y60：由 Lua 调用续接函数 —— 把 ldo.c 里调用续接函数的那一行再点亮一次（预检量到 2595.0 起连续 2.6 秒不动）
   walk('cont', [[2, T('y60', '调用'), T('y61') - 0.6]]);
   op(contChip, T('y31'), 0, 0.35);
   op(contChip, T('y41'), 0, 0.35);
   op(contChip, T('y58') + 0.5, 1, 0.35); op(contChip, T('y63') - 0.2, 0, 0.35);
-  /* 续接函数这一段：finishpcall 牌子与那根斜箭头都在注解原来的位置上，注解往下挪 */
-  glossAt(T('y59'), T('y62') - 0.2, '续接函数', 'C 函数登记在调用帧上的一个 Lua 函数；协程让出后醒来，由 Lua 调用它接着往下做。', 866, 748);
-  const contArrow = wire(ov, [585, 890], [1590, 640], { color: 'navy', w: 2.5 });
+  /* 续接函数箭头沿 G 下方通道（y=817）绕到右侧间隙（x=1394）接入协程，绝不斜穿 global_State */
+  glossAt(T('y59'), T('y62') - 0.2, '续接函数', 'C 函数登记在调用帧上的一个 Lua 函数；协程让出后醒来，由 Lua 调用它接着往下做。', 856, 748);
+  const contArrow = path(ov, 'M700,817 L1390,817 L1390,640 L1412,640', 'navy', { w: 2.5 });
   wireIn(contArrow, T('y60') + 0.2, 0.5);
-  to(contArrow, T('y61') - 0.2, { opacity: 0, duration: 0.4 });   // 讲完就撤，别斜穿后面的字
+  to(contArrow, T('y61') - 0.2, { opacity: 0, duration: 0.4 });
   // y61–y62：pcall 里面也能 yield
   band('pcl', T('y61'), T('y66') - 0.05);
   walkBand('pcl', T('y61') + 0.25, 1.05, [3, 0, 1, 2, 4]);
@@ -732,16 +772,15 @@ scene('coro', ({ root, s, c0 }) => {
     return d;
   });
   objs.forEach((d, i) => { op(d, T('y66') + 0.3 + i * 1.1, 1, 0.4); sfx('pop', T('y66') + 0.3 + i * 1.1, { g: 0.35 }); });
-  // 「一个也没释放」做成实心深蓝牌（此刻正在讲）
-  const objPlate = h('div', 'abs', world); px(objPlate, MX, 736, 440, 56);
+  // 「一个也没释放」与「亲手释放：0」严格同行等高对齐（y=736, h=60）
+  const objPlate = h('div', 'abs', world); px(objPlate, MX, 736, 460, 60);
   objPlate.style.border = '2px solid ' + NAVY; objPlate.style.background = PAGE;
-  objPlate.style.font = '500 30px/52px "Inter", "Sans SC"'; objPlate.style.textAlign = 'center';
+  objPlate.style.font = '500 30px/56px "Inter", "Sans SC"'; objPlate.style.textAlign = 'center';
   const objTx = h('span', '', objPlate, '造出来的对象一个也没释放'); objTx.style.position = 'relative'; objTx.style.color = NAVY;
   solid(objPlate, objTx, [[T('y67') + 0.1, Infinity]], NAVY, NAVY);
   op(objPlate, 0, 0); op(objPlate, T('y67') + 0.1, 1, 0.35);
-  // 亲手释放的个数：一个也没有
-  const relBox = cell(world, { x: 1060, y: 730, w: 320, h: 64, text: '亲手释放：0' });
-  relBox.firstChild.style.fontSize = '34px';
+  const relBox = cell(world, { x: 1030, y: 736, w: 330, h: 60, text: '亲手释放：0' });
+  relBox.firstChild.style.fontSize = '32px';
   solid(relBox, relBox.firstChild, [[T('y67') + 1.6, Infinity]], INK, INK, INK);
   op(relBox, 0, 0); op(relBox, T('y67') + 1.6, 1, 0.35);
 

@@ -30,9 +30,24 @@ scene('call', ({ root, s, c0 }) => {
   document.head.appendChild(st);
   world.classList.add('call8');
 
+  // 给栈格与调用帧加纯平涂斜二测 3D 顶面与右侧面（正面留给元素自身底色与高亮条，零阴影零渐变）
+  const add3d = (el, w, hh, d = 8, theme = 'sheet', sw = 1.5) => {
+    const sv = svg('svg', { width: w, height: hh, viewBox: `0 0 ${w} ${hh}`, style: 'position:absolute;left:-2px;top:-2px;overflow:visible;pointer-events:none' }, el);
+    el.insertBefore(sv, el.firstChild);
+    const bx = obox(sv, 0, 0, w, hh, d, theme, { sw });
+    bx.frontEl.style.display = 'none';
+    el._box3d = bx;
+    return bx;
+  };
+
   // ── 透明度按 t 直接算：同一属性上不叠补间，正放倒放一致 ──
   const OPM = new Map();
-  const op = (el, t, a, d = 0.34) => { if (!OPM.has(el)) OPM.set(el, []); OPM.get(el).push({ t, a, d }); };
+  const op = (el, t, a, d = 0.34) => {
+    if (!OPM.has(el)) OPM.set(el, []);
+    const arr = OPM.get(el);
+    arr.push({ t, a, d });
+    arr.sort((x, y) => x.t - y.t);
+  };
   const HIDE = (el) => { if (!OPM.has(el)) op(el, 0, 0); };
   const SHOW = (el, t, a = 1, d) => { HIDE(el); op(el, t, a, d); };
   F((t) => {
@@ -92,7 +107,11 @@ scene('call', ({ root, s, c0 }) => {
         let on = false, a = 0, c = 0;
         for (const [x, y] of normWin(HLW.get(el))) if (t >= x && t < y) { on = true; a = x; c = y; break; }
         if (on && effOp(el) < BARGATE) on = false;
-        if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
+        if (on !== el._hlon) {
+          el._hlon = on;
+          el.classList.toggle('hlon', on);
+          if (el._box3d) el._box3d.setTheme(on ? 'navy' : (el._base3d || 'sheet'));
+        }
         const ov = on ? '1' : '0';
         if (b.style.opacity !== ov) b.style.opacity = ov;
         if (on) pgLine(b, t, a, c); else pgOff(b);   // 读入线：条亮着就一直有东西在动
@@ -128,7 +147,11 @@ scene('call', ({ root, s, c0 }) => {
   F((t) => {
     for (const [el, ws] of OCC) {
       const on = ws.some(([a, b]) => t >= a && t < b);
-      if (el._occ !== on) { el._occ = on; el.classList.toggle('occ', on); }
+      if (el._occ !== on) {
+        el._occ = on;
+        el.classList.toggle('occ', on);
+        if (el._box3d) el._box3d.setTheme(on ? 'navy' : (el._base3d || 'sheet'));
+      }
     }
   });
 
@@ -171,57 +194,66 @@ scene('call', ({ root, s, c0 }) => {
   };
   const fmtN = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
-  // ── 左边：Lua 栈（值格）与右边的 C 栈（黑格）──
-  const LX = 152, LW = 190, LH = 56, R0 = 254, RP = 64, NROW = 6;
-  const CX = 712, CW = 190;
-  const rowY = (i) => R0 + RP * i;
+  // ── 左边：Lua 栈（148..300）、CallInfo 链（332..656）、C 栈（716..892）──
+  // 每 2 个寄存器构成一帧（高 112px），帧间留 14px 间隙；CallInfo 与 C 栈间留出 60px 清晰间隔，pcRing 绝不碰卡片
+  const LX = 148, LW = 152, LH = 52, R0 = 232, NROW = 6;
+  const CX = 716, CW = 176;
+  const rowY = (i) => R0 + Math.floor(i / 2) * 126 + (i % 2) * 60;
   const luaCells = [], cCells = [], slotNo = [];
   const CTXT = ['n', 'deep', 'n-1', 'deep', '', ''];
   for (let i = 0; i < NROW; i++) {
     const c = cell(world, { x: LX, y: rowY(i), w: LW, h: LH, text: CTXT[i], cls: 'nav' });
-    if (i === 0) c.style.fontSize = '30px';
+    c._base3d = 'sheet';
+    add3d(c, LW, LH, 8, 'sheet');
     luaCells.push(c); HIDE(c);
     const cc = cell(world, { x: CX, y: rowY(i), w: CW, h: LH, text: '', cls: 'ck' });
+    cc._base3d = 'ink';
+    add3d(cc, CW, LH, 8, 'ink');
     cCells.push(cc); HIDE(cc);
-    const sn = txt(world, 120, rowY(i) + 12, String(i), 'slotno');
+    const sn = txt(world, 120, rowY(i) + 10, String(i), 'slotno');
     HIDE(sn); slotNo.push(sn);
   }
   // C 栈第 2 格：经过 pcall 的那一层
   const cCellTxt = h('span', '', cCells[1], 'pcall');
   cCellTxt.style.position = 'relative'; cCellTxt.style.fontSize = '30px';
-  // 指到这一格的蓝框（黑格上的字是白字，不能垫淡紫底：对不上）
-  const pcRing = path(ov, 'M704,' + (rowY(1) - 8) + ' L910,' + (rowY(1) - 8) + ' L910,' + (rowY(1) + 64) + ' L704,' + (rowY(1) + 64) + ' Z', 'navy', { w: 3, arrow: false });
+  // 指到这一格的蓝框（黑格上的字是白字，不能垫淡紫底；左侧 706 距 CallInfo 右缘 656 留足 50px 净空）
+  const pcRing = path(ov, 'M706,' + (rowY(1) - 6) + ' L904,' + (rowY(1) - 6) + ' L904,' + (rowY(1) + LH + 6) + ' L706,' + (rowY(1) + LH + 6) + ' Z', 'navy', { w: 3, arrow: false });
   HIDE(pcRing);
 
   // 头部：栈名、递归到第几层、这一边能用多少（两行）
-  const luaHdr = txt(world, LX, 166, '', 'mono navy');
-  luaHdr.style.fontSize = '28px'; luaHdr.style.lineHeight = '37px';
-  const cHdr = txt(world, CX, 166, '', 'mono ink');
-  cHdr.style.fontSize = '28px'; cHdr.style.lineHeight = '37px';
+  const luaHdr = txt(world, LX, 156, '', 'mono navy');
+  luaHdr.style.fontSize = '28px'; luaHdr.style.lineHeight = '33px';
+  const cHdr = txt(world, CX, 156, '', 'mono ink');
+  cHdr.style.fontSize = '28px'; cHdr.style.lineHeight = '33px';
 
-  // 两个用量条：Lua 的栈上限一百万格，C 的调用上限 200 层
-  const BARW = 190, BARH = 24;
-  const bar = (x, y, color) => {
-    const track = h('div', 'abs', world); px(track, x, y, BARW, BARH);
+  // 两个用量条：Lua 的栈上限一百万格，C 的调用上限 200 层（底 666，距下方代码块 684 留 18px）
+  const BARH = 22;
+  const bar = (x, y, w, color) => {
+    const track = h('div', 'abs', world); px(track, x, y, w, BARH);
     track.style.background = '#E4E4E4';
     const fill = h('div', 'abs', track); px(fill, 0, 0, 0, BARH); fill.style.background = color;
-    return { track, fill };
+    return { track, fill, w };
   };
-  const luaBar = bar(LX, 646, NAVY), cBar = bar(CX, 646, INK);
+  const luaBar = bar(LX, 644, LW, NAVY), cBar = bar(CX, 644, CW, INK);
 
-  // ── CallInfo 卡片：贴在 Lua 栈旁，标出这一层的寄存器范围 ──
-  const KY = [250, 378, 506], KH = 96, KX = 362, KW = 340;
-  const cards = [];
+  // ── CallInfo 卡片：与每 2 格 Lua 帧严格等高（h=112）并用深蓝折括号相连 ──
+  const KY = [rowY(0), rowY(2), rowY(4)], KH = 112, KX = 332, KW = 324;
+  const cards = [], brackets = [];
   for (let k = 0; k < 3; k++) {
     const c = h('div', 'abs kc', world); px(c, KX, KY[k], KW, KH);
+    c._base3d = 'sheet';
+    add3d(c, KW, KH, 8, 'sheet');
     const sp = h('span', '', c);
     textAt(sp, [[0, '第 ' + (k + 1) + ' 层'],
       [T('k19', 'Lua 函数'), 'CallInfo · 寄存器 ' + (2 * k) + '–' + (2 * k + 1)]]);
     HIDE(c); cards.push(c);
+    const yT = KY[k] + 10, yB = KY[k] + KH - 10, yM = KY[k] + KH / 2;
+    const br = path(ov, 'M309,' + yT + ' L319,' + yT + ' L319,' + yB + ' L309,' + yB + ' M319,' + yM + ' L331,' + yM, 'navy', { w: 2.5, arrow: false });
+    HIDE(br); brackets.push(br);
   }
   // 卡片之间的链：蓝色指针
   const chain = [0, 1].map((k) => {
-    const p = path(ov, 'M' + (KX + 16) + ',' + (KY[k] + KH) + ' L' + (KX + 16) + ',' + (KY[k + 1] - 2), 'navy', { w: 2.5 });
+    const p = path(ov, 'M' + (KX + 22) + ',' + (KY[k] + KH) + ' L' + (KX + 22) + ',' + (KY[k + 1] - 2), 'navy', { w: 2.5 });
     HIDE(p); return p;
   });
 
@@ -338,17 +370,17 @@ scene('call', ({ root, s, c0 }) => {
   const exResWire = path(ov, 'M1165,496 L1165,470', 'navy', { w: 2.5 });
   [exBox, exCur, exNew, exLab, exBackLab, exRes].forEach(HIDE); HIDE(exArrow); HIDE(exBack); HIDE(exResWire);
 
-  // ── k44–k48：尾调用 ──
-  const tcBox = frame(world, { x: 1040, y: 210, w: 560, h: 190, title: '调用帧', cls: 'navy' });
-  const tcChip = h('div', 'abs bk', world); h('span', '', tcChip, 'loop'); px(tcChip, 1100, 285, 280, 110);
-  const tcLab = txt(world, 1040, 430, 'TAILCALL', 'mono navy'); tcLab.style.fontSize = '30px';
-  const tcArc = path(ov, 'M1380,285 C1520,222 960,222 1100,285', 'red', { w: 2.5 });
+  // ── k44–k48：尾调用（tcChip 在 tcBox 内四周均留 ≥26px 净空）──
+  const tcBox = frame(world, { x: 1040, y: 210, w: 560, h: 196, title: '调用帧', cls: 'navy' });
+  const tcChip = h('div', 'abs bk', world); h('span', '', tcChip, 'loop'); px(tcChip, 1180, 264, 280, 104);
+  const tcLab = txt(world, 1040, 426, 'TAILCALL', 'mono navy'); tcLab.style.fontSize = '30px';
+  const tcArc = path(ov, 'M1460,290 C1580,218 1060,218 1180,290', 'red', { w: 2.5 });
   [tcBox, tcChip, tcLab].forEach(HIDE); HIDE(tcArc);
 
-  // ── k49–k52：收束 ──
+  // ── k49–k52：收束（箭头精确起于每框右缘 1156/1361/1566、止于下框左缘 1171/1376/1581）──
   const flow = (x, t) => { const e = h('div', 'abs bk', world); h('span', '', e, t); px(e, x, 250, 190, 110); e.style.fontSize = '30px'; HIDE(e); return e; };
   const fl1 = flow(966, '字符'), fl2 = flow(1171, '记号'), fl3 = flow(1376, '原型与指令'), fl4 = flow(1581, '栈上的寄存器');
-  const flAr = [0, 1, 2].map((k) => { const p = path(ov, 'M' + (1136 + 205 * k) + ',298 L' + (1166 + 205 * k) + ',298', 'red', { w: 2.5 }); HIDE(p); return p; });
+  const flAr = [0, 1, 2].map((k) => { const p = path(ov, 'M' + (1156 + 205 * k) + ',305 L' + (1171 + 205 * k) + ',305', 'red', { w: 2.5 }); HIDE(p); return p; });
   const flChips = [0, 1, 2, 3].map((k) => { const e = h('div', 'abs bk', world); h('span', '', e, 'CallInfo'); px(e, 1050 + 190 * k, 430, 170, 80); e.style.fontSize = '28px'; HIDE(e); return e; });
   const flFn = h('div', 'abs bk', world); h('span', '', flFn, '函数'); px(flFn, 1450, 548, 300, 110); flFn.style.fontSize = '30px'; HIDE(flFn);
 
@@ -361,8 +393,8 @@ scene('call', ({ root, s, c0 }) => {
   // ── 源码摘录（底部整条）：reveal 给出每一行出现的时刻；
   //    深蓝带（此刻正在讲）跟着旁白落在那一行 —— 一行一条带，带子移动本身就是一次大变化 ──
   const codeAt = (t0, t1, lines, reveal, kind, lh) => {
-    const b = code(world, { x: 120, y: 682, w: 1680, lines, kind: kind || 'c', size: 30 });
-    if (lh) b.el.style.lineHeight = lh + 'px';
+    const b = code(world, { x: 120, y: 684, w: 1680, lines, kind: kind || 'c', size: 30 });
+    if (lh) { b.el.style.lineHeight = lh + 'px'; b.el.style.padding = '10px 0'; }
     HIDE(b.el); op(b.el, t0 - 0.02, 1, 0.30);
     if (t1 != null) op(b.el, t1 - 0.36, 0, 0.30);
     // 每一行提前 0.30 秒淡入：行变实（累计不透明度 ≥ BARGATE）的那一刻，正好是深蓝带该亮起的那一刻。
@@ -426,7 +458,7 @@ scene('call', ({ root, s, c0 }) => {
                 [2, T('k10') + 1.60, T('k11')]]);
 
   // k12–k15：call 指令（lopcodes.h）
-  const C1 = codeAt(T('k12'), T('k16'), [[320, 'OP_CALL,/*\tA B C\tR[A], ... ,R[A+C-2] := R[A](R[A+1], ... ,R[A+B-1]) */']]);
+  const C1 = codeAt(T('k12'), T('k16'), [[320, 'OP_CALL,  /* A B C    R[A], ... ,R[A+C-2] := R[A](R[A+1], ... ,R[A+B-1]) */']]);
   bandRows(C1, [[0, T('k12') + 0.05, T('k15') + 1.60]]);
 
   // k16–k18：ldo.c 先分辨被调用的是什么
@@ -528,17 +560,17 @@ scene('call', ({ root, s, c0 }) => {
   ], tCB);
   bandRows(CB, [[0, tCB[0], tCB[1]], [1, tCB[1], tCB[2]], [2, tCB[2], tCB[3]], [3, tCB[3], T('k41') - 0.05]]);
 
-  // k41–k42：C 调用层数的上限（ldo.h）
-  const tCC = [T('k41'), T('k41') + 0.90, T('k41') + 1.80, T('k41', '200') + 0.05];
+  // k41–k42：C 调用层数的上限（ldo.h）—— 5 行配齐 5 个时刻，第 5 行（200）在退场（T('k42')-0.36）前清晰亮起
+  const tCC = [T('k41'), T('k41') + 0.58, T('k41') + 1.16, T('k41') + 1.74, T('k41', '上限')];
   const CC = codeAt(T('k41'), T('k42'), [
     [59, '** fit in a 16-bit unsigned integer. It must also be compatible'],
     [60, '** with the size of the C stack.)'],
     [61, '*/'],
     [62, '#if !defined(LUAI_MAXCCALLS)'],
-    [63, '#define LUAI_MAXCCALLS\t\t200'],
+    [63, '#define LUAI_MAXCCALLS    200'],
   ], tCC);
-  bandRows(CC, [[0, tCC[0], tCC[1]], [1, tCC[1], tCC[2]], [2, tCC[2], tCC[3]], [3, tCC[3], T('k42') - 0.05],
-                [4, T('k42') - 0.05, T('k42') + 1.20], [3, T('k42') + 1.20, T('k43') - 0.05]]);
+  bandRows(CC, [[0, tCC[0], tCC[1]], [1, tCC[1], tCC[2]], [2, tCC[2], tCC[3]], [3, tCC[3], tCC[4]],
+                [4, tCC[4], T('k42') - 0.38]]);
 
   // k42–k44：每一层都在 C 的栈上占一层（ldo.c）
   // 六行按旁白的词序出现（每一层都要 / 在 C 的栈上 / 就报 C stack overflow）：
@@ -570,8 +602,8 @@ scene('call', ({ root, s, c0 }) => {
 
   // k47 起：两条指令（lopcodes.h）
   const CF = codeAt(T('k47'), null, [
-    [320, 'OP_CALL,/*\tA B C\tR[A], ... ,R[A+C-2] := R[A](R[A+1], ... ,R[A+B-1]) */'],
-    [321, 'OP_TAILCALL,/*\tA B C k\treturn R[A](R[A+1], ... ,R[A+B-1])\t\t*/'],
+    [320, 'OP_CALL,      /* A B C    R[A], ... ,R[A+C-2] := R[A](R[A+1], ... ,R[A+B-1]) */'],
+    [321, 'OP_TAILCALL,  /* A B C k  return R[A](R[A+1], ... ,R[A+B-1]) */'],
   ]);
   bandRows(CF, [[0, T('k47'), T('k47') + 1.60], [1, T('k47') + 1.60, T('k48') + 0.10],
                 [0, T('k48') + 0.10, T('k48') + 1.70], [1, T('k48') + 1.70, T('k49') + 0.70],
@@ -579,18 +611,18 @@ scene('call', ({ root, s, c0 }) => {
                 [0, T('k51') + 0.30, T('k51') + 2.20], [1, T('k51') + 2.20, T('k52') - 1.00],
                 [0, T('k52') - 1.00, T('k52') + 1.20], [1, T('k52') + 1.20, null]]);
 
-  // ── 溢出标记：红箭头 + 红叉（红只表示控制流与出错）──
+  // ── 溢出标记：红箭头 + 红叉，分别正中落在 Lua 栈（x=224）与 C 栈（x=804）下方 ──
   const overflow = (x) => {
-    const ar = path(ov, 'M' + x + ',580 L' + x + ',610', 'red', { w: 3 });
-    const xx = path(ov, 'M' + (x - 10) + ',614 L' + (x + 10) + ',638 M' + (x + 10) + ',614 L' + (x - 10) + ',638', 'red', { w: 3, arrow: false });
+    const ar = path(ov, 'M' + x + ',599 L' + x + ',619', 'red', { w: 3 });
+    const xx = path(ov, 'M' + (x - 9) + ',622 L' + (x + 9) + ',640 M' + (x + 9) + ',622 L' + (x - 9) + ',640', 'red', { w: 3, arrow: false });
     HIDE(ar); HIDE(xx); return [ar, xx];
   };
-  const ovLua = overflow(360), ovC = overflow(924);
+  const ovLua = overflow(LX + LW / 2), ovC = overflow(CX + CW / 2);
 
   // ── 时间线 ──
   // k1：第一种写法登场，Lua 栈一层层往下长
   seg(tA0 - 0.2, null, [f1]);
-  seg(tA0 - 0.3, null, [luaHdr, cHdr, luaBar.track, luaBar.fill, cBar.track, cBar.fill, ...cards]);
+  seg(tA0 - 0.3, null, [luaHdr, cHdr, luaBar.track, luaBar.fill, cBar.track, cBar.fill, ...cards, ...brackets]);
   seg(tA0 - 0.1, null, [luaCells[0]]);
   seg(tA0 - 0.05, null, [cCells[0]]);
   occ(luaCells[0], tA0 - 0.1, tA0 + 2.6);
@@ -607,7 +639,6 @@ scene('call', ({ root, s, c0 }) => {
   seg(tBshow, null, [f2]);
   op(f1, tBshow, DIMT, 0.3);
   for (let i = 1; i < NROW; i++) { op(luaCells[i], tBshow, 0, 0.25); op(cCells[i], tBshow, 0, 0.25); }
-  SHOW(cCells[1], tB0 - 0.05);
   for (let i = 1; i < NROW; i++) {
     const tt = tB0 + 0.5 * i;
     SHOW(luaCells[i], tt, 1, 0.3); SHOW(cCells[i], tt, 1, 0.3);
@@ -637,7 +668,7 @@ scene('call', ({ root, s, c0 }) => {
   // k12 起：三种写法与终端收走，讲解区换人
   const tHideS1 = T('k12') - 0.3;
   [f1, f2, f3, cmd.row, outEl, luaCells[1], ...miniBars.flat()].forEach((e) => op(e, tHideS1, 0, 0.35));
-  cards.forEach((c) => { op(c, tHideS1, DIMT, 0.35); op(c, T('k19') - 0.25, 1, 0.35); });
+  [...cards, ...brackets].forEach((c) => { op(c, tHideS1, DIMT, 0.35); op(c, T('k19') - 0.25, 1, 0.35); });
   // k12–k15：调用之前
   seg(T('k12'), T('k16') - 0.3, [fnCell]);
   occ(fnCell, T('k12') + 2.30, T('k12') + 4.20);
@@ -677,7 +708,7 @@ scene('call', ({ root, s, c0 }) => {
   sfx('chime', T('k22', '调用帧'), { g: 0.4 });
   // k23–k27：新一层的 0 号寄存器
   // k25 起这几张卡片要亮深蓝带：条必须实心，所以卡片在带亮之前就回到前景（k27 讲 CallInfo 链时它们仍在前景）
-  cards.forEach((c) => { op(c, T('k23'), DIMT, 0.35); op(c, T('k25') + 0.75, 1, 0.35); });
+  [...cards, ...brackets].forEach((c) => { op(c, T('k23'), DIMT, 0.35); op(c, T('k25') + 0.75, 1, 0.35); });
   seg(T('k23'), T('k28') - 0.35, [s5a, s5r1]);
   hl(s5a, T('k23') + 1.20, T('k24') + 0.60, { d: 0.3, out: 0.45 });
   seg(T('k23') + 1.3, T('k28') - 0.35, [s5b]);
@@ -706,10 +737,10 @@ scene('call', ({ root, s, c0 }) => {
   seg(T('k31') - 2.5, T('k32') - 0.5, [exBack]);
   seg(T('k31'), T('k32') - 0.5, [exBackLab]);
   // k32–k38：Lua 的栈最多一百万格
-  cards.forEach((c) => op(c, T('k32') - 0.4, 0, 0.35));
+  [...cards, ...brackets].forEach((c) => op(c, T('k32') - 0.4, 0, 0.35));
   chain.forEach((p) => op(p, T('k32') - 0.4, 0, 0.35));
   // k34–k38：讲寄存器编号，几层的 CallInfo 卡片又回到画面上
-  cards.forEach((c) => op(c, T('k34') - 0.30, 1, 0.35));
+  [...cards, ...brackets].forEach((c) => op(c, T('k34') - 0.30, 1, 0.35));
   chain.forEach((p) => op(p, T('k34') - 0.30, 1, 0.35));
   seg(T('k35', '1 号寄存器') - 0.4, T('k39'), [slotNo[1]]);
   seg(T('k36') - 0.2, T('k39'), [slotNo[2]]);
@@ -728,7 +759,7 @@ scene('call', ({ root, s, c0 }) => {
   hl(cards[0], T('k38', '五十万层') + 0.05, T('k39') - 1.45, { d: 0.3, out: 0.45 });
   hl(cards[1], T('k38', '五十万层') + 0.05, T('k39') - 1.45, { d: 0.3, out: 0.45 });
   // k39–k43：pcall 是 C 写的
-  cards.forEach((c) => op(c, T('k39') - 0.35, 0, 0.35));
+  [...cards, ...brackets].forEach((c) => op(c, T('k39') - 0.35, 0, 0.35));
   chain.forEach((p) => op(p, T('k39') - 0.35, 0, 0.35));
   for (let i = 1; i < NROW; i++) { const tt = tE0 + 0.36 * i; SHOW(luaCells[i], tt, 1, 0.3); SHOW(cCells[i], tt, 1, 0.3); occ(luaCells[i], tt, tt + 2.2); }
   SHOW(ovC[0], T('k43', 'C stack overflow') - 0.1); SHOW(ovC[1], T('k43', 'C stack overflow') - 0.05);
@@ -781,9 +812,9 @@ scene('call', ({ root, s, c0 }) => {
     const b = 'C 栈 ' + fmtN(s.cc) + ' 层<br>上限 200 层';
     if (b !== ch) { ch = b; cHdr.innerHTML = b; }
     const f = Math.min(1, s.slots / 1000000);
-    if (Math.abs(f - lf) > 0.002) { lf = f; luaBar.fill.style.width = (f * BARW).toFixed(1) + 'px'; }
+    if (Math.abs(f - lf) > 0.002) { lf = f; luaBar.fill.style.width = (f * luaBar.w).toFixed(1) + 'px'; }
     const g = Math.min(1, s.cc / 200);
-    if (Math.abs(g - cf) > 0.002) { cf = g; cBar.fill.style.width = (g * BARW).toFixed(1) + 'px'; }
+    if (Math.abs(g - cf) > 0.002) { cf = g; cBar.fill.style.width = (g * cBar.w).toFixed(1) + 'px'; }
   });
 
   // ── 当前源文件 ──
