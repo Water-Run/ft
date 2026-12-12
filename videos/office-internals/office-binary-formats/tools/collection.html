@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Office 底层原理 · 五集连看</title>
+<style>
+  @font-face{font-family:Han;src:url(../../../../../assets/fonts/NotoSansSC.ttf);font-weight:100 900}
+  @font-face{font-family:Latin;src:url(../../../../../assets/fonts/Inter.ttf);font-weight:100 900}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f7fa;color:#142638;font:16px/1.55 Latin,Han,"Microsoft YaHei";font-variant-numeric:tabular-nums}
+  h1,h2,p{margin:0}
+  .wrap{max-width:1620px;margin:auto;padding:0 4vw}
+  header{background:white;border-bottom:1px solid #dbe0e9}
+  header .wrap,.links,.details{display:flex;gap:16px;align-items:center}
+  header .wrap{height:76px}
+  header img{width:42px}
+  h1{font-size:23px;letter-spacing:-.8px}
+  header span{padding:0 18px;border-left:1px solid #cad3df;color:#536477;font-size:15px}
+  .push{margin-left:auto}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,27%);gap:26px;padding-top:35px;align-items:start}
+  .screen{background:#0f1828;border-radius:12px;overflow:hidden;position:relative}
+  video{display:block;aspect-ratio:16/9;width:100%}
+  .details{margin:18px 0}
+  .details b{font-size:14px;color:#556273}
+  h2{font-size:clamp(19px,1.65vw,28px);font-weight:710;letter-spacing:-.4px}
+  a{color:#0d579e;text-decoration:none;background:white;border:1px solid #cad5e0;font-weight:540;font-size:14px;line-height:1.4;padding:9px 16px;border-radius:7px}
+  a:hover,button:hover{background:#e8edf3}
+  a.action{background:#0f63ab;color:white;border-color:transparent}
+  a.action:hover{background:#124681}
+  nav{display:grid;gap:9px}
+  button{border:none;display:flex;width:100%;gap:13px;align-items:center;position:relative;color:inherit;background:transparent;text-align:left;font:inherit;cursor:pointer;padding:14px 10px;border-radius:9px}
+  button img{width:38%;border:1px solid #d6dfe9;border-radius:5px}
+  button span{flex:1;font-weight:640;font-size:16px}
+  small{display:block;font-size:13px;font-weight:450;color:#5a6b7e;margin-bottom:6px}
+  button[aria-current=true]{background:white;box-shadow:inset 4px 0 0 #1269ad,0 1px 5px #12224a11}
+  .top{font-weight:650;display:flex;align-items:baseline;gap:12px;padding:0 10px 9px;border-bottom:1px solid #d9dee6}
+  .top small{margin-left:auto}
+  .help{margin-top:17px;font-size:14px;color:#596977}
+  .links{gap:10px;flex-wrap:wrap}
+  @media(max-width:1040px){.layout{grid-template-columns:1fr;padding:19px 0}.wrap{padding:0 3vw}nav{grid-template-columns:1fr 1fr}header span{display:none}button img{width:32%}.help{margin-top:10px}}
+  @media(max-width:590px){nav{grid-template-columns:1fr}header .wrap{gap:8px;height:65px}h1{font-size:18px}header img{width:30px}.details{gap:7px;flex-wrap:wrap}a{font-size:13px;padding:8px 11px}}
+</style>
+<header><div class="wrap"><img src="../../research/_src/Office.svg" alt="Office"><h1>Office 底层原理</h1><span>有声预览　/　五集连看</span>
+<a class="push" href="office-preview.mp4">打开连播 MP4</a></div></header>
+<main class="wrap"><div class="layout"><section>
+<div class="screen"><video controls playsinline preload="metadata" poster="../audition/IN.png" src="office-preview.mp4"></video></div>
+<div class="details"><b id="episode"></b><h2></h2></div>
+<div class="links"><a id="review" class="action" target="_blank">逐帧审片 ↗</a><a id="single" target="_blank">单集 MP4 ↗</a></div>
+<p class="help">逐帧审片可定位台词、标记时间和粘贴截图。意见只保存在本机。</p>
+</section><aside><div class="top">分集播放<small id="duration"></small></div><nav aria-label="选择分集"></nav></aside></div></main>
+<script>
+const films=/*EPISODES*/;
+const video=document.querySelector('video'),nav=document.querySelector('nav');
+const name=['传统二进制格式','引入 Open XML','Excel','Word','PowerPoint'];
+const time=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
+document.getElementById('duration').textContent='总时长 '+time(films.at(-1).end);
+films.forEach((f,i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<img alt="" src="../../../'+f.slug+'/out/audition/A1.png"><span><small>第 '+(i+1)+' 集　·　'+time(f.start)+'</small>'+name[i]+'</span>';
+  b.onclick=()=>{video.currentTime=f.start/1000;video.play().catch(()=>{});show(i)};
+  nav.append(b);
+});
+let shown=-1;
+function show(i){
+  if(shown===i)return;
+  shown=i;
+  const f=films[i];
+  document.querySelector('h2').textContent=f.title;
+  document.getElementById('episode').textContent='0'+f.episode+' / 05';
+  document.getElementById('review').href=f.file+'.html';
+  document.getElementById('single').href=f.file+'.mp4';
+  [...nav.children].forEach((b,j)=>b.setAttribute('aria-current',i===j));
+}
+video.ontimeupdate=()=>show(films.findLastIndex(f=>f.start<=video.currentTime*1000+1));
+show(0);
+</script></html>

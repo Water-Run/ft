@@ -33,7 +33,7 @@ module.exports = function slides({d,label,stacked,arrow}){
       .canvas{background:var(--tint);padding:55px 35px;height:calc(100% - 90px)}.slide{position:relative;background:white;width:100%;container-type:inline-size}
       .slideTitle,.outline,.rule{position:absolute}.slideTitle{font-size:5.5cqw;display:flex;align-items:center;justify-content:center;outline:3px dashed var(--brand);color:#162139;font-weight:650}
       .outline{outline:3px dashed #bcc5d0}.rule{background:#c43e1c}.compare .main{top:324px}.compare .main>section .slab{padding:0;background:transparent}
-      .compare .hint{margin-top:14px}.compare .eyebrow{margin-bottom:14px}.trace .main{align-items:flex-start}
+      .compare .hint{margin-top:14px;width:fit-content}.compare .eyebrow{margin-bottom:14px}.trace .main{align-items:flex-start}
       .trace .rows>div{min-height:105px;padding:0 18px}.trace .rows>div:nth-child(2){background:var(--tint);padding:0 18px}
       .trace .arrow{margin-top:240px}.trace .slab{padding:46px 38px}`
   };

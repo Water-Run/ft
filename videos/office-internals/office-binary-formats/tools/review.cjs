@@ -3,7 +3,7 @@ module.exports = function review(records) {
   const fs = require('node:fs'), path = require('node:path');
   const read = f => fs.readFileSync(f,'utf8');
   const template = read(path.join(__dirname,'review.html'));
-  const data = records.map(({dir,slug,source,script,voices,music,frames})=>{
+  const data = records.map(({dir,slug,source,script,voices,music,frames,status})=>{
     const {estimate:l,content,hash}=source, {subject,brand,accent}=frames[0];
     const section=(md,name)=>md.split('\n## '+name+'\n')[1].split('\n## ')[0].trim().split(/\n\n+/);
     const readme=read(path.join(dir,'README.md')), brief=section(readme,'简报'), design=section(readme,'设计');
@@ -22,7 +22,7 @@ module.exports = function review(records) {
     });
     return {slug, hash, script, voices, music, frames:marks, duration:l.total, chapters,
       title:content.title, intro:brief[0], transition:brief[4], design:design[0], focus:notes[2], previous,
-      name:subject, app:brand, accent};
+      name:subject, app:brand, accent, approved:status==='approved'};
   });
   records.forEach(({out},i)=>{
     fs.writeFileSync(path.join(out,'index.html'),template.replace('/*RECORDS*/',()=>JSON.stringify(data).replace(/</g,'\\u003c')).replace('/*INITIAL*/',String(i)));

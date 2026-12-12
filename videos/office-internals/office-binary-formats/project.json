@@ -8,8 +8,8 @@
   "titles": {
     "zh": "回顾：传统 Office 二进制格式"
   },
-  "stage": "review",
-  "next": "联审五集中文稿、图解与试听，确认后配音",
+  "stage": "preview",
+  "next": "有声预览 r1 待审，按逐帧标记修改",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -17,22 +17,29 @@
         "name": "GPT-6.3-Astra",
         "roles": [
           "取证",
-          "系列编排",
           "文案",
-          "关键帧",
-          "配乐小样",
-          "联审页"
+          "视觉设计",
+          "场景",
+          "配乐",
+          "联审"
         ]
       }
     ],
-    "services": [],
+    "services": [
+      {
+        "name": "Microsoft neural TTS",
+        "roles": [
+          "配音 · zh-CN-YunxiNeural"
+        ]
+      }
+    ],
     "repository": "https://github.com/Water-Run/ft"
   },
   "voices": {
-    "zh": "zh-CN-YunyangNeural"
+    "zh": "zh-CN-YunxiNeural"
   },
   "rates": {
-    "zh": "+0%"
+    "zh": "+10%"
   },
   "asr_prompts": {
     "zh": "以下是普通话的讲解。"
@@ -46,7 +53,7 @@
     "mb": 4
   },
   "audio": {
-    "music": "pulse",
+    "music": "tools/score.py",
     "music_db": -21,
     "duck_db": 9,
     "sfx_db": -8
@@ -69,5 +76,12 @@
       70,
       120
     ]
+  },
+  "screening": {
+    "labels": {
+      "open": "系列引子",
+      "outro": "本集收束",
+      "end": "系列收场"
+    }
   }
 }

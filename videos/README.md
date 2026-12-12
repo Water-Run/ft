@@ -63,11 +63,11 @@
 | [AMD Go! 恐龙年代的AMD](eras/amd-early/) | [一个电子时代](eras/README.md) | 预览迭代 | 有声预览 r3 已按策划指定片名更新，待 WaterRun 看片反馈。 | 最新 | GPT-6.3-Astra |
 | [AMD No! 农机年代的AMD](eras/amd-bulldozer-era/) | [一个电子时代](eras/README.md) | 预览迭代 | 有声预览 r2 已按策划指定片名更新，待 WaterRun 看片反馈。 | 最新 | GPT-6.3-Astra |
 | [AMD Yes! 锐龙年代的AMD](eras/amd-ryzen/) | [一个电子时代](eras/README.md) | 预览迭代 | 有声预览 r3 已按策划指定片名更新，待 WaterRun 看片反馈。 | 最新 | GPT-6.3-Astra |
-| [回顾：传统 Office 二进制格式](office-internals/office-binary-formats/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
-| [引入 OpenXML](office-internals/openxml/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
-| [Excel 的底层是什么样的？](office-internals/excel-internals/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
-| [Word 的底层是什么样的？](office-internals/word-internals/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
-| [PowerPoint 的底层是什么样的？](office-internals/powerpoint-internals/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
+| [回顾：传统 Office 二进制格式](office-internals/office-binary-formats/) | [Office 底层原理](office-internals/README.md) | 预览迭代 | 有声预览 r1 待审，按逐帧标记修改 | 最新 | GPT-6.3-Astra |
+| [引入 OpenXML](office-internals/openxml/) | [Office 底层原理](office-internals/README.md) | 预览迭代 | 有声预览 r1 待审，按逐帧标记修改 | 最新 | GPT-6.3-Astra |
+| [Excel 的底层是什么样的？](office-internals/excel-internals/) | [Office 底层原理](office-internals/README.md) | 预览迭代 | 有声预览 r2 待审，按逐帧标记修改 | 最新 | GPT-6.3-Astra |
+| [Word 的底层是什么样的？](office-internals/word-internals/) | [Office 底层原理](office-internals/README.md) | 预览迭代 | 有声预览 r1 待审，按逐帧标记修改 | 最新 | GPT-6.3-Astra |
+| [PowerPoint 的底层是什么样的？](office-internals/powerpoint-internals/) | [Office 底层原理](office-internals/README.md) | 预览迭代 | 有声预览 r1 待审，按逐帧标记修改 | 最新 | GPT-6.3-Astra |
 | [Lua源码全解析](source-code/lua-source/) | [源码全解析](source-code/README.md) | 预览迭代 | 按 WaterRun 要求暂停在 r7-fix 有声预览。开场已获正面反馈。接续审看 out/zh/preview-r7-fix.html 或 preview-r7-fix-guide.html，优先检查第 5、8、10、13 章和 54:11 的阅读节奏。下轮从当前源码重新混音和整片预演，正式片待确认。 | 最新 | GPT-6.1 Sol、Claude Opus 5.5、Gemini 4 Neon、MiniMax M4、GPT-6.3-Astra |
 | [道交法中的路权](standalone/traffic-law-right-of-way/) | — | 审稿 | 等 WaterRun 介入大改第 8 稿（第 2 轮 6 项问题待定） | 待同步 | Kimi K2.8、型号未记录（经 Codex 客户端）、Claude Opus 5.5、GPT-6 Astra、Gemini 4 Argon |
 | [怎么打手枪？](standalone/pistol-shooting/) | — | 取证 | 按独立片重新取证并写稿：完整介绍手枪射击；确定几分钟的成片长度与 3D 实现方案 | 待同步 | 未记录 |

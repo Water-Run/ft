@@ -2,11 +2,11 @@
   "schema": 1,
   "languages": {
     "zh": {
-      "status": "pending",
+      "status": "approved",
       "content_sha256": "79b2cf93c0886acbdf2b696d6633b7ed253baf854347fc527aa34dfbb455671d",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2026-12-12T19:37+08:00",
+      "evidence": "review/NOTES.md「明确确认」2026-12-12，WaterRun 确认五集中文二稿制作有声预览。"
     }
   }
 }
