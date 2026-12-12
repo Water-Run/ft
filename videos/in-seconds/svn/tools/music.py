@@ -162,7 +162,7 @@ def compose(ctx):
     # 选定后由 project.json 的 audio.arrangement 指向相应乐谱。
     which = ctx["audio"]["arrangement"]
     cues = {c["id"]: c["start"] for c in ctx["cues"]}
-    return perform(which, ctx["sr"], ctx["n"], [cues[k] for k in ("a1", "b4", "c4", "d3")])
+    return perform(which, ctx["sr"], ctx["n"], [cues[k] for k in ("a1", "b3", "c6", "d5")])
 
 
 def audition():

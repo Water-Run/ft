@@ -93,6 +93,10 @@ Summary of conflicts:
 =======
 <button>免费下载</button>
 >>>>>>> .r2
+[lin conflict files]
+index.html.mine
+index.html.r1
+index.html.r2
 
 ## resolve
 [lin/index.html]
@@ -260,3 +264,35 @@ M       index.html
 <h1>我的相册</h1>
 <p>照片</p>
 <button>免费下载</button>
+
+## subdir-and-lock
+[extra] $ svnadmin create repo
+(exit 0)
+[extra] $ svn import seed file:///demo/extra/repo -m "Add art and code"
+Adding         seed\art
+Adding         seed\art\hero.bin
+Adding         seed\code
+Adding         seed\code\app.js
+Committing transaction...
+Committed revision 1.
+(exit 0)
+[extra] $ svn checkout file:///demo/extra/repo/art art_zhang
+A    art_zhang\hero.bin
+Checked out revision 1.
+(exit 0)
+[extra] $ svn checkout file:///demo/extra/repo/art art_lin
+A    art_lin\hero.bin
+Checked out revision 1.
+(exit 0)
+[art_zhang files]
+hero.bin
+[extra/art_zhang] $ svn lock hero.bin -m "Editing hero art"
+'hero.bin' locked by user 'zhang'.
+(exit 0)
+[extra/art_lin] $ svn commit -m "Overwrite art"
+Sending        hero.bin
+Transmitting file data .svn: E195022: Commit failed (details follow):
+svn: E195022: File '/demo\extra\art_lin\hero.bin' is locked in another working copy
+svn: E160039: While preparing '/demo\extra\art_lin\hero.bin' for commit
+svn: E160039: User 'lin' does not own lock on path '/art/hero.bin' (currently locked by 'zhang')
+(exit 1)

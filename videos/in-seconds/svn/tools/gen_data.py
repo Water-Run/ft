@@ -27,18 +27,24 @@ def extract():
     mine = match("edit", r"\[lin/index.html\]\n<button>(.+?)</button>")
     added = match("edit", r"\[zhang/index.html\]\n<button>(.+?)</button>")
     markers = match("update", r"(?s:\[lin/index\.html\]\n(<<<<<<<.+?>>>>>>> .+?)\n)")
+    sidecars = match("update", r"(?s:\[lin conflict files\]\n(.+?)\n\n)").splitlines()
     ctrl_init = match("control", r"(?s:\[initial/index\.html\]\n(<h1>.+?</button>)\n)").splitlines()
     ctrl_merged = match("control-update", r"(?s:\[lin/index\.html\]\n(<h1>.+?</button>)\n)").splitlines()
     ctrl_status = match("control-update", r"^(G +index\.html)$")
     offline_del = match("unreachable", r"^(-<button>.+?</button>)$")
     offline_add = match("unreachable", r"^(\+<button>.+?</button>)$")
     offline_err = match("unreachable", r"^(svn: E170013: Unable to connect to a repository)")
+    subdir_file = match("subdir-and-lock", r"\[art_zhang files\]\n(.+)")
+    lock_ok = match("subdir-and-lock", r"^('hero\.bin' locked by user 'zhang'\.)$")
+    lock_err = match("subdir-and-lock", r"^(svn: E160039: User .+)$")
     assert [r["n"] for r in revs] == [1, 2, 3]
     assert [r["author"] for r in revs] == ["team", "zhang", "lin"]
+    assert sidecars == ["index.html.mine", "index.html.r1", "index.html.r2"]
     assert added == revs[1]["label"] and mine not in [r["label"] for r in revs]
     assert re.findall(r"<button>(.+?)</button>", markers) == [mine, revs[0]["label"], added]
     assert "G    index.html" in sections["control-update"] and "(exit 1)" in sections["unreachable"]
     return dict(version=version, revs=revs, mine=mine, markers=markers.splitlines(),
+                sidecars=sidecars,
                 stale=match("stale", r"^(svn: E160028: .+)$"),
                 conflict=match("update", r"^(C +index\.html)$"),
                 resolved=match("resolve", r"^(M +index\.html)$"),
@@ -47,7 +53,8 @@ def extract():
                 update=match("update", r"\$ (svn update)$"),
                 file=match("seed", r"^\[initial/([^]]+)\]$"),
                 control=dict(before=ctrl_init, merged=ctrl_merged, status=ctrl_status),
-                offline=dict(del_line=offline_del, add_line=offline_add, err=offline_err))
+                offline=dict(del_line=offline_del, add_line=offline_add, err=offline_err),
+                extra=dict(subdir="art/", subdir_file=subdir_file, lock_ok=lock_ok, lock_err=lock_err))
 
 
 if __name__ == "__main__":

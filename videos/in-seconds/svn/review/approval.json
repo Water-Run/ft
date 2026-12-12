@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "b408cfeb2f774d117fcb6c272b75d9ffc86eab51f01ededa5cd2bf444cf39ef8",
+      "content_sha256": "fb2c8fbf99987cc1c7b5446eb87ab07e0582d41147b741cc1dc0186b6cace658",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-12-12T20:14:57+08:00",
-      "evidence": "review/NOTES.md（2026-12-12 审片页选定与文案确认：WaterRun 选定稿本 34afdb167970 并指令改名为小张小林、授权微调后出 Preview）"
+      "confirmed_at": "2026-12-12T22:55:00+08:00",
+      "evidence": "review/NOTES.md（2026-12-12 128 秒叙事重构：WaterRun 审看 r1 后明确授权自主优化文稿与叙事、补齐冲突解决与归属/SVN 简史/与 Git 区别，并自主控制 100/120/128s 片长）"
     }
   }
 }

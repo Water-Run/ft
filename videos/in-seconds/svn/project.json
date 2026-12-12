@@ -4,7 +4,7 @@
     "zh"
   ],
   "titles": {
-    "zh": "100秒搞明白SVN: 中心化的代码管理"
+    "zh": "128秒搞明白SVN: 中心化的代码管理"
   },
   "voices": {
     "zh": "zh-CN-YunyangNeural"
@@ -24,7 +24,7 @@
     "en": "+8%"
   },
   "asr_prompts": {
-    "zh": "以下是普通话的讲解，介绍 SVN、中心仓库、工作副本、提交、文件过期、更新、自动合并、冲突与中心化，人物为小张和小林，按钮文字为下载、免费下载、下载原图、免费下载原图。"
+    "zh": "以下是普通话的讲解，介绍 SVN、CVS、Apache、Git、中心仓库、工作副本、提交、文件过期、更新、自动合并、冲突、参考文件、中心化、分布式与文件锁，人物为小张和小林，按钮文字为下载、免费下载、下载原图、免费下载原图。"
   },
   "render": {
     "fps": 60,
@@ -37,13 +37,13 @@
     "duck_db": 7,
     "sfx_db": -9,
     "score": {
-      "lift_cue": "c4"
+      "lift_cue": "c6"
     }
   },
   "check": {
     "duration": [
-      99.9,
-      100.1
+      127.9,
+      128.1
     ],
     "caption_width": {
       "zh": 26,
@@ -89,7 +89,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "preview",
-  "next": "请 WaterRun 审看 r1 有声预览（out/zh/preview-r1.html 与 out/zh/preview-r1.mp4），按反馈迭代或进入 1080p60 正式渲染",
+  "next": "按策划者 2026-12-12 反馈重构 128 秒五段式叙事并重做全片配音、场景与 r2 预览",
   "credits": {
     "planner": "WaterRun",
     "models": [

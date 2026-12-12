@@ -1,38 +1,45 @@
-# SVN 中心仓库与两份工作副本
+# SVN 中心仓库、冲突解决与中心化边界
 
 ## 对象与解释路径
 
-2026-12-12 核查 Apache Subversion 1.15.0。两人分别改自己电脑上的文件，一方提交成功，仓库就有了新版本。另一方直接提交同一个过期文件会失败。更新才把仓库里的改动拿回来，尝试与本地编辑合并。实测中两人改同一行，留下文本冲突。对照组改相隔的两行，自动合并。主实验的最终按钮文字由人决定，标记解决之后还得提交。沿版本号能查回先前的文字。
+2026-12-12 核查 Apache Subversion 1.15.0 及官方文档、Pro Git 第二版。全片围绕「两人同时改同一行，SVN 怎样防止后保存覆盖前一次、冲突归谁解决、以及它和 Git 的核心区别」展开：
+1. 从两人同改网页被覆盖的痛点切入，交代 SVN 2000 年由 CollabNet 发起以替代 CVS、2004 年发布 1.0、2010 年成为 Apache 顶级项目的来历；
+2. 用同一个 `<button>下载</button>` 走完导入 r1、签出工作副本（本机只存当前版本，完整历史留在中心仓库）、各自本地保存、小张先提交 r2、小林提交触发过期拦截（E160028）；
+3. 明确「先提交者已落袋，后提交者负责更新与解决」：展示不同行自动合并（`G`）与同一行冲突（`C`、冲突标记与 `.mine / .r1 / .r2` 三个参考文件），讲清解决方式（留一方或手工融合）以及 `svn resolve` 后仍为 r2、重新提交才生成 r3；
+4. 拉远对比 SVN（中心化、断网可改不可提交 `E170013`、全库递增整数版本号）与 Git（2005 年诞生、分布式全库镜像、可离线提交），并以实测展示单子目录签出、按路径权限与二进制文件锁（`svn lock` / `E160039`），说明今天为何仍有团队使用 SVN。
 
 ## 取证环境
 
 - Windows x64，Python 3.14.10。取自 [VisualSVN 命令行工具下载页](https://www.visualsvn.com/downloads/)（厂商标注 2026-10-09）的 [x64 独立压缩包](https://www.visualsvn.com/files/Apache-Subversion-1.15.0-x64.zip)，SHA-256 为 `98bb798dd6c70cc875b9bdacd600594351cf88f0a39a831a5055df061c871bb5`。解至 `research/_src/dist/`，不分发安装包。也可用 PATH 上的同版命令。
-- [01_button.py](lab/01_button.py) 在临时目录新建两个互不相干的库，各配两份工作副本。用本地 `file:///` 访问，每次用独立配置，不需要账号或网络服务。操作完成清掉临时库。控制组的两处改动中间有一行未改动的文本。
-- [完整回显](lab/out_01_button.txt) 以下按段名引用。记录命令主体，统一加的非交互、隔离配置与实验作者选项见脚本。临时路径根替换为 `/demo`，换行统一为 LF。小张、小林分别对应虚构作者 zhang、lin（按策划者 2026-12-12 要求由初稿的小林、小周更名并重跑实验）。按钮是自编 HTML 片段，只演示文字变化，未实现下载或定价功能。
+- [01_button.py](lab/01_button.py) 在临时目录新建三个互不相干的库：主实验（同一行碰撞）、对照组（隔行自动合并）与扩展实验（单子目录 `art/` 签出与 `svn lock` 拦截提交）。用本地 `file:///` 访问，每次用独立配置，操作完成清掉临时库。
+- [完整回显](lab/out_01_button.txt) 以下按段名引用。临时路径根替换为 `/demo`，换行统一为 LF。小张、小林分别对应虚构作者 `zhang`、`lin`。网页按钮与 `hero.bin` 为自编实验样本。
 
 ## 出处
 
-以下网页均于 2026-12-12 读取。手册的版本号是描述对象的版本，未标注修订日期的页面不推断发布日期。命令输出、错误码、数字及示例顺序全部以此次 1.15.0 运行结果为准。
+以下网页均于 2026-12-12 直接读取核对。命令输出、错误码、文件名与版本号以本次 1.15.0 运行结果为准。
 
-- [Apache Subversion FAQ](https://subversion.apache.org/faq.html#why-global-revision) 的 General questions 中关于仓库共用版本号、changesets 的两问。
-- 《Version Control with Subversion》[导论](https://svnbook.red-bean.com/en/1.7/svn.intro.whatis.html)（1.7，Is Subversion the Right Tool?），[工作副本与版本](https://svnbook.red-bean.com/en/1.8/svn.basic.in-action.html)（1.8，Revisions、Subversion Working Copies、How the working copy works）。
-- 同书[工作循环](https://svnbook.red-bean.com/en/1.7/svn.tour.cycle.html)（1.7，Update Your Working Copy、Postponing conflict resolution、Merging conflicts by hand、Publish Your Changes），[本地差异](https://svnbook.red-bean.com/en/1.8/svn.tour.cycle.html)（1.8，Look Ma! No Network!），[历史](https://svnbook.red-bean.com/en/1.7/svn.tour.history.html)（1.7，Examining History，svn cat）。
-- [MDN 的 button 元素](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#try_it) 的 Try it 示例，起止标签之间放按钮文字。
+- [Apache Subversion FAQ](https://subversion.apache.org/faq.html#why-global-revision)：仓库共用递增版本号、changesets、2000 年启动与 1 年后自举历史。
+- 《Version Control with Subversion》[导论与历史](https://svnbook.red-bean.com/en/1.7/svn.intro.whatis.html)（1.7，Subversion's History：2000 年 CollabNet 启动替代 CVS、2004 年 1.0、2005 年 1.2 引入服务端文件锁、2010 年成为 Apache 顶级项目并定名 Apache Subversion）。
+- 同书[工作副本与版本](https://svnbook.red-bean.com/en/1.8/svn.basic.in-action.html)（1.8，Revisions、Subversion Working Copies、How the working copy works）。
+- 同书[工作循环与冲突解决](https://svnbook.red-bean.com/en/1.7/svn.tour.cycle.html)（1.7，Update Your Working Copy、Resolve Any Conflicts、`.mine / .rOLDREV / .rNEWREV` 侧文件、`mine-full / theirs-full / working` 选项、Merging conflicts by hand）、[本地差异](https://svnbook.red-bean.com/en/1.8/svn.tour.cycle.html)（1.8，Look Ma! No Network!）、[历史查询](https://svnbook.red-bean.com/en/1.7/svn.tour.history.html)（1.7，Examining History，svn cat）。
+- 同书[文件锁](https://svnbook.red-bean.com/en/1.7/svn.advanced.locking.html)（1.7，Locking：针对图片、音频等不可合并的二进制文件提供 lock-modify-unlock 机制）与[按路径授权](https://svnbook.red-bean.com/en/1.7/svn.serverconfig.pathbasedauthz.html)（1.7，Path-Based Authorization：按目录路径控制读写或隐藏权限）。
+- 《Pro Git》第二版[关于版本控制](https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control)（CVCS 中心服务器单点故障与离线无法提交 vs DVCS 客户端完整镜像全部历史、本地离线提交）与[Git 简史](https://git-scm.com/book/en/v2/Getting-Started-A-Short-History-of-Git)（2005 年 Linux 内核社区与 BitKeeper 关系破裂后诞生 Git）。
+- [MDN 的 button 元素](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#try_it)：起止标签之间放按钮文字。
 
 ## 逐句核查
 
 | 位置 | 陈述 | 原始出处与定位 | 独立印证 | 核查日期与状态 |
 |---|---|---|---|---|
-| 片名、o1–o3、d4 | SVN 即 Apache Subversion，可用于代码版本管理。这里两人共用一个中心仓库，分别在本地编辑，改动通过仓库交换。 | 回显 seed 两次 checkout、edit 至 history | 导论、工作副本与版本 | 2026-12-12 已核 |
-| a1–a4 | 本例把含有“下载”的 index.html 首次导入空库，生成第 1 版。两人各取一份可编辑的工作副本。 | seed，导入前仓库的最新版本为 0，两条 Checked out 都是 1 | Revisions、Subversion Working Copies，MDN | 2026-12-12 已核 |
-| a5–a7 | 小张写“免费下载”，小林写“下载原图”。各自保存时，仓库仍是“下载”。 | edit 开头两个文件与首次 svnlook cat | 工作副本与版本，MDN | 2026-12-12 已核 |
-| o3、b1–b3 | 将本地改动送入仓库。每成功提交一次整个库产生一个新版本，版本号加一。小张提交形成第 2 版，小林的文件没有跟着改。 | edit 后半、history 的 r2 与作者；resolve 的 r3 | Apache FAQ 的 changesets 问题、Revisions | 2026-12-12 已核 |
-| b4–b5 | 该文件自取出后已在仓库改变，小林直接提交被拒，仓库仍是第 2 版。仅仓库版本号更大不足以推断该文件过期。 | stale 的 E155011、E160028、退出码 1 与其后两次查询 | How the working copy works、工作循环的提交一节 | 2026-12-12 已核 |
-| c1–c3 | 更新取回仓库改动并尝试合并。此次同一行有两种改法，文件标为 C，有一处文本冲突。换成相隔的两行，提交仍先被拒，更新却自动合并了。 | update 的 C、.mine、.r1、.r2 与 control-stale、control-update 的 G 及合并后全文 | 工作循环的更新、推迟解决与手工合并各节 | 2026-12-12 已核 |
-| c4–c5、d1 | 两人决定保留两处信息。小林改为“免费下载原图”，标记解决后仍是第 2 版，再提交才有第 3 版。小张更新后拿到新文字。 | resolve 中编辑、resolve、M、youngest、commit、update 的顺序和内容 | Merging conflicts by hand、Revisions | 2026-12-12 已核 |
-| d2 | 最终仍可按版本取出三版内容，查到“免费”在第 2 版出现，“原图”在第 3 版进入仓库。 | history 的三次 svn cat 及 svnlook author | Examining History，svn cat | 2026-12-12 已核 |
-| d3 | 访问不到该库时，已有工作副本仍可编辑、比较本地变化，无法把改动提交进该库。 | unreachable，临时让原地址失效，diff 成功，commit 返回 E170013，复查仍为第 3 版 | Look Ma! No Network!、工作循环的提交一节 | 2026-12-12 已核 |
+| o1–o4 | 两人同时改同一文件直接覆盖会丢失改动。2000 年 CollabNet 启动 SVN 替代 CVS，2004 年发 1.0，2010 年成为 Apache 顶级项目；SVN 用唯一中心仓库按提交顺序统一编版本号。 | svnbook 1.7 `svn.intro.whatis.html`（Subversion's History）；Apache FAQ `why-global-revision` | 回显 seed / edit / resolve 依次生成 r1、r2、r3 | 2026-12-12 已核 |
+| a1–a4 | 网页按钮 `index.html` 首次导入空库生成第 1 版 `r1`。两人各自签出工作副本；工作副本只存当前签出版本及改动，完整历史保存在中心仓库。 | 回显 seed（导入前 youngest 为 0，两次 checkout 均为 r1）；svnbook 1.8 `svn.basic.in-action.html` | Pro Git v2 `Getting-Started-About-Version-Control`（CVCS vs DVCS 对比） | 2026-12-12 已核 |
+| a5–a6 | 小张改为“免费下载”，小林改为“下载原图”；两人在本机保存后，中心仓库中仍为 r1 的“下载”。 | 回显 edit 开头两个文件与 `svnlook cat` | svnbook 1.8 Working Copies，MDN | 2026-12-12 已核 |
+| b1–b5 | 小张先 commit 成功，全库升至第 2 版 r2。小林基于 r1 直接提交被拒（`E155011` / `E160028` 文件过期），仓库停在 r2。规则是先提交者已入库，后提交者负责更新并对齐。 | 回显 edit 后半与 stale（exit 1、E160028、youngest=2） | svnbook 1.7 `svn.tour.cycle.html` 提交一节 | 2026-12-12 已核 |
+| c1–c2 | 小林先执行 `svn update` 取回 r2。两处改动错开不同行时，SVN 自动合并并标为 `G`。 | 回显 control-stale、control-update（`G    index.html` 与合并后三行全文） | svnbook 1.7 `svn.tour.cycle.html` Update 一节 | 2026-12-12 已核 |
+| c3–c5 | 两人改同一行时，SVN 标为 `C`（1 处文本冲突），在工作副本中列出三方标记（`.mine` / `.r1` / `.r2`）并同时生成 `index.html.mine`、`index.html.r1`、`index.html.r2` 三个参考文件，由后提交的小林决定如何处理。 | 回显 update（`C    index.html`、`[lin/index.html]` 七行标记、`[lin conflict files]` 三个文件） | svnbook 1.7 `svn.tour.cycle.html` Resolve Any Conflicts | 2026-12-12 已核 |
+| c6–c8 | 解决冲突既可选留一方（如 `mine-full` / `theirs-full`），也可商量后手工改成“免费下载原图”；须执行 `svn resolve --accept working` 标记已解决（此时状态变为 `M`，仓库仍是 r2），再提交才产生 r3；小张更新拿到 r3，按版本号 `svn cat -r 2` 可查出“免费”由 `zhang` 加入。 | 回显 resolve（edit → resolve → M → youngest=2 → commit r3 → zhang update `U`）与 history（r1/r2/r3 内容与作者） | svnbook 1.7 `svn.tour.cycle.html`（mine-full / theirs-full / working）与 `svn.tour.history.html` | 2026-12-12 已核 |
+| d1–d3 | 与 2005 年诞生的分布式 Git 相比：SVN 是中心化架构，完整历史仅在中心服务器，连不上库时本地仍可编辑与 `svn diff`，但 `svn commit` 失败（`E170013`）；Git 每台客户端完整镜像仓库历史，断网也能本地提交，联网后再推送同步。 | 回显 unreachable（diff 成功，commit 返回 `E170013`，youngest 仍为 3）；Pro Git v2 About Version Control & Short History of Git | svnbook 1.8 Look Ma! No Network! | 2026-12-12 已核 |
+| d4–d7 | SVN 版本号为简单递增整数；支持只签出单个子目录（如仅签出 `art/` 而不拉取 `code/`）、按目录路径配置读写权限，并自 1.2（2005 年）起提供服务端文件锁（`svn lock`），对图片/音视频等不可合并的二进制资源加锁后阻止他人提交覆盖（`E160039`）。 | 回显 subdir-and-lock（`art_zhang` 仅含 `hero.bin`；`zhang` 锁 `hero.bin`；`lin` 提交报 `E160039: User 'lin' does not own lock on path '/art/hero.bin'`） | svnbook 1.7 `svn.advanced.locking.html`、`svn.serverconfig.pathbasedauthz.html` | 2026-12-12 已核 |
 
 ## 取舍与复核
 
-控制组的网页标题不进入主故事，仅用于核对自动合并的边界。此次没有测试断网中途失败、二进制文件、锁或其他访问协议。不能概括为“离开互联网无法使用 SVN”或“改同一文件都要手动合并”。成片复核未做。
+本片以 128 秒讲清 SVN 的起源、中心化工作循环、冲突归属与解法，以及与 Git 的核心架构差异和现实定位；不展开分支（`trunk/branches/tags`）、合并追踪（`svn:mergeinfo`）与钩子脚本细节。历史与跨工具表述严格限定在已读取的一手官方文档范围内，不编造市场占有率或行业统计数字。
