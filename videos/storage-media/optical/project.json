@@ -59,12 +59,28 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "review",
-  "next": "本轮交审稿 review/script.zh.19f0ac1f7b4f4cbfc4f73e060cb2f4bf9081252d7d559c45c4408d3068283cdf.md（123 句旁白，预估 537.4 秒）已按策划者 2026-12-07 的要求改写（开场加入 LaserDisc 与「CD 接替磁带」、叙事按年代推进），主会话复核后重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺",
+  "next": "本轮交审稿 review/script.zh.1158f48a541754822f53edbe482e2a034727830a5265dfcd90738a21f317cc10.md（120 句旁白，预估 548.2 秒）由制作方按策划者 2026-12-12 的授权重排改写（起承转合、改正错误、原十四条取舍已定）；审片页 out/audition/index.html 已用新稿重建，配音候选用新稿重新合成；等策划者通读并明确确认文案、选定音色与配乐方向（视觉方向已定 A，可改选），确认后才配音（tts.js）、做代表段、铺场景",
   "credits": {
     "planner": "WaterRun",
     "models": [
-      { "name": "MiniMax M3.1 Flash", "roles": ["取证", "文案初稿", "文案改稿", "真实素材收集", "交审说明", "文案复核", "事实表同步"] },
-      { "name": "MiniMax M3.1 Flash", "roles": ["三维实物建模"] },
+      {
+        "name": "MiniMax M3.1 Flash",
+        "roles": [
+          "取证",
+          "文案初稿",
+          "文案改稿",
+          "真实素材收集",
+          "交审说明",
+          "文案复核",
+          "事实表同步"
+        ]
+      },
+      {
+        "name": "MiniMax M3.1 Flash",
+        "roles": [
+          "三维实物建模"
+        ]
+      },
       {
         "name": "MiniMax M4",
         "roles": [
@@ -74,6 +90,16 @@
           "关键帧",
           "配音候选与读法回听",
           "配乐小样"
+        ]
+      },
+      {
+        "name": "Claude Opus 5.5",
+        "roles": [
+          "文案改稿与叙事重构",
+          "事实表同步",
+          "试听句重选与配音候选重新合成",
+          "审片页重建",
+          "跨集交接设计"
         ]
       }
     ],
