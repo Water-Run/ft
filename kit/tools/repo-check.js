@@ -113,7 +113,7 @@ function checkRepository(root = path.resolve(__dirname, '../..')) {
   }
 
   // 2. 根目录只放约定的入口；仓库、系列、视频三级之外不另起目录
-  const ROOT_ALLOWED = new Set(['.editorconfig', '.gitattributes', '.github', '.gitignore', 'AGENTS.md', 'CONTRIBUTING.md', 'LICENSE', 'README.md', 'SECURITY.md', 'assets', 'docs', 'kit', 'package-lock.json', 'package.json', 'videos']);
+  const ROOT_ALLOWED = new Set(['.editorconfig', '.gitattributes', '.gitignore', 'AGENTS.md', 'CONTRIBUTING.md', 'LICENSE', 'README.md', 'assets', 'docs', 'kit', 'package-lock.json', 'package.json', 'videos']);
   for (const top of new Set(listed.map((file) => file.split('/')[0]))) if (!ROOT_ALLOWED.has(top)) errors.push('根目录多出了 ' + top + '：新东西放进仓库、系列或视频三级之一（docs/README.md）');
   if (read('AGENTS.md').split('\n').length > 80) errors.push('AGENTS.md 超过 80 行：入口只写角色、边界与去哪里读，细则放进 docs/');
   if (/bilibili\.com\/video|youtube\.com\/watch|youtu\.be\//.test(read('README.md'))) errors.push('根 README 里有某一部片子的发布链接：发布记录只放在该片 project.json 的 release，片单索引会生成');
@@ -161,7 +161,7 @@ function checkRepository(root = path.resolve(__dirname, '../..')) {
   }
 
   // 6b. 共享的现行文档在 GitHub 上不露出 Markdown 原始符号（历史记录与各片目录各自维护）
-  for (const file of listed.filter((file) => /^[^/]+\.md$/.test(file) || /^docs\/(?!log\/).*\.md$/.test(file) || /^kit\/.*\.md$/.test(file) || /^\.github\/.*\.md$/.test(file) || /^videos\/[^/]+\.md$/.test(file) || /^videos\/[^/]+\/README\.md$/.test(file))) {
+  for (const file of listed.filter((file) => /^[^/]+\.md$/.test(file) || /^docs\/(?!log\/).*\.md$/.test(file) || /^kit\/.*\.md$/.test(file) || /^videos\/[^/]+\.md$/.test(file) || /^videos\/[^/]+\/README\.md$/.test(file))) {
     for (const problem of markdownStyleProblems(read(file))) errors.push(file + '：' + problem);
   }
 

@@ -9,10 +9,8 @@ ft/
   README.md                  项目介绍与入口
   AGENTS.md                  模型在这里工作的入口：角色、边界、去哪里读
   CONTRIBUTING.md            参与方式与验证
-  SECURITY.md                问题报告与公开材料处理
   LICENSE                    GPL-3.0-or-later
   package*.json              JS 依赖、锁文件与常用命令
-  .github/                   自动检查、问题和 PR 模板
   docs/                      仓库级规则（见文档地图）
     log/                     只追加的历史：反馈记录、测绘、旧排期、大事记
     media/                   根 README 的动图：页面源码 ft.html 与生成的 ft.gif
@@ -93,6 +91,6 @@ npm run check:repo
 
 当 `origin` 的推送地址指向 `kit/studio.json` 登记的原仓库时，分支检查会列出本地与 `origin` 跟踪引用中多出的分支。分离的 HEAD、默认分支指针和外部贡献者自己的 fork 不受影响。检查不联网，也不会删分支。实际推送前后仍需按[单分支工作流程](../../CONTRIBUTING.md#原仓库只用-main)核实远端。
 
-CI 覆盖 Windows、Linux、macOS 与 Node 22.12 / 24。共享规则修改遵循「文档 → 模板 → 工具 → 测试」的对应关系，规则见 [文档地图](../README.md) 第 5 节。
+仓库是作品与工具的存档，不设 CI；改共享文件的人在本机跑上面两条命令。共享规则修改遵循「文档 → 模板 → 工具 → 测试」的对应关系，规则见 [文档地图](../README.md) 第 5 节。
 
 修改渲染、混音、封装或交付报告时，另跑 `npm run smoke:media`：在忽略的练习目录生成合成音画，验证真实媒体管线与错误分支。需要 Chrome、ffmpeg/ffprobe、Python 和 NumPy；不调用在线配音，也不代替真实影片的内容与视听验收。

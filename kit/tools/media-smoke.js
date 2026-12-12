@@ -48,7 +48,7 @@ async function main() {
   const parallelProbe = spawnSync(runtime.FFPROBE(), ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', parallelFile], { encoding: 'utf8' });
   assert.equal(parallelProbe.status, 0, parallelProbe.stderr);
   assert.equal(Number(parallelProbe.stdout.trim()), 60, '拼接后实际解码帧数必须完整');
-  // 同一确定性夹具，实际走硬件探测与区间有声预演；没有 NVENC 的 CI 自动验证 CPU 回退。
+  // 同一确定性夹具，实际走硬件探测与区间有声预演；没有 NVENC 的机器自动验证 CPU 回退。
   const originalRender = fs.readFileSync(path.join(video, 'out/zh/video.json'));
   run('preview', [relative, '--from', '1.03', '--to', '3.03', '--scale', '0.5', '--fps', '30', '--encoder', 'auto', '--workers', '1', '--mix']);
   const preview = records.readRecord(path.join(video, 'build/preview.zh.json'));
