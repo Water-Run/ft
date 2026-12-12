@@ -85,8 +85,23 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "preview",
-  "next": "已完成 1080p 60fps 正式成片、衍生音轨版、字幕与四张封面并通过 check.js --final；等策划者 WaterRun 观影确认后登记 stage=delivered 并同步片单",
+  "stage": "released",
+  "delivery": {
+    "date": "2026-12-12",
+    "duration": {
+      "zh": 128.0
+    }
+  },
+  "release": [
+    {
+      "platform": "哔哩哔哩",
+      "url": "https://www.bilibili.com/video/BV1TYycz1E67",
+      "date": "2026-12-12",
+      "title": "128 秒了解内存是怎么工作的，以及它为什么这么快",
+      "lang": "zh"
+    }
+  ],
+  "next": "已发布（哔哩哔哩 BV1TYycz1E67，2026-12-12 13:56，页面数据核对）；交付与发布登记、片单同步同在 2026-12-12。按发布后冻结，只收集评价与评论，记进 docs/log/feedback.md",
   "credits": {
     "planner": "WaterRun",
     "models": [

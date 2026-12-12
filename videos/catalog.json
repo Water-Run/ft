@@ -141,7 +141,7 @@
     {"slug": "web-login", "series": "in-seconds", "title": {"zh": "200 秒了解 Web 登录机制：怎么验证你是你", "en": "Web Login in 200 Seconds: How a Site Checks That You Are You"}, "languages": ["zh", "en"], "status": "delivered"},
     {"slug": "http-status-codes", "series": "in-seconds", "title": {"zh": "96 秒了解 HTTP 状态码", "en": "HTTP Status Codes in 96 Seconds"}, "languages": ["zh", "en"], "status": "delivered"},
     {"slug": "ea211-family", "series": "in-seconds", "title": {"zh": "150 秒认识 EA211 的全家桶：大众的横置四缸家族", "en": "The EA211 Family in 150 Seconds: VW's Transverse Four-Cylinder Family"}, "status": "planned"},
-    {"slug": "how-ram-works", "series": "in-seconds", "title": {"zh": "128 秒了解内存是怎么工作的，以及它为什么这么快"}, "note": "2026-10-20 策划者要求由独立片移入「XX 秒速通」，定长 128 秒。"},
+    {"slug": "how-ram-works", "series": "in-seconds", "title": {"zh": "128 秒了解内存是怎么工作的，以及它为什么这么快"}, "note": "2026-10-20 策划者要求由独立片移入「XX 秒速通」，定长 128 秒。2026-12-12 发布（哔哩哔哩 BV1TYycz1E67）。", "status": "delivered"},
     {"slug": "php", "series": "in-seconds", "title": {"zh": "120 秒搞懂 PHP 是如何呈现出一个网站的"}, "note": "2026-10-26 由已取消的「编程语言」系列移入；定长 120 秒（2026-12-07 策划者由 256 秒改为 120 秒）。", "status": "in-progress"},
     {"slug": "git", "series": "in-seconds", "title": {"zh": "150 秒速通 Git"}},
     {"slug": "config-file-formats", "series": "in-seconds", "title": {"zh": "150秒认识五大主流配置文件"}, "note": "范围：.ini、.xml、.json（含 .jsonl）、.yaml、.toml；JSON 与 JSONL 作为一组，合计五种。 2026-10-28 出正式成片；策划者 2026-11-07 告知已发布，发布链接待登记。", "status": "delivered"},
