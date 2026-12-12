@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-共 216 部：已成片 35，制作中 18，计划中 159，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
+共 225 部：已成片 35，制作中 18，计划中 168，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
 
 [Credit 盘点](CREDITS.md)：按模型汇总参与片目，列出各片分工、服务与交付前署名缺口。
 
@@ -118,6 +118,22 @@
 | 8 | F# 语言的设计哲学：函数优先，运行在 .NET 上 | zh | 计划中 | `fsharp` |  |
 | 9 | Fish 语言的设计哲学：交互优先，语法不兼容 POSIX | zh | 计划中 | `fish` |  |
 | 10 | PowerShell 语言的设计哲学：管道传递对象，而非文本 | zh | 计划中 | `powershell-philosophy` |  |
+
+### 写代码的家伙
+
+[系列说明](coding-tools/README.md)。缺省语言：zh。
+
+| # | 标题 | 语言 | 状态 | 目录 | 备注 |
+|---|---|---|---|---|---|
+| 1 | 在 vi 里按下 j，怎么没打出 j？ | zh | 计划中 | `vi` | 打孔纸带只作引子。借 [Bill Joy 的口述](https://archive.computerhistory.org/resources/access/text/2022/06/102743073-05-01-acc.pdf#page=11)回到终端，用 ed 和 vi 各改一次拼错的词。从看见上下文讲到移动光标、切换模式，最后再按一次 j。 |
+| 2 | Emacs 和 Vim，编辑器也得自己写？ | zh | 计划中 | `emacs-vim` | 两条人物线交替讲。跟着 [Guy Steele 和 Richard Stallman](https://www.deinprogramm.de/sperber/papers/hopl-4-emacs-lisp.pdf#page=4) 整理各人的宏，再看 [Bram Moolenaar](https://arstechnica.com/information-technology/2011/11/two-decades-of-productivity-vims-20th-anniversary/) 怎样把用惯的编辑方式带到 Amiga 上。 |
+| 3 | Turbo Pascal，写完就跑 | zh | 计划中 | `turbo-pascal` | 从 [Anders Hejlsberg 的小编译器](https://blog.mattmags.com/2001/07/04/anders-hejlsberg-on-c-and-net/)讲到 Borland。故意漏写一个符号，走完编译、报错、回到原处修改、再运行的全过程，顺带交代 Turbo C 和 Delphi。 |
+| 4 | 满 100 元没打折，用 Visual Studio 查个明白 | zh | 计划中 | `visual-studio` | 把结账故障当作悬案。打断点、看变量、单步跟进，找到走错的分支。再借 [Matt Gertz 的回忆](https://devblogs.microsoft.com/vbteam/some-thoughts-on-edit-and-continue-and-design-time-expression-evaluation-matt-gertz/)讲 Visual Basic 团队怎样让程序停下来改完还能接着跑。 |
+| 5 | 改个名字有多难？JetBrains 和 IntelliJ IDEA | zh | 计划中 | `jetbrains` | 摆出三处同名的代码，让观众圈出该改的两处。沿着 [Renamer 的来历](https://blog.jetbrains.com/blog/2015/12/10/the-drive-to-develop/)追到 IDEA，用一次跨文件重命名对照文本替换，再看 Eclipse 的做法。 |
+| 6 | 有了 IDE，为什么还要 Notepad++？ | zh | 计划中 | `notepad-plus-plus` | 从 [Don Ho 没被采纳的原型](https://sourceforge.net/blog/potm-201002/)讲起。跟着一份临时收到的文本文件，看打开、查找和批量修改时人们在意什么，穿插 UltraEdit 和 Sublime Text。 |
+| 7 | VS Code，谁在帮你「转到定义」？ | zh | 计划中 | `vs-code` | 从一次跳转倒着追到扩展和语言服务器，再回到 [Monaco 团队的浏览器实验](https://code.visualstudio.com/blogs/2016/04/14/vscode-1.0)。结合 Atom，讲清桌面编辑器如何让不同语言的开发者参与进来。 |
+| 8 | 从 GitHub Copilot 到 Cursor，Tab 键变了 | zh | 计划中 | `ai-completion` | 重走 [GitHub 团队从问答原型到行内补全的选择](https://github.blog/ai-and-ml/github-copilot/inside-github-working-with-the-llms-behind-github-copilot/)，再看 [Cursor Tab](https://cursor.com/blog/tab-update)。停在接受建议之前，让观众决定这段 AI 补全该不该留。 |
+| 9 | Coding Agent 上场，谁是写代码的家伙？ | zh | 计划中 | `coding-agent` | 重提满 100 元没打折的工单，这回只给现象。参考 [Ryan Lopopolo 团队使用 Codex 的记录](https://openai.com/index/harness-engineering/)，跟拍一次查代码、改文件、跑测试的尝试，最后由人拿 99.99、100、100.01 元三笔订单验收。 |
 
 ### 汽车的系统工程
 
