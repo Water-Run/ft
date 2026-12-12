@@ -34,7 +34,7 @@
 | 1 | 英特尔——酷睿 i 时代之前 | zh | 计划中 | `intel-before-core-i` |
 | 2 | 英特尔——酷睿 i 时代 | zh | 计划中 | `intel-core-i` |
 | 3 | 英特尔——酷睿 i 时代之后 | zh | 计划中 | `intel-after-core-i` |
-| 4 | Ryzen！崛起：AMD，Yes！ | zh | 计划中 | `amd-ryzen` |
+| 4 | AMD Yes!——Ryzen，AMD 的锐龙年代 | zh | 制作中 | [`amd-ryzen`](amd-ryzen/) |
 | 5 | 英伟达 GTX 系列发展史 | zh | 计划中 | `nvidia-gtx` |
 | 6 | 英伟达 RTX 系列发展史 | zh | 计划中 | `nvidia-rtx` |
 | 7 | 英伟达的专业卡发展史 | zh | 计划中 | `nvidia-workstation` |

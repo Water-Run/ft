@@ -33,8 +33,8 @@
 | # | 标题 | 语言 | 状态 | 目录 |
 |---|---|---|---|---|
 | 1 | PowerPC 时代的麦金塔 | zh | 制作中 | [`powerpc-macintosh`](powerpc-macintosh/) |
-| 2 | 恐龙年代的 AMD | zh | 计划中 | `amd-early` |
-| 3 | AMD 的农机时代 | zh | 计划中 | `amd-bulldozer-era` |
+| 2 | AMD Go!——Athlon，AMD 的恐龙年代 | zh | 制作中 | [`amd-early`](amd-early/) |
+| 3 | AMD No!——Bulldozer，AMD 的农机年代 | zh | 制作中 | [`amd-bulldozer-era`](amd-bulldozer-era/) |
 | 4 | DOS 时代的 Windows | zh | 计划中 | `dos-windows` |
 | 5 | Win8 平板和英特尔的凌动时代 | zh | 计划中 | `win8-atom` |
 | 6 | 英特尔的酷睿年代 | zh | 计划中 | [`intel-core-era`](intel-core-era/) |

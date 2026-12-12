@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-已登记制作项目 48 部，已登记发布 36 部，其余 12 部；另有 168 个计划选题（可仅保留简报），见[片单](README.md)。
+已登记制作项目 51 部，已登记发布 36 部，其余 15 部；另有 165 个计划选题（可仅保留简报），见[片单](README.md)。
 
 此处核对结构化署名记录，未逐部观看成片；字段齐全不代表最终验收通过。模型名按原记录列出，不合并简称或猜测版本；一片可有多个模型，参与片数不能相加当成总片数。服务另列。
 
@@ -30,6 +30,7 @@
 | Claude Sonnet 5.5 | 5 | 0 | [一个数据库引擎是如何实现的？——OLAP的MergeTree和列式存储：ClickHouse](database-engines/clickhouse/README.md)、[一个数据库引擎是如何实现的？——不是SQL：MongoDB的WiredTiger](database-engines/mongodb/README.md)、[120 秒了解量化：让模型变小的方式和代价](in-seconds/quantization/README.md)、[96秒了解TTFT(首Token延迟)](in-seconds/ttft/README.md)、[OpenClaw, Hermes 和实现](standalone/openclaw-hermes/README.md) |
 | Claude Fable 5.2 | 3 | 0 | [一个数据库引擎是如何实现的？——内存里的键值对：Redis](database-engines/redis/README.md)、[192 秒了解虚拟机：第一类、第二类与进程虚拟机](in-seconds/virtual-machine-types/README.md)、[120 秒了解量化：让模型变小的方式和代价](in-seconds/quantization/README.md) |
 | DeepSeek V4.1 Flash 1017 | 3 | 0 | [128 秒关于 Tmux：是什么，怎么用，如何实现的](in-seconds/tmux/README.md)、[200 秒了解 Web 登录机制：怎么验证你是你](in-seconds/web-login/README.md)、[垃圾回收的艺术](standalone/garbage-collection/README.md) |
+| GPT-6.3-Astra | 0 | 3 | [AMD Yes!——Ryzen，AMD 的锐龙年代](silicon-history/amd-ryzen/README.md)、[AMD Go!——Athlon，AMD 的恐龙年代](eras/amd-early/README.md)、[AMD No!——Bulldozer，AMD 的农机年代](eras/amd-bulldozer-era/README.md) |
 | Claude Haiku 5.5 | 2 | 0 | [120 秒了解量化：让模型变小的方式和代价](in-seconds/quantization/README.md)、[96秒了解TTFT(首Token延迟)](in-seconds/ttft/README.md) |
 | GPT-6 Astra | 1 | 1 | [10 年代的电商网站管理后台是什么样的？OpenCart 1.5 时代典型网页管理后端](standalone/opencart-1-5-admin/README.md)、[道交法中的路权](standalone/traffic-law-right-of-way/README.md) |
 | GPT-6.1 Sol | 1 | 1 | [一个数据库引擎是如何实现的？——小而强大：SQLite](database-engines/sqlite/README.md)、[Lua源码全解析](source-code/lua-source/README.md) |
@@ -58,9 +59,12 @@
 | [磁带、磁盘和软盘：利用磁力存储的机械年代](storage-media/magnetic/README.md) | 审稿 | WaterRun | MiniMax M3.1 Flash：取证、文案初稿、文案改稿、真实素材收集、文案复核、事实表同步<br>MiniMax M3.1 Flash：三维实物建模<br>MiniMax M4：系列起点与共同约定、文案修订、审片页、关键帧、配音候选与读法回听、配乐小样 | MiniMax speech-2.8-hd：配音试听（5 个候选音色）<br>音频理解工具（模型未披露）：读音回听 |
 | [旋转的光盘年代](storage-media/optical/README.md) | 审稿 | WaterRun | MiniMax M3.1 Flash：取证、文案初稿、文案改稿、真实素材收集、交审说明、文案复核、事实表同步<br>MiniMax M3.1 Flash：三维实物建模<br>MiniMax M4：系列起点与共同约定、文案修订、审片页、关键帧、配音候选与读法回听、配乐小样 | MiniMax speech-2.8-hd：配音试听（5 个候选音色）<br>音频理解工具（模型未披露）：读音回听 |
 | [手里的量子力学：闪存的一统天下](storage-media/flash/README.md) | 审稿 | WaterRun | MiniMax M3.1 Flash：取证、文案初稿、文案改稿、真实素材收集、文案复核、事实表同步<br>MiniMax M3.1 Flash：三维实物建模<br>MiniMax M4：系列起点与共同约定、文案修订、审片页、关键帧、配音候选与读法回听、配乐小样、素材与道具修正 | MiniMax speech-2.8-hd：配音试听（5 个候选音色）<br>音频理解工具（模型未披露）：读音回听 |
+| [AMD Yes!——Ryzen，AMD 的锐龙年代](silicon-history/amd-ryzen/README.md) | 审稿 | WaterRun | GPT-6.3-Astra：取证、文案、视觉设计、原创配乐小样、三期联审 | MiniMax speech-2.8-hd：开场试听 · Chinese (Mandarin)_Sincere_Adult |
 | [256 秒搞懂 SSH](in-seconds/ssh/README.md) | 已放弃 | WaterRun | MiniMax M3.1 Flash：事实测绘、实验、中文文案、视觉与配乐方向<br>Grok 4.7：视觉系统、配乐初稿、文案对抗审稿、英文翻译<br>Gemini 4 Argon：中文稿<br>Claude Opus 5.5：分镜、场景实现、配乐、音效与混音、封面、渲染与验收 | 网页抓取服务（模型未披露）：网页检索<br>MiniMax speech-2.8-hd：zh 配音 · Chinese (Mandarin)_Radio_Host |
 | [120 秒搞懂 PHP 是如何呈现出一个网站的](in-seconds/php/README.md) | 审稿 | WaterRun | MiniMax M4：取证、文案、视觉、场景 | 未登记 |
 | [PowerPC 时代的麦金塔](eras/powerpc-macintosh/README.md) | 预览迭代 | WaterRun | MiniMax M4：取证、文案初稿、视觉设计、关键帧、配音候选、配乐小样、审片页、真实素材检索与登记、三维场景与运镜、配乐、音效、混音、预览 | MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Warm_Girl、配音试听（5 个候选音色）<br>mcode-tools connector__matrix__audios_understand（模型未披露）：配音试听与配乐小样的转写与描述 |
+| [AMD Go!——Athlon，AMD 的恐龙年代](eras/amd-early/README.md) | 审稿 | WaterRun | GPT-6.3-Astra：取证、文案、视觉设计、原创配乐小样、三期联审 | MiniMax speech-2.8-hd：首轮五种候选、后续开场试听 · Chinese (Mandarin)_Sincere_Adult |
+| [AMD No!——Bulldozer，AMD 的农机年代](eras/amd-bulldozer-era/README.md) | 审稿 | WaterRun | GPT-6.3-Astra：取证、文案、视觉设计、原创配乐小样、三期联审 | MiniMax speech-2.8-hd：开场试听 · Chinese (Mandarin)_Sincere_Adult |
 | [Lua源码全解析](source-code/lua-source/README.md) | 预览迭代 | WaterRun | GPT-6.1 Sol：源码测绘、取证<br>Claude Opus 5.5：分集拟定、补充取证、文案、视觉设计、配乐<br>Gemini 4 Neon：文案审读<br>MiniMax M4：文案定稿、视觉实现、场景实现、声音、验收 | MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Crisp_Girl |
 | [道交法中的路权](standalone/traffic-law-right-of-way/README.md) | 审稿 | WaterRun | Kimi K2.8：第 5–6 稿润色<br>型号未记录（经 Codex 客户端）：取证、立项、第 7 稿<br>Claude Opus 5.5：补充取证、中文文案<br>GPT-6 Astra：提示组织、源稿核对、反馈整合<br>Gemini 4 Argon：第 1–2 轮文案讨论 | 未登记 |
 | [怎么打手枪？](standalone/pistol-shooting/README.md) | 取证 | WaterRun | 未登记 | 未登记 |

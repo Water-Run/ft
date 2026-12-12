@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-共 216 部：已成片 34，制作中 10，计划中 168，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
+共 216 部：已成片 34，制作中 13，计划中 165，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
 
 [Credit 盘点](CREDITS.md)：按模型汇总参与片目，列出各片分工、服务与交付前署名缺口。
 
@@ -57,8 +57,11 @@
 | [磁带、磁盘和软盘：利用磁力存储的机械年代](storage-media/magnetic/) | [存储介质](storage-media/README.md) | 审稿 | 本轮交审稿 review/script.zh.a57f82aa562ea15f139a2c19a2ee8f379941a3e0524cab16cb9206a88cc5db7a.md（200 句旁白，预估 953.8 秒）已按策划者 2026-12-07 的要求改写（加入磁鼓与磁芯存储器、叙事按年代推进），主会话复核后重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺 | 最新 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4 |
 | [旋转的光盘年代](storage-media/optical/) | [存储介质](storage-media/README.md) | 审稿 | 本轮交审稿 review/script.zh.19f0ac1f7b4f4cbfc4f73e060cb2f4bf9081252d7d559c45c4408d3068283cdf.md（123 句旁白，预估 537.4 秒）已按策划者 2026-12-07 的要求改写（开场加入 LaserDisc 与「CD 接替磁带」、叙事按年代推进），主会话复核后重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺 | 最新 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4 |
 | [手里的量子力学：闪存的一统天下](storage-media/flash/) | [存储介质](storage-media/README.md) | 审稿 | 本轮交审稿 review/script.zh.b777e82c81226f3548a5237142eefef02ac79d5e676c6b89b71fb4fc6bb46ff0.md（230 句旁白，预估 961.8 秒）已按策划者 2026-12-07 的要求改写（提及手机里的闪存、补软盘与光盘分发软件的历史、叙事按年代推进），主会话复核后重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺 | 最新 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4 |
+| [AMD Yes!——Ryzen，AMD 的锐龙年代](silicon-history/amd-ryzen/) | [电子发展史](silicon-history/README.md) | 审稿 | 三期联审。等 WaterRun 明确确认本期中文稿后录制全文。 | 最新 | GPT-6.3-Astra |
 | [120 秒搞懂 PHP 是如何呈现出一个网站的](in-seconds/php/) | [XX 秒速通](in-seconds/README.md) | 审稿 | 审片页已交（out/audition/index.html）：等策划者确认文案并选定配音音色与配乐方向（review/NOTES.md）→ tts.js 配音并按实测时长重排时间线 → tools/music.py 按选定方向配乐 → 预览迭代 | 最新 | MiniMax M4 |
 | [PowerPC 时代的麦金塔](eras/powerpc-macintosh/) | [一个电子时代](eras/README.md) | 预览迭代 | 预览 r1 已出（out/zh/preview-r1.mp4），等策划者看片意见：画面与运镜、配音与配乐听感（制作方听不到声音）、配乐电平、封面第一版；逐条处理后出预览 r2 或正式片。真实素材里再分发权利未解决的条目，发布前须取得许可、替换或移除 | 最新 | MiniMax M4 |
+| [AMD Go!——Athlon，AMD 的恐龙年代](eras/amd-early/) | [一个电子时代](eras/README.md) | 审稿 | 三期联审。等 WaterRun 明确确认本期中文稿后录制全文。 | 最新 | GPT-6.3-Astra |
+| [AMD No!——Bulldozer，AMD 的农机年代](eras/amd-bulldozer-era/) | [一个电子时代](eras/README.md) | 审稿 | 三期联审。等 WaterRun 明确确认本期中文稿后录制全文。 | 最新 | GPT-6.3-Astra |
 | [Lua源码全解析](source-code/lua-source/) | [源码全解析](source-code/README.md) | 预览迭代 | preview-r1 已交 WaterRun 审看；按意见修改并确认后 render → finish → covers → check --final，再登记交付 | 待同步 | GPT-6.1 Sol、Claude Opus 5.5、Gemini 4 Neon、MiniMax M4 |
 | [道交法中的路权](standalone/traffic-law-right-of-way/) | — | 审稿 | 等 WaterRun 介入大改第 8 稿（第 2 轮 6 项问题待定） | 待同步 | Kimi K2.8、型号未记录（经 Codex 客户端）、Claude Opus 5.5、GPT-6 Astra、Gemini 4 Argon |
 | [怎么打手枪？](standalone/pistol-shooting/) | — | 取证 | 按独立片重新取证并写稿：完整介绍手枪射击；确定几分钟的成片长度与 3D 实现方案 | 待同步 | 未记录 |
@@ -180,7 +183,7 @@
 | 1 | 英特尔——酷睿 i 时代之前 | zh | 计划中 | `intel-before-core-i` |  |
 | 2 | 英特尔——酷睿 i 时代 | zh | 计划中 | `intel-core-i` |  |
 | 3 | 英特尔——酷睿 i 时代之后 | zh | 计划中 | `intel-after-core-i` |  |
-| 4 | Ryzen！崛起：AMD，Yes！ | zh | 计划中 | `amd-ryzen` |  |
+| 4 | AMD Yes!——Ryzen，AMD 的锐龙年代 | zh | 制作中 | [`amd-ryzen`](silicon-history/amd-ryzen/) |  |
 | 5 | 英伟达 GTX 系列发展史 | zh | 计划中 | `nvidia-gtx` |  |
 | 6 | 英伟达 RTX 系列发展史 | zh | 计划中 | `nvidia-rtx` |  |
 | 7 | 英伟达的专业卡发展史 | zh | 计划中 | `nvidia-workstation` |  |
@@ -352,8 +355,8 @@
 | # | 标题 | 语言 | 状态 | 目录 | 备注 |
 |---|---|---|---|---|---|
 | 1 | PowerPC 时代的麦金塔<br>The Macintosh of the PowerPC Era | zh | 制作中 | [`powerpc-macintosh`](eras/powerpc-macintosh/) |  |
-| 2 | 恐龙年代的 AMD | zh | 计划中 | `amd-early` |  |
-| 3 | AMD 的农机时代 | zh | 计划中 | `amd-bulldozer-era` |  |
+| 2 | AMD Go!——Athlon，AMD 的恐龙年代 | zh | 制作中 | [`amd-early`](eras/amd-early/) |  |
+| 3 | AMD No!——Bulldozer，AMD 的农机年代 | zh | 制作中 | [`amd-bulldozer-era`](eras/amd-bulldozer-era/) |  |
 | 4 | DOS 时代的 Windows | zh | 计划中 | `dos-windows` |  |
 | 5 | Win8 平板和英特尔的凌动时代 | zh | 计划中 | `win8-atom` |  |
 | 6 | 英特尔的酷睿年代<br>Intel's Core Era | zh | 计划中 | [`intel-core-era`](eras/intel-core-era/) |  |
