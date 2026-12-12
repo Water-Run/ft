@@ -112,7 +112,7 @@ def play(ctx, part, bpm, meter, form):
                 if at*step>=remain-.03:return
                 put(pos+at*step,drum(sr,typ,int(rng.integers(8))),amp*v,p,0 if typ=='kick' else .14)
             # 低音与延音随每场和声改变。
-            n(0,root,meter*.69,.165+.062*v,'bass',0,.08)
+            n(0,root,meter*.69,(.165+.062*v)*(.66 if part==1 else 1),'bass',0,.08)
             for i,key in enumerate(h):
                 n(i*.02,key-12 if i<2 else key,meter*.92,.043+.012*(i%2),'warm',(-1)**i*.46,.48)
             if pattern in ('rhodes','lift','night','echo'):

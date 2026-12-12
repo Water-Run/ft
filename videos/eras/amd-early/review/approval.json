@@ -2,11 +2,11 @@
   "schema": 1,
   "languages": {
     "zh": {
-      "status": "pending",
+      "status": "approved",
       "content_sha256": "5ab045f8ab81a4930b28fc8074ea5767a7aec91c2346161f72a7d928cbdec2ae",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2026-12-12T14:54:37+08:00",
+      "evidence": "review/NOTES.md · 第一期中文第五稿 · 预览用稿确认，WaterRun「可以吧 先做第一期的Preview看看」"
     }
   }
 }

@@ -2,9 +2,17 @@
 
 ## 状态
 
-2026-12-12　准备方兼制作方。三期联审第二版，第 1 期。[中文第五稿 5ab045f8](review/script.zh.5ab045f8ab81a4930b28fc8074ea5767a7aec91c2346161f72a7d928cbdec2ae.md) 共 154 句，含静默署名估时 09:58。**待 WaterRun 校对。** 本轮交付通读稿、五张关键帧、开场与片尾短试读、全长器乐试样《柜台午后》和跨期接续。未制作全片旁白和正式场景，未验收。策划指定署名 GPT-6.3-Astra。
+2026-12-12　制作方，前期兼准备方。第一期中文有声预览 R2。R1 内部复看后修了尾声文字底色。WaterRun 同意用[中文第五稿](review/script.zh.5ab045f8ab81a4930b28fc8074ea5767a7aec91c2346161f72a7d928cbdec2ae.md)做预览，范围见[本轮记录](review/NOTES.md)。154 句，实测全长约 10 分 12 秒，含片尾无旁白署名。等待预览反馈，未登记验收或交付。农机和锐龙仍停在各自的审稿阶段。
 
 ## 简报
+
+> 可以吧 先做第一期的Preview看看
+>
+> 对了 落盘仓库 模型的Credit要到具体模型哈 你记得查清楚你的型号而不是模糊的GPT6
+
+已核对制作会话的模型字段 `gpt-6.3-astra`。署名 GPT-6.3-Astra，负责史料核对、文案、视觉设计、配乐、联审页、动画与混音。WaterRun 策划与校对。普通话旁白采用 MiniMax speech-2.8-hd，音色 Chinese (Mandarin)_Sincere_Adult，语速 1.04。
+
+### 系列前期简报
 
 策划 2026-12-12 原话
 
@@ -32,11 +40,23 @@
 
 ## 设计与交接
 
-绿板、金色触点和恐龙骨架，早期卡匣接内存路径图。 配乐《柜台午后 · 96 BPM》，沿用 M1 的五度跳进再下行。沿用已选 V1 沉稳男声。第三方照片按原许可，仅本地审片，发布前复核。事实表见 [FACTS](research/FACTS.md)，署名见 [project.json](project.json)。下一步先收校对意见，再确认各期稿本。
+绿板、金色触点和恐龙骨架，早期卡匣接内存路径图。 配乐《柜台午后 · 96 BPM》，沿用 M1 的五度跳进再下行。沿用已选 V1 沉稳男声。第三方照片按原许可，仅本地审片，发布前复核。事实表见 [FACTS](research/FACTS.md)，署名见 [project.json](project.json)。第一期现按预览用稿制作，后两期分别等待确认。
 
 三期现连排在「一个电子时代」。[接稿说明](../amd-early/review/HANDOFF.md) 列有篇目、接续和复核范围。片源以本期 [script.js](src/js/script.js) 为准，改动后重导出校对稿。旁白试读由第一期 `tools/auditions.py` 取短段，V1 为 MiniMax speech-2.8-hd 的 Chinese (Mandarin)_Sincere_Adult，语速 1.04。三首原创配乐共享四音动机，按各期场次估时编排。名单只上画面。
 
-### 本地复现
+### 第一期预览
+
+主板金手指做镜头之间的遮片。开场从秋叶原的店招和卷帘门进入，隔七年再到同一条街，用另一家店和另一支队伍呈现酷睿上市。实物和数据段落沿用绿色丝印。米色连续纸承接论坛装机单、中关村报价和开核之后的两笔账。片尾保留 FX，线路转到第二期的铜色。
+
+- [街景与店内](src/js/akiba.js)由实测句长驱动。1999 年只画三名等候者，2006 年的队伍不以图上人数作统计。室内陈列与人物均为示意。
+- [处理器与报价](src/js/athlon.js)读本地取数结果。[内存](src/js/memory.js)沿一次读请求演示控制器换位置。[双核与竞品](src/js/duel.js)用两台电脑画同一幅原创小图。[收尾](src/js/return.js)回到第四个核心和 FX。字幕由引擎排版，片尾从项目署名字段取值。
+- [声画时间线](src/js/sequence.js)登记章节、音效和镜头。配乐随旁白实测时间重排。语音按句缓存，复查方法和已处理的异常见 [NOTES](review/NOTES.md)。
+
+在本片目录使用仓库约定环境。先运行 `python tools/photos.py`、`python tools/gen_data.py`、`node tools/prepare-film.cjs`。原图保留各自授权，本地转码缓存 `src/media/` 不入库。按需用 `node ../../../kit/tools/tts.js . --lang zh` 重建本地旁白缓存。服务限频时用环境变量 `LVS_TTS_JOBS=1`。运行 `python tools/voice-levels.py` 筛出异常音量，再回听。
+
+重做预览前按仓库流程核查 `scan.js`、`overlap.js`、`readable.js` 与逐句画面。用 `node ../../../kit/tools/preview.js . --lang zh --mix --round r2 --scale 0.5 --fps 24 --gpu 1 --encoder auto --workers 4 --cq 23 --crf 19` 出样片。如果本地已有 R2，使用新轮次。运行 `node tools/screening.cjs preview-r2.mp4` 在 MP4 旁生成同名审片 HTML，`node tools/verify-screening.cjs preview-r2.mp4` 测播放和时间批注。视频与播放器放在同一个目录，直接看片只需 MP4。
+
+### 历史联审页的本地复现
 
 - 在各期目录用仓库环境运行 `python tools/photos.py` 和 `python tools/gen_data.py`。前者按已登记的原始哈希核对 Commons 照片。
 - 下面步骤都在第一期目录 `videos/eras/amd-early/` 运行。仅导出文字用 `node tools/reading.cjs`。已有本地试读则复用，否则用 `python tools/auditions.py` 生成六段短样，需要仓库配置的语音服务。正式配音另待文案确认。

@@ -8,8 +8,8 @@
   "titles": {
     "zh": "AMD Go!——Athlon，AMD 的恐龙年代"
   },
-  "stage": "review",
-  "next": "联审文案、声音与转场，等 WaterRun 明确确认本期文案。",
+  "stage": "preview",
+  "next": "第一期有声预览 r2，待 WaterRun 看片反馈。",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -20,14 +20,16 @@
           "文案",
           "视觉设计",
           "配乐",
-          "联审页"
+          "联审页",
+          "动画",
+          "混音"
         ]
       }
     ],
     "services": [
       {
         "roles": [
-          "开场及片尾试读 · Chinese (Mandarin)_Sincere_Adult"
+          "普通话旁白"
         ],
         "name": "MiniMax speech-2.8-hd"
       }
@@ -69,7 +71,7 @@
   },
   "audio": {
     "music": "tools/music.py",
-    "music_db": -21,
+    "music_db": -18.5,
     "duck_db": 9,
     "sfx_db": -8
   },

@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMD Go! · 恐龙年代</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f8f1d8;background:#0c201d;font:15px/1.6 'Microsoft YaHei',sans-serif}
+main{width:min(94%,1450px);margin:auto;padding:25px 0 60px}
+header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #36574b;padding-bottom:17px;margin-bottom:22px}
+h1{font-size:clamp(20px,2.1vw,30px);margin:0;line-height:1.35}
+b,time,.current{color:#d5f585}time,small{font:14px/1.6 Consolas,monospace}
+small,p,footer,.meta{color:#aac4b6}footer{border-top:1px solid #36574b;padding-top:15px;margin-top:29px;font-size:14px}
+section{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:28px}
+video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#071a16}
+button,a{text-decoration:none;cursor:pointer;color:#f8f1d8;border:0;font:inherit;background:none;padding:0}
+button:hover,a:hover{color:#f9bb77}nav button{width:100%;display:flex;align-items:center;gap:17px;padding:11px 12px;border-top:1px solid #2c483f;text-align:left;font-weight:520}
+nav .current{background:#184838;font-weight:700}h3{margin:0 0 11px;font-size:16px}
+.row{margin:14px 0 0}.meta{margin:14px 0;font-size:14px}
+textarea{background:#122e29;color:#f8f1d8;font:15px/1.7 inherit;font-family:inherit;font-size:16px;resize:vertical;width:100%;min-height:122px;border:1px solid #3a5a4e;padding:12px}
+.action{background:#d5f585;color:#082d25;border-radius:4px;padding:7px 14px;font-weight:700}
+.action:hover{background:#f5ecc7;color:#092c22}#point{font-size:14px;line-height:1.7;display:block;min-height:28px}
+@media(max-width:940px){section{display:block}aside{margin-top:22px}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav button{font-size:13px;padding:8px 3px;gap:7px}time{font-size:12px}}
+</style><main>
+<header><h1></h1><div class="meta">一个电子时代　/　AMD 三部曲　01　 <b>有声预览 R1</b></div></header>
+<section><div>
+<video id="film" controls playsinline preload="metadata"></video>
+<div class="row"><span id="point"></span><button type="button" class="action" id="stamp">记下此刻</button></div>
+<div class="row"><h3>审片意见</h3><button id="save">导出意见 ↓</button></div>
+<textarea id="notes" aria-label="审片意见" placeholder="点击「记下此刻」暂停影片，插入时间和原句。"></textarea>
+<div class="meta" id="state">记录只保存在本机。关闭前可导出。</div>
+</div><aside>
+<h3>章节</h3><nav></nav>
+<p>主板丝印　/　柜台午后<br>V1　普通话男声</p>
+<a id="mp4" download>保存视频 MP4 ↓</a></aside></section>
+<footer><span>策划　WaterRun　　 制作　<span id="model"></span></span><span>中文第五稿　<small id="hash"></small>　/　预览阶段</span></footer>
+</main><script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id),v=el('film'),box=el('notes'),key='amd-early-'+data.hash+'-'+data.file;
+const clock=n=>[Math.floor(n/60),Math.floor(n)%60].map(k=>String(k).padStart(2,'0')).join(':');
+document.querySelector('h1').textContent=data.title;v.src=data.file;el('mp4').href=data.file;el('model').textContent=data.credit;el('hash').textContent=data.hash.slice(0,8);
+const stops=data.chapters.map(([t,name])=>{
+ const b=document.createElement('button'),d=document.createElement('time');d.textContent=clock(t);b.append(d,name);
+ b.onclick=()=>{v.currentTime=t;v.play().catch(()=>{})};document.querySelector('nav').append(b);return b;
+});
+function point(){
+ const idx=Math.max(0,data.chapters.findLastIndex(c=>c[0]<=v.currentTime));stops.forEach((b,j)=>b.classList.toggle('current',j===idx));
+ const cue=data.cues.findLast(c=>c[0]<=v.currentTime);
+ return clock(v.currentTime)+'　'+(cue&&cue[0]>=data.chapters[idx][0]?cue[1]+'　'+cue[2]:data.chapters[idx][1])
+}
+v.ontimeupdate=v.onseeked=()=>el('point').textContent=point();v.ontimeupdate();
+try{box.value=localStorage.getItem(key)||''}catch{}
+box.oninput=()=>{try{localStorage.setItem(key,box.value);el('state').textContent='已暂存到本机。'}catch{el('state').textContent='本机无法暂存，请导出意见。'}};
+el('stamp').onclick=()=>{v.pause();box.value+=(box.value?'\n\n':'')+point()+'\n';box.focus();box.selectionStart=box.selectionEnd=box.value.length;box.oninput()};
+el('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data.title+'　'+data.file+'\n'+data.hash+'\n\n'+box.value],{type:'text/plain;charset=utf-8'}));a.download='恐龙年代-R1-审片意见.txt';a.click();URL.revokeObjectURL(a.href)};
+</script></html>
