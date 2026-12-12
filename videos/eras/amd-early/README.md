@@ -56,6 +56,18 @@
 
 重做预览前按仓库流程核查 `scan.js`、`overlap.js`、`readable.js` 与逐句画面。用 `node ../../../kit/tools/preview.js . --lang zh --mix --round r2 --scale 0.5 --fps 24 --gpu 1 --encoder auto --workers 4 --cq 23 --crf 19` 出样片。如果本地已有 R2，使用新轮次。运行 `node tools/screening.cjs preview-r2.mp4` 在 MP4 旁生成同名审片 HTML，`node tools/verify-screening.cjs preview-r2.mp4` 测播放和时间批注。视频与播放器放在同一个目录，直接看片只需 MP4。
 
+### 逐帧审片
+
+> 另外 整个审预览页很好, 也很好标记. 再引入前一帧 十帧 三十帧之类的精确跳转就更好了. 作为标准流程的一部分, 之后预览按这个规范进行
+>
+> 包括标记时间线, 我很好的控制 跳转到对应标记. 标记可以粘贴截图
+>
+> 1、10、30, 90, 300帧
+>
+> 而且实时保存避免误关闭
+
+R2 已切到[统一审片流程](../../../docs/reference/tools.md#逐帧审片)，没有重编码。保留两个本片旧命令的入口。首次打开会把旧页本机意见放入「整体意见」。实测五档双向跳帧、帧号边界、标记间往返、粘贴截图、恢复与含图备份。
+
 ### 历史联审页的本地复现
 
 - 在各期目录用仓库环境运行 `python tools/photos.py` 和 `python tools/gen_data.py`。前者按已登记的原始哈希核对 Commons 照片。
