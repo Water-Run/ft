@@ -2,11 +2,11 @@
   "schema": 1,
   "languages": {
     "zh": {
-      "status": "pending",
+      "status": "approved",
       "content_sha256": "52a16c9fdcb9750a3749c71b1fd9807895f3ad18bb4fa89ff074bcbdbfe951a4",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2026-12-12T16:01:23+08:00",
+      "evidence": "review/NOTES.md · 中文第二稿 · 有声预览确认，WaterRun「确认农机和锐龙两期，依次制作推送」"
     }
   }
 }
