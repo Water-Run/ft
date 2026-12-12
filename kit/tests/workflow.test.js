@@ -616,6 +616,22 @@ test('规则的要求改变（rev）或新增时，在制片待复核、下一�
   assert.equal(f.run('new', 'next', '--title', '下一部测试片').status, 0);
   assert.ok(JSON.parse(fs.readFileSync(path.join(f.root, 'videos/standalone/next/review/lessons.json'))).items.F99);
 });
+test('经验规则表开头的总览能跳到每一条；空行分段在文档与终端里都保留', () => {
+  const lessons = require('../tools/lessons'), { markdownAnchors, markdownStyleProblems } = require('../tools/repo-check');
+  const data = { version: 'test', stages: { script: '文案', accept: '验收' }, rules: [
+    { id: 'F01', rev: 1, stages: ['script', 'accept'], title: '先问题，再「例子」', rule: '第一段。\n\n第二段。', why: '案例一。\n\n案例二。', check: '查法。', auto: '暂无工具' }] };
+  const doc = lessons.renderDoc(fs.readFileSync(path.join(ROOT, 'docs/lessons.md'), 'utf8'), data);
+  assert.match(doc, /\| \[F01\]\(#f01-先问题再例子\) \| 先问题，再「例子」 \| 文案、验收 \|/);
+  assert.ok(markdownAnchors(doc).has('f01-先问题再例子'), '总览的链接指向规则标题');
+  assert.ok(doc.includes('\n第一段。\n\n第二段。\n'));
+  assert.ok(doc.includes('- **为什么**：案例一。\n\n  案例二。\n'), '列表项里的续段缩进，仍属于这一项');
+  assert.ok(doc.includes('- **怎样查**：查法。（工具：暂无工具）'));
+  assert.deepEqual(markdownStyleProblems(doc), []);
+  const printed = lessons.describe(data.rules[0], data);
+  assert.doesNotMatch(printed, /\n\s*\n/, '终端里空行只用来分隔规则');
+  assert.match(printed, /\n  第二段。/);
+  assert.match(printed, /\n    案例二。/);
+});
 test('交付前的结论：pass 要证据，n/a 要理由，open 要说明并在交付时列出', t => {
   const f = fixture(t), lessons = lessonsIn(f.root), data = lessons.registry(f.root);
   const file = path.join(f.video, 'review/lessons.json'), rec = JSON.parse(fs.readFileSync(file));

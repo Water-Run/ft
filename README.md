@@ -4,7 +4,7 @@
 
 **自由软件，自由视频。** f(t) 用大语言模型协助制作讲清楚一件事的科普与项目介绍视频，并公开每部片子的事实依据、文案、审稿记录、动画源码与制作工具，以 GPL-3.0-or-later 发布。任何人都可以看、研究、修改，也可以拿去重新做一部。
 
-名字来自画面本身：每一帧都是时间 t 的纯函数 f(t)。成片为 1920×1080、60 帧/秒，发布在 [哔哩哔哩](https://space.bilibili.com/68328330) 与 [YouTube](https://www.youtube.com/@waterrun1978)。全部作品、制作状态与发布记录见 **[片单](videos/README.md)**。
+名字来自画面本身：每一帧都是时间 t 的纯函数 f(t)。成片为 1920×1080、60 帧/秒，发布在[哔哩哔哩](https://space.bilibili.com/68328330)与 [YouTube](https://www.youtube.com/@waterrun1978)。全部作品、制作状态与发布记录见 **[片单](videos/README.md)**。
 
 ## 宗旨
 
@@ -31,7 +31,9 @@
 4. **预览迭代。** 每一轮交出之前，制作方先做自对抗审查：把自己当成挑剔的观众和找茬的测试者，找出并修掉线压字、字被裁、名词没解释、读音不对这类问题。策划者的时间用来判断内容与审美，不浪费在简单的 Bug 上。
 5. **正式片与发布。** 策划者同意后出正式片。发布后源码冻结，反馈提炼成经验规则，用在下一部。
 
-技术上，每部视频是一段以 t 为唯一输入的 HTML 动画，不用 CSS 动画、定时器与回调；任意一帧都能独立渲染，多个无头浏览器并行出帧，再由 ffmpeg 编码封装。配乐与音效由程序合成，混音是确定性的。工具检查版面、规格与确定性；内容是否可靠、叙事是否清楚、声音是否合适，仍靠读稿、观看和试听判断。详见[制作周期](docs/process.md)。
+技术上，每部视频是一段以 t 为唯一输入的 HTML 动画，不用 CSS 动画、定时器与回调。任意一帧都能独立渲染，多个无头浏览器并行出帧，再由 ffmpeg 编码封装。配乐与音效由程序合成，混音是确定性的。
+
+工具检查版面、规格与确定性；内容是否可靠、叙事是否清楚、声音是否合适，仍靠读稿、观看和试听判断。详见[制作周期](docs/process.md)。
 
 ## 仓库的结构
 
@@ -42,7 +44,9 @@
 | `videos/<系列>/README.md` | 系列 | 每个系列一份说明：定位与共同约定 |
 | `videos/<系列>/<片>/`、`videos/standalone/<片>/` | 视频 | 每部片子一个目录：简报、事实、文案、审稿、源码与交付记录 |
 
-片单的唯一来源是 `videos/catalog.json`，[片单索引](videos/README.md)与 [Credit 盘点](videos/CREDITS.md)由工具生成。模型在这里工作，先读 [AGENTS.md](AGENTS.md)。
+片单的唯一来源是 `videos/catalog.json`，[片单索引](videos/README.md)与 [Credit 盘点](videos/CREDITS.md)由工具生成。
+
+模型在这里工作，先读 [AGENTS.md](AGENTS.md)。
 
 ## 快速开始
 
@@ -68,10 +72,12 @@ node kit/tools/new.js <片> --series <系列>          # 系列里的一集；�
 
 ## 友链
 
-- [LINUX DO](https://linux.do/) — 技术交流社区
+- [LINUX DO](https://linux.do/)——技术交流社区
 
 ## 许可
 
 版权所有 © 2026 WaterRun。以 GNU 通用公共许可证第 3 版或（由使用者选择的）任何更新的版本发布，全文见 [LICENSE](LICENSE)。本仓库不提供任何担保。
 
-第三方组件（GSAP、字体、ffmpeg、在线语音服务等）不随仓库分发，各自适用自己的许可，见[第三方组件与许可](docs/reference/third-party.md)。参与方式见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+第三方组件（GSAP、字体、ffmpeg、在线语音服务等）不随仓库分发，各自适用自己的许可，见[第三方组件与许可](docs/reference/third-party.md)。
+
+参与方式见 [CONTRIBUTING.md](CONTRIBUTING.md)。

@@ -17,7 +17,11 @@
    策划者的选择与原话记进 README 的「简报」和 `review/NOTES.md`。各部分的做法见[文案校对](guides/script-review.md)、[音色](guides/script.md#9-音色记录)、[配乐](guides/sound.md#2-配乐)与[关键帧](guides/visual.md#3-关键帧)。
 4. **文案确认，全片配音。** 按意见改到校对者明确确认当前稿本（第一道闸门），再用选定的音色合成全片，回听读音与断句。
 5. **实现。** 先做 15–30 秒的有声代表段，验证选定的方向；再铺开场景、配乐与音效，边写边查。见[场景与动态](guides/scenes.md)、[声音](guides/sound.md)。
-6. **预览迭代。** 每一轮先做自对抗审查（第 2 节），修完再出低清有声预览。`preview.js --round r3` 同时生成 `out/zh/preview-r3.html` 和 `preview-r3.mp4`。两份同目录交审，给策划者审片页和视频两个入口。审片页支持逐帧跳转、时间线标记、粘贴截图与本机自动保存。交出前实测播放和跳转，详见[审片操作](reference/tools.md#逐帧审片)。后续验证预演不覆盖已交出的轮次。收到的意见逐条记进 `review/NOTES.md` 并在下一轮回应。截图留在本机，公开记录先脱敏。轮数不固定，直到策划者说可以出正式片。
+6. **预览迭代。** 每一轮先做自对抗审查（第 2 节），修完再出低清有声预览。轮数不固定，直到策划者说可以出正式片。
+
+   `preview.js --round r3` 同时生成 `out/zh/preview-r3.html` 和 `preview-r3.mp4`。两份同目录交审，给策划者审片页和视频两个入口。审片页支持逐帧跳转、时间线标记、粘贴截图与本机自动保存。交出前实测播放和跳转，详见[审片操作](reference/tools.md#逐帧审片)。后续验证预演不覆盖已交出的轮次。
+
+   收到的意见逐条记进 `review/NOTES.md` 并在下一轮回应。截图留在本机，公开记录先脱敏。
 7. **正式片。** 正式渲染、封装、出封面，运行 `check.js --final`。第一份完整成片做好就交出，策划者可能当即发布；交出之后还要改，先说明并征得同意，不悄悄重渲。见[验收](guides/acceptance.md)。
 8. **交付、发布与复盘。** 策划者看过并同意后登记交付。发布后回填平台记录、冻结源码，收集评价与评论，可推广的教训进[经验规则](lessons.md)。见[发布与收尾](guides/release.md)。
 
@@ -54,7 +58,7 @@
 | 取证 | `research` | `research/FACTS.md`、`research/lab/`、`research/MATERIALS.md` | [取证](guides/research.md) |
 | 文案 | `script` | `src/js/script.js` | [文案与配音](guides/script.md) |
 | 审稿 | `review` | 本地审片页、`review/script.*.md`、`review/approval.json` | [文案校对](guides/script-review.md) |
-| 配音 | `voice` | `src/js/timing.*.js` | [文案与配音](guides/script.md) 第 5–9 节 |
+| 配音 | `voice` | `src/js/timing.*.js` | [文案与配音](guides/script.md)第 5–9 节 |
 | 设计 | `design` | `src/design/`、README 的「设计」 | [视觉设计](guides/visual.md) |
 | 实现 | `build` | `src/js/` | [场景与动态](guides/scenes.md)、[引擎](reference/engine.md)、[踩过的坑](reference/pitfalls.md) |
 | 声音 | `sound` | `tools/music.py`、混音 | [声音](guides/sound.md) |
@@ -70,11 +74,17 @@
 
 内容与叙事是进入制作的前提：先通读全文，检查核心问题、解释路径和取舍，再看逐句表。文案尚未成立时，工作回到取证或改稿。
 
-| 闸门 | 之前不能做什么 | 由谁把关 |
-|---|---|---|
-| 文案确认 | 校对者明确确认当前稿本之前，不配全片，不按稿铺开场景 | `tts.js`、`audio.js`、`render.js`、`finish.js` 等核对 `review/approval.json` 与当前内容的哈希 |
-| 自动闸门与成片审查 | 自动检查、内容与叙事审查、实际视听核对及交付记录未完成之前，不写「验收完成」；未解决的项写明，交策划者判断 | `check.js --final` 查一致性；内容与成片按[验收](guides/acceptance.md)核查 |
-| 策划者同意 | 策划者看过成片并明确同意之前，不登记交付、不发布 | 人 |
+下面列出每道闸门之前不能做的事，以及由谁把关：
+
+1. **文案确认。** 校对者明确确认当前稿本之前，不配全片，不按稿铺开场景。
+
+   把关：`tts.js`、`audio.js`、`render.js`、`finish.js` 等核对 `review/approval.json` 与当前内容的哈希。
+2. **自动闸门与成片审查。** 自动检查、内容与叙事审查、实际视听核对及交付记录未完成之前，不写「验收完成」；未解决的项写明，交策划者判断。
+
+   把关：`check.js --final` 查一致性；内容与成片按[验收](guides/acceptance.md)核查。
+3. **策划者同意。** 策划者看过成片并明确同意之前，不登记交付、不发布。
+
+   把关：人。
 
 三条之外还有两条底线，任何时候都成立：不为通过检查而放宽阈值或改工具；不补造确认、验收或看过、听过的结论。
 
@@ -102,7 +112,9 @@
 ## 7. 停工与接续
 
 - **停工前**：更新 `project.json` 的 `stage`、`next`，在 README 的「状态」写清停在哪一步、为什么停、下一步依赖什么。
-- **接续时**：先读 README 的「状态」，再核对实际文件：当前稿本的确认是否有效、时间线是不是最新、`out/` 里的成片是不是当前源码渲染的。旧的 README、历史排期、片单状态或已有的 MP4 都不能证明当前版本已经完成。计划中、仅保留简报的项目，按 [new.js 的重开方式](reference/repository.md#2-一部片子的目录)继续。
+- **接续时**：先读 README 的「状态」，再核对实际文件：当前稿本的确认是否有效、时间线是不是最新、`out/` 里的成片是不是当前源码渲染的。旧的 README、历史排期、片单状态或已有的 MP4 都不能证明当前版本已经完成。
+
+  计划中、仅保留简报的项目，按 [new.js 的重开方式](reference/repository.md#2-一部片子的目录)继续。
 - **规则变了**：经验规则更新之后，在制的片子运行 `node kit/tools/lessons.js <视频> sync`，新增或改变的规则进入待复核。
 
 ## 8. 多个会话并行

@@ -12,12 +12,15 @@
 | Chrome 或 Chromium | 近期版本 | 无头出帧 | 152、154 |
 | ffmpeg 与 ffprobe | 带 libx264 编码器 | 编码、封装、响度与静止检测 | 2026 年 9 月的主线构建 |
 | Python 3 | 3.10 或更新 | 配音、混音、回听 | 3.12、3.14 |
-| Python 包 `edge-tts`、`numpy` | 必需 | 配音、混音 | edge-tts 7.3（7.2.8 已被在线服务拒绝，见 [踩过的坑](pitfalls.md)）、numpy 1.26 与 2.4 |
+| Python 包 `edge-tts`、`numpy` | 必需 | 配音、混音 | edge-tts 7.3（见表下）、numpy 1.26 与 2.4 |
 | Python 包 `faster-whisper` | 可选 | 回听旁白（`asr.js`、`tts_probe.js`） | 1.2 |
 | Python 包 `pillow` | 可选 | 越界自检（`margin.js`） | 10、12 |
 | 字体 | 清单见 `kit/assets.json` | 画面 | 由 `assets.js` 下载并校验 |
 | 语音识别模型 | 可选 | 回听旁白 | faster-whisper small |
-| 显卡 | 可选，要能被 Chrome 用作硬件加速 | 出帧提速；策划者要求 4K 的片子靠它才出得动（缺省仍是 1080p），见 [tools.md](tools.md) 第 1 节「用显卡出帧与 4K 交付」 | Windows 上经 ANGLE（D3D11）调用 |
+| 显卡 | 可选，要能被 Chrome 用作硬件加速 | 出帧提速，4K 交付靠它（见表下） | Windows 上经 ANGLE（D3D11）调用 |
+
+- edge-tts 7.2.8 已被在线服务拒绝，见[踩过的坑](pitfalls.md)。
+- 策划者要求 4K 的片子靠显卡才出得动（缺省仍是 1080p），见 [tools.md](tools.md) 第 1 节「用显卡出帧与 4K 交付」。
 
 Windows、Linux、macOS 都可以。配音需要联网（edge-tts 调用在线语音服务）；其余步骤离线可做。
 
@@ -35,7 +38,9 @@ node kit/tools/assets.js --fetch        # 字体，约 44 MB，逐个校验 SHA-
 node kit/tools/doctor.js                # 逐项检查，指出缺什么
 ```
 
-Python 包使用 `.venv/` 安装 `kit/requirements.txt`；可选审查包使用 `kit/requirements-review.txt`，各系统命令见 [快速入门](../getting-started.md#5-安装完整出片环境)。工具优先采用 `PYTHON` / 本机配置指定的程序，其次查本仓库 `.venv/`，最后查系统 Python。
+Python 包用 `kit/requirements.txt` 装进 `.venv/`；可选的审查包用 `kit/requirements-review.txt`。各系统的命令见[快速入门](../getting-started.md#5-安装完整出片环境)。
+
+工具找 Python 的顺序：先用 `PYTHON` / 本机配置指定的程序，其次查本仓库 `.venv/`，最后查系统 Python。
 
 - ffmpeg：放进系统 `PATH`，或把可执行文件放在 `assets/ffmpeg/bin/` 下，或在本机配置里写明位置。
 - 语音识别模型：不放置时 `asr.js` 首次运行由 faster-whisper 自行下载；也可 `node kit/tools/assets.js --fetch --whisper` 取到 `assets/whisper/fw-small/`（约 480 MB）。模型站点连不上时，在本机配置里把 `hf_endpoint` 换成可用的镜像。

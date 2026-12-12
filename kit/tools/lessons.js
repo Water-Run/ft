@@ -64,11 +64,13 @@ function sync(video, data = registry()) {
   return changed;
 }
 // ── 打印与生成 ──
+// rule、why、check 可以用空行分段；终端里逐段缩进（空行留给规则之间），文档里分段排版。
+const paras = (text) => String(text).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 function describe(r, data, { brief = false } = {}) {
-  const lines = [`${r.id} ${r.title}　[${r.stages.map((s) => data.stages[s]).join('、')}]`, '  ' + r.rule];
+  const lines = [`${r.id} ${r.title}　[${r.stages.map((s) => data.stages[s]).join('、')}]`, ...paras(r.rule).map((p) => '  ' + p)];
   if (!brief) {
-    if (r.why) lines.push('  为什么：' + r.why);
-    lines.push('  怎样查：' + r.check + (r.auto ? `（工具：${r.auto}）` : ''));
+    if (r.why) lines.push('  为什么：' + paras(r.why).join('\n    '));
+    lines.push('  怎样查：' + paras(r.check).join('\n    ') + (r.auto ? `（工具：${r.auto}）` : ''));
     const c = r.cases || {};
     if ((c.good || []).length || (c.bad || []).length) lines.push('  案例：' + [c.good?.length ? '正面 ' + c.good.join('、') : '', c.bad?.length ? '反面 ' + c.bad.join('、') : ''].filter(Boolean).join('；'));
   }
@@ -79,20 +81,27 @@ const BEGIN = '<!-- lessons:begin 由 node kit/tools/lessons.js render 从 docs/
 const cell = (x) => String(x ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 // 案例片子的目录（videos/<系列或 standalone>/<片>）按片单换算
 function dirOf(slug) { try { const cat = require('./catalog'), v = cat.load().videos.find((x) => x.slug === slug); return v ? cat.dirOf(v) : 'videos/' + slug; } catch (e) { return 'videos/' + slug; } }
+// GitHub 给标题生成的锚点：小写，去掉标点，空白换成连字符（与 repo-check.js 的 markdownAnchors 一致）
+const anchor = (title) => title.trim().toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '').replace(/\s/g, '-');
+const item = (label, text) => `- **${label}**：` + paras(text).join('\n\n  ');
 function table(data) {
-  const L = [`当前版本 ${data.version}，共 ${data.rules.length} 条。`, ''];
+  const L = [`当前版本 ${data.version}，共 ${data.rules.length} 条。按主要阶段排列，点编号跳到全文。`, '', '| 编号 | 规则 | 阶段 |', '|---|---|---|'];
+  for (const stage of Object.keys(data.stages)) for (const r of data.rules.filter((x) => x.stages[0] === stage)) {
+    L.push(`| [${r.id}](#${anchor(r.id + ' ' + r.title)}) | ${cell(r.title)} | ${r.stages.map((s) => data.stages[s]).join('、')} |`);
+  }
+  L.push('');
   for (const [stage, name] of Object.entries(data.stages)) {
     const rs = data.rules.filter((r) => r.stages[0] === stage);
     if (!rs.length) continue;
     L.push(`### ${name}`, '');
     for (const r of rs) {
       const c = r.cases || {}, links = (xs) => xs.map((s) => `[${s}](../${dirOf(s)}/)`).join('、');
-      L.push(`#### ${r.id} ${r.title}`, '', r.rule, '');
-      if (r.why) L.push(`- **为什么**：${r.why}`);
-      L.push(`- **怎样查**：${r.check}${r.auto ? `（工具：${r.auto}）` : ''}`);
+      L.push(`#### ${r.id} ${r.title}`, '', paras(r.rule).join('\n\n'), '');
+      if (r.why) L.push(item('为什么', r.why));
+      L.push(item('怎样查', r.check) + (r.auto ? `（工具：${r.auto}）` : ''));
       if (r.stages.length > 1) L.push(`- **也用于**：${r.stages.slice(1).map((s) => data.stages[s]).join('、')}`);
       if ((c.good || []).length || (c.bad || []).length) L.push(`- **案例**：${[c.good?.length ? '正面 ' + links(c.good) : '', c.bad?.length ? '反面 ' + links(c.bad) : ''].filter(Boolean).join('；')}`);
-      if ((r.sources || []).length) L.push(`- **来源**：${r.sources.join('、')}（见 [反馈记录](log/feedback.md)）`);
+      if ((r.sources || []).length) L.push(`- **来源**：${r.sources.join('、')}（见[反馈记录](log/feedback.md)）`);
       L.push('');
     }
   }

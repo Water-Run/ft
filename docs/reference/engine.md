@@ -1,8 +1,8 @@
 # 引擎速查
 
-引擎由四个文件组成：`engine.js`、`util.js`、`boot.js`、`base.css`。通用版在 `kit/engine/`；新建视频时拷一份到该片的 `src/js/` 与 `src/css/` 下，此后那一份属于这部片子，工具包再怎么改都不影响已经做完的片子。早期的片子带的是当时的版本（MyISAM 一片没有 `util.js`，部件在 `components.js` 里）。
+引擎由四个文件组成：`engine.js`、`util.js`、`boot.js`、`base.css`。本文列出页面结构、配置与引擎函数，写场景或改引擎时查这里；怎样用它写场景见 [scenes.md](../guides/scenes.md)。
 
-怎样用它写场景见 [scenes.md](../guides/scenes.md)。
+通用版在 `kit/engine/`。新建视频时拷一份到该片的 `src/js/` 与 `src/css/` 下，此后那一份属于这部片子，工具包再怎么改都不影响已经做完的片子。早期的片子带的是当时的版本（MyISAM 一片没有 `util.js`，部件在 `components.js` 里）。
 
 ## 1. 页面结构
 
@@ -19,7 +19,14 @@
 
 `/vendor/gsap.min.js` 与 `/fonts/*` 不在视频目录里：工具的静态服务器把它们分别映射到 `node_modules/gsap/dist/` 与 `assets/fonts/`。所以页面要通过工具打开，不能直接双击 `index.html`。
 
-页面地址的参数：`?lang=<语言>`、`?t=<秒>`（打开时停在这一刻）。就绪后 `document.body.dataset.ready` 为 `'1'`，`window.READY` 是就绪的承诺，`window.TOTAL` 是总长，`window.seek(t)` 跳到任意时刻。
+页面地址的参数：`?lang=<语言>`、`?t=<秒>`（打开时停在这一刻）。
+
+页面就绪后：
+
+- `document.body.dataset.ready` 为 `'1'`。
+- `window.READY` 是就绪的承诺。
+- `window.TOTAL` 是总长。
+- `window.seek(t)` 跳到任意时刻。
 
 ## 2. 配置：`js/config.js`
 
@@ -44,12 +51,21 @@ window.ENGINE = {
 
 | 名称 | 含义 |
 |---|---|
-| `L` | 由脚本与实测时长算出的时间线：`L.total` 总长；`L.scenes` 各场景 `{ id, chap, start, first, end, lead }`；`L.cues[句号]` 为 `{ id, scene, cap, start, end, d, silent, tts, words }`；`L.order` 句号的先后 |
+| `L` | 由脚本与实测时长算出的时间线，字段见表下 |
 | `T(句号, 词?, 偏移?)` | 某句开始的时刻；带词时取该词被读到的时刻。词可写成 `{ zh, en }` |
 | `Tend(句号, 偏移?)` | 某句结束的时刻 |
-| `scene(场景号, ({ root, s, c0 }) => { … })` | 注册一个场景的构建函数。`c0` 是内容可以开始出现的时刻：有章节卡时为 `s.start + s.lead - 0.35`，否则为 `s.start + 0.1` |
+| `scene(场景号, ({ root, s, c0 }) => { … })` | 注册一个场景的构建函数。`c0` 见表下 |
 | `tl` | GSAP 的暂停时间线。一般不直接用，用下面的登记函数 |
 | `F(fn)` | 注册帧函数：每次 `seek(t)` 都以 t 调用。用于由 t 直接算出的内容 |
+
+`L` 的字段：
+
+- `L.total`：总长。
+- `L.scenes`：各场景的 `{ id, chap, start, first, end, lead }`。
+- `L.cues[句号]`：`{ id, scene, cap, start, end, d, silent, tts, words }`。
+- `L.order`：句号的先后。
+
+`scene()` 的 `c0` 是内容可以开始出现的时刻：有章节卡时为 `s.start + s.lead - 0.35`，否则为 `s.start + 0.1`。
 
 ## 4. 建元素
 
@@ -58,7 +74,7 @@ window.ENGINE = {
 | `h(标签, 类名, 父元素, html)` | 新建元素并挂到父元素下，返回元素 |
 | `px(el, x, y, w?, h?)` | 设 `left / top / width / height`（像素） |
 | `css(el, { … })` | 设行内样式 |
-| `box(el, 参照?)` | 量元素相对舞台（或某个祖先）的位置：`{ x, y, w, h, cx, cy, r, b }`。构建期量，不受补间的变换影响。量不到没挂到页面上或 `display: none` 的元素 |
+| `box(el, 参照?)` | 量元素相对舞台（或某个祖先）的位置，返回 `{ x, y, w, h, cx, cy, r, b }`，见表下 |
 | `svg(标签, 属性, 父元素)` | 新建 SVG 元素 |
 | `overlay(父元素)` | 建一层 1920×1080 的 SVG 叠加层，自带箭头标记 |
 | `path(叠加层, d, 颜色名, { w, arrow, dashed, opacity })` | 在叠加层上画一条线，缺省带箭头 |
@@ -66,6 +82,8 @@ window.ENGINE = {
 | `asciiTable(表头, 行, 右对齐的列)` | 生成 `+---+` 边框的文本表格，返回逐行字符串 |
 | `seeded(种子)` | 固定种子的随机数发生器，返回的函数每次给出 [0, 1) 的数 |
 | `freeze(canvas)` | 把画好的 canvas 换成 `<img>`，返回图片元素；引擎在就绪前等它载入 |
+
+`box()` 在构建期量，不受补间的变换影响；量不到没挂到页面上或 `display: none` 的元素。
 
 样式里的辅助类：`.abs`（绝对定位）、`.scene`、`svg.ov`、`.cur`（光标块）。
 
@@ -110,7 +128,9 @@ cam.st                                    // 当前状态 { x, y, z, r }
 
 `x, y` 是镜头中心在 `world` 里的坐标，`z` 是放大倍数，`r` 是旋转角度。`cam.track` 是通用版引擎后来加的，早期片子的引擎快照里没有。
 
-`makeCamera` 给它的画布加上 `data-camera` 标记（早期的引擎快照没有，靠模板写法里的 `world` 类名识别）。`scan.js` 的 `ZOOM` 据此每 0.5 秒量一次画布的缩放：停在一屏上时不缩放、不推近、不往复，两秒内走完的站间推拉不算，见 [scenes.md](../guides/scenes.md) 第 3 节。
+`makeCamera` 给它的画布加上 `data-camera` 标记；早期的引擎快照没有这个标记，靠模板写法里的 `world` 类名识别。
+
+`scan.js` 的 `ZOOM` 据此每 0.5 秒量一次画布的缩放：停在一屏上时不缩放、不推近、不往复，两秒内走完的站间推拉不算，见 [scenes.md](../guides/scenes.md) 第 3 节。
 
 ## 7. 音效
 

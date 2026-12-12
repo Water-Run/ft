@@ -20,7 +20,7 @@
 | 并行工作、提交或推送 | [原仓库只用 main](../CONTRIBUTING.md#原仓库只用-main) → [多个会话同时工作](roles.md#6-多个会话同时工作) |
 | 做一部片子（任何角色） | [角色与权限](roles.md) → [制作周期](process.md) → 本片 README → 当前阶段的专题与 `lessons.js show --stage <阶段>` |
 | 交出审片页、预览或成片之前 | [自对抗审查](process.md#2-自对抗审查) → [质量标准](standards.md) → `lessons.js show --stage preview` |
-| 只做前期（准备方） | [角色与权限](roles.md) 第 3 节 → [取证](guides/research.md) → [文案与配音](guides/script.md) → [文案校对](guides/script-review.md) |
+| 只做前期（准备方） | [角色与权限](roles.md)第 3 节 → [取证](guides/research.md) → [文案与配音](guides/script.md) → [文案校对](guides/script-review.md) |
 | 判断成片是否合格 | [质量标准](standards.md) → [经验规则](lessons.md) → [验收](guides/acceptance.md) |
 | 发布、收集反馈、归档清理 | [发布与收尾](guides/release.md) |
 | 开一个系列或加一集 | [系列](guides/series.md) → `videos/<系列>/README.md`；独立片看 [`videos/standalone/README.md`](../videos/standalone/README.md) |
@@ -31,10 +31,11 @@
 
 ## 3. 全部文档
 
-**当前计划**
+**当前计划**（各片的进度与下一步）
 
 | 文档 | 内容 |
 |---|---|
+| [catalog.md](catalog.md) | 片单与署名入口、维护时应修改的源文件 |
 
 **核心**（规则本身）
 
@@ -46,7 +47,6 @@
 | [standards.md](standards.md) | 成片的质量标准 |
 | [lessons.md](lessons.md) | 经验规则：从反馈提炼出的通用规则，按阶段排列（由 `lessons.json` 生成） |
 | [getting-started.md](getting-started.md) | 从 clone 到第一部片子 |
-| [catalog.md](catalog.md) | 片单与署名入口、维护时应修改的源文件 |
 
 **专题**（怎样做好一个阶段）
 
@@ -113,3 +113,4 @@
 6. **生成的就别手改。** 标着「由工具生成」的文件与区段，改源头再重新生成。
 7. **改规则同时改落点。** 规则变了，同步对应的模板、工具与测试，并运行 `npm test`、`npm run check:repo`。
 8. **维护要有删减。** 先定位读者要作的决定，再合并重复说明、移除失效入口和冲突要求。不要为一句要求新建一套表；没有可核对内容的完成声明删掉。每次维护说明改变了什么、怎样验证、仍有哪些实际限制。
+9. **写得好读。** 一段只讲一件事；段落或列表项超过约 200 字就拆开，列表项保留加粗的引导句，其余写成缩进的续段或子列表。表格只放能一眼扫完的速查内容，单元格的长说明移到表下。中文与英文、数字、行内代码之间留一个空格；链接文字是中文时与前后的中文紧贴。命令放进标了语言的代码块。
