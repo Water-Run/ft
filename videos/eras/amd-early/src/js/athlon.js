@@ -31,7 +31,9 @@ const Athlon=(()=>{
     }
    })
   }
-  text(got('a2')?'插槽外形相近，电信号不同':'共用 Socket 7 插座规格',152,844,45,cream,1600,560,'center')
+  // a2 以后两种插槽、两色信号自己说明“外形相近、电信号不同”，不再写成一行字。
+  const socket7=1-prog('a2',.45);
+  if(socket7>0)text('共用 Socket 7 插座规格',152,844,45,cream,1600,560,'center','Inter',socket7)
  }
  function shelves(){
   rail('秋叶原   /   给速龙配主板','1999　·　上柜次序示意');
@@ -115,7 +117,6 @@ const Athlon=(()=>{
    trace(694,606,Math.max(2,1056*u),99,1.53,acid);
    if(got('b4')){
     for(let j=0;j<7;j++){rect(710+142*j,406,57,36,blue);rect(710+142*j,763,77,36,acid)}
-    text('每个周期做的工作并不相同',687,845,41,cream,1098,570);
    }
   }
  }
@@ -135,8 +136,7 @@ const Athlon=(()=>{
    const cap=+row[2]/512;
    for(let k=0;k<16*cap;k++)rect(103+k*44,y+101,36,26,got('b9')&&k===Math.floor(pulse(.47)*16)?cream:j?acid:mint);
   }
-  if(!visible){text('2500+  标的是性能档次',98,399,49,acid,791,580)}
-  else text('二级缓存',100,814,40,brass,754,610);
+  if(visible)text('二级缓存',100,814,40,brass,754,610);
   if(got('b10')){const p=pulse(.46);line(336,837,809,837,circuit,6);flare(336,837,809,837,p,acid,14)}
   const cursor=954+pulse(.121)*832;line(cursor,229,cursor,730,cream,5)
  }
@@ -154,28 +154,73 @@ const Athlon=(()=>{
    for(let j=0;j<4;j++)via(j%2?452:35,j<2?32:552,10,olive)
   })
  }
+ function tagChip(x,y,s,tone,label){
+  at(x,y,s/430,()=>{chipBoard(0,0,430);mark(label,215,215,label.length>4?70:80,tone,'700','center','Inter',250)})
+ }
+ // 楼主的算法：跟帖建议的奔腾 4 放在一边，巴顿与硬盘从装机单上端到另一边。
+ // 只演示他的估算（两样合计 1500 元），不给奔腾 4 标价。
+ function balance(){
+  text('楼主估算　/　示意',1016,84,47,acid,797,630,'center');
+  const cx=1370,cy=468,arm=300,hang=196;
+  const ask=prog('b16',.8),frame=prog('b17',.9),drop=prog('b18',.85,.2);
+  const carryA=prog('b19',1.05,.15),carryB=prog('b19',1.05,1.35);
+  const tilt=.2*drop*(1-.43*carryA-.43*carryB);
+  const lx=cx-arm*Math.cos(tilt),ly=cy+arm*Math.sin(tilt),rx=cx+arm*Math.cos(tilt),ry=cy-arm*Math.sin(tilt);
+  const panL=ly+hang,panR=ry+hang;
+  if(frame>0){
+   P.ctx.globalAlpha=frame;
+   rect(cx-13,cy,26,421,olive);poly([cx-122,889,cx+122,889,cx+92,862,cx-92,862],olive);
+   for(const [x,y] of [[lx,ly],[rx,ry]]){
+    line(x,y,x-118,y+hang,mint,3);line(x,y,x+118,y+hang,mint,3);
+    poly([x-138,y+hang,x+138,y+hang,x+104,y+hang+27,x-104,y+hang+27],paper);
+   }
+   line(lx,ly,rx,ry,brass,15);via(cx,cy,19);
+   P.ctx.globalAlpha=1;
+  }
+  // 奔腾 4：先在上方出现，b18 落到左盘。
+  if(ask>0){
+   const sx=lx-100,sy=lerp(176-40*(1-ask),panL-204,drop);
+   P.ctx.globalAlpha=ask;tagChip(sx,sy,200,blue,'奔腾 4');P.ctx.globalAlpha=1;
+   text('2.4 GHz',lx-170,sy+218+30*drop,48,blue,340,700,'center','Mono',ask);
+  }
+  // 巴顿与硬盘：从左侧装机单的那两行飞到右盘。
+  if(carryA>0){
+   const x=lerp(700,rx-142,carryA),y=lerp(258,panR-160,carryA)-Math.sin(carryA*Math.PI)*120;
+   P.ctx.globalAlpha=clamp(carryA*5);tagChip(x,y,160,acid,'2500+');P.ctx.globalAlpha=1;
+  }
+  if(carryB>0){
+   const x=lerp(700,rx+10,carryB),y=lerp(486,panR-176,carryB)-Math.sin(carryB*Math.PI)*120;
+   P.ctx.globalAlpha=clamp(carryB*5);drive(x,y,.3);P.ctx.globalAlpha=1;
+  }
+  if(carryA>=1)text('760 + 740',rx-190,panR+44,50,acid,380,700,'center','Mono',carryB);
+  if(since('b19')>2.45)text('≈ 1500 元',rx-190,panR+116,62,cream,380,760,'center','Inter',prog('b19',.6,2.45));
+ }
  function receipt(){
   const u=P.q;
   rect(0,0,908,968,paper);
   for(let k=0;k<15;k++){circ(22,41+66*k,11,bg);circ(878,41+66*k,11,bg)}
   text('中关村在线论坛  /  '+db.date+'  节选重排',82,108,43,bg,742,715);
   rect(81,237,738,6,bg);
-  const idx=[0,1,4,5];const which=got('b19')?2:got('b15')?0:got('b14')?(since('b14')<1.2?3:1):-1;
+  const idx=[0,1,4,5];const which=got('b15')?0:got('b14')?(since('b14')<1.2?3:1):-1;
+  // b19 把处理器和硬盘两行一起端走，两行都亮。
+  // b17 楼主开始算账：要拿去比的处理器和硬盘两行先在单子上亮起（硬盘一行淡入），b19 再端走。
+  const lit=i=>i===which?1:i===2?prog('b17',.6,1.1):0;
   for(let i=0;i<4;i++){
    const y=283+114*i,[k,v,a]=db.parts[idx[i]];
-   if(which===i)rect(71,y-13,762,77,brass);
-   const backing=which===i?brass:paper;
-   text(k,85,y,39,bg,149,645,'left','Inter',1,backing);
-   text(v,248,y,39,bg,380,655,'left','Mono',1,backing);
-   text(a,639,y,39,bg,166,680,'right','Mono',1,backing);
+   const hl=lit(i);
+   if(hl>0){P.ctx.globalAlpha=hl;rect(71,y-13,762,77,brass);P.ctx.globalAlpha=1}
+   const backing=hl>.5?brass:paper;
+   // 算账开始后，风扇和显卡两行退淡，只留要端走的两行。
+   const dim=i%2?1-.62*prog('b17',.8):1;
+   text(k,85,y,39,bg,149,645,'left','Inter',dim,backing);
+   text(v,248,y,39,bg,380,655,'left','Mono',dim,backing);
+   text(a,639,y,39,bg,166,680,'right','Mono',dim,backing);
    rect(83,y+80,732,2,olive);
   }
   text('全单合计',83,806,48,bg,303,765);
   text(db.total+' 元',439,784,78,bg,361,785,'right');
-  if(got('b16')){
-   drive(1198,212,1.07);
-   text('楼主估价　/　硬盘示意',1016,84,47,acid,797,630,'center')
-  }else{
+  if(got('b16'))balance();
+  else{
    const phase=clamp(since('b12')/(T('b16')-T('b12')));
    photo('xp',1038,82,675,724,.12+.78*phase,.5);
    for(let k=0;k<14;k++)rect(1752,91+k*51,67,34,k<phase*14?brass:circuit);
@@ -195,8 +240,20 @@ const Athlon=(()=>{
   text('2003 年 8 月',92,152,48,acid,798,600);
   text('装机单的末尾',83,316,110,cream,835,850);
   text('楼主的自我介绍',96,501,49,cream,780,620);
-  if(got('b22'))text('有钱的话，也许选英特尔',96,666,53,brass,823,665,'left','Serif SC');
-  rect(96,587,748*P.q,16,brass);via(96+748*P.q,595,15)
+  // 自我介绍里的两项自述（FACTS：23 岁、学电脑三年多），不再把 b22 的原话写一遍。
+  const intro=prog('b21',.7);
+  text('23 岁',96,660,58,brass,330,700,'left','Inter',intro);
+  text('学电脑三年多',96,744,52,brass,520,650,'left','Inter',prog('b21',.7,.45));
+  rect(96,587,748*P.q,16,brass);via(96+748*P.q,595,15);
+  // b22：英特尔那张牌从右边推进来，压住巴顿实物的一角。
+  const lean=prog('b22',1.1,.25);
+  if(lean>0)at(1733-292*lean,592,1,()=>{
+   P.ctx.globalAlpha=lean;
+   rect(0,10,260,250,black);rect(0,0,260,250,'#2f5d76');outline(8,8,244,234,blue,4);
+   for(let j=0;j<8;j++){rect(22+j*29,-12,10,18,brass);rect(22+j*29,244,10,18,brass)}
+   mark('英特尔',130,125,52,blue,'700','center','Inter',220);
+   P.ctx.globalAlpha=1
+  })
  }
  return {sockets,shelves,cartridge,name,clock,xp,barton,drive,receipt,author,trace};
 })();

@@ -63,9 +63,9 @@ const Return=(()=>{
   const restarted=got('f17'),back=got('f18'),died=got('f16')&&since('f16')>1.63&&!restarted;
   const live=!(restarted&&!back);
   rail('Tom’s Hardware　/　2009.04','单颗样品的实测过程　·　示意');
-  if(!got('f16'))headline('四个核心跑完测试',99,194,1653,77);
-  else if(!back)headline(restarted?'重启后只剩三核':'满负载运行',99,194,1704,77);
-  else headline(got('f19')?'重测一小时，无报错':'调整主板设置',99,194,1704,77);
+  // 标题写成测试记录：用了什么测试、几颗核心在跑（FACTS：基准测试、Prime95、复位后三核、再调后一小时无错）。
+  const log=!got('f16')?'基准测试　·　4 核':!restarted?'Prime95 满载':!back?'复位　·　3 核':got('f19')?'Prime95　·　1 小时无报错':'改主板设置　·　4 核';
+  headline(log,99,194,got('f19')?1000:1704,77);
   for(let i=0;i<4;i++){
    const x=103+439*i,active=i!==3||live;
    at(x+80,364,1.14,()=>cores(0,0,active&&!died));
@@ -145,11 +145,12 @@ const Return=(()=>{
    text(label,left,y,40,mint,826,565);
    text(value,left,y+59,59,cream,833,746)
   };
-  creditLine('策划',c.planner,88);
-  creditLine(c.models[0].roles.join(' · '),c.models[0].name,294);
-  creditLine(c.services[0].roles.join(' · '),c.services[0].name,500);
-  text(PROJECT.license,left,735,38,acid,839,615,'left','Mono');
-  text(c.repository.replace('https://',''),left,812,36,cream,847,560,'left','Mono');
+  // 策划、各模型、各服务依次排开；行距按条目数收紧，末行仍留在许可证之上。
+  const rows=[['策划',c.planner],...c.models.map(m=>[m.roles.join(' · '),m.name]),...c.services.map(s=>[s.roles.join(' · '),s.name])];
+  const step=Math.min(206,(560-88)/Math.max(1,rows.length-1));
+  rows.forEach(([label,value],i)=>creditLine(label,value,88+i*step));
+  text(PROJECT.license,left,748,38,acid,839,615,'left','Mono');
+  text(c.repository.replace('https://',''),left,818,36,cream,847,560,'left','Mono');
   const k=P.q;
   for(let j=0;j<25;j++){const x=943+j*35;rect(x,894,26,74,j/25<k?brass:circuit)}
   within(94,610,715*clamp(k*1.12),244,()=>P.ctx.drawImage(P.imgs.fossil,99,633,683,211));

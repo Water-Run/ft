@@ -67,21 +67,77 @@ const Memory=(()=>{
   if(dell)text('此前多年用英特尔处理器',97,729,45,cream,804,590);
   else text('先在服务器上用 AMD64',97,729,45,cream,804,590)
  }
+ // 沿折线流动的几颗点：表示指令或数据朝哪个方向走。两端渐亮渐灭，低频，不闪。
+ function stream(pts,c,alpha=1,speed=.42,n=3){
+  if(alpha<=0)return;
+  let total=0;const seg=[];
+  for(let j=2;j<pts.length;j+=2){const d=Math.hypot(pts[j]-pts[j-2],pts[j+1]-pts[j-1]);seg.push(d);total+=d}
+  for(let i=0;i<n;i++){
+   const f=pulse(speed,i/n);let left=total*f,j=0;
+   while(j<seg.length-1&&left>seg[j]){left-=seg[j];j++}
+   const k=seg[j]?left/seg[j]:0,x=lerp(pts[2*j],pts[2*j+2],k),y=lerp(pts[2*j+1],pts[2*j+3],k);
+   // 每一颗是一条指令：做成看得清的小块，沿路线从一家走到另一家。
+   P.ctx.globalAlpha=alpha*Math.sin(f*Math.PI);rect(x-21,y-14,42,28,c);rect(x-13,y-4,26,8,black);P.ctx.globalAlpha=1;
+  }
+ }
+ // 折线按长度逐段画出，画完再补箭头。
+ function grow(pts,f,c,w,dir){
+  if(f<=0)return;
+  let total=0;const seg=[];
+  for(let j=2;j<pts.length;j+=2){const d=Math.hypot(pts[j]-pts[j-2],pts[j+1]-pts[j-1]);seg.push(d);total+=d}
+  let left=total*f;const out=[pts[0],pts[1]];
+  for(let j=0;j<seg.length&&left>0;j++){
+   const k=Math.min(1,left/seg[j]);left-=seg[j];
+   out.push(lerp(pts[2*j],pts[2*j+2],k),lerp(pts[2*j+1],pts[2*j+3],k));
+  }
+  route(out,c,w);
+  if(f>.97){const x=pts[pts.length-2],y=pts[pts.length-1];poly(dir==='down'?[x-20,y-6,x+20,y-6,x,y+20]:[x-20,y+6,x+20,y+6,x,y-20],c)}
+ }
  function desktop(){
-  const join=since('c25')>=-.25,folder=got('c28');
+  const join=since('c25')>=-.25,swap=got('c28')&&!got('c31'),folder=got('c31');
   rail('桌面电脑   /   Windows XP','兼容关系示意');
-  text(join?'2005':'2003',98,188,86,brass,672,730,'left','Mono');
-  text(folder?'WinSxS':join?'同一版系统':'等待系统支持',95,355,104,cream,727,810);
-  if(!folder){
-   text(join?'Windows XP x64':'64 位 Windows XP',97,567,59,acid,732,680);
-   if(join)text('速龙 64　/　奔腾 4',98,724,55,cream,738,675);
-   else if(got('c15'))text('旧游戏照常运行',96,717,55,cream,760,675)
+  if(!swap)text(join?'2005':'2003',98,188,86,brass,672,730,'left','Mono');
+  if(swap){
+   // c28–c30：指令的来路掉了个头。先是 AMD 照着英特尔的 x86 做，这回 64 位扩展从 AMD 那边过去。
+   headline('AMD64',95,170,727,104);
+   for(let j=0;j<2;j++){
+    const x=98+462*j,c=j?blue:acid;
+    rect(x,468,260,124,black);outline(x+6,474,248,112,c,4);
+    for(let k=0;k<8;k++)rect(x+20+k*29,568,14,13,brass);
+    mark(j?'英特尔':'AMD',x+130,522,50,c,'700','center','Inter',220);
+   }
+   // 上面一道：x86 从英特尔指向 AMD（早些年）；下面一道：AMD64 从 AMD 指向英特尔（2003 年）。
+   const a=prog('c28',1.3,.4),back=prog('c29',1.3,.25);
+   const up=[690,462,690,404,228,404,228,450],down=[228,598,228,660,690,660,690,610];
+   grow(up,a,mint,8,'down');
+   text('x86　早些年',228,318,44,mint,470,650,'left','Inter',a);
+   // 早些年的指令从英特尔流向 AMD；讲到 64 位扩展时，这一路淡下去，换成从 AMD 流向英特尔。
+   if(a>=1)stream(up,mint,1-back);
+   if(back>0){
+    grow(down,back,acid,10,'up');
+    text('AMD64　2003',228,694,44,acid,520,700,'left','Inter',back);
+    if(back>=1)stream(down,acid,prog('c29',.8,1.55));
+   }
   }else{
-   text(got('c31')?'Windows 的系统目录':'两家都能读懂的指令',98,544,51,acid,779,650);
-   text('英特尔处理器上也可见',98,700,46,cream,727,620,'left','Inter',prog('c31',.5))
+   text(folder?'WinSxS':join?'同一版系统':'等待系统支持',95,355,104,cream,727,810);
+   if(!folder){
+    text(join?'Windows XP x64':'64 位 Windows XP',97,567,59,acid,732,680);
+    if(join)text('速龙 64　/　奔腾 4',98,724,55,cream,738,675);
+    else if(got('c15'))text('旧游戏照常运行',96,717,55,cream,760,675)
+   }else{
+    text('Windows 的系统目录',98,544,51,acid,779,650);
+    // 接着上一段的英特尔那块：装英特尔处理器的电脑，目录里一样有 amd64。
+    const k=prog('c31',.7,.9);
+    if(k>0){P.ctx.globalAlpha=k;rect(98,672,260,124,black);outline(104,678,248,112,blue,4);
+     for(let n=0;n<8;n++)rect(118+n*29,772,14,13,brass);mark('英特尔',228,726,50,blue,'700','center','Inter',220);
+     route([372,734,822,734],blue,6);poly([822,718,822,750,850,734],blue);P.ctx.globalAlpha=1}
+    // 装英特尔处理器的电脑，读的也是这套目录。
+    if(k>=1)stream([372,734,822,734],blue,prog('c31',.8,1.6),.5);
+   }
   }
   // 从芯片到显示器。进度条走完以后，光标才开始沿目录下移。
-  const pos=folder?clamp(since('c28')/(T('c32')-T('c28')+2)):join?clamp(since('c25')/(T('c28')-T('c25'))):P.q;
+  const pos=folder?P.rise(since('c31')/(T('c32')+2.7-T('c31'))):join?clamp(since('c25')/(T('c28')-T('c25'))):P.q;
+  const shift=folder?1:pos;
   const flow=pulse(.21);
   for(let j=0;j<5;j++){
    const y=821+j*19;
@@ -89,7 +145,7 @@ const Memory=(()=>{
    rect(144+flow*494+j*12,y-6,130,13,j%2?brass:acid);
   }
   via(108,854,32);
-  Akiba.crt(959-65*pos,158,2.38,true,()=>{
+  Akiba.crt(959-65*shift,158,2.38,true,()=>{
    const shade='#00534c';rect(31,47,248,162,shade);
    if(folder){
     const lineY=64+70*pos;
@@ -179,9 +235,15 @@ const Memory=(()=>{
   valley(95,195,819,594);
   text('飞越运动示意',95,833,32,cream,788,515);
   const fps=[xp,db.p4,fast];
+  // 主频取自 FACTS「型号相同，先后倒转」：XP 3200+ 2.20 GHz，速龙 64 3200+ 2 GHz；奔腾 4 为 PCSTATS 表中的 3.2C。
+  const clocks=['2.2 GHz','3.2 GHz','2.0 GHz'];
   for(let j=0;j<3;j++){
    const yy=222+189*j,c=j===2?acid:j===1?blue:cream;
-   text(['速龙 XP 3200+','奔腾 4　3.2 GHz','速龙 64 3200+'][j],989,yy,43,cream,511,733);
+   text(['速龙 XP 3200+','奔腾 4','速龙 64 3200+'][j],989,yy,43,cream,320,733);
+   // c24 讲到“主频更低”时，在速龙 64 的主频下划出一道铜线。
+   const low=j===2?prog('c24',.7):0;
+   text(clocks[j],1330,yy+2,40,j===2?acid:mint,200,650,'left','Mono');
+   if(low>0){rect(1330,yy+52,160*low,7,brass);via(1330+160*low,yy+55,9)}
    const u=prog(j===2?'c24':'c23',.92,j===1?.64:0);
    if(u>0){text(fps[j],1445,yy-6,56,c,355,710,'right','Mono',u);rect(992,yy+84,+fps[j]*2.69*u,53,c)}
   }
