@@ -9,7 +9,7 @@
     "zh": "Lua源码全解析"
   },
   "stage": "preview",
-  "next": "请 WaterRun 审看 out/zh/preview-r6.mp4（59:57.1，540p）或同目录的 preview-r6.html。关注开场四行、源码导读和 24:36 的调用帧。待确认第 9 稿及预览后再出正式片。",
+  "next": "按 WaterRun 要求暂停在 r7-fix 有声预览。开场已获正面反馈。接续审看 out/zh/preview-r7-fix.html 或 preview-r7-fix-guide.html，优先检查第 5、8、10、13 章和 54:11 的阅读节奏。下轮从当前源码重新混音和整片预演，正式片待确认。",
   "credits": {
     "planner": "WaterRun",
     "models": [

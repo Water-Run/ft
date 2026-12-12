@@ -1,316 +1,290 @@
-/* 本片的讲解单元。作者只给出句号和材料。绑定真实语音后，同一段代码横跨几句，
-   状态沿右侧的读序依次揭示。说完的结果留在原位，换焦点不改字色，不缩放文字。
-   唯一的连续变量是绝对时间。走过前一帧和直接跳来使用同一个求值函数。 */
-const Read = (() => {
-  const p = (t, a, b) => clamp((t - a) / Math.max(0.001, b - a));
-  const smooth = (v) => v * v * (3 - 2 * v);
-  const fade = (t, a, d = 0.55) => smooth(p(t, a, a + d));
-  const alpha = (e, a) => { e.style.opacity = clamp(a).toFixed(3); };
-  const scale = (e, k) => { e.style.transform = 'scaleX(' + clamp(k).toFixed(5) + ')'; };
-  const box = (parent, x, y, w, hh, cls = '') => px(h('div', 'abs ' + cls, parent), x, y, w, hh);
-  const text = (parent, x, y, value, cls, size) => {
-    const el = txt(parent, x, y, esc(String(value)), cls);
-    if (size) el.style.fontSize = size + 'px';
-    return el;
-  };
-  const fit = (el, w, min = 28) => {
-    const size = parseFloat(getComputedStyle(el).fontSize);
-    const rg = document.createRange(); rg.selectNodeContents(el);
-    const width = rg.getBoundingClientRect().width;
-    if (width > w) el.style.fontSize = Math.max(min, Math.floor(size * w / width)) + 'px';
-    return el;
-  };
-  const when = (id) => typeof id === 'number' ? id : T(id);
-  const paper = (label, lines, type = 'lua', numbers = []) => ({ label, lines, type, numbers });
-  // 程序从实验材料取，保持行号且共同缩进只去一次。
-  const lua = (chapter, ...ids) => {
-    const data = chapter === 'counter' ? DATA.counter : DATA.chapters[chapter];
-    const lines = ids.map((n) => data.src[n - 1]);
-    const cut = Math.min(...lines.map((s) => s.search(/\S/)).filter((n) => n >= 0));
-    return paper(data.file || '02_counter.lua', lines.map((s) => s.slice(cut)), 'lua', ids);
-  };
-  const source = (file, ...lines) => paper(file + '  ·  摘录', lines, 'c');
-  const sample = (label, ...lines) => paper(label, lines, 'lua');
-  const math = (label, ...lines) => paper(label, lines, 'notation');
-  // 定义直接写在代码上面。反引号强调代码名，不把旁白或 C 注释再当作解释。
-  function head(host, title, note, terms = '') {
-    const el = txt(host, 118, 146, esc(title), 'lesson-title');
-    fit(el, 1640, 48);
-    const hint = txt(host, 120, 264, esc(note).replace(/`([^`]+)`/g, '<b>$1</b>'), 'lesson-note');
-    if (terms) hint.dataset.gloss = terms;
-    if (hint.offsetHeight > 124) hint.style.fontSize = '34px';
-    return { el, hint };
-  }
-  function excerpt(host, spec) {
-    const el = h('div', 'abs read-paper', host);
-    const label = h('div', 'source-label', el, esc(spec.label));
-    const rows = [], washes = [];
-    const isCode = spec.type !== 'notation';
-    const body = h('div', isCode ? 'code' : 'notation', el);
-    const numbers = spec.numbers || [];
-    for (const [i, line] of spec.lines.entries()) {
-      const row = h('div', 'row', body);
-      if (isCode) {
-        const shade = h('i', 'tint', row); alpha(shade, 0); washes.push(shade);
-        if (numbers.length) {
-          const num = h('span', 'ln', row, String(numbers[i]));
-          num.style.width = Math.max(...numbers.map((n) => String(n).length)) + 'ch';
-        }
-        h('span', 'tx', row, codeText(String(line), spec.type));
-      } else row.textContent = line;
-      rows.push(row);
+// 每组对应一段演示。句号定位，标题和短摘录供播放器检索，中文导读常驻画面上方。
+const READING = {
+  intro: [
+    ["i1","Lua 这个名字从哪里来？","葡萄牙语里的 Lua，意思就是月亮。"],
+    ["i5","标志里，月亮绕着谁转？","标志的绘图程序把行星、圆洞和轨道分开描述。"],
+    ["i10","敲下 lua，谁在跑脚本？","命令行里的 lua 启动宿主程序，后面跟着脚本名。",["$ lua counter.lua"]],
+    ["i15","把 Lua 放进自己的程序","宿主是调用 Lua 库、控制脚本运行的程序。",["加载脚本","调用函数","取回结果"]],
+    ["i19","Lua 的主程序在哪里？","库把何时运行脚本的决定权交给宿主。",["$ lua counter.lua"]],
+    ["i22","另一个程序叫 luac","用 luac -l 列出指令，再和 Lua 源码对照。",["$ luac -l counter.lua"]],
+  ],
+  map: [
+    ["m1","34 个 C 文件，先分清三组","两个程序都用同一套库。构建时，语言核心和库文件分组编译。"],
+    ["m5","加载时，脚本走过哪些文件？","加载把文本编译成可调用的函数。此时还没有执行脚本。",["$ lua counter.lua"]],
+    ["m10","拿到了函数，为什么还没输出？","加载得到主函数。调用主函数时，虚拟机才开始逐条执行指令。",["加载  →  得到主函数","调用  →  开始执行"]],
+    ["m15","哪几个文件让计数器继续走？","数值放在表里。闭包把外层变量留下，下一次调用还能找到原来的表。",["local state = {value = start}","return function(delta)","  state.value = state.value + delta","  return state.value"]],
+    ["m19","谁能直接接触解释器内部？","C API 是库对外提供的调用接口。命令行程序和标准库都从这里进入。",["宿主  →  C API  →  核心"]],
+  ],
+  value: [
+    ["v1","同一个 x，先后三个值","type(x) 读的是 x 此刻的值。花括号 {} 新建一张空表。",["local x = 1","x = \"one\"","x = {}"]],
+    ["v4","写成 3 和 3.0，有什么不同？","type 都说是数字。math.type 还能分出整数和浮点数。",["math.type(3)","math.type(3.0)","3 == 3.0"]],
+    ["v8","加一，真的一定会变大吗？","整数越界会回绕。浮点数太大时，加一可能仍是原值。",["math.maxinteger + 1","2^53 + 1 == 2^53"]],
+    ["v13","给一个未知类型的值留多大空间？","变量和表项随时能换值。存储位置要能分清当前装的是什么。",["local x = 1","x = \"one\"","x = {}"]],
+    ["v17","Value 装内容，tt_ 记类型","联合体让多种数据共用一份空间。读哪一种，由旁边的类型标签决定。",["struct GCObject *gc;","lua_Integer i;","lua_Number n;"]],
+    ["v21","一个 TValue 占多少字节？","标签值把内容和类型放在一起。这里的尺寸来自本片的 64 位 Windows 构建。",["Value value_;","lu_byte tt_"]],
+    ["v24","把标签拆成八个位","从第 0 位开始数，最低四位标记基本类型。",["tt_  &  0x0F"]],
+    ["v28","八种类型，为什么有九个编号？","userdata 让 C 在 Lua 里保存数据。解释器把它拆成两类。",["LUA_TLIGHTUSERDATA","LUA_TUSERDATA","LUA_TTHREAD"]],
+    ["v32","同是数字，再看两位","类型相同，还可以有不同的存法。第 4、5 位区分变体。",["#define BIT_ISCOLLECTABLE (1 << 6)"]],
+    ["v36","格子里装得下整张表吗？","大小固定的数字直接存进去。大小不定的对象放在堆里，值格只存地址。",["Value value_;","lu_byte tt_"]],
+    ["v41","再看 x 的三次赋值","这三次都写同一个值格。换成字符串或表时，内容变成指针。",["local x = 1","x = \"one\"","x = {}"]],
+    ["v44","回收器怎样找到每个对象？","不同对象共用一段开头。next 把它们串起来，marked 记录回收状态。",["struct GCObject *next;","lu_byte tt;","lu_byte marked"]],
+    ["v47","同一段文字需要存两次吗？","字段名也用字符串表示。相同的短串若能共享，比较就不必逐字节进行。",["state.label","state[\"label\"]"]],
+    ["v51","先查字符串表，再决定是否新建","internshrstr 让内容相同的短字符串共用一个对象。",["if (l <= LUAI_MAXSHORTLEN)","  return internshrstr(L, str, l);"]],
+    ["v55","共用一个对象，比较就快了","驻留以后，两个短串的指针相同就代表同一个对象。哈希值也能重复使用。",["luaS_hash(str, l, g->seed)"]],
+    ["v59","长字符串走另一条路","把相同内容放进两块内存再创建字符串。检查得到的是几个对象。",["if (l <= LUAI_MAXSHORTLEN)","  return internshrstr(L, str, l);"]],
+  ],
+  lex: [
+    ["x1","while 和 global，谁能当名字？","load 尝试编译字符串中的代码。变量名能用哪些词？",["print(load(\"local while = 1\"))","local global = 5","local a = 1--[[ 注释 ]]+2"]],
+    ["x6","先认出输入是哪一种文件","看第一个字节。0x1B 是二进制块的开头标志，接下来还要验证格式。",["c = zgetc(p->z);","if (c == LUA_SIGNATURE[0])"]],
+    ["x11","编译器最先看到的是字符","扫描器一次读一个字符。几个字符可以合成一个记号。",["local while = 1"]],
+    ["x15","把字符切成记号","词法分析把字符组合成有意义的单位。每个单位叫一个记号。",["local while = 1"]],
+    ["x18","记号带着哪两样东西？","token 是种类编号，seminfo 保存这个记号附带的内容。",["int token;","SemInfo seminfo;"]],
+    ["x22","夹在算式里的注释去了哪里？","switch 看当前字符选分支。两个减号后跟 [[，就跳过整段长注释。",["local a = 1--[[ 注释 ]]+2","print(a)"]],
+    ["x26","写法不同，记号也不同","两个斜杠表示整除。0x 开头的数按十六进制读。",["local a = 1--[[ 注释 ]]+2","print(0x10, 1e2, 7 // 2)"]],
+    ["x31","同样由字母组成，怎样认出保留字？","读完一个词，解释器已经拿到了字符串对象。它可以在对象身上留个记号。",["local   function   while","label   state"]],
+    ["x36","把保留字编号写进 extra","extra 是字符串里的一个字节。启动时写一次，以后读名字就能复用。",["ts->extra = cast_byte(i+1);"]],
+    ["x40","把 while 读成名字，为什么失败？","同样的短串会取回同一个对象。while 的 extra 仍有编号。",["print(load(\"local while = 1\"))"]],
+    ["x44","global 有一条例外","5.5 手册列出 global。发布包默认的兼容选项允许旧代码继续使用这个名字。",["#define LUA_COMPAT_GLOBAL 1"]],
+    ["x49","多看一个记号，就能分清两种用法","例子里 global 跟在 local 后面。语法分析器把它当作变量名。",["local global = 5","print(global)"]],
+    ["x53","旧程序为什么还能运行？","luaX_lookahead 只预看下一个记号。当前记号仍留在原处。",["int lk = luaX_lookahead(ls);"]],
+  ],
+  parse: [
+    ["p1","从三行程序里找出两次乘法","一处要读变量 c，另一处是两个常量。它们会编成不同的指令。",["local a, b, c = 1, 2, 3","a = b + c * 2","local d = 2 * 3"]],
+    ["p4","常量能提前算到哪一步？","LOADI 直接装入整数。先写目标位置，再写要放进去的数。",["MULK       3 2 0","ADD        0 1 3","LOADI      3 6"]],
+    ["p8","读完以后才生成代码吗？","语法分析器每读懂一部分，就让代码生成器把指令写下来。",["local a, b, c = 1, 2, 3","a = b + c * 2","local d = 2 * 3"]],
+    ["p13","一条赋值语句里还有什么？","等号右边是一整个表达式。其中的乘法又是更小的表达式。",["a = b + c * 2"]],
+    ["p17","函数沿着语法往下走","递归下降用函数调用分析嵌套结构。expr 负责读表达式。",["a = b + c * 2"]],
+    ["p20","读到哪里，指令就写到哪里","分析器认出语法，代码生成器决定写哪条指令。",["MULK       3 2 0","MMBINK     2 0 8 0","ADD        0 1 3","MMBIN      1 3 6"]],
+    ["p23","编译好的指令放在哪里？","函数原型是编译时生成的函数描述。Proto 把代码和它需要的材料收在一起。",["TValue *k;","Instruction *code;","struct Proto **p;"]],
+    ["p28","一个文件也有自己的函数","整份脚本也按函数编译。即使没写 function，也会有一个主函数原型。",["local a, b, c = 1, 2, 3","a = b + c * 2","local d = 2 * 3"]],
+    ["p32","Lua 在自己的栈上分位置","寄存器就是 Lua 栈上带编号的格子。每次函数调用分到连续的一段。",["local a, b, c = 1, 2, 3"]],
+    ["p36","从 0 号开始安放变量","Lua 的寄存器是栈上的值格。LOADI 后面的两个数分别指位置和整数值。",["LOADI      0 1","LOADI      1 2","LOADI      2 3"]],
+    ["p41","下一个空格子是几号？","FuncState 跟踪当前函数的编译进度。freereg 指向第一个空闲位置。",["int pc;","lu_byte freereg;"]],
+    ["p45","这一次，只读赋值语句","先记住 a 是谁。读到等号之前，还无法断定这里要取值还是写值。",["a = b + c * 2"]],
+    ["p50","expdesc 先记下已知的事","expdesc 是表达式的临时记录。ridx 表示局部变量所在的寄存器编号。",["lu_byte ridx;","short vidx;"]],
+    ["p53","读到等号，目标才确定","a 在等号左边，等着接收结果。右边的 b 已经在寄存器里。",["a = b + c * 2"]],
+    ["p57","为什么乘法排到加法前面？","分析器带着加号的优先级 10 去读右边。乘号更高，先把乘法读完。",["a = b + c * 2"]],
+    ["p61","写下乘法，暂时不填目标","MULK 用寄存器里的值乘一个常量，结果位置可以稍后再填。",["MULK   ?   2   0"]],
+    ["p65","乘完以后，还要回到加法","MMBINK 是乘法的后备指令。数字乘法走通时，会跳过它。",["MULK    ?  2  0","MMBINK  2  0  8  0"]],
+    ["p69","给乘积借一个临时位置","先把积写入 3 号。ADD 就能读取 1 号里的 b 和 3 号里的积。",["MULK       3 2 0","MMBINK     2 0 8 0"]],
+    ["p73","让 ADD 直接写回 a","ADD 后面先写目标，再写两个输入。结果直接覆盖 0 号里的旧值。",["ADD        0 1 3","MMBIN      1 3 6"]],
+    ["p78","同样是乘法，这次不生成 MULK","两个操作数都是常量。编译时直接算好 6，这叫常量折叠。",["local d = 2 * 3"]],
+    ["p82","算上首尾，一共十条指令","主函数能接收可变数量的参数，第一条指令为它做准备。RETURN 标明结束。",["VARARGPREP 0","LOADI      3 6","RETURN     4 1 1"]],
+  ],
+  code: [
+    ["c1","ADD 在内存里长什么样？","每条指令都是一组位。先读最低七位，确定它要做什么。",["ADD  0  1  3","0x03010022"]],
+    ["c4","从右边读出操作码","低七位决定操作。剩下的位告诉解释器去哪里取数、往哪里写。",["#define SIZE_OP  7","#define SIZE_A   8","#define SIZE_B   8","#define SIZE_C   8"]],
+    ["c9","把 03010022 译回去","低七位的数值是 34，代表加法。A 是目标，B、C 是两个输入。",["ADD  0  1  3","0x03010022"]],
+    ["c14","同样的 32 位，还能怎么分？","操作码始终在最低七位。把相邻字段合起来，就能装下更大的数。",["k + B + C   →  Bx","Bx + A      →  sJ"]],
+    ["c18","谁读哪两格，谁写哪一格？","寄存器式虚拟机用格子的编号指定输入和输出。ADD 先写目标编号。",["ADD  0  1  3","0x03010022"]],
+    ["c21","把同一句加法交给旧版","先把 b 和 c 送上栈顶。旧版 ADD 从栈顶取值，不写寄存器编号。",["GETLOCAL  1","GETLOCAL  2","ADD","SETLOCAL  0"]],
+    ["c25","ADD 不带编号，从哪里取值？","栈式虚拟机默认从栈顶取操作数。加完后把结果压回栈顶。",["GETLOCAL  1","GETLOCAL  2","ADD","SETLOCAL  0"]],
+    ["c29","指令变少，每条带的信息更多","5.0 起可以把位置写在 ADD 里。5.4 起还有一条处理例外的后备指令。",["ADD     0  1  2","MMBIN   1  2  6"]],
+    ["c32","什么时候才执行 MMBIN？","两个数能直接相加时，ADD 会跳过下一条。否则才轮到后备指令。",["ADD     0  1  2","MMBIN   1  2  6"]],
+  ],
+  vm: [
+    ["r1","同一个加号，为什么有两种 11？","引号里的 10 是字符串。math.type 可以告诉我们，最后得到哪种数字。",["local s, n = \"10\", 1","local r = s + n","print(r, math.type(r))"]],
+    ["r4","换掉左边的值，再试两次","用 pcall 调用加法函数，失败时可以拿到错误信息。",["\"3.0\" + n","{} + n"]],
+    ["r7","主函数怎样开始执行？","luaV_execute 的主体是一个循环。pc 是指向下一条指令的指针。",["vmfetch();","vmdispatch (GET_OPCODE(i)) {"]],
+    ["r11","先取指令，再分派","i 保存取出的指令。pc++ 同时让指针前移，下一轮就能接着读。",["i = *(pc++);","vmdispatch (GET_OPCODE(i)) {"]],
+    ["r14","分派有两种走法","分派就是按操作码找到执行代码。启用跳转表时，头文件会替换默认分派。",["#if LUA_USE_JUMPTABLE","#include \"ljumptab.h\"","#endif"]],
+    ["r19","编号怎样变成内存位置？","base 指向当前函数的第 0 格。RA 把指令里的 A 加到这个起点上。",["#define RA(i) (base+GETARG_A(i))"]],
+    ["r23","先试整数加法","先看两个整数相加会走哪条路，稍后再看左边的字符串 \"10\"。",["ADD     2  0  1","MMBIN   0  1  6"]],
+    ["r28","还可以直接算浮点数","快路是指令内部直接算出结果的分支。两条数字快路都不转换字符串。",["ADD     2  0  1","MMBIN   0  1  6"]],
+    ["r31","回到 \"10\" + 1","MMBIN 是二元运算的后备指令。末尾的 6 对应加法规则 __add。",["ADD     2  0  1","MMBIN   0  1  6"]],
+    ["r36","为什么旧版得到 11.0？","5.3 的 ADD 自己转换字符串。5.4 起，这份工作交给字符串库。",["local s, n = \"10\", 1","local r = s + n","print(r, math.type(r))"]],
+    ["r41","读表也先试最直接的路","先按键去表里找值。遇到缺失的字段，再让通用处理接手。",["local state = {value = start}","  state.value = state.value + delta","  return state.value"]],
+  ],
+  call: [
+    ["k1","递归多少次，栈才会满？","deep 每次把 n 减一。等下一层返回，这一层还要加 1。",["local function deep(n)","  if n == 0 then return 0 end","  return 1 + deep(n - 1)","end"]],
+    ["k5","为什么换成 pcall 就变浅了？","pcall 会代为调用传入的函数。一层递归多经过了一次 C 函数调用。",["local function viapcall()","  level = level + 1","  local ok, err = pcall(viapcall)","  if not ok then error(err, 0) end","end"]],
+    ["k9","把递归放在最后会怎样？","loop 直接返回下一层的结果。上一层不用再做加法。",["local function loop(n)","  if n == 0 then return \"done\" end","  return loop(n - 1)","end"]],
+    ["k12","读懂一次 CALL","函数在前，参数紧跟在后。指令里的两个 2，在这个例子中各表示一个值。",["CALL   1   2   2"]],
+    ["k16","先认出函数是哪一种","luaD_precall 读函数的类型标签。C 函数可以当场调用。",["switch (ttypetag(s2v(func))) {","  case LUA_VCCL:","    …","  case LUA_VLCF:"]],
+    ["k19","Lua 函数需要记住什么？","调用帧 CallInfo 是一次调用的记录。它让解释器可以在不同的函数间切换。",["StkIdRel func;","StkIdRel top;","const Instruction *savedpc;"]],
+    ["k23","同一格，两个编号","deep 只有一个固定参数。上一层的第 2 格，就是新一层的第 0 格。",["local function deep(n)","  if n == 0 then return 0 end","  return 1 + deep(n - 1)","end"]],
+    ["k28","换一层调用帧，仍用同一个循环","ci 指向当前调用帧。goto 只改变执行位置，没再调用一次解释器。",["ci = newci;","goto startfunc;"]],
+    ["k32","增长的是哪一个栈？","Lua 函数调用 Lua 函数时，可以在同一个解释循环里切换调用帧。",["local function deep(n)","  if n == 0 then return 0 end","  return 1 + deep(n - 1)","end"]],
+    ["k35","每次只往后走两格","deep 把下一次调用放到 1 号。再往后一格，就到了新一层的起点。",["GETUPVAL   1  0","CALL       1  2  2"]],
+    ["k39","经过 pcall，会多用一层 C 栈","嵌套的 C 调用有层数上限。进入递归之前，已有调用占了几层。",["local function viapcall()","  level = level + 1","  local ok, err = pcall(viapcall)","  if not ok then error(err, 0) end","end"]],
+    ["k44","为什么一千万次也能返回？","尾调用把结果直接交给上一层的调用者。被调用的函数可以复用当前帧。",["local function loop(n)","  if n == 0 then return \"done\" end","  return loop(n - 1)","end"]],
+    ["k49","从字符到一次调用","编译先确定位置和指令。执行时，调用帧把这些位置映射到具体的栈格。",["字符 → 记号 → 指令","函数调用 → 调用帧"]],
+  ],
+  closure: [
+    ["u1","能把一个函数传给另一个函数吗？","twice 接到 f 和 x。先算里面的 f(x)，再把答案交给外面的 f。",["f(f(x))","twice(add3, 1)"]],
+    ["u5","三个函数记住的是哪一次循环？","fs[i] 放的是一个函数。等循环结束才调用它，读出它记住的 i。",["for i = 1, 3 do","  fs[i] = function() return i end","end"]],
+    ["u8","把变量移到循环外面","j 在 while 之前只创建一次。三个函数都在读这同一个 j。",["local j = 0","while j < 3 do","  j = j + 1","  gs[j] = function() return j end","end"]],
+    ["u11","函数定义和函数实例是两件事","闭包是运行时创建的函数对象，包含函数原型和它用到的上值。",["struct Proto *p;","UpVal *upvals[1];"]],
+    ["u16","栈格很快就要被重用","上值是当前函数用到的外层局部变量。闭包还得保住它的值。",["TValue *p;","TValue value;"]],
+    ["u21","先记录来源，运行时再找变量","上值是函数引用的外层局部变量。编译时只记位置，不提前取出值。",["for i = 1, 3 do","  fs[i] = function() return i end","end"]],
+    ["u26","几个闭包能指向同一格吗？","开放上值仍指向栈格。每个线程都维护一条链，记录哪些格子已被引用。",["uv->v.p = s2v(level);","uv->u.open.next = next;"]],
+    ["u31","同一格只需一个开放上值","先在开放上值链上找。找到了，就让两个闭包引用同一个对象。",["uv->v.p = s2v(level);","uv->u.open.next = next;"]],
+    ["u34","关闭上值，改变的是指针的去向","变量离开作用域时，把值复制到 UpVal 内部。指针改指这份副本。",["TValue *p;","TValue value;"]],
+    ["u38","为什么 for 得到三个不同的数？","每轮都有自己的 i。循环末尾的 CLOSE 让本轮的引用保留下来。",["for i = 1, 3 do","  fs[i] = function() return i end","end"]],
+    ["u42","为什么 while 都答 3？","几个闭包共用一个 j。循环结束后，它们读到的都是最后一次写入的值。",["local j = 0","while j < 3 do","  j = j + 1","  gs[j] = function() return j end","end"]],
+    ["u46","全局名字又是从哪里来的？","普通局部名字向外找。找不到 print 时，编译器把它当作环境表里的字段。",["print(x)","_ENV.print(x)"]],
+    ["u51","谁把全局表交给主函数？","_ENV 是查找全局名字用的环境。加载普通脚本时，它是主函数的第一个上值。",["_ENV.print"]],
+    ["u54","从环境表到 _ENV","5.1 的函数各自关联环境表。5.2 起，环境通过上值传递。",["5.1   函数环境表","5.2   _ENV 上值"]],
+    ["u57","5.5 可以先声明全局名字","在当前作用域显式声明后，分析器先核对名字，再把它改写为环境表字段。",["global x"]],
+  ],
+  table: [
+    ["t1","一个容器，两种写法","t.name 是 t[\"name\"] 的简写。整数下标和字符串字段能放在同一张表里。",["local t = {10, 20, 30, name = \"lua\"}","print(t[1], t.name, t[\"name\"], #t)","t[1.0] = 11","print(t[1])"]],
+    ["t5","中间缺了第 3 格，长度是多少？","井号用来求长度。只写入 1、2、4 这三个位置，留下一个空洞。",["local u = {}","u[1] = 1; u[2] = 2; u[4] = 4","print(#u)"]],
+    ["t8","找出两个都合规的边界","对这里的正整数下标，当前位置有值、下一格是 nil，就构成一个边界。",["local u = {}","u[1] = 1; u[2] = 2; u[4] = 4","print(#u)"]],
+    ["t12","只用一种存法够吗？","连续下标适合按位置读。字符串键却不能直接当作数组下标。",["local t = {10, 20, 30, name = \"lua\"}","print(t[1], t.name, t[\"name\"], #t)","t[1.0] = 11","print(t[1])"]],
+    ["t16","把一张表分成两部分","数组部分直接按下标取值。哈希部分用键的哈希值定位其余节点。",["unsigned int asize;","Value *array;","Node *node;"]],
+    ["t20","键在哈希区里住哪一格？","主位置是按键的哈希值算出的起始节点。next 记录到下一个节点的距离。",["2³  =  8 个节点"]],
+    ["t23","先认出键的类型","短字符串已经算过哈希。恰好等于整数的浮点键，可以先转成整数。",["t[1.0] = 11","print(t[1])"]],
+    ["t27","搭一张只有八个节点的表","这里画的是节点编号。键是要插进去的数，二者并不总相同。"],
+    ["t30","为什么用 7 作除数？","用 2 的幂做除数，带许多因子 2 的键容易挤到一起。这里选奇数 7。"],
+    ["t33","3 和 10 都想进 3 号","原来的 3 正好在自己的主位置。新来的 10 要另找空位。"],
+    ["t37","next 存的是距离","在 3 号上加 4，就到了 7 号。查找从主位置出发，沿偏移继续。"],
+    ["t40","这次，主位置被别人借走了","键 7 和键 0 的主位置相同。7 借住 6 号，0 号上的偏移把它们连起来。"],
+    ["t44","让出位置，还要把链修好","7 被移走以后，找它仍从 0 号出发，所以 0 号的 next 也必须改。"],
+    ["t48","八个节点都住满以后","在自己的主位置就留下，借住的键让位。每个键都能沿自己的链找到。"],
+    ["t52","重新数键，决定怎样分配空间","重新散列会把新键也算上，再决定数组和哈希部分各留多少位置。"],
+    ["t56","哪些键能搬进数组？","本例中，容量不能超过范围内整数键数的三倍。16 格里有 8 个键，符合条件。"],
+    ["t61","换成字符串键会怎样？","哈希计算还用到了本次启动时的种子。同一个字符串也可能换位置。",["luaS_hash(str, l, g->seed)"]],
+    ["t64","每格为什么有七个空字节？","5.4 的数组直接存 TValue。以本片构建为例，8 字节的值后面是 1 字节的标签。"],
+    ["t67","把值和标签分开存","5.5 把同类数据放在一起，摊到每格只要 9 字节。中间另存一个长度提示。"],
+    ["t70","同样是 1024 格，差在哪里？","5.5 的值和标签合计每格 9 字节。4 字节的长度提示只存一份。"],
+    ["t73","回到有空洞的表 u","两个版本都分配了四格。第 3 格没写入，查找起点才是产生分歧的原因。",["local u = {}","u[1] = 1; u[2] = 2; u[4] = 4","print(#u)"]],
+    ["t78","从长度提示出发，先碰到哪个边界？","5.5.1 把提示初始化为新容量的一半。遇见合法边界就可以停下。",["local u = {}","u[1] = 1; u[2] = 2; u[4] = 4","print(#u)"]],
+    ["t81","容量和长度不是同一个数","table.create 可以先预留空间。没有写入值，预留的格子不计入长度。",["table.create(8)"]],
+  ],
+  meta: [
+    ["e1","两张表怎样相加？","给两张表指定同一张元表。它的 __add 函数分别把 x、y 两个分量相加。",["x = p.x + q.x","y = p.y + q.y"]],
+    ["e4","rex 自己有哪几个字段？","setmetatable 把 Dog 设为 rex 的元表。rex 自己只存了名字。",["local rex = setmetatable({name = \"Rex\"}, Dog)","print(rex:fetch())","print(rex:speak())"]],
+    ["e8","方法其实存在哪里？","rawget 只在指定的表里找。沿着三张表查，才能看清方法的来源。",["rawget(rex, \"speak\")","rawget(Dog, \"speak\")","rawget(Animal, \"speak\")"]],
+    ["e11","元表给操作定规则","元方法是元表中给特定操作规定行为的字段。例如 __add 决定加法怎么算。",["__add     加法","__index   缺键读取"]],
+    ["e16","把冒号调用展开来看","找出方法以后，把调用它的 rex 当作第一个参数。",["rex:speak()","rex.speak(rex)"]],
+    ["e19","沿着 __index 找 speak","__index 如果指向一张表，就在那张表里接着找。三张表只需要走一遍。",["Animal.__index = Animal","local Dog = setmetatable({}, Animal)","Dog.__index = Dog","local rex = setmetatable({name = \"Rex\"}, Dog)","print(rex:speak())"]],
+    ["e24","这条查找链会一直走下去吗？","luaV_finishget 是个循环。__index 可以是一张表，也可以是函数。",["#define MAXTAGLOOP  2000"]],
+    ["e29","读不到和写不进，走不同的路","给已有的 name 赋值可以直接写。新增字段时，才需要查 __newindex。",["rex.name = \"Max\"","rex.age = 5"]],
+    ["e33","把“没有这个方法”也记下来","flags 的低六位记录缺失的元方法。对应位是 1，表示查过且没有。",["lu_byte flags;"]],
+    ["e37","回到刚才的向量加法","表的加法走后备指令。事件号 6 指定要在元表里寻找的字段是 __add。",["x = p.x + q.x","y = p.y + q.y"]],
+  ],
+  error: [
+    ["f1","抛出一张表，接到的是什么？","把表 marker 交给 error。pcall 接到错误对象后，仍能读取同一个 code 字段。",["local marker = {code = 7}","local ok, e = pcall(function()","  error(marker)","end)"]],
+    ["f5","保护调用把错误变成返回值","pcall 先返回是否成功。失败时，第二个返回值就是被抛出的对象。",["local marker = {code = 7}","local ok, e = pcall(function()","  error(marker)","end)"]],
+    ["f10","出错之前打开的资源怎么办？","<close> 标出待关闭的变量。退出作用域时，调用相应的 __close。",["local res <close> = setmetatable(","  {}, {__close = function(_, err)","    print(\"closing\", err)","  end})","error(\"fail\", 0)"]],
+    ["f14","错误怎样越过中间几层调用？","出错后，控制要回到保护调用处。中间的 C 函数不再沿原路径继续。"],
+    ["f17","先记住位置，再从深处跳回来","setjmp 留下返回的位置。出错时，longjmp 直接跳回那里。"],
+    ["f20","保护点怎样连成一条链？","L->errorJmp 指向当前保护点。新点先记住前一个位置，再接到链头。",["lj.previous = L->errorJmp;","L->errorJmp = &lj;","LUAI_TRY(L, &lj, f, ud);","L->errorJmp = lj.previous;"]],
+    ["f24","出错后，回到最近的保护点","error 触发抛出。回跳之后，保护调用会把状态交回给外层。",["lj.previous = L->errorJmp;","L->errorJmp = &lj;","LUAI_TRY(L, &lj, f, ud);","L->errorJmp = lj.previous;"]],
+    ["f27","跳回来以后，还要收拾 Lua 栈","old_ci 是进入保护调用前保存的帧。先把当前帧恢复到那里，再处理离开的变量。",["CallInfo *old_ci = L->ci;","L->ci = old_ci;"]],
+    ["f31","把错误交回给调用方","出错时恢复调用现场，把错误对象放回栈上。正常退出也要关闭待关闭变量。",["local marker = {code = 7}","print(ok, e == marker, e.code)"]],
+    ["f35","还有什么也需要中途跳回？","longjmp 让控制越过中间调用。协程主动让出时，也需要回到恢复它的地方。",["error  →  pcall","yield  →  resume"]],
+  ],
+  coro: [
+    ["y1","一个交出单词，一个改成大写","yield 把当前单词交给消费者，生产者就在这里等。下次继续取下一个词。",["for _, w in ipairs({\"lua\", \"is\", \"small\"}) do","  coroutine.yield(w)","end"]],
+    ["y6","普通函数和协程，差在哪里？","协程是一段能在中途暂停、随后继续的执行过程。",["for _, w in ipairs({\"lua\", \"is\", \"small\"}) do","  coroutine.yield(w)","end"]],
+    ["y10","创建协程，还不等于运行","create 创建协程，resume 让它运行，yield 把控制权交回去。",["local co = coroutine.create(f)","coroutine.resume(co)"]],
+    ["y16","值可以在两边来回传","再次调用 resume 时，传进去的值会从上次暂停的 yield 返回。",["print(coroutine.resume(co2))","print(coroutine.resume(co2, \"resumed\"))"]],
+    ["y19","把协程包装成普通函数","wrap 返回一个可以反复调用的函数。每调用一次，就恢复一次协程。",["coroutine.wrap(function()","  …","  coroutine.yield(w)","end)"]],
+    ["y23","控制权如何交接？","同一解释器里的协程协作运行。它要主动让出，另一个协程才能接着走。",["for _, w in ipairs({\"lua\", \"is\", \"small\"}) do","  coroutine.yield(w)","end"]],
+    ["y26","为什么排序时不能让出？","把 yield 放进 table.sort 的比较函数。比较函数的外面还有未完成的 C 调用。",["function(a, b)","  coroutine.yield()","  return a < b","end"]],
+    ["y30","暂停的那一刻，哪些东西不能丢？","栈保存局部变量。调用帧链记住每一层调用和它的执行进度。",["const Instruction *savedpc;"]],
+    ["y33","哪些状态属于协程自己？","lua_State 是单个线程的运行状态。每个协程都有自己的栈和调用帧链。"],
+    ["y36","两份执行现场，共用一个解释器","global_State 是所有线程共享的状态。全局表放在其中的注册表里。"],
+    ["y38","resume 先留下一个返回位置","跳转点是 C 栈上用来恢复执行的位置。resume 先准备保护调用。",["luaD_rawrunprotected(L, resume,","                     &nargs)"]],
+    ["y42","暂停与报错共用一条返回路径","协程用 LUA_YIELD 标记暂停，再通过 luaD_throw 回到调用方。",["L->status = LUA_YIELD;","luaD_throw(L, LUA_YIELD);"]],
+    ["y45","C 栈退出，Lua 栈留下","协程的值和调用记录在 lua_State 里。跳回 resume 并不会抹掉这份现场。",["L->status = LUA_YIELD;","luaD_throw(L, LUA_YIELD);"]],
+    ["y48","谁替上次的 yield 收尾？","下一次 resume 传来的值，交给暂停处的 yield。再沿原先的帧继续执行。",["print(coroutine.resume(co2))","print(coroutine.resume(co2, \"resumed\"))"]],
+    ["y52","排序进行到一半，谁能接着排？","table.sort 的中间进度在 C 调用里。退出那一层，原来的排序就接不回来。",["table.sort","  →  比较函数","     →  yield"]],
+    ["y55","让出之前先检查调用边界","lua_State 会统计不可让出的 C 调用层数。只要还有一层，就拒绝让出。",["0   通过这项检查",">0  拒绝让出"]],
+    ["y58","pcall 留下了一个接手的函数","续接函数负责在协程恢复时接着完成工作。pcall 登记的是 finishpcall。",["status = lua_pcallk(L,","  lua_gettop(L) - 2, LUA_MULTRET,","  0, 0, finishpcall);"]],
+    ["y63","两个 true 分别来自哪里？","外面一层是 resume，里面一层是 pcall。它们各自报告一次调用成功。",["print(coroutine.resume(co2))","print(coroutine.resume(co2, \"resumed\"))"]],
+  ],
+  gc: [
+    ["g1","互相引用，为什么还会消失？","a.other 和 b.other 指向对方。函数结束后，程序没有保留通往它们的强引用。",["local a, b = {}, {}","a.other, b.other = b, a","for i = 1, 100000 do a[i] = i end","watch.cycle = a"]],
+    ["g5","回收器究竟在找什么？","当程序无法再访问一个对象时，回收器就可以收回它占用的内存。",["make_cycle()","collectgarbage(\"collect\")"]],
+    ["g10","从哪里开始找活着的对象？","根是追踪引用的起点。主线程的栈和注册表把我们带到程序正在用的对象。",["主线程  →  栈上的值","注册表  →  全局表"]],
+    ["g14","能从根走到这两张表吗？","判断依据是从根出发的可达性。两张表之间的环，不能凭自己接回到根上。",["local a, b = {}, {}","a.other, b.other = b, a","for i = 1, 100000 do a[i] = i end","watch.cycle = a"]],
+    ["g18","观察对象，又不把它留住","弱表可以持有弱引用。__mode 中的 v 让值不因这张表而存活。",["local watch = setmetatable({},","  {__mode = \"v\"})","watch.cycle = a"]],
+    ["g21","三种颜色分别记什么？","灰色表示已经找到对象，但还没查完它的引用。检查完成后才涂成黑色。"],
+    ["g25","沿着一条引用传播标记","每次从灰色对象出发，先把它指向的白对象涂灰，再把自己涂黑。"],
+    ["g30","还有一次收尾工作要做","设置了 __gc 的对象要先执行终结器。它需要临时保留，通常等下一轮才释放。",["__gc  →  最后一次使用"]],
+    ["g34","一次要检查多少对象？","增量回收把工作拆成小步，让程序和回收器交替运行。建好状态时先用这个模式。",["程序分配内存","回收器前进一步"]],
+    ["g38","程序又写入了一条引用","程序和回收器交替运行。刚检查完的表 A，还可能被程序改写。",["A.x = B"]],
+    ["g43","为什么需要写屏障？","写屏障是在写入引用时补做的检查。它防止仍被引用的白对象漏掉标记。",["A.x = B"]],
+    ["g47","重新检查 A，还是直接标记 B？","两种补救针对不同对象。表可以重新排队，闭包等对象则让被指向的一方变灰。",["luaC_barrierback_","luaC_barrier_"]],
+    ["g50","哪些工作必须一起收尾？","原子阶段集中复查引用，处理弱表项和等待终结的对象。",["grayagain","弱引用与终结对象"]],
+    ["g53","清扫时，新对象也是白的","用两种白色区分不同轮次。切换当前白色后，新对象就能和上一轮的垃圾分开。",["WHITE0BIT","WHITE1BIT"]],
+    ["g58","每轮都要检查老对象吗？","分代回收按对象年龄安排检查。它利用了一个经验假设，很多对象的寿命很短。",["新对象","全部对象"]],
+    ["g63","什么时候需要一次大回收？","对象的年龄有更细的区分。这里先把它们概括成新生、存活和老对象。",["5.2  实验特性","5.3  移除","5.4  重新引入"]],
+    ["g67","命令行程序选的是哪一种？","新建状态用增量模式。官方命令行程序接着调用 lua_gc，把它切换为分代模式。",["lua_gc(L, LUA_GCGEN);"]],
+  ],
+  capi: [
+    ["a1","C 和 Lua 怎样互相调用？","宿主把 Lua 库链接进来，既能执行脚本，也能把自己的 C 函数提供给脚本。",["return c_add(19, 23)"]],
+    ["a5","双方都能看懂的交接处","虚拟栈是供宿主存取值的一段栈。把值压进去，再用下标读出来。",["lua_pushinteger(L, a + b);","lua_tointeger(L, -1)"]],
+    ["a9","让 Lua 找到 C 函数 c_add","先把 C 函数压栈，再用全局名字 c_add 注册它。加载脚本后，栈上得到主函数。",["lua_pushcfunction(L, c_add);","lua_setglobal(L, \"c_add\");","luaL_loadstring(L,","    \"return c_add(19, 23)\")"]],
+    ["a12","return 1，为什么拿到的是 42？","c_add 先把和压栈。return 后的 1 告诉 Lua 应从栈顶取几个返回值。",["lua_Integer a = luaL_checkinteger(L, 1);","lua_Integer b = luaL_checkinteger(L, 2);","lua_pushinteger(L, a + b);","return 1;"]],
+    ["a17","下标 1 和 −1 分别从哪里数？","C 函数只看到自己的栈段。正数从第一个参数开始，负数从当前栈顶倒数。",["L->top.p - (L->ci->func.p + 1)"]],
+    ["a21","标准库怎样读 Lua 的值？","库函数同样通过 C API 读参数、写结果。它不需要认识内部值格的布局。",["lua_Integer a = luaL_checkinteger(L, 1);","lua_Integer b = luaL_checkinteger(L, 2);","lua_pushinteger(L, a + b);","return 1;"]],
+    ["a25","第二次 require 去哪里找模块？","宿主决定加载哪些库。require 先查已经加载过的模块，命中时直接取出。",["lua_getfield(L, 2, name);","if (lua_toboolean(L, -1))","  return 1;"]],
+    ["a29","回到命令行程序的 main","main 建立状态，用保护调用进入 pmain。脚本运行完，宿主再负责关闭状态。",["lua_State *L = luaL_newstate();","status = lua_pcall(L, 2, 1, 0);","lua_close(L);"]],
+  ],
+  versions: [
+    ["h1","同一份源码，结果总一样吗？","计数器的四行输出保持不变，换一个例子，数字类型和表的长度都可能不同。",["\"10\" + 1","#u"]],
+    ["h5","同一行加法，指令写法变了","旧版从栈顶取值。换成寄存器式以后，加法指令直接带上位置编号。",["4.0.1    ADD","5.0.3    ADD 0 1 2"]],
+    ["h9","全局名字和数字的表示也在变","5.2 开始用 _ENV 访问全局变量。5.3 把数字分成整数和浮点数。",["print  →  _ENV.print","3 与 3.0  ·  数值相等，存法不同"]],
+    ["h13","源码能跑，字节码也能通用吗？","预编译文件已经写下了那一代的指令。跨版本加载时，解释器会检查格式。",["5.4.9    编译保存","5.5.1    拒绝加载"]],
+  ],
+  recap: [
+    ["w1","再走一遍，这次知道该看哪里了","还是开场的 28 行。沿着同一张计数表，追踪四行输出从哪里来。"],
+    ["w4","宿主先准备运行环境","命令行程序建立解释器，再调用 pmain。此时计数器的代码还没有运行。"],
+    ["w7","从字节流里读出第一个词","local 是保留字。扫描器通过字符串对象上的 extra 编号辨认它。"],
+    ["w11","相同的短字符串只留一份","value 是字符串键。再读到它时，复用同一个对象。"],
+    ["w13","不同的函数，分别编译","函数原型保留指令和上值的来源。内层计数函数稍后要找到外层的 state。"],
+    ["w17","加载结束，程序还没有执行","整个脚本就是主函数。lua_load 把全局表放进主函数的 _ENV 上值。"],
+    ["w21","从主函数走进 make_counter","第 10 行把 40 传给 start。它在新调用帧里占第 0 格。"],
+    ["w25","数字 40 放在哪里？","这一张表只有一个字符串键 value，所以 40 存在哈希部分。"],
+    ["w29","离开工厂，留住的是同一张表","关闭上值把引用搬进 UpVal。表没有被复制，内外两处仍能访问它。"],
+    ["w32","表里没有 label，为什么能读到？","元表里的 __index 函数专门回答这个键。缺失时再调用它。"],
+    ["w36","先拿到标签，再调用计数器","缺键查找得到字符串 counter。随后读取的才是表中真实存在的 value。"],
+    ["w40","同一张表，连续更新两次","ADD 算出新值，SETTABUP 写回表。第二次调用读到的已经是 42。"],
+    ["w45","暂停时，计数器仍是 45","协程有自己的栈。它先执行 yield，把当前值交出去，后面的加一还没运行。"],
+    ["w49","C 的控制流跳回，Lua 的现场留下","yield 没有结束协程。suspended 表示可以从这里继续。"],
+    ["w52","第二次唤醒，这次会走到 return","从 yield 之后继续。next_value(1) 把同一个计数器从 45 加到 46。"],
+    ["w56","被保护的这次调用失败了","error 交出错误字符串，pcall 接住它。false 表示被调用的函数失败。"],
+    ["w60","四行输出都在这里了","最后一行核对计数结果和调用状态。执行完毕后，宿主关闭解释器。"],
+  ],
+  end: [
+    ["z1","一个机制，可以解决几件事？","短字符串驻留之后，既能用地址判断相等，也能从对象里直接读出保留字编号。",["相等比较  →  指针","识别保留字  →  extra"]],
+    ["z5","回跳和表，也各有几种用途","错误处理和协程借用同一条回跳路径。不同的数据组织方式又都可以建立在表上。",["error  →  pcall","yield  →  resume"]],
+    ["z7","先处理常见情况，再留一条后路","两个整数可以直接相加。例子中的字符串加法要借助字符串库。",["local s, n = \"10\", 1","local r = s + n"]],
+    ["z10","稳定的结果，可以有不同的实现","五个版本都能运行同一份计数器源码。内部的数据布局和指令却发生了变化。",["5.1.5  →  5.5.1"]],
+    ["z13","数据怎样描述，语义怎样扩展？","表提供存放数据的方式。给它配上元表，同一个操作就可以有不同的含义。",["local t = {value = 40}","setmetatable(t, mt)"]],
+    ["z16","小巧的实现，完整的解释器","宿主负责何时运行脚本。解释器负责读入、编译、执行和管理内存。",["34 个 C 文件","27 个头文件","合计 32 202 行"]],
+    ["z19","简洁是让同一件东西多做几件事","沿着值格、指令和调用帧，可以追到一段程序执行时的每一步。",["标签值     表","解释循环   栈","跳转点     虚拟栈"]],
+    ["z24","如果自己读源码，从哪里开始？","先找程序入口 main，再跟到解释循环。遇到不明白的指令，用 luac 对照。",["$ luac -l counter.lua"]],
+    ["z27","每个解释器都得回答三个问题","读源码时，把问题落到具体对象上。一个值、一条指令、一张不再使用的表。",["lobject.h    值","lvm.c        执行","lgc.c        回收"]],
+    ["z30","月亮绕着行星，Lua 在宿主里运行","命令行程序 lua 也是一个宿主。它加载脚本，再调用编译好的函数。"],
+    ["z33","下一次运行，还是这四行","计数器、协程和保护调用，这一次可以从每行输出找到它走过的路。"],
+  ],
+};
+
+// 讲解和机制图分开计时。读者在看动画的过程中随时能回到同一行解释。
+function readingGuide(root, scene) {
+  const list = READING[scene.id];
+  const guides = list.map(([id, title, note, excerpt = []], i) => {
+    const a = T(id), b = i + 1 < list.length ? T(list[i + 1][0]) : scene.end;
+    const box = h('div', 'abs guide', root);
+    box.dataset.read = id;
+    box.dataset.readEnd = b;
+    box.dataset.title = title;
+    box.dataset.excerpt = JSON.stringify(excerpt);
+    h('div', 'lesson-note', box, esc(note));
+    return { box, a, b };
+  });
+  F(t => {
+    if (t < scene.start || t > scene.end + 0.5) return;
+    for (const {box, a, b} of guides) {
+      const k = clamp(Math.min((t - a + 0.13) / 0.43, (b - 0.13 - t) / 0.38));
+      const display = k > 0 ? '' : 'none';
+      if (box.style.display !== display) box.style.display = display;
+      if (k > 0) box.style.opacity = String(k * k * (3 - 2 * k));
     }
-    const base = isCode ? 40 : 49;
-    body.style.fontSize = base + 'px';
-    const widest = Math.max(...rows.map((r) => {
-      const range = document.createRange(); range.selectNodeContents(r);
-      return range.getBoundingClientRect().width;
-    }));
-    const maxW = isCode ? 786 : 842;
-    const size = Math.min(base, Math.floor(base * maxW / Math.max(1, widest)), Math.floor((isCode ? 236 : 264) / (rows.length * 1.56)));
-    body.style.fontSize = Math.max(28, size) + 'px';
-    return { el, body, label, rows, washes };
-  }
-  // 实验回显按实际字段排版。错误字符串是末列，不参与后续字段的缩进计算。
-  const outputs = DATA.counter.out.map((s) => s.split('\t'));
-  const widths = [];
-  for (const row of outputs) row.slice(0, -1).forEach((v, i) => { widths[i] = Math.max(widths[i] || 0, v.length + 2); });
-  const output = (i) => outputs[i].map((v, j, row) => j === row.length - 1 ? v : v.padEnd(widths[j])).join('');
-  function result(host, i) {
-    const row = h('div', 'out', host);
-    h('span', 'v', row, esc(output(i)));
-    return row;
-  }
-
-  // 动态剖面。图中的数据格、表项和指针与上方示例共享数字和位置。
-  const cells = (labels, values, focus = [], weights = []) => (host) => {
-    const gap = labels.length <= 5 ? 18 : 10, room = 838 - gap * (labels.length - 1);
-    const ratios = labels.map((_, i) => weights[i] || 1), sum = ratios.reduce((a,b) => a + b, 0);
-    let x = 0;
-    const blocks = labels.map((label, i) => {
-      const w = Math.floor(room * ratios[i] / sum);
-      const slot = slab3d(host, { x, y: 44, w, h: 80, d: 10, theme: 'sheet', text: values[i], size: 34 });
-      fit(slot.v, w - 12, 28);
-      const name = text(host, x, 0, label, 'figure-label', 28);
-      css(name, { width: w + 'px', textAlign: 'center' }); fit(name, w - 3);
-      x += w + gap;
-      return slot;
-    });
-    return (t, times) => {
-      blocks.forEach((b, i) => {
-        const v = emphasis(t, times, focus, i);
-        b.box.frontEl.setAttribute('fill', color([246,247,252], [187,197,255], v));
-      });
-    };
-  };
-  const color = (a, b, u) => 'rgb(' + a.map((v, i) => Math.round(lerp(v, b[i], u))).join(',') + ')';
-  const emphasis = (t, times, focus, i) => {
-    let level = 0;
-    for (let n = 0; n < times.length - 1; n++) {
-      const item = focus.length ? focus[n] : n;
-      if (item === i || (Array.isArray(item) && item.includes(i)))
-        level = Math.max(level, fade(t, times[n], 0.65) * (1 - fade(t, times[n+1], 0.65)));
-    }
-    return level;
-  };
-  // 一列可连读的状态。输入、动作和结果在同一水平线上。
-  // 解说移到下一步时，已得到的结果保留，只把这一行的淡紫色收回。
-  function trace(parent, name, steps, times, kind) {
-    const track = h('div', 'abs trace ' + kind, parent);
-    const caption = h('div', 'trace-title', track, esc(name));
-    const n = steps.length, pitch = Math.min(185, Math.floor(608 / n));
-    const ht = pitch - (kind === 'stack' ? 10 : 4);
-    const start = 60 + (608 - pitch * n) / 2;
-    caption.style.top = (start - 60) + 'px';
-    const axisTop = start + ht / 2;
-    box(track, 13, axisTop, 3, pitch * (n - 1), 'spine');
-    const advance = box(track, 12, axisTop, 5, 0, 'advance');
-    const dot = box(track, 2, axisTop - 12, 25, 25, 'indicator');
-    const nodes = steps.map(([cue, a, b], i) => {
-      const row = h('div', 'trace-row', track); px(row, 44, start + i * pitch, 706, ht);
-      h('div', 'hair', row);
-      const ink = h('div', 'ink', row);
-      const pin = h('div', 'pin', row); pin.style.top = (ht / 2 - 9) + 'px';
-      const stacked = kind === 'trace-lines';
-      const field = (value, x, y, w, cls, size) => {
-        const mono = /^[\x20-\x7e]+$/.test(value);
-        const item = text(row, x, 0, value, cls + (mono ? ' literal' : ''), size);
-        fit(item, w);
-        item.style.top = (y - item.offsetHeight / 2) + 'px';
-        return item;
-      };
-      const half = ht / 2;
-      let value, arrow;
-      if (stacked) {
-        field(a, 26, half - 27, 650, 'arg', 31);
-        value = field(b, 26, half + 22, 650, 'val', 43);
-      } else {
-        field(a, 24, half, 256, 'arg', 37);
-        arrow = field(kind === 'stack' ? '│' : '→', 296, half, 48, 'flow', kind === 'stack' ? 30 : 43);
-        value = field(b, 367, half, 317, 'val', 39);
-      }
-      // 句尾短时，先把最后一对条件和结果排好，旁白到达时再移入指针。
-      // 留出一次眼跳和读完整对文字的时间，不在最后半秒才揭开答案。
-      const visible = Math.max(3.9, 2.1 + 0.26 * Math.max(...[a,b].map((v) =>
-        (v.match(/[一-龥]|[A-Za-z_]+|\d+/g) || []).length)));
-      const reveal = Math.min(times[i] + Math.min(1.15, (times[i+1]-times[i])*0.12), times[n] - visible);
-      return { row, value, ink, arrow, pin, reveal };
-    });
-    return (t) => {
-      let level = 0;
-      nodes.forEach(({ row, value, ink, arrow, pin, reveal }, i) => {
-        const a = times[i], b = times[i + 1], d = b - a;
-        // 左边条件和箭头先到，答案随后出现。不会反复亮灭。
-        const begin = i ? Math.min(a - 0.45, reveal - 0.54) : a;
-        alpha(row, fade(t, begin, 0.68));
-        alpha(pin, fade(t, begin, 0.7));
-        alpha(value, fade(t, reveal, 0.65));
-        if (arrow) alpha(arrow, fade(t, begin + 0.25, 0.78));
-        const settle = Math.min(0.78, d * 0.12);
-        scale(ink, p(t, a, b - settle));
-        alpha(ink, 1 - 0.91 * fade(t, b - settle, settle + 0.65));
-        if (i) level += fade(t, a - 0.48, 1);
-      });
-      advance.style.height = (level * pitch).toFixed(2) + 'px';
-      dot.style.transform = 'translateY(' + (level * pitch).toFixed(2) + 'px)';
-    };
-  }
-
-  // 数据按句号起算。相邻段落共用的源代码、剖面图不退场。
-  // 每一步是 [句号, 读到的对象, 产生的结果, 对应摘录行（从 1 数起）]。
-  function lesson(world, scene, pages) {
-    const units = pages.map((item, i) => {
-      const [file, title, note, material, label, steps, diagram, gloss, kind = 'trace-lines'] = item;
-      const times = steps.map((step) => when(step[0]));
-      const begin = times[0], end = i + 1 < pages.length ? when(pages[i + 1][5][0][0]) : scene.end + 0.2;
-      if (times.some((v, j) => !Number.isFinite(v) || v >= (times[j + 1] || end))) throw Error('读序不连续 ' + steps[0][0]);
-      times.push(end);
-      hudFile(begin - 0.18, file);
-      const panel = h('div', 'lesson', world);
-      panel.dataset.read = steps[0][0];
-      panel.dataset.readEnd = end;
-      const { el, hint } = head(panel, title, note, gloss);
-      const right = trace(panel, label, steps, times, kind);
-      const reference = material ? excerpt(panel, material) : null;
-      const drawing = diagram && h('div', 'abs drawing', panel);
-      const update = diagram && diagram(drawing);
-      // 音效跟着动作，不给每个词、每根线、每个数字配声。
-      sfx('pop', begin + 0.22, { g: 0.22, p: -0.22 });
-      steps.forEach((row, k) => {
-        const d = times[k + 1] - times[k];
-        sfx(k === steps.length - 1 ? 'blip' : 'tick', times[k] + Math.min(1.2, d * 0.17) + 0.2, { g: k ? 0.2 : 0.16, p: 0.3 });
-      });
-      const focus = steps.map((v) => Array.isArray(v[3]) ? v[3].map((n) => n - 1) : (v[3] || 0) - 1);
-      const entering = i ? begin - 0.45 : begin - 0.8;
-      const finish = i + 1 === pages.length ? end + 1 : end;
-      const sameBefore = i && pages[i - 1][3] === material;
-      const sameAfter = pages[i + 1] && pages[i + 1][3] === material;
-      const keepFigure = i && pages[i - 1][6] === diagram;
-      const passFigure = pages[i + 1] && pages[i + 1][6] === diagram;
-      // 上一段的推演留到新题目和代码就位。避免全屏各层同步退成白纸。
-      const track = panel.querySelector('.trace');
-      return { panel, entering, finish: finish + 0.86, show(t) {
-        const opacity = (a) => fade(t, entering + a, 0.54) * (1 - fade(t, finish - 0.92 + a, 0.46));
-        alpha(el, opacity(0));
-        // 解释至少留到本句说完。换标题、换解释、换结果错开，避免整屏一齐闪白。
-        alpha(hint, fade(t, begin - 0.04, 0.52) * (1 - fade(t, finish - 0.43, 0.39)));
-        if (reference) {
-          const first = sameBefore ? begin - 0.45 : entering + 0.28;
-          // 换页时文字不交叠。共用摘录在同一帧交接。
-          const a = sameBefore ? +(t >= first) : fade(t, first, 0.5);
-          const b = sameAfter ? +(t < end - 0.45) : 1 - fade(t, finish - 0.66, 0.46);
-          alpha(reference.el, a * b);
-          reference.washes.forEach((w, k) => alpha(w, emphasis(t, times, focus, k)));
-        }
-        if (drawing) {
-          const a = keepFigure ? +(t >= begin - 0.45) : fade(t, entering + 0.22);
-          const b = passFigure ? +(t < end - 0.45) : 1 - fade(t, finish - 0.7, 0.48);
-          alpha(drawing, a * b);
-          if (update) update(t, times);
-        }
-        right(t);
-        alpha(track, fade(t, i ? begin + 0.83 : entering + 0.12, 0.55) * (1 - fade(t, finish + 0.26, 0.55)));
-      }};
-    });
-    units.forEach(({panel}) => { panel.style.display = 'none'; });
-    F((t) => {
-      for (const u of units) {
-        const shown = t >= u.entering && t < u.finish;
-        const display = shown ? '' : 'none';
-        if (u.panel.style.display !== display) u.panel.style.display = display;
-        if (shown) u.show(t);
-      }
-    });
-  }
-  // 沿对象之间的实际路径移动，已走过的连线保留。对象本体与寄存器格分开画。
-  function route(labels, objects = [], focus = []) {
-    return (host) => {
-      const n = labels.length, pitch = 852 / n, w = pitch - 58, y = 76;
-      const sv = svg('svg', { width:852, height:158, class:'abs' }, host);
-      const pointers = [];
-      const shapes = labels.map((v, i) => {
-        const x = pitch * (i + 0.5), circle = objects.includes(i);
-        if (i) {
-          const from = x - pitch + w / 2 + 6, to = x - w / 2 - 8;
-          const d = 'M'+from+' 76 H'+to+' m-11 -8 l11 8 -11 8';
-          svg('path', { d, fill:'none', stroke:'#B5BDDB', 'stroke-width':3 }, sv);
-          const path = svg('path', { d, fill:'none', stroke:NAVY, 'stroke-width':4 }, sv);
-          const length = path.getTotalLength();
-          path.style.strokeDasharray = String(length);
-          pointers.push({path,length});
-        }
-        const item = circle
-          ? svg('ellipse', { cx:x, cy:y, rx:w/2, ry:58, fill:PAGE, stroke:NAVY, 'stroke-width':2.5 }, sv)
-          : obox(sv, x - w/2, 36, w, 80, 10, 'sheet').frontEl;
-        const tag = text(host, x - w/2, 54, v, 'figure-text', 34);
-        tag.style.width = w + 'px'; fit(tag, w - 12);
-        return item;
-      });
-      return (t,times) => {
-        // 随数据传递顺序描出一次路径，走过的连线不再闪灭。
-        pointers.forEach(({path,length},i) => {
-          const enter = times[Math.min(i+1,times.length-2)];
-          path.style.strokeDashoffset = (length*(1-fade(t,enter-0.92,1.5))).toFixed(2);
-        });
-        shapes.forEach((e,i) => {
-          e.setAttribute('fill', color([246,247,252], [174,184,255], emphasis(t,times,focus,i)));
-        });
-      };
-    };
-  }
-
-  // 原地写入。旧值退出后新值才可见，固定的下标和格子不会随文字重排。
-  function bank(labels, initial, changes) {
-    return (parent) => {
-      const base = cells(labels, initial, labels.map(() => -1))(parent);
-      const boxes = [...parent.querySelectorAll('.slab3d')];
-      const plan = boxes.map((block,i) => {
-        const writes = changes.filter(([,slot]) => slot === i);
-        const v = block.querySelector('.v');
-        return { block, writes, v, initial: initial[i] };
-      });
-      return (t,times) => {
-        base(t,times);
-        for (const {block, writes, v, initial} of plan) {
-          let value = initial, a = 1, active = 0;
-          for (const [at, , next] of writes) {
-            const elapsed = t - when(at);
-            if (elapsed >= 0) value = next;
-            a = Math.min(a, smooth(clamp(Math.abs(elapsed) / 0.27)));
-            active = Math.max(active, fade(elapsed, -0.35, 0.5) * (1 - fade(elapsed, 2.35, 0.9)));
-          }
-          if (v.textContent !== String(value)) v.textContent = value;
-          alpha(v,a);
-          block.querySelector('svg polygon:last-child').setAttribute('fill',color([246,247,252],[181,193,255],active));
-        }
-      };
-    };
-  }
-  // 一段里的局部编号沿用旁白序号。控件保留原时间线，首段、末段和跨段的停留可直接检查。
-  function teach(world, s, prefix, pages) {
-    const at = (k) => typeof k === 'number' ? prefix + k : k;
-    for (const page of pages) for (const step of page[5]) step[0] = at(step[0]);
-    lesson(world, s, pages);
-  }
-  return { p, smooth, fade, alpha, scale, box, text, fit, paper, lua, source, sample, math, head, excerpt, output, result, cells, bank, route, color, emphasis, trace, lesson, teach };
-})();
+  });
+}

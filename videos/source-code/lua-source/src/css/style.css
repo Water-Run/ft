@@ -1,4 +1,11 @@
-/* Lua 蓝、白纸和淡紫提示。阅读区与状态推演的样式见 reading.css。 */
+/* 本片的视觉系统（取自 lua.org 的 lua.css 与标志程序，research/FACTS.md P03、P04，r4 审美升级版）。
+   --navy  #000080  Lua 一侧：Lua 源码、Lua 的值、Lua 函数、堆对象、标题、斜二测深蓝面
+   --ink   #000000  C 一侧：C 源码、C 栈、宿主
+   --hl    #CBCBFF  lua.org 淡紫选区：代码行高亮主带（配 10px 深蓝左轨与深蓝反白行号，保留高对比度词法着色）
+   --red   #FF0000  只表示控制流（pc、跳转、抛出）；只用于线条与 56px 以上的字
+   --rule  #CCCCCC  边框；--orbit #808080 标志环绕线灰，只表示「循环」
+   图形语言：方格 / 斜二测体块 = 值格或结构；圆盘 = 堆对象；蓝线 = 指针；灰虚线 = 循环；红线 = 控制流。
+   字号：正文 38px 起，注解 28px 起；全片平涂（flat: true），无阴影、无渐变、无模糊。 */
 :root {
   --page: #FFFFFF; --sheet: #F6F7FC; --navy: #000080; --navy-top: #3B3BA0; --navy-side: #000058;
   --ink: #000000; --hl: #D0D0FF; --hl-code: #AEB4FF; --hl-soft: #E8E9FF; --red: #FF0000;
@@ -79,11 +86,83 @@ svg.mark { flex: none; display: block; }
 .term .out .v, .term .cmd .v { position: relative; }
 .term .small { font-size: 30px; }
 
+/* ── 值格、堆对象、高亮条、读入线 ── */
+/* 非代码元素（值格、芯片、卡片、终端行）：实心深蓝底 + 反白字 + 白底边读入线 */
+.bar { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--navy); opacity: 0; overflow: hidden; }
+.hlon:not(.row) span { color: var(--page) !important; }
+.hlon:not(.row):not(:has(> *)) { color: var(--page) !important; }
+.hlon:not(.row) .cm { color: #B8B8E0 !important; }
+.hlon:not(.row) .cell:not(.hlon) .v, .hlon:not(.row) .disc:not(.hlon) .v { color: inherit !important; }
+.disc > .bar { border-radius: 50%; }
+
+/* 代码行高亮（严格限定于 .code）：回归 lua.org 淡紫选区 + 10px 实心深蓝左轨 + 深蓝反白行号徽标，词法着色保持深色清晰可读 */
+.code .row > .bar, .code > .bar { background: var(--hl-code); border-left: 10px solid var(--navy); box-sizing: border-box; }
+.code .row.hlon > .ln:not(:empty) { background: var(--navy); color: var(--page) !important; font-weight: 700; }
+.code .row.hlon .tx .kw { color: var(--navy) !important; }
+.code .row.hlon .tx .ty { color: #0E2460 !important; }
+.code .row.hlon .tx .bi { color: #18165C !important; }
+.code .row.hlon .tx .st { color: #063B3B !important; }
+.code .row.hlon .tx .num { color: #401052 !important; }
+.code .row.hlon .tx .cm { color: #2E3344 !important; }
+
+.cell { position: absolute; border: 2px solid var(--ink); background: var(--page); display: flex; align-items: center; justify-content: center;
+  font: 500 32px/1 "Mono", "Sans SC"; color: var(--navy); white-space: pre; box-sizing: border-box; }
+.cell .v, .disc .v, .abs > .v { position: relative; }
+.vplate:empty { background-color: transparent !important; }
+.cell.empty { border-color: var(--rule); color: var(--dim); }
+.cell.c { color: var(--ink); }
+.cell.solid { background: var(--navy); color: var(--page); border-color: var(--navy); }
+.slotno { position: absolute; font: 400 28px/1.2 "Mono", "Sans SC"; color: var(--dim); }
+.disc { position: absolute; border-radius: 50%; background: var(--navy); color: var(--page); display: flex; align-items: center; justify-content: center;
+  font: 500 30px/1.15 "Inter", "Sans SC"; text-align: center; white-space: normal; }
+.disc.c { background: var(--ink); }
+.disc.hollow { background: var(--page); color: var(--navy); border: 3px solid var(--navy); }
+
+/* ── 注解、标签、框 ── */
+.gloss { font: 400 28px/1.4 "Inter", "Sans SC"; color: var(--dim); background: var(--sheet); border-left: 4px solid var(--navy); padding: 4px 14px 4px 16px; white-space: normal; box-sizing: border-box; }
+.gloss b { color: var(--navy); font-weight: 700; }
+.lab { font: 500 28px/1.2 "Mono", "Sans SC"; color: var(--dim); white-space: pre; }
+.lab.navy { color: var(--navy); }
+.lab.ink { color: var(--ink); }
+.frame { position: absolute; border: 2px solid var(--ink); box-sizing: border-box; }
+.frame.soft { border-color: var(--rule); }
+.frame.navy { border-color: var(--navy); }
+.frame .cap { position: absolute; left: 14px; top: -17px; padding: 0 10px; background: var(--page); font: 500 28px/1.2 "Mono", "Sans SC"; color: var(--ink); }
+.frame.navy .cap { color: var(--navy); }
+.frame .head { position: absolute; left: 0; top: 0; right: 0; height: 64px; box-sizing: border-box; padding: 0 24px;
+  background: var(--ink); color: var(--page); font: 500 32px/64px "Mono", "Sans SC"; white-space: nowrap; }
+.frame.navy .head { background: var(--navy); }
+.sheet { background: var(--sheet); }
+.tag { font: 500 28px/1.2 "Mono", "Sans SC"; color: var(--navy); }
+
 /* ── 斜二测 3D 块容器（纯 SVG 多边形体块 + 正面居中文字，严格 flat: true） ── */
 .slab3d { position: absolute; }
 .slab3d > svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .slab3d > .v { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
   font: 500 30px/1.15 "Mono", "Sans SC"; text-align: center; white-space: pre; }
+
+/* ── 开场用的小部件：宿主框上的标签、版本号、版本矩阵里的勾选格、文件块 ── */
+.chip { position: absolute; border: 2px solid var(--ink); background: var(--page); padding: 6px 22px; font: 500 32px/1.2 "Inter", "Sans SC"; color: var(--ink); }
+.vtag { position: absolute; width: 96px; height: 44px; border: 2px solid var(--rule); background: var(--page); color: var(--dim); font: 500 28px/40px "Mono", "Sans SC"; text-align: center; }
+.tick { position: absolute; width: 26px; height: 26px; border: 2px solid var(--rule); background: var(--page); display: flex; align-items: center; justify-content: center; font: 700 20px/1 "Inter", "Sans SC"; color: var(--page); }
+.blk { position: absolute; width: 40px; height: 22px; background: var(--ink); }
+.blk.h { background: var(--page); border: 2px solid var(--ink); }
+
+/* ── 内存条、位格、细线、括线 ── */
+.cell.c { border-color: var(--ink); }
+.cell.nav { border-color: var(--navy); }
+.cell.pad { border-style: dashed; }
+.bit { position: absolute; width: 72px; height: 72px; border: 2px solid var(--ink); background: var(--page); display: flex; align-items: center; justify-content: center;
+  font: 500 34px/1 "Mono", "Sans SC"; color: var(--ink); }
+.bit.on { background: var(--ink); color: var(--page); }
+.rule { position: absolute; height: 3px; background: var(--ink); }
+.rule.navy { background: var(--navy); }
+.rule.gray { background: var(--rule); }
+.rule.orbit { background: var(--orbit); }
+.rule.red { background: var(--red); }
+.brk { position: absolute; font: 400 28px/1.2 "Inter", "Sans SC"; color: var(--dim); text-align: center; white-space: nowrap; }
+.brk.navy { color: var(--navy); }
+.brk.ink { color: var(--ink); }
 
 /* ── 字幕 ── */
 #caption { bottom: 42px; height: 66px; z-index: 50; }
