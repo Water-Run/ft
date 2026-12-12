@@ -13,7 +13,7 @@ Carbon Design（IBM Carbon Design System）。取证日期 2026-12-06（北京�
 | Chrome | 158 | 同上 |
 | Python | 3.14（仓库 `.venv`） | 同上 |
 | ffmpeg | `assets/ffmpeg/bin` | 同上 |
-| 语音合成 | MiniMax speech-2.8-hd | 审片页候选试听 |
+| 语音合成 | MiniMax speech-2.8-hd | 中文旁白与候选试听 |
 | 原始材料 | 官方页面正文、GitHub API 返回、令牌文件 | 2026-12-06 抓取，存 `research/_src/web/` 与 `research/_src/tokens/` |
 
 ## 出处清单
@@ -69,15 +69,32 @@ Carbon Design（IBM Carbon Design System）。取证日期 2026-12-06（北京�
 
 字体文件由 `tools/fetch_fonts.py` 下载并校验（SHA-256 写在脚本里）：IBM Plex Sans Light / Regular / SemiBold（Version 3.005）、IBM Plex Sans SC Light / Regular / SemiBold（Version 1.000）、IBM Plex Mono Regular（Version 2.004）；许可 SIL OFL 1.1，许可文本 SHA-256 `7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da`。
 
-## 对象与解释路径
+## 第 3 稿的证据与边界
 
-Carbon 是 IBM 的开源设计系统，建立在 IBM 设计语言之上。设计语言是品牌的视觉表达（色彩、字号阶梯、网格）；Carbon 把它写成代码：色彩、字体、间距各有一类令牌，构件（按钮、输入框、表格等）用令牌取值，四套主题（White、Gray 10、Gray 90、Gray 100）给同一批令牌不同的值。
+2026-12-12 重做。下表的句号对应 [第 3 稿](../review/script.zh.715bbc77c55bfecc899a489447a78fedeac36ea89f933993e9ab165bac76d52a.md)。采用 12 月 6 日留存的 v11.122.1 令牌和站点文档，展示的两个主题是 White 和 Gray 100。下方旧稿表保留原取证定位，旧句号不再对应现稿。首次提交的内容与间距的表述以本轮复核为准。
 
-本片的解释路径：先看来历（设计语言 → 2015 年首次提交 → Plex 开源 → 第 10、11 版 → 简体中文版），再看思路（设计语言定方向、Carbon 写成代码；固定与流动并存），然后依次看三样固定规则——网格（8px 基本单位，视频画幅 30px 一档、8 栏）、字体（IBM Plex 与 17 级字号阶梯）、色彩（按角色命名的令牌与四套主题）——最后看构件怎样拼成界面，并回到开头的按钮。
+| 句号或画面 | 陈述 | 出处、定位与使用边界 | 核查状态 |
+|---|---|---|---|
+| o1–o7 | 标题字色固定为 `#161616` 时与 Gray 100 底色重合，改为纯白又与 White 重合。选区给文字和底面另赋色，字仍在 | [实验 04](lab/04_report.js) 独立解引用 S30 与 S31，见[回显](lab/out_04_report.json)的 samples。固定颜色是故意构造的反例，周报、选区和开关均为本片示意，不声称 Carbon 有此故障 | 2026-12-12 实测 |
+| o8–o9、b5–b9 | IBM 的设计团队想共用一套系统。IBM 设计语言包括颜色、字号、网格。Carbon 是 IBM 的开源设计系统，把这些规则落实为代码 | S3 FAQ 原因段，S1 首段，S2 Designing overview 关于 design language 和 tokens 的两段 | 2026-12-12 复核留存 |
+| a1–a6 | 令牌以角色命名。这里讨论颜色，主题为名字赋值。示例把字面量换成 `$text-primary` | S10 Tokens，S11 主要文字，S12 主题和角色对照。代码画面为属性片段，假定已引入令牌 | 2026-12-12 复核 |
+| a7–a11、b1–b4 | White 的主要文字、三级按钮令牌分别为 `#161616`、`#0F62FE`，Gray 100 分别为 `#F4F4F4`、`#FFFFFF`。二者从同一主题独立查值 | S30，S31，实验 04。描边按钮是本片按 `$button-tertiary` 重绘的三级按钮示意，不推广到所有按钮。分工是对 S12 复用机制的演示 | 2026-12-12 实测 |
+| b10–b11 | 首次提交 3abb05a 在 2015-06-10，只添加了两行 README，首行标题为 pattern-library | S24 的 parents 为空，files 只有 README.md，stats.additions 为 2，patch 首行是标题。实验 04 验证，画面只摘首行。不能由此声称首次提交了实现代码 | 2026-12-12 复核原始记录 |
+| b12–b13 | v11 于 2022-03-31 进入 Active。内联主题允许深色页眉与浅色正文共存 | S20 的 Begin Active 列，S22 的 Inline theming，S10 中 dark UI Shell Header with a light theme page 一例。初次发布另在 2021 年 | 2026-12-12 复核 |
+| c1–c4 | 在小屏对宽版作等比缩小，字也缩小。以同一格 21 做比例示范 | 宽度来自 S6 的 Breakpoints。大小对比按 320 ÷ 1056 计算，两枚 21 是放大后的相对比较。整页缩小是反例 | 2026-12-12 复算 |
+| c5–c11 | 对分得到 2、4、8、16 栏。Large 起点 1056 px 对应 16 栏，Small 起点 320 px 对应 4 栏 | S5、S6 的 Fluid columns 和 Breakpoints。10 + 6、上下各 4 栏、固定字号是本片的具体选择。重排保留字号，纵向容纳更多行。网格的 8 px 基本单位并不要求所有间距都是 8 的倍数，S13 另有 2、4、12 px | 2026-12-12 复核标准断点表 |
+| d1–d5 | Carbon 采用开源字体 IBM Plex，Plex Sans SC 在 2024 年发布 | S7、S26、S28、S29 和 S33 字体实物。Weekly electricity use 是本片示例标题的英译 | 2026-12-12 复核 |
+| d6–d11 | 选用 heading-04，默认字号 28 px，行高 36 px。按中文建议 95% 取 26.6 px，行高仍为 36 px | S8 的 heading-04，S9 的 Adjusted scale 确有 26.6。28 × 0.95 = 26.6。两种语言均为单行，本例固定行高与外部间距，所以图表位置不变，不能外推到换行时 | 2026-12-12 复算 |
+| e1–e7、图表全片 | 周一至周日依次 18、24、21、36、30、15、12 度。周四最高，比周三多 15 度 | 本片自设教学用例，非实测用电量。实验 04 以同一数组计算峰值下标和相邻差，图、表、强调行、演算、封面图形和音乐动机共用该输入 | 2026-12-12 运行复核 |
+| e8–e10 | 表格和按钮是可复用组件，Carbon 提供现成代码 | S18 的 Button、Data table，S1 的 reusable assets，S19 包清单的 React 和 Web Components。两个名字是代码实现举例 | 2026-12-12 复核 |
+| e11–e15 | 延续与创造并存。相同主题和组件可用于两种阅读顺序 | S4 第二条原则。选择先看趋势或先核对数字是本片对该原则的应用。结尾并列两版各自的首要内容 | 2026-12-12 复核 |
+| 片头、章卡、片尾 | 画面配色、动效曲线、投影层和署名 | S30、S31、S16。等轴分层图取用示例柱高，章卡图案、布局、动作时长是本片创作。人员、模型和许可按 project.json | 2026-12-12 核对数据来源 |
 
-没有弄清的环节：IBM 设计语言首次发布的年份没有找到一手出处，不写入成片；第 10 版「16 栏」只在 v10 站的发布历史表里找到，未在 v11 文档中复核。
+复查时从 S24 取原始 JSON 到 `research/_src/web/gh-first.json`，令牌文件按 `tools/fetch_tokens.py` 获取。先运行 `node research/lab/04_report.js`，再用 `tools/gen_data.py` 重建画面数据。入库的回显已去除个人信息，正常制片可直接用现有 `src/js/data.js`。
 
-## 逐章
+## 前两稿取证索引（历史）
+
+下列句号只适用于前两稿，文案已整体替换。
 
 ### open
 
@@ -94,7 +111,7 @@ Carbon 是 IBM 的开源设计系统，建立在 IBM 设计语言之上。设计
 |---|---|---|---|---|---|
 | a1 | Carbon 的基础是 IBM 设计语言 | S1「Built on the IBM Design Language」 | S23「With the IBM Design Language as its foundation」 | | 2026-12-06 已核 |
 | a2 | IBM 设计语言是 IBM 品牌的视觉表达，包括色彩、字号阶梯和网格 | S2「The IBM Design Language is the visual expression of IBM's brand, including color, type scale, the grid, and more.」 | S1「Carbon represents the digital expression of the IBM brand」 | | 2026-12-06 已核 |
-| a3 | 2015 年 6 月，Carbon 提交了第一行代码 | S24：提交 `3abb05a`，说明「Initial commit」，2015-06-10T16:26:15Z | — | 单一出处（GitHub 提交记录） | 2026-12-06 已核 |
+| a3 | 2015 年 6 月，Carbon 仓库有了首次提交，内容是说明文件 | S24：提交 `3abb05a`，说明「Initial commit」，2015-06-10T16:26:15Z | — | 单一出处（GitHub 提交记录） | 2026-12-06 已核 |
 | a4 | 名字取自碳元素：简单的化合物能构成复杂的结构 | S1「Why the name Carbon? Like the element in nature, Carbon forms complex structures from simpler compounds.」 | — | 单一出处 | 2026-12-06 已核 |
 | a5 | 2017 年，IBM 把自家字体 Plex 开源 | S26：仓库建于 2017-10-03，许可 OFL-1.1；S27：首个发布 v0.4.1 于 2017-11-11 | S7「Carbon uses the open-source typeface IBM Plex」 | | 2026-12-06 已核 |
 | a6 | 2019 年，第 10 版把网格改成 16 栏 | S21 发布历史表「Carbon v10 — 29 Mar 2019 — Updates assets to IDL v2 — Updates grid to 16 columns」；S20：v10 起始 2019-03-29 | GitHub v10.0.0 发布于 2019-03-29（`_src/web/gh-v10.json`） | v10 站 2025-08-19 版 | 2026-12-06 已核 |
@@ -119,7 +136,7 @@ Carbon 是 IBM 的开源设计系统，建立在 IBM 设计语言之上。设计
 |---|---|---|---|---|---|
 | c1–c2 | 2x 网格的核心是不断除以二；2、4、8、16、32、64 栏 | S5「At the core of the 2x Grid concept is the idea of divisions of two… Dividing your space into 2, 4, 8, 16, 32, or 64 columns」 | S6「The core concept of the 2x Grid is to divide or multiply by two」 | | 2026-12-06 已核 |
 | c3 | 产品和网页里，最小的单位是 8 像素 | S5「The 8px mini unit guides everything in both software product and web environments」 | S6「The basic unit of 2x Grid geometry is the 8-pixel square mini unit.」 | | 2026-12-06 已核 |
-| c4 | 间距都取基本单位的倍数 | S5「Use the following multiples of your base unit to construct your layout: 1x, 2x, 3x, 4x, 6x, 8x, 10x, 12x」 | S13 间距阶梯 2–160 px | | 2026-12-06 已核 |
+| c4 | 布局可取基本单位的倍数，间距阶梯另列 | S5「Use the following multiples of your base unit to construct your layout: 1x, 2x, 3x, 4x, 6x, 8x, 10x, 12x」 | S13 间距阶梯 2–160 px | | 2026-12-06 已核 |
 | c5–c8 | 视频画幅：基本单位 7.5 像素，30 像素一档，8 栏 | S5 末段「A unique application of the 2x Grid has been derived for the standard 1920x1080 video format… a fundamental mini unit of 7.5px… at 30px intervals. The 8 column structure pictured below will be sufficient for most layouts.」 | `research/lab/out_01_measure_video_grid.txt`：实测示意图为 8 栏、栏距 240、内容宽 120、上下内边距 60、内容高 960、32 个小格 | 示意图宽 1152 px，读数误差约 ±2 px（1920 画幅） | 2026-12-06 已核 |
 | c9 | 这部片子的画面排在这张网格上 | 本片自述：关键帧与场景按 `src/js/data.js` 的 `grid.video` 排布 | 审片页关键帧截图 | 设计决定，不是外部事实 | 实现时逐帧核对 |
 
@@ -168,7 +185,7 @@ Carbon 是 IBM 的开源设计系统，建立在 IBM 设计语言之上。设计
 | g8–g9 | 到 2026 年 12 月，主版本 11 的次版本号已经到了 122 | S25：最新发布 `v11.122.1`，2026-12-03；S20：Active 版本每两周发布一个次版本 | S21「ships package minor releases every other week」 | 截至 2026-12-03 | 2026-12-06 已核 |
 | g10–g11 | 规则是公开的，任何人都可以使用，也可以参与贡献 | S1「it is made open source for anyone to use and contribute to」「Carbon is open.」 | S19 | | 2026-12-06 已核 |
 
-## 取证中发现、没有进入成片的事实
+## 前两稿的补充资料
 
 - 同一套字号阶梯两种用法：产品界面（productive）从 14 像素起、标题固定；网页（expressive）从 16 像素起、标题随屏幕伸缩（S8、S7）。第 1 稿里有这三句，第 2 稿为控制时长删去。
 - 社区维护的 Angular、Svelte、Vue 包（S19）。第 1 稿有一句，第 2 稿为控制时长删去。
@@ -188,4 +205,4 @@ Carbon 是 IBM 的开源设计系统，建立在 IBM 设计语言之上。设计
 
 ## 复核
 
-未做。成片后按 `docs/guides/acceptance.md` 逐句、逐画面再核一遍。
+重做稿逐句取证见上表。正式片尚待制作，成片后按 `docs/guides/acceptance.md` 逐句、逐画面再核一遍。

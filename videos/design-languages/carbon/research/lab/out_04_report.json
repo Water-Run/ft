@@ -1,0 +1,56 @@
+{
+  "initial": {
+    "date": "2015-06-10",
+    "ref": "3abb05a",
+    "file": "README.md",
+    "lines": 2,
+    "title": "# pattern-library"
+  },
+  "samples": [
+    {
+      "theme": "white",
+      "paper": "#ffffff",
+      "ink": "#161616",
+      "outline": "#0f62fe"
+    },
+    {
+      "theme": "g10",
+      "paper": "#f4f4f4",
+      "ink": "#161616",
+      "outline": "#0f62fe"
+    },
+    {
+      "theme": "g90",
+      "paper": "#262626",
+      "ink": "#f4f4f4",
+      "outline": "#ffffff"
+    },
+    {
+      "theme": "g100",
+      "paper": "#161616",
+      "ink": "#f4f4f4",
+      "outline": "#ffffff"
+    }
+  ],
+  "usage": [
+    18,
+    24,
+    21,
+    36,
+    30,
+    15,
+    12
+  ],
+  "peak": 3,
+  "delta": 15,
+  "cells": {
+    "wide": [
+      10,
+      6
+    ],
+    "narrow": [
+      4,
+      4
+    ]
+  }
+}

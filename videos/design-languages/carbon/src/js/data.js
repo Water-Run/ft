@@ -6,6 +6,62 @@ window.CARBON = {
   "carbon": "v11.122.1",
   "checked": "2026-12-06"
  },
+ "report": {
+  "initial": {
+   "date": "2015-06-10",
+   "ref": "3abb05a",
+   "file": "README.md",
+   "lines": 2,
+   "title": "# pattern-library"
+  },
+  "samples": [
+   {
+    "theme": "white",
+    "paper": "#ffffff",
+    "ink": "#161616",
+    "outline": "#0f62fe"
+   },
+   {
+    "theme": "g10",
+    "paper": "#f4f4f4",
+    "ink": "#161616",
+    "outline": "#0f62fe"
+   },
+   {
+    "theme": "g90",
+    "paper": "#262626",
+    "ink": "#f4f4f4",
+    "outline": "#ffffff"
+   },
+   {
+    "theme": "g100",
+    "paper": "#161616",
+    "ink": "#f4f4f4",
+    "outline": "#ffffff"
+   }
+  ],
+  "usage": [
+   18,
+   24,
+   21,
+   36,
+   30,
+   15,
+   12
+  ],
+  "peak": 3,
+  "delta": 15,
+  "cells": {
+   "wide": [
+    10,
+    6
+   ],
+   "narrow": [
+    4,
+    4
+   ]
+  }
+ },
  "palette": {
   "white": "#ffffff",
   "black": "#000000",
@@ -127,14 +183,16 @@ window.CARBON = {
      "group": null
     },
     "overlay": {
-     "value": "rgba(0, 0, 0, 0.6)",
+     "value": "#000000",
      "ref": null,
-     "group": null
+     "group": null,
+     "opacity": 0.6
     },
     "background-hover": {
-     "value": "rgba(141, 141, 141, 0.12)",
+     "value": "#8d8d8d",
      "ref": null,
-     "group": "Background"
+     "group": "Background",
+     "opacity": 0.12
     },
     "support-error": {
      "value": "#da1e28",
@@ -247,14 +305,16 @@ window.CARBON = {
      "group": null
     },
     "overlay": {
-     "value": "rgba(0, 0, 0, 0.6)",
+     "value": "#000000",
      "ref": null,
-     "group": null
+     "group": null,
+     "opacity": 0.6
     },
     "background-hover": {
-     "value": "rgba(141, 141, 141, 0.12)",
+     "value": "#8d8d8d",
      "ref": null,
-     "group": "Background"
+     "group": "Background",
+     "opacity": 0.12
     },
     "support-error": {
      "value": "#da1e28",
@@ -367,14 +427,16 @@ window.CARBON = {
      "group": null
     },
     "overlay": {
-     "value": "rgba(0, 0, 0, 0.6)",
+     "value": "#000000",
      "ref": null,
-     "group": null
+     "group": null,
+     "opacity": 0.6
     },
     "background-hover": {
-     "value": "rgba(141, 141, 141, 0.16)",
+     "value": "#8d8d8d",
      "ref": null,
-     "group": "Background"
+     "group": "Background",
+     "opacity": 0.16
     },
     "support-error": {
      "value": "#ff8389",
@@ -487,14 +549,16 @@ window.CARBON = {
      "group": null
     },
     "overlay": {
-     "value": "rgba(0, 0, 0, 0.6)",
+     "value": "#000000",
      "ref": null,
-     "group": null
+     "group": null,
+     "opacity": 0.6
     },
     "background-hover": {
-     "value": "rgba(141, 141, 141, 0.16)",
+     "value": "#8d8d8d",
      "ref": null,
-     "group": "Background"
+     "group": "Background",
+     "opacity": 0.16
     },
     "support-error": {
      "value": "#fa4d56",
@@ -531,150 +595,30 @@ window.CARBON = {
  },
  "buttons": {
   "white": {
-   "button-primary": {
-    "value": "#0f62fe",
-    "ref": "blue.60",
-    "group": null
-   },
-   "button-primary-hover": {
-    "value": "#0050e6",
-    "ref": "blue.60Hover",
-    "group": null
-   },
-   "button-primary-active": {
-    "value": "#002d9c",
-    "ref": "blue.80",
-    "group": null
-   },
-   "button-secondary": {
-    "value": "#393939",
-    "ref": "gray.80",
-    "group": null
-   },
-   "button-secondary-hover": {
-    "value": "#474747",
-    "ref": "gray.80Hover",
-    "group": null
-   },
    "button-tertiary": {
     "value": "#0f62fe",
     "ref": "blue.60",
-    "group": null
-   },
-   "button-tertiary-hover": {
-    "value": "#0050e6",
-    "ref": "blue.60Hover",
     "group": null
    }
   },
   "g10": {
-   "button-primary": {
-    "value": "#0f62fe",
-    "ref": "blue.60",
-    "group": null
-   },
-   "button-primary-hover": {
-    "value": "#0050e6",
-    "ref": "blue.60Hover",
-    "group": null
-   },
-   "button-primary-active": {
-    "value": "#002d9c",
-    "ref": "blue.80",
-    "group": null
-   },
-   "button-secondary": {
-    "value": "#393939",
-    "ref": "gray.80",
-    "group": null
-   },
-   "button-secondary-hover": {
-    "value": "#474747",
-    "ref": "gray.80Hover",
-    "group": null
-   },
    "button-tertiary": {
     "value": "#0f62fe",
     "ref": "blue.60",
-    "group": null
-   },
-   "button-tertiary-hover": {
-    "value": "#0050e6",
-    "ref": "blue.60Hover",
     "group": null
    }
   },
   "g90": {
-   "button-primary": {
-    "value": "#0f62fe",
-    "ref": "blue.60",
-    "group": null
-   },
-   "button-primary-hover": {
-    "value": "#0050e6",
-    "ref": "blue.60Hover",
-    "group": null
-   },
-   "button-primary-active": {
-    "value": "#002d9c",
-    "ref": "blue.80",
-    "group": null
-   },
-   "button-secondary": {
-    "value": "#6f6f6f",
-    "ref": "gray.60",
-    "group": null
-   },
-   "button-secondary-hover": {
-    "value": "#5e5e5e",
-    "ref": "gray.60Hover",
-    "group": null
-   },
    "button-tertiary": {
     "value": "#ffffff",
     "ref": "white",
-    "group": null
-   },
-   "button-tertiary-hover": {
-    "value": "#f4f4f4",
-    "ref": "gray.10",
     "group": null
    }
   },
   "g100": {
-   "button-primary": {
-    "value": "#0f62fe",
-    "ref": "blue.60",
-    "group": null
-   },
-   "button-primary-hover": {
-    "value": "#0050e6",
-    "ref": "blue.60Hover",
-    "group": null
-   },
-   "button-primary-active": {
-    "value": "#002d9c",
-    "ref": "blue.80",
-    "group": null
-   },
-   "button-secondary": {
-    "value": "#6f6f6f",
-    "ref": "gray.60",
-    "group": null
-   },
-   "button-secondary-hover": {
-    "value": "#5e5e5e",
-    "ref": "gray.60Hover",
-    "group": null
-   },
    "button-tertiary": {
     "value": "#ffffff",
     "ref": "white",
-    "group": null
-   },
-   "button-tertiary-hover": {
-    "value": "#f4f4f4",
-    "ref": "gray.10",
     "group": null
    }
   }
