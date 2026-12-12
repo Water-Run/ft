@@ -58,11 +58,11 @@
 | [磁带、磁盘和软盘：利用磁力存储的机械年代](storage-media/magnetic/) | [存储介质](storage-media/README.md) | 审稿 | 本轮交审稿 review/script.zh.a57f82aa562ea15f139a2c19a2ee8f379941a3e0524cab16cb9206a88cc5db7a.md（200 句旁白，预估 953.8 秒）已按策划者 2026-12-07 的要求改写（加入磁鼓与磁芯存储器、叙事按年代推进），主会话复核后重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺 | 待同步 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4 |
 | [旋转的光盘年代](storage-media/optical/) | [存储介质](storage-media/README.md) | 审稿 | 本轮交审稿 review/script.zh.19f0ac1f7b4f4cbfc4f73e060cb2f4bf9081252d7d559c45c4408d3068283cdf.md（123 句旁白，预估 537.4 秒）已按策划者 2026-12-07 的要求改写（开场加入 LaserDisc 与「CD 接替磁带」、叙事按年代推进），主会话复核后重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺 | 待同步 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4 |
 | [手里的量子力学：闪存的一统天下](storage-media/flash/) | [存储介质](storage-media/README.md) | 审稿 | 本轮交审稿 review/script.zh.b777e82c81226f3548a5237142eefef02ac79d5e676c6b89b71fb4fc6bb46ff0.md（230 句旁白，预估 961.8 秒）已按策划者 2026-12-07 的要求改写（提及手机里的闪存、补软盘与光盘分发软件的历史、叙事按年代推进），主会话复核后重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺 | 待同步 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4 |
-| [AMD Yes!——Ryzen，AMD 的锐龙年代](silicon-history/amd-ryzen/) | [电子发展史](silicon-history/README.md) | 审稿 | 三期联审。等 WaterRun 明确确认本期中文稿后录制全文。 | 待同步 | GPT-6.3-Astra |
 | [120 秒搞懂 PHP 是如何呈现出一个网站的](in-seconds/php/) | [XX 秒速通](in-seconds/README.md) | 预览迭代 | 预览 r1 已交（out/zh/preview-r1.mp4）：等策划者看片意见——画面与运镜、配音与配乐听感（制作方只有数值自检与音频理解模型的评价，没有连续听过）、配乐电平；逐条处理后出预览 r2 或正式片 | 待同步 | MiniMax M4 |
 | [PowerPC 时代的麦金塔](eras/powerpc-macintosh/) | [一个电子时代](eras/README.md) | 预览迭代 | 预览 r1 已出（out/zh/preview-r1.mp4），等策划者看片意见：画面与运镜、配音与配乐听感（制作方听不到声音）、配乐电平、封面第一版；逐条处理后出预览 r2 或正式片。真实素材里再分发权利未解决的条目，发布前须取得许可、替换或移除 | 待同步 | MiniMax M4 |
-| [AMD Go!——Athlon，AMD 的恐龙年代](eras/amd-early/) | [一个电子时代](eras/README.md) | 审稿 | 三期联审。等 WaterRun 明确确认本期中文稿后录制全文。 | 待同步 | GPT-6.3-Astra |
-| [AMD No!——Bulldozer，AMD 的农机年代](eras/amd-bulldozer-era/) | [一个电子时代](eras/README.md) | 审稿 | 三期联审。等 WaterRun 明确确认本期中文稿后录制全文。 | 待同步 | GPT-6.3-Astra |
+| [AMD Go!——Athlon，AMD 的恐龙年代](eras/amd-early/) | [一个电子时代](eras/README.md) | 审稿 | 联审文案、声音与转场，等 WaterRun 明确确认本期文案。 | 最新 | GPT-6.3-Astra |
+| [AMD No!——Bulldozer，AMD 的农机年代](eras/amd-bulldozer-era/) | [一个电子时代](eras/README.md) | 审稿 | 联审文案、声音与转场，等 WaterRun 明确确认本期文案。 | 最新 | GPT-6.3-Astra |
+| [AMD Yes!——Ryzen，AMD 的锐龙年代](eras/amd-ryzen/) | [一个电子时代](eras/README.md) | 审稿 | 联审文案、声音与转场，等 WaterRun 明确确认本期文案。 | 最新 | GPT-6.3-Astra |
 | [回顾：传统 Office 二进制格式](office-internals/office-binary-formats/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
 | [引入 OpenXML](office-internals/openxml/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
 | [Excel 的底层是什么样的？](office-internals/excel-internals/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
@@ -189,21 +189,20 @@
 | 1 | 英特尔——酷睿 i 时代之前 | zh | 计划中 | `intel-before-core-i` |  |
 | 2 | 英特尔——酷睿 i 时代 | zh | 计划中 | `intel-core-i` |  |
 | 3 | 英特尔——酷睿 i 时代之后 | zh | 计划中 | `intel-after-core-i` |  |
-| 4 | AMD Yes!——Ryzen，AMD 的锐龙年代 | zh | 制作中 | [`amd-ryzen`](silicon-history/amd-ryzen/) |  |
-| 5 | 英伟达 GTX 系列发展史 | zh | 计划中 | `nvidia-gtx` |  |
-| 6 | 英伟达 RTX 系列发展史 | zh | 计划中 | `nvidia-rtx` |  |
-| 7 | 英伟达的专业卡发展史 | zh | 计划中 | `nvidia-workstation` |  |
-| 8 | 英特尔独立显卡发展史 | zh | 计划中 | `intel-discrete-gpu` |  |
-| 9 | 高通：从 600 到 888 | zh | 计划中 | `qualcomm` |  |
-| 10 | 苹果的芯片自研之路 | zh | 计划中 | `apple` |  |
-| 11 | Windows Server 演变史 | zh | 计划中 | `windows-server` |  |
-| 12 | Linux 内核发展史<br>History of the Linux Kernel | zh | 计划中 | `linux-kernel-evolution` |  |
-| 13 | Python 语言的发展史 | zh | 计划中 | `python-history` | 电子发展史系列；与「编程语言哲学」的分工：本集讲时间线上的演进与版本转折，那一集讲设计哲学 |
-| 14 | Lua 语言的发展史 | zh | 计划中 | `lua-history` | 电子发展史系列；与「编程语言哲学」的分工：本集讲时间线上的演进与版本转折，那一集讲设计哲学 |
-| 15 | C 语言的发展史<br>The History of the C Language | zh | 计划中 | [`c-language-history`](silicon-history/c-language-history/) |  |
-| 16 | Java 语言的发展史 | zh | 计划中 | `java-history` | 电子发展史系列；与「编程语言哲学」的分工：本集讲时间线上的演进与版本转折，那一集讲设计哲学 |
-| 17 | C# 语言的发展史 | zh | 计划中 | `csharp-history` | 电子发展史系列；与「编程语言哲学」的分工：本集讲时间线上的演进与版本转折，那一集讲设计哲学 |
-| 18 | JavaScript 与 TypeScript 的发展史 | zh | 计划中 | `javascript-typescript-history` | 电子发展史系列；与「编程语言哲学」的分工：本集讲时间线上的演进与版本转折，那一集讲设计哲学 |
+| 4 | 英伟达 GTX 系列发展史 | zh | 计划中 | `nvidia-gtx` |  |
+| 5 | 英伟达 RTX 系列发展史 | zh | 计划中 | `nvidia-rtx` |  |
+| 6 | 英伟达的专业卡发展史 | zh | 计划中 | `nvidia-workstation` |  |
+| 7 | 英特尔独立显卡发展史 | zh | 计划中 | `intel-discrete-gpu` |  |
+| 8 | 高通：从 600 到 888 | zh | 计划中 | `qualcomm` |  |
+| 9 | 苹果的芯片自研之路 | zh | 计划中 | `apple` |  |
+| 10 | Windows Server 演变史 | zh | 计划中 | `windows-server` |  |
+| 11 | Linux 内核发展史<br>History of the Linux Kernel | zh | 计划中 | `linux-kernel-evolution` |  |
+| 12 | Python 语言的发展史 | zh | 计划中 | `python-history` | 电子发展史系列；与「编程语言哲学」的分工：本集讲时间线上的演进与版本转折，那一集讲设计哲学 |
+| 13 | Lua 语言的发展史 | zh | 计划中 | `lua-history` | 电子发展史系列；与「编程语言哲学」的分工：本集讲时间线上的演进与版本转折，那一集讲设计哲学 |
+| 14 | C 语言的发展史<br>The History of the C Language | zh | 计划中 | [`c-language-history`](silicon-history/c-language-history/) |  |
+| 15 | Java 语言的发展史 | zh | 计划中 | `java-history` | 电子发展史系列；与「编程语言哲学」的分工：本集讲时间线上的演进与版本转折，那一集讲设计哲学 |
+| 16 | C# 语言的发展史 | zh | 计划中 | `csharp-history` | 电子发展史系列；与「编程语言哲学」的分工：本集讲时间线上的演进与版本转折，那一集讲设计哲学 |
+| 17 | JavaScript 与 TypeScript 的发展史 | zh | 计划中 | `javascript-typescript-history` | 电子发展史系列；与「编程语言哲学」的分工：本集讲时间线上的演进与版本转折，那一集讲设计哲学 |
 
 ### 我们的中国
 
@@ -363,18 +362,19 @@
 | 1 | PowerPC 时代的麦金塔<br>The Macintosh of the PowerPC Era | zh | 制作中 | [`powerpc-macintosh`](eras/powerpc-macintosh/) |  |
 | 2 | AMD Go!——Athlon，AMD 的恐龙年代 | zh | 制作中 | [`amd-early`](eras/amd-early/) |  |
 | 3 | AMD No!——Bulldozer，AMD 的农机年代 | zh | 制作中 | [`amd-bulldozer-era`](eras/amd-bulldozer-era/) |  |
-| 4 | DOS 时代的 Windows | zh | 计划中 | `dos-windows` |  |
-| 5 | Win8 平板和英特尔的凌动时代 | zh | 计划中 | `win8-atom` |  |
-| 6 | 英特尔的酷睿年代<br>Intel's Core Era | zh | 计划中 | [`intel-core-era`](eras/intel-core-era/) |  |
-| 7 | 苏维埃的三进制计算机时代 | zh | 计划中 | `soviet-trinary` |  |
-| 8 | CRT 一统天下的时代 | zh | 计划中 | `crt-era` |  |
-| 9 | Java 1.8 的时代 | zh | 计划中 | `java-8` |  |
-| 10 | Python 2 的时代 | zh | 计划中 | `python-2` |  |
-| 11 | MySQL 5.x 的时代 | zh | 计划中 | `mysql-5` |  |
-| 12 | 传统 C++ 的混乱时代 | zh | 计划中 | `legacy-cpp` |  |
-| 13 | PHP 5.x 的时代 | zh | 计划中 | `php-5` |  |
-| 14 | 功能机时代的 Java | zh | 计划中 | `feature-phone-java` |  |
-| 15 | 中国车市的三缸机时代 | zh | 计划中 | `china-three-cylinder` |  |
+| 4 | AMD Yes!——Ryzen，AMD 的锐龙年代 | zh | 制作中 | [`amd-ryzen`](eras/amd-ryzen/) |  |
+| 5 | DOS 时代的 Windows | zh | 计划中 | `dos-windows` |  |
+| 6 | Win8 平板和英特尔的凌动时代 | zh | 计划中 | `win8-atom` |  |
+| 7 | 英特尔的酷睿年代<br>Intel's Core Era | zh | 计划中 | [`intel-core-era`](eras/intel-core-era/) |  |
+| 8 | 苏维埃的三进制计算机时代 | zh | 计划中 | `soviet-trinary` |  |
+| 9 | CRT 一统天下的时代 | zh | 计划中 | `crt-era` |  |
+| 10 | Java 1.8 的时代 | zh | 计划中 | `java-8` |  |
+| 11 | Python 2 的时代 | zh | 计划中 | `python-2` |  |
+| 12 | MySQL 5.x 的时代 | zh | 计划中 | `mysql-5` |  |
+| 13 | 传统 C++ 的混乱时代 | zh | 计划中 | `legacy-cpp` |  |
+| 14 | PHP 5.x 的时代 | zh | 计划中 | `php-5` |  |
+| 15 | 功能机时代的 Java | zh | 计划中 | `feature-phone-java` |  |
+| 16 | 中国车市的三缸机时代 | zh | 计划中 | `china-three-cylinder` |  |
 
 ### 开源项目
 

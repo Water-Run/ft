@@ -2,7 +2,9 @@
 
 每集讲一个已经过去的技术时代：那个年代的技术面貌是什么、为什么是那样、又怎样被下一个时代取代。
 
-各集之间没有承续关系：可以先看《CRT 一统天下的时代》，也可以从《PowerPC 时代的麦金塔》看进去，每一片都自带背景、独立成立。
+各片都自带背景，可以先看《CRT 一统天下的时代》，也可以从《PowerPC 时代的麦金塔》看进去。AMD 三部曲另按策划指定的顺序连看。
+
+**AMD 三部曲**　[恐龙年代](amd-early/README.md) → [农机年代](amd-bulldozer-era/README.md) → [锐龙年代](amd-ryzen/README.md)。2026-12-12 策划指定“三期连续的”，并要求“每集之间的起承转合处理好”。仅这三期共用主板丝印、主题旋律和讲述者，转场相接。下列单集独立、视听各自设计的通则，其余选题照旧。
 
 ## 定位
 
@@ -35,16 +37,17 @@
 | 1 | PowerPC 时代的麦金塔 | zh | 制作中 | [`powerpc-macintosh`](powerpc-macintosh/) |
 | 2 | AMD Go!——Athlon，AMD 的恐龙年代 | zh | 制作中 | [`amd-early`](amd-early/) |
 | 3 | AMD No!——Bulldozer，AMD 的农机年代 | zh | 制作中 | [`amd-bulldozer-era`](amd-bulldozer-era/) |
-| 4 | DOS 时代的 Windows | zh | 计划中 | `dos-windows` |
-| 5 | Win8 平板和英特尔的凌动时代 | zh | 计划中 | `win8-atom` |
-| 6 | 英特尔的酷睿年代 | zh | 计划中 | [`intel-core-era`](intel-core-era/) |
-| 7 | 苏维埃的三进制计算机时代 | zh | 计划中 | `soviet-trinary` |
-| 8 | CRT 一统天下的时代 | zh | 计划中 | `crt-era` |
-| 9 | Java 1.8 的时代 | zh | 计划中 | `java-8` |
-| 10 | Python 2 的时代 | zh | 计划中 | `python-2` |
-| 11 | MySQL 5.x 的时代 | zh | 计划中 | `mysql-5` |
-| 12 | 传统 C++ 的混乱时代 | zh | 计划中 | `legacy-cpp` |
-| 13 | PHP 5.x 的时代 | zh | 计划中 | `php-5` |
-| 14 | 功能机时代的 Java | zh | 计划中 | `feature-phone-java` |
-| 15 | 中国车市的三缸机时代 | zh | 计划中 | `china-three-cylinder` |
+| 4 | AMD Yes!——Ryzen，AMD 的锐龙年代 | zh | 制作中 | [`amd-ryzen`](amd-ryzen/) |
+| 5 | DOS 时代的 Windows | zh | 计划中 | `dos-windows` |
+| 6 | Win8 平板和英特尔的凌动时代 | zh | 计划中 | `win8-atom` |
+| 7 | 英特尔的酷睿年代 | zh | 计划中 | [`intel-core-era`](intel-core-era/) |
+| 8 | 苏维埃的三进制计算机时代 | zh | 计划中 | `soviet-trinary` |
+| 9 | CRT 一统天下的时代 | zh | 计划中 | `crt-era` |
+| 10 | Java 1.8 的时代 | zh | 计划中 | `java-8` |
+| 11 | Python 2 的时代 | zh | 计划中 | `python-2` |
+| 12 | MySQL 5.x 的时代 | zh | 计划中 | `mysql-5` |
+| 13 | 传统 C++ 的混乱时代 | zh | 计划中 | `legacy-cpp` |
+| 14 | PHP 5.x 的时代 | zh | 计划中 | `php-5` |
+| 15 | 功能机时代的 Java | zh | 计划中 | `feature-phone-java` |
+| 16 | 中国车市的三缸机时代 | zh | 计划中 | `china-three-cylinder` |
 <!-- catalog:end -->

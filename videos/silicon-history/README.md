@@ -12,7 +12,7 @@
 | 每集多长 | 5–15 分钟 |
 | 语言 | 只做中文（缺省，2026-10-24 起） |
 
-**收录的范围**（片单顺序）：英特尔的三个时代、AMD 与 Ryzen、英伟达的三条显卡线、英特尔独显、高通、苹果自研芯片、Windows Server、Linux 内核，以及 Python、Lua、C、Java、C#、JavaScript 与 TypeScript 六门语言的发展史。
+**收录的范围**（片单顺序）：英特尔的三个时代、英伟达的三条显卡线、英特尔独显、高通、苹果自研芯片、Windows Server、Linux 内核，以及 Python、Lua、C、Java、C#、JavaScript 与 TypeScript 六门语言的发展史。Ryzen 见[一个电子时代的 AMD 三部曲](../eras/README.md)。
 
 **与「编程语言哲学」系列的分界**：`../language-philosophy/` 讲一门语言的设计哲学——一条统一思想、为什么长成这样、在什么地方取舍；本系列讲同一门语言在时间线上的演进与版本转折。两边可以各有同一门语言，不要互相照搬。
 
@@ -34,19 +34,18 @@
 | 1 | 英特尔——酷睿 i 时代之前 | zh | 计划中 | `intel-before-core-i` |
 | 2 | 英特尔——酷睿 i 时代 | zh | 计划中 | `intel-core-i` |
 | 3 | 英特尔——酷睿 i 时代之后 | zh | 计划中 | `intel-after-core-i` |
-| 4 | AMD Yes!——Ryzen，AMD 的锐龙年代 | zh | 制作中 | [`amd-ryzen`](amd-ryzen/) |
-| 5 | 英伟达 GTX 系列发展史 | zh | 计划中 | `nvidia-gtx` |
-| 6 | 英伟达 RTX 系列发展史 | zh | 计划中 | `nvidia-rtx` |
-| 7 | 英伟达的专业卡发展史 | zh | 计划中 | `nvidia-workstation` |
-| 8 | 英特尔独立显卡发展史 | zh | 计划中 | `intel-discrete-gpu` |
-| 9 | 高通：从 600 到 888 | zh | 计划中 | `qualcomm` |
-| 10 | 苹果的芯片自研之路 | zh | 计划中 | `apple` |
-| 11 | Windows Server 演变史 | zh | 计划中 | `windows-server` |
-| 12 | Linux 内核发展史 | zh | 计划中 | `linux-kernel-evolution` |
-| 13 | Python 语言的发展史 | zh | 计划中 | `python-history` |
-| 14 | Lua 语言的发展史 | zh | 计划中 | `lua-history` |
-| 15 | C 语言的发展史 | zh | 计划中 | [`c-language-history`](c-language-history/) |
-| 16 | Java 语言的发展史 | zh | 计划中 | `java-history` |
-| 17 | C# 语言的发展史 | zh | 计划中 | `csharp-history` |
-| 18 | JavaScript 与 TypeScript 的发展史 | zh | 计划中 | `javascript-typescript-history` |
+| 4 | 英伟达 GTX 系列发展史 | zh | 计划中 | `nvidia-gtx` |
+| 5 | 英伟达 RTX 系列发展史 | zh | 计划中 | `nvidia-rtx` |
+| 6 | 英伟达的专业卡发展史 | zh | 计划中 | `nvidia-workstation` |
+| 7 | 英特尔独立显卡发展史 | zh | 计划中 | `intel-discrete-gpu` |
+| 8 | 高通：从 600 到 888 | zh | 计划中 | `qualcomm` |
+| 9 | 苹果的芯片自研之路 | zh | 计划中 | `apple` |
+| 10 | Windows Server 演变史 | zh | 计划中 | `windows-server` |
+| 11 | Linux 内核发展史 | zh | 计划中 | `linux-kernel-evolution` |
+| 12 | Python 语言的发展史 | zh | 计划中 | `python-history` |
+| 13 | Lua 语言的发展史 | zh | 计划中 | `lua-history` |
+| 14 | C 语言的发展史 | zh | 计划中 | [`c-language-history`](c-language-history/) |
+| 15 | Java 语言的发展史 | zh | 计划中 | `java-history` |
+| 16 | C# 语言的发展史 | zh | 计划中 | `csharp-history` |
+| 17 | JavaScript 与 TypeScript 的发展史 | zh | 计划中 | `javascript-typescript-history` |
 <!-- catalog:end -->
