@@ -20,7 +20,7 @@
 ## 规则
 
 <!-- lessons:begin 由 node kit/tools/lessons.js render 从 docs/lessons.json 生成，不要手改 -->
-当前版本 2026-12-12.1，共 37 条。按主要阶段排列，点编号跳到全文。
+当前版本 2026-12-12.2，共 37 条。按主要阶段排列，点编号跳到全文。
 
 | 编号 | 规则 | 阶段 |
 |---|---|---|
@@ -66,13 +66,17 @@
 
 #### F01 一个核心问题贯穿全片
 
-开工先写下观众看完能回答的一个问题，以及每章怎样推进它。标题、开头、每章、结尾回答的是同一个问题；相关但回答别的问题的段落删去或另立选题。定长短片的每一场都直接回答片名的问题。先通读连贯文案，确认解释与章节推进成立，再铺开视听制作；形式和自动检查通过不能代替内容质量。
+开工先写下观众看完能回答的一个问题。开头给够理解这个问题所需的背景。例子里谁想做什么、原本能做到哪一步、哪里还解释不通，第一次接触题目的观众也要能跟上。
 
-- **为什么**：材料可靠不等于该放进来；版本清单、历史与实现参数挤掉主线时，观众不知道在看什么。
-- **怎样查**：先通读文案，复述主问题、解释路径与结论，指出跳步和无关内容；再在成片上标出提出问题、各章推进、结尾回答的时刻。README 记清取舍与未解决的问题，每一段说得出它为什么留在这里。
+每段推进同一个问题。用上一段的结果引出下一步的需要。换例子时交代新例子解决了什么疑问，回答别的问题就删去或另立选题。定长短片也要给原因和收尾留时间。结尾回到开头的具体情境，用刚解释过的机制说清结果为什么会发生。
+
+先通读全文再铺开视听制作。可以借鉴好稿怎样建立因果，但段落顺序、句式、是否设问都由题目决定。
+
+- **为什么**：逐句都对，观众仍可能听不懂。比如片名在问 AI 怎么操作电脑，开头却先排查机翼画偏的故障，刚讲完坐标又转去收藏图片。观众既不知道谁在画，也不知道收藏和原来的任务有什么关系。画面精细、时间线合格都不能补上这些缺口。
+- **怎样查**：先遮住画面、句号和分段标题，按口播顺序读一遍。只听开头，能否复述主问题和必要背景？任选两段的交界，前一段留下的事实或疑问，能否解释后一段为什么现在出现？试删转场词，若只剩两件相邻的事，就补原因、换顺序或删支线。只说开头和结尾，结论能否直接回答开头，观众能否用中间的例子解释它？在本片校对记录中写清发现的跳步与改法。再在成片上核对提问、推进和回答的时刻。
 - **也用于**：文案、验收
-- **案例**：正面 [myisam](../videos/database-engines/myisam/)、[postgresql](../videos/database-engines/postgresql/)；反面 [lean4](../videos/in-seconds/lean4/)、[openclaw-opencode-v2](../videos/standalone/openclaw-opencode-v2/)、[openclaw-hermes](../videos/standalone/openclaw-hermes/)、[web-login](../videos/in-seconds/web-login/)
-- **来源**：P0、P5、P21、P33、P53、C10、C13（见[反馈记录](log/feedback.md)）
+- **案例**：正面 [myisam](../videos/database-engines/myisam/)、[postgresql](../videos/database-engines/postgresql/)；反面 [lean4](../videos/in-seconds/lean4/)、[openclaw-opencode-v2](../videos/standalone/openclaw-opencode-v2/)、[openclaw-hermes](../videos/standalone/openclaw-hermes/)、[web-login](../videos/in-seconds/web-login/)、[computer-use](../videos/in-seconds/computer-use/)
+- **来源**：P0、P5、P21、P33、P53、P131、C10、C13（见[反馈记录](log/feedback.md)）
 
 #### F35 介绍产品讲它能做什么、什么时候用，不搬说明书
 
