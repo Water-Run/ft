@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVN · 中文初稿审片</title>
+<style>
+:root{--ink:#162f53;--blue:#204fa4;--muted:#546682;--paper:#faf8f1;--line:#d8dce0;--rust:#a7371c;--pale:#e5ecfb;--white:#fff;--mono:'Cascadia Mono',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 'Microsoft YaHei UI','PingFang SC',system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit;accent-color:var(--blue)}
+button,a{touch-action:manipulation}button{cursor:pointer;background:transparent;border:0;padding:0}button:hover,a:hover{color:var(--rust)}
+a{color:var(--blue);text-underline-offset:5px}
+:focus-visible{outline:3px solid #de6639;outline-offset:3px}
+main,header>div{width:min(1350px,92%);margin:auto}
+header{background:var(--ink);color:#fff}header>div,nav,.line,.choice,.audio-row,.tools,footer{display:flex;align-items:center;gap:16px}
+header>div{min-height:61px;justify-content:space-between}
+.brand{font-weight:700;font-size:16px;gap:12px}
+.brand svg{width:36px;height:36px}
+nav{gap:30px}nav a{color:inherit;text-decoration:none;font-size:15px}nav a:hover{color:#ffcca0}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(30px,3.35vw,52px);line-height:1.28;letter-spacing:-.035em;font-weight:800}
+h2{font-size:25px;letter-spacing:-.02em}h3{font-size:18px}
+.hero{padding:32px 0 29px} .hero p{margin-top:12px;color:var(--muted);display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:15px}
+.hero strong{color:var(--rust)}code,.id,.time,output{font-family:var(--mono);font-weight:600}
+.hero code{padding-left:16px;border-left:1px solid #c6cdd6}
+.grid{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(390px,1fr);align-items:start;gap:3.8%}
+section,aside,article{scroll-margin-top:20px}.section-title{border-top:3px solid var(--ink);padding:14px 0 13px;justify-content:space-between}
+.sub{font-size:14px;color:var(--muted)}
+.script{border-bottom:1px solid var(--line)}.section-title label{cursor:pointer;font-size:15px}
+input[type="checkbox"],input[type="radio"]{width:17px;height:17px;vertical-align:-3px;margin:0 6px 0 0;cursor:pointer;flex-shrink:0}
+.part{display:grid;grid-template-columns:100px 1fr;gap:17px;padding:17px 0 20px;border-top:1px solid var(--line)}
+.part h3{font-size:16px;margin-top:5px}
+.time{font-size:13px;color:var(--blue);font-variant-numeric:tabular-nums}
+.part p{font-size:clamp(17px,1.37vw,20px);line-height:2;letter-spacing:.01em}
+.id{font-size:12px;color:var(--blue);display:inline-block;vertical-align:3px;margin:0 5px 0 2px;line-height:1.3}
+.id:hover{text-decoration:underline}.clean .id{display:none}
+.note{color:var(--muted);font-size:14px;margin-top:12px}.note a{white-space:nowrap}
+.listen{padding:0 23px 22px;background:white;border-top:3px solid var(--ink)}
+.listen .section-title{border:0;padding-bottom:8px}
+.audio-row{gap:8px;padding:8px;border-top:1px solid #e1e5e7;line-height:1.45}
+.audio-row .pick{display:flex;align-items:center;gap:5px;flex:1;cursor:pointer;font-weight:600;font-size:15px}
+.audio-row code,.choice code{color:var(--blue);font-size:15px;margin-right:6px}
+.audio-row small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin:3px 0}
+.audio-row.selected{background:var(--pale)}
+.audio-row button{flex-shrink:0;font-size:14px;color:var(--blue);display:flex;align-items:center;gap:6px;padding:5px}
+.audio-row button.playing{color:var(--rust)}
+.playicon{width:0;height:0;display:block;border-left:10px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.playing .playicon{width:10px;height:14px;border:0;border-left:3px solid;border-right:3px solid}
+.duration{font-size:13px;color:var(--muted)}
+.listen h3{margin:15px 0 8px;font-size:16px}
+.mixbox{background:var(--ink);color:#fff;margin:9px 0 16px;padding:16px}
+.mixbox .line{justify-content:space-between;gap:8px}
+.mixbox button{font-size:15px;font-weight:700;color:var(--ink);background:#ffcca3;padding:7px 12px;white-space:nowrap}
+.mixbox button:hover{background:white}
+#mixlabel{font:700 18px var(--mono)}.mixbox audio{width:100%;height:34px;display:block;margin-top:14px}
+#now{display:block;font-size:13px;color:#e3eaff;margin-top:8px}
+#frames,#feedback{margin-top:42px}
+.directions{display:grid;grid-template-columns:1fr 1fr;gap:3%}
+.direction{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wide{grid-column:1/-1}
+.choice{padding:12px 0;gap:6px;font-weight:700;font-size:20px;cursor:pointer;border-top:1px solid var(--line)}
+.choice:has(input:checked){color:var(--blue)}
+.direction p{color:var(--muted);font-size:15px;line-height:1.65;min-height:3.4em}
+figure button{display:block;background:white;border:1px solid #c9d1d8;cursor:zoom-in;width:100%}
+figure button:hover{outline:3px solid var(--blue);outline-offset:1px}
+img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+dialog{background:var(--ink);color:white;border:none;padding:10px;width:fit-content;max-width:99vw;max-height:99vh}
+dialog::backdrop{background:#081525ed}dialog img{max-width:95vw;max-height:85vh;width:auto;object-fit:contain;max-inline-size:min(95vw,1920px)}
+.tools{justify-content:space-between;flex-wrap:wrap;padding:8px}.tools button{background:#294779;color:#fff;padding:5px 14px}
+.tools button:hover{background:var(--blue)}
+#feedback{padding-bottom:50px}
+textarea{width:100%;padding:15px 18px;border:1px solid #bcc7d4;resize:vertical;line-height:1.65;display:block}
+footer{justify-content:space-between;flex-wrap:wrap;margin-top:16px}#copy{background:var(--blue);color:white;padding:11px 25px;font-weight:700}
+#copy:hover{background:var(--ink)}#copied{font-size:14px;color:var(--rust)}
+#selection{font-weight:700}#fallback{margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:970px){.grid{grid-template-columns:1fr;gap:30px}.part{grid-template-columns:88px 1fr}.direction p{min-height:5em}}
+@media(max-width:680px){
+header>div{display:block;padding:10px 0}.brand{margin-bottom:6px}nav{gap:0;justify-content:space-between}
+.hero{padding:22px 0}.hero p{gap:7px 12px;font-size:13px}.hero code{padding:0;border:0}
+.part{display:block;padding:14px 0}.part h3{display:inline-block;margin:0 12px 6px 0}.part .time{display:inline}
+.directions{grid-template-columns:1fr;gap:25px}.direction p{min-height:auto}
+.section-title{flex-wrap:wrap;gap:8px}.listen{padding:0 11px 16px}.audio-row{padding:8px 3px;gap:4px}.audio-row button{padding:3px}
+.audio-row small{font-size:12px}#mixlabel{font-size:16px}h2{font-size:22px}.duration{display:none}.note{line-height:1.9}
+.tools{font-size:13px;gap:5px}.tools button{padding:4px 9px}.tools span{width:100%}
+}
+</style>
+</head>
+<body>
+<header><div>
+<div class="brand line"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#91b6f2" d="M13 1h24v29H13z"/><path fill="#fff" stroke="#162f53" stroke-width="2" d="M3 9h17l9 9v21H3z"/><path fill="#fead72" d="M19 9v11h11z"/><path stroke="#162f53" stroke-width="2" d="M8 25h15M8 31h11"/></svg>XX 秒速通 · 审片室</div>
+<nav><a href="#script">文案</a><a href="#sound">声音</a><a href="#frames">关键帧</a><a href="#feedback">校对反馈</a></nav>
+</div></header>
+<main>
+<div class="hero"><h1 id="title"></h1>
+<p><strong>中文初稿 · 待确认</strong><span><span id="count"></span> 句旁白 · 100 秒</span><span>含 7.5 秒无旁白片尾</span><code id="hash"></code></p>
+</div>
+<div class="grid">
+<article id="script">
+<div class="section-title line"><h2>文案全文</h2><label><input type="checkbox" id="numbers" checked>显示句号</label></div>
+<div id="scriptbody" class="script"></div>
+<p class="note">时间按字数估算。点句号可把编号带到反馈栏。 <a href="../../research/FACTS.md">事实出处</a>　<a href="../../research/lab/out_01_button.txt">SVN 实测记录</a>　<a id="doc">逐句校对稿</a></p>
+</article>
+<aside class="listen" id="sound">
+<div class="section-title line"><h2>声音对比</h2><span class="sub">开场三句 · o1–o3</span></div>
+<div class="mixbox">
+<div class="line"><span id="mixlabel"></span><button id="mix">合听所选组合</button></div>
+<audio id="player" controls preload="auto"></audio><audio id="bed" preload="auto"></audio>
+<span id="now" role="status">选好音色和配乐，合听开场。音量仅供试听。</span>
+</div>
+<h3>旁白音色　<span class="sub" id="model"></span></h3>
+<div id="voices"></div>
+<h3>原创配乐　<span class="sub">每段约 60 秒</span></h3>
+<div id="music"></div>
+<p class="note">圆点选择组合，三角键单独试听。默认组合仅供比较。</p>
+</aside></div>
+<section id="frames">
+<div class="section-title line"><h2>视觉方向</h2><span class="sub">点击放大 · 方向键切换 · Esc 关闭</span></div>
+<div class="directions" id="gallery"></div>
+</section>
+<section id="feedback">
+<div class="section-title line"><h2>校对反馈</h2><span class="sub">选择和意见只保存在这台电脑上</span></div>
+<textarea rows="3" id="notes" aria-label="校对意见" placeholder="需要调整时，写下句号和修改意见。"></textarea>
+<footer><div id="selection"></div><div class="line"><span id="copied" role="status"></span><button id="copy">复制选择与意见</button></div></footer>
+<textarea id="fallback" aria-label="可手动复制的选择和意见" readonly hidden></textarea>
+<p class="note">复制后粘贴回会话。复制不会发送信息，也不会确认稿本。文案确认需由 WaterRun 在会话里明确说明。</p>
+</section>
+</main>
+<dialog id="zoom"><img id="large" alt=""><div class="tools"><span id="zoomname"></span><button id="prev">上一张</button><button id="next">下一张</button><button id="close">关闭 ✕</button></div></dialog>
+<script>
+const film = /* FILM */null;
+const $ = id => document.getElementById(id);
+const make = (name, cls, parent, content) => {
+  const el=document.createElement(name);
+  if(cls)el.className=cls;
+  if(content!==undefined)el.textContent=content;
+  parent.append(el);
+  return el;
+};
+const hash = film.hash.slice(0,12);
+$('hash').textContent=hash;
+$('hash').title=film.hash;
+$('title').textContent=film.title;
+$('count').textContent=Object.values(film.cues).filter(c=>!c.silent).length;
+$('doc').href='../../review/script.zh.' + film.hash + '.md';
+$('model').textContent='MiniMax ' + film.voices.model + ' · ' + film.voices.speed + ' 倍速';
+const storageKey='svn-audition-'+film.hash;
+let prefs = {voice:'V1', music:'M1', visual:'A', notes:''};
+try {Object.assign(prefs, JSON.parse(localStorage.getItem(storageKey)||'{}'));} catch {}
+$('notes').value=prefs.notes;
+function sync() {
+  $('mixlabel').textContent=prefs.voice+' + '+prefs.music;
+  $('selection').textContent='稿本 '+hash+'　·　画面 '+prefs.visual+'　·　音色 '+prefs.voice+'　·　配乐 '+prefs.music;
+  $('copied').textContent='';
+  $('fallback').hidden=true;
+  document.querySelectorAll('.audio-row').forEach(row=>row.classList.toggle('selected',row.querySelector('input').checked));
+  try {localStorage.setItem(storageKey,JSON.stringify(prefs));} catch {}
+}
+function choose(category, id, parent) {
+  const radio = make('input','',parent);
+  radio.type='radio'; radio.name=category; radio.value=id; radio.checked=prefs[category]===id;
+  radio.onchange=()=>{prefs[category]=id;sync();};
+  make('code','',parent,id);
+}
+const headings={open:'开场',copies:'各改一份',commit:'提交被拒',update:'合并冲突',history:'回看历史',outro:'片尾署名'};
+const time=t=>[Math.floor(t/60), Math.floor(t%60)].map(k=>String(k).padStart(2,'0')).join(':')+
+  (Number.isInteger(t)?'':String(t%1).slice(1));
+for(const scene of film.scenes) {
+  const part=make('div','part',$('scriptbody')), label=make('div','',part);
+  make('h3','',label,headings[scene.id]);
+  make('div','time',label,time(scene.start));
+  const line=make('p','',part);
+  const cues=Object.values(film.cues).filter(c=>c.scene===scene.id&&!c.silent);
+  if(!cues.length)make('span','sub',line,'仅显示制作名单与开源信息，无旁白。');
+  for(const cue of cues) {
+    const mark=make('button','id',line,cue.id);
+    mark.title='添加 '+cue.id+' 到校对意见';
+    mark.onclick=()=>{
+      const input=$('notes');
+      input.value+=(input.value?'\n':'')+cue.id+'　';
+      input.focus();input.oninput();
+    };
+    line.append(document.createTextNode(cue.cap.replaceAll('*','')));
+  }
+}
+$('numbers').onchange=()=> $('scriptbody').classList.toggle('clean',!$('numbers').checked);
+const player=$('player'), bed=$('bed'), tracks={}, toggles={};
+let mode='', selectedName='';
+function reflect(){
+  for (const [key,btn] of Object.entries(toggles)) {
+    const on=mode===key && !player.paused;
+    btn.classList.toggle('playing',on);
+    btn.lastChild.textContent=on?'暂停':'单听';
+  }
+  $('now').textContent=(player.ended?'试听结束　':player.paused?'已选　':'正在试听　')+selectedName;
+}
+for (const [category,prefix,container,items] of [['voice','V','voices',film.voices.entries],['music','M','music',film.music]]) {
+  items.forEach((item,i)=>{
+    const id=prefix+(i+1);
+    tracks[id]=item;
+    const row=make('div','audio-row',$(container)), pick=make('label','pick',row);
+    choose(category,id,pick);
+    const span=make('span','',pick,item.name);
+    if(item.note)make('small','',span,item.note);
+    if(item.voice)pick.title=item.voice;
+    if(item.seconds)make('span','duration',row,item.seconds.toFixed(1)+' 秒');
+    const button=make('button','',row);
+    make('i','playicon',button);make('span','',button,'单听');
+    button.setAttribute('aria-label','单听或暂停 '+id+' '+item.name);
+    button.id='solo'+id;
+    button.onclick=()=>{if(mode===id && !player.paused)player.pause();else play(id)};
+    toggles[id]=button;
+  });
+}
+async function play(id) {
+  player.pause();bed.pause();mode=id;
+  const mixed=id==='mix', v=mixed?prefs.voice:id;
+  selectedName=mixed?prefs.voice+' + '+prefs.music+'　开场合听':id+'　'+tracks[v].name;
+  if(player.getAttribute('src')!==tracks[v].file)player.src=tracks[v].file;
+  else player.currentTime=0;
+  if (mixed) {
+    if(bed.getAttribute('src')!==tracks[prefs.music].file)bed.src=tracks[prefs.music].file;
+    else bed.currentTime=0;
+    bed.volume=player.volume*.32; bed.muted=player.muted;
+  }
+  try {await player.play();} catch(e){if(e.name!=='AbortError')$('now').textContent='音频无法播放，检查本地文件。';}
+}
+$('mix').onclick=()=>play('mix');
+player.onplay=()=>{
+  if(mode==='mix') {
+    bed.currentTime=player.currentTime;
+    bed.play().catch(e=>{if(e.name!=='AbortError')$('now').textContent='伴奏播放失败';});
+  }
+  reflect();
+};
+player.onseeked=()=>{if(mode==='mix')bed.currentTime=player.currentTime;};
+player.onvolumechange=()=>{bed.volume=player.volume*.32;bed.muted=player.muted;};
+player.onratechange=()=>{bed.playbackRate=player.playbackRate;};
+player.onpause=player.onended=()=>{bed.pause();reflect();};
+player.src=tracks[prefs.voice].file;mode=prefs.voice;selectedName=mode+'　'+tracks[mode].name;
+const gallery=[];
+for (const [id,name,desc,captions] of [
+  ['A','跟着按钮走','把仓库和工作副本放在两边。看按钮上的字，跟踪哪一份变了，哪一份还没变。',['片名','提交被拒','两人商定文字']],
+  ['B','放大那行代码','保留 SVN 的文件名和冲突标记，把本地改动、原文和仓库里的版本摆在一起看。',['片名','文件过期提示','更新后的冲突原文']],
+]) {
+  const section=make('div','direction',$('gallery'));
+  const label=make('label','wide choice',section);
+  choose('visual',id,label); label.append(name);
+  make('p','wide',section,desc);
+  captions.forEach((caption,i)=>{
+    const k=gallery.length, fn=id+(i+1), title=fn+'　'+caption;
+    gallery.push([fn,title]);
+    const fig=make('figure',i===0?'wide':'',section);
+    const btn=make('button','',fig), pic=make('img','',btn);
+    pic.src=fn+'.png'; pic.alt=title; pic.width=1920;pic.height=1080;
+    btn.onclick=()=>showFrame(k);
+    make('figcaption','',fig,title);
+  });
+}
+let frame=0;
+function showFrame(index){
+  frame=(index+gallery.length)%gallery.length;
+  const [file,label]=gallery[frame];
+  $('large').src=file+'.png';$('large').alt=label;$('zoomname').textContent=label;
+  if(!$('zoom').open)$('zoom').showModal();
+}
+$('prev').onclick=()=>showFrame(frame-1);$('next').onclick=()=>showFrame(frame+1);
+$('close').onclick=()=>$('zoom').close();
+$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()};
+$('zoom').onkeydown=e=>{if(e.key==='ArrowLeft')showFrame(frame-1); if(e.key==='ArrowRight')showFrame(frame+1)};
+$('notes').oninput=()=>{prefs.notes=$('notes').value;sync();};
+$('copy').onclick=async()=>{
+  const response='《'+film.title+'》\n'+$('selection').textContent+(prefs.notes?'\n'+prefs.notes:'');
+  try {await navigator.clipboard.writeText(response);$('copied').textContent='已复制，粘贴到会话即可';}
+  catch {const box=$('fallback');box.value=response;box.hidden=false;box.select();$('copied').textContent='可手动复制下方文字';}
+};
+sync();
+</script>
+</body>
+</html>

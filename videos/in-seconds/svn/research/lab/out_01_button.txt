@@ -1,0 +1,262 @@
+## version
+[.] $ svn --version --quiet
+1.15.0
+(exit 0)
+[.] $ svnadmin --version --quiet
+1.15.0
+(exit 0)
+[.] $ svnlook --version --quiet
+1.15.0
+(exit 0)
+
+## seed
+[main] $ svnadmin create repo
+(exit 0)
+[main] $ svnlook youngest repo
+0
+(exit 0)
+[initial/index.html]
+<button>下载</button>
+[main] $ svn import initial file:///demo/main/repo -m "Add button"
+Adding         initial\index.html
+Committing transaction...
+Committed revision 1.
+(exit 0)
+[main] $ svn checkout file:///demo/main/repo lin
+A    lin\index.html
+Checked out revision 1.
+(exit 0)
+[lin/index.html]
+<button>下载</button>
+[main] $ svn checkout file:///demo/main/repo zhou
+A    zhou\index.html
+Checked out revision 1.
+(exit 0)
+[zhou/index.html]
+<button>下载</button>
+
+## edit
+[lin/index.html]
+<button>免费下载</button>
+[zhou/index.html]
+<button>下载原图</button>
+[main] $ svnlook cat repo index.html
+<button>下载</button>
+(exit 0)
+[main/lin] $ svn commit -m "Add free"
+Sending        index.html
+Transmitting file data .done
+Committing transaction...
+Committed revision 2.
+(exit 0)
+[zhou/index.html]
+<button>下载原图</button>
+[main] $ svnlook youngest repo
+2
+(exit 0)
+[main] $ svnlook cat repo index.html
+<button>免费下载</button>
+(exit 0)
+
+## stale
+[main/zhou] $ svn commit -m "Edit page"
+Sending        index.html
+svn: E155011: Commit failed (details follow):
+svn: E155011: File '/demo\main\zhou\index.html' is out of date
+svn: E160028: File '/index.html' is out of date
+(exit 1)
+[main] $ svnlook youngest repo
+2
+(exit 0)
+[main] $ svnlook cat repo index.html
+<button>免费下载</button>
+(exit 0)
+
+## update
+[main/zhou] $ svn update
+Updating '.':
+C    index.html
+Updated to revision 2.
+Summary of conflicts:
+  Text conflicts: 1
+(exit 0)
+[main/zhou] $ svn status index.html
+C       index.html
+Summary of conflicts:
+  Text conflicts: 1
+(exit 0)
+[zhou/index.html]
+<<<<<<< .mine
+<button>下载原图</button>
+||||||| .r1
+<button>下载</button>
+=======
+<button>免费下载</button>
+>>>>>>> .r2
+
+## resolve
+[zhou/index.html]
+<button>免费下载原图</button>
+[main/zhou] $ svn resolve --accept working index.html
+Merge conflicts in 'index.html' marked as resolved.
+(exit 0)
+[main/zhou] $ svn status index.html
+M       index.html
+(exit 0)
+[main] $ svnlook youngest repo
+2
+(exit 0)
+[main/zhou] $ svn commit -m "Include original"
+Sending        index.html
+Transmitting file data .done
+Committing transaction...
+Committed revision 3.
+(exit 0)
+[main] $ svnlook youngest repo
+3
+(exit 0)
+[lin/index.html]
+<button>免费下载</button>
+[main/lin] $ svn update
+Updating '.':
+U    index.html
+Updated to revision 3.
+(exit 0)
+[lin/index.html]
+<button>免费下载原图</button>
+
+## history
+[main/lin] $ svn cat -r 1 index.html
+<button>下载</button>
+(exit 0)
+[main] $ svnlook author -r 1 repo
+team
+(exit 0)
+[main/lin] $ svn cat -r 2 index.html
+<button>免费下载</button>
+(exit 0)
+[main] $ svnlook author -r 2 repo
+lin
+(exit 0)
+[main/lin] $ svn cat -r 3 index.html
+<button>免费下载原图</button>
+(exit 0)
+[main] $ svnlook author -r 3 repo
+zhou
+(exit 0)
+
+## unreachable
+[lin/index.html]
+<button>下载</button>
+[main/lin] $ svn diff
+Index: index.html
+===================================================================
+--- index.html	(revision 3)
++++ index.html	(working copy)
+@@ -1 +1 @@
+-<button>免费下载原图</button>
++<button>下载</button>
+(exit 0)
+[main/lin] $ svn commit -m "Offline change"
+svn: E170013: Commit failed (details follow):
+svn: E170013: Unable to connect to a repository at URL 'file:///demo/main/repo'
+svn: E180001: Unable to open repository 'file:///demo/main/repo'
+(exit 1)
+[main] $ svnlook youngest repo
+3
+(exit 0)
+
+## control
+[control] $ svnadmin create repo
+(exit 0)
+[control] $ svnlook youngest repo
+0
+(exit 0)
+[initial/index.html]
+<h1>相册</h1>
+<p>照片</p>
+<button>下载</button>
+[control] $ svn import initial file:///demo/control/repo -m "Add button"
+Adding         initial\index.html
+Committing transaction...
+Committed revision 1.
+(exit 0)
+[control] $ svn checkout file:///demo/control/repo lin
+A    lin\index.html
+Checked out revision 1.
+(exit 0)
+[lin/index.html]
+<h1>相册</h1>
+<p>照片</p>
+<button>下载</button>
+[control] $ svn checkout file:///demo/control/repo zhou
+A    zhou\index.html
+Checked out revision 1.
+(exit 0)
+[zhou/index.html]
+<h1>相册</h1>
+<p>照片</p>
+<button>下载</button>
+
+## control-edit
+[lin/index.html]
+<h1>相册</h1>
+<p>照片</p>
+<button>免费下载</button>
+[zhou/index.html]
+<h1>我的相册</h1>
+<p>照片</p>
+<button>下载</button>
+[control] $ svnlook cat repo index.html
+<h1>相册</h1>
+<p>照片</p>
+<button>下载</button>
+(exit 0)
+[control/lin] $ svn commit -m "Add free"
+Sending        index.html
+Transmitting file data .done
+Committing transaction...
+Committed revision 2.
+(exit 0)
+[zhou/index.html]
+<h1>我的相册</h1>
+<p>照片</p>
+<button>下载</button>
+[control] $ svnlook youngest repo
+2
+(exit 0)
+[control] $ svnlook cat repo index.html
+<h1>相册</h1>
+<p>照片</p>
+<button>免费下载</button>
+(exit 0)
+
+## control-stale
+[control/zhou] $ svn commit -m "Edit page"
+Sending        index.html
+svn: E155011: Commit failed (details follow):
+svn: E155011: File '/demo\control\zhou\index.html' is out of date
+svn: E160028: File '/index.html' is out of date
+(exit 1)
+[control] $ svnlook youngest repo
+2
+(exit 0)
+[control] $ svnlook cat repo index.html
+<h1>相册</h1>
+<p>照片</p>
+<button>免费下载</button>
+(exit 0)
+
+## control-update
+[control/zhou] $ svn update
+Updating '.':
+G    index.html
+Updated to revision 2.
+(exit 0)
+[control/zhou] $ svn status index.html
+M       index.html
+(exit 0)
+[zhou/index.html]
+<h1>我的相册</h1>
+<p>照片</p>
+<button>免费下载</button>

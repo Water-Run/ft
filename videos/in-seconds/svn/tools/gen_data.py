@@ -1,0 +1,48 @@
+"""把一次实测的仓库快照、未提交的文字与 SVN 反馈分开抽取。"""
+import json
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+raw = (ROOT / "research/lab/out_01_button.txt").read_text(encoding="utf-8")
+parts = re.split(r"^## ([\w-]+)\n", raw, flags=re.M)
+sections = dict(zip(parts[1::2], parts[2::2]))
+
+
+def match(key, pattern):
+    found = re.search(pattern, sections[key], re.M)
+    if not found:
+        raise ValueError(f"{key}: {pattern}")
+    return found[1]
+
+
+def extract():
+    revs = []
+    for step in ("seed", "edit", "resolve"):
+        n = int(match(step, r"Committed revision (\d+)\."))
+        label = match("history", rf"svn cat -r {n} index\.html\n<button>(.+?)</button>")
+        author = match("history", rf"svnlook author -r {n} repo\n(\w+)")
+        revs.append({"n": n, "label": label, "author": author})
+    mine = match("edit", r"\[zhou/index.html\]\n<button>(.+?)</button>")
+    added = match("edit", r"\[lin/index.html\]\n<button>(.+?)</button>")
+    markers = match("update", r"(?s:\[zhou/index\.html\]\n(<<<<<<<.+?>>>>>>> .+?)\n)")
+    assert [r["n"] for r in revs] == [1, 2, 3]
+    assert [r["author"] for r in revs] == ["team", "lin", "zhou"]
+    assert added == revs[1]["label"] and mine not in [r["label"] for r in revs]
+    assert re.findall(r"<button>(.+?)</button>", markers) == [mine, revs[0]["label"], added]
+    assert "G    index.html" in sections["control-update"] and "(exit 1)" in sections["unreachable"]
+    return dict(revs=revs, mine=mine, markers=markers.splitlines(),
+                stale=match("stale", r"^(svn: E160028: .+)$"),
+                conflict=match("update", r"^(C +index\.html)$"),
+                count=int(match("update", r"Text conflicts: (\d+)")),
+                update=match("update", r"\$ (svn update)$"),
+                file=match("seed", r"^\[initial/([^]]+)\]$"))
+
+
+if __name__ == "__main__":
+    data = json.dumps(extract(), ensure_ascii=False, indent=2)
+    target = ROOT / "src/js/data.js"
+    target.write_text("// 由 tools/gen_data.py 从 research/lab 生成，不要手改。\n"
+                      f"const SVN = {data};\n"
+                      "if (typeof module !== 'undefined') module.exports = SVN;\n",
+                      encoding="utf-8", newline="\n")
