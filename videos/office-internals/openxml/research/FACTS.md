@@ -2,7 +2,7 @@
 
 ## 对象与解释路径
 
-在一份未加密的 .xlsx 里，按包关系找到工作簿，按表名选中工作表引用，再到工作簿自己的关系中匹配目标。只改一个目标文件的路径，做一次断开、一次修复，最后在 A1 看到需要解释的 0。
+在一份未加密的 .xlsx 里，按包关系找到工作簿，按表名选中工作表引用，再到工作簿自己的关系中匹配目标。只改一个目标文件的路径，做一次断开、一次修复，最后沿修复的路径读回 A1。
 
 ## 取证环境
 
@@ -24,9 +24,11 @@
 | entry | 部件各自承载一部分内容。内容类型表描述该按什么类型读，关系描述从何处指向何处。包级关系中的 officeDocument 指向 xl/workbook.xml。 | cases[0].main、declared、content，01 脚本 follow 对 _rels/.rels 匹配关系类型 | [OPC 基础](<https://learn.microsoft.com/en-us/previous-versions/windows/desktop/opc/open-packaging-conventions-overview>) 的 Parts、Relationships 及 Relationships Parts（2018-05-31），Excel 读回报名表 | 2026-12-12 已核 |
 | sheet | 报名是表名。工作簿中它的关系号是 rId1，须在 xl/_rels/workbook.xml.rels 查找。目标 worksheets/sheet1.xml 相对于 xl/workbook.xml 解析。包级 rId1 另有所指。 | cases[0].tab、root_id、rid、rels、target、path | [工作簿结构](<https://learn.microsoft.com/en-us/office/open-xml/spreadsheet/structure-of-a-spreadsheetml-document>) 的工作表引用（2025-01-14），[按表名定位单元格](<https://learn.microsoft.com/en-us/office/open-xml/spreadsheet/how-to-retrieve-the-values-of-cells-in-a-spreadsheet>) 中 GetPartById（2025-01-10），openpyxl 回读 | 2026-12-12 已核 |
 | rename | 副本将 sheet1.xml 改为 hall.xml，类型表也改名。旧目标缺失。修正关系后，桌面 Excel 仍显示报名和蓝厅。 | cases[1..2] 的 declared、target、found、readback，relocate 函数 | 桌面 results[0..1]、[OPC 关系源和目标](<https://learn.microsoft.com/en-us/previous-versions/windows/desktop/opc/open-packaging-conventions-overview>) | 2026-12-12 已核 |
-| bridge | 工作表中 A1 的类型是 s，值写作 0，应用显示蓝厅。 | cases[0] 和 cases[2] 的 type、value、readback | 桌面两次 A1，[共享字符串](<https://learn.microsoft.com/en-us/office/open-xml/spreadsheet/working-with-the-shared-string-table>)（2025-01-14） | 2026-12-12 已核 |
+| outro / 补充 | 工作表中 A1 的类型是 s，值写作 0，应用显示蓝厅。 | cases[0] 和 cases[2] 的 type、value、readback | 桌面两次 A1，[共享字符串](<https://learn.microsoft.com/en-us/office/open-xml/spreadsheet/working-with-the-shared-string-table>)（2025-01-14） | 2026-12-12 已核 |
 
 ## 取舍与边界
+
+o1–o7 的“报名”指工作簿中的表名。封面文件夹是 ZIP 的示意，抽出的三个名称是现有路径的节选，包内实际层级以关系和回显为准。
 
 包关系与工作簿关系恰好都用了 rId1。断开的副本只做目标存在性检测，不推断各版 Excel 的修复提示。
 

@@ -46,12 +46,6 @@ globalThis.OFFICE = {
     "value": "0",
     "readback": "蓝厅"
   },
-  "parts": [
-    "[Content_Types].xml",
-    "_rels/.rels",
-    "xl/_rels/workbook.xml.rels",
-    "xl/worksheets/sheet1.xml",
-    "xl/workbook.xml",
-    "xl/sharedStrings.xml"
-  ]
+  "entry": "_rels/.rels",
+  "types": "[Content_Types].xml"
 };
