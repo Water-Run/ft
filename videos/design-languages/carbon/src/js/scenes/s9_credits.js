@@ -1,17 +1,27 @@
-// 片尾名单。名字只取自 project.json 的 credits（docs/roles.md 第 5 节），这里不手写任何名字；check.js --final 核对画面上的名单与它一致。
-// 版式按本片的视觉系统重做；保留三样：策划、全部参与的模型与分工、「开源视频」与完整的仓库地址。名单不配旁白。
-scene('credits', ({ root, s }) => {
-  const C = (window.PROJECT && window.PROJECT.credits) || {};
-  const label = (x) => (x && typeof x === 'object' ? x[LANG] || x.zh : x);
-  const world = h('div', 'world', root);
-  const cam = makeCamera(world);
-  const col = h('div', 'abs credits', world); px(col, 120, 180);
-  const row = (k, v) => h('div', 'credit-row', col, `<span class="t-note">${esc(k)}</span><br><span class="t-body">${esc(v)}</span>`);
-  const rows = [row(tr('策划', 'Planning'), C.planner || '')];
-  for (const m of [...(C.models || []), ...(C.services || [])]) rows.push(row((m.roles || []).map(label).join(' · '), m.name));
-  rows.push(row(tr('许可', 'License'), (window.PROJECT && window.PROJECT.license) || 'GPL-3.0-or-later'));
-  rows.push(row(tr('开源视频', 'Open-source video'), String(C.repository || '').replace(/^https:\/\//, '').replace(/\/$/, '')));
-  rows.forEach((r, i) => slide(r, s.start + 0.2 + i * 0.12, { y: 30 }));
-  const hold = s.end - s.start - 0.2, dx = Math.min(48, 2 * hold);   // 停留：只朝一个方向极慢横移，不缩放
-  cam.track(s.start, { x: 960 - dx / 2, y: 540, z: 1 }, [[s.start + 0.1, { x: 960 + dx / 2 }, hold, { ease: 'none', sfx: false }]]);
+scene('credits', ({root,s})=>{
+  const world=h('div','world',root);
+  makeCamera(world);
+  const {W,K,blue,gray,box,svg,fig,line,stack,group,paint,ramp,label,join}=CD;
+  const info=window.PROJECT, credits=info.credits;
+  const lines=[
+    ['策划',credits.planner],
+    ...[...credits.models,...credits.services].map(m=>[m.name,m.roles.map(pick).join(' · ')])
+  ];
+  sfx('chime',s.start+.55,{g:.53});
+  paint(world,s,t=>{
+    const u=t-s.start, p=ramp(u,-.08,1), split=ramp(u,.58,3.45), close=ramp(u,5.55,3.7);
+    let g=box(0,0,1920,1080,K)+box(0,0,560*p,1080,blue(70))+
+      group(stack(0,.12+.88*(split-close),true),278,520,.72,p);
+    g+=join(lines.length,i=>line(614,285+i*107,614+1214*ramp(u,.7+i*.18,.92),285+i*107,gray(80),2));
+    g+=box(614,870,1214*ramp(u,3.52,1.88),6,blue(50));
+    let text=label(612,98,info.titles.zh,97,W,300,p);
+    lines.forEach(([name,role],i)=>{
+      const shown=ramp(u,.6+i*.18,.67);
+      text+=label(614,316+i*107,name,39,W,400,shown)+label(1080,316+i*107,role,38,gray(20),400,shown);
+    });
+    text+=label(614,896,'开源视频',38,W,600,ramp(u,1.85,.7))+
+      label(838,896,credits.repository.replace(/^https?:\/\//,'').replace(/\/$/,''),38,W,400,ramp(u,1.76,.62))+
+      label(1490,898,info.license,34,gray(20),400,ramp(u,2.1,.7));
+    return svg(g)+text;
+  });
 });

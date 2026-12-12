@@ -8,8 +8,8 @@
   "titles": {
     "zh": "Carbon Design"
   },
-  "stage": "review",
-  "next": "策划者确认文案并选定配音、配乐与视觉；确认后配全片",
+  "stage": "preview",
+  "next": "审看重做版全片有声预览，根据意见修订。策划者同意出正式片后再正式渲染",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -17,12 +17,15 @@
         "name": "MiniMax M4",
         "roles": [
           "取证",
-          "文案",
-          "视觉设计",
-          "关键帧",
-          "配音试听",
-          "配乐小样",
-          "审片页"
+          "前期文案"
+        ]
+      },
+      {
+        "name": "GPT-6.3 Astra",
+        "roles": [
+          "重写文案",
+          "设计与制作",
+          "配乐"
         ]
       }
     ],
@@ -30,14 +33,13 @@
       {
         "name": "MiniMax speech-2.8-hd",
         "roles": [
-          "配音试听 · Chinese (Mandarin)_Straightforward_Boy",
-          "配音试听 · Chinese (Mandarin)_Pure-hearted_Boy"
+          "配音 · Chinese (Mandarin)_Gentle_Youth"
         ]
       },
       {
-        "name": "音频理解工具 connector__matrix__audios_understand（模型未披露）",
+        "name": "Whisper small",
         "roles": [
-          "试听文件与配乐小样的听感核对"
+          "旁白转写复核"
         ]
       }
     ],
@@ -53,7 +55,7 @@
     "engine": "minimax",
     "model": "speech-2.8-hd",
     "voice": {
-      "zh": "Chinese (Mandarin)_Straightforward_Boy"
+      "zh": "Chinese (Mandarin)_Gentle_Youth"
     },
     "speed": {
       "zh": 1.05
@@ -72,8 +74,8 @@
   },
   "audio": {
     "music": "tools/music.py",
-    "mood": "pulse",
-    "music_db": -21,
+    "mood": "relay",
+    "music_db": -18,
     "duck_db": 9,
     "sfx_db": -8
   },
@@ -137,6 +139,10 @@
         "IBM Plex Mono"
       ],
       "no_emoji": true
-    }
+    },
+    "duration": [
+      180,
+      300
+    ]
   }
 }

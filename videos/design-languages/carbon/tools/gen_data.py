@@ -6,6 +6,7 @@
   research/_src/tokens/                      由 tools/fetch_tokens.py 下载（Carbon v11.122.1）
   research/lab/out_01_measure_video_grid.txt 视频网格示意图的测量回显
   research/lab/out_03_components_count.txt   稳定构件清单
+  research/lab/out_04_report.json           本片示例、实测令牌与仓库初次提交
 输出：src/js/data.js —— window.CARBON
 画面上的色值、令牌、字号、间距、网格尺寸都从这里取，场景代码不手写数字。
 规范数值（字号阶梯、类型令牌、间距、动效、图标、发布节点）抄自官方文档，出处写在 research/FACTS.md。
@@ -23,8 +24,7 @@ CORE = ['background', 'layer-01', 'layer-02', 'field-01', 'text-primary', 'text-
         'border-subtle-00', 'border-subtle-01', 'border-strong-01', 'interactive', 'border-interactive', 'focus', 'highlight',
         'overlay', 'background-hover', 'support-error', 'support-success', 'support-warning', 'support-info', 'background-brand',
         'skeleton-background']
-BUTTONS = ['button-primary', 'button-primary-hover', 'button-primary-active', 'button-secondary', 'button-secondary-hover',
-           'button-tertiary', 'button-tertiary-hover']
+BUTTONS = ['button-tertiary']  # 周报仅使用三级按钮的默认态
 PALETTE = (['white', 'black'] + ['blue.%s' % s for s in ('10', '20', '30', '40', '50', '60', '70', '80', '90', '100', '60Hover')] +
            ['gray.%s' % s for s in ('10', '20', '30', '40', '50', '60', '70', '80', '90', '100', '10Hover', '80Hover', '90Hover', '100Hover')] +
            ['red.40', 'red.50', 'red.60', 'green.40', 'green.50', 'green.60', 'yellow.30', 'orange.40', 'purple.60', 'teal.50', 'cyan.50', 'magenta.60'])
@@ -38,7 +38,7 @@ def palette_value(name):
     return C[name]['$value']
 
 def css(v):
-    """令牌值 → CSS 颜色。引用（{gray.100}）查调色板；带透明度的对象按分量与 alpha 拼成 rgba()。"""
+    """令牌值 → CSS 颜色。引用（{gray.100}）查调色板；透明度单独保留在 opacity，画面用同一调色板。"""
     if isinstance(v, str):
         m = re.fullmatch(r'\{(.+)\}', v.strip())
         if not m:
@@ -52,17 +52,17 @@ def css(v):
             return node
         return x
     comp = deref(v.get('components'))
-    alpha = v.get('alpha', 1)
     r, g, b = [int(round(float(c) * 255)) for c in comp]
-    if alpha == 1:
-        return '#%02x%02x%02x' % (r, g, b)
-    return 'rgba(%d, %d, %d, %s)' % (r, g, b, alpha)
+    return '#%02x%02x%02x' % (r, g, b)
 
 def entry(node):
     v = node['$value']
     ref = v.strip()[1:-1] if isinstance(v, str) else None
     ext = (node.get('$extensions') or {}).get('com.ibm.carbon') or {}
-    return {'value': css(v), 'ref': ref, 'group': ext.get('group')}
+    row = {'value': css(v), 'ref': ref, 'group': ext.get('group')}
+    if isinstance(v, dict) and 'alpha' in v:
+        row['opacity'] = v['alpha']
+    return row
 
 def read_lab(name, keys):
     path = os.path.join(LAB, name)
@@ -80,6 +80,8 @@ def read_lab(name, keys):
 
 def main():
     data = {'meta': {'carbon': 'v11.122.1', 'checked': '2026-12-06'}}
+    with open(os.path.join(LAB, 'out_04_report.json'), encoding='utf-8') as f:
+        data['report'] = json.load(f)
     data['palette'] = {n: palette_value(n)['hex'] for n in PALETTE}
     themes, buttons = {}, {}
     for t in THEMES:
@@ -89,6 +91,13 @@ def main():
         buttons[t] = {k: entry(B[k]) for k in BUTTONS}
     data['themes'] = themes
     data['buttons'] = buttons
+    for row in data['report']['samples']:
+        theme = row['theme']
+        if (row['ink'], row['paper'], row['outline']) != (
+                themes[theme]['tokens']['text-primary']['value'],
+                themes[theme]['tokens']['background']['value'],
+                buttons[theme]['button-tertiary']['value']):
+            raise ValueError('复跑 lab/04 核对主题 ' + theme)
 
     # 字号阶梯：Xn = Xn-1 + {INT[(n-2)/4] + 1} * 2，起点 12px（IDL Type scale）
     published = [12, 14, 16, 18, 20, 24, 28, 32, 36, 42, 48, 54, 60, 68, 76, 84, 92]
