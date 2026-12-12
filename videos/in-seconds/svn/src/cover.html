@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>封面 · 100秒搞明白SVN: 中心化的代码管理</title>
+<link rel="stylesheet" href="css/base.css">
+<style>
+  /* 方向 A 档案蓝图封面：?r=169 → 1920×1080，?r=43 → 1600×1200。
+     以剖开式中心仓库文件柜与三版按钮页为主视觉，底部预留 >= 15% 无字区。 */
+  :root {
+    --paper: #FAF7EE;
+    --ink: #142E57;
+    --mid: #315891;
+    --tint: #CCDBED;
+    --bright: #2353AC;
+    --mark: #BD3D1D;
+    --pale: #FFD6B6;
+    --white: #FFFFFF;
+  }
+  html, body, #stage { width: var(--W); height: var(--H); }
+  .r169 { --W: 1920px; --H: 1080px; }
+  .r43 { --W: 1600px; --H: 1200px; }
+  #stage {
+    position: relative;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Sans SC", "Inter";
+    overflow: hidden;
+  }
+  .abs { position: absolute; white-space: nowrap; }
+  .grid-bg { position: absolute; left: 0; top: 0; opacity: 0.45; }
+  .pill {
+    display: inline-flex;
+    align-items: baseline;
+    background: var(--mark);
+    color: var(--white);
+    padding: 10px 30px 14px;
+  }
+  .pill b { font-family: "Mono"; font-weight: 800; font-size: 112px; line-height: 1; letter-spacing: -0.03em; }
+  .pill i { font-style: normal; font-weight: 900; font-size: 62px; margin-left: 14px; line-height: 1; }
+  .big { font-family: "Inter"; font-weight: 900; font-size: 360px; line-height: 0.94; letter-spacing: -0.04em; color: var(--ink); }
+  .ttl { font-weight: 900; font-size: 92px; line-height: 1.12; color: var(--ink); }
+  .sub { font-family: "Mono", "Sans SC"; font-weight: 700; font-size: 36px; color: var(--mid); }
+
+  /* 16:9 构图：左字右柜 */
+  .r169 .pill { left: 96px; top: 88px; }
+  .r169 .big { left: 82px; top: 256px; }
+  .r169 .ttl { left: 98px; top: 644px; }
+  .r169 .sub { left: 102px; top: 778px; }
+  .r169 .hero-svg { left: 1020px; top: 96px; width: 820px; height: 820px; }
+
+  /* 4:3 重新排布：上标下柜 */
+  .r43 .pill { left: 86px; top: 74px; }
+  .r43 .pill b { font-size: 96px; }
+  .r43 .pill i { font-size: 54px; }
+  .r43 .big { left: 74px; top: 222px; font-size: 320px; }
+  .r43 .ttl { left: 88px; top: 556px; font-size: 84px; }
+  .r43 .sub { left: 92px; top: 680px; font-size: 34px; }
+  .r43 .hero-svg { left: 884px; top: 152px; width: 650px; height: 740px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="grid" class="grid-bg"></svg>
+  <div class="abs pill"><b>100</b><i>秒搞明白</i></div>
+  <div class="abs big">SVN</div>
+  <div class="abs ttl">中心化的代码管理</div>
+  <div class="abs sub">r1 下载 · r2 免费下载 · r3 免费下载原图</div>
+  <svg id="hero" class="abs hero-svg" viewBox="-20 -20 750 820"></svg>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const wide = q.get('r') !== '43';
+  const W = wide ? 1920 : 1600, H = wide ? 1080 : 1200;
+  document.documentElement.className = wide ? 'r169' : 'r43';
+
+  const C = {
+    paper: '#FAF7EE', ink: '#142E57', mid: '#315891', tint: '#CCDBED',
+    bright: '#2353AC', mark: '#BD3D1D', pale: '#FFD6B6', white: '#FFFFFF',
+  };
+
+  // 工程底板网格
+  const g = document.getElementById('grid');
+  g.setAttribute('width', W);
+  g.setAttribute('height', H);
+  g.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let gHtml = '';
+  for (let x = 120; x < W; x += 120) gHtml += `<line x1="${x}" y1="48" x2="${x}" y2="${H - 48}" stroke="${C.tint}" stroke-width="1.5"/>`;
+  for (let y = 120; y < H; y += 120) gHtml += `<line x1="48" y1="${y}" x2="${W - 48}" y2="${y}" stroke="${C.tint}" stroke-width="1.5"/>`;
+  g.innerHTML = gHtml;
+
+  // 剖开式中心仓库文件柜（三版纸页齐整入库）
+  const p = (d, fill, sw = 6) => `<path d="${d}" fill="${fill}" stroke="${C.ink}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  const ln = (d, col = C.ink, sw = 4) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  const rc = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+  const sheet = (x, y, fill, tag) =>
+    `<g transform="translate(${x} ${y})">` +
+    p('M0 0 H175 L202 26 H443 V354 H0Z', fill) +
+    `<text x="86" y="42" font-size="28" fill="${C.mid}" font-weight="800" font-family="Mono" text-anchor="middle">${tag}</text>` +
+    ln('M38 96 H388 M38 140 H288', C.mid, 7) + '</g>';
+  let louvers = '';
+  for (let i = 0; i < 15; i++) louvers += ln(`M582 ${409 + i * 13} l81 -72`, C.ink, 4);
+  let rivets = '';
+  for (const x of [35, 509]) for (const y of [405, 665]) rivets += `<circle cx="${x}" cy="${y}" r="8" fill="${C.paper}"/>`;
+
+  document.getElementById('hero').innerHTML =
+    `<g transform="matrix(1 0.112 0 1 6 10)">` +
+    p('M0 340 L156 202 H700 V565 L544 703 H0Z', C.bright) +
+    p('M0 340 L156 202 H700 L544 340Z', C.tint) +
+    p('M24 340 L167 221 H655 L512 340Z', C.ink) +
+    sheet(130, 3, C.tint, 'r1') +
+    sheet(96, 51, C.paper, 'r2') +
+    rc(224, 67, 163, 88, C.mark) +
+    `<g transform="translate(36 110)">` +
+      p('M0 0 H395 L470 75 V382 H0Z', C.white) +
+      p('M395 0 V75 H470Z', C.tint, 5) +
+      `<text x="235" y="124" font-size="60" fill="${C.ink}" font-weight="900" font-family="Sans SC" text-anchor="middle">免费下载原图</text>` +
+      ln('M56 152 H414', C.mark, 9) +
+      `<text x="235" y="198" font-size="38" fill="${C.bright}" font-weight="800" font-family="Mono" text-anchor="middle">第 3 版 · r3</text>` +
+      ln('M61 258 H405 M61 294 H325', C.mid, 7) +
+    `</g>` +
+    p('M0 340 H544 V703 H0Z', C.bright) +
+    p('M0 340 H544 V369 H0Z', C.tint) +
+    p('M544 340 L700 202 V565 L544 703Z', C.mid) +
+    ln('M562 352 L682 247 V553 L562 659Z', C.ink, 5) +
+    louvers +
+    p('M78 418 H466 V565 H78Z', C.ink) +
+    rc(94, 434, 356, 114, C.paper) +
+    `<text x="272" y="508" font-size="48" fill="${C.ink}" font-weight="800" font-family="Mono" text-anchor="middle">index.html</text>` +
+    p('M141 611 H403 L378 657 H166Z', C.ink) +
+    rc(162, 611, 220, 10, C.tint) +
+    rivets +
+    `</g>`;
+
+  const sample = document.getElementById('stage').textContent;
+  Promise.all([
+    document.fonts.load('900 40px "Sans SC"', sample),
+    document.fonts.load('800 40px "Sans SC"', sample),
+    document.fonts.load('900 40px "Inter"', sample),
+    document.fonts.load('800 40px "Mono"', sample),
+  ]).then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>

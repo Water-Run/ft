@@ -2,11 +2,11 @@
   "schema": 1,
   "languages": {
     "zh": {
-      "status": "pending",
-      "content_sha256": "34afdb167970a94646a170fdb83496e42b8800b9dd21b73db8aee7c28b656828",
+      "status": "approved",
+      "content_sha256": "b408cfeb2f774d117fcb6c272b75d9ffc86eab51f01ededa5cd2bf444cf39ef8",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2026-12-12T20:14:57+08:00",
+      "evidence": "review/NOTES.md（2026-12-12 审片页选定与文案确认：WaterRun 选定稿本 34afdb167970 并指令改名为小张小林、授权微调后出 Preview）"
     }
   }
 }

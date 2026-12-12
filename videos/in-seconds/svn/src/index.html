@@ -4,12 +4,29 @@
 <meta charset="utf-8">
 <title>100秒搞明白SVN: 中心化的代码管理</title>
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<!-- 校对阶段只展示静帧。文案确认后，再接入定长时间线与场景。 -->
-<svg id="key" xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
-<script src="js/data.js"></script>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="scenes"></div>
+  <div id="hud"></div>
+  <div id="caption"><span></span></div>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script src="js/timing.zh.js"></script>
 <script src="js/script.js"></script>
-<script src="design/frames.js"></script>
+<script src="js/data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/util.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/scenes/s0_open.js"></script>
+<script src="js/scenes/s1_copies.js"></script>
+<script src="js/scenes/s2_commit.js"></script>
+<script src="js/scenes/s3_update.js"></script>
+<script src="js/scenes/s4_history.js"></script>
+<script src="js/scenes/s5_outro.js"></script>
+<script src="js/boot.js"></script>
 </body>
 </html>

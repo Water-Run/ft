@@ -17,26 +17,37 @@ def match(key, pattern):
 
 
 def extract():
+    version = match("version", r"\$ svn --version --quiet\n([0-9.]+)")
     revs = []
     for step in ("seed", "edit", "resolve"):
         n = int(match(step, r"Committed revision (\d+)\."))
         label = match("history", rf"svn cat -r {n} index\.html\n<button>(.+?)</button>")
         author = match("history", rf"svnlook author -r {n} repo\n(\w+)")
         revs.append({"n": n, "label": label, "author": author})
-    mine = match("edit", r"\[zhou/index.html\]\n<button>(.+?)</button>")
-    added = match("edit", r"\[lin/index.html\]\n<button>(.+?)</button>")
-    markers = match("update", r"(?s:\[zhou/index\.html\]\n(<<<<<<<.+?>>>>>>> .+?)\n)")
+    mine = match("edit", r"\[lin/index.html\]\n<button>(.+?)</button>")
+    added = match("edit", r"\[zhang/index.html\]\n<button>(.+?)</button>")
+    markers = match("update", r"(?s:\[lin/index\.html\]\n(<<<<<<<.+?>>>>>>> .+?)\n)")
+    ctrl_init = match("control", r"(?s:\[initial/index\.html\]\n(<h1>.+?</button>)\n)").splitlines()
+    ctrl_merged = match("control-update", r"(?s:\[lin/index\.html\]\n(<h1>.+?</button>)\n)").splitlines()
+    ctrl_status = match("control-update", r"^(G +index\.html)$")
+    offline_del = match("unreachable", r"^(-<button>.+?</button>)$")
+    offline_add = match("unreachable", r"^(\+<button>.+?</button>)$")
+    offline_err = match("unreachable", r"^(svn: E170013: Unable to connect to a repository)")
     assert [r["n"] for r in revs] == [1, 2, 3]
-    assert [r["author"] for r in revs] == ["team", "lin", "zhou"]
+    assert [r["author"] for r in revs] == ["team", "zhang", "lin"]
     assert added == revs[1]["label"] and mine not in [r["label"] for r in revs]
     assert re.findall(r"<button>(.+?)</button>", markers) == [mine, revs[0]["label"], added]
     assert "G    index.html" in sections["control-update"] and "(exit 1)" in sections["unreachable"]
-    return dict(revs=revs, mine=mine, markers=markers.splitlines(),
+    return dict(version=version, revs=revs, mine=mine, markers=markers.splitlines(),
                 stale=match("stale", r"^(svn: E160028: .+)$"),
                 conflict=match("update", r"^(C +index\.html)$"),
+                resolved=match("resolve", r"^(M +index\.html)$"),
+                updated=match("resolve", r"^(U +index\.html)$"),
                 count=int(match("update", r"Text conflicts: (\d+)")),
                 update=match("update", r"\$ (svn update)$"),
-                file=match("seed", r"^\[initial/([^]]+)\]$"))
+                file=match("seed", r"^\[initial/([^]]+)\]$"),
+                control=dict(before=ctrl_init, merged=ctrl_merged, status=ctrl_status),
+                offline=dict(del_line=offline_del, add_line=offline_add, err=offline_err))
 
 
 if __name__ == "__main__":

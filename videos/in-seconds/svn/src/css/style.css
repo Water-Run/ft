@@ -1,0 +1,333 @@
+/* 本片视觉系统：档案蓝图（方向 A · 跟着按钮走）
+   - 配色取自审片页选定的方向 A：暖纸色 #FAF7EE 为底，深档案蓝 #142E57 为主墨，钴蓝 #2353AC 代表中心仓库与按钮，
+     钢蓝 #315891 为次级结构与电脑框，淡蓝 #CCDBED 为文件夹折角与机壳，朱红 #BD3D1D 专标改动、拒收、冲突与进度，
+     暖桃 #FFD6B6 为深蓝底上的强调文字，纯白 #FFFFFF 为纸页与屏幕内面。
+   - 平涂、无圆角、无阴影、无渐变。所有颜色对比度均满足 WCAG AA（小字 >= 4.5:1，大字 >= 3:1）。 */
+:root {
+  --paper: #FAF7EE;
+  --ink: #142E57;
+  --mid: #315891;
+  --tint: #CCDBED;
+  --bright: #2353AC;
+  --mark: #BD3D1D;
+  --pale: #FFD6B6;
+  --white: #FFFFFF;
+}
+
+body {
+  font-family: "Sans SC", "Inter";
+  color: var(--ink);
+  background: var(--paper);
+}
+
+#bg {
+  background: var(--paper);
+}
+
+.scene {
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.scene.scene-dark {
+  background: var(--ink);
+}
+
+.world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 968px;
+  white-space: nowrap;
+}
+
+.mono { font-family: "Mono", "Sans SC"; }
+.inter { font-family: "Inter", "Sans SC"; }
+
+.c-paper { color: var(--paper); }
+.c-ink { color: var(--ink); }
+.c-mid { color: var(--mid); }
+.c-tint { color: var(--tint); }
+.c-bright { color: var(--bright); }
+.c-mark { color: var(--mark); }
+.c-pale { color: var(--pale); }
+.c-white { color: var(--white); }
+
+.bg-paper { background: var(--paper); }
+.bg-ink { background: var(--ink); }
+.bg-mid { background: var(--mid); }
+.bg-tint { background: var(--tint); }
+.bg-bright { background: var(--bright); }
+.bg-mark { background: var(--mark); }
+.bg-pale { background: var(--pale); }
+.bg-white { background: var(--white); }
+
+.blk { position: absolute; }
+
+/* 字号阶梯（1080p，最小正文/注解 >= 26px） */
+.t-hero { font-family: "Inter", "Sans SC"; font-weight: 900; font-size: 330px; line-height: 0.96; letter-spacing: -0.04em; }
+.t-1 { font-weight: 900; font-size: 96px; line-height: 1.08; letter-spacing: -0.02em; }
+.t-2 { font-weight: 800; font-size: 64px; line-height: 1.15; letter-spacing: -0.015em; }
+.t-3 { font-weight: 800; font-size: 48px; line-height: 1.2; }
+.t-4 { font-weight: 700; font-size: 38px; line-height: 1.25; }
+.t-b { font-weight: 600; font-size: 32px; line-height: 1.35; }
+.t-n { font-weight: 600; font-size: 26px; line-height: 1.4; }
+
+/* 术语定义注解卡（F22 / F31 / F34：对称内边距、左侧强标、白底清晰可读） */
+.gloss-card {
+  position: absolute;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  border-left: 12px solid var(--mark);
+  padding: 16px 26px;
+  white-space: normal;
+  color: var(--ink);
+}
+.gloss-card.gloss-blue {
+  border-left-color: var(--bright);
+}
+.gloss-term {
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.25;
+  color: var(--mark);
+  margin-bottom: 6px;
+}
+.gloss-card.gloss-blue .gloss-term {
+  color: var(--bright);
+}
+.gloss-body {
+  font-weight: 600;
+  font-size: 27px;
+  line-height: 1.42;
+  color: var(--ink);
+}
+
+/* 扁平命令/代码回显卡片（无窗框、对称留白） */
+.cmd-card {
+  position: absolute;
+  background: var(--ink);
+  color: var(--paper);
+  border-left: 10px solid var(--bright);
+  padding: 16px 26px;
+  font-family: "Mono", "Sans SC";
+  white-space: pre;
+}
+.cmd-card.cmd-err {
+  border-left-color: var(--mark);
+}
+.cmd-line {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--white);
+}
+.cmd-out {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--tint);
+  margin-top: 6px;
+}
+.cmd-out.cmd-hot {
+  color: var(--pale);
+}
+
+/* 扁平状态徽章（纯文字块，左右对称留白） */
+.tag-box {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 20px;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.2;
+}
+.tag-ink { background: var(--ink); color: var(--paper); }
+.tag-bright { background: var(--bright); color: var(--white); }
+.tag-mark { background: var(--mark); color: var(--white); }
+.tag-tint { background: var(--tint); color: var(--ink); }
+.tag-pale { background: var(--pale); color: var(--ink); border: 3px solid var(--mark); }
+
+/* 折角文档卡片（A3 合并页与历史版本卡片） */
+.doc-card {
+  position: absolute;
+  background: var(--white);
+  border: 4px solid var(--ink);
+  padding: 20px 28px;
+  color: var(--ink);
+}
+.doc-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 3px solid var(--tint);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+.doc-card-who {
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--mid);
+}
+.doc-card-meta {
+  font-family: "Mono", "Sans SC";
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--mid);
+}
+
+/* ── 常驻 HUD ── */
+.band {
+  position: absolute;
+  left: 0;
+  top: 968px;
+  width: 1920px;
+  height: 112px;
+  background: var(--paper);
+}
+.band.band-dark {
+  background: var(--ink);
+}
+.band svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.hud-l {
+  position: absolute;
+  left: 64px;
+  top: 28px;
+  display: flex;
+  align-items: baseline;
+  color: var(--ink);
+}
+.hud-l .n {
+  font-family: "Mono", "Sans SC";
+  font-weight: 800;
+  font-size: 52px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.hud-l .u {
+  font-family: "Sans SC", "Inter";
+  font-weight: 700;
+  font-size: 30px;
+  margin-left: 8px;
+  color: var(--mid);
+}
+.hud-l .badge {
+  font-family: "Mono", "Sans SC";
+  font-weight: 800;
+  font-size: 30px;
+  margin-left: 28px;
+  padding: 4px 14px;
+  background: var(--tint);
+  color: var(--bright);
+}
+.hud-l.hud-dark { color: var(--paper); }
+.hud-l.hud-dark .u { color: var(--tint); }
+.hud-l.hud-dark .badge { background: var(--mid); color: var(--paper); }
+
+/* 右上本集专属仪表：中心仓库版本表 */
+.hud-r {
+  position: absolute;
+  right: 64px;
+  top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--ink);
+}
+.hud-r-txt {
+  font-family: "Sans SC", "Inter";
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 1.1;
+}
+.hud-r-slots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hud-slot {
+  font-family: "Mono", "Sans SC";
+  font-weight: 800;
+  font-size: 24px;
+  padding: 4px 10px;
+  border: 3px solid var(--mid);
+  color: var(--mid);
+  background: var(--paper);
+}
+.hud-slot.done {
+  background: var(--bright);
+  border-color: var(--bright);
+  color: var(--white);
+}
+.hud-slot.now {
+  background: var(--mark);
+  border-color: var(--mark);
+  color: var(--white);
+}
+.hud-r.hud-off .hud-r-txt {
+  color: var(--mark);
+}
+.hud-r.hud-dark {
+  color: var(--paper);
+}
+.hud-r.hud-dark .hud-slot {
+  background: var(--ink);
+  border-color: var(--tint);
+  color: var(--tint);
+}
+.hud-r.hud-dark .hud-slot.done {
+  background: var(--bright);
+  border-color: var(--bright);
+  color: var(--white);
+}
+.hud-r.hud-dark .hud-slot.now {
+  background: var(--mark);
+  border-color: var(--mark);
+  color: var(--white);
+}
+
+/* 字幕：压在 968–1080 底部字幕带中 */
+#caption {
+  bottom: 18px;
+  height: 64px;
+  z-index: 50;
+}
+#caption span {
+  font-family: "Sans SC", "Inter";
+  font-size: 42px;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 2px 18px;
+  background: var(--paper);
+}
+#caption.cap-dark span {
+  color: var(--paper);
+  background: var(--ink);
+}
+#caption em {
+  font-style: normal;
+  font-weight: 900;
+  color: var(--mark);
+}
+#caption.cap-dark em {
+  color: var(--pale);
+}
+
+/* 场景换场时的档案标尺线 */
+.wipe-rule {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 968px;
+  background: var(--mark);
+  pointer-events: none;
+  z-index: 40;
+}

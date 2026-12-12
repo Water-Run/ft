@@ -9,12 +9,22 @@
   "voices": {
     "zh": "zh-CN-YunyangNeural"
   },
+  "tts": {
+    "engine": "minimax",
+    "model": "speech-2.8-hd",
+    "voice": {
+      "zh": "male-qn-jingying-jingpin"
+    },
+    "speed": {
+      "zh": 1.06
+    }
+  },
   "rates": {
     "zh": "+6%",
     "en": "+8%"
   },
   "asr_prompts": {
-    "zh": "以下是普通话的讲解。"
+    "zh": "以下是普通话的讲解，介绍 SVN、中心仓库、工作副本、提交、文件过期、更新、自动合并、冲突与中心化，人物为小张和小林，按钮文字为下载、免费下载、下载原图、免费下载原图。"
   },
   "render": {
     "fps": 60,
@@ -22,6 +32,7 @@
   },
   "audio": {
     "music": "tools/music.py",
+    "arrangement": "m1",
     "music_db": -12,
     "duck_db": 7,
     "sfx_db": -9,
@@ -48,11 +59,14 @@
       "no_radius": true,
       "no_emoji": true,
       "palette": [
-        "0C0D0F",
-        "F2EFE8",
-        "FF4A1C",
-        "8A8782",
-        "6B6964"
+        "FAF7EE",
+        "142E57",
+        "315891",
+        "CCDBED",
+        "2353AC",
+        "BD3D1D",
+        "FFD6B6",
+        "FFFFFF"
       ],
       "fonts": [
         "Sans SC",
@@ -74,8 +88,8 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "review",
-  "next": "待 WaterRun 校对中文稿、审看试听与关键帧，明确确认当前稿本后配音",
+  "stage": "preview",
+  "next": "请 WaterRun 审看 r1 有声预览（out/zh/preview-r1.html 与 out/zh/preview-r1.mp4），按反馈迭代或进入 1080p60 正式渲染",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -83,17 +97,28 @@
         "name": "GPT-6.3 Astra",
         "roles": [
           "取证",
-          "文案",
+          "文案初稿",
           "审片页",
-          "视觉设计",
+          "视觉方向设计",
           "配乐小样"
+        ]
+      },
+      {
+        "name": "Gemini 4 Neon",
+        "roles": [
+          "实验与文案修订",
+          "场景实现",
+          "配乐与混音",
+          "自查与预览"
         ]
       }
     ],
     "services": [
       {
         "name": "MiniMax speech-2.8-hd",
-        "roles": ["开场音色试听"]
+        "roles": [
+          "配音 · male-qn-jingying-jingpin"
+        ]
       }
     ],
     "repository": "https://github.com/Water-Run/ft"

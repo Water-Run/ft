@@ -59,7 +59,7 @@ def button(label):
 def trial(control=False):
     root = base / ("control" if control else "main")
     root.mkdir()
-    origin, lin, zhou = (root / d for d in ["repo", "lin", "zhou"])
+    origin, zhang, lin = (root / d for d in ["repo", "zhang", "lin"])
     url = origin.as_uri()
     record("control" if control else "seed")
     run(root, "svnadmin", "create", "repo")
@@ -70,43 +70,43 @@ def trial(control=False):
         start = "<h1>相册</h1>\n<p>照片</p>\n" + start
     edit(root / "initial", start)
     run(root, "svn", "import", "initial", url, "-m", "Add button", author="team")
-    for wc in (lin, zhou):
+    for wc in (zhang, lin):
         run(root, "svn", "checkout", url, wc.name)
         assert read(wc) == start
     record("control-edit" if control else "edit")
-    a = edit(lin, start.replace("下载", "免费下载"))
-    b = edit(zhou, start.replace("相册", "我的相册") if control else start.replace("下载", "下载原图"))
+    a = edit(zhang, start.replace("下载", "免费下载"))
+    b = edit(lin, start.replace("相册", "我的相册") if control else start.replace("下载", "下载原图"))
     assert run(root, "svnlook", "cat", "repo", NAME) == start.strip()
-    run(lin, "svn", "commit", "-m", "Add free", author="lin")
-    assert read(zhou) == b
+    run(zhang, "svn", "commit", "-m", "Add free", author="zhang")
+    assert read(lin) == b
     assert run(root, "svnlook", "youngest", "repo") == "2"
     assert run(root, "svnlook", "cat", "repo", NAME) == a.strip()
     record("control-stale" if control else "stale")
-    err = run(zhou, "svn", "commit", "-m", "Edit page", author="zhou", fail=True)
+    err = run(lin, "svn", "commit", "-m", "Edit page", author="lin", fail=True)
     assert "out of date" in err.lower() or "out-of-date" in err.lower()
     assert run(root, "svnlook", "youngest", "repo") == "2"
     assert run(root, "svnlook", "cat", "repo", NAME) == a.strip()
     record("control-update" if control else "update")
-    run(zhou, "svn", "update")
-    status = run(zhou, "svn", "status", NAME)
-    actual = read(zhou)
+    run(lin, "svn", "update")
+    status = run(lin, "svn", "status", NAME)
+    actual = read(lin)
     if control:
         assert status.startswith("M") and actual == b.replace("下载", "免费下载")
         return
     assert status.startswith("C") and a in actual and b in actual and "<<<<<<<" in actual
     record("resolve")
-    merged = edit(zhou, button("免费下载原图"))
-    run(zhou, "svn", "resolve", "--accept", "working", NAME)
-    assert run(zhou, "svn", "status", NAME).startswith("M")
+    merged = edit(lin, button("免费下载原图"))
+    run(lin, "svn", "resolve", "--accept", "working", NAME)
+    assert run(lin, "svn", "status", NAME).startswith("M")
     assert run(root, "svnlook", "youngest", "repo") == "2"
-    run(zhou, "svn", "commit", "-m", "Include original", author="zhou")
+    run(lin, "svn", "commit", "-m", "Include original", author="lin")
     assert run(root, "svnlook", "youngest", "repo") == "3"
-    assert read(lin) == a
-    run(lin, "svn", "update")
-    assert read(lin) == merged
+    assert read(zhang) == a
+    run(zhang, "svn", "update")
+    assert read(zhang) == merged
     record("history")
     for number, expected in enumerate([start, a, merged], 1):
-        assert run(lin, "svn", "cat", "-r", str(number), NAME) == expected.strip()
+        assert run(zhang, "svn", "cat", "-r", str(number), NAME) == expected.strip()
         run(root, "svnlook", "author", "-r", str(number), "repo")
     record("unreachable")
     # 只把本次实验新建的库改名，模拟原地址不可用，不改变系统网络。
@@ -115,9 +115,9 @@ def trial(control=False):
         raise RuntimeError("Unexpected test location")
     origin.rename(hidden)
     try:
-        edit(lin, button("下载"))
-        assert "+<button>" in run(lin, "svn", "diff")
-        run(lin, "svn", "commit", "-m", "Offline change", author="lin", fail=True)
+        edit(zhang, button("下载"))
+        assert "+<button>" in run(zhang, "svn", "diff")
+        run(zhang, "svn", "commit", "-m", "Offline change", author="zhang", fail=True)
     finally:
         hidden.rename(origin)
     assert run(root, "svnlook", "youngest", "repo") == "3"
