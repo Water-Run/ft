@@ -1,0 +1,35 @@
+@font-face{font-family:Sans;src:url(../../../../../assets/fonts/NotoSansSC.ttf);font-weight:100 900}
+@font-face{font-family:Song;src:url(../../../../../assets/fonts/NotoSerifSC.ttf);font-weight:200 900}
+@font-face{font-family:I;src:url(../../../../../assets/fonts/Inter.ttf);font-weight:100 900}
+@font-face{font-family:M;src:url(../../../../../assets/fonts/JetBrainsMono.ttf);font-weight:100 800}
+@font-face{font-family:P;src:url(../../../../../assets/fonts/VT323.ttf)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:1920px;height:1080px;overflow:hidden}
+body{font:500 40px/1.2 I,Sans;position:relative;white-space:nowrap;font-variant-numeric:tabular-nums}
+.A{--ink:#fff9df;--base:#053e35;--gold:#e6bd68;--circuit:#216756;--light:#d5f585;color:var(--ink);background:var(--base)}
+.B{--ink:#282725;--base:#f4eedc;--spot:#ba301b;color:var(--ink);background:var(--base);font-family:Song}
+.C{--ink:#e5f5ff;--base:#081426;--cyan:#77d6f5;--hi:#ffc35d;color:var(--ink);background:var(--base);font-family:M,Sans}
+div,img{position:absolute}
+img{display:block;max-width:none}
+svg{display:block}
+.mono{font-family:M,Sans}
+.caption{top:968px;height:112px;width:100%;font:500 43px/112px Sans;text-align:center}
+.caption span{padding:4px 20px;color:white;background:#121614}
+.A .caption span{background:#002c23}
+.B .caption span{background:var(--ink)}
+.C .caption span{background:#122c4c}
+.brass{color:var(--gold)}
+.lime{color:var(--light)}
+.ink{color:var(--ink)}
+.spot{color:var(--spot)}
+.cyan{color:var(--cyan)}
+.high{color:var(--hi)}
+.A .silkscreen{font:600 33px M,Sans;color:var(--light)}
+.B .meta{font:700 35px Song}
+.B .press{font-family:I,Sans;font-weight:900;letter-spacing:-.065em}
+.C .pixel{font:400 110px/1 P,Sans}
+.A .chip,.B .chip,.C .chip{width:100%;height:100%;overflow:hidden}
+.chip.xp img{top:-12.6%;left:-12.4%;width:125.3%;height:125.5%}
+.chip.brown img{top:-8.2%;left:-7.8%;width:114.1%;height:115%}
+.sheet{border-left:3px dashed #c4bda8;border-right:3px dashed #c4bda8;background:#fffdf0}
+.C .key{background:var(--cyan);color:#091a30;padding:0 13px;font-weight:700}

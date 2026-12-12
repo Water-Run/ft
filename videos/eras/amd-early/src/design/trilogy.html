@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMD 三部曲 · 联审</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f8f3;color:#192b22;font:16px/1.65 "Microsoft YaHei",system-ui}main{width:min(94%,1220px);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:19px 0;border-bottom:1px solid #bac8bf;font-weight:700;font-size:19px}small,time{font:14px/1.6 "Microsoft YaHei",system-ui;color:#50655a}button{cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit}button:hover{color:#95702b}#selector{display:grid;gap:21px;grid-template-columns:repeat(3,1fr);margin:24px 0}img{display:block;width:100%}#selector img{aspect-ratio:16/9}#selector small{display:block;margin:9px 0 0}#selector .on img{outline:3px solid var(--green);outline-offset:3px}#selector .on small{color:var(--green);font-weight:bold}#grid{display:grid;grid-template-columns:29% 1fr;gap:5%;border-top:1px solid #bac8bf;padding:32px 0}aside{align-self:start;position:sticky;top:15px}h1{font-size:clamp(22px,2.3vw,35px);line-height:1.45;margin:0 0 12px;color:var(--green)}h3{margin:30px 0 12px;padding-top:23px;border-top:1px solid #c5d1c4;font-size:22px}time{float:right}p{font:19px/2 "Songti SC",SimSun,serif;margin:13px 0}.cue:hover{background:#e2ecd9}sup{display:none;color:#467659;font:12px monospace}.lines sup{display:inline-block;width:40px}.lines .cue{display:block;border-bottom:1px solid #d6ddd3;font:16px/2.4 "Microsoft YaHei"}audio{height:38px;width:100%;margin:7px 0 15px}.shots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 16px}.shots img{cursor:zoom-in}.solid{background:var(--green);color:white;padding:8px 15px;border-radius:4px;font-size:14px}.solid:hover{color:#fff1ac}details{margin:15px 0;font-size:14px}summary{cursor:pointer;font-weight:600}textarea{font:inherit;width:100%;border:1px solid #b5c7b8;border-radius:4px;padding:8px;background:#fffef8}dialog{border:0;padding:0;max-width:94vw;background:#102e24}dialog img{max-height:90vh;object-fit:contain}dialog::backdrop{background:#061710dd}a{color:var(--green)}article,aside{min-width:0}footer{border-top:1px solid #bac8bf;padding:20px 0 50px}
+@media(max-width:760px){#grid{display:flex;flex-direction:column;gap:18px;padding:18px 0}aside{position:static;width:100%}#selector{gap:8px;margin:14px 0}#selector small{font-size:11px}header{font-size:16px}.shots{max-width:400px}p{font-size:17px}audio{margin-bottom:8px}h3{margin-top:16px}}
+</style>
+<main><header>一个电子时代　/　AMD 三部曲 <button class="solid" onclick="save()">下载三期意见 ↓</button></header>
+<div id="selector"></div><div id="grid"><aside><b>开场试读　·　V1 沉稳男声</b><audio controls id="voice"></audio><b id="track"></b><audio id="music" controls></audio>
+<div class="row"><small>主板丝印 · 点击放大</small><button onclick="zoom(0)">查看片名 ↗</button></div><div class="shots"></div>
+<textarea rows="3" placeholder="本期批注，可附句号…" id="note"></textarea><small id="stored">意见仅存本机。下载后发回会话。</small></aside>
+<article><h1></h1><div class="row"><small id="meta"></small><button id="toggle" class="solid" onclick="document.body.classList.toggle('lines');this.textContent=document.body.classList.contains('lines')?'连贯阅读':'逐句校对'">逐句校对</button></div>
+<div id="script"></div><button class="solid" id="next"></button><details><summary>原始资料与图片授权</summary><div id="refs"></div></details></article></div>
+<footer><small>策划及校对 WaterRun　·　取证、文案、视觉与配乐小样 GPT-6.3-Astra　·　开场 MiniMax speech-2.8-hd / Chinese (Mandarin)_Sincere_Adult<br>原创源码 GPL-3.0-or-later　·　实物照片按原授权，裁切、缩放或旋转用于本地审片。公开前复核。　<a href="https://github.com/Water-Run/ft">项目仓库</a></small></footer></main>
+<dialog id="viewer" onclick="this.close()"><img alt="放大查看关键帧"></dialog>
+<script>
+const films=/*PAYLOAD*/,el=s=>document.querySelector(s),each=s=>[...document.querySelectorAll(s)];
+let cur=/*FIRST*/;
+const drafts=films.map(f=>{try{return localStorage.getItem(f.hash)||''}catch{return ''}});
+el('#selector').innerHTML=films.map((f,i)=>'<button onclick="show('+i+')"><img alt="'+f.title+'" src="'+f.pics[0]+'"><small>0'+(i+1)+'　'+f.years+'　·　'+f.clock+'</small></button>').join('');
+function show(i){
+cur=i;const f=films[i];document.documentElement.style.setProperty('--green',['#064736','#74381c','#49325c'][i]);
+each('#selector button').forEach((b,j)=>b.classList.toggle('on',i===j));
+el('h1').textContent=f.title;el('#meta').textContent=f.edition+' · '+f.hash.slice(0,8)+'　待校对　/　预计 '+f.clock+'　/　'+f.n+' 句';
+el('#voice').src=f.voice;el('#music').src=f.music;el('#track').textContent='配乐小样 · '+f.theme+'　01:00';el('#script').innerHTML=f.copy;
+el('.shots').innerHTML=f.pics.slice(1).map((x,j)=>'<button onclick="zoom('+(j+1)+')"><img alt="关键帧" src="'+x+'"></button>').join('');
+el('#note').value=drafts[i];el('#next').textContent=i===2?'回到第一期 ↑':'接着读下一期 →';el('#next').onclick=()=>show((i+1)%3);el('#refs').innerHTML=f.info+'<hr>'+f.links;window.scrollTo(0,0)}
+function zoom(i){el('dialog img').src=films[cur].pics[i];el('dialog').showModal()}
+each('audio').forEach(a=>a.onplay=()=>each('audio').forEach(b=>{if(b!==a)b.pause()}));
+el('#note').oninput=e=>{drafts[cur]=e.target.value;try{localStorage.setItem(films[cur].hash,drafts[cur])}catch{el('#stored').textContent='本机不能保存，请下载意见。'}};
+function save(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+films.map((f,i)=>f.title+'\n'+f.hash+'\n'+(drafts[i]||'待校对')).join('\n\n')],{type:'text/plain'}));a.download='AMD 三部曲审片意见.txt';a.click();URL.revokeObjectURL(a.href)}
+show(cur);
+</script></html>

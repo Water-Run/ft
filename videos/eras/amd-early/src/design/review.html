@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>AMD 的恐龙年代 · 审片室</title>
+<link rel="icon" href="data:,">
+<style>/*FONTS*/
+/*STYLE*/</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap bar">
+  <a href="#text" class="brand" aria-label="一个电子时代，回到文案">
+   <svg width="39" height="39" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <path d="M5 5h30v30H5Z" fill="currentColor"/>
+    <path d="M10 0v40M16 0v40M23 0v40M30 0v40M0 10h40M0 16h40M0 23h40M0 30h40" stroke="currentColor" stroke-width="3"/>
+    <path fill="#e1f096" d="M11 11H29V17H17V19H25V23H17V25H29V29H11Z"/>
+   </svg>
+   <span>一个电子时代</span><i></i><small>审片室</small>
+  </a>
+  <nav aria-label="章节"><a href="#text" aria-current="location">文案</a><a href="#picture">画面</a><a href="#audio">声音</a><a href="#archive">史料</a></nav>
+  <button class="solid notes" data-act="feedback">审片意见 <b id="progress">3/3</b> <i data-ico="upRight"></i></button>
+ </div>
+</header>
+<main class="wrap">
+  <section id="text">
+  <div class="sectionhead"><div class="masthead"><div class="meta"><span class="dot"></span>中文第三稿　/　待校对<i></i><span id="running"></span></div><h1>AMD 的恐龙年代</h1></div><div class="mutebar"><button data-act="read" aria-pressed="true">连贯阅读</button><button data-act="lines" aria-pressed="false">逐句校对</button></div></div>
+  <div class="scriptlayout">
+   <aside class="chapterindex">
+    <button class="frontispiece" data-act="titleframe" title="放大片名画面"><img id="face" alt="主板丝印 · 片名画面"></button>
+    <div id="contents"></div>
+    <p id="wordcount"></p>
+    <button data-act="question" class="quiet"><i data-ico="note"></i>本轮改动</button>
+   </aside>
+   <div>
+    <div class="opening">
+      <button id="newPlay" data-act="take" class="round" aria-label="合听三稿开场"><i data-ico="play"></i></button>
+      <div><strong>试听三稿开场</strong><small>V1 沉稳男声　＋　M1 柜台午后</small></div>
+      <input aria-label="定位三稿开场" type="range" id="newSeek" min="0" max="1000" value="0">
+      <span id="newTime"></span>
+      <label class="bed"><input type="checkbox" id="withMusic" checked> 配乐</label>
+    </div>
+    <p class="context">点句子写批注，切到逐句校对可查看编号。预计时长含片尾。开场只试读前十句。</p>
+    <article id="draft"></article>
+    <div class="prompts" id="questions">
+     <h3>本轮改动</h3>
+     <p>按年代讲 AMD 与英特尔的竞争。起点是 1999 年秋叶原的午夜发售，终点是 2017 年的同一条街。装机帖留在巴顿一段。</p>
+     <p>扩写双核速龙登顶、酷睿 2 反超、羿龙及农机的处境。把三次渲染放在各自年代的机器上看，片中不跨版本比较分数。</p>
+     <button class="ghost" data-act="feedback">写审片意见 <i data-ico="upRight"></i></button>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id="picture" aria-label="视觉方向">
+  <div class="gallery">
+   <button class="stage" data-act="fullscreen" title="放大查看关键帧">
+    <img id="cover" fetchpriority="high" alt="片名画面">
+    <span class="enlarge"><i data-ico="expand"></i></span>
+   </button>
+   <div class="filmstrip">
+    <div class="framebuttons" id="thumbs"></div>
+    <div class="framecaption"><strong id="where"></strong><small id="cueRef"></small></div>
+    <div class="arrows">
+     <button class="square" aria-label="上一张关键帧" data-act="prev"><i data-ico="left"></i></button>
+     <button class="square" aria-label="下一张关键帧" data-act="next"><i data-ico="right"></i></button>
+    </div>
+   </div>
+  </div>
+  <aside class="pitch">
+   <div>
+    <div class="meta"><span class="dot"></span>已选 A · 主板丝印</div>
+    <h2 class="captionhead">从速龙到锐龙，<br>十八年。</h2>
+    <p class="intro">同一条街，三次零点发售。初代速龙、酷睿 2 和锐龙的上市，把两家公司的起伏连在了一起。</p>
+   </div>
+   <div class="ways">
+    <div class="between"><h2>视觉方向</h2><button class="quiet" data-act="compare"><i data-ico="grid"></i>并排对比</button></div>
+    <div id="directions"></div>
+   </div>
+   <button class="solid choose" id="pickStyle" data-act="selectStyle"></button>
+  </aside>
+ </section>
+ <section id="audio">
+  <div class="sectionhead"><h2>首轮试听留档</h2><button class="ghost" data-act="sample"><i data-ico="book"></i>首稿试读原文</button></div>
+  <div class="soundgrid">
+   <div>
+    <div class="between"><h3>首稿配音 <span>05</span></h3><small>首稿 o1–o8</small></div>
+    <div id="voices"></div>
+   </div>
+   <div>
+    <div class="between"><h3>配乐小样 <span>03</span></h3><small>每首 60 秒　·　右侧勾选</small></div>
+    <div id="songs"></div>
+    <div id="duet">
+     <div class="between"><h3>搭配试听</h3><small>此处使用首稿录音</small></div>
+     <div class="mixrow">
+      <select id="mixV" aria-label="合听音色"></select><span>＋</span><select id="mixM" aria-label="合听配乐"></select>
+      <button class="solid" data-act="duet"><i data-ico="play"></i>合听</button>
+     </div>
+     <div class="level"><label for="volume">配乐音量</label><input type="range" id="volume" min="0" max="70" value="25"><output for="volume" id="vol">25%</output></div>
+    </div>
+   </div>
+  </div>
+  <p id="sounderror" role="status"></p>
+ </section>
+ <section id="archive">
+  <div class="sectionhead"><h2>实物与史料</h2><small>照片可放大查看出处</small></div>
+  <div id="photos"></div>
+  <p class="context">照片展示同系列实物。X2 5050e 和羿龙 II X4 905e 用于辨认包装，与评测样品分列。装机单按原帖重排，线路图为原理示意。</p>
+  <div id="references"></div>
+  <details id="rights"><summary>署名、素材许可与版本</summary><div id="credits"></div><details><summary>内嵌字体授权全文</summary><pre id="ofl"></pre></details></details>
+ </section>
+ <footer><span>一个电子时代　/　AMD 的恐龙年代</span><a href="#text">回到文案 ↑</a></footer>
+</main>
+<dialog id="overlay" aria-label="审片详情"><div id="details"></div></dialog>
+<dialog id="responses" aria-label="审片意见">
+ <div class="dialogbar"><h2>审片意见</h2><button data-act="close" aria-label="关闭" class="square"><i data-ico="x"></i></button></div>
+ <div class="formbody">
+  <p id="revision"></p>
+  <div class="selection"><label for="styleChoice">画面</label><select id="styleChoice"></select></div>
+  <div class="selection"><label for="voiceChoice">配音</label><select id="voiceChoice"></select></div>
+  <div class="selection"><label for="musicChoice">配乐</label><select id="musicChoice"></select></div>
+  <div class="selection"><label for="verdict">文案</label><select id="verdict"><option>待校对</option><option>修改后再审</option><option>确认当前中文第三稿</option></select></div>
+  <div id="annotations"></div>
+  <label class="label" for="general">整体意见</label>
+  <textarea rows="4" id="general" placeholder="可以写下对叙事、画面或声音的建议。"></textarea>
+  <div class="context" id="saved"></div>
+  <div class="formbuttons"><button class="ghost" data-act="download"><i data-ico="download"></i>下载意见</button><button class="solid" data-act="copy"><i data-ico="copy"></i>复制意见</button></div>
+  <p role="status" id="copyresult"></p>
+  <textarea id="copyfallback" rows="6" aria-label="手动复制审片意见" hidden readonly></textarea>
+ </div>
+</dialog>
+<noscript>此审片页需要启用 JavaScript。</noscript>
+<script type="application/json" id="payload"><!--DATA--></script>
+<script>/*SCRIPT*/</script>
+</body></html>

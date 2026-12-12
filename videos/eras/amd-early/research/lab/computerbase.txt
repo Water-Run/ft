@@ -1,0 +1,15 @@
+https://www.computerbase.de/artikel/prozessoren/intel-core-2-duo-e6700-und-e6600-test.592/seite-19
+Performancerating: Gesamt
+Core 2 Duo E6600 DDR2-800 CL4
+87,3
+Athlon 64 FX-60 S939 DDR400 CL2
+76,0
+
+https://www.computerbase.de/artikel/prozessoren/amd-bulldozer-test.1581/seite-29
+Cinebench R11.5 / CPU-Test
+Intel Core i7-2600K, 4C/8T, 3,40 GHz, 32 nm, Turbo, SMT
+6,89
+AMD FX-8150, 4M/8T, 3,60 GHz, 32 nm, Turbo
+6,03
+AMD Phenom II X6 1100T, 6C/6T, 3,30 GHz, Turbo, 990FX
+5,90

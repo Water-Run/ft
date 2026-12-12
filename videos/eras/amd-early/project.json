@@ -1,0 +1,98 @@
+{
+  "slug": "amd-early",
+  "layout": 2,
+  "license": "GPL-3.0-or-later",
+  "languages": [
+    "zh"
+  ],
+  "titles": {
+    "zh": "AMD Go!——Athlon，AMD 的恐龙年代"
+  },
+  "stage": "review",
+  "next": "三期联审。等 WaterRun 明确确认本期中文稿后录制全文。",
+  "credits": {
+    "planner": "WaterRun",
+    "models": [
+      {
+        "name": "GPT-6.3-Astra",
+        "roles": [
+          "取证",
+          "文案",
+          "视觉设计",
+          "原创配乐小样",
+          "三期联审"
+        ]
+      }
+    ],
+    "services": [
+      {
+        "roles": [
+          "首轮五种候选、后续开场试听 · Chinese (Mandarin)_Sincere_Adult"
+        ],
+        "name": "MiniMax speech-2.8-hd"
+      }
+    ],
+    "repository": "https://github.com/Water-Run/ft"
+  },
+  "voices": {
+    "zh": "zh-CN-YunyangNeural"
+  },
+  "rates": {
+    "zh": "+0%"
+  },
+  "tts": {
+    "engine": "minimax",
+    "model": "speech-2.8-hd",
+    "voice": {
+      "zh": "Chinese (Mandarin)_Sincere_Adult"
+    },
+    "speed": {
+      "zh": 1.04
+    }
+  },
+  "asr_prompts": {
+    "zh": "AMD 速龙和羿龙，英特尔奔腾与酷睿。"
+  },
+  "review": {
+    "required": true,
+    "reviewer": "WaterRun",
+    "edition": "中文第四稿",
+    "selected": {
+      "style": "A",
+      "voice": "V1",
+      "music": "M1"
+    }
+  },
+  "render": {
+    "fps": 60,
+    "mb": 4
+  },
+  "audio": {
+    "music": "out/audition/m1.mp3",
+    "music_db": -21,
+    "duck_db": 9,
+    "sfx_db": -8
+  },
+  "check": {
+    "caption_width": {
+      "zh": 26,
+      "en": 44
+    },
+    "max_cue_seconds": 6,
+    "min_font": 22,
+    "margin": 60,
+    "still_seconds": 3,
+    "camera": true,
+    "style": {
+      "flat": true,
+      "no_emoji": true
+    }
+  },
+  "trilogy": {
+    "part": 1,
+    "label": "恐龙年代",
+    "years": "1999–2010",
+    "theme": "柜台午后",
+    "bpm": 96
+  }
+}
