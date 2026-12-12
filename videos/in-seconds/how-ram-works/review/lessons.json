@@ -4,219 +4,216 @@
   "items": {
     "F01": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 0:00-2:08：全片紧扣「内存怎么工作及为何快」一问，open 0:00-0:20 抛出 129 纳秒 vs SSD/HDD 反差，store 0:20-0:43 讲 1T1C 怎么存，read 0:43-1:15 讲坐标直达/放大补电/行缓存怎么读，fast 1:15-1:50 讲纯电/批量/DDR 与 SRAM 边界，end 1:50-2:00 总结收口，已删去虚拟内存、ECC、Rowhammer 等支线（见 README 与 script.zh.daa8cf6e）。"
     },
     "F02": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片用字母 'A' (01000001) 与紧邻字节 A-H 及 A->B 就地翻转走完存/读/改写/并行全链路；主动术语控制在 6 个（电容/晶体管/DRAM/行缓存/DDR/SRAM），r5 按策划反馈重写 r3-r6/f3/e1 并在 1:06-1:15 增加行缓存展开示意直连左侧放大器（终版 MP4 67.5s/72.0s 1080p 抽帧确认）。"
     },
     "F03": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 0:00-0:15 首次比较即标明「这台电脑实测」内存 129 纳秒 vs 同机 SSD 112,162 纳秒（慢 873 倍）及 7200 转机械硬盘等半圈下限 417 万纳秒；1:35-1:50 四级对比统一换算为纳秒并注明各自容量边界；去除裸十六进制 0x4847... 与 01_mem_layout.c 正文堆砌。"
     },
     "F04": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片跑完 readable.js（0.1s 步进）与 stats.js（中位 4.38 字/秒，无过快/过长/过短停顿），终版渲染前把 10 处偏长静态辅助标语精简至阅读充裕，并将行缓存展开示意提前至 r5「并」字入场（停留 >8.5s）；仅动态累加计数器（1->873、0->29.19）在 readable.js 计为瞬态数字。"
     },
     "F05": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全部 6 场采用实时物理仿真（双向电脉冲、1T1C 开关开合与电子/漏电粒子、字线点火与上下行电荷流、滚动 DDR 时钟触发、6T SRAM 环路光点与硅片装填）；停屏仅极慢单向横移（12-18px）无缩放往复，scan.js ZOOM 与 STILL 0 报错。"
     },
     "F06": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 定制 128 秒 D Dorian 硅晶脉动配乐（tools/music.py），旁白下压 -32~-34 dB，全片 68 个 9 种物理动作音效；最终 MP4 实测 I=-15.6 LUFS、TP=-1.5 dBFS、0 削波；已亲耳抽听最终成片完整混音（0-10s）、无配乐版（64-76s）与仅旁白版（110-121s）。"
     },
     "F07": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "全目录文本与源码（research/、src/、review/、tools/）正则扫描 0 处本机用户名、个人绝对路径或密钥；实验回显 out_01-out_03 仅含脱敏硬件参数与实测数值。"
     },
     "F08": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "终版渲染与封装在全部源码定稿后顺序执行，out/zh/video.json、build/audio.zh.json、build/finish.zh.json、build/covers.zh.json 内容哈希与最终 1080p60 文件严格一致，README 交付表数字直接取自 finish.js 实测回显。"
     },
     "F09": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "本片全部数字、专利年份与物理机制均源于 research/FACTS.md（F-01 至 F-14），策划者五轮反馈（r1->r5 与终版）原话均如实记入 README 简报与 review/NOTES.md，未将主观建议冒充事实。"
     },
     "F10": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 0:00-2:08 独立成篇，不依赖「XX 秒速通」其他分集前置知识，从日常已知的内存条与硬盘对比切入完整走完原理与结论。"
     },
     "F11": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片保留的英文缩写（DDR、DRAM、SRAM、Row Buffer、SSD、CPU）均在首次出现时配中文释义与名称，未生搬英文原文上屏。"
     },
     "F12": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片 22 条旁白（v1 全部 22 条 + v2 增量重配 8 条）均已对照多音字清单亲耳逐条听核，「行号/整行/目标行/行缓存」读 háng、「并行」读 xíng、「还原/传/放空/更」全部准确，f3 用 tts 改写消除序号停顿；因本机 faster_whisper 与 PyAV 兼容报错未跑 asr.js，已以人耳全量听核替代并如实记入 NOTES。"
     },
     "F13": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "1T1C 单元、DRAM 动态刷新、行缓存、DDR、SRAM 均先展示其物理现象或需求再给出正式名称，并在片尾保留 US 3,387,286 (1968)、JEDEC JESD79-4/5 与 Drepper (2007) 一手出处。"
     },
     "F14": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 片尾 outro（120.75-128.00s，7.25s）为纯音乐无旁白 cue（z1），1080p 成片 124.5s 抽帧确认完整清晰呈现策划 WaterRun、模型 Gemini 4 Neon、服务 MiniMax speech-2.8-hd、分工、GPL-3.0-or-later 与 github.com/Water-Run/ft；文案中无制作指令。"
     },
     "F15": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "全片旁白与画面均面向观众直述对象原理与实测，r5 终版亦清除了所有字面「图注」元标签，无「本视频带你」「下面介绍」等制作者腔调。"
     },
     "F16": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "视觉体系「阻焊绿板与铜线剖面」直接取自 JEDEC DDR5 UDIMM 阻焊绿基板、镀金铜箔走线、黑色硅芯片封装与标准 MOSFET/电容/放大器/6T SRAM 硬件与电路形态（src/css/style.css、src/js/parts.js）。"
     },
     "F17": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "审片页阶段用 MiniMax speech-2.8-hd 试听 5 个避开近期已用音色的候选，亲耳淘汰有口音/气口偏重候选，由策划者选定 Chinese (Mandarin)_Gentle_Senior（1.08×）后才全片合成。"
     },
     "F18": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "每场围绕唯一主舞台推进：open 双轨硬件竞速与内存条实物、store 左侧常驻 8×8 网格配右侧 1T1C 剖面、read 左侧常驻阵列+底部放大器/行缓存、fast 物理电路与四级延迟、end 三层硬件工作台、outro 左侧片名缩影+右侧署名板。"
     },
     "F19": {
       "rev": 4,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "转场采用严格单场景切换配金色水平扫描线，无跨场文字裁切（overlap.js 0.25s 步进共 0 处）；终版渲染前全面清除高频硬闪烁，所有数据脉冲与阶梯光点改为两端正弦平滑淡入淡出。"
     },
     "F20": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "全部图形（LGA CPU、DDR5 288 针内存条、M.2 2280 SSD、3.5 寸 HDD、N-MOSFET+深槽电容、▽/▷ 放大器、6T SRAM 交叉耦合电路、滚动 DDR 示波器、4 vs 32 硅片装填）均直接承担原理解释功能，无纯装饰特效。"
     },
     "F21": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "style.css、cover.html、tools/music.py、parts.js 均为本片围绕 DDR5 阻焊绿板与 128 BPM D Dorian 从零设计，未沿用模板或系列起点，check.js 自成一体检查通过。"
     },
     "F22": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "画面常驻对象持续演进，6 个术语注解（电容/晶体管/DRAM/行缓存/DDR/SRAM）及行缓存展开示意、DDR4 64ms/DDR5 32ms、1T1C 等细节均由画面承担，不强塞进 128 秒口播，scan.js GLOSS 0 报错。"
     },
     "F23": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "r3 起彻底重构掉全部 PPT 式文字卡，全片 6 场均由实时物理过程驱动（873 次往返竞速、电容充放与漏电滴落、行激活与回写脉冲、滚动时钟双沿触发、硅片实时装填），finish.js 检测 0 段 >=3s 静止。"
     },
     "F24": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "margin.js 全片 24 句 0 句进入 60px 安全边距；全片 128 秒程序化卡片边框溢出扫描 0 处溢出；scan.js CUT / CAPZONE / MARGIN 均 0 提示。"
     },
     "F25": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "每段用硬件实体、波形、数据流和比例条直接承载信息（如双赛道 873× 实跑、6T vs 1T1C 同面积 4 位 vs 32 位装填），画面不是旁白字幕的复读机。"
     },
     "F26": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "制作方结合策划者反馈主动通读并重写了 r3-r6、f3/f4/f6、e1 共 8 句文案导出 v2 稿本（daa8cf6e），经策划者确认后增量重配并同步重构全片画面。"
     },
     "F27": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "open",
+      "note": "模型无法以人眼实时连贯播放 128 秒 MP4；本轮已通过 5 轮预览迭代、最终 1080p60 成片 9 个关键时刻抽帧目视审查、双封面审查、3 版成片音轨抽听以及全套程序化扫描完成核验，最终连贯观影确认交由策划者 WaterRun 完成。"
     },
     "F28": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "全片严格按「先现象反差（129 纳秒 vs 慢 873 倍）→ 再具体例子（字母 A 存进电容、整行放出放大补电）→ 最后点名（DRAM / 行缓存 / DDR / SRAM）」推进，无提前剧透术语。"
     },
     "F29": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "open 锁定第 3 颗芯片无缝带入 store 内部 8×8 网格；store 写入的 ROW 04 字母 'A' (01000001) 原样延续进 read；read 放进底部行缓存的 A-H 原样延续进 fast 的 8 通道并行演示。"
     },
     "F30": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "入场、退场与场间扫描均采用缓动过渡；终版渲染前全面排查并消除了 CPU 框 7.8Hz 频闪、SSD 7Hz 闪烁、6T 反相器硬切、f7 阶梯光点折返跳闪与总结页 8Hz ALU 闪烁，全部改为连续平滑动画。"
     },
     "F31": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "全片 6 个标星术语对应的 data-gloss 注解块均第一句直给清晰定义（电容与晶体管、DRAM、行缓存、DDR、SRAM），并全部压成无孤字折行的整洁版式（1080p 终版抽帧 32.0s/67.5s/92.5s/107.5s 核验）。"
     },
     "F32": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "所有本机实测数据（129 纳秒、112,162 纳秒、29 GB/s、1.6 纳秒）均在旁白或画面明确标注「这台电脑实测 / 本机实测」，与行业通用物理原理（1T1C、DDR4 64ms/DDR5 32ms、7200 转半圈 4.17ms）清晰区分。"
     },
     "F33": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "n/a",
+      "note": "「XX 秒速通」各分集主题独立、面向更广泛的普通入门观众，不预设观众看过其他分集，本片首次出现的 6 个核心术语均须独立解释。"
     },
     "F34": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "终版渲染前修复了 s5_outro 尾栏出处超右框 31px 与 s3_fast DRAM 底注碰右边框问题，并运行全片 128 秒（每 1.25 秒采样）程序化卡片边框留白扫描确认 0 处贴边或溢出，1080p 成片 9 帧及两张封面目视复核留白均衡。"
     },
     "F35": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "n/a",
+      "note": "本片讲解计算机主内存（DRAM）的底层硬件工作原理，并非产品宣发或工具功能介绍视频。"
     },
     "F36": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "v2 文稿与 r5/终版画面经策划者两轮校准：既保留 1T1C/DDR5/SRAM/行缓存等专业骨架、不低幼，又去掉无铺垫工程黑话与「图注」等制作方腔调，用清晰因果和统一纳秒量纲面向对计算机有兴趣的普通读者直白讲透。"
     }
   },
   "history": []

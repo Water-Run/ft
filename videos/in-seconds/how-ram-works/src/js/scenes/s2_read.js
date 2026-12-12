@@ -232,7 +232,7 @@ scene('read', ({ root, s }) => {
   const rbASvg = svg('svg', { width: 772, height: 142, viewBox: '0 0 772 142' }, rbAnnoWrap);
   svg('rect', { x: 0, y: 0, width: 772, height: 142, fill: C.deep, stroke: C.gold, 'stroke-width': 2 }, rbASvg);
   svg('rect', { x: 0, y: 0, width: 6, height: 142, fill: C.gold }, rbASvg);
-  txt(rbAnnoWrap, 'sans gold', '图注 · 展开看行缓存：装的不止 A，而是整行上千字节', 22, 10).style.cssText += ';font-size:24px;font-weight:800;';
+  txt(rbAnnoWrap, 'sans gold', '展开看行缓存：装的不止 A，而是整行上千字节', 22, 10).style.cssText += ';font-size:24px;font-weight:800;';
   // 展开整行条：[ A (8位) ] [ B ] [ C ] [ D ] [ E ] [ F ] [ … 共上千字节 ]
   const rbSlotRects = [];
   const slotA = svg('rect', { x: 22, y: 50, width: 130, height: 44, fill: C.gold, stroke: C.silk, 'stroke-width': 2 }, rbASvg);
@@ -318,12 +318,14 @@ scene('read', ({ root, s }) => {
       badScanFill.setAttribute('width', '40');
     }
 
-    // 1b. r2 地址译码双光束脉冲（左段输入译码器，右段输出至 ROW/COL）
+    // 1b. r2 地址译码双光束脉冲（平滑淡入淡出，无折返闪跳）
     const dt2 = Math.max(0, t - tR2);
-    const uDec1 = (dt2 * 1.25) % 1;
-    const uDec2 = (dt2 * 1.25 + 0.45) % 1;
+    const uDec1 = (dt2 * 0.95) % 1;
+    const uDec2 = (dt2 * 0.95 + 0.45) % 1;
     decPulse1.setAttribute('x', (60 + uDec1 * 214).toFixed(1));
+    decPulse1.setAttribute('opacity', clamp(Math.sin(uDec1 * Math.PI) * 3.0, 0, 1).toFixed(2));
     decPulse2.setAttribute('x', (392 + uDec2 * 246).toFixed(1));
+    decPulse2.setAttribute('opacity', clamp(Math.sin(uDec2 * Math.PI) * 3.0, 0, 1).toFixed(2));
 
     // 2. ROW 04 点燃光束与位线通电
     const rowLit = t >= tRowHit;
@@ -420,7 +422,7 @@ scene('read', ({ root, s }) => {
       rbLbl.textContent = '② 行缓存 · 暂存整行上千字节（A · B · C · D …）';
       rbLbl.style.color = C.gold;
     } else if (latched) {
-      rbLbl.textContent = '放大器已还原：A = 01000001（整行到位）';
+      rbLbl.textContent = '放大器还原：A = 01000001';
       rbLbl.style.color = C.silk;
     } else {
       rbLbl.textContent = '底部放大器（等待第 4 行电荷同时放出）';
@@ -466,24 +468,25 @@ scene('read', ({ root, s }) => {
     ampDot.setAttribute('cx', dotX.toFixed(1));
     ampDot.setAttribute('cy', dotY.toFixed(1));
 
-    // 7. r5/r6 图注高亮游走 + r6 列选择扫框与字节包飞向 CPU！
-    const rbHi = t >= tRbName ? (Math.floor(Math.max(0, t - tRbName) * 3.0) % rbSlotRects.length) : -1;
-    rbSlotRects.forEach((sr, idx) => {
-      if (idx === 0) sr.setAttribute('stroke', rbHi === 0 ? C.silk : C.gold);
-      else sr.setAttribute('stroke', idx === rbHi ? C.silk : C.gold);
-    });
+    // 7. r5/r6 行缓存展开条与 r6 列选择游标同步（无 3Hz 边框频闪！）+ 字节包平滑飞向 CPU
     const r6dt = Math.max(0, t - tR6);
-    const curIdx = Math.min(7, Math.floor(r6dt * 2.2) % 8);
+    const curIdx = t < tR6 ? 0 : Math.min(7, Math.floor(r6dt * 1.35));
     muxCursor.setAttribute('x', String(20 + curIdx * 91));
+    rbSlotRects.forEach((sr, idx) => {
+      const active = t >= tR6 ? (idx === Math.min(5, curIdx)) : (idx === 0);
+      sr.setAttribute('stroke', active ? C.silk : C.gold);
+      sr.setAttribute('stroke-width', active ? '2.8' : '1.8');
+    });
     byteBoxes.forEach((b, idx) => {
       if (idx === 0) return;
-      const lit = idx <= curIdx || r6dt > 2.2;
+      const lit = t >= tR6 && idx <= curIdx;
       b.rect.setAttribute('fill', lit ? C.row : C.board);
-      b.rect.setAttribute('stroke', idx === curIdx ? C.silk : (lit ? C.gold : C.bdr));
+      b.rect.setAttribute('stroke', (t >= tR6 && idx === curIdx) ? C.silk : (lit ? C.gold : C.bdr));
     });
     flyPkts.forEach((pk, idx) => {
-      const u = (r6dt * 1.35 + idx * 0.33) % 1;
-      pk.setAttribute('x', (24 + u * 566).toFixed(1));
+      const u = (r6dt * 1.0 + idx * 0.33) % 1;
+      pk.setAttribute('x', (24 + u * 560).toFixed(1));
+      pk.setAttribute('opacity', clamp(Math.sin(u * Math.PI) * 3.0, 0, 1).toFixed(2));
     });
   });
 });

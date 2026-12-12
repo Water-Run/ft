@@ -115,7 +115,7 @@ scene('fast', ({ root, s }) => {
   const a2Svg = svg('svg', { width: 846, height: 704, viewBox: '0 0 846 704' }, cardA2);
   svg('rect', { x: 0, y: 0, width: 846, height: 704, fill: C.deep, stroke: C.warn, 'stroke-width': 2.5 }, a2Svg);
   txt(cardA2, 'sans silk', '对比 · 闪存（SSD）：先整块擦除，不能单字节改', 30, 24).style.cssText += ';font-size:31px;font-weight:900;';
-  txt(cardA2, 'sans muted', '闪存按大页写入、必须按整块擦除才能重写旧数据', 30, 74).style.fontSize = '25px';
+  txt(cardA2, 'sans muted', '闪存须按整块擦除才能重写旧数据', 30, 74).style.fontSize = '25px';
 
   // NAND Flash 物理擦除块封装轮廓（外框 + 左右金触点引脚）
   svg('rect', { x: 20, y: 120, width: 806, height: 344, fill: C.pcb, stroke: C.bdr, 'stroke-width': 2 }, a2Svg);
@@ -198,7 +198,7 @@ scene('fast', ({ root, s }) => {
   const f3HitCard = h('div', 'abs', phaseB); px(f3HitCard, 1004, 200, 832, 314);
   const f3hSvg = svg('svg', { width: 832, height: 314, viewBox: '0 0 832 314' }, f3HitCard);
   svg('rect', { x: 0, y: 0, width: 832, height: 314, fill: C.deep, stroke: C.gold, 'stroke-width': 2.5 }, f3hSvg);
-  txt(f3HitCard, 'sans gold', '图注 · 为什么「行缓存」让连续读取这么快？', 30, 20).style.cssText += ';font-size:26px;font-weight:800;';
+  txt(f3HitCard, 'sans gold', '为什么「行缓存」让连续读取这么快？', 30, 20).style.cssText += ';font-size:26px;font-weight:800;';
 
   // 上轨：已在行缓存里（金色连发快脉冲）
   txt(f3HitCard, 'sans gold', '相邻字节已在行缓存 → 直接连读（极快）', 30, 74).style.cssText += ';font-size:25px;font-weight:800;';
@@ -354,7 +354,7 @@ scene('fast', ({ root, s }) => {
   const f6Foot = h('div', 'abs', phaseC); px(f6Foot, 84, 548, 1752, 364);
   const f6fSvg = svg('svg', { width: 1752, height: 364, viewBox: '0 0 1752 364' }, f6Foot);
   svg('rect', { x: 0, y: 0, width: 1752, height: 364, fill: C.deep, stroke: C.bdr, 'stroke-width': 2.5 }, f6fSvg);
-  txt(f6Foot, 'sans gold', '同面积硅片装填对比：为什么 SRAM 只能做几十 MB？', 32, 20).style.cssText += ';font-size:25px;font-weight:800;';
+  txt(f6Foot, 'sans gold', '同面积硅片对比：为什么 SRAM 难做大？', 32, 20).style.cssText += ';font-size:25px;font-weight:800;';
 
   // 左硅片框（SRAM：2×2 = 仅 4 bit，每格内刻画微型 6T 交叉反相器回路纹样）
   svg('rect', { x: 32, y: 78, width: 780, height: 222, fill: C.pcb, stroke: C.gold, 'stroke-width': 2 }, f6fSvg);
@@ -380,20 +380,20 @@ scene('fast', ({ root, s }) => {
       waferDram.push(svg('rect', { x: 958 + c * 94, y: 94 + r * 49, width: 82, height: 38, fill: C.board, stroke: C.line, 'stroke-width': 1.5 }, f6fSvg));
     }
   }
-  txt(f6Foot, 'sans gold', 'DRAM（1 开关 + 1 电容）：同面积装满 32 位 → 轻松做几十 GB', 940, 314).style.cssText += ';font-size:26px;font-weight:900;';
+  txt(f6Foot, 'sans gold', 'DRAM（1 开关+1 电容）：同面积装 32 位 → 几十 GB', 940, 314).style.cssText += ';font-size:26px;font-weight:900;';
   hide(f6Foot, tF7 - 0.26, { d: 0.16, y: -10 });
 
   // 底部 f7 专属：本机实测四级存储延迟阶梯（全部统一用「纳秒」，一目了然！）
   const f7Chart = h('div', 'abs', phaseC); px(f7Chart, 84, 548, 1752, 364);
   const f7Svg = svg('svg', { width: 1752, height: 364, viewBox: '0 0 1752 364' }, f7Chart);
   svg('rect', { x: 0, y: 0, width: 1752, height: 364, fill: C.deep, stroke: C.bdr, 'stroke-width': 2.5 }, f7Svg);
-  txt(f7Chart, 'sans gold', '本机实测四级存储延迟对比（越短越快 · 统一换算为纳秒）', 32, 18).style.cssText += ';font-size:25px;font-weight:800;';
+  txt(f7Chart, 'sans gold', '本机实测四级存储延迟（统一换算纳秒）', 32, 18).style.cssText += ';font-size:25px;font-weight:800;';
 
   const tiers = [
-    { name: 'CPU L1 缓存 (SRAM)', w: 94,  col: C.silk, val: '1.59 纳秒',  sub: '仅几十 MB',   spd: 2.8 },
-    { name: 'DDR5 主内存 (DRAM)', w: 380, col: C.gold, val: '128.5 纳秒', sub: '几十 GB 主力', spd: 1.45 },
-    { name: 'NVMe 固态硬盘 (SSD)', w: 770, col: C.row,  val: '11.2 万纳秒', sub: '慢 873 倍',   spd: 0.38 },
-    { name: '7200 转机械硬盘半圈', w: 960, col: C.warn, val: '417 万纳秒', sub: '慢 3.2 万倍', spd: 0.14 },
+    { name: 'CPU L1 缓存 (SRAM)', w: 94,  col: C.silk, val: '1.59 纳秒',  sub: '仅几十 MB',   spd: 1.05 },
+    { name: 'DDR5 主内存 (DRAM)', w: 380, col: C.gold, val: '128.5 纳秒', sub: '几十 GB 主力', spd: 0.62 },
+    { name: 'NVMe 固态硬盘 (SSD)', w: 770, col: C.row,  val: '11.2 万纳秒', sub: '慢 873 倍',   spd: 0.28 },
+    { name: '7200 转机械硬盘半圈', w: 960, col: C.warn, val: '417 万纳秒', sub: '慢 3.2 万倍', spd: 0.12 },
   ];
   const tierBars = [];
   const tierHL = svg('rect', { x: 20, y: 66, width: 1712, height: 60, fill: C.pcb, opacity: 0.55 }, f7Svg);
@@ -428,21 +428,25 @@ scene('fast', ({ root, s }) => {
   const tDDR = T('f4', 'D');
 
   F((t) => {
-    // 1. Phase A：左卡双轨脉冲 + 2 比特电火花翻转 + 右卡 f1 电光往返/盘片转动 + f2 闪存红波擦除
+    // 1. Phase A：左卡双轨平滑脉冲 + 2 比特就地翻转 + 右卡 f1 电光往返/盘片转动 + f2 闪存红波擦除
     const dtA = Math.max(0, t - s.start);
-    const p1 = (dtA * 1.15) % 1;
-    const p2 = (dtA * 1.15 + 0.5) % 1;
+    const p1 = (dtA * 0.9) % 1;
+    const p2 = (dtA * 0.9 + 0.5) % 1;
     elecPulse1.setAttribute('x', (62 + p1 * 630).toFixed(1));
+    elecPulse1.setAttribute('opacity', clamp(Math.sin(p1 * Math.PI) * 3.0, 0, 1).toFixed(2));
     elecPulse2.setAttribute('x', (708 - p2 * 646).toFixed(1));
+    elecPulse2.setAttribute('opacity', clamp(Math.sin(p2 * Math.PI) * 3.0, 0, 1).toFixed(2));
 
-    // f1 右卡动态物理对比（LGA CPU ⇄ FBGA DRAM vs 3.5 寸 HDD 盘片与 VCM 摆臂）
-    const z1 = (dtA * 2.2) % 1;
-    const z2 = (dtA * 2.2 + 0.5) % 1;
+    // f1 右卡动态物理对比（平滑淡入淡出，无跳闪）
+    const z1 = (dtA * 1.35) % 1;
+    const z2 = (dtA * 1.35 + 0.5) % 1;
     f1Zap1.setAttribute('x', (178 + z1 * 422).toFixed(1));
+    f1Zap1.setAttribute('opacity', clamp(Math.sin(z1 * Math.PI) * 3.0, 0, 1).toFixed(2));
     f1Zap2.setAttribute('x', (600 - z2 * 422).toFixed(1));
-    miniHdd.platterG.setAttribute('transform', `rotate(${((dtA * 150) % 360).toFixed(1)} 152 555)`);
-    miniHdd.armG.setAttribute('transform', `rotate(${(Math.sin(dtA * 3.0) * 8).toFixed(1)} ${miniHdd.pivotX.toFixed(1)} ${miniHdd.pivotY.toFixed(1)})`);
-    f1HddWait.setAttribute('width', (40 + ((dtA % 2.4) / 2.4) * 392).toFixed(1));
+    f1Zap2.setAttribute('opacity', clamp(Math.sin(z2 * Math.PI) * 3.0, 0, 1).toFixed(2));
+    miniHdd.platterG.setAttribute('transform', `rotate(${((dtA * 140) % 360).toFixed(1)} 152 555)`);
+    miniHdd.armG.setAttribute('transform', `rotate(${(Math.sin(dtA * 2.4) * 7).toFixed(1)} ${miniHdd.pivotX.toFixed(1)} ${miniHdd.pivotY.toFixed(1)})`);
+    f1HddWait.setAttribute('width', (40 + ((dtA % 2.8) / 2.8) * 392).toFixed(1));
 
     const flipped = t >= tFlip;
     flipBoxHL.setAttribute('opacity', (flipped && t < tFlip + 0.7) ? '1' : '0');
@@ -476,48 +480,59 @@ scene('fast', ({ root, s }) => {
       });
     }
 
-    // 2. Phase B：f3 行缓存命中双轨快慢对比 + f4–f5 实时滚动 DDR 示波器同频锁拍 8 通道！
+    // 2. Phase B：f3 行缓存命中双轨快慢对比 + f4–f5 实时滚动 DDR 示波器平滑锁拍 8 通道
     const dtB = Math.max(0, t - tF3);
     hitPkts.forEach((pk, idx) => {
-      const u = (dtB * 1.45 + idx * 0.25) % 1;
+      const u = (dtB * 0.95 + idx * 0.25) % 1;
       pk.setAttribute('x', (34 + u * 704).toFixed(1));
+      pk.setAttribute('opacity', clamp(Math.sin(u * Math.PI) * 3.2, 0, 1).toFixed(2));
     });
-    missPkt.setAttribute('x', (34 + ((dtB * 0.28) % 1) * 704).toFixed(1));
+    const uMiss = (dtB * 0.24) % 1;
+    missPkt.setAttribute('x', (34 + uMiss * 704).toFixed(1));
+    missPkt.setAttribute('opacity', clamp(Math.sin(uMiss * Math.PI) * 3.2, 0, 1).toFixed(2));
 
     const ddrOn = t >= tDDR;
-    const cyclesPerSec = t >= tF5 ? 1.55 : (ddrOn ? 1.05 : 0.72);
+    const cyclesPerSec = t >= tF5 ? 1.15 : (ddrOn ? 0.85 : 0.62);
     const cyc = (dtB * cyclesPerSec) % 1;
     const cycFall = (cyc + 0.5) % 1;
 
-    lanePackets1.forEach((pk) => pk.setAttribute('y', (360 + cyc * 284).toFixed(1)));
+    const op1 = clamp(Math.sin(cyc * Math.PI) * 3.0, 0, 1);
+    const op2 = ddrOn ? clamp(Math.sin(cycFall * Math.PI) * 3.0, 0, 1) : 0;
+    lanePackets1.forEach((pk) => {
+      pk.setAttribute('y', (360 + cyc * 284).toFixed(1));
+      pk.setAttribute('opacity', op1.toFixed(2));
+    });
     lanePackets2.forEach((pk) => {
-      pk.setAttribute('opacity', ddrOn ? '1' : '0');
+      pk.setAttribute('opacity', op2.toFixed(2));
       pk.setAttribute('y', (360 + cycFall * 284).toFixed(1));
     });
 
-    // 方波平滑向左滚过中心采样线 x=380（每周期 240px），上下沿过中线时闪亮触发环！
+    // 方波平滑向左滚过中心采样线 x=380（每周期 240px），上下沿连续高斯脉冲亮起，零跳变闪烁
     const scrollX = -(cyc * 240);
     scrollWaveG.setAttribute('transform', `translate(${scrollX.toFixed(1)},0)`);
-    const nearRise = Math.abs(cyc - 0.08) < 0.09 || cyc > 0.94;
-    const nearFall = ddrOn && Math.abs(cyc - 0.58) < 0.09;
-    triggerDot.setAttribute('r', (nearRise || nearFall) ? '14' : '8');
-    triggerDot.setAttribute('fill', nearFall ? C.silk : C.gold);
-    triggerDot.setAttribute('opacity', (nearRise || nearFall) ? '1' : '0.35');
+    const dRise = Math.min(Math.abs(cyc - 0.08), Math.abs(cyc - 1.08));
+    const dFall = Math.abs(cyc - 0.58);
+    const gRise = Math.exp(-Math.pow(dRise / 0.075, 2));
+    const gFall = ddrOn ? Math.exp(-Math.pow(dFall / 0.075, 2)) : 0;
+    const gMax = Math.max(gRise, gFall);
+    triggerDot.setAttribute('r', (8 + gMax * 5.5).toFixed(1));
+    triggerDot.setAttribute('fill', gFall > gRise ? C.silk : C.gold);
+    triggerDot.setAttribute('opacity', (0.35 + gMax * 0.65).toFixed(2));
 
-    // 3. Phase C：6T SRAM 交叉耦合反相器互锁循环 + 1T1C 电容微脉动 + f6 硅片装填 + f7 四级竞速
+    // 3. Phase C：6T SRAM 交叉耦合反相器随环路光点平滑导通（零硬切换频闪）+ f6 硅片装填 + f7 平滑四级竞速
     const dtC = Math.max(0, t - tF6);
-    const phase = Math.floor(dtC * 2.2) % 2;
-    invTop.setAttribute('fill', phase === 0 ? C.row : C.board);
-    invTop.setAttribute('stroke', phase === 0 ? C.silk : C.gold);
-    bubTop.setAttribute('stroke', phase === 0 ? C.silk : C.gold);
-    invBot.setAttribute('fill', phase === 1 ? C.row : C.board);
-    invBot.setAttribute('stroke', phase === 1 ? C.silk : C.gold);
-    bubBot.setAttribute('stroke', phase === 1 ? C.silk : C.gold);
-    nodeQ.setAttribute('fill', phase === 0 ? C.gold : C.silk);
-    nodeQb.setAttribute('fill', phase === 1 ? C.gold : C.board);
-    dramMiniCap.setAttribute('opacity', (0.65 + 0.35 * Math.sin(dtC * 4.5)).toFixed(2));
+    const lp = (dtC * 0.65) % 1;
+    const topActive = lp < 0.5;
+    invTop.setAttribute('fill', topActive ? C.row : C.board);
+    invTop.setAttribute('stroke', topActive ? C.silk : C.gold);
+    bubTop.setAttribute('stroke', topActive ? C.silk : C.gold);
+    invBot.setAttribute('fill', !topActive ? C.row : C.board);
+    invBot.setAttribute('stroke', !topActive ? C.silk : C.gold);
+    bubBot.setAttribute('stroke', !topActive ? C.silk : C.gold);
+    nodeQ.setAttribute('fill', topActive ? C.gold : C.silk);
+    nodeQb.setAttribute('fill', !topActive ? C.gold : C.board);
+    dramMiniCap.setAttribute('opacity', (0.72 + 0.28 * Math.sin(dtC * 3.0)).toFixed(2));
     // 交叉耦合闭环路径 (232,312)→(452,312)→(452,404)→(232,404)
-    const lp = (dtC * 0.9) % 1;
     let lx = 232, ly = 312;
     if (lp < 0.35) { lx = 232 + (lp / 0.35) * 220; ly = 312; }
     else if (lp < 0.5) { lx = 452; ly = 312 + ((lp - 0.35) / 0.15) * 92; }
@@ -526,7 +541,7 @@ scene('fast', ({ root, s }) => {
     sramLoopDot.setAttribute('cx', lx.toFixed(1));
     sramLoopDot.setAttribute('cy', ly.toFixed(1));
 
-    // f6 同面积硅片装填：SRAM 仅 4 格逐个占满，DRAM 32 格飞速铺满！
+    // f6 同面积硅片装填：SRAM 仅 4 格逐个占满，DRAM 32 格飞速铺满
     const sCount = Math.min(4, Math.floor(dtC * 1.4) + 1);
     waferSram.forEach((r, idx) => {
       r.setAttribute('fill', idx < sCount ? C.gold : C.board);
@@ -537,14 +552,16 @@ scene('fast', ({ root, s }) => {
       r.setAttribute('stroke', idx < dCount ? C.silk : C.line);
     });
 
-    // f7 四级阶梯竞赛光点
+    // f7 四级阶梯平滑推进光点（正弦渐隐淡入淡出 + 平滑移位高亮条，彻底消除硬跳闪烁）
     const dt7 = Math.max(0, t - tF7);
-    const hiIdx = t < tF7 + 1.0 ? 0 : (Math.floor((t - tF7 - 1.0) / 1.1) % 4);
-    tierHL.setAttribute('y', String(tierBars[hiIdx].y));
+    const hlSlide = ease.io3(clamp((dt7 - 1.8) / 0.75, 0, 1));
+    const hlY = tierBars[0].y + hlSlide * (tierBars[1].y - tierBars[0].y);
+    tierHL.setAttribute('y', hlY.toFixed(1));
     tierBars.forEach((tb) => {
       if (dt7 > 0.55) {
-        const u = (dt7 * tb.spd) % 1;
-        tb.runner.setAttribute('opacity', '0.9');
+        const u = ((dt7 - 0.55) * tb.spd) % 1;
+        const fade = Math.sin(u * Math.PI);
+        tb.runner.setAttribute('opacity', (fade * 0.92).toFixed(2));
         tb.runner.setAttribute('x', (370 + u * Math.max(10, tb.targetW - 22)).toFixed(1));
       } else {
         tb.runner.setAttribute('opacity', '0');

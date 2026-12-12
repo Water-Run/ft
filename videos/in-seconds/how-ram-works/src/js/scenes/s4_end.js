@@ -86,7 +86,7 @@ scene('end', ({ root, s }) => {
   foot.style.borderLeft = `6px solid ${C.gold}`;
   const f1 = txt(world, 'sans gold', '内存 = 用「断电即失」换来的 CPU 与硬盘间高速工作台', 120, 756);
   f1.style.cssText += ';font-size:38px;font-weight:900;';
-  const f2 = txt(world, 'sans silk', '极简单元换容量（几十 GB） · 坐标直达与行缓存并行换速度（纳秒级）', 120, 824);
+  const f2 = txt(world, 'sans silk', '极简单元换容量（几十 GB） · 坐标直达与并行换速度', 120, 824);
   f2.style.cssText += ';font-size:30px;font-weight:600;';
 
   show(p1, T('e1', '极') - 0.1, { d: 0.32, x: -18 });
@@ -99,35 +99,43 @@ scene('end', ({ root, s }) => {
   show([foot, f1, f2], T('e1', '纳') - 0.15, { d: 0.4, y: 16 });
   sfx('thud', T('e2', '高'), { g: 0.72, p: 0 });
 
-  // 连续双向物理数据流动画
+  // 连续平滑双向物理数据流动画（无高频闪烁）
   F((t) => {
     const dt = Math.max(0, t - s.start);
-    // CPU ALU 核高频闪烁
-    const aluIdx = Math.floor(dt * 8) % 4;
-    cpuAlus.forEach((a, i) => a.setAttribute('fill', i === aluIdx ? C.gold : C.board));
-    // 迷你 DDR5 UDIMM 内存颗粒刷新扫波 + 金手指通电扫光
-    const refIdx = Math.floor(dt * 6) % 8;
+    // CPU ALU 核平滑呼吸脉动（避免 8Hz 硬频闪）
+    cpuAlus.forEach((a, i) => {
+      const glow = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(dt * 3.0 - i * 1.4));
+      a.setAttribute('fill', C.gold);
+      a.setAttribute('opacity', glow.toFixed(2));
+    });
+    // 迷你 DDR5 UDIMM 内存颗粒温和刷新扫波 + 金手指顺滑扫光
+    const refIdx = Math.floor(dt * 2.4) % 8;
     endDimm.chips.forEach((ch, i) => {
       ch.rect.setAttribute('stroke', i === refIdx ? C.silk : (i === 2 ? C.gold : C.bdr));
     });
-    const pinWave = (dt * 38) % endDimm.pins.length;
+    const pinWave = (dt * 24) % endDimm.pins.length;
     endDimm.pins.forEach((p, idx) => {
       p.setAttribute('fill', Math.abs(idx - pinWave) < 6 ? C.silk : C.gold);
     });
     // 迷你 3.5 寸机械硬盘盘片慢转 + 摆臂轻摆
     endHdd.platterG.setAttribute('transform', `rotate(${((dt * 95) % 360).toFixed(1)} 146 107)`);
     endHdd.armG.setAttribute('transform', `rotate(${(Math.sin(dt * 2.2) * 7).toFixed(1)} ${endHdd.pivotX.toFixed(1)} ${endHdd.pivotY.toFixed(1)})`);
-    // 高速 CPU⇄DRAM 双脉冲 vs 慢速 DRAM⇄硬盘单脉冲
+    // 高速 CPU⇄DRAM 双脉冲 vs 慢速 DRAM⇄硬盘单脉冲（两端淡入淡出）
     pulseLTop.forEach((p, i) => {
-      const u = (dt * 1.9 + i * 0.5) % 1;
+      const u = (dt * 1.25 + i * 0.5) % 1;
       p.setAttribute('x', (530 + u * 74).toFixed(1));
+      p.setAttribute('opacity', clamp(Math.sin(u * Math.PI) * 3.0, 0, 1).toFixed(2));
     });
     pulseLBot.forEach((p, i) => {
-      const u = (dt * 1.9 + i * 0.5 + 0.25) % 1;
+      const u = (dt * 1.25 + i * 0.5 + 0.25) % 1;
       p.setAttribute('x', (604 - u * 74).toFixed(1));
+      p.setAttribute('opacity', clamp(Math.sin(u * Math.PI) * 3.0, 0, 1).toFixed(2));
     });
-    const kSlow = (dt * 0.32) % 1;
+    const kSlow = (dt * 0.28) % 1;
+    const opSlow = clamp(Math.sin(kSlow * Math.PI) * 3.0, 0, 1).toFixed(2);
     pulseR1.setAttribute('x', (1290 + kSlow * 66).toFixed(1));
+    pulseR1.setAttribute('opacity', opSlow);
     pulseR2.setAttribute('x', (1356 - kSlow * 66).toFixed(1));
+    pulseR2.setAttribute('opacity', opSlow);
   });
 });

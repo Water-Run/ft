@@ -114,7 +114,7 @@ scene('store', ({ root, s }) => {
   const s1ScanH = svg('line', { x1: 164, y1: 120, x2: 596, y2: 120, stroke: C.gold, 'stroke-width': 3 }, s1Svg);
   const s1ScanV = svg('line', { x1: 220, y1: 84, x2: 220, y2: 388, stroke: C.silk, 'stroke-width': 2.5 }, s1Svg);
   const s1CrossDot = svg('circle', { cx: 220, cy: 120, r: 9, fill: C.gold, stroke: C.silk, 'stroke-width': 2 }, s1Svg);
-  txt(s1Viz, 'mono silk', '数十亿格按「行 × 列」排成巨型网格', 28, 424).style.cssText += ';font-size:28px;font-weight:800;';
+  txt(s1Viz, 'mono silk', '几十亿格排成「行 × 列」网格', 28, 424).style.cssText += ';font-size:28px;font-weight:800;';
 
   show(s1Viz, s.start + 0.06, { d: 0.28 });
   hide(s1Viz, tS2 - 0.18, { d: 0.2, y: -10 });
@@ -207,7 +207,7 @@ scene('store', ({ root, s }) => {
   const glossDRAM = makeGloss(
     world, 84, 732, 892, 'DRAM',
     'DRAM（动态随机存取存储器）',
-    '「动态」的含义：须持续通电并定时补电刷新，一断电数据立即清零。',
+    '须持续通电并定时补电刷新，一断电数据清零。',
     true
   );
   show(glossDRAM, tS5 + 0.22, { d: 0.35, y: 12 });
@@ -254,7 +254,7 @@ scene('store', ({ root, s }) => {
     s1ScanH.setAttribute('y1', sy1.toFixed(1)); s1ScanH.setAttribute('y2', sy1.toFixed(1));
     s1ScanV.setAttribute('x1', sx1.toFixed(1)); s1ScanV.setAttribute('x2', sx1.toFixed(1));
     s1CrossDot.setAttribute('cx', sx1.toFixed(1)); s1CrossDot.setAttribute('cy', sy1.toFixed(1));
-    const hiBank = Math.floor(dt1 * 3.2) % 8;
+    const hiBank = Math.floor(dt1 * 1.8) % 8;
     bankBoxes.forEach((b, idx) => {
       b.setAttribute('stroke', idx === hiBank ? C.gold : C.line);
       b.setAttribute('fill', idx === hiBank ? C.row : C.board);
@@ -358,9 +358,11 @@ scene('store', ({ root, s }) => {
       bitChar = capLvl < 0.25 ? '0' : '1';
     }
 
-    // 晶体管闸门机械开合线：闭合水平导通(y=370)，断开向上抬起(y2=346)
-    gateBridge.setAttribute('y2', gateOpen ? '370' : '346');
-    gateBridge.setAttribute('stroke', gateOpen ? C.silk : (isOff ? C.warn : C.muted));
+    // 晶体管闸门机械开合线：平滑开合，避免硬跳闪
+    let gateK = gateOpen ? 1 : 0;
+    if (t >= tS2 && t < tS3Zero) gateK = 0.5 + 0.5 * Math.sin((t - tS2) * 3.0);
+    gateBridge.setAttribute('y2', (346 + gateK * 24).toFixed(1));
+    gateBridge.setAttribute('stroke', gateK > 0.5 ? C.silk : (isOff ? C.warn : C.muted));
     // 电源开关闸刀
     pwrBox.setAttribute('stroke', isOff ? C.warn : C.gold);
     pwrKnob.setAttribute('x', isOff ? '1644' : '1768');
@@ -369,15 +371,15 @@ scene('store', ({ root, s }) => {
     pwrTxt.style.left = isOff ? '1698px' : '1656px';
     pwrTxt.style.color = isOff ? C.silk : C.gold;
 
-    // 流动电子颗粒
+    // 流动电子颗粒（两端平滑淡入淡出）
     electrons.forEach((el, idx) => {
       if (elecFlowDir === 0 || t < tS2) {
         el.setAttribute('opacity', '0');
       } else {
-        const raw = ((t * 1.65) + idx * 0.25) % 1;
+        const raw = ((t * 1.25) + idx * 0.25) % 1;
         const u = elecFlowDir > 0 ? raw : (1 - raw);
         const [ex, ey] = evalElecPos(u);
-        el.setAttribute('opacity', '1');
+        el.setAttribute('opacity', clamp(Math.sin(raw * Math.PI) * 2.8, 0, 1).toFixed(2));
         el.setAttribute('cx', ex.toFixed(1));
         el.setAttribute('cy', ey.toFixed(1));
         el.setAttribute('fill', elecFlowDir > 0 ? C.silk : C.warn);

@@ -79,8 +79,8 @@ scene('open', ({ root, s }) => {
   // 慢速 PCIe/NVMe 请求与排队链路
   svg('line', { x1: 0, y1: 140, x2: 816, y2: 140, stroke: C.bdr, 'stroke-width': 6 }, stSvg);
   svg('line', { x1: 0, y1: 212, x2: 816, y2: 212, stroke: C.bdr, 'stroke-width': 6 }, stSvg);
-  txt(ssdTrackG, 'sans muted', '主控队列 → 地址映射 → 闪存读取 →', 32, 96).style.fontSize = '24px';
-  txt(ssdTrackG, 'sans muted', '← 仍在等待返回（同机无缓冲实测）', 32, 230).style.fontSize = '24px';
+  txt(ssdTrackG, 'sans muted', '主控队列 → 映射 → 读闪存 →', 32, 96).style.fontSize = '24px';
+  txt(ssdTrackG, 'sans muted', '← 等待返回（同机实测）', 32, 230).style.fontSize = '24px';
 
   // 缓慢爬行的单个固态硬盘请求包 + 真实 M.2 2280 SSD 外形（M-key 防呆缺口 + 右侧半圆螺丝缺口！）
   const ssdPacket = svg('rect', { x: 14, y: 128, width: 78, height: 24, fill: C.warn }, stSvg);
@@ -115,10 +115,10 @@ scene('open', ({ root, s }) => {
   const hLine2 = txt(titleWrap, 'sans silk', '以及它<span class="gold">为什么这么快</span>', 596, 240);
   hLine2.style.cssText += ';font-size:70px;font-weight:900;line-height:1.15;';
   const tTrace = svg('path', { d: 'M 596,356 L 1824,356 L 1824,474 L 960,474 L 960,518', fill: 'none', stroke: C.gold, 'stroke-width': 3.5 }, tSvg);
-  txt(titleWrap, 'sans muted', '本机实测：内存 129 纳秒 vs 固态硬盘慢 873 倍', 596, 384).style.fontSize = '27px';
+  txt(titleWrap, 'sans muted', '129 纳秒 vs 慢 873 倍', 596, 384).style.fontSize = '27px';
 
   const titleDimm = buildDimmSVG(tSvg, 130, 520, 1, { cutIdx: -1 });
-  txt(titleWrap, 'sans muted', '内存条实物结构 · 底部 288 根镀金触点（金手指）', 130, 856).style.fontSize = '26px';
+  txt(titleWrap, 'sans muted', 'DDR5 · 288 根金手指', 130, 856).style.fontSize = '26px';
 
   const tHero = tOT - 0.04;
   show(titleWrap, tHero, { d: 0.22 });
@@ -199,7 +199,7 @@ scene('open', ({ root, s }) => {
 
   svg('rect', { x: 130, y: 716, width: 1660, height: 150, fill: C.deep, stroke: C.bdr, 'stroke-width': 2 }, dSvg);
   txt(dimmWrap, 'sans silk', '8 颗硅芯片直连金手指：无马达、无转盘', 166, 744).style.cssText += ';font-size:32px;font-weight:800;';
-  txt(dimmWrap, 'sans muted', '标准 DDR5 内存条 · 288 根金手指将电信号直达芯片', 166, 806).style.fontSize = '26px';
+  txt(dimmWrap, 'sans muted', '288 根金手指将电信号直达芯片', 166, 806).style.fontSize = '26px';
 
   show(dimmWrap, tO4 - 0.04, { d: 0.3, y: 12 });
   sfx('blip', tO4 + 0.08, { g: 0.62, p: 0 });
@@ -211,24 +211,26 @@ scene('open', ({ root, s }) => {
 
   // ── 纯函数连续物理模拟驱动（全分支由 t 唯一决定）──
   F((t) => {
-    // 1. 第一幕：CPU ⇄ DDR5 疯狂往返（873 次） vs CPU ⇄ SSD 苦爬第 1 次！
+    // 1. 第一幕：CPU ⇄ DDR5 平滑往返（873 次） vs CPU ⇄ SSD 苦爬第 1 次（平滑无频闪）
     const dt1 = Math.max(0, t - 0.1);
-    const ramSpd = t >= tO2 ? 2.6 : 1.45;
+    const ramSpd = t >= tO2 ? 1.55 : 1.05;
     ramReqDots.forEach((d, idx) => {
       const u = (dt1 * ramSpd + idx * 0.33) % 1;
       d.setAttribute('x', (364 + u * 786).toFixed(1));
+      d.setAttribute('opacity', clamp(Math.sin(u * Math.PI) * 3.0, 0, 1).toFixed(2));
     });
     ramRetDots.forEach((d, idx) => {
       const u = (dt1 * ramSpd + idx * 0.33 + 0.16) % 1;
       d.setAttribute('x', (1150 - u * 786).toFixed(1));
+      d.setAttribute('opacity', clamp(Math.sin(u * Math.PI) * 3.0, 0, 1).toFixed(2));
     });
-    // 内存芯片随往返电涌脉动
-    const pulseOn = Math.floor(dt1 * ramSpd * 3) % 2 === 0;
-    cpuPulseRing.setAttribute('opacity', pulseOn ? '0.95' : '0.25');
-    cpuCoreBox.setAttribute('stroke', pulseOn ? C.silk : C.gold);
-    ramMeterFill.setAttribute('width', (1368 * (0.85 + 0.15 * Math.sin(dt1 * 18))).toFixed(1));
+    // CPU 核心框平滑呼吸光（避免高频硬闪烁）
+    const pulseGlow = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(dt1 * 4.5));
+    cpuPulseRing.setAttribute('opacity', pulseGlow.toFixed(2));
+    cpuCoreBox.setAttribute('stroke', C.gold);
+    ramMeterFill.setAttribute('width', (1368 * (0.92 + 0.06 * Math.sin(dt1 * 3.8))).toFixed(1));
 
-    // 往返次数计数（在 o2 期间从 12 次飞速飙升到 873 次，与下方 SSD 仅完成 1 次形成强烈反差！）
+    // 往返次数计数（在 o2 期间从 12 次顺滑飙升到 873 次，与下方 SSD 仅完成 1 次形成强烈反差）
     const ssdK = clamp((t - tO2) / 2.6, 0, 1);
     const trips = t < tO2
       ? Math.max(1, Math.min(24, Math.floor(dt1 * 6)))
@@ -236,69 +238,74 @@ scene('open', ({ root, s }) => {
     ramTripsLbl.textContent = `往返完成：${trips} 次`;
     cpuReturnBadge.textContent = t < tRamHit ? '请求 A ...' : `已收到 A ×${trips}`;
 
-    // SSD 慢动作：去程 0..0.38 → 主控/NAND 排队闪烁 0.38..0.68 → 回程 0.68..1.0
+    // SSD 慢动作：去程 0..0.38 → 主控/NAND 平滑处理 0.38..0.68 → 回程 0.68..1.0（零频闪）
     ssdMeterFill.setAttribute('width', (1368 * ease.io3(ssdK)).toFixed(1));
     if (ssdK < 0.38) {
       const k = ssdK / 0.38;
       ssdPacket.setAttribute('x', (14 + k * 740).toFixed(1));
       ssdPacket.setAttribute('y', '128');
       ssdPacket.setAttribute('fill', C.warn);
+      ssdPacket.setAttribute('opacity', '1');
       ssdCtrl.setAttribute('stroke', C.bdr);
       ssdNand1.setAttribute('stroke', C.bdr);
     } else if (ssdK < 0.68) {
-      const blink = Math.floor(t * 7) % 2 === 0;
+      const pWait = 0.5 + 0.5 * Math.sin((t - tO2) * 4.5);
       ssdPacket.setAttribute('x', '754');
       ssdPacket.setAttribute('y', '160');
-      ssdPacket.setAttribute('fill', blink ? C.warn : C.gold);
-      ssdCtrl.setAttribute('stroke', blink ? C.gold : C.warn);
-      ssdNand1.setAttribute('stroke', blink ? C.warn : C.gold);
+      ssdPacket.setAttribute('fill', C.warn);
+      ssdPacket.setAttribute('opacity', (0.55 + 0.45 * pWait).toFixed(2));
+      ssdCtrl.setAttribute('stroke', C.warn);
+      ssdNand1.setAttribute('stroke', C.gold);
     } else {
       const k = (ssdK - 0.68) / 0.32;
       ssdPacket.setAttribute('x', (754 - k * 740).toFixed(1));
       ssdPacket.setAttribute('y', '200');
       ssdPacket.setAttribute('fill', C.silk);
+      ssdPacket.setAttribute('opacity', '1');
       ssdCtrl.setAttribute('stroke', C.bdr);
       ssdNand1.setAttribute('stroke', C.bdr);
     }
     ssdTripsLbl.textContent = ssdK >= 0.96 ? '慢 873 倍 · 刚完成第 1 次' : '慢 873 倍 · 第 1 次读取中';
-    // 迷你内存条 8 颗芯片依次闪烁
-    const mChip = Math.floor(dt1 * 12) % 8;
+    // 迷你内存条 8 颗芯片缓慢依次点亮（零高频频闪）
+    const mChip = Math.floor(dt1 * 3.0) % 8;
     miniRam.chips.forEach((ch, idx) => {
       if (idx === 2) return;
       ch.rect.setAttribute('stroke', idx === mChip ? C.gold : C.bdr);
     });
 
-    // 2. 第二幕：片名卡金手指波浪高光
-    const tSweep = Math.floor(Math.max(0, t - tOT) * 44) % 90;
+    // 2. 第二幕：片名卡金手指平滑扫光
+    const tSweep = (Math.max(0, t - tOT) * 32) % 90;
     titleDimm.pins.forEach((p, idx) => {
       p.setAttribute('fill', Math.abs(idx - tSweep) < 5 ? C.silk : C.gold);
     });
 
-    // 3. 第三幕：7200 RPM 盘片持续旋转 + 锥形摆臂围绕真实枢轴寻道 + 实时等待进度条 + 三赛道速度奔跑
+    // 3. 第三幕：7200 RPM 盘片持续旋转 + 锥形摆臂围绕真实枢轴寻道 + 实时等待进度条 + 三赛道平滑竞速
     const dt3 = Math.max(0, t - tO3);
-    const ang = (dt3 * 180) % 360;
+    const ang = (dt3 * 160) % 360;
     platterG.setAttribute('transform', `rotate(${ang.toFixed(1)} 396 540)`);
-    const armDeg = Math.sin(dt3 * 3.1) * 9;
+    const armDeg = Math.sin(dt3 * 2.6) * 8;
     armG.setAttribute('transform', `rotate(${armDeg.toFixed(1)} ${hddMech.pivotX.toFixed(1)} ${hddMech.pivotY.toFixed(1)})`);
-    const halfProg = (dt3 % 2.4) / 2.4;
+    const halfProg = (dt3 % 2.8) / 2.8;
     hddProgFill.setAttribute('width', (974 * halfProg).toFixed(1));
-    hddLanes.forEach((ln) => {
-      const u = (dt3 * ln.spd) % 1;
+    const smoothSpds = [1.35, 0.35, 0.12];
+    hddLanes.forEach((ln, idx) => {
+      const u = (dt3 * smoothSpds[idx]) % 1;
       ln.runner.setAttribute('x', (816 + u * (694 - ln.w)).toFixed(1));
+      ln.runner.setAttribute('opacity', clamp(Math.sin(u * Math.PI) * 3.2, 0, 1).toFixed(2));
     });
 
-    // 4. 第四幕：288 针电流涌入 8 颗硅芯片 + 末段金框锁定第 3 颗芯片
+    // 4. 第四幕：288 针电流平滑涌入 8 颗硅芯片 + 末段金框锁定第 3 颗芯片
     const dt4 = Math.max(0, t - tO4);
     const locked = t >= tSil - 0.25;
     zoomFrame.setAttribute('opacity', locked ? '1' : '0');
-    const pulseK = (dt4 * 1.8) % 1;
+    const pulseK = (dt4 * 1.15) % 1;
     pinPulses.forEach((pp, idx) => {
       const u = (pulseK + idx * 0.12) % 1;
-      pp.setAttribute('opacity', u < 0.85 ? '1' : '0');
+      pp.setAttribute('opacity', clamp(Math.sin(u * Math.PI) * 2.6, 0, 1).toFixed(2));
       pp.setAttribute('y', (616 - u * 130).toFixed(1));
       pp.setAttribute('fill', idx === 2 && locked ? C.gold : C.silk);
     });
-    const chipWave = Math.floor(dt4 * 5.2) % 8;
+    const chipWave = Math.floor(dt4 * 2.8) % 8;
     dimm.chips.forEach((ch, idx) => {
       if (idx === 2) {
         ch.rect.setAttribute('stroke', locked ? C.silk : C.gold);
@@ -309,9 +316,12 @@ scene('open', ({ root, s }) => {
         ch.rect.setAttribute('stroke-width', hi ? '3' : '2');
       }
     });
-    const litGold = t < tSil || Math.floor(dt4 * 6) % 2 === 0;
+    const cellGlow = t < tSil ? 1 : (0.68 + 0.32 * Math.sin(dt4 * 3.6));
     dimm.cutCells.forEach((cell) => {
-      if (cell.lit) cell.el.setAttribute('fill', litGold ? C.gold : C.row);
+      if (cell.lit) {
+        cell.el.setAttribute('fill', C.gold);
+        cell.el.setAttribute('opacity', cellGlow.toFixed(2));
+      }
     });
   });
 });
