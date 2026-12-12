@@ -1,0 +1,21 @@
+// 只从当前文案、实验数据与样段清单生成审片页，不写确认记录。
+const fs=require('node:fs'),path=require('node:path');
+const {snapshot}=require('../../../../kit/tools/script-review');
+const root=path.resolve(__dirname,'..'), out=path.join(root,'out','audition');
+const {BOARD,GALLERY}=require('../src/js/data');
+const project=require('../project.json');
+const {content,hash,estimate}=snapshot(root,project,'zh');
+const read=name=>fs.readFileSync(path.join(out,name),'utf8');
+const audio=JSON.parse(read('voices.json')), music=JSON.parse(read('music.json'));
+const lines=['b1','b2','b3'].map(id=>estimate.cues[id].tts).join('');
+if(lines!==audio.sample || audio.rows.length!==5 || music.length!==3) throw Error('试听样段与文案或清单不一致');
+if(estimate.problems.length || estimate.total!==120) throw Error('时间线有误');
+const names=['机翼怎么到了塔台旁','从截图到画布','拖动鼠标画机翼','画廊里的一次点击','何时停手','片尾名单'];
+const scenes=content.scenes.map((s,i)=>({...s,label:names[i],at:estimate.scenes[i].start,end:estimate.scenes[i].end}));
+const shots=[['Atitle','Ascale','Adraw'],['Btitle','Bscale','Bclick']];
+const sources=['wing.mp4',...shots.flat().map(id=>id+'.png'),...audio.rows.map(row=>row.src),...music.map((_,i)=>'m'+(i+1)+'.mp3')];
+for(const name of sources)if(!fs.statSync(path.join(out,name)).size) throw Error(name);
+const data=JSON.stringify({hash,scenes,audio,music,shots,board:BOARD,gallery:GALLERY,title:content.title});
+const page=fs.readFileSync(path.join(__dirname,'audition.html'),'utf8').replace('/*DATA*/null',()=>data.replaceAll('<','\\u003c'));
+fs.writeFileSync(path.join(out,'index.html'),page);
+console.log(hash.slice(0,8),sources.length,'份媒体，审片页已生成');

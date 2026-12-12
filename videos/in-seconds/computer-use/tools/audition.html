@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computer Use · 120 秒审片</title>
+<style>
+@font-face{font-family:SC;src:url(../../../../../assets/fonts/NotoSansSC.ttf);font-weight:100 900}
+@font-face{font-family:Inter;src:url(../../../../../assets/fonts/Inter.ttf);font-weight:100 900}
+@font-face{font-family:Mono;src:url(../../../../../assets/fonts/JetBrainsMono.ttf);font-weight:100 800}
+:root{--ink:#102d38;--sea:#166073;--red:#b73c20;--paper:#fff9e9;--fog:#e4f1eb;--rule:#b8c7c6}
+*{box-sizing:border-box}
+body{margin:0;background:#f9f9f4;color:var(--ink);font:440 16px/1.65 Inter,SC}
+a{color:var(--sea);text-underline-offset:4px}
+a:hover,.line:hover{color:var(--red)}
+button,input,textarea{font:inherit;color:inherit}
+button,summary,label,input{cursor:pointer}
+:focus-visible{outline:3px solid #e95232;outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}
+header,main,footer{width:min(1320px,91%);margin:auto}
+header,nav,.brand,.bar,figcaption,.pick,.tag,.hero,.buttons{display:flex;align-items:center}
+header{border-bottom:2px solid var(--ink);justify-content:space-between;padding:18px 0}
+.brand{font-weight:800;gap:12px;font-size:18px}
+nav{gap:clamp(12px,3vw,38px)}
+nav a{text-decoration:none;font-weight:640;color:var(--ink)}
+.hero{padding:44px 0;gap:5%}
+.intro{flex:1}
+.tag{color:var(--sea);font-weight:700;font-size:15px;gap:14px}
+.tag b,.flag{background:var(--ink);color:var(--paper);padding:3px 11px;font-weight:650}
+h1{font-weight:820;line-height:1.23;font-size:clamp(27px,3vw,44px);letter-spacing:-.045em;margin:20px 0 24px}
+h1 strong{display:block;font-size:1.65em;letter-spacing:-.055em}
+.intro p{max-width:33em;font-size:17px}
+.lead{width:53%}
+video,img{width:100%;display:block}
+video{background:var(--ink);aspect-ratio:16/9}
+figcaption{gap:10px;justify-content:space-between;margin-top:9px;font-size:14px;color:var(--sea)}
+.buttons{margin-top:23px;gap:18px;flex-wrap:wrap}
+.action{display:inline-block;background:var(--ink);color:white;padding:11px 20px;text-decoration:none;font-weight:640;border:0}
+.action:hover{background:var(--sea);color:white}
+section{border-top:2px solid var(--ink);padding:28px 0 54px}
+.bar{align-items:baseline;gap:18px;justify-content:space-between;margin-bottom:25px}
+h2{font-size:30px;font-weight:760;letter-spacing:-.035em}
+h2 em{font:660 .7em Mono;color:var(--red);margin-right:16px}
+h3{font-size:21px}
+small,.desc,.note{font-size:15px;color:#365965}
+.note{max-width:62em}
+#reading{display:grid;grid-template-columns:2fr 1fr;gap:6%}
+.part{display:grid;grid-template-columns:150px 1fr;border-top:1px solid var(--rule);padding:21px 0 24px;gap:16px}
+.part:first-child{border-top:0;padding-top:0}
+.part h3{font-size:17px}
+.part p{line-height:2.03;font-size:18px}
+code,time,.num{font:580 14px Mono;color:var(--sea)}
+.line{display:inline;border:0;padding:0;margin:0;background:none;text-align:left;cursor:pointer;line-height:inherit}
+.line.active{background:#ffdfaa}
+sup{font:640 11px Mono;vertical-align:super;margin:0 5px 0 1px;color:var(--sea)}
+.hide-id sup{display:none}
+aside{background:var(--fog);padding:26px 26px 28px;align-self:start}
+aside img{margin:17px 0 14px}
+aside p{margin:12px 0 6px}
+aside b{display:block;margin-top:20px;font-size:17px}
+aside a{display:inline-block;margin:14px 12px 0 0}
+#zones{display:grid;grid-template-columns:5fr 4fr;gap:5%}
+blockquote{margin:10px 0 22px;border-left:4px solid var(--sea);padding-left:17px}
+.sample{display:grid;grid-template-columns:minmax(145px,1fr) minmax(200px,1.55fr);align-items:center;border-top:1px solid var(--rule);padding:16px 0;gap:10px}
+.sample small{display:block;font-size:13px;overflow-wrap:anywhere}
+audio{width:100%;height:40px}
+.pick{font-weight:680;gap:8px;line-height:1.4}
+.pick span{color:var(--red);font:700 15px Mono}
+input{accent-color:var(--sea);width:18px;height:18px;flex:none}
+.sample:has(input:checked),.option:has(input:checked){background:var(--fog)}
+.option{border-top:1px solid var(--rule);padding:18px 0 22px}
+.option .pick{font-size:20px}
+.thumb{padding:0;background:none;border:0;display:block;cursor:zoom-in}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:15px}
+dialog{border:0;padding:0;background:var(--ink);width:min(96vw,160vh);max-width:none;color:white}
+dialog::backdrop{background:rgb(10 30 35 / 86%)}
+dialog button{border:0;background:transparent;padding:8px 26px;width:100%}
+textarea{display:block;resize:vertical;width:100%;margin-top:18px;border:1px solid #7f989d;padding:16px;background:white}
+#summary{white-space:pre-wrap;font-size:16px;background:var(--fog);padding:18px;overflow-wrap:anywhere}
+#feedback{display:grid;grid-template-columns:3fr 2fr;gap:5%}
+#feedback .pick{margin:14px 0}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;border-top:1px solid var(--rule);padding:22px 0 50px}
+@media(max-width:980px){
+ .hero{gap:3%}.lead{width:50%}h1{font-size:2.98vw}.intro p{font-size:15px}
+ #reading,#zones{grid-template-columns:1fr;gap:22px}
+ aside img{width:min(100%,480px)}.part{grid-template-columns:130px 1fr}.part p{font-size:17px}
+}
+@media(max-width:760px){
+ .hero,header,.bar{align-items:flex-start;flex-direction:column;gap:18px}
+ nav{gap:18px;font-size:15px}.hero{padding:32px 0}.lead{width:100%}
+ h1{font-size:6.1vw}.part,#feedback,.shots{grid-template-columns:1fr;gap:14px}
+ .sample{grid-template-columns:1fr}.tag{font-size:13px}.bar{gap:7px}h2{font-size:26px}
+ .part h3{display:inline-block;margin-right:10px}.part p{font-size:16px}.buttons{gap:12px}
+}
+</style>
+</head>
+<body>
+<header id="home">
+<div class="brand"><svg width="33" height="36" viewBox="0 0 34 36"><path d="M2 1 8 33 15 24 22 35 28 32 20 21 32 19Z" fill="#e95232"/></svg>XX 秒速通　/　审片 01</div>
+<nav><a href="#words">文案</a><a href="#sound">声音</a><a href="#visual">画面</a><a href="#reply">反馈</a></nav>
+</header>
+<main>
+<div class="hero">
+<div class="intro">
+<div class="tag"><b>120 秒</b>中文初稿　·　待校对</div>
+<h1><strong>Computer Use</strong>是怎么控制你的电脑的？</h1>
+<p>同一串坐标，一次把机翼画在塔台旁，一次接回 737 的机身。跟着一笔拖动，看截图上的点怎样变成鼠标事件。</p>
+<div class="buttons"><a class="action" href="#words">通读文案 ↓</a><a href="../../research/lab/paint.html" target="_blank">打开实验画板 ↗</a></div>
+</div>
+<figure class="lead">
+<video controls playsinline preload="auto" src="wing.mp4" poster="Adraw.png" aria-label="画机翼动作研究，19 秒无声"></video>
+<figcaption><span>画机翼动作研究 · 19 秒无声 · 方向 A</span><a href="wing.mp4" target="_blank">单独播放 ↗</a></figcaption>
+</figure>
+</div>
+<section id="words">
+<div class="bar"><h2><em>01</em>中文文案</h2><label class="desc"><input type="checkbox" id="ids" checked> 显示句号　·　点句子可标注</label></div>
+<div id="reading">
+<div id="parts"></div>
+<aside>
+<h3>同一笔，差在哪儿？</h3>
+<img src="../lab/unscaled.png" alt="按缩略图原坐标拖动，机翼画到了塔台旁">
+<div class="desc">直接用了缩略图的坐标</div>
+<img src="../lab/filled.png" alt="宽高还原后，在机身侧面接上机翼">
+<div class="desc">按浏览器的尺寸还原坐标</div>
+<b>从截图换算到画布</b>
+<p id="math"></p>
+<p class="desc">这两张图来自本地网页画板。模型看图后选点，脚本重放鼠标动作并记录事件。没有调用厂商的 Computer Use 接口。</p>
+<a href="../../research/FACTS.md" target="_blank">事实与来源 ↗</a><a href="../../research/lab/out_00_paint.json" target="_blank">鼠标事件 ↗</a>
+</aside>
+</div>
+<p class="note">首稿全部为新增句。时间按字数估算，含 7.5 秒无旁白片尾。全片配音待校对确认后进行。</p>
+</section>
+<section id="sound">
+<div class="bar"><h2><em>02</em>声音</h2><p class="desc">每组可各选一项。播放新样段会暂停上一段。</p></div>
+<div id="zones">
+<div><h3>旁白试听</h3>
+<p class="desc" id="model"></p><blockquote id="sample"></blockquote><div id="voices"></div></div>
+<div><h3>配乐小样</h3>
+<p class="desc">每段 60 秒，含引子、推进与收束。</p><br><div id="music"></div>
+<p class="note">建议先听 V3 搭配 M1 的方向。V3 说到拐弯时停得短，M1 的木音适合跟着落笔走。两项分开试听。</p></div>
+</div>
+</section>
+<section id="visual">
+<div class="bar"><h2><em>03</em>视觉方向</h2><p class="desc">同一幅《起飞》，两种解释方法。点图放大。</p></div>
+<div id="options"></div>
+</section>
+<section id="reply">
+<div class="bar"><h2><em>04</em>审片意见</h2><a id="doc" href="#">逐句校对稿 ↗</a></div>
+<div id="feedback">
+<div><p>待定的是文案、音色、配乐和画面。可直接在会话里回复版本号、选项与改动，也可以用这里的草稿。</p>
+<textarea id="notes" rows="5" aria-label="修改意见" placeholder="在上方点一句文案，这里会带上句号。"></textarea>
+<label class="pick"><input id="approved" type="checkbox">在回复草稿中写明确认当前中文文案</label>
+<p class="note">页面只整理意见，不会发送或登记确认。复制后发回会话才会收到。</p></div>
+<div><div id="summary" aria-live="polite"></div>
+<div class="buttons"><button class="action" id="copy">复制回复</button><span id="status" role="status"></span></div></div>
+</div>
+</section>
+</main>
+<footer><span id="version"></span><a href="#home">回到开头 ↑</a></footer>
+<dialog><img alt="关键帧大图"><button>关闭大图　×</button></dialog>
+<script>
+const data=/*DATA*/null;
+const $=s=>document.querySelector(s);
+const parts=$('#parts');
+const flat=data.scenes.flatMap(s=>s.cues);
+const id=data.hash.slice(0,8);
+document.title=data.title+' · 审片';
+$('#version').textContent='中文稿 '+id+'　/　策划 WaterRun';
+$('#doc').href='../../review/script.zh.'+data.hash+'.md';
+const {drag,points,events,offset}=data.board;
+const xy=a=>'('+a.join(', ')+')';
+$('#math').textContent=`截图起点 ${xy(drag[0])}，横纵坐标分别乘 2，得到浏览器位置 ${xy(points[0])}。再减去画布左上角的 ${xy(offset)}，落笔在画布的 ${xy(events[1].local)}。`;
+for(const s of data.scenes){
+  const block=document.createElement('article');
+  block.className='part';
+  block.innerHTML=`<div><h3>${s.label}</h3><time>${s.at} – ${s.end} 秒</time></div><p></p>`;
+  const p=block.querySelector('p');
+  for(const c of s.cues){
+    if(c.silent){p.textContent='仅展示署名与开源信息，无旁白。';continue}
+    const link=document.createElement('span');
+    link.setAttribute('role','button');link.tabIndex=0;
+    link.className='line';link.dataset.cue=c.id;link.title='标注 '+c.id;
+    const sup=document.createElement('sup');sup.textContent=c.id;
+    link.append(sup,document.createTextNode(c.text));
+    link.onclick=()=>{
+      const note=$('#notes');
+      note.value+=(note.value?'\n':'')+c.id+'　';
+      link.classList.add('active');note.focus();refresh();
+    };
+    link.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();link.click()}};
+    p.append(link);
+  }
+  parts.append(block);
+}
+$('#ids').onchange=e=>parts.classList.toggle('hide-id',!e.target.checked);
+$('#model').textContent='MiniMax '+data.audio.model+'　·　语速 '+data.audio.speed+'　·　b1–b3';
+$('#sample').textContent=flat.filter(c=>['b1','b2','b3'].includes(c.id)).map(c=>c.text).join('');
+function option(name,value,label){
+  return `<label class="pick"><input type="radio" name="${name}" value="${value}"><span>${value}</span> ${label}</label>`;
+}
+function audio(where,id,name,src,desc){
+  $(where).insertAdjacentHTML('beforeend',`<div class="sample"><div>${option(where.slice(1),id,name)}<small>${desc}</small></div><audio controls preload="auto" src="${src}" aria-label="${id} ${name}"></audio></div>`);
+}
+for(const v of data.audio.rows)audio('#voices',v.id,v.name,v.src,v.voice.split(')_').pop().replaceAll('_',' '));
+const text=['木音和短促的低音','长音和半速钢琴','切分低音和电子拨弦'];
+data.music.forEach((m,i)=>audio('#music','M'+(i+1),m,'m'+(i+1)+'.mp3',text[i]));
+document.addEventListener('play',e=>{
+  for(const other of document.querySelectorAll('audio,video'))if(other!==e.target)other.pause();
+},true);
+const labels=[['跟着笔尖走','同一张画布留在左边，右侧把截图、画布坐标和鼠标按键拆开看。'],['把两次操作放在一起','左右对照两次拖动和两次点击，先看结果的差异，再找出是哪一步改变了落点。']];
+const dialog=$('dialog');
+data.shots.forEach((group,i)=>{
+  const a=document.createElement('article');
+  a.className='option';
+  a.innerHTML=option('look',i?'B':'A',labels[i][0])+`<p class="desc">${labels[i][1]}</p><div class="shots"></div>`;
+  for(const f of group){
+    const b=document.createElement('button');b.className='thumb';
+    const image=new Image();image.src=f+'.png';image.alt=({Atitle:'A 片名',Ascale:'A 三组坐标',Adraw:'A 拖动画笔',Btitle:'B 片名',Bscale:'B 对照画机翼位置',Bclick:'B 对照点击位置'})[f];
+    b.append(image);a.querySelector('.shots').append(b);
+    b.onclick=()=>{dialog.querySelector('img').src=image.src;dialog.showModal()};
+  }
+  $('#options').append(a);
+});
+dialog.onclick=()=>dialog.close();
+function refresh(){
+  const selected=[...document.querySelectorAll('input[type=radio]:checked')].map(el=>el.value);
+  const output=['Computer Use · 中文稿 '+id];
+  if($('#approved').checked)output.push('确认这版中文文案。');
+  if(selected.length)output.push('选择 '+selected.join('、'));
+  if($('#notes').value.trim())output.push($('#notes').value.trim());
+  $('#summary').textContent=output.join('\n');
+  $('#status').textContent='';
+}
+document.addEventListener('input',refresh);refresh();
+$('#copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('#summary').textContent);$('#status').textContent='已复制，可粘贴到会话'}
+  catch{const range=document.createRange();range.selectNodeContents($('#summary'));const s=getSelection();s.removeAllRanges();s.addRange(range);$('#status').textContent='已选中，可手动复制'}
+};
+</script>
+</body>
+</html>

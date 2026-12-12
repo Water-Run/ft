@@ -1,0 +1,109 @@
+{
+  "slug": "computer-use",
+  "languages": [
+    "zh"
+  ],
+  "titles": {
+    "zh": "120 秒速通｜Computer Use 是怎么控制你的电脑的？"
+  },
+  "voices": {
+    "zh": "zh-CN-YunyangNeural"
+  },
+  "tts": {
+    "engine": "minimax",
+    "model": "speech-2.8-hd",
+    "voice": { "zh": "Chinese (Mandarin)_Sweet_Lady" },
+    "speed": { "zh": 1.06 }
+  },
+  "rates": {
+    "zh": "+6%",
+    "en": "+8%"
+  },
+  "asr_prompts": {
+    "zh": "以下是普通话的讲解。"
+  },
+  "render": {
+    "fps": 60,
+    "mb": 2
+  },
+  "audio": {
+    "music": "tools/music.py",
+    "music_db": -12,
+    "duck_db": 7,
+    "sfx_db": -9,
+    "study": 1
+  },
+  "check": {
+    "duration": [
+      119.9,
+      120.1
+    ],
+    "caption_width": {
+      "zh": 26,
+      "en": 44
+    },
+    "max_cue_seconds": 6,
+    "min_font": 24,
+    "margin": 60,
+    "still_seconds": 2.5,
+    "camera": true,
+    "style": {
+      "flat": true,
+      "no_radius": true,
+      "no_emoji": true,
+      "palette": [
+        "102D38",
+        "FFF9E9",
+        "F9FAF7",
+        "1444E9",
+        "2689FF",
+        "74D9FF",
+        "FFFFFF",
+        "E95232",
+        "ADDDDA",
+        "166073",
+        "3C858F"
+      ],
+      "fonts": [
+        "Sans SC",
+        "Inter",
+        "Mono"
+      ]
+    },
+    "pace": {
+      "en": {
+        "fast": 4
+      }
+    },
+    "sfx": {
+      "per_seconds": 2.5,
+      "kinds": 6,
+      "scene_per_seconds": 4,
+      "max_gap": 6
+    }
+  },
+  "layout": 2,
+  "license": "GPL-3.0-or-later",
+  "stage": "preview",
+  "next": "机场版三维飞机和蓝色接管动画，待 WaterRun 审片反馈",
+  "credits": {
+    "planner": "WaterRun",
+    "models": [
+      {
+        "name": "GPT-6.3 Astra",
+        "roles": ["取证", "文案", "实验", "三维建模", "动画", "配乐", "混音"]
+      }
+    ],
+    "services": [
+      {
+        "name": "MiniMax speech-2.8-hd",
+        "roles": ["配音 · Chinese (Mandarin)_Sweet_Lady"]
+      }
+    ],
+    "repository": "https://github.com/Water-Run/ft"
+  },
+  "review": {
+    "required": true,
+    "reviewer": "WaterRun"
+  }
+}

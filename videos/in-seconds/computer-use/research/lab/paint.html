@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>画板 · 起飞</title>
+<style>
+@font-face{font-family:"Sans SC";src:url("../../../../../assets/fonts/NotoSansSC.ttf");font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;background:#102d38;color:#102d38;width:1600px;height:1000px;font:500 44px/1.4 "Sans SC"}
+canvas,#surface{position:absolute;left:66px;top:56px;width:960px;height:900px}
+canvas{cursor:crosshair;background:url(../../src/design/airfield.png) center / cover}
+#surface{pointer-events:none}
+aside{position:absolute;right:0;width:512px;height:1000px;padding:66px 54px;background:#fff9e9}
+header,div,label,button{display:flex;gap:24px;align-items:center}
+header{font-size:52px;font-weight:800}
+h1{font-size:80px;line-height:1;margin:48px 0 54px;letter-spacing:-2px}
+hr{border:0;border-top:3px solid #102d38;margin:42px 0}
+button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;justify-content:center}
+div{margin:38px 0 56px;justify-content:space-between}
+div button{background:var(--c);border:3px solid #102d38;width:76px;height:76px}
+div button[aria-pressed="true"]{outline:6px solid #102d38;outline-offset:6px}
+label{font-size:42px;margin-top:40px}
+input{width:42px;height:42px;accent-color:#102d38}
+#undo{position:absolute;bottom:60px;left:54px;right:54px;background:#102d38;color:#fff9e9;height:106px;font-weight:700}
+</style>
+<canvas width="960" height="900" aria-label="画布"></canvas>
+<img id="surface" alt="" src="../../src/design/surface.png">
+<aside>
+  <header>
+    <svg width="58" height="58" viewBox="0 0 58 58" fill="none" stroke="currentColor" stroke-width="6">
+      <path d="M36 9H5v44h44V26M21 32 46 7l6 6-25 25-10 4Z"/>
+    </svg>画板
+  </header>
+  <h1>起飞</h1><hr>
+  画笔颜色
+  <div>
+    <button aria-label="白色" style="--c:#f9faf7" aria-pressed="true"></button>
+    <button aria-label="朱红" style="--c:#e95232" aria-pressed="false"></button>
+    <button aria-label="海蓝" style="--c:#166073" aria-pressed="false"></button>
+    <button aria-label="墨色" style="--c:#102d38" aria-pressed="false"></button>
+  </div>
+  <label><input type="checkbox" checked>闭合后填色</label>
+  <button id="undo"><svg width="52" height="52" viewBox="0 0 52 52" stroke="currentColor" stroke-width="5" fill="none"><path d="m21 6-14 14 14 14M7 20h24q15 0 15 12T31 44h-7"/></svg>撤销</button>
+</aside>
+<script>
+  const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d',{willReadFrequently:true});
+  // 采集窗口按原尺寸显示，手工试画的小窗口缩放整个工作区。
+  const fit = () => {document.body.style.zoom = Math.min(1,innerWidth/1600,innerHeight/1000);};
+  fit();
+  window.addEventListener('resize',fit);
+  const swatches = [...document.querySelectorAll('div button')];
+  for (const swatch of swatches) swatch.onclick = () => {
+    for (const b of swatches) b.setAttribute('aria-pressed', String(b === swatch));
+  };
+  const base = new Image();
+  base.src = '../../src/design/airfield.png';
+  window.ready = Promise.all([base.decode(),document.getElementById('surface').decode()]);
+
+  const undo = [];
+  const put = () => ctx.putImageData(undo.at(-1),0,0);
+  let start;
+  const point = e => {
+    const r = canvas.getBoundingClientRect();
+    return [(e.clientX-r.left)*canvas.width/r.width, (e.clientY-r.top)*canvas.height/r.height];
+  };
+  canvas.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    if (undo.length === 12) undo.shift();
+    undo.push(ctx.getImageData(0,0,canvas.width,canvas.height));
+    ctx.strokeStyle = ctx.fillStyle = getComputedStyle(swatches.find(b=>b.ariaPressed==='true')).backgroundColor;
+    ctx.lineWidth = 5;
+    ctx.lineJoin = ctx.lineCap = 'round';
+    start = point(e);
+    ctx.beginPath();
+    ctx.moveTo(...start);
+  });
+  canvas.addEventListener('mousemove', e => {
+    if (!start || !(e.buttons & 1)) return;
+    ctx.lineTo(...point(e));
+    put();
+    ctx.stroke();
+  });
+  window.addEventListener('mouseup', e => {
+    if (!start || e.button !== 0) return;
+    const [x,y] = point(e);
+    if (document.querySelector('input').checked && Math.hypot(x-start[0],y-start[1]) < 12) {
+      ctx.closePath();
+      ctx.fill();
+    }
+    start = null;
+  });
+  document.querySelector('#undo').onclick = () => {
+    if (undo.length && !start) { put(); undo.pop(); }
+  };
+</script>
+</html>

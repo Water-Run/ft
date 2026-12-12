@@ -1,0 +1,126 @@
+{
+  "env": {
+    "node": "v24.21.0",
+    "chrome": "HeadlessChrome/153.0.8010.12",
+    "puppeteer": "25.18.1",
+    "width": 800,
+    "height": 450,
+    "deviceScaleFactor": 1
+  },
+  "actions": {
+    "first": [
+      640,
+      240
+    ],
+    "updated": [
+      640,
+      340
+    ]
+  },
+  "initial": {
+    "label": "收藏",
+    "pressed": false,
+    "events": []
+  },
+  "hit": {
+    "label": "已收藏",
+    "pressed": true,
+    "events": [
+      [
+        "mousedown",
+        640,
+        240,
+        "button"
+      ],
+      [
+        "mouseup",
+        640,
+        240,
+        "button"
+      ],
+      [
+        "click",
+        640,
+        240,
+        "button"
+      ]
+    ]
+  },
+  "shifted": {
+    "label": "收藏",
+    "pressed": false,
+    "events": []
+  },
+  "miss": {
+    "label": "收藏",
+    "pressed": false,
+    "events": [
+      [
+        "mousedown",
+        640,
+        240,
+        "p"
+      ],
+      [
+        "mouseup",
+        640,
+        240,
+        "p"
+      ],
+      [
+        "click",
+        640,
+        240,
+        "p"
+      ]
+    ]
+  },
+  "retry": {
+    "label": "已收藏",
+    "pressed": true,
+    "events": [
+      [
+        "mousedown",
+        640,
+        340,
+        "button"
+      ],
+      [
+        "mouseup",
+        640,
+        340,
+        "button"
+      ],
+      [
+        "click",
+        640,
+        340,
+        "button"
+      ]
+    ]
+  },
+  "undo": {
+    "label": "收藏",
+    "pressed": false,
+    "events": [
+      [
+        "mousedown",
+        640,
+        340,
+        "button"
+      ],
+      [
+        "mouseup",
+        640,
+        340,
+        "button"
+      ],
+      [
+        "click",
+        640,
+        340,
+        "button"
+      ]
+    ]
+  }
+}

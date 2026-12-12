@@ -1,0 +1,25 @@
+/* B 方案。并排保留两种执行结果，朱红指向当前动作。 */
+:root {
+  --ink:#102d38;
+  --paper:#fff9e9;
+  --sea:#166073;
+  --red:#e95232;
+}
+body,.scene text { font-family:"Inter","Sans SC";color:var(--paper); }
+#bg { background: var(--ink); }
+.scene { overflow:hidden;background:var(--ink); }
+.world { position:absolute;left:0;top:0;width:1920px;height:968px; }
+.world > svg { display:block; }
+.scene .mono,.hud-l .n,.hud-r b { font-family:"Mono","Sans SC"; }
+.band { position:absolute;left:0;top:968px;width:1920px;height:112px;background:var(--ink); }
+.hud-l,.hud-r { position:absolute;display:flex;align-items:baseline;top:22px;gap:16px;font-weight:680;font-size:32px; }
+.hud-l { left:72px; }
+.hud-l .n { font-size:54px;font-weight:800; }
+.hud-r { right:74px;top:34px;gap:36px; }
+.hud-r b { font-size:37px;font-weight:720; }
+.hud-r span { font-size:30px;font-weight:560; }
+.hud-key { position:absolute;left:800px;top:37px;width:320px;text-align:center;font-size:30px;font-weight:550;color:#adddda; }
+.credit{position:absolute;white-space:nowrap;line-height:1.18}
+#caption { bottom:21px;height:62px;z-index:50; }
+#caption span { font:550 43px "Inter","Sans SC";color:var(--paper); }
+#caption em { font-style:normal;font-weight:800; }

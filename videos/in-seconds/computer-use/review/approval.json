@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "languages": {
+    "zh": {
+      "status": "approved",
+      "content_sha256": "449ebc32f184d1038428bd150ac882242756507f7c3faf1e2f5727411a2432a9",
+      "reviewer": "WaterRun",
+      "confirmed_at": "2026-12-12T21:11:36+08:00",
+      "evidence": "review/NOTES.md 明确确认，WaterRun 确认机场版 449ebc32，继续做有声 Preview"
+    }
+  }
+}

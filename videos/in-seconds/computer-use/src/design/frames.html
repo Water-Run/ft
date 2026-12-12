@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Computer Use · 关键帧与机翼动作研究</title>
+<style>
+@font-face{font-family:SC;src:url(../../../../../assets/fonts/NotoSansSC.ttf);font-weight:100 900}
+@font-face{font-family:Inter;src:url(../../../../../assets/fonts/Inter.ttf);font-weight:100 900}
+@font-face{font-family:Mono;src:url(../../../../../assets/fonts/JetBrainsMono.ttf);font-weight:100 800}
+body{margin:0;background:#102d38}
+svg{width:100vw;display:block}
+text{font-family:Inter,SC;font-variant-numeric:tabular-nums}
+text.mono{font-family:Mono,SC}
+</style>
+<svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <image id="sea" width="480" height="450" href="airfield.png"/>
+    <image id="skin" width="480" height="450" href="surface.png"/>
+    <image id="board" width="800" height="500" href="../../out/lab/board.png"/>
+    <image id="wrong" width="800" height="500" href="../../out/lab/unscaled.png"/>
+    <image id="right" width="800" height="500" href="../../out/lab/filled.png"/>
+    <image id="miss" width="800" height="450" href="../../out/lab/miss.png"/>
+    <image id="retry" width="800" height="450" href="../../out/lab/retry.png"/>
+  </defs>
+  <g id="frame"></g>
+</svg>
+<script src="../js/data.js"></script>
+<script src="../js/script.js"></script>
+<script src="frames.js"></script>
+</html>
