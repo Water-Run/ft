@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-共 225 部：已成片 35，制作中 18，计划中 168，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
+共 225 部：已成片 35，制作中 19，计划中 167，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
 
 [Credit 盘点](CREDITS.md)：按模型汇总参与片目，列出各片分工、服务与交付前署名缺口。
 
@@ -72,6 +72,7 @@
 | [道交法中的路权](standalone/traffic-law-right-of-way/) | — | 审稿 | 等 WaterRun 介入大改第 8 稿（第 2 轮 6 项问题待定） | 待同步 | Kimi K2.8、型号未记录（经 Codex 客户端）、Claude Opus 5.5、GPT-6 Astra、Gemini 4 Argon |
 | [怎么打手枪？](standalone/pistol-shooting/) | — | 取证 | 按独立片重新取证并写稿：完整介绍手枪射击；确定几分钟的成片长度与 3D 实现方案 | 待同步 | 未记录 |
 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/) | — | 预览迭代 | 预览 r5 已出（out/zh/preview-r5.mp4，3 分 46 秒，226.70 秒）；等策划者看过并明确同意后出正式片、封装并登记交付。第 9 稿没有逐句送审；预览 r4、r4b 已被取代 | 待同步 | GLM-5.4、MiniMax-M4 |
+| [120 秒速通｜Computer Use 是怎么控制你的电脑的？](in-seconds/computer-use/) | [XX 秒速通](in-seconds/README.md) | 预览迭代 | 机场版三维飞机和蓝色接管动画，待 WaterRun 审片反馈 | 最新 | GPT-6.3 Astra |
 
 ## 已放弃
 
@@ -341,6 +342,7 @@
 | 30 | 100秒搞明白SVN: 中心化的代码管理 | zh | 计划中 | `svn` | 2026-11-17 策划者新增（原话「100秒搞明白SVN: 中心化的代码管理」）；定长 100 秒。 |
 | 31 | 100秒了解Windows沙盒: 系统自带的便携VM | zh | 已成片 | [`windows-sandbox`](in-seconds/windows-sandbox/) | 2026-12-03 由原定 128 秒改为 100 秒，沿用原集号；现代 Windows 视听风格。 |
 | 32 | 200 秒了解正则表达式 | zh | 已成片 | [`regex`](in-seconds/regex/) |  |
+| 33 | 120 秒速通｜Computer Use 是怎么控制你的电脑的？ | zh | 制作中 | [`computer-use`](in-seconds/computer-use/) | 2026-12-12 由独立片转入「XX 秒速通」，定长 120 秒。 |
 
 ### 权限机制的设计
 
@@ -484,17 +486,16 @@
 | 20 | 怎么实现一个 AI 自动客服？ | zh | 计划中 | `ai-support` |  |
 | 21 | 人均算力发展史 | zh | 计划中 | `compute-per-capita` |  |
 | 22 | 发射器：手拉，反吹，电手和汽水 | zh | 计划中 | `airsoft-mechanisms` |  |
-| 23 | ComputerUse 是怎么控制你的电脑的？ | zh | 计划中 | `computer-use` |  |
-| 24 | 一卷钢卷的艺术之旅——现代汽车是如何制造出来的 | zh | 计划中 | `car-manufacturing` |  |
-| 25 | Claude 是如何检测和封禁你的账号的 | zh | 计划中 | `claude-ban` |  |
-| 26 | CRBS，以及为什么在刹停时总让你点头 | zh | 计划中 | `crbs` |  |
-| 27 | 关于让车不点头的停下 | zh | 计划中 | `smooth-stop` |  |
-| 28 | Shell 群观 | zh | 计划中 | `shell-survey` |  |
-| 29 | 代价很小的安卓 Linux 虚拟机：Termux 和 Proot<br>A Cheap Android Linux VM: Termux and Proot | zh | 计划中 | `termux-proot` | 2026-10-20 策划者新增。讲在安卓上以 Termux 加 proot 跑一套 Linux 环境的代价与做法：不用 root、不用 chroot 之外的容器、代价在哪。 |
-| 30 | 一个视频讲明白全部 C 数据结构<br>Every C Data Structure in One Video | zh | 计划中 | `c-data-structures` | 2026-10-20 策划者新增（原话「一个独立视频: 一个视频讲明白全部C数据结构」「面向计算机初学者」）。范围开工时先与策划者确认：按「数据结构（C 语言版）」的常见范围（数组、链表、栈、队列、哈希表、树、堆、图），还是 C 语言自带的构造（数组、结构体、联合、指针、枚举），或两者都讲。面向初学者：每种结构用同一个例子从内存里的样子讲起，不默认观众学过指针 |
-| 31 | MiniScript：最简单的编程语言：语法设计和实现<br>MiniScript, the Simplest Programming Language: Syntax Design and Implementation | zh | 制作中 | [`miniscript-design`](standalone/miniscript-design/) | 2026-10-20 策划者新增（原话「再加一个: MiniScript: 最简单的编程语言: 语法设计和实现」）；片单已有「编程语言」系列的「编程语言——MiniScript」，策划者选择两条都留、本片另开为独立片。分工：系列那一集讲 MiniScript 这门语言，本片专讲它的语法设计取舍与解释器怎么实现。开工时先确认对象是现有的 MiniScript（Joe Strout 设计，miniscript.org）；「最简单」的说法要有出处，或在片中写成限定的说法 |
-| 32 | C 生万物：C 语言 | zh | 计划中 | `c` | 2026-10-26 由已取消的「编程语言」系列改为独立视频。 |
-| 33 | CoT：先思考，再回答 | zh | 已成片 | [`chain-of-thought`](standalone/chain-of-thought/) | 2026-10-26 改为独立视频；2026-11-03 策划者定为 6–7 分钟，富有质感、文案出色，视觉契合大模型、简洁、白底。 |
-| 34 | 既能做服务又能嵌入式，数据库小众的第三选择：Firebird | zh | 已成片 | [`firebird`](standalone/firebird/) | 重置版 2026-11-10 发布（哔哩哔哩 BV1b1W36yEHu）；旧版已发布并归档。 |
-| 35 | Redis 之外：KeyDB & Valkey | zh | 计划中 | [`keydb-valkey`](standalone/keydb-valkey/) | 2026-10-26 从 Redis 合集选题拆出，独立视频，目标 3–4 分钟；策划者确认使用 Valkey 拼写。 |
-| 36 | 没有银弹——半个世纪前人月神话与今天的软件工程迷思 | zh | 计划中 | `no-silver-bullet` | 2026-11-16 策划者新增（原话「独立片增加: 没有银弹--半个世纪前人月神话与今天的软件工程迷思」，标题里的「--」按片单写法记为破折号「——」）。 |
+| 23 | 一卷钢卷的艺术之旅——现代汽车是如何制造出来的 | zh | 计划中 | `car-manufacturing` |  |
+| 24 | Claude 是如何检测和封禁你的账号的 | zh | 计划中 | `claude-ban` |  |
+| 25 | CRBS，以及为什么在刹停时总让你点头 | zh | 计划中 | `crbs` |  |
+| 26 | 关于让车不点头的停下 | zh | 计划中 | `smooth-stop` |  |
+| 27 | Shell 群观 | zh | 计划中 | `shell-survey` |  |
+| 28 | 代价很小的安卓 Linux 虚拟机：Termux 和 Proot<br>A Cheap Android Linux VM: Termux and Proot | zh | 计划中 | `termux-proot` | 2026-10-20 策划者新增。讲在安卓上以 Termux 加 proot 跑一套 Linux 环境的代价与做法：不用 root、不用 chroot 之外的容器、代价在哪。 |
+| 29 | 一个视频讲明白全部 C 数据结构<br>Every C Data Structure in One Video | zh | 计划中 | `c-data-structures` | 2026-10-20 策划者新增（原话「一个独立视频: 一个视频讲明白全部C数据结构」「面向计算机初学者」）。范围开工时先与策划者确认：按「数据结构（C 语言版）」的常见范围（数组、链表、栈、队列、哈希表、树、堆、图），还是 C 语言自带的构造（数组、结构体、联合、指针、枚举），或两者都讲。面向初学者：每种结构用同一个例子从内存里的样子讲起，不默认观众学过指针 |
+| 30 | MiniScript：最简单的编程语言：语法设计和实现<br>MiniScript, the Simplest Programming Language: Syntax Design and Implementation | zh | 制作中 | [`miniscript-design`](standalone/miniscript-design/) | 2026-10-20 策划者新增（原话「再加一个: MiniScript: 最简单的编程语言: 语法设计和实现」）；片单已有「编程语言」系列的「编程语言——MiniScript」，策划者选择两条都留、本片另开为独立片。分工：系列那一集讲 MiniScript 这门语言，本片专讲它的语法设计取舍与解释器怎么实现。开工时先确认对象是现有的 MiniScript（Joe Strout 设计，miniscript.org）；「最简单」的说法要有出处，或在片中写成限定的说法 |
+| 31 | C 生万物：C 语言 | zh | 计划中 | `c` | 2026-10-26 由已取消的「编程语言」系列改为独立视频。 |
+| 32 | CoT：先思考，再回答 | zh | 已成片 | [`chain-of-thought`](standalone/chain-of-thought/) | 2026-10-26 改为独立视频；2026-11-03 策划者定为 6–7 分钟，富有质感、文案出色，视觉契合大模型、简洁、白底。 |
+| 33 | 既能做服务又能嵌入式，数据库小众的第三选择：Firebird | zh | 已成片 | [`firebird`](standalone/firebird/) | 重置版 2026-11-10 发布（哔哩哔哩 BV1b1W36yEHu）；旧版已发布并归档。 |
+| 34 | Redis 之外：KeyDB & Valkey | zh | 计划中 | [`keydb-valkey`](standalone/keydb-valkey/) | 2026-10-26 从 Redis 合集选题拆出，独立视频，目标 3–4 分钟；策划者确认使用 Valkey 拼写。 |
+| 35 | 没有银弹——半个世纪前人月神话与今天的软件工程迷思 | zh | 计划中 | `no-silver-bullet` | 2026-11-16 策划者新增（原话「独立片增加: 没有银弹--半个世纪前人月神话与今天的软件工程迷思」，标题里的「--」按片单写法记为破折号「——」）。 |

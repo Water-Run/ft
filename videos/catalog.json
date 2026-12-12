@@ -236,7 +236,6 @@
     {"slug": "ai-support", "title": {"zh": "怎么实现一个 AI 自动客服？"}},
     {"slug": "compute-per-capita", "title": {"zh": "人均算力发展史"}},
     {"slug": "airsoft-mechanisms", "title": {"zh": "发射器：手拉，反吹，电手和汽水"}},
-    {"slug": "computer-use", "title": {"zh": "ComputerUse 是怎么控制你的电脑的？"}},
     {"slug": "car-manufacturing", "title": {"zh": "一卷钢卷的艺术之旅——现代汽车是如何制造出来的"}},
     {"slug": "claude-ban", "title": {"zh": "Claude 是如何检测和封禁你的账号的"}},
     {"slug": "crbs", "title": {"zh": "CRBS，以及为什么在刹停时总让你点头"}},
@@ -253,6 +252,7 @@
     {"slug": "cve-2026-98432", "series": "hot-topics", "title": {"zh": "两行代码，十年漏洞：Linux 内核 TCP 的致命缺陷"}, "status": "abandoned", "note": "安全审查放弃：2026-10-31 策划者决定不再制作；不交付、不发布"},
     {"slug": "pando", "series": "hot-topics", "title": {"zh": "OpenAI 发布 Pando：为什么 AI 巨头都在重造 Git？"}, "status": "delivered"},
     {"slug": "deepseek-harness-uncensored", "series": "open-source-projects", "title": {"zh": "DeepSeek Harness Uncensored：更自由的探索未至之境"}, "status": "delivered"},
-    {"slug": "regex", "series": "in-seconds", "title": {"zh": "200 秒了解正则表达式"}, "status": "delivered"}
+    {"slug": "regex", "series": "in-seconds", "title": {"zh": "200 秒了解正则表达式"}, "status": "delivered"},
+    {"slug": "computer-use", "series": "in-seconds", "title": {"zh": "120 秒速通｜Computer Use 是怎么控制你的电脑的？"}, "status": "in-progress", "note": "2026-12-12 由独立片转入「XX 秒速通」，定长 120 秒。"}
   ]
 }
