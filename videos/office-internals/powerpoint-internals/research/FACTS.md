@@ -25,9 +25,11 @@
 | master | 母版标题框顶边从 1 改到 4 厘米。第一页随之移动，第二页保留本页写入的 1 厘米。 | before / master 对比 layers、top 与 sha256 | 桌面 results[0..1].pages；[母版中的形状](https://learn.microsoft.com/en-us/office/open-xml/presentation/working-with-slide-masters) 的 CommonSlideData（2024-09-17） | 2026-12-12 已核 |
 | layout | 再给版式的标题框指定 2 厘米，母版仍为 4 厘米，两页分别是 2 和 1 厘米。各页自身的 XML 逐字节未改。 | layout.layers、top 与三个版本中 slide1.xml、slide2.xml 的哈希 | 桌面 results[2] 与 python-pptx 重新打开的 top 值 | 2026-12-12 已核 |
 | layout / close | 橙色短线是页内的普通矩形，无标题占位符标记。它由预设矩形、偏移和尺寸描述，三轮顶边均距页顶 9 厘米。 | 01 脚本 add_shape 和样本中 prstGeom、ph 断言，三轮 rule | 桌面三轮 ruleCm，另见 [占位符和普通形状](<https://python-pptx.readthedocs.io/en/latest/user/placeholders-understanding.html>) | 2026-12-12 已核 |
-| end | 片尾回看同一地点的两个格子和通知的三个片段。重建的三个片段合起来与桌面读回的第一页标题相同。 | 本集 [03 重建](lab/03_recap.py) 和 [独立回显](lab/out_03_recap.json)，不从别集转抄测量值 | [共享字符串](<https://learn.microsoft.com/en-us/office/open-xml/spreadsheet/working-with-the-shared-string-table>)（2025-01-14）、[段落与片段](<https://learn.microsoft.com/en-us/office/open-xml/word/structure-of-a-wordprocessingml-document>)（2024-01-12）及桌面 results[2].pages[0].title | 2026-12-12 已核 |
+| end | 回看时从包级关系进入工作簿，再用工作簿关系定位工作表。两个格子共用一份地点，通知分三段。重建的三个片段合起来与桌面读回的第一页标题相同。 | 本集 [03 重建](lab/03_recap.py) 和 [独立回显](lab/out_03_recap.json)，main、relation、path、cells、runs、title | [工作表引用](https://learn.microsoft.com/en-us/office/open-xml/spreadsheet/structure-of-a-spreadsheetml-document)（2025-01-14）、[共享字符串](<https://learn.microsoft.com/en-us/office/open-xml/spreadsheet/working-with-the-shared-string-table>)（2025-01-14）、[段落与片段](<https://learn.microsoft.com/en-us/office/open-xml/word/structure-of-a-wordprocessingml-document>)（2024-01-12）及桌面 results[2].pages[0].title | 2026-12-12 已核 |
 
 ## 取舍与边界
+
+e1–e9 回看教学样本，三份文件分别写入。第一张幻灯片的标题取字于本页、取位置于改版式后的版式。末帧三种字色对应产品，非实际字体颜色。
 
 只讨论样本里标题框的几何位置。对照组是创建时明确写入本页的位置，没有宣称所有手动移动或所有版式都会有相同效果。
 

@@ -4,6 +4,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 from pathlib import Path
 import json
+from posixpath import dirname, join
 
 from docx import Document
 import xlsxwriter
@@ -14,7 +15,14 @@ with xlsxwriter.Workbook(book) as wb:
     sheet = wb.add_worksheet("报名")
     sheet.write_column("A1", ["蓝厅", "蓝厅"])
 with ZipFile(book) as z:
-    cells = ET.fromstring(z.read("xl/worksheets/sheet1.xml")).findall(".//{*}c")
+    main = next(e.get('Target') for e in ET.fromstring(z.read('_rels/.rels'))
+                if e.get('Type').endswith('/officeDocument'))
+    tab = ET.fromstring(z.read(main)).find(".//{*}sheet[@name='报名']")
+    rid = tab.get('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id')
+    target = next(e.get('Target') for e in ET.fromstring(z.read('xl/_rels/workbook.xml.rels'))
+                  if e.get('Id') == rid and e.get('Type').endswith('/worksheet'))
+    path = join(dirname(main), target)
+    cells = ET.fromstring(z.read(path)).findall(".//{*}c")
     shared = ET.fromstring(z.read("xl/sharedStrings.xml")).findall(".//{*}t")
     assert all(c.get("t") == "s" and c.findtext("{*}v") == "0" for c in cells)
     assert len(cells) == 2 and [s.text for s in shared] == ["蓝厅"]
@@ -30,7 +38,8 @@ with ZipFile(doc) as z:
     pieces = [r.findtext("{*}t") for r in runs]
 title = json.loads((lab / "out_02_desktop.json").read_text(encoding="utf8"))["results"][2]["pages"][0]["title"]
 assert "".join(pieces) == title
-result = dict(cells=[c.get("r") for c in cells], shared=shared[0].text, runs=pieces, title=title)
+result = dict(main=main, relation=rid, path=path, cells=[c.get("r") for c in cells],
+              shared=shared[0].text, runs=pieces, title=title)
 report = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
 (lab / ("out_" + Path(__file__).stem + ".json")).write_text(report, encoding="utf8", newline="\n")
 print(report, end="")

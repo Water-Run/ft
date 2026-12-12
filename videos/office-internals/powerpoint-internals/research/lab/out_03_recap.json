@@ -1,4 +1,7 @@
 {
+  "main": "xl/workbook.xml",
+  "relation": "rId1",
+  "path": "xl/worksheets/sheet1.xml",
   "cells": [
     "A1",
     "A2"

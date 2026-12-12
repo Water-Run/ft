@@ -58,5 +58,21 @@ globalThis.OFFICE = {
     "height": 3.0,
     "barWidth": 8.0,
     "barHeight": 0.25
+  },
+  "recap": {
+    "main": "xl/workbook.xml",
+    "relation": "rId1",
+    "path": "xl/worksheets/sheet1.xml",
+    "cells": [
+      "A1",
+      "A2"
+    ],
+    "shared": "蓝厅",
+    "runs": [
+      "蓝厅共",
+      "31",
+      "人。"
+    ],
+    "title": "蓝厅共31人。"
   }
 };
