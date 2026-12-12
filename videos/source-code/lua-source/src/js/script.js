@@ -43,17 +43,17 @@ Lua 是一门小巧的脚本语言 ~
 常嵌进别的程序里运行 ~
 游戏和嵌入式系统里，常能见到它 |0.85
 这是一段 28 行的 Lua 程序，运行一次，打印出四行 |0.7
-第一行，计数器从 40 走到 42，又走到 45 ~
-第二行，一个函数在半路停下，把 45 交了出来 ~
-第三行，它从停下的地方醒来，返回 46 ~
-第四行，一个错误被抛出，又被接住 |0.85
+第一行，计数器从 40 走到 42，又走到 45 ~ |0.85
+第二行，一个函数在半路停下，把 45 交了出来 ~ |0.8
+第三行，它从停下的地方醒来，返回 46 ~ |0.8
+第四行，一个错误被抛出，又被接住 |1.05
 换上五个不同版本的 Lua 再跑 ~
 每一次，打印出来的都是同样的四行 |1.3
 替它撑起这些事的，是一个用 C 写成的解释器 ~
 34 个 C 文件，27 个头文件 ~
 连同注释和空行，一共 32202 行 |1.3
 这四行输出，是怎样从三万多行 C 里走出来的 |0.85
-!pause 1.6
+!pause 2.65
 `, 1.0, 0.4),
 
     S('intro', 'i', ['01', '认识 Lua'], `
@@ -907,7 +907,7 @@ lzio 把读到的数据接成字节流，llex 切成记号 ~
 local、function、return 这些保留字 ~
 靠启动时写在 extra 里的编号，一眼认出 ~
 value、label、counter 这些短字符串 ~
-在字符串表里，各只有一份 |0.85
+在字符串表里，各只有一份 |1.65
 lparser 一边读，一边请 lcode 写下指令 ~
 make_counter、元表里的函数、协程体、出错的那个函数 ~
 各自编成一个嵌套的原型 ~
@@ -1134,22 +1134,9 @@ Lua 也总在某个宿主里运行，哪怕那只是命令行程序 lua ~
   };
   const strip = (s) => s.replace(/\*/g, '');
   const ttsNorm = (s) => { for (const [re, to] of SAY[LANG] || []) s = s.replace(re, to); return s; };
-  // r6 只调句间停顿，保持原有每条语音、发音和词级锚点。
-  // 计数、暂停、返回、捕获各有独立的读屏时间。正文按完整语意组收尾，连读处保持连读。
-  const readingPause = (id, o) => {
-    if (o.pause != null) return o.gap;
-    const open = { o3: 1.25, o4: 1.35, o5: 1.75, o6: 1.65, o7: 1.65, o8: 1.85, o10: 1.85, o13: 1.65 };
-    if (open[id] != null) return open[id];
-    // 少数收束句本身很短。先停在结果上，再换讲解对象。
-    const hold = { p49: 0.85, p68: 1.1, k34: 0.8, t39: 0.85, t51: 0.7,
-      y9: 0.9, y17: 0.75, y41: 0.55, w3: 0.9, w6: 0.9 };
-    if (hold[id]) return +(o.gap + hold[id]).toFixed(2);
-    if (o.cont) return o.gap;
-    return +(o.gap + (o.gap >= 1 ? 0.45 : 0.24)).toFixed(2);
-  };
   const SCRIPT = RAW.map((sc) => ({
     ...sc, chap: sc.chap ? [sc.chap[0], pick(sc.chap[1])] : null,
-    cues: sc.cues.map(([id, cap, o = {}]) => [id, pick(cap), { ...o, tts: pick(o.tts), gap: readingPause(id, o) }]),
+    cues: sc.cues.map(([id, cap, o = {}]) => [id, pick(cap), { ...o, tts: pick(o.tts), gap: pick(o.gap) }]),
   }));
   // 没说完的句子以逗号收尾，合成时语调不落下
   const ttsText = (c) => (c[2] && c[2].tts) || ttsNorm(strip(c[1]) + (LANG === 'zh' ? (c[2] && c[2].cont ? '，' : '。') : ''));
