@@ -63,7 +63,7 @@
 | [120 秒搞懂 PHP 是如何呈现出一个网站的](in-seconds/php/README.md) | 预览迭代 | WaterRun | MiniMax M4：取证、文案、视觉、场景 | 未登记 |
 | [PowerPC 时代的麦金塔](eras/powerpc-macintosh/README.md) | 预览迭代 | WaterRun | MiniMax M4：取证、文案初稿、视觉设计、关键帧、配音候选、配乐小样、审片页、真实素材检索与登记、三维场景与运镜、配乐、音效、混音、预览 | MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Warm_Girl、配音试听（5 个候选音色）<br>mcode-tools connector__matrix__audios_understand（模型未披露）：配音试听与配乐小样的转写与描述 |
 | [AMD Go!——Athlon，AMD 的恐龙年代](eras/amd-early/README.md) | 预览迭代 | WaterRun | GPT-6.3-Astra：史料核对、文案、视觉设计、配乐、联审页、动画、混音 | MiniMax speech-2.8-hd：普通话旁白 |
-| [AMD No!——Bulldozer，AMD 的农机年代](eras/amd-bulldozer-era/README.md) | 审稿 | WaterRun | GPT-6.3-Astra：史料核对、文案、视觉设计、配乐、联审页 | MiniMax speech-2.8-hd：开场及片尾试读 · Chinese (Mandarin)_Sincere_Adult |
+| [AMD No!——Bulldozer，AMD 的农机年代](eras/amd-bulldozer-era/README.md) | 预览迭代 | WaterRun | GPT-6.3-Astra：史料核对、文案、视觉设计、配乐、联审页、动画、混音 | MiniMax speech-2.8-hd：普通话旁白 |
 | [AMD Yes!——Ryzen，AMD 的锐龙年代](eras/amd-ryzen/README.md) | 审稿 | WaterRun | GPT-6.3-Astra：史料核对、文案、视觉设计、配乐、联审页 | MiniMax speech-2.8-hd：开场及片尾试读 · Chinese (Mandarin)_Sincere_Adult |
 | [回顾：传统 Office 二进制格式](office-internals/office-binary-formats/README.md) | 审稿 | WaterRun | GPT-6.3-Astra：取证、系列编排、文案、关键帧、配乐小样、联审页 | 未登记 |
 | [引入 OpenXML](office-internals/openxml/README.md) | 审稿 | WaterRun | GPT-6.3-Astra：取证、系列编排、文案、关键帧、配乐小样、联审页 | 未登记 |

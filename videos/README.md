@@ -61,7 +61,7 @@
 | [120 秒搞懂 PHP 是如何呈现出一个网站的](in-seconds/php/) | [XX 秒速通](in-seconds/README.md) | 预览迭代 | 预览 r1 已交（out/zh/preview-r1.mp4）：等策划者看片意见——画面与运镜、配音与配乐听感（制作方只有数值自检与音频理解模型的评价，没有连续听过）、配乐电平；逐条处理后出预览 r2 或正式片 | 待同步 | MiniMax M4 |
 | [PowerPC 时代的麦金塔](eras/powerpc-macintosh/) | [一个电子时代](eras/README.md) | 预览迭代 | 预览 r1 已出（out/zh/preview-r1.mp4），等策划者看片意见：画面与运镜、配音与配乐听感（制作方听不到声音）、配乐电平、封面第一版；逐条处理后出预览 r2 或正式片。真实素材里再分发权利未解决的条目，发布前须取得许可、替换或移除 | 待同步 | MiniMax M4 |
 | [AMD Go!——Athlon，AMD 的恐龙年代](eras/amd-early/) | [一个电子时代](eras/README.md) | 预览迭代 | 第一期有声预览 r2，待 WaterRun 看片反馈。 | 最新 | GPT-6.3-Astra |
-| [AMD No!——Bulldozer，AMD 的农机年代](eras/amd-bulldozer-era/) | [一个电子时代](eras/README.md) | 审稿 | 联审文案、声音与转场，等 WaterRun 明确确认本期文案。 | 最新 | GPT-6.3-Astra |
+| [AMD No!——Bulldozer，AMD 的农机年代](eras/amd-bulldozer-era/) | [一个电子时代](eras/README.md) | 预览迭代 | 有声预览 r1，待 WaterRun 看片反馈。 | 最新 | GPT-6.3-Astra |
 | [AMD Yes!——Ryzen，AMD 的锐龙年代](eras/amd-ryzen/) | [一个电子时代](eras/README.md) | 审稿 | 联审文案、声音与转场，等 WaterRun 明确确认本期文案。 | 最新 | GPT-6.3-Astra |
 | [回顾：传统 Office 二进制格式](office-internals/office-binary-formats/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
 | [引入 OpenXML](office-internals/openxml/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
