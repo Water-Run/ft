@@ -60,7 +60,7 @@
 | [手里的量子力学：闪存的一统天下](storage-media/flash/) | [存储介质](storage-media/README.md) | 审稿 | 本轮交审稿 review/script.zh.b777e82c81226f3548a5237142eefef02ac79d5e676c6b89b71fb4fc6bb46ff0.md（230 句旁白，预估 961.8 秒）已按策划者 2026-12-07 的要求改写（提及手机里的闪存、补软盘与光盘分发软件的历史、叙事按年代推进），主会话复核后重新导出；审片页 out/audition/index.html 汇集文案、5 个配音候选、3 个配乐方向、3 张视觉方向关键帧与 3 张比较图样张；等策划者逐句校对并明确确认，确认后才配音（tts.js）；review/NOTES.md 的待定取舍待策划者定夺 | 待同步 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4 |
 | [120 秒搞懂 PHP 是如何呈现出一个网站的](in-seconds/php/) | [XX 秒速通](in-seconds/README.md) | 预览迭代 | 预览 r1 已交（out/zh/preview-r1.mp4）：等策划者看片意见——画面与运镜、配音与配乐听感（制作方只有数值自检与音频理解模型的评价，没有连续听过）、配乐电平；逐条处理后出预览 r2 或正式片 | 待同步 | MiniMax M4 |
 | [PowerPC 时代的麦金塔](eras/powerpc-macintosh/) | [一个电子时代](eras/README.md) | 预览迭代 | 预览 r1 已出（out/zh/preview-r1.mp4），等策划者看片意见：画面与运镜、配音与配乐听感（制作方听不到声音）、配乐电平、封面第一版；逐条处理后出预览 r2 或正式片。真实素材里再分发权利未解决的条目，发布前须取得许可、替换或移除 | 待同步 | MiniMax M4 |
-| [AMD Go!——Athlon，AMD 的恐龙年代](eras/amd-early/) | [一个电子时代](eras/README.md) | 审稿 | 联审文案、声音与转场，等 WaterRun 明确确认本期文案。 | 最新 | GPT-6.3-Astra |
+| [AMD Go!——Athlon，AMD 的恐龙年代](eras/amd-early/) | [一个电子时代](eras/README.md) | 预览迭代 | 第一期有声预览 r2，待 WaterRun 看片反馈。 | 最新 | GPT-6.3-Astra |
 | [AMD No!——Bulldozer，AMD 的农机年代](eras/amd-bulldozer-era/) | [一个电子时代](eras/README.md) | 审稿 | 联审文案、声音与转场，等 WaterRun 明确确认本期文案。 | 最新 | GPT-6.3-Astra |
 | [AMD Yes!——Ryzen，AMD 的锐龙年代](eras/amd-ryzen/) | [一个电子时代](eras/README.md) | 审稿 | 联审文案、声音与转场，等 WaterRun 明确确认本期文案。 | 最新 | GPT-6.3-Astra |
 | [回顾：传统 Office 二进制格式](office-internals/office-binary-formats/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
