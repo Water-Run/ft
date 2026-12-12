@@ -1,10 +1,19 @@
-# AMD Go!——Athlon，AMD 的恐龙年代
+# AMD Go! 恐龙年代的AMD
 
 ## 状态
 
-2026-12-12　制作方，前期兼准备方。第一期中文有声预览 R2。R1 内部复看后修了尾声文字底色。WaterRun 同意用[中文第五稿](review/script.zh.5ab045f8ab81a4930b28fc8074ea5767a7aec91c2346161f72a7d928cbdec2ae.md)做预览，范围见[本轮记录](review/NOTES.md)。154 句，实测全长约 10 分 12 秒，含片尾无旁白署名。等待预览反馈，未登记验收或交付。农机和锐龙仍停在各自的审稿阶段。
+2026-12-12　制作方，前期兼准备方。第 1 期有声预览 R3 已按策划指定片名更新，入口为 `out/zh/preview-r3.html`，与同名 MP4 一起使用。[中文第五稿更名版 6466acbc](review/script.zh.6466acbc303541364a4fafef01950e8916bfd567416630de3071cc84e43503da.md) 共 154 句，含片尾署名约 10:12。正文、章节、配音与时间线未变，确认依据见[校对记录](review/NOTES.md)。待审片反馈，未登记正式验收或发布。制作署名 GPT-6.3-Astra。
 
 ## 简报
+
+策划 2026-12-12 指定三个片名，感叹号后保留一个半角空格。
+
+> 片名改成:
+> AMD Go! 恐龙年代的AMD
+> AMD No! 农机年代的AMD
+> AMD Yes! 锐龙年代的AMD
+
+本期片头、片尾和审片页均以 `project.json` 中的片名为准。技术名称与年份保留在片头的年代说明里。原预览 R2 和原轮次批注仍可从 `out/zh/preview-r2.html` 回看。
 
 > 可以吧 先做第一期的Preview看看
 >
@@ -54,7 +63,7 @@
 
 在本片目录使用仓库约定环境。先运行 `python tools/photos.py`、`python tools/gen_data.py`、`node tools/prepare-film.cjs`。原图保留各自授权，本地转码缓存 `src/media/` 不入库。按需用 `node ../../../kit/tools/tts.js . --lang zh` 重建本地旁白缓存。服务限频时用环境变量 `LVS_TTS_JOBS=1`。运行 `python tools/voice-levels.py` 筛出异常音量，再回听。
 
-重做预览前按仓库流程核查 `scan.js`、`overlap.js`、`readable.js` 与逐句画面。用 `node ../../../kit/tools/preview.js . --lang zh --mix --round r2 --scale 0.5 --fps 24 --gpu 1 --encoder auto --workers 4 --cq 23 --crf 19` 出样片。如果本地已有 R2，使用新轮次。运行 `node tools/screening.cjs preview-r2.mp4` 在 MP4 旁生成同名审片 HTML，`node tools/verify-screening.cjs preview-r2.mp4` 测播放和时间批注。视频与播放器放在同一个目录，直接看片只需 MP4。
+重做预览前按仓库流程核查 `scan.js`、`overlap.js`、`readable.js` 与逐句画面。用 `node ../../../kit/tools/preview.js . --lang zh --mix --round r3 --scale 0.5 --fps 24 --gpu 1 --encoder auto --workers 4 --cq 23 --crf 19` 出样片。如果本地已有 R3，使用新轮次。运行 `node tools/screening.cjs preview-r3.mp4` 在 MP4 旁生成同名审片 HTML，`node tools/verify-screening.cjs preview-r3.mp4` 测播放和时间批注。视频与播放器放在同一个目录，直接看片只需 MP4。
 
 ### 逐帧审片
 

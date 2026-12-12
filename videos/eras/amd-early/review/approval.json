@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "5ab045f8ab81a4930b28fc8074ea5767a7aec91c2346161f72a7d928cbdec2ae",
+      "content_sha256": "6466acbc303541364a4fafef01950e8916bfd567416630de3071cc84e43503da",
       "reviewer": "WaterRun",
       "confirmed_at": "2026-12-12T14:54:37+08:00",
-      "evidence": "review/NOTES.md · 第一期中文第五稿 · 预览用稿确认，WaterRun「可以吧 先做第一期的Preview看看」"
+      "evidence": "review/NOTES.md · 2026-12-12 策划指定片名。仅标题变更，正文沿用原有预览确认。"
     }
   }
 }

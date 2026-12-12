@@ -137,8 +137,9 @@ const Return=(()=>{
   edge();rect(0,0,840,288,bg);rect(1350,696,570,194,bg);
   const c=PROJECT.credits;
   text('开源视频',96,82,53,acid,820,790);
-  text('AMD Go!',86,239,134,cream,815,880);
-  text('恐龙年代',91,426,125,cream,769,851);
+  const [head,era]=PROJECT.titles.zh.split(/(?<=!) /);
+  text(head,86,239,134,cream,815,880);
+  text(era,91,426,109,cream,821,851);
   const left=966;
   const creditLine=(label,value,y)=>{
    text(label,left,y,40,mint,826,565);

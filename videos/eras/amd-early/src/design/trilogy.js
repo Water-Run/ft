@@ -19,7 +19,7 @@ const draw=(selector,fn)=>$(selector).innerHTML=films.map(fn).join('');
 const serial=i=>two(i+1);
 draw('#covers',({meta,pictures,total},i)=>`<button class="cover" data-go="${i}" aria-label="${meta.label}"><img src="${pictures[0].src}" alt="${meta.label}片头"><div class="row"><span><i class="mono" style="font-style:normal">${serial(i)}　</i>${meta.label}</span><time>${meta.years}　/　${clock(total)}</time></div></button>`);
 draw('#index',({meta,sections},i)=>`<div class="side"><button data-go="${i}"><i>${serial(i)}</i>${meta.label}</button><div class="subs" hidden>${sections.map(s=>`<a href="#s${i}-${s.id}">${s.title}</a>`).join('')}</div></div>`);
-draw('#book',({meta,title,edition,sections,total},i)=>`<section class="issue" id="ep${i}"><h2>${safe(title).replace('，','，<span>')}</span></h2><div class="subtitle"><span>${edition}　·　预计 ${clock(total)}</span>${btn(i,'opening','听开场试读')}</div>
+draw('#book',({meta,title,edition,sections,total},i)=>`<section class="issue" id="ep${i}"><h2>${safe(title).replace('! ','! <span>')}</span></h2><div class="subtitle"><span>${edition}　·　预计 ${clock(total)}</span>${btn(i,'opening','听开场试读')}</div>
 <div class="prose">${sections.map(s=>`<div class="unit" id="s${i}-${s.id}" aria-label="${safe(s.title)}">${s.groups.map(g=>'<p>'+g.map(c=>`<span class="cue" data-id="${c.id}"><span class="label" aria-hidden="true">${c.id}</span>${safe(c.text)}</span>`).join('')+'</p>').join('')}</div>`).join('')}</div>
 <div class="edge"><div class="row">${btn(i,'tail','听片尾试读')}${i<2?`<button class="play" data-cut="${i}">听这段怎样接到${films[i+1].meta.label}</button>`:'<button data-tab="notes">写下校对意见 →</button>'}</div></div></section>`);
 draw('#designGrid',({meta,pictures},i)=>`<div class="design" id="design${i}"><div class="row"><h3>${serial(i)}　${meta.label}</h3><div class="swatches">${colors[i].map(c=>`<i style="background:${c}" title="${c}"></i>`).join('')}</div></div>
@@ -114,7 +114,9 @@ light.onclick=e=>{if(e.target===light)light.close()};
 light.onkeydown=e=>{if(e.key==='ArrowLeft')enlarge(zoom-1);if(e.key==='ArrowRight')enlarge(zoom+1)};
 const notes=all('textarea');
 try{
- const saved=JSON.parse(localStorage.getItem(key)||'[]');
+ // 仅片名变化的这一轮可继续读原联审意见，之后其他版本不串用。
+ const previous=key==='amd-editor-6466acbc30-c27ac99eed-0d73698344'?'amd-editor-5ab045f8ab-0988891f09-52a16c9fdc':null;
+ const saved=JSON.parse(localStorage.getItem(key)||(previous&&localStorage.getItem(previous))||'[]');
  notes.forEach((el,i)=>el.value=saved[i]||'');
  if(saved.length)$('#saved').textContent='已恢复本地校对意见';
 }catch{}

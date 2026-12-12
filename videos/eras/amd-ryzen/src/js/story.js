@@ -379,7 +379,7 @@ const Story=(()=>{
   // 旧日门面采用第一期同一机位，画面随这一期的旁白重新计时。
   if(P.t<T('z2')-.12)street(false,true);else street(true,false)
  }
- return {start:()=>street(),name,sale,cover:()=>inkStamp('','AMD Yes!','锐龙年代','Ryzen  /  2017–2024','r5800',stackMark),
+ return {start:()=>street(),name,sale,cover:()=>inkStamp('Ryzen  /  2017–2024','r5800',stackMark),
   reporter,retest,tag,first:()=>lens('r1800','2017.03','第一代锐龙','锐龙 7 1800X','八核　/　十六线程'),
   six,plus:()=>lens('rbox','2018   /   Zen +','还是 AM4','主频提高，延迟缩短','图为初代 1800X 与 AM4 插座',true),
   more,yes,lid,silicon,split:()=>{rail('同一颗十二核锐龙','渲染分块示意');monitor(126,223,892,P.q,3);text('十二个核心',1090,314,86,cream,700,795);text('画面可以分块',1090,519,54,acid,675,675);leads(1118,695,602)},
@@ -387,5 +387,5 @@ const Story=(()=>{
   swap,am5:()=>lens('ram5','2022　/　锐龙 7000','AM5 插座','Zen 4 与 DDR5','插座扣具已打开'),
   previous:()=>lens('r7800','2023　/　AM5','7800X3D','八核　/　96 MB','三级缓存总容量',true),
   cache:()=>lens('r5800','2022　/　锐龙 7','5800X3D','多做一层缓存','八核　/　AM4'),
-  flash,ticket,credits:()=>credit('锐龙年代',stackMark)}
+  flash,ticket,credits:()=>credit(stackMark)}
 })();

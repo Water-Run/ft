@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "0988891f092292feb3dcfb88e6c954dccc0a583e66ef1f713835cd7c1a59663a",
+      "content_sha256": "c27ac99eed98bafe948d55e096a8e4e26217e0e45e59b4bcd636cf03dd50eac7",
       "reviewer": "WaterRun",
       "confirmed_at": "2026-12-12T16:01:23+08:00",
-      "evidence": "review/NOTES.md · 中文第二稿 · 有声预览确认，WaterRun「确认农机和锐龙两期，依次制作推送」"
+      "evidence": "review/NOTES.md · 2026-12-12 策划指定片名。仅标题变更，正文沿用原有预览确认。"
     }
   }
 }
