@@ -9,7 +9,7 @@
     "zh": "AMD Yes! 锐龙年代的AMD"
   },
   "stage": "preview",
-  "next": "有声预览 r3 已按策划指定片名更新，待 WaterRun 看片反馈。",
+  "next": "有声预览 R4 已出，待 WaterRun 看片反馈。",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -23,6 +23,14 @@
           "联审页",
           "动画",
           "混音"
+        ]
+      },
+      {
+        "name": "Claude Opus 5.5",
+        "roles": [
+          "全片审查",
+          "画面与动画修订",
+          "预览"
         ]
       }
     ],

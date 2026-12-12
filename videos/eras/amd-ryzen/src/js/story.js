@@ -49,7 +49,7 @@ const Story=(()=>{
    rect(0,-5,1254,753,black);rect(20,0,1215,733,old?'#2e7461':circuit);
    for(let k=0;k<9;k++){rect(28+k*141,0,122,115,black);rect(35+k*141,0,105,102,k%3===1?brass:pine)}
    rect(-7,117,1265,155,black);rect(0,126,1252,136,sign);
-   mark(old?'Athlon':day?'电脑店':'Ryzen',40,195,98,black,880);
+   mark(day?'电脑店':'TSUKUMO eX.',40,195,94,black,660);
    for(let j=0;j<11;j++)poly([732+j*48,143,758+j*48,143,705+j*48,239,679+j*48,239],bg);
    rect(44,281,1160,433,day?mint:paper);
    for(let r=0;r<5;r++){
@@ -149,8 +149,25 @@ const Story=(()=>{
   edge();rect(0,0,752,272,bg);
   text('2019　/　中国玩家的流行语',96,134,50,acid,1638,663);
   text('AMD Yes!',84,271,242,cream,1688,902);
-  if(got('b14'))text('后来也写进了 AMD 的中文报告',100,648,57,acid,1684,638);
-  leads(111,785,1581,5);
+  // 报告页只画版式：标题行与正文行是示意，唯一写实的是那一句流行语，b15 时用荧光笔划过。
+  const page=prog('b14',.9),mark15=prog('b15',.9);
+  if(page>0){
+   tint(page,()=>at(1452,772+120*(1-page),1,()=>{
+    rect(-308,-168,624,344,black);rect(-316,-176,624,344,paper);
+    mark('AMD 大中华区　2020',-278,-132,30,olive,700);
+    line(-280,-106,272,-106,olive,3);
+    for(let r=0;r<6;r++){
+     const yy=-72+r*40;
+     if(r===3){
+      rect(-282,yy-18,268*mark15,38,acid);
+      mark('“AMD YES”',-276,yy,32,bg,800);
+      rect(-4,yy-6,272,12,'#cfc5b8')
+     }else rect(-280,yy-6,r%3===2?380:552,12,'#cfc5b8')
+    }
+   },-.035));
+   text('AMD 大中华区 2020 年中文报告　第 18 页　版面示意',111,686,32,cream,960,560,'left','Inter',page);
+  }
+  leads(111,785,1581-701*page,5);
   for(let i=0;i<14;i++)rect(1563+17*i,138,11,372*pulse(.25,i*.05)+44,i%2?brass:acid)
  }
  function lid(){
@@ -180,34 +197,62 @@ const Story=(()=>{
   text(tech?'输入输出芯片　12 nm':'一片输入输出芯片',953,688,59,cream,872,781);
   text('连接内存和外部设备',956,809,44,blue,807,655,'left','Inter',prog('c5',.6));
  }
- function games(){
-  const last=since('f11')>-.3,mid=since('d15')>-.3;
-  const data=last?['2024','14 款游戏','9800X3D','酷睿 Ultra 9 285K','锐龙平均帧率高 33%']:mid?['2020','11 款游戏','5900X','酷睿 i9-10900K','平均帧率接近']:['2019','36 款游戏','3900X','酷睿 i9-9900K','锐龙平均帧率低 6%'];
-  rail('TechSpot　/　'+data[0],last||mid?'本轮样本　·　画面示意':'1080p　·　画面示意');
-  text(data[1],94,202,83,cream,779,806);
-  text('锐龙 '+data[2],95,406,53,acid,761,755);
-  text(data[3],97,522,55,blue,812,730);
-  text(data[4],95,747,59,cream,840,786,'left','Inter',P.rise((P.q-.35)/.21));
-  const x=962,y=218,w=844,h=601;
+ // 游戏画面只作提示；对比由两条帧数条完成。各轮样本不同，每轮只在本轮内部比较，不连成曲线。
+ function scenery(x,y,w,h){
   within(x,y,w,h,()=>{
-   rect(x,y,w,h,blue);circ(x+652,y+148,98,paper);
+   const hz=y+h*.52,cx=x+w*.5,gh=y+h-hz,z=gh/280;
+   rect(x,y,w,h,blue);circ(x+w*.77,y+h*.24,h*.16,paper);
    for(let j=0;j<3;j++){
-    const pts=[x-15,y+h];for(let k=-1;k<=14;k++)pts.push(x+k*77,y+170+72*j+Math.sin(k*3.6+1.5*j)*85);
+    const pts=[x-15,y+h];for(let k=-1;k<=Math.ceil(w/77)+1;k++)pts.push(x+k*77,y+h*.2+h*.08*j+Math.sin(k*3.6+1.5*j)*h*.11);
     pts.push(x+w+40,y+h);poly(pts,[mint,circuit,pine][j])
    }
-   rect(x,y+320,w,297,black);
-   for(let i=0;i<26;i++){const f=(i+pulse(1.6))/26;line(x,y+321+285*f*f,x+w,y+321+285*f*f,mint,2+4*f)}
-   for(let i=-4;i<5;i++)line(x+420,y+320,x+423+i*190,y+h,circuit,4);
-   poly([x+406,y+320,x+435,y+320,x+723,y+h,x+127,y+h],olive);
-   for(let i=0;i<9;i++){const k=(i+pulse(1.18))/9,yy=y+320+303*k*k;
-    rect(x+420-8*k,yy,19*k,37*k,brass);
+   rect(x,hz,w,gh,black);
+   for(let i=0;i<14;i++){const f=(i+pulse(1.6))/14;line(x,hz+gh*f*f,x+w,hz+gh*f*f,mint,2+3*f)}
+   poly([cx-12,hz,cx+12,hz,cx+w*.3,y+h,cx-w*.3,y+h],olive);
+   for(let i=0;i<9;i++){const k=(i+pulse(1.18))/9,yy=hz+gh*k*k;
+    rect(cx-6*k,yy,12*k,26*k*z,brass);
     for(const a of [-1,1]){
-     const xx=x+420+a*(68+413*k*k);
-     rect(xx-13*k,yy-98*k,22*k,107*k,cream);
-     poly([xx-47*k,yy-33*k,xx,yy-187*k,xx+48*k,yy-33*k],acid)
+     const xx=cx+a*(46+w*.44*k*k);
+     rect(xx-9*k*z,yy-70*k*z,15*k*z,76*k*z,cream);
+     poly([xx-33*k*z,yy-23*k*z,xx,yy-128*k*z,xx+33*k*z,yy-23*k*z],acid)
     }
    }
   })
+ }
+ // 帧数条：从起跑到旁白报出结果，两条按各自的平均帧率匀速伸长（帧是一帧一帧攒出来的），条内的帧格按帧率速度流过。
+ function race(x,y,rows,unit,run,reveal,gap=150,alpha=1){
+  rows.forEach(([name,color,v,tag],j)=>{
+   const top=y+j*gap,len=v*unit*run;
+   text(name,x,top,40,color,760,700,'left','Inter',alpha);
+   tint(alpha,()=>{
+    rect(x,top+54,v*unit,62,circuit);
+    rect(x,top+54,len,62,color);
+    within(x,top+54,len,62,()=>{
+     const pitch=34,shift=(P.age*v*.9)%pitch;
+     for(let k=-1;k<len/pitch+1;k++)rect(x+k*pitch+shift,top+64,22,42,j?'#7fbfe0':'#e07a5c')
+    })
+   });
+   if(tag)text(tag,x+Math.max(v,100)*unit+24,top+58,48,color,170,760,'left','Mono',reveal*alpha);
+  });
+  const ref=rows.find(r=>r[2]===100);
+  if(ref&&reveal>0)tint(reveal*alpha,()=>{
+   const xx=x+100*unit,end=y+(rows.length-1)*gap+124;
+   for(let yy=y+46;yy<end;yy+=22)rect(xx-2,yy,4,12,cream)
+  });
+ }
+ function games(){
+  const last=since('f11')>-.3,mid=since('d15')>-.3;
+  const R=last?['2024','14 款游戏','9800X3D','酷睿 Ultra 9 285K','锐龙平均帧率高 33%',133,'f12','f13','+33%']
+   :mid?['2020','11 款游戏','5900X','酷睿 i9-10900K','两边平均帧率接近',100,'d16','d17','']
+   :['2019','36 款游戏','3900X','酷睿 i9-9900K','锐龙平均帧率低 6%',94,'d3','d4','−6%'];
+  const [year,n,amd,intel,,v,go,hit,tag]=R;
+  rail('TechSpot　/　'+year,mid||last?'本轮样本　·　平均帧率示意':'1080p　·　平均帧率示意');
+  text(n,94,206,83,cream,779,806);
+  scenery(94,352,720,330);
+  const reveal=prog(hit,.45,-.35);
+  // 结果由两条帧数条的长短和条尾的百分比给出，不再把旁白的结论写成一行字（F25）。
+  const run=clamp((P.t-T(go)+.2)/(T(hit)-T(go)+.2));
+  race(962,352,[['锐龙 '+amd,acid,v,tag],[intel,blue,100,mid?'':'基准']],700/Math.max(v,100),run,reveal,210);
  }
  function group(){
   const joint=prog('d10',1.55);
@@ -288,18 +333,19 @@ const Story=(()=>{
   }
  }
  function different(){
-  rail('TechSpot　/　同一对处理器','5800X3D 相对 5800X');
-  const p=prog('e10',1.1);
-  text('渲染',94,233,80,cream,728,792);
-  text('Cinebench R23',100,365,41,cream,764,572);
-  text('慢 7%',94,484,117,blue,791,861);
-  if(p>0){
-   text('游戏',1002,233,80,cream,728,792,'left','Inter',p);
-   text('《看门狗：军团》　DDR4-3200',1003,365,40,cream,795,574,'left','Inter',p);
-   text('快 33%',1001,484,117,acid,791,861,'left','Inter',p)
-  }
-  waves(100,742,742,5,blue);
-  if(p>0)tint(p,()=>waves(1004,742,743,7,acid));
+  rail('TechSpot　/　同一对处理器','5800X3D 相对 5800X　·　示意');
+  const game=prog('e10',.6);
+  // 上排渲染、下排游戏，同一把尺：5800X 都记 100，看 5800X3D 落在哪边。
+  text('渲染',94,196,72,cream,600,792);
+  text('Cinebench R23',97,292,38,cream,600,572);
+  // 渲染条跑到旁白说出「慢了百分之七」时停住，结果字与它同时出现。
+  const said=T('e9')+2.2;
+  text('慢 7%',94,372,92,blue,600,861,'left','Inter',P.rise((P.t-said+.3)/.45));
+  race(860,186,[['5800X3D',acid,93,''],['5800X',mint,100,'']],6.4,clamp((P.t-T('e8'))/(said-T('e8'))),P.rise((P.t-said+.3)/.45),128);
+  text('游戏',94,566,72,cream,600,792,'left','Inter',game);
+  text('《看门狗：军团》　DDR4-3200',97,662,38,cream,700,574,'left','Inter',game);
+  text('快 33%',94,742,92,acid,600,861,'left','Inter',prog('e11',.5));
+  if(game>0)race(860,556,[['5800X3D',acid,133,''],['5800X',mint,100,'']],6.4,clamp((P.t-T('e10'))/(T('e11')-T('e10')+.4)),prog('e11',.5),128,game);
  }
  function swap(){
   rail('TechSpot　/　微星 B350 Tomahawk','实装步骤示意');
@@ -375,9 +421,89 @@ const Story=(()=>{
   }
   leads(956,812,742,4);
  }
+ // 1999 年的门面照搬第一期开场：同一家 TWO-TOP、同一套绿色丝印、卷帘门放下、三人等候。
+ // 第一期的配色在这里写死，不随本期的深靛色走，观众一眼认出是那一夜。
+ const G={bg:'#053e35',black:'#071f1c',pine:'#0a5045',circuit:'#226857',mint:'#84bc9e',acid:'#d5f585',cream:'#fff9df',paper:'#efe5c7',brass:'#ebbe6a',olive:'#474d3e',shadow:'#14352e',peach:'#ef9c61',glass:'#aad9bd',concrete:'#bcc49e'};
+ function walker1999(x,y,z,c,walk=0){
+  at(x,y,z,()=>{
+   const stride=Math.sin(P.age*8+x*.002)*walk*21;
+   poly([-26,-119,4,-116,8+stride,-17,-18+stride,-15],G.black);
+   poly([1,-112,32,-111,38-stride,-14,8-stride,-14],G.black);
+   rect(-30+stride,-17,39,14,G.cream);rect(0-stride,-16,43,13,G.cream);
+   rect(-31+stride,-5,42,6,G.black);rect(0-stride,-5,45,6,G.black);
+   rect(-16,-214,31,41,G.peach);circ(-6,-221,31,G.paper);
+   poly([-37,-234,-41,-213,-31,-201,-7,-190,-3,-217,-35,-231],G.paper);
+   P.draw('M-41 -226Q-37 -263 -5 -255Q34 -256 30 -218L16 -192L-5 -198L-5 -219L-20 -235Z',G.black);
+   rect(-33,-221,5,4,G.shadow);
+   if(c===G.brass){P.draw('M-55 -229L-32 -249Q-5 -272 26 -244L31 -226L-25 -227Z',G.olive);rect(-54,-232,63,6,G.brass)}
+   if(c===G.cream){rect(-37,-228,23,16,G.pine);rect(-12,-227,19,4,G.pine);rect(-32,-224,12,7,G.glass)}
+   P.draw('M-15 -190L5 -183Q31 -188 36 -148L38 -96L-34 -96L-31 -162Z',c);
+   P.draw('M-23 -178L-5 -175L-19 -130L-39 -115L-51 -129Z',c);circ(-48,-124,11,G.paper);
+   P.draw('M9 -182L14 -184L27 -97L15 -97Z',G.shadow);
+   P.draw('M30 -158Q60 -166 58 -110L37 -102Z',G.black);
+   line(42,-142,55,-144,G.mint,4);
+  })
+ }
+ function front1999(){
+  const dx=P.rise(P.q)*161,x0=839-dx;
+  rect(-50,0,2040,968,'#113a38');
+  for(let i=-2;i<14;i++){
+   const x=i*173-dx*.16,y=24+((i*61+782)%177);
+   rect(x,y,173,683,i%3?G.circuit:G.pine);
+   for(let r=0;r<9;r++)for(let j=0;j<3;j++)rect(x+19+47*j,y+31+r*56,31,29,((r*3+j+i)%5===0)?G.brass:G.shadow);
+   if(i%2){rect(x+13,y-41,112,41,G.pine);line(x+40,0,x+40,y,G.shadow,5)}
+  }
+  for(let k=0;k<4;k++)route([-20,72+k*14,450,164+k*18,900,103+k*14,2000,242+k*10],G.black,4);
+  const px=369-dx*.42;rect(px,0,32,760,G.shadow);rect(px-42,44,173,15,G.black);
+  rect(-40,698,2050,312,'#31594c');
+  for(let i=-1;i<15;i++)poly([i*182-dx*.87,785,i*182-dx*.87+80,785,i*207-dx-35,825,i*207-dx-128,825],'#548273');
+  rect(365,895,1660,6,G.mint);
+  // 三人在 z3 走到门口；z4 说到店员倒数时数五下，随后卷帘门拉起。人数照第一期，只画三人。
+  const count=since('z4'),door=P.rise((count-3.4)/.85);
+  at(x0,0,1,()=>{
+   rect(-28,-60,1260,811,G.black);
+   rect(0,0,1210,728,'#2e7461');
+   for(let k=0;k<8;k++){rect(8+k*148,0,134,121,G.black);rect(15+k*148,7,119,99,k%3===1?G.brass:G.pine)}
+   rect(-14,116,1240,156,G.black);rect(-4,125,1216,136,G.acid);
+   mark('TWO-TOP',45,194,94,G.black,910);
+   for(let j=0;j<9;j++)poly([795+j*45,148,819+j*45,148,774+j*45,237,750+j*45,237],G.bg);
+   rect(29,278,1134,423,'#ffe7ac');
+   for(let i=0;i<4;i++){
+    rect(57,318+i*87,1071,9,G.shadow);
+    for(let j=0;j<17;j++){const x=63+j*63;rect(x,338+i*87,49,57,[G.mint,G.concrete,G.pine,G.brass][(j+i)%4]);rect(x+6,345+i*87,31,11,G.cream)}
+   }
+   for(let i=0;i<4;i++)rect([20,265,793,1157][i],273,23,449,G.black);
+   within(40,272,1115,445,()=>{
+    const y=263-door*423;
+    rect(39,y,1119,444,'#446858');
+    for(let j=0;j<19;j++){rect(39,y+j*23,1119,15,'#75907a');rect(39,y+j*23+15,1119,4,G.shadow)}
+    rect(39,y+413,1119,27,G.black);rect(444,y+416,175,10,G.paper);
+   });
+   rect(0,703,1200,28,G.black);rect(-10,731,1244,19,G.concrete);
+   for(let i=0;i<2;i++)rect(34+i*116,284,84,13,G.cream);
+   rect(-114,80,110,342,G.black);rect(-104,91,90,319,G.brass);
+   [...'电脑'].forEach((ch,i)=>mark(ch,-61,173+i*143,66,G.black,900,'center'));
+  });
+  for(let j=0;j<3;j++){
+   const progress=P.rise((P.t-T('z3')+.2-j*.42)/1.25);
+   if(!progress)continue;
+   const dst=x0+469+j*160,spd=progress<1||door>.04&&door<.98?1:0;
+   walker1999(lerp(2140+j*49,dst,progress)-door*91,843+j%3*12-door*45,1.02+(j%3)*.05,[G.brass,G.mint,G.cream][j],spd);
+  }
+  poly([-40,-5,665,-5,665,695,533,827,-40,827],G.black);
+  rect(95,83,85,9,G.brass);
+  text('1999.08',95,131,54,G.acid,530,640,'left','Mono');
+  text('东京',83,233,130,G.cream,495,885);
+  text('秋叶原',85,386,141,G.cream,532,890);
+  if(count>=.9&&count<3.4){
+   text('店员倒数',93,618,57,G.acid,262,760);
+   text(5-Math.floor((count-.9)/.5),394,584,98,G.brass,166,830,'center','Mono');
+  }else if(door>0)text('00:00',93,602,88,G.acid,503,720,'left','Mono');
+  else text(got('z3')?'零点开门':'Athlon',93,602,88,G.acid,503,720);
+  text('场景示意',95,868,31,G.cream,386,560);
+ }
  function flash(){
-  // 旧日门面采用第一期同一机位，画面随这一期的旁白重新计时。
-  if(P.t<T('z2')-.12)street(false,true);else street(true,false)
+  if(P.t<T('z2')-.12)street(false,true);else front1999()
  }
  return {start:()=>street(),name,sale,cover:()=>inkStamp('Ryzen  /  2017–2024','r5800',stackMark),
   reporter,retest,tag,first:()=>lens('r1800','2017.03','第一代锐龙','锐龙 7 1800X','八核　/　十六线程'),
