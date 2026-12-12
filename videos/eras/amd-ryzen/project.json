@@ -9,25 +9,25 @@
     "zh": "AMD Yes!——Ryzen，AMD 的锐龙年代"
   },
   "stage": "review",
-  "next": "三期联审。等 WaterRun 明确确认本期中文稿后录制全文。",
+  "next": "联审文案、声音与转场，等 WaterRun 明确确认本期文案。",
   "credits": {
     "planner": "WaterRun",
     "models": [
       {
         "name": "GPT-6.3-Astra",
         "roles": [
-          "取证",
+          "史料核对",
           "文案",
           "视觉设计",
-          "原创配乐小样",
-          "三期联审"
+          "配乐",
+          "联审页"
         ]
       }
     ],
     "services": [
       {
         "roles": [
-          "开场试听 · Chinese (Mandarin)_Sincere_Adult"
+          "开场及片尾试读 · Chinese (Mandarin)_Sincere_Adult"
         ],
         "name": "MiniMax speech-2.8-hd"
       }
@@ -56,7 +56,7 @@
   "review": {
     "required": true,
     "reviewer": "WaterRun",
-    "edition": "中文首稿",
+    "edition": "中文第二稿",
     "selected": {
       "style": "A",
       "voice": "V1",
@@ -68,7 +68,7 @@
     "mb": 4
   },
   "audio": {
-    "music": "out/audition/m3.mp3",
+    "music": "tools/music.py",
     "music_db": -21,
     "duck_db": 9,
     "sfx_db": -8

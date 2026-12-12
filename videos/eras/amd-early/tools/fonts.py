@@ -11,8 +11,11 @@ manifest=json.loads((root/'kit/assets.json').read_text('utf-8'))['fonts']
 out=D/'out/subset'
 out.mkdir(parents=True,exist_ok=True)
 corpus=''.join(chr(i) for i in range(32,127))+'　。、《》？“”‘’，…·（）→↗—～：＋×℃／'
-for f in [D/'src/js/script.js',D/'tools/build.cjs',D/'project.json',D/'research/photos.json',D/'out/voices.json',*list((D/'src/design').glob('review*'))]:
-    corpus+=f.read_text('utf-8')
+for d in ('amd-early','amd-bulldozer-era','amd-ryzen'):
+    for file in ('src/js/script.js','project.json','research/photos.json','research/FACTS.md'):
+        corpus+=(D.parent/d/file).read_text('utf8')
+for f in [D/'tools/build.cjs',D/'tools/trilogy.cjs',*list((D/'src/design').glob('*'))]:
+    if f.is_file(): corpus+=f.read_text('utf8')
 for f in manifest[:4]:
     name=Path(f['file']).stem
     face=TTFont(root/'assets/fonts'/f['file'])

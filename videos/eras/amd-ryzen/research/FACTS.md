@@ -27,7 +27,7 @@ Windows 本地取证，报刊、规格、研发方公告及独立评测原文核
 
 ## 演示与评测的衔接
 
-[2016 年 8 月旧金山演示](https://pcper.com/2016/08/amd-zen-architecture-and-performance-preview/)与上表 2017 年同频复测均署名 Ryan Shrout，前者 3 GHz、Blender、AMD 搭台，后者 3.5 GHz、Cinebench、记者搭台。上表提及产品首发价而非具体顾客的实付价。
+[2016 年 8 月旧金山演示](https://pcper.com/2016/08/amd-zen-architecture-and-performance-preview/)与上表 2017 年同频复测均署名 Ryan Shrout，前者 3 GHz、Blender、AMD 搭台，后者 3.5 GHz、Cinebench、记者搭台。上表提及产品首发价而非具体顾客的实付价。a8–a9 用 [TechSpot 当天评测的 Pricing and specs 段](https://www.techspot.com/review/1345-amd-ryzen-7-1800x-1700x/) 所列两款八核处理器的名义价格，1800X 约 500 美元，i7-6900K 约 1050 美元，差约 550 美元。与上表建议价 499 美元分开。
 
 ## 留白与复核
 

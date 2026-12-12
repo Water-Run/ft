@@ -22,7 +22,7 @@ def refrain(idx):
                 m.n(3*bar+j*.5,k,.92,.086,'felt' if bar>=16 else 'wire',.16,.44)
         m.finish(3)
 if __name__=='__main__':
-    for i,folder in enumerate([d,d.parent/'amd-bulldozer-era',d.parents[1]/'silicon-history/amd-ryzen'],1):
+    for i,folder in enumerate([d,d.parent/'amd-bulldozer-era',d.parent/'amd-ryzen'],1):
         out=folder/'out/audition'
         m.dest=out
         if i==1 and (out/'m1.mp3').exists():pass

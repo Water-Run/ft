@@ -2,7 +2,7 @@
 
 ## 状态
 
-2026-12-12　准备方兼制作方。三期联审节点暂停。第 1 期，[中文校对稿 97cf0fb6](review/script.zh.97cf0fb6a3e0de374cbe0bcea69f8f80774a4fbb6359bb1e2ca93a3a039f8451.md) 共 177 条，含无旁白名单估长 11:37。WaterRun 尚未确认文案。只做了开场试读、三张静态关键帧和一分钟原创配乐小样。全长配乐、正式配音、场景、视频和验收均未做。
+2026-12-12　准备方兼制作方。三期联审第二版，第 1 期。[中文第五稿 5ab045f8](review/script.zh.5ab045f8ab81a4930b28fc8074ea5767a7aec91c2346161f72a7d928cbdec2ae.md) 共 154 句，含静默署名估时 09:58。**待 WaterRun 校对。** 本轮交付通读稿、五张关键帧、开场与片尾短试读、全长器乐试样《柜台午后》和跨期接续。未制作全片旁白和正式场景，未验收。策划指定署名 GPT-6.3-Astra。
 
 ## 简报
 
@@ -19,13 +19,29 @@
 >
 > 在下一个节点先收尾暂停打包推送吧, 额度不是很多
 
-面向经历过电脑城和装机年代的观众。午夜开门、1 GHz 竞赛、巴顿、AMD64、一千美元的速龙、酷睿 2 和羿龙。最后两个字母 FX 交到第二期。 遵照三期连续的要求，以同一条街、买旗舰的钱和渲染一幅图贯穿。Go!、No! 为拟题，不作历史口号。保留原片单目录。
+面向经历过电脑城和装机年代的观众。午夜开门、1 GHz 竞赛、巴顿、AMD64、一千美元的速龙、酷睿 2 和羿龙。最后两个字母 FX 交到第二期。 遵照三期连续的要求，以同一条街、买旗舰的钱和渲染一幅图贯穿。Go!、No! 为拟题，不作历史口号。锐龙从「电子发展史」转入本系列，沿用原项目及史料。
+
+> 继续, 完成内容, 片单添加锐龙.
+> 完成后做一个合并的HTML, 包括所有的统一设计, 配音配乐等
+>
+> 每集之间的起承转合处理好
+>
+> 文案的AI味道还是太重, 最关键的起承转合衔接不好 阅读负担大. 优化一版本, 我准备让其它模型再介入
+
+用三位顾客开场。中关村一块硬盘的差价先引出千美元旗舰，后在开核故事里回来。片尾点明 2011 年，留下 FX。
 
 ## 设计与交接
 
-绿板、金色触点和恐龙骨架，早期卡匣接内存路径图。 配乐《柜台午后 · 96 BPM》，沿用 M1 的五度跳进再下行。三期暂用 V1 沉稳男声。第三方照片按原许可，仅本地审片，发布前复核。事实表见 [FACTS](research/FACTS.md)，署名见 [project.json](project.json)。下一步先收校对意见，再确认各期稿本。
+绿板、金色触点和恐龙骨架，早期卡匣接内存路径图。 配乐《柜台午后 · 96 BPM》，沿用 M1 的五度跳进再下行。沿用已选 V1 沉稳男声。第三方照片按原许可，仅本地审片，发布前复核。事实表见 [FACTS](research/FACTS.md)，署名见 [project.json](project.json)。下一步先收校对意见，再确认各期稿本。
 
-本机打开 `out/audition/index.html`，三期合在一页。三期分别有项目、证据、脚本和试读工具。联审源码在第一期 `videos/eras/amd-early/`。在仓库的 Node、Chrome、FFmpeg 和 Python 环境内，各期分别运行 `tools/photos.py`、`tools/gen_data.py` 和 `tools/voices.py`（后者需 MiniMax 配置，已有缓存时复用），再于第一期运行 `python tools/suite.py` 与 `node tools/trilogy.cjs`。旧单期打包脚本仅对应历史稿，勿用于本轮。生成物不入库。原创部分 GPL-3.0-or-later。
+三期现连排在「一个电子时代」。[接稿说明](../amd-early/review/HANDOFF.md) 列有篇目、接续和复核范围。片源以本期 [script.js](src/js/script.js) 为准，改动后重导出校对稿。旁白试读由第一期 `tools/auditions.py` 取短段，V1 为 MiniMax speech-2.8-hd 的 Chinese (Mandarin)_Sincere_Adult，语速 1.04。三首原创配乐共享四音动机，按各期场次估时编排。名单只上画面。
+
+### 本地复现
+
+- 在各期目录用仓库环境运行 `python tools/photos.py` 和 `python tools/gen_data.py`。前者按已登记的原始哈希核对 Commons 照片。
+- 下面步骤都在第一期目录 `videos/eras/amd-early/` 运行。仅导出文字用 `node tools/reading.cjs`。已有本地试读则复用，否则用 `python tools/auditions.py` 生成六段短样，需要仓库配置的语音服务。正式配音另待文案确认。
+- 依次运行 `python tools/album.py`、`python tools/fonts.py`、`node tools/trilogy.cjs`、`node tools/test-collection.cjs`。使用仓库配置的浏览器、FFmpeg、Node 与 Python，字体子集另需 fonttools 和 brotli。首轮单期页和旧小样脚本留作历史。
+- 各期本地入口均为 `out/audition/index.html`，页面嵌入图像、声音和字体。第一期目录下运行 `python tools/pack_review.py` 可生成文案交接包和联审包。生成物不提交。原创源码按 GPL-3.0-or-later 共享，照片、试读和字体按各自许可，见 [素材表](research/MATERIALS.md)。
 
 ## 前三轮记录（已被三期分工取代）
 

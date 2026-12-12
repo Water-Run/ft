@@ -1,65 +1,98 @@
-// 三期联合审片打包。根目录 npm ci 后从任何目录执行。
-const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'../../../..'),base=path.resolve(__dirname,'..');
-const {CHROME}=require('../../../../kit/tools/lib'),{snapshot}=require('../../../../kit/tools/script-review');
-const dirs=['eras/amd-early','eras/amd-bulldozer-era','silicon-history/amd-ryzen'].map(x=>path.join(root,'videos',x));
-const txt=f=>fs.readFileSync(f,'utf8'),uri=(f,m='image/jpeg')=>'data:'+m+';base64,'+fs.readFileSync(f).toString('base64');
-const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const clock=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':');
+// 一份独立的三期联审页。随页携带图、音、字体及署名，脚本与哈希只读项目快照。
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const {CHROME}=require('../../../../kit/tools/lib');
+const {base,out,dirs,collect}=require('./reading.cjs');
 process.chdir(base);
-(async()=>{
- const browser=await require('puppeteer-core').launch({headless:true,executablePath:CHROME(),args:['--allow-file-access-from-files']});
- try{
- const tab=await browser.newPage(),errors=[],sheets=[],ids=[];
- tab.on('pageerror',e=>errors.push(e.message));tab.on('requestfailed',r=>errors.push(r.url().split('/').at(-1)));
+const text=f=>fs.readFileSync(f,'utf8');
+const uri=(f,mime='image/jpeg')=>'data:'+mime+';base64,'+fs.readFileSync(f).toString('base64');
+const ids=[
+ ['','a10','b9','c19','e9'],
+ ['','o10','a14','b15','c12'],
+ ['','o11','c4','e5','f3']
+];
+const labels=[
+ ['片头 · 速龙 XP','第七代处理器','巴顿与二级缓存','内存控制器搬家','酷睿 2 反超'],
+ ['片头 · FX-8350','顶盖上的 FX','推土机的共享模块','八路同时渲染','220 瓦的旗舰'],
+ ['片头 · 5800X3D','第一代锐龙','顶盖下的三片硅','两层缓存','AM5 插座']
+];
+async function render(tab,films){
+ const contact=[];
  await tab.setViewport({width:1920,height:1080});
- for(const [i,d] of dirs.entries()){
-  const p=require(d+'/project.json'),{estimate:l,source,hash}=snapshot(d,p,'zh'),r=require(d+'/review/approval.json').languages.zh;
-  const opt=p.trilogy,photos=require(d+'/research/photos.json'),photo=Object.fromEntries(photos.map(([k,f])=>[k,f]));
-  assert.equal(hash,r.content_sha256);assert.equal(r.status,'pending');
-  for(const [key,cap,tts] of require(d+'/out/opening.json').cues){assert.equal(l.cues[key].cap,cap);assert.equal(l.cues[key].tts,tts)}
-  const stem=d+'/out/frames/',pics=[];
-  for(let j=0;j<3;j++){
-   let inject=JSON.stringify({photo,part:i,frameNo:j,years:opt.years,cue:l.cues,title:p.titles.zh});
-   const html='<!doctype html><meta charset="utf-8"><style>'+txt('src/design/frames.css')+'</style><body><script>Object.assign(window,'+inject+')</script><script src="../../src/js/data.js"></script><script>'+txt('src/design/fossil.js')+txt('src/design/frames.js').split('const pages=')[0].replace("caption(\'c22\')","caption(\'c21\')").replace("caption(\'g21\')","caption(\'b16\')")+txt('src/design/series.js')+'</script>';
+ for(const [i,v] of films.entries()){
+  const photo=Object.fromEntries(require(v.dir+'/research/photos.json').map(([k,f])=>[k,f]));
+  const stem=v.dir+'/out/frames/';
+  fs.mkdirSync(stem,{recursive:true});
+  const cue=require(v.dir+'/src/js/script').layoutScript({}).cues;
+  for(const [frameNo,subject] of ids[i].entries()){
+   const data={photo,part:i,frameNo,years:v.meta.years,cue,title:v.title,subject};
+   if(subject)assert.ok(cue[subject].cap);
+   const lib=text('src/design/frames.js').split('const pages=')[0].replace(/caption\('[^']+'\)/g,'caption(subject)');
+   const html='<!doctype html><meta charset="utf-8"><style>'+text('src/design/frames.css')+
+    '.A .caption span{background:#151918}</style><body><script>Object.assign(window,'+JSON.stringify(data)+
+    ')</script><script src="../../src/js/data.js"></script><script>'+text('src/design/fossil.js')+lib+text('src/design/series.js')+'</script>';
    fs.writeFileSync(stem+'series.html',html);
-   await tab.goto(pathToFileURL(stem+'series.html').href+'?p='+i+j);
-   await tab.evaluate(async()=>{await document.fonts.ready;await Promise.all(Array.from(document.images,x=>x.decode()))});
-   const pic=stem+'joint'+j+'.jpg';await tab.screenshot({path:pic,type:'jpeg',quality:93});pics.push(uri(pic));ids.push(path.relative('out',pic).replaceAll('\\','/'));
+   await tab.goto(pathToFileURL(stem+'series.html').href+'?id='+i+frameNo);
+   const overflow=await tab.evaluate(async()=>{
+    await document.fonts.ready;
+    await Promise.all(Array.from(document.images,x=>x.decode()));
+    if(!document.body.innerText.trim())throw Error('画面为空');
+    return [...document.body.querySelectorAll('div')].filter(el=>el.firstChild?.nodeType===3).filter(el=>{
+     const r=el.getBoundingClientRect();return r.x<0||r.right>1921||r.bottom>1081||el.scrollWidth>el.clientWidth+2;
+    }).map(el=>el.innerText);
+   });
+   assert.deepEqual(overflow,[]);
+   const pic=stem+'joint'+frameNo+'.jpg';
+   await tab.screenshot({path:pic,type:'jpeg',quality:91});
+   contact.push(path.relative('out',pic).replaceAll('\\','/'));
   }
-  let copy='',n=0;
-  for(const sc of source.SCRIPT){
-   if(sc.id==='credits')continue;
-   const t=sc.chap?.[1]||(sc.id==='open'?'序幕':'尾声');
-   copy+='<h3><time>'+clock(l.scenes.find(v=>v.id===sc.id).start)+'</time>'+esc(t)+'</h3>';
-   let started=false;
-   for(const [k,s,a] of sc.cues){
-    if(!s)continue;
-    assert.ok(l.cues[k].d<=6&&s.replace(/[^\x00-\x7f]/g,'ee').length<=52);
-    if(a.paragraph){copy+=(started?'</p>':'')+'<p>';started=true}
-    copy+='<span class="cue" data-id="'+k+'"><sup>'+k+'</sup>'+esc(s)+'</span>';n++;
-   }copy+='</p>';
-  }
-  const info=photos.map(([key,file,author,lic,name])=>'<a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file)+'" target="_blank" rel="noreferrer">'+esc(name)+' · '+esc(author)+' · '+esc(lic)+'</a>').join('<br>');
-  const links=[...txt(d+'/research/FACTS.md').matchAll(/\[([^\]]+)\]\((https:\/\/[^)]+)\)/g)].filter(m=>!m[1].includes('MATERIALS')).map(m=>'<a href="'+esc(m[2])+'" target="_blank" rel="noreferrer">'+esc(m[1])+'</a>');
-  sheets.push({title:p.titles.zh,hash,part:i+1,years:opt.years,theme:opt.theme,n,edition:p.review.edition,clock:clock(Math.round(l.total)),pics,copy,info,links:[...new Set(links)].join('　'),music:uri(d+'/out/audition/m'+(i+1)+'.mp3','audio/mpeg'),voice:uri(d+'/out/audition/opening-mix.mp3','audio/mpeg')});
-  console.log(i+1,hash,n,l.total);
  }
- if(errors.length)throw Error(errors.join(' '));
- fs.writeFileSync('out/plates3.html','<style>body{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}img{width:100%}</style>'+ids.map(x=>'<img src="'+x+'">').join(''));
- await tab.setViewport({width:1334,height:755});await tab.goto(pathToFileURL(path.resolve('out/plates3.html')).href);
- await tab.screenshot({path:'out/plates3.jpg',fullPage:true,type:'jpeg',quality:87});
- if(!fs.existsSync('src/design/trilogy.html'))return;
- const body=txt('src/design/trilogy.html').replace('/*PAYLOAD*/',()=>JSON.stringify(sheets).replaceAll('<','\\u003c'));
- for(let i=0;i<3;i++)fs.writeFileSync(dirs[i]+'/out/audition/index.html',body.replace('/*FIRST*/',String(i)));
- await tab.setViewport({width:1320,height:840});await tab.goto(pathToFileURL(path.resolve('out/audition/index.html')).href);
- for(const [i,p] of sheets.entries()){
-  await tab.click('#selector button:nth-child('+(i+1)+')');
-  assert.equal(await tab.$$eval('.cue',v=>v.length),p.n);
-  await tab.evaluate(async()=>{await Promise.all([...document.images].filter(x=>x.src).map(x=>x.decode()));for(const a of document.querySelectorAll('audio')){await a.play();a.pause();if(!(a.duration>18))throw Error('audio')}});
-  for(const width of [390,1320]){await tab.setViewport({width,height:840});assert.ok(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))}
+ fs.writeFileSync('out/plates3.html','<style>body{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#efece4}img{width:100%}</style>'+ids[0].flatMap((_,j)=>dirs.map((_,i)=>'<img src="'+contact[i*5+j]+'">')).join(''));
+ await tab.setViewport({width:1380,height:735});
+ await tab.goto(pathToFileURL(path.resolve('out/plates3.html')).href);
+ await tab.screenshot({path:'out/plates3.jpg',fullPage:true,type:'jpeg',quality:85});
+}
+function compile(films){
+ const bundle=films.map(({dir,project,meta,title,hash,sections,total},i)=>{
+  const audio=key=>uri(dir+'/out/audition/'+key+'.mp3','audio/mpeg');
+  const pictures=ids[i].map((id,j)=>({id,name:labels[i][j],src:uri(dir+'/out/frames/joint'+j+'.jpg')}));
+  const refs=new Map();
+  for(const [,name,url] of text(dir+'/research/FACTS.md').matchAll(/\[([^\]]+)\]\((https:\/\/[^)]+)\)/g))if(!refs.has(url))refs.set(url,name);
+  const cue=require(dir+'/src/js/script').layoutScript({}).cues;
+  const samples=['opening','outro'].map(k=>{
+   const sample=require(dir+'/out/'+k+'.json');
+   for(const [key,cap,tts] of sample.cues){
+    assert.equal(cue[key].cap,cap);assert.equal(cue[key].tts,tts);
+   }
+   assert.equal(sample.samples[0].id,project.tts.voice.zh);
+   return sample.cues.map(c=>c[1]).join('');
+  });
+  const clips={opening:audio('opening-mix'),dry:audio('opening-v1'),tail:audio('outro-mix'),score:audio('score')};
+  const cut=i<2?{...require(dir+'/out/audition/seam.json'),src:audio('seam')}:null;
+  const photos=require(dir+'/research/photos.json').map(a=>a.slice(0,5));
+  console.log(i+1,hash.slice(0,8),total);
+  return {meta,title,hash,sections,total,photos,pictures,clips,samples,cut,refs:[...refs],edition:project.review.edition};
+ });
+ const fonts=['NotoSansSC','NotoSerifSC','Inter','JetBrainsMono'],family=['Sans','Song','I','M'];
+ const css=fonts.map((k,i)=>'@font-face{font-family:'+family[i]+';font-weight:100 900;src:url('+uri('out/subset/'+k+'.woff2','font/woff2')+') format("woff2")}').join('\n');
+ const licenses=fonts.map(k=>[k,text('out/subset/'+k+'.txt')]);
+ const payload=JSON.stringify({bundle,licenses}).replaceAll('<','\\u003c');
+ const html=text('src/design/trilogy.html')
+  .replace('/*STYLES*/',()=>css+text('src/design/trilogy.css'))
+  .replace('/*CODE*/',()=>text('src/design/trilogy.js'))
+  .replace('/*PAYLOAD*/',()=>payload);
+ for(const [i,d] of dirs.entries())fs.writeFileSync(d+'/out/audition/index.html',html.replace('/*FIRST*/',String(i)));
+ console.log('HTML',fs.statSync(out+'/index.html').size);
+}
+(async()=>{
+ const films=collect();
+ if(!process.argv.includes('--reuse')){
+  const browser=await require('puppeteer-core').launch({headless:true,executablePath:CHROME(),args:['--allow-file-access-from-files']});
+  try{
+   const tab=await browser.newPage(),errors=[];
+   tab.on('pageerror',e=>errors.push(e.message));tab.on('requestfailed',r=>errors.push(r.url().split('/').at(-1)));
+   await render(tab,films);assert.deepEqual(errors,[]);
+  }finally{await browser.close()}
  }
- await tab.click('#selector button');await tab.screenshot({path:'out/trilogy.jpg',quality:83});
- if(errors.length)throw Error(errors.join(' '));
- }finally{await browser.close()}
-})().catch(e=>{console.error(e);process.exitCode=1})
+ if(!process.argv.includes('--frames'))compile(films);
+})().catch(e=>{console.error(e);process.exitCode=1});
