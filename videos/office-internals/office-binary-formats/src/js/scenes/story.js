@@ -1,0 +1,127 @@
+(function binary(){
+  'use strict';
+  const {shoot,when,curve,fx}=Film;
+  scene('index',ctx=>{
+    const page=shoot(ctx,world=>makeCamera(world));
+    const p=page(0,'B2');
+    const [first,next]=p.all('.ribbon');
+    p.reveal('.legend',T('b1')-.25,T('b1')+.27);
+    p.reveal(first,T('b1'),T('b1')+.53,0,-65,0);
+    const chunks=r=>[...r.querySelectorAll('code')];
+    chunks(first).forEach((o,i)=>p.reveal(o,T('b1')+.41+i*.135,T('b1')+.81+i*.135));
+    p.reveal(next,T('b3')-.17,T('b3')+.55,0,0,42);
+    p.reveal('.brace span',when('b3',.31),when('b3',.51),.72);
+    p.guide('.legend span',[[2,when('b1',.34),T('b2')],[3,T('b2'),when('b2',.28)],[4,when('b2',.28),when('b2',.51)],[6,when('b2',.51),T('b3')]]);
+    p.focus(chunks(next)[4],when('b3',.25),when('b3',.72),'#123e89','ring');
+    p.focus('.brace span:last-child',when('b3',.67),T('b4')+.06);
+    chunks(first).forEach((o,i)=>{
+      if(i>=4 && i<6)p.select(o,T('b2'),when('b2',.27));
+      if(i>=6 && i<8)p.select(o,when('b2',.27),when('b2',.5));
+      if(i>=10)p.select(o,when('b2',.5),T('b3')-.1);
+    });
+    fx('tick',T('b1')+.4);fx('blip',T('b2','最后'));fx('pop',T('b3')+.2);
+    const r=page('b4','A2');
+    r.reveal('.record:not(.labels)',T('b4')-.14,T('b4')+.5,.24,-36,0);
+    r.guide('.match',[[0,T('b4')+.55,when('b4',.67)],[1,when('b4',.61),T('b5')]]);
+    r.wipeIn('.join',when('b4',.68),T('b5')+.45);
+    r.reveal('.destination',T('b5')-.1,T('b5')+.4,0,26,0);
+    r.wipeIn('.destination b',T('b5','第一项')-.2,T('b5','蓝厅')+.15);
+    r.reveal('.destination code',T('b5','蓝厅'),Tend('b5')+.3);
+    r.focus('.destination b',T('b6','文字')-.22,Tend('b6')+.65,'#baf5e2');
+    r.pickRange('.match',[[0,T('b6'),Tend('b6')+.12],[1,T('b6')+.56,Tend('b6')+.12]]);
+    r.replace('.read-key',[[T('b6','文字'),OFFICE.sst.count+' 次引用　→　'+OFFICE.sst.distinct+' 份文字']]);
+    const dots=r.all('.join path');
+    r.timed(dots[0],T('b6'),when('b6',.55),(el,v)=>el.setAttribute('stroke-width',9+9*Math.sin(v*Math.PI)));
+    fx('chime',T('b5','蓝厅'),.7);fx('tick',T('b6','文字'));
+  });
+  const {glide,term,paper}=Film, d=OFFICE;
+  scene('open',ctx=>{
+    const page=shoot(ctx,world=>makeCamera(world)),p=page(0,'IN');
+    p.reveal('.save-key',.13,.81,0,41,0);
+    p.wipeIn('h1 em',T('o1','保存')-.18,when('o1',.86));
+    const pointer=p.find('.pixel-hand');
+    p.add(t=>{
+      const x=glide(t,.32,2.03,-286,0),y=glide(t,.32,2.03,-137,-28);
+      pointer.style.translate=`${x}px ${y}px`;
+    });
+    p.select('.save-line span',1.98,2.63,'#173c88');
+    fx('tick',2.05,.94);
+    const line=p.find('.file');
+    line.innerHTML='<span>报名表</span><span>通知</span><span>幻灯片</span>';
+    p.reveal('.file span',T('o2')-.24,T('o2')+.45,1.25,0,25);
+    p.select('.save-key .readout b',T('o2')-.3,T('o2')+.76,'#123e89');
+    p.pickRange('.file span',[[0,T('o2','报名表'),T('o2','通知')],[1,T('o2','通知'),T('o2','幻灯片')],[2,T('o2','幻灯片'),T('o3')]]);
+    p.select('.save-key .readout b',T('o3','蓝厅')-.34,Tend('o3')+.06,'#123e89');
+    p.replace('.toolbar',[[T('o2','报名表'),'读书会　/　报名表'],[T('o2','通知'),'读书会　/　通知'],[T('o2','幻灯片'),'读书会　/　幻灯片'],[T('o3','地点'),'读书会　/　地点']]);
+    p.select('.save-key .readout',T('o2','通知')-.15,T('o2','幻灯片')-.1,'#123e89');
+    fx('blip',T('o3','蓝厅'));
+    const q=page('o4','A1');
+    q.reveal('.old-file',T('o4')-.13,T('o4')+.62,0,51,0);
+    q.reveal('.bits>div',T('o4')+.42,T('o4')+1,.41,0,16);
+    q.wipeIn('.hex-stamp',T('o4','怎么'),Tend('o4'));
+    q.reveal('.splash .file',T('o5')-.02,T('o5')+.51);
+    q.select('.splash .file',when('o5',.11),when('o5',.4),'#123e89');
+    q.focus('.splash .file',T('o5','Excel'),Tend('o5')-.3);
+    const ext=q.find('.file-ext');
+    q.reveal(ext,when('o5',.32),when('o5',.51));
+    q.select(ext,when('o5',.66),Tend('o5'),'#123e89');
+    q.reveal('.old-art .win',T('o6')-.45,T('o6')+.32,0,0,80);
+    q.reveal('.readout>div',T('o6')+.04,T('o6')+.5,.71);
+    q.reveal('.pixel-hand',T('o6')+.92,T('o6')+1.48);
+    q.add(t=>{
+      q.find('.pixel-hand').style.translate=`${glide(t,when('o6',.48),T('o7'),40,-20)}px ${glide(t,when('o6',.78),when('o7',.37),-114,-7)}px`;
+    });
+    q.pickRange('.readout b',[[0,T('o7')-.14,T('o7','两处'),'#143e89']]);
+    q.focus('.splash em',T('o7','文件'),Tend('o7')+.65);
+    q.select('.file-ext',T('o7','文件'),Tend('o7')+.44);
+    fx('drive',T('o4')+.38,.43);fx('pop',T('o6')+.11);fx('tick',T('o7','两处'));
+  });
+  scene('stream',ctx=>{
+    const page=shoot(ctx,world=>makeCamera(world));
+    const formats=[['.xls',d.stream,'工作簿'],['.doc','WordDocument','文档'],['.ppt','PowerPoint Document','演示文稿']];
+    const art=paper('从一个文件里取出数据流',`<div class="pick-list">${formats.map(([ex,stream,title])=>`<div><b>${ex}</b><span>${title}</span><code>${stream}</code></div>`).join('')}</div>
+      <div style="margin-top:38px">${term('复合文件','可按名称分开存放多条数据流')}</div>`);
+    const p=page(0,null,art,'classic');
+    p.reveal('.pick-list>div',T('a1')-.13,T('a1')+.41,.78,-65,0);
+    p.reveal('.pick-list code',T('a2')-.25,T('a2')+.34,.38,47,0);
+    p.wipeIn('.gloss',T('a2','名称')-.15,Tend('a2')-.2);
+    p.select('.pick-list>div:first-child',T('a3')-.16,Tend('a3'),'#143e89');
+    p.replace('.head',[[T('a3','Workbook'),'目录　/　'+d.stream]]);
+    p.leave('.pick-list>div:not(:first-child)',when('a3',.54),when('a3',.79),.12);
+    p.pickRange('.pick-list code',[[0,T('a3','Workbook'),Tend('a3'),'#006b66']]);
+    fx('tick',T('a1','文档'));fx('pop',T('a2','名称'));fx('blip',T('a3','Workbook'));
+    const q=page('a4','B2');
+    q.find('.head').textContent=d.stream+'　/　怎样读一条记录';
+    q.find('.brace').innerHTML=`<div style="grid-column:2/4">记录类型</div><div style="grid-column:4/6">数据长度</div><div style="grid-column:6/16;font-weight:700;background:#c1f3e5">接下来 ${d.labels[0].length} 个字节</div>`;
+    q.find('.brace').style.marginTop='35px';
+    q.reveal('.ribbon',T('a4')-.14,T('a4')+.59,.55,-44,0);
+    q.reveal('.legend span',T('a4')+.01,T('a4')+.61,.17);
+    q.reveal('.brace div',T('a5')+.31,T('a5')+.8,1.38);
+    for(const row of q.all('.ribbon')){
+      const fields=row.querySelectorAll('code');
+      for(let j=0;j<4;j++)q.select(fields[j],T(j<2?'a5':'a6'),j<2?T('a6'):Tend('a6'));
+    }
+    q.focus('.brace div:last-child',when('a6',.45),Tend('a6')+.47);
+    fx('tick',T('a5','两个'));fx('tick',T('a6','两个'));
+  });
+  scene('outro',ctx=>{
+    const page=shoot(ctx,world=>makeCamera(world)),p=page(0,'A2');
+    p.select('.destination b',when('c1',.24),Tend('c1'),'#153979');
+    p.replace('.read-key',[[when('c1',.58),`文字表　·　${d.sst.distinct} 份文字`]]);
+    p.pickRange('.match',[[0,T('c2'),when('c2',.62)],[1,T('c2')+.57,when('c2',.62)]]);
+    p.all('.match').forEach((item,i)=>p.replace(item,[[when('c2',.58)+i*.52,d.rows[i][0]]]));
+    fx('pop',T('c2','指向'));fx('chime',when('c2',.72),.64);
+    const r=page('c3','OUT');
+    const right='.format-pair section:last-child';
+    r.reveal(right+' h3',T('c3','存成')-.24,T('c3','存成')+.48,0,50,0);
+    r.select(right+' h3',when('c3',.33),when('c3',.73),'#123e89');
+    r.wipeIn(right+' p',T('c3','解压'),Tend('c3'));
+    const paths=r.all(right+' code');
+    paths.sort((x,y)=>x.textContent.localeCompare(y.textContent));
+    paths.forEach((o,i)=>r.reveal(o,T('c4')-.2+i*1.16,T('c4')+.56+i*1.16,0,72,0));
+    paths.forEach((o,i)=>r.select(o,T('c4')+.49+i*1.23,T('c4')+1.62+i*1.23));
+    r.select(right+' p',T('c5','Office')-.1,Tend('c5')+.09);
+    r.focus(right+' h3',T('c5','文件包')-.2,Tend('c5')+.8);
+    fx('drive',T('c3','解压'),.48);fx('tick',T('c4','工作表'));fx('chime',T('c5','文件包'),.74);
+  });
+})();

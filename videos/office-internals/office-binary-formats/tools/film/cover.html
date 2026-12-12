@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Office 底层原理</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+body{background:var(--tint);position:relative}
+#stage{width:1920px;height:1080px;margin:0;position:relative;background:#f6f8fb}
+#stage .splash{top:239px}#stage h1{font-size:147px}
+.portrait,#stage.portrait{width:1600px;height:1200px}
+#stage.portrait .splash{top:235px;left:82px}
+#stage.portrait h1{font-size:122px}
+.portrait .art,.portrait .badge,.portrait .old-art,.portrait .archive,.portrait .old-field{scale:.83;transform-origin:100% 50%}
+.portrait .art,.portrait .old-art,.portrait .archive{right:14px;top:259px}
+.portrait .old-field{height:150%;top:-25%}
+.portrait .badge{top:760px}
+#stage .file{margin-top:50px}
+</style>
+<div id="stage"></div><script src="js/config.js"></script><script>
+const art=FILM.blocks.A1, root=document.querySelector('#stage');
+const ratio=new URLSearchParams(location.search).get('r')==='43'?'portrait':'';
+document.body.className=ratio;root.className=art.cls+' '+ratio;root.innerHTML=art.body;
+Promise.all([document.fonts.ready,...[...document.images].map(x=>x.decode())]).then(()=>document.body.dataset.ready='1');
+</script></html>

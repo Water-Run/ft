@@ -80,7 +80,9 @@ async function contact(browser, records, name, keys, width) {
   await page.screenshot({path:path.join(records[0].out,name),quality:94});
   await page.close();
 }
-(async()=>{
+// 稿本不变时可以单独重建联审页，例如登记已确认状态。出图仍执行完整检查。
+module.exports = { records:()=>videos.map(load) };
+if(require.main===module)(async()=>{
   const browser=await puppeteer.launch({executablePath:CHROME(),headless:true});
   try{
     const records=videos.map(load);

@@ -217,7 +217,7 @@ const films = /*RECORDS*/, initial = /*INITIAL*/;
       <p>${ch.lines.map(c=>`<span title="给 ${c.id} 写意见" class="line${c.changed?' changed':''}" id="cue-${c.id}" data-line="${c.id}"><sup>${c.id}</sup><span>${enc(c.text).replace(/\*([^*]+)\*/g,'<strong>$1</strong>')}</span></span>`).join('')}</p></section>`).join('')+
       `<footer><strong>${current===films.length-1?'系列收场':'画面衔接'}</strong>　${enc(f.transition)}</footer>`;
     $('prose').scrollTop=0;
-    $('version').textContent=`二稿 ${f.hash.slice(0,8)}　·　约 ${time(f.duration)}　·　待确认`;
+    $('version').textContent=`二稿 ${f.hash.slice(0,8)}　·　估时 ${time(f.duration)}　·　${f.approved?'文案已确认':'待确认'}`;
     $('previous').href=path(f)+'review/'+f.previous;
     $('export').href=path(f)+'review/'+f.script;
     $('comments').value=notes[i].text;

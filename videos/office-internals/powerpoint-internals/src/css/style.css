@@ -1,38 +1,139 @@
-/* 本片的视觉系统：颜色、字号阶梯、部件。结构性样式在 base.css。
-   TODO: 模板只给出一套中性的起点（纸色底、墨色字、一个强调色、平涂）。每部片子从头建立自己的视觉系统，做完删掉这一行。 */
-:root {
-  --paper: #f1efe9;
-  --ink: #16181d;
-  --accent: #d9480f;
-  --dim: #8c8f96;
-  --M: 120px;                 /* 版心边距 */
-}
-body { font-family: "Inter", "Sans SC"; color: var(--ink); }
-#bg { background: var(--paper); }
-/* world 是镜头拍摄的那块「大画布」，内容可以排到 1920×1080 之外。里面的文字默认不自动换行：
-   放在画布右侧的块可用宽度为负，会被挤成一字一行；要换行就显式写 <br>，或给块定宽并设 white-space: normal */
-.world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; white-space: nowrap; }
-.rule { position: absolute; height: 4px; background: var(--ink); transform-origin: 0 50%; }
+/* 由首集 tools/prepare.cjs 从联审版式和本集视觉源码生成。 */
+/* 1920 × 1080。两组画面的主色和字阶相同，沿线索阅读或同尺度对照。 */
+@font-face{font-family:Han;src:url(/fonts/NotoSansSC.ttf);font-weight:100 900}
+@font-face{font-family:Latin;src:url(/fonts/Inter.ttf);font-weight:100 900}
+@font-face{font-family:Code;src:url(/fonts/JetBrainsMono.ttf);font-weight:100 800}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8fb;color:#15243b;font:500 44px/1.35 Latin,Han;width:1920px;height:1080px;overflow:hidden;position:relative;font-variant-numeric:tabular-nums}
+header{position:absolute;top:68px;left:106px;right:106px;display:flex;align-items:center;font-size:34px;gap:24px;z-index:5}
+header img{width:76px;height:76px}
+header small{color:var(--brand);font-size:36px;font-weight:710}
+header aside{margin-left:auto;display:flex;align-items:center;gap:22px;font-size:31px;color:#394961}
+header aside i{height:6px;width:66px;background:#c7d2df;display:inline-block}
+header aside i.now{background:var(--brand)}
+header aside span{display:flex;gap:6px}
+h1,h2,h3,p{margin:0}
+b,strong{font-weight:730}
+em{font-style:normal;color:var(--brand);font-weight:700}
+code{font:550 40px/1.5 Code,Han;white-space:nowrap;font-variant-ligatures:none}
+.splash{position:absolute;left:112px;top:279px;z-index:3}
+.splash p{font-size:46px;color:var(--brand);font-weight:650;margin:0 0 24px}
+h1{font-weight:740;font-size:128px;letter-spacing:-5px;line-height:1.23}
+.splash .file{font-size:36px;color:#42526a;margin-top:70px;display:flex;align-items:center;gap:20px}
+.file:before{content:"";width:48px;height:6px;background:var(--brand)}
+.art{position:absolute;right:48px;top:180px;width:905px;height:735px;padding:80px 90px;display:grid;align-items:center;transform:rotate(-5deg)}
+.art:before,.art:after{content:"";position:absolute;inset:80px 90px;z-index:-1;background:var(--mid);border-radius:27px;transform:translate(37px,-8px) rotate(9deg)}
+.art:after{background:var(--brand);transform:translate(18px,1px) rotate(4deg)}
+.badge{width:183px;height:183px;position:absolute;z-index:4;right:76px;top:792px}
+.band{height:100%;width:100%;background:var(--tint);clip-path:polygon(66% 0,100% 0,100% 100%,45% 100%)}
+.paper{background:white;width:100%;position:relative;border-radius:22px;overflow:hidden}
+.art .paper{height:100%}
+.bar{font-size:34px;padding:22px 40px;font-weight:600;color:white;background:var(--brand);display:flex;justify-content:space-between;align-items:center}
+.matrix{display:grid;grid-template-columns:92px 1fr 1fr;font-size:54px;background:#d7e0e7;gap:2px}
+.matrix span,.matrix i{font-style:normal;height:103px;display:flex;align-items:center;background:#fff;padding:0 32px}
+.matrix i{font-size:34px;padding:0;justify-content:center;background:#eef2f5;color:#42536b}
+.matrix i:nth-child(-n+3){height:61px}
+.matrix span.num{justify-content:flex-end}
+.matrix span.chosen{background:var(--tint);color:var(--brand);outline:5px solid var(--brand);outline-offset:-5px;font-weight:710;position:relative}
+.matrix span.chosen:after{content:"";position:absolute;right:-1px;bottom:-1px;height:15px;width:15px;background:var(--brand)}
+.fx{display:flex;align-items:center;padding:16px 30px;gap:25px;font-size:36px;border-bottom:2px solid #c8d4e2}
+.fx i{font:italic 39px Latin,Han;color:#566376}
+.fx code{font-size:34px}
+.tab{font-size:32px;color:var(--brand);margin-left:93px;font-weight:700;padding:16px 25px;width:max-content;border-bottom:6px solid var(--brand)}
+.titleB{background:var(--deep);color:white}
+.titleB header small,.titleB header aside{color:white}
+.titleB header aside i{background:#ffffff45}
+.titleB header aside i.now{background:white}
+.titleB h2{font-size:94px;font-weight:680;position:absolute;top:210px;left:110px;line-height:1.28}
+.split{display:grid;grid-template-columns:1fr 1fr;position:absolute;left:110px;right:110px;top:417px;background:#fff;color:#15243b;border-radius:20px;overflow:hidden}
+.split>div{height:437px;padding:55px 62px;display:flex;flex-direction:column;justify-content:space-between}
+.split>div+div{background:var(--tint)}
+.split p{font-size:38px;color:#384960}
+.split b{font-size:98px;color:var(--brand);letter-spacing:-3px;white-space:nowrap}
+.split small{font-size:38px}
+.split code{font-size:52px}
+.head{position:absolute;top:192px;left:110px;font-size:80px;letter-spacing:-2px;font-weight:720}
+.main{position:absolute;top:360px;left:110px;right:110px;bottom:148px;display:flex;gap:52px;align-items:center;justify-content:space-between}
+.left,.right{flex:1;min-width:0}
+.eyebrow{color:#43546a;font-size:36px;margin-bottom:22px;display:flex;align-items:center;gap:24px;font-weight:610}
+.eyebrow:before{content:"";height:36px;width:7px;background:var(--brand)}
+.slab{background:white;padding:45px 48px;border-radius:18px}
+.tint{background:var(--tint)}
+.rows>div{display:flex;align-items:center;justify-content:space-between;min-height:117px;gap:22px}
+.rows>div+div{border-top:2px solid #cad4dd}
+.rows small{font-size:37px;color:#465367}
+.rows b{font-size:55px;color:var(--brand)}
+.arrow{width:85px;flex:none;height:38px;background:var(--brand);clip-path:polygon(0 42%,73% 42%,73% 0,100% 50%,73% 100%,73% 58%,0 58%)}
+.big{font-size:128px;font-weight:690;color:var(--brand);line-height:1.25}
+.hint{font-size:35px;color:#41526b;margin-top:24px}
+.caption{position:absolute;bottom:0;left:0;right:0;height:112px;background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;color:#15243b;font-size:46px;font-weight:550}
+.note{position:absolute;bottom:129px;right:110px;color:#52647b;font-size:28px}
+.titleB .note{color:white}
+.titleA .note{right:auto;left:112px}
+.titleA header aside{font-size:0;gap:0}
+.titleB header img{padding:6px;background:white;border-radius:12px}
+.titleA .file .suite{display:flex;align-items:center;gap:20px}
+.suite img{width:61px;height:61px}
+.compare{background:#edf1f6}
+.compare .main{align-items:stretch;top:363px;bottom:177px}
+.compare .main>section{flex:1;min-width:0;display:flex;flex-direction:column}
+.compare .main>section .slab{flex:1;display:flex;flex-direction:column;justify-content:center}
+.compare .main>section:last-child .slab{background:var(--tint)}
+.compare .rows>div{min-height:102px}
+.compare .slab p{font-size:43px}
+.compare .slab b{font-weight:690}
 
-/* 字号阶梯：对比要强。1080p 下正文 38px 起，注解不小于 28px */
-.d-1 { font-weight: 900; font-size: 168px; line-height: 1; letter-spacing: -.03em; }
-.d-2 { font-weight: 800; font-size: 96px; line-height: 1.06; letter-spacing: -.02em; }
-.t-body { font-weight: 500; font-size: 38px; line-height: 1.4; }
-.t-note { font-weight: 500; font-size: 28px; line-height: 1.35; color: var(--dim); }
-.mono { font-family: "Mono", "Sans SC"; font-weight: 500; white-space: pre; }
-.accent { color: var(--accent); }
-
-/* 章节卡：整屏色块 */
-.chapter { position: absolute; inset: 0; background: var(--ink); color: var(--paper); padding: 300px var(--M) 0; }
-.chapter .no { font: 500 64px "Mono"; color: var(--accent); }      /* 强调色压在墨色上的对比度约 4:1：只用于 56px 以上的大字 */
-.chapter .ti { font-weight: 900; font-size: 150px; line-height: 1.05; margin-top: 18px; letter-spacing: -.02em; }
-
-/* 字幕 */
-#caption { bottom: 52px; height: 60px; z-index: 50; }
-#caption span { font-size: 40px; font-weight: 500; color: var(--ink); }
-.en #caption span { font-size: 36px; }
-#caption em { font-style: normal; font-weight: 800; color: var(--accent); }
-
-/* 片尾名单 */
-.credits { white-space: normal; width: 1500px; columns: 2; column-gap: 120px; }
-.credit-row { break-inside: avoid; margin-bottom: 30px; }
+:root{--brand:#a73719;--deep:#822a17;--tint:#fce2d8;--mid:#f5a98a}.reprise{position:absolute;inset:331px 112px 196px;display:grid;grid-template-columns:1fr 1fr;gap:28px 54px}
+      .reprise p{font-size:36px;color:#3f4b59;margin-right:50px}.reprise>div{display:flex;align-items:center}
+      .reprise>div:last-child{grid-column:1/3;border-top:4px solid #c7ced7}.reprise strong{font-size:147px;letter-spacing:-5px;color:var(--brand)}
+      .location,.words{display:flex;gap:10px}.location span,.words span{padding:18px 25px;font-size:50px;background:#d8f3e8;color:#086747}
+      .words span{background:#e1ecff;color:#164fae}.words span:nth-child(2){font-weight:850}
+      .canvas{background:var(--tint);padding:55px 35px;height:calc(100% - 90px)}.slide{position:relative;background:white;width:100%;container-type:inline-size}
+      .slideTitle,.outline,.rule{position:absolute}.slideTitle{font-size:5.5cqw;display:flex;align-items:center;justify-content:center;outline:3px dashed var(--brand);color:#162139;font-weight:650}
+      .outline{outline:3px dashed #bcc5d0}.rule{background:#c43e1c}.compare .main{top:324px}.compare .main>section .slab{padding:0;background:transparent}
+      .compare .hint{margin-top:14px;width:fit-content}.compare .eyebrow{margin-bottom:14px}.trace .main{align-items:flex-start}
+      .trace .rows>div{min-height:105px;padding:0 18px}.trace .rows>div:nth-child(2){background:var(--tint);padding:0 18px}
+      .trace .arrow{margin-top:240px}.trace .slab{padding:46px 38px}
+/* 连续画面。标题与图解沿用可编辑的联审矢量部件。 */
+.world,.board,.chapter{position:absolute;inset:0;width:1920px;height:1080px}
+:where(.board){background:#f6f8fb;color:#15243b}
+.world{overflow:hidden}
+#bg{background:#f6f8fb}
+#caption{bottom:0;height:112px;background:white;color:#15243b;font:560 46px/1.25 Latin,Han;z-index:20}
+#caption em{font-weight:740}
+.episode-track{position:absolute;bottom:112px;left:0;height:6px;background:var(--brand);z-index:12}
+.chapter{background:var(--deep);color:white;align-items:center;padding-left:125px;gap:65px}
+.chapter>span{font:700 175px Latin;color:var(--mid)}
+.chapter>strong{font-size:103px;font-weight:690}
+.pointer{position:absolute;z-index:9;pointer-events:none}
+.pointer.line{background:currentColor;transform-origin:0 50%}
+.pointer.ring{border:6px solid currentColor;border-radius:7px}
+.work{position:absolute;left:112px;right:112px;top:351px;height:530px}
+.gloss{display:flex;gap:40px;align-items:baseline;font-size:42px}
+.gloss strong{display:block;font-size:60px;color:var(--brand)}
+.note{bottom:139px}
+.endroll{background:var(--deep);color:white;padding:86px 117px 0}
+.endroll .identity{font-size:46px;font-weight:660;display:flex;align-items:center;gap:27px}
+.identity img{width:80px;height:80px;background:#fff;padding:8px;border-radius:12px}
+.endroll .credit-title{font-size:76px;font-weight:680;margin:37px 0 48px}
+.credit-line{display:grid;grid-template-columns:520px 1fr;align-items:center;min-height:99px;gap:18px;font-size:39px}
+.credit-line + .credit-line{border-top:2px solid #ffffff42}
+.credit-line strong{font-size:44px}
+.credit-line span{line-height:1.4}
+.credit-line .job-list{font-size:34px}
+.endroll .note{display:none}
+.endroll .license{color:#fff}
+.note,.head,.caption,.eyebrow{white-space:nowrap}
+.selected-part{background-color:var(--ink)!important;color:white!important;outline:var(--pad) solid var(--ink)}
+.selected-part :is(strong,b,code,span,p,em,small){color:white!important;background-color:transparent!important}
+.stage-pair{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:72px}
+.artifact{background:white;border-radius:18px;padding:43px 54px}
+.artifact>p{font-size:36px;color:#495b71;margin:0 0 24px}
+.artifact>code{display:block;font-size:48px}
+.artifact>strong{color:var(--brand);font-size:76px;display:block;width:fit-content;margin:14px 0}
+.stamp{display:inline-block;background:var(--tint);padding:10px 22px;font-weight:640}
+.pick-list{display:grid;gap:25px}
+.pick-list>div{display:flex;gap:32px;align-items:center;background:white;border-radius:12px;padding:20px 32px}
+.pick-list>div>*:last-child{margin-left:auto}
+.tall{font-weight:730;font-size:126px;color:var(--brand)}
+.callout{display:flex;align-items:center;gap:54px;padding:24px 38px;background:var(--tint);border-radius:12px}
