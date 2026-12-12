@@ -1,5 +1,7 @@
 # 在这个仓库里工作
 
+**原仓库始终只有一个分支 `main`。** 本地和远端都不新建其他分支，包括 `codex/*`、临时分支和备份分支。不要把另开分支当作并行工作或单独推送的选项。开工先看 `git status -sb`，提交和推送前必读[单分支工作流程](CONTRIBUTING.md#原仓库只用-main)。
+
 这里用大语言模型制作讲清楚一件事的视频。规则在 `docs/`，工具在 `kit/`；每部片子在 `videos/<系列>/<片>/`，独立的片子在 `videos/standalone/<片>/`。先读 [docs/README.md](docs/README.md) 的「按任务阅读」，只读手上这件事需要的文档。
 
 **内容大于形式。** 事实可靠、解释清楚、叙事连贯比形式复杂更重要，视听表达应帮助理解内容。好文档应让人读懂、复查、接续。以共产主义精神共享知识与生产资料，如实署名。**本项目第三方制作也须交付可编辑源码并按 GPL 发布**，见 [宗旨](docs/principles.md) 与[许可边界](docs/reference/third-party.md)。
@@ -39,6 +41,8 @@
 - 不为找灵感去翻别的片子的源码。别的片子不是模板；值得复用的做法应当已经在 `kit/` 或 `docs/` 里。
 - `docs/log/` 是只追加的历史，做事时不必读。
 
-## 提交
+## 提交与推送
+
+路径只能限定提交内容。推送前先 `git fetch origin`，核对 `git log --oneline origin/main..main`。只获准推某个项目时，不能把其他项目的提交一起推走，按[单分支工作流程](CONTRIBUTING.md#原仓库只用-main)处理。推送后用 `git ls-remote --heads origin` 核实远端只有 `refs/heads/main`，并确认目标提交已到达。
 
 一个会话只写自己负责的视频目录；提交用路径限定的形式 `git commit -m "…" -- videos/<系列>/<片>/`，不用 `git add -A`、`git commit -a`。共享文件只在策划交代了维护任务时改，单独提交，并运行 `npm test`、`npm run check:repo`。例外：登记本片的交付或发布时，由登记的会话同步片单（本片条目的 `status` 与 `catalog.js` 的生成物），和本片的 `project.json` 放进同一个提交，见[发布与收尾](docs/guides/release.md#登记时同步片单)。

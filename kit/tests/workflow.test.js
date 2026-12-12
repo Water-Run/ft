@@ -443,6 +443,35 @@ test('交审先给连贯阅读再给逐句表，静默 cue 不进正文，重导
   assert.equal(JSON.parse(fs.readFileSync(path.join(f.video, 'review/approval.json'), 'utf8')).languages.zh.status, 'pending');
 });
 
+test('原仓库只用 main，检查本地和远端跟踪分支，允许分离工作区和外部 fork', t => {
+  const { root } = fixture(t);
+  const { branchProblems } = require('../tools/repo-check');
+  const repository = 'https://github.com/example/films';
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  const check = () => branchProblems(root, repository);
+  git('symbolic-ref', 'HEAD', 'refs/heads/main');
+  git('add', '--', 'kit/studio.json');
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', '-c', 'commit.gpgSign=false',
+    'commit', '-qm', 'fixture', '--', 'kit/studio.json');
+  assert.deepEqual(check(), []);
+  git('remote', 'add', 'origin', 'git@github.com:Example/films.git');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main');
+  git('update-ref', 'refs/remotes/other/topic', 'HEAD');
+  git('switch', '--quiet', '--detach');
+  assert.deepEqual(check(), []);
+  git('update-ref', 'refs/heads/codex/example', 'HEAD');
+  git('update-ref', 'refs/remotes/origin/extra', 'HEAD');
+  const errors = check();
+  assert.equal(errors.length, 2);
+  assert.ok(errors.some((s) => s.includes('refs/heads/codex/example')));
+  assert.ok(errors.some((s) => s.includes('refs/remotes/origin/extra')));
+  git('remote', 'set-url', 'origin', 'https://github.com/contributor/films.git');
+  assert.deepEqual(check(), []);
+  git('remote', 'set-url', '--push', 'origin', repository + '.git');
+  assert.deepEqual(check(), errors);
+});
+
 test('仓库检查拦截失效 npm 入口，包括 node --test 后的测试文件', t => {
   const f = fixture(t), { commandProblems } = require('../tools/repo-check');
   assert.deepEqual(commandProblems({ scripts: { new: 'node kit/tools/new.js' } }, f.root), []);

@@ -17,6 +17,7 @@
 | 要做的事 | 读 |
 |---|---|
 | 第一次来 | [宗旨与原则](principles.md) → [快速入门](getting-started.md) |
+| 并行工作、提交或推送 | [原仓库只用 main](../CONTRIBUTING.md#原仓库只用-main) → [多个会话同时工作](roles.md#6-多个会话同时工作) |
 | 做一部片子（任何角色） | [角色与权限](roles.md) → [制作周期](process.md) → 本片 README → 当前阶段的专题与 `lessons.js show --stage <阶段>` |
 | 交出审片页、预览或成片之前 | [自对抗审查](process.md#2-自对抗审查) → [质量标准](standards.md) → `lessons.js show --stage preview` |
 | 只做前期（准备方） | [角色与权限](roles.md) 第 3 节 → [取证](guides/research.md) → [文案与配音](guides/script.md) → [文案校对](guides/script-review.md) |

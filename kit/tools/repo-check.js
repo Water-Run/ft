@@ -2,6 +2,26 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync, execFileSync } = require('node:child_process');
+
+// 仅在直接向原仓库推送的工作区检查分支。只读本地引用，不联网，不更改 Git 配置。
+function branchProblems(root, repository) {
+  const lines = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
+  const identity = (address) => {
+    try {
+      const url = new URL(address.replace(/^git@([^:]+):/, 'ssh://git@$1/'));
+      return (url.hostname + url.pathname).replace(/\/$/, '').replace(/\.git$/i, '').toLowerCase();
+    } catch { return null; }
+  };
+  const original = identity(repository);
+  if (!original || !lines('remote').includes('origin')) return [];
+  const destinations = lines('remote', 'get-url', '--push', '--all', 'origin');
+  if (!destinations.some((url) => identity(url) === original)) return [];
+  const allowed = new Set(['refs/heads/main', 'refs/remotes/origin/main', 'refs/remotes/origin/HEAD']);
+  return lines('for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes/origin')
+    .filter((ref) => !allowed.has(ref))
+    .map((ref) => `原仓库只用 main，发现额外分支引用 ${ref}。请先核对远端和独有提交，见 CONTRIBUTING.md。`);
+}
+
 // npm 脚本中的本地入口也要存在；避免文档重整后留下失效别名。
 function commandProblems(pkg, root) {
   const problems = [];
@@ -85,6 +105,7 @@ function checkRepository(root = path.resolve(__dirname, '../..')) {
   const tracked = git('ls-files', '-z');
   const listed = [...new Set(git('ls-files', '-z', '--cached', '--others', '--exclude-standard'))].filter((file) => fs.existsSync(path.join(root, file)));
   const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+  errors.push(...branchProblems(root, JSON.parse(read('kit/studio.json')).repository));
 
   // 1. 生成物、本机配置与第三方源码不入库
   for (const file of tracked) {
@@ -161,9 +182,9 @@ function checkRepository(root = path.resolve(__dirname, '../..')) {
   return errors;
 }
 
-module.exports = { commandProblems, linkTargets, markdownAnchors, markdownStyleProblems, checkRepository };
+module.exports = { branchProblems, commandProblems, linkTargets, markdownAnchors, markdownStyleProblems, checkRepository };
 if (require.main === module) {
   const errors = checkRepository();
   if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
-  else console.log('仓库检查通过：入库边界、根目录、经验规则、依赖锁、命令入口、工具语法、文档登记与链接、Markdown 写法、视频目录、片单与署名。');
+  else console.log('仓库检查通过，已核对分支引用、入库边界、根目录、经验规则、依赖锁、命令入口、工具语法、文档登记与链接、Markdown 写法、视频目录、片单与署名。');
 }
