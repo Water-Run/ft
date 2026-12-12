@@ -2,13 +2,32 @@
 
 ## 定位
 
-沿 Office 文档的格式与内部组织讲解底层原理：先简单回顾传统二进制格式并引出 OpenXML，再拆开 OpenXML 的文件包，然后依次进入 Excel、Word、PowerPoint。具体格式与实现细节在各集开工后取证。
+一场读书会，从收报名表到写通知、做汇报。给熟悉 Office 操作、没读过文件规范的观众，沿着同一个问题拆文件。**眼前这一项，究竟是在哪里写下来的？** 每集先给出一个可以亲手复现的现象，再从文件里找依据，最后只改一处，观察结果。技术口径与实验见各集的 `research/FACTS.md`。
 
 | 项 | 约定 |
 |---|---|
 | 顺序 | 传统二进制格式（简讲，引出 OpenXML）→ OpenXML 文件包 → Excel → Word → PowerPoint |
 | 语言 | 中文（片单缺省） |
-| 片长 | 待策划者确定 |
+| 片长 | 按问题分配，第一集简讲，最后一集留出回看。含静默片尾的初稿估算约 1 分半到 3 分半，分章预算见各集简报 |
+
+## 五集怎样接起来
+
+| 集 | 从哪里开始 | 观众能复述什么 | 留给后面的线索 |
+|---|---|---|---|
+| [1　旧表](office-binary-formats/README.md) | 两格都写着“蓝厅” | 跟着两个地址查到同一份文字 | 同样的表换成新格式，解压后先打开谁 |
+| [2　文件包](openxml/README.md) | 找不到名叫“报名”的文件 | 先找工作簿，再按关系找到改过名的工作表 | 第一格显示蓝厅，原文里的值却是 0 |
+| [3　报名人数](excel-internals/README.md) | 第二批多报一人，合计为何没变 | 看类型读格子，把公式和上一次的结果分开 | 重算后把 31 人写进通知 |
+| [4　通知](word-internals/README.md) | 直接搜正文文件，整句话消失了 | 先拼出文字，再判断哪一段沿用样式 | 把同一句话放到汇报标题里 |
+| [5　汇报](powerpoint-internals/README.md) | 两页对齐的标题只有一页跟着母版动 | 查页面、版式与母版，判断位置取自哪一层 | 回到“蓝厅共 31 人”，把地点、人数与排版的来处串起来 |
+
+读书会为虚构例子，各文件由脚本单独生成。跨应用时明确写入的是同一段内容，不暗示文件自动联动。第二、三集用一份字节相同的工作簿接续。每集独立交代任务，开头不复述前情，结尾留下一个可见、可继续操作的对象。
+
+## 共同制作约定
+
+- 五集一起审稿、选声音和比较关键帧。每集仍有独立的稿本、证据与确认记录。
+- 画面借鉴 Microsoft Fluent 2 的字号层级、中性色底和产品色焦点。左上是产品标识与集号，右上五段标出本集位置。用微软原版 Office、Excel、Word、PowerPoint 图标识别对象，不仿造旧版界面。原图来源和校验值见各集材料表。
+- A 沿一个对象追查来源，B 把两次结果放在同一尺度上比较。优先让观众认出真实内容，再揭开记录或结构。程序重排的图解标明示意。
+- 一套中文候选音色贯穿联审。配乐共用三种编制供比较，各集另写音型、调性和速度。关键字、数字与文件名要听清，读图时留停顿。
 
 ## 策划者要求
 
@@ -26,24 +45,31 @@
 
 > Office底层原理第一期是回顾：传统 Office 二进制格式, 简单讲, 然后引入OpenXML. 我Office没你熟悉, 你看看怎么组织剧集.
 
-编排思路（维护者建议，策划者授权组织；各集的技术细节开工时取证后再定）：
+2026-12-12 会话原话
 
-| 集 | 回答的问题 | 为什么排在这里 |
-|---|---|---|
-| 1 传统二进制格式 | 老 .doc、.xls 文件为什么难读，后来为什么换格式 | 简单讲，只为说明换格式的动机，结尾引出 OpenXML |
-| 2 OpenXML 文件包 | 把 .docx 改名成 .zip 解开，里面的部件怎样互相找到 | 三个软件共用这一层，放在最前面，后面各集不再重复 |
-| 3 Excel | 单元格、字符串、公式和结果分别存在哪里 | 网格结构最规整，最适合第一个进入内部 |
-| 4 Word | 一段文字为什么被拆成很多小片，样式怎样叠加 | 流式内容比网格复杂，有了 Excel 的基础再讲 |
-| 5 PowerPoint | 版式和母版怎样层层继承，图形怎样描述 | 继承关系最多，图形描述的部分也回头解释前两集里的图 |
+> 计划实现Office的几期, 包括微软风格的设计和真实Logo等. 几期一起制作, 各期长度不一, 统一, 良好的讲解, 并在各集之中起承转合.
+
+## 本地联审
+
+首次由仓库根运行。脚本放在首集的 `tools/`，只为这五集生成联审材料。需要仓库的 Node、Python、Chrome、字体和 FFmpeg 环境，另需 Python 包 `requests`。重建静帧使用各集已存回显，无需重新运行桌面 Office。若在 Windows 使用仓库虚拟环境，以下 `python` 使用该环境的解释器。
+
+```sh
+python videos/office-internals/office-binary-formats/tools/logos.py
+python videos/office-internals/office-binary-formats/tools/music.py
+python videos/office-internals/office-binary-formats/tools/voices.py
+node videos/office-internals/office-binary-formats/tools/boards.cjs
+```
+
+`logos.py` 联网取官方 SVG 并核对哈希。`voices.py` 只向微软语音服务提交每集指定的三句公开试听稿。素材齐全后，改版式只需最后一条命令。打开任一集的 `out/audition/index.html` 可切换全套。所有选择只在审片页汇总，文案由 WaterRun 明确确认后再配音。
 
 ## 分集
 
 <!-- catalog:begin 由 node kit/tools/catalog.js 生成，不要手改 -->
 | # | 标题 | 语言 | 状态 | 目录 |
 |---|---|---|---|---|
-| 1 | 回顾：传统 Office 二进制格式 | zh | 计划中 | `office-binary-formats` |
-| 2 | 引入 OpenXML | zh | 计划中 | `openxml` |
-| 3 | Excel 的底层是什么样的？ | zh | 计划中 | `excel-internals` |
-| 4 | Word 的底层是什么样的？ | zh | 计划中 | `word-internals` |
-| 5 | PowerPoint 的底层是什么样的？ | zh | 计划中 | `powerpoint-internals` |
+| 1 | 回顾：传统 Office 二进制格式 | zh | 制作中 | [`office-binary-formats`](office-binary-formats/) |
+| 2 | 引入 OpenXML | zh | 制作中 | [`openxml`](openxml/) |
+| 3 | Excel 的底层是什么样的？ | zh | 制作中 | [`excel-internals`](excel-internals/) |
+| 4 | Word 的底层是什么样的？ | zh | 制作中 | [`word-internals`](word-internals/) |
+| 5 | PowerPoint 的底层是什么样的？ | zh | 制作中 | [`powerpoint-internals`](powerpoint-internals/) |
 <!-- catalog:end -->

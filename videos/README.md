@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-共 216 部：已成片 35，制作中 13，计划中 164，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
+共 216 部：已成片 35，制作中 18，计划中 159，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
 
 [Credit 盘点](CREDITS.md)：按模型汇总参与片目，列出各片分工、服务与交付前署名缺口。
 
@@ -63,6 +63,11 @@
 | [PowerPC 时代的麦金塔](eras/powerpc-macintosh/) | [一个电子时代](eras/README.md) | 预览迭代 | 预览 r1 已出（out/zh/preview-r1.mp4），等策划者看片意见：画面与运镜、配音与配乐听感（制作方听不到声音）、配乐电平、封面第一版；逐条处理后出预览 r2 或正式片。真实素材里再分发权利未解决的条目，发布前须取得许可、替换或移除 | 待同步 | MiniMax M4 |
 | [AMD Go!——Athlon，AMD 的恐龙年代](eras/amd-early/) | [一个电子时代](eras/README.md) | 审稿 | 三期联审。等 WaterRun 明确确认本期中文稿后录制全文。 | 待同步 | GPT-6.3-Astra |
 | [AMD No!——Bulldozer，AMD 的农机年代](eras/amd-bulldozer-era/) | [一个电子时代](eras/README.md) | 审稿 | 三期联审。等 WaterRun 明确确认本期中文稿后录制全文。 | 待同步 | GPT-6.3-Astra |
+| [回顾：传统 Office 二进制格式](office-internals/office-binary-formats/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
+| [引入 OpenXML](office-internals/openxml/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
+| [Excel 的底层是什么样的？](office-internals/excel-internals/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
+| [Word 的底层是什么样的？](office-internals/word-internals/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
+| [PowerPoint 的底层是什么样的？](office-internals/powerpoint-internals/) | [Office 底层原理](office-internals/README.md) | 审稿 | 联审五集中文稿、图解与试听，确认后配音 | 最新 | GPT-6.3-Astra |
 | [Lua源码全解析](source-code/lua-source/) | [源码全解析](source-code/README.md) | 预览迭代 | 待 WaterRun 审看 out/zh/preview-r5.mp4（58:07.8，540p）与第 9 稿。重点复核表与版本两章的读屏节奏、pcall 读法。获准后再出正式片。 | 待同步 | GPT-6.1 Sol、Claude Opus 5.5、Gemini 4 Neon、MiniMax M4、GPT-6.3-Astra |
 | [道交法中的路权](standalone/traffic-law-right-of-way/) | — | 审稿 | 等 WaterRun 介入大改第 8 稿（第 2 轮 6 项问题待定） | 待同步 | Kimi K2.8、型号未记录（经 Codex 客户端）、Claude Opus 5.5、GPT-6 Astra、Gemini 4 Argon |
 | [怎么打手枪？](standalone/pistol-shooting/) | — | 取证 | 按独立片重新取证并写稿：完整介绍手枪射击；确定几分钟的成片长度与 3D 实现方案 | 待同步 | 未记录 |
@@ -416,11 +421,11 @@
 
 | # | 标题 | 语言 | 状态 | 目录 | 备注 |
 |---|---|---|---|---|---|
-| 1 | 回顾：传统 Office 二进制格式 | zh | 计划中 | `office-binary-formats` | 2026-11-09 策划者调整为第 1 集：简单讲，结尾引出 OpenXML。 |
-| 2 | 引入 OpenXML | zh | 计划中 | `openxml` | 第 1 集结尾引出，本集拆开文件包本身。 |
-| 3 | Excel 的底层是什么样的？ | zh | 计划中 | `excel-internals` |  |
-| 4 | Word 的底层是什么样的？ | zh | 计划中 | `word-internals` |  |
-| 5 | PowerPoint 的底层是什么样的？ | zh | 计划中 | `powerpoint-internals` |  |
+| 1 | 回顾：传统 Office 二进制格式 | zh | 制作中 | [`office-binary-formats`](office-internals/office-binary-formats/) | 2026-11-09 策划者调整为第 1 集：简单讲，结尾引出 OpenXML。 |
+| 2 | 引入 OpenXML | zh | 制作中 | [`openxml`](office-internals/openxml/) | 第 1 集结尾引出，本集拆开文件包本身。 |
+| 3 | Excel 的底层是什么样的？ | zh | 制作中 | [`excel-internals`](office-internals/excel-internals/) |  |
+| 4 | Word 的底层是什么样的？ | zh | 制作中 | [`word-internals`](office-internals/word-internals/) |  |
+| 5 | PowerPoint 的底层是什么样的？ | zh | 制作中 | [`powerpoint-internals`](office-internals/powerpoint-internals/) |  |
 
 ### 源码全解析
 
