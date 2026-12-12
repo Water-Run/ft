@@ -45,6 +45,7 @@
 | [standards.md](standards.md) | 成片的质量标准 |
 | [lessons.md](lessons.md) | 经验规则：从反馈提炼出的通用规则，按阶段排列（由 `lessons.json` 生成） |
 | [getting-started.md](getting-started.md) | 从 clone 到第一部片子 |
+| [catalog.md](catalog.md) | 片单与署名入口、维护时应修改的源文件 |
 
 **专题**（怎样做好一个阶段）
 
