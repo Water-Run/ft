@@ -86,7 +86,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "preview",
-  "next": "等策划者审阅第二轮自优化预览 out/zh/preview-r2.mp4；反馈进一步调整或确认后进入 1080p 60fps 正式片与双封面渲染及 --final 验收",
+  "next": "等策划者审阅第四轮有声预览 out/zh/preview-r4.mp4（已完成 r3 全片去 PPT 物理动画重构与 r4 真实硬件/标准电路形态升级并推送）；反馈进一步调整或确认后进入 1080p 60fps 正式片与双封面渲染及 --final 验收",
   "credits": {
     "planner": "WaterRun",
     "models": [

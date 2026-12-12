@@ -1,8 +1,14 @@
-// 第 03 场（44.00–76.25 s）：怎么读 —— 零剧透悬念展开：不逐格翻找 → 行列直达 → 开行放电荷 → 破坏性读取+标尺放大器拉满 → 回写补电并锁进行缓存 → 整行 1–2 KB 中挑出 A 及相邻字节 B–H 送 CPU
+// 第 03 场（44.00–76.25 s）：怎么读 —— 全过程物理动作演练：
+//   r1：顺序逐格扫描试探（被红叉划掉）+ 右侧动态地址请求总线（零剧透！）
+//   r2：地址拆成行号 ROW 04 + 列号 COL 00..07，两道电光束直射行列译码器点燃 ROW 04！
+//   r3：整行 8 个微型开关齐开，金色电荷流顺 8 条位线倾泻至底部待命感应放大器
+//   r4：ROW 04 电容耗空 + 实时从左向右生长的标尺示波器拉满成 1，底部放大器锁存 01000001
+//   r5：上行补电光弹沿位线反向冲回 ROW 04 重新满电，底部正式点亮为「行缓存」
+//   r6：列选择器扫描首段 8 字节 A–H，金色字节包持续飞向右侧 CPU 芯片！
 scene('read', ({ root, s }) => {
   const world = h('div', 'world', root);
   const hold = s.end - s.start - 0.3;
-  const dx = 18;
+  const dx = 16;
   const cam = makeCamera(world, 1920, VH);
   cam.track(s.start, { x: 960 + dx / 2, y: 484, z: 1 }, [
     [s.start + 0.1, { x: 960 - dx / 2 }, hold, { ease: 'none', sfx: false }],
@@ -18,7 +24,7 @@ scene('read', ({ root, s }) => {
   svg('line', { x1: 84, y1: 176, x2: 1836, y2: 176, stroke: C.line, 'stroke-width': 2 }, ov);
 
   // ════════════════════════════════════════════════════════════════
-  // 左侧常驻主角：8×8 存储阵列 + 底部感应放大器（r5 锁存后才变成「行缓存」）
+  // 左侧常驻主角：8×8 存储阵列 + 底部感应放大器（r5 锁存后成为「行缓存」）
   // ════════════════════════════════════════════════════════════════
   svg('rect', { x: 84, y: 198, width: 138, height: 432, fill: C.deep, stroke: C.line, 'stroke-width': 2 }, ov);
   svg('rect', { x: 246, y: 198, width: 716, height: 432, fill: C.deep, stroke: C.bdr, 'stroke-width': 2.5 }, ov);
@@ -32,6 +38,8 @@ scene('read', ({ root, s }) => {
     rl.style.cssText += ';width:118px;text-align:center;font-size:25px;font-weight:700;';
     rowLabels.push(rl);
   }
+  // r2/r3 沿 ROW 04 字线飞驰点燃整行的电光束
+  const wlFireBeam = svg('line', { x1: 222, y1: 441.5, x2: 222, y2: 441.5, stroke: C.silk, 'stroke-width': 5, opacity: 0 }, ov);
 
   const blLines = [];
   for (let c = 0; c < 8; c++) {
@@ -58,32 +66,49 @@ scene('read', ({ root, s }) => {
     }
   }
 
-  // r1：顺序逐格扫描试探框 + 右侧请求导引卡（此时 ROW 04 尚未揭晓，绝不剧透！）
+  // r1：顺序逐格扫描试探框 + 动态寻址演示卡（不剧透）
   const scanCursor = svg('rect', { x: 270, y: 212, width: 52, height: 34, fill: 'none', stroke: C.warn, 'stroke-width': 3.5 }, ov);
   const noScanTag = txt(world, 'sans silk', '× 不从头逐格翻找', 668, 210);
   noScanTag.style.cssText += ';font-size:26px;font-weight:800;background:#091B13;padding:4px 12px;border:2px solid #D95B38;';
   show(noScanTag, tR1 + 0.75, { d: 0.25 });
   hide(noScanTag, tR2 - 0.1, { d: 0.2 });
 
-  const r1Card = h('div', 'abs box-bdr', world); px(r1Card, 1064, 198, 772, 248);
-  r1Card.style.borderLeft = `6px solid ${C.gold}`;
-  txt(r1Card, 'mono gold', 'CPU 发出读取请求', 32, 26).style.cssText += ';font-size:26px;font-weight:800;';
-  txt(r1Card, 'sans silk', "目标：找出字母 'A' (0x41)", 32, 78).style.cssText += ';font-size:38px;font-weight:900;';
-  txt(r1Card, 'sans muted', '几十亿格，不从 0 号挨个翻找', 32, 162).style.fontSize = '27px';
+  const r1Card = h('div', 'abs', world); px(r1Card, 1064, 198, 772, 268);
+  const r1Svg = svg('svg', { width: 772, height: 268, viewBox: '0 0 772 268' }, r1Card);
+  svg('rect', { x: 0, y: 0, width: 772, height: 268, fill: C.deep, stroke: C.bdr, 'stroke-width': 2.5 }, r1Svg);
+  svg('rect', { x: 0, y: 0, width: 6, height: 268, fill: C.gold }, r1Svg);
+  txt(r1Card, 'mono gold', 'CPU 发出读取请求 → 查找字符 A (0x41)', 30, 22).style.cssText += ';font-size:26px;font-weight:800;';
+  // 动态小进度条：显示如果顺序翻找几十亿格会慢到绝望
+  svg('rect', { x: 30, y: 92, width: 710, height: 42, fill: C.pcb, stroke: C.warn, 'stroke-width': 2 }, r1Svg);
+  const badScanFill = svg('rect', { x: 30, y: 92, width: 40, height: 42, fill: C.warn }, r1Svg);
+  txt(r1Card, 'mono silk', '顺序逐格遍历：0 → 1 → 2 → ... 几十亿格 ×', 48, 100).style.cssText += ';font-size:25px;font-weight:700;';
+  txt(r1Card, 'sans muted', '内存直接按二维坐标一步跳达目标格', 30, 180).style.cssText += ';font-size:28px;font-weight:700;';
   show(r1Card, s.start + 0.12, { d: 0.3, y: 10 });
   hide(r1Card, tR2 - 0.18, { d: 0.2, y: -10 });
   sfx('blip', tR1 + 0.15, { g: 0.55, p: 0.25 });
   sfx('tick', tR1 + 0.75, { g: 0.55, p: -0.25 });
   sfx('error', T('r1', '不'), { g: 0.48, p: -0.15 });
 
-  // 动画下落的电荷粒子（r3 从 ROW 04 流向底部放大器）+ 动画上行回写脉冲（r5 从放大器回充 ROW 04）
-  const chargeDrops = bitsA.map((b, c) => {
+  // 动画下落的电荷粒子流（每列 2 颗连发，r3 视觉倾泻感更强！）+ r5 上行回写脉冲
+  const chargeDrops = [];
+  bitsA.forEach((b, c) => {
     const cx = 296 + c * 88;
-    return svg('circle', { cx, cy: 442, r: b ? 11 : 6, fill: b ? C.gold : C.muted, opacity: 0 }, ov);
+    for (let k = 0; k < 2; k++) {
+      chargeDrops.push({ el: svg('circle', { cx, cy: 442, r: b ? 10 : 5.5, fill: b ? C.gold : C.muted, opacity: 0 }, ov), off: k * 0.28 });
+    }
   });
   const restorePulses = [];
 
-  // 底部：感应放大器（r1–r3 为空待命，r4 放大锁存出 01000001，r5 正式成为「行缓存」）
+  // 8 个标准三角形感应放大器符号（▽，位于位线进入行缓存处 y=682）
+  const senseAmps = [];
+  for (let c = 0; c < 8; c++) {
+    const cx = 296 + c * 88;
+    senseAmps.push(buildAmpTriangle(ov, cx, 682, 15));
+  }
+  const saRowLbl = txt(world, 'mono muted', '感应放大器 ▽', 84, 666);
+  saRowLbl.style.cssText += ';width:152px;font-size:24px;font-weight:700;';
+
+  // 底部：感应放大器 → 行缓存
   const rbFrame = svg('rect', { x: 246, y: 734, width: 716, height: 170, fill: C.deep, stroke: C.bdr, 'stroke-width': 3 }, ov);
   const rbCells = [];
   const rbTexts = [];
@@ -97,22 +122,24 @@ scene('read', ({ root, s }) => {
     rbTexts.push(bt);
     if (isOne) {
       const wg = svg('g', { opacity: 0 }, ov);
-      svg('line', { x1: cx + 18, y1: 730, x2: cx + 18, y2: 654, stroke: C.silk, 'stroke-width': 3, 'stroke-dasharray': '6 4' }, wg);
-      svg('polygon', { points: `${cx + 18},642 ${cx + 11},658 ${cx + 25},658`, fill: C.silk }, wg);
+      svg('line', { x1: cx + 26, y1: 730, x2: cx + 26, y2: 652, stroke: C.silk, 'stroke-width': 3, 'stroke-dasharray': '6 4' }, wg);
+      svg('polygon', { points: `${cx + 26},640 ${cx + 20},656 ${cx + 32},656`, fill: C.silk }, wg);
       wbArrows.push(wg);
-      restorePulses.push(svg('circle', { cx, cy: 740, r: 9, fill: C.silk, opacity: 0 }, ov));
+      for (let k = 0; k < 2; k++) {
+        restorePulses.push({ el: svg('circle', { cx: cx + 26, cy: 732, r: 7.5, fill: C.silk, opacity: 0 }, ov), off: k * 0.35 });
+      }
     }
   }
-  const rbLbl = txt(world, 'mono muted', '底部感应放大器（待命 · 尚未开行）', 272, 850);
+  const rbLbl = txt(world, 'mono muted', '底部感应放大器（待命 · 等待行电荷流入）', 272, 850);
   rbLbl.style.cssText += ';font-size:26px;font-weight:700;';
   const wbLbl = txt(world, 'sans silk wrap', '读完立刻<br><span class="gold">回写补电</span>', 84, 756);
   wbLbl.style.cssText += ';width:152px;font-size:26px;font-weight:800;line-height:1.4;';
   show(wbLbl, T('r5', '写'), { d: 0.3 });
 
   // ════════════════════════════════════════════════════════════════
-  // 右上：阶段动态演示面板（r2 地址拆行列 → r3–r5 1T1C 破坏性读取与标尺放大器 → r6 整行首段 8 字节送 CPU）
+  // 右上：阶段动态演示面板
   // ════════════════════════════════════════════════════════════════
-  // A. 地址拆解条（r2 常驻顶部 y=198..294）
+  // A. 地址拆解条 + 实时脉冲指示（r2 常驻顶部 y=198..294）
   const addrBox = blk(world, 'box-bdr', 1064, 198, 772, 96);
   const addrTitle = txt(world, 'mono muted', '目标坐标', 1090, 228); addrTitle.style.fontSize = '26px';
   const rowBadge = blk(world, 'bg-gold', 1224, 214, 236, 62);
@@ -122,30 +149,58 @@ scene('read', ({ root, s }) => {
   const colBadgeTxt = txt(world, 'mono silk', '列号 COL 00..07', 1482, 228);
   colBadgeTxt.style.cssText += ';width:330px;text-align:center;font-size:28px;font-weight:800;';
 
+  // r2 专属动态地址译码路径盒（r2 期间展示 CPU 地址拆成行列两道光束直射阵列，r3 让位给 monWrap，消除 51.8s 静止提示！）
+  const r2DecWrap = h('div', 'abs', world); px(r2DecWrap, 1064, 318, 772, 302);
+  const r2dSvg = svg('svg', { width: 772, height: 302, viewBox: '0 0 772 302' }, r2DecWrap);
+  svg('rect', { x: 0, y: 0, width: 772, height: 302, fill: C.deep, stroke: C.gold, 'stroke-width': 2.5 }, r2dSvg);
+  txt(r2DecWrap, 'mono gold', '随机存取（RAM）· 地址拆解直达坐标', 30, 20).style.cssText += ';font-size:26px;font-weight:800;';
+  // 上方地址总线接入标准梯形地址译码器，拆分成 COL 与 ROW 两条实时流动电光束
+  svg('line', { x1: 60, y1: 146, x2: 318, y2: 146, stroke: C.gold, 'stroke-width': 5 }, r2dSvg);
+  svg('line', { x1: 60, y1: 158, x2: 318, y2: 158, stroke: C.bdr, 'stroke-width': 2 }, r2dSvg);
+  // 梯形数字译码器符号（Address Decoder）
+  svg('polygon', { points: '318,124 388,108 388,198 318,182', fill: C.board, stroke: C.gold, 'stroke-width': 2.5 }, r2dSvg);
+  svg('circle', { cx: 332, cy: 138, r: 3.5, fill: C.gold }, r2dSvg);
+  svg('line', { x1: 388, y1: 120, x2: 686, y2: 120, stroke: C.row, 'stroke-width': 4 }, r2dSvg);
+  svg('line', { x1: 388, y1: 184, x2: 686, y2: 184, stroke: C.gold, 'stroke-width': 4 }, r2dSvg);
+  const decPulse1 = svg('rect', { x: 60, y: 136, width: 44, height: 20, fill: C.silk }, r2dSvg);
+  const decPulse2 = svg('rect', { x: 400, y: 174, width: 46, height: 20, fill: C.gold }, r2dSvg);
+  txt(r2DecWrap, 'mono silk', '物理地址 → 译码器', 60, 74).style.cssText += ';font-size:25px;font-weight:700;';
+  txt(r2DecWrap, 'mono silk', '直达列 COL 00..07', 420, 74).style.fontSize = '25px';
+  txt(r2DecWrap, 'mono gold', '直达行 ROW 04（步数恒定）', 404, 214).style.cssText += ';font-size:25px;font-weight:800;';
+
   show([addrBox, addrTitle], tR2 - 0.1, { d: 0.3 });
+  show(r2DecWrap, tR2 - 0.05, { d: 0.3, y: 10 });
+  hide(r2DecWrap, tR3 - 0.24, { d: 0.18, y: -10 });
   slam([rowBadge, rowBadgeTxt], T('r2', '航'), { from: 1.12, d: 0.32 }); sfx('blip', T('r2', '航'), { g: 0.6, p: 0.25 });
   slam([colBadge, colBadgeTxt], T('r2', '列'), { from: 1.12, d: 0.32 }); sfx('blip', T('r2', '列'), { g: 0.6, p: 0.35 });
   sfx('chime', T('r2', '随'), { g: 0.55, p: 0 });
 
-  // B. 中右：1T1C 破坏性读取 + 带清晰标尺的感应放大器波形窗（r3–r5，y=318..620）
+  // B. 中右：1T1C 破坏性读取 + 实时生长的标尺放大器示波窗（r3–r5）
   const monWrap = h('div', 'abs', world); px(monWrap, 1064, 318, 772, 302);
   const mSvg = svg('svg', { width: 772, height: 302, viewBox: '0 0 772 302' }, monWrap);
   svg('rect', { x: 0, y: 0, width: 772, height: 302, fill: C.deep, stroke: C.bdr, 'stroke-width': 2.5 }, mSvg);
-  // 左侧电容实时液位槽
-  svg('rect', { x: 34, y: 84, width: 126, height: 154, fill: C.board, stroke: C.gold, 'stroke-width': 3 }, mSvg);
-  const monCapFill = svg('rect', { x: 46, y: 102, width: 102, height: 124, fill: C.gold }, mSvg);
+  // 深槽双极板电容结构 + 右向感应放大器三角形符号（▷）连接示波窗
+  svg('path', { d: 'M 34,90 L 34,228 L 160,228 L 160,90', fill: C.board, stroke: C.gold, 'stroke-width': 3.5 }, mSvg);
+  svg('line', { x1: 24, y1: 90, x2: 44, y2: 90, stroke: C.silk, 'stroke-width': 3.5 }, mSvg);
+  svg('line', { x1: 150, y1: 90, x2: 170, y2: 90, stroke: C.silk, 'stroke-width': 3.5 }, mSvg);
+  svg('line', { x1: 42, y1: 96, x2: 42, y2: 220, stroke: C.bdr, 'stroke-width': 1.5 }, mSvg);
+  svg('line', { x1: 152, y1: 96, x2: 152, y2: 220, stroke: C.bdr, 'stroke-width': 1.5 }, mSvg);
+  const monCapFill = svg('rect', { x: 48, y: 104, width: 98, height: 116, fill: C.gold }, mSvg);
+  svg('line', { x1: 97, y1: 228, x2: 97, y2: 240, stroke: C.muted, 'stroke-width': 2.5 }, mSvg);
+  svg('line', { x1: 77, y1: 240, x2: 117, y2: 240, stroke: C.muted, 'stroke-width': 2.5 }, mSvg);
+  svg('line', { x1: 85, y1: 246, x2: 109, y2: 246, stroke: C.muted, 'stroke-width': 2 }, mSvg);
+  // 电容 → 运放/感应放大器符号 ▷ → 示波器
+  svg('line', { x1: 160, y1: 160, x2: 182, y2: 160, stroke: C.gold, 'stroke-width': 3 }, mSvg);
+  const monAmpTri = svg('polygon', { points: '182,138 182,182 218,160', fill: C.board, stroke: C.gold, 'stroke-width': 2.5 }, mSvg);
+  svg('line', { x1: 218, y1: 160, x2: 236, y2: 160, stroke: C.gold, 'stroke-width': 3 }, mSvg);
 
-  // 右侧带清晰双区标尺的放大器示波窗（x=236..740, y=84..238；顶栏 y=86..114 放文字，波形线最高到 y=132，绝不压字！）
   svg('rect', { x: 236, y: 84, width: 504, height: 154, fill: C.pcb, stroke: C.line, 'stroke-width': 2 }, mSvg);
-  // 满幅 1 参考线（y=132）、中位基准虚线（y=176）、0 底参考线（y=222）
   svg('line', { x1: 248, y1: 132, x2: 728, y2: 132, stroke: C.line, 'stroke-width': 1.5 }, mSvg);
   svg('line', { x1: 248, y1: 176, x2: 728, y2: 176, stroke: C.muted, 'stroke-width': 1.5, 'stroke-dasharray': '5 5' }, mSvg);
   svg('line', { x1: 248, y1: 222, x2: 728, y2: 222, stroke: C.line, 'stroke-width': 1.5 }, mSvg);
-  // 放大器分界竖线
   svg('line', { x1: 492, y1: 84, x2: 492, y2: 238, stroke: C.bdr, 'stroke-width': 2 }, mSvg);
-  // 实时波形线（左段：微弱毫伏抬升；右段：放大器猛拉至满幅 1 = y:132）
   const ampLine = svg('polyline', { points: '250,176 470,176 510,176 726,176', fill: 'none', stroke: C.gold, 'stroke-width': 4.5 }, mSvg);
-  const ampDot = svg('circle', { cx: 250, cy: 176, r: 7, fill: C.silk }, mSvg);
+  const ampDot = svg('circle', { cx: 250, cy: 176, r: 8, fill: C.silk }, mSvg);
 
   txt(monWrap, 'mono gold', '单单元电荷变化 · 破坏性读取与自动回写', 34, 22).style.cssText += ';font-size:26px;font-weight:800;';
   txt(monWrap, 'mono muted', '微弱 +ΔV', 252, 90).style.fontSize = '24px';
@@ -155,14 +210,14 @@ scene('read', ({ root, s }) => {
   const monState = txt(monWrap, 'sans gold', '读前满电 = 1', 34, 254); monState.style.cssText += ';font-size:26px;font-weight:800;';
   const ampLbl = txt(monWrap, 'mono silk', '极弱毫伏信号 → 放大器拉满成 0 / 1', 240, 254); ampLbl.style.fontSize = '25px';
 
-  show(monWrap, tR3 - 0.1, { d: 0.35, y: 12 });
+  show(monWrap, tR3 + 0.02, { d: 0.3, y: 12 });
   sfx('tick', T('r3', '通'), { g: 0.65, p: -0.25 });
   sfx('pop', T('r3', '放'), { g: 0.6, p: 0 });
   sfx('error', T('r4', '耗'), { g: 0.55, p: 0.25 });
   sfx('thud', T('r4', '拉'), { g: 0.72, p: 0.3 });
   sfx('pop', T('r5', '写'), { g: 0.68, p: -0.2 });
 
-  // C. 右下：F31 行缓存定义注解（r5 入场常驻到本场结束）
+  // C. 右下：F31 行缓存定义注解（r5 入场）
   const glossRB = makeGloss(
     world, 1064, 650, 772, '行缓存',
     '行缓存（Row Buffer）',
@@ -171,8 +226,8 @@ scene('read', ({ root, s }) => {
   show(glossRB, T('r5', '暂') - 0.1, { d: 0.38, y: 12 });
   sfx('chime', T('r5', '航'), { g: 0.55, p: 0.3 });
 
-  // D. r6：收起 monWrap，明确交代「整行缓存（1–2 KB）里 A 就是首字节，紧挨着 B–H 一起送 CPU」！
-  hide(monWrap, tR6 - 0.18, { d: 0.24, y: -10 });
+  // D. r6：整行缓存首段 8 字节 A–H + 动态列选择扫描框 + 飞向 CPU 的字节流！
+  hide(monWrap, tR6 - 0.22, { d: 0.2, y: -10 });
   const cpuWrap = h('div', 'abs', world); px(cpuWrap, 1064, 318, 772, 302);
   const cSvg = svg('svg', { width: 772, height: 302, viewBox: '0 0 772 302' }, cpuWrap);
   svg('rect', { x: 0, y: 0, width: 772, height: 302, fill: C.deep, stroke: C.gold, 'stroke-width': 2.5 }, cSvg);
@@ -183,25 +238,34 @@ scene('read', ({ root, s }) => {
     const bx = 24 + idx * 91;
     const isA = idx === 0;
     const rect = svg('rect', {
-      x: bx, y: 82, width: 80, height: 124,
+      x: bx, y: 74, width: 80, height: 112,
       fill: isA ? C.gold : C.board, stroke: isA ? C.silk : C.bdr, 'stroke-width': 2,
     }, cSvg);
-    const ch = txt(cpuWrap, 'mono', it.char, bx, 94);
-    ch.style.cssText += `;width:80px;text-align:center;font-size:42px;font-weight:900;color:${isA ? C.deep : C.silk};`;
-    const hx = txt(cpuWrap, 'mono', it.hex, bx, 156);
+    const ch = txt(cpuWrap, 'mono', it.char, bx, 84);
+    ch.style.cssText += `;width:80px;text-align:center;font-size:40px;font-weight:900;color:${isA ? C.deep : C.silk};`;
+    const hx = txt(cpuWrap, 'mono', it.hex, bx, 140);
     hx.style.cssText += `;width:80px;text-align:center;font-size:24px;font-weight:700;color:${isA ? C.deep : C.gold};`;
     byteBoxes.push({ rect, ch, hx, bx });
   });
-  // 清晰把左侧 8 比特 'A' 衔接到首格 A，再连贯 B..H
-  txt(cpuWrap, 'mono gold', '▲ 首格即 01000001', 24, 214).style.cssText += ';font-size:24px;font-weight:800;';
-  txt(cpuWrap, 'mono muted', '紧邻同行的 B–H 一并按 64 位字送出', 298, 214).style.fontSize = '24px';
-  txt(cpuWrap, 'mono silk', '64-bit: ' + D.layout.word64_hex + '  →  CPU', 24, 254).style.cssText += ';font-size:25px;font-weight:700;';
+  // 列选择游标框（沿 A..H 顺滑扫过）+ 底部并行数据总线直入真实 LGA CPU 芯片封装！
+  const muxCursor = svg('rect', { x: 20, y: 70, width: 88, height: 120, fill: 'none', stroke: C.silk, 'stroke-width': 3.5 }, cSvg);
+  svg('line', { x1: 24, y1: 246, x2: 636, y2: 246, stroke: C.line, 'stroke-width': 2 }, cSvg);
+  svg('line', { x1: 24, y1: 256, x2: 636, y2: 256, stroke: C.bdr, 'stroke-width': 6 }, cSvg);
+  svg('line', { x1: 24, y1: 256, x2: 636, y2: 256, stroke: C.gold, 'stroke-width': 2 }, cSvg);
+  svg('line', { x1: 24, y1: 266, x2: 636, y2: 266, stroke: C.line, 'stroke-width': 2 }, cSvg);
+  const flyPkts = [0, 1, 2].map(() => svg('rect', { x: 30, y: 246, width: 52, height: 20, fill: C.gold }, cSvg));
+  // 真实切角 LGA CPU 封装（左下 Pin-1 金三角 + 四周镀金焊盘 + IHS 顶盖）
+  buildCpuPackage(cSvg, 636, 214, 118, 76, { padStep: 18 });
+  const cpuBadge = txt(cpuWrap, 'inter gold', 'CPU', 636, 234);
+  cpuBadge.style.cssText += ';width:118px;text-align:center;font-size:30px;font-weight:900;';
+  txt(cpuWrap, 'mono gold', '▲ 首格即 01000001', 24, 198).style.cssText += ';font-size:24px;font-weight:800;';
+  txt(cpuWrap, 'mono muted', '相邻字节 B–H 并行直发', 310, 198).style.fontSize = '24px';
 
-  show(cpuWrap, tR6 + 0.04, { d: 0.35, x: -20 });
+  show(cpuWrap, tR6 + 0.04, { d: 0.32, x: -20 });
   sfx('blip', T('r6', '挑'), { g: 0.62, p: 0.2 });
   sfx('chime', T('r6', 'C'), { g: 0.65, p: 0.35 });
 
-  // ── 连续纯函数驱动：无剧透查格 → 行列直达揭晓 ROW 04 → 电荷下落 → 破坏放空+标尺放大 → 脉冲回写+行缓存锁存 ──
+  // ── 连续纯函数驱动 ──
   const tRowHit = T('r2', '航');
   const tColHit = T('r2', '列');
   const tAct = T('r3', '通');
@@ -212,20 +276,39 @@ scene('read', ({ root, s }) => {
   const tRbName = T('r5', '暂');
 
   F((t) => {
-    // 1. r1 顺序试探框
+    // 1. r1 顺序试探框与右侧遍历进度条
     if (t >= tR1 + 0.15 && t < tR2) {
       const step = Math.min(7, Math.floor((t - tR1 - 0.15) / 0.38));
       scanCursor.style.display = '';
       scanCursor.setAttribute('x', (270 + step * 88).toFixed(1));
       scanCursor.setAttribute('y', '212');
+      const bk = clamp((t - tR1) / Math.max(1, tR2 - tR1), 0, 1);
+      badScanFill.setAttribute('width', (24 + bk * 180).toFixed(1));
     } else {
       scanCursor.style.display = 'none';
+      badScanFill.setAttribute('width', '40');
     }
 
-    // 2. ROW 04 与位线通电状态（r2 选行时才首次揭晓 ROW 04 的 01000001！）
+    // 1b. r2 地址译码双光束脉冲（左段输入译码器，右段输出至 ROW/COL）
+    const dt2 = Math.max(0, t - tR2);
+    const uDec1 = (dt2 * 1.25) % 1;
+    const uDec2 = (dt2 * 1.25 + 0.45) % 1;
+    decPulse1.setAttribute('x', (60 + uDec1 * 214).toFixed(1));
+    decPulse2.setAttribute('x', (392 + uDec2 * 246).toFixed(1));
+
+    // 2. ROW 04 点燃光束与位线通电
     const rowLit = t >= tRowHit;
     const colLit = t >= tColHit;
     const activeOpen = t >= tAct;
+    if (t >= tRowHit && t < tRowHit + 0.75) {
+      const fk = clamp((t - tRowHit) / 0.45, 0, 1);
+      wlFireBeam.setAttribute('opacity', '1');
+      wlFireBeam.setAttribute('x2', (222 + fk * 740).toFixed(1));
+    } else {
+      wlFireBeam.setAttribute('opacity', '0');
+      wlFireBeam.setAttribute('x2', '222');
+    }
+
     for (let r = 0; r < 8; r++) {
       const on = r === 4 && rowLit;
       rowRects[r].setAttribute('fill', on ? C.gold : C.board);
@@ -240,7 +323,7 @@ scene('read', ({ root, s }) => {
       blLines[c].setAttribute('stroke-width', activeOpen && isOne ? '3.5' : '1.8');
     }
 
-    // 3. ROW 04 电容格（r1 隐藏未翻开 → r2 定位点亮 → r4 破坏耗损 → r5 回写满金）
+    // 3. ROW 04 电容格（无剧透 → 定位 → 耗损 → 回写满金）
     const drained = t >= tDeplete && t < tRestore + 0.65;
     for (let i = 0; i < gridRects.length; i++) {
       const g = gridRects[i];
@@ -263,32 +346,35 @@ scene('read', ({ root, s }) => {
       bt.style.color = (rowLit && isOne && !drained) ? C.deep : C.silk;
     });
 
-    // 4. 电荷下行流（r3）与回写上行脉冲（r5）
-    const dp = clamp((t - tDrop) / 1.2, 0, 1);
-    chargeDrops.forEach((dot) => {
-      if (t >= tDrop && t < tAmp + 0.15) {
-        dot.setAttribute('opacity', '1');
-        dot.setAttribute('cy', (442 + dp * 318).toFixed(1));
+    // 4. 双连发电荷下行流（r3）与双连发回写上行脉冲（r5）
+    chargeDrops.forEach(({ el, off }) => {
+      const dp = clamp((t - (tDrop + off)) / 1.05, 0, 1);
+      if (t >= tDrop + off && t < tAmp + 0.25 && dp < 0.99) {
+        el.setAttribute('opacity', '1');
+        el.setAttribute('cy', (442 + dp * 318).toFixed(1));
       } else {
-        dot.setAttribute('opacity', '0');
+        el.setAttribute('opacity', '0');
       }
     });
-    const rp = clamp((t - tRestore) / 0.85, 0, 1);
-    restorePulses.forEach((dot) => {
-      if (t >= tRestore && t < tRestore + 0.9) {
-        dot.setAttribute('opacity', '1');
-        dot.setAttribute('cy', (740 - rp * 298).toFixed(1));
+    restorePulses.forEach(({ el, off }) => {
+      const rp = clamp((t - (tRestore + off)) / 0.78, 0, 1);
+      if (t >= tRestore + off && t < tRestore + off + 0.82 && rp < 0.99) {
+        el.setAttribute('opacity', '1');
+        el.setAttribute('cy', (740 - rp * 298).toFixed(1));
       } else {
-        dot.setAttribute('opacity', '0');
+        el.setAttribute('opacity', '0');
       }
     });
 
-    // 5. 底部感应放大器 → 行缓存（绝不提前剧透 01000001 或「行缓存」！）
+    // 5. 底部三角形感应放大器（▽）→ 行缓存
     const latched = t >= tAmp;
     const isRB = t >= tRbName - 0.15;
     rbFrame.setAttribute('stroke', latched ? C.gold : C.bdr);
+    saRowLbl.style.color = latched ? C.gold : (activeOpen ? C.silk : C.muted);
     for (let c = 0; c < 8; c++) {
       const isOne = bitsA[c] === 1;
+      senseAmps[c].setAttribute('fill', latched ? (isOne ? C.gold : C.row) : C.board);
+      senseAmps[c].setAttribute('stroke', latched ? (isOne ? C.silk : C.gold) : (activeOpen ? C.gold : C.bdr));
       if (latched) {
         rbCells[c].setAttribute('fill', isOne ? C.gold : C.row);
         rbCells[c].setAttribute('stroke', isOne ? C.silk : C.bdr);
@@ -329,14 +415,15 @@ scene('read', ({ root, s }) => {
       txtCol = C.gold;
       st = '回写满电 = 1';
     }
-    const hNow = 124 * clamp(lvl, 0, 1);
-    monCapFill.setAttribute('y', (226 - hNow).toFixed(1));
+    const hNow = 116 * clamp(lvl, 0, 1);
+    monCapFill.setAttribute('y', (220 - hNow).toFixed(1));
     monCapFill.setAttribute('height', hNow.toFixed(1));
     monCapFill.setAttribute('fill', col);
+    monAmpTri.setAttribute('fill', latched ? C.gold : C.board);
+    monAmpTri.setAttribute('stroke', latched ? C.silk : C.gold);
     monState.textContent = st;
     monState.style.color = txtCol;
 
-    // 标尺示波器波形：r3 弱毫伏抬升（176→160）→ r4 右区拉满至参考线 y=132（与顶部文字隔开 18px）
     const wk = clamp((t - tDrop) / 0.55, 0, 1);
     const ak = clamp((t - tAmp) / 0.5, 0, 1);
     const weakY = 176 - wk * 16;
@@ -348,13 +435,19 @@ scene('read', ({ root, s }) => {
     ampDot.setAttribute('cx', dotX.toFixed(1));
     ampDot.setAttribute('cy', dotY.toFixed(1));
 
-    // r6 右侧相邻字节依次点亮并送往 CPU
+    // 7. r6 列选择扫框 + 字节包飞向 CPU！
     const r6dt = Math.max(0, t - tR6);
+    const curIdx = Math.min(7, Math.floor(r6dt * 2.2) % 8);
+    muxCursor.setAttribute('x', String(20 + curIdx * 91));
     byteBoxes.forEach((b, idx) => {
       if (idx === 0) return;
-      const lit = r6dt >= 0.4 + idx * 0.18;
+      const lit = idx <= curIdx || r6dt > 2.2;
       b.rect.setAttribute('fill', lit ? C.row : C.board);
-      b.rect.setAttribute('stroke', lit ? C.gold : C.bdr);
+      b.rect.setAttribute('stroke', idx === curIdx ? C.silk : (lit ? C.gold : C.bdr));
+    });
+    flyPkts.forEach((pk, idx) => {
+      const u = (r6dt * 1.35 + idx * 0.33) % 1;
+      pk.setAttribute('x', (24 + u * 566).toFixed(1));
     });
   });
 });

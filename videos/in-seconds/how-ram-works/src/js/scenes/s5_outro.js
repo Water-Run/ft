@@ -78,13 +78,18 @@ scene('outro', ({ root, s }) => {
   show([hero, t1, t2], s.start + 0.12, { d: 0.42, y: 12 });
   sfx('blip', s.start + 0.65, { g: 0.45, p: 0.25 });
 
-  // 缩略内存条 8 颗硅芯片顺序微亮，配合最后 5 秒倒计时保持鲜活
+  // 缩略内存条 8 颗硅芯片 + 底部金手指顺序流光，配合最后 5 秒倒计时保持鲜活
   F((t) => {
-    const k = Math.floor(Math.max(0, t - s.start) * 2.2) % 8;
+    const dt = Math.max(0, t - s.start);
+    const k = Math.floor(dt * 2.8) % 8;
     miniDimm.chips.forEach((ch, idx) => {
       if (idx === 2) return;
       ch.rect.setAttribute('stroke', idx === k ? C.gold : C.bdr);
       ch.rect.setAttribute('stroke-width', idx === k ? '3' : '2');
+    });
+    const pinIdx = Math.floor(dt * 36) % 90;
+    miniDimm.pins.forEach((p, idx) => {
+      p.setAttribute('fill', Math.abs(idx - pinIdx) < 4 ? C.silk : C.gold);
     });
   });
 });
