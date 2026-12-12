@@ -12,6 +12,12 @@ async function run() {
       await window.ready;
       await document.fonts.ready;
       window.trace = [];
+      window.undoTrace = [];
+      for (const event of ['mousedown','mouseup','click']) {
+        document.getElementById('undo').addEventListener(event, e => undoTrace.push({
+          event, x:e.clientX, y:e.clientY, button:e.button, target:e.currentTarget.id
+        }));
+      }
       for (const event of ['mousedown','mousemove','mouseup']) {
         canvas.addEventListener(event, e => trace.push({
           event, x:e.clientX, y:e.clientY, buttons:e.buttons, local:point(e)
@@ -40,9 +46,18 @@ async function run() {
     await page.mouse.up();
     await shot('unscaled');
     const unscaled = await page.evaluate(() => trace.splice(0));
-    await page.click('#undo');
+    // 从 unscaled.png 上选撤销按钮内部的一点。和拖动一样按截图比例换算。
+    const undoAt = [672,443];
+    const point = undoAt.map((v,i)=>v*[width,height][i]/screen[i]);
+    await page.mouse.click(...point);
+    const clicked = await page.evaluate(() => undoTrace);
+    assert.deepEqual(clicked, ['mousedown','mouseup','click'].map(event=>({
+      event, x:point[0], y:point[1], button:0, target:'undo'
+    })));
     await shot('restored');
-    assert.ok(fs.readFileSync(path.join(out,'restored.png')).equals(fs.readFileSync(path.join(out,'board.png'))));
+    const same = (a,b) => fs.readFileSync(path.join(out,a+'.png')).equals(fs.readFileSync(path.join(out,b+'.png')));
+    const undo = {undoAt, point, clicked, changed:!same('unscaled','restored'), restored:same('restored','board')};
+    assert.ok(undo.changed && undo.restored);
     await page.mouse.move(...points[0]);
     await page.mouse.down();
     for (const [i,pt] of points.slice(1).entries()) {
@@ -61,7 +76,7 @@ async function run() {
     await (await page.$('canvas')).screenshot({path:path.join(out,'finished.png')});
     const env = {node:process.version, chrome:await browser.version(),
       puppeteer:require('puppeteer-core/package.json').version,width,height,deviceScaleFactor};
-    process.stdout.write(JSON.stringify({env,screen,offset,drag,points,events,unscaled},null,2)+'\n');
+    process.stdout.write(JSON.stringify({env,screen,offset,drag,points,events,unscaled,undo},null,2)+'\n');
   } finally {await browser.close();}
 }
 run().catch(e=>{console.error(e);process.exitCode=1;});

@@ -104,7 +104,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;border
 <div class="intro">
 <div class="tag"><b>120 秒</b>中文初稿　·　待校对</div>
 <h1><strong>Computer Use</strong>是怎么控制你的电脑的？</h1>
-<p>同一串坐标，一次把机翼画在塔台旁，一次接回 737 的机身。跟着一笔拖动，看截图上的点怎样变成鼠标事件。</p>
+<p>从教你点「撤销」到替你点，中间多了什么？跟着画板上的一笔，看看截图和鼠标指令怎样往返。</p>
 <div class="buttons"><a class="action" href="#words">通读文案 ↓</a><a href="../../research/lab/paint.html" target="_blank">打开实验画板 ↗</a></div>
 </div>
 <figure class="lead">
@@ -207,7 +207,7 @@ data.music.forEach((m,i)=>audio('#music','M'+(i+1),m,'m'+(i+1)+'.mp3',text[i]));
 document.addEventListener('play',e=>{
   for(const other of document.querySelectorAll('audio,video'))if(other!==e.target)other.pause();
 },true);
-const labels=[['跟着笔尖走','同一张画布留在左边，右侧把截图、画布坐标和鼠标按键拆开看。'],['把两次操作放在一起','左右对照两次拖动和两次点击，先看结果的差异，再找出是哪一步改变了落点。']];
+const labels=[['跟着笔尖走','同一张画布留在左边，右侧把截图、画布坐标和鼠标按键拆开看。'],['把两次操作放在一起','左右对照撤销前后的画板，再看同一串坐标为什么有时落在塔台旁，有时接回机身。']];
 const dialog=$('dialog');
 data.shots.forEach((group,i)=>{
   const a=document.createElement('article');
@@ -215,7 +215,7 @@ data.shots.forEach((group,i)=>{
   a.innerHTML=option('look',i?'B':'A',labels[i][0])+`<p class="desc">${labels[i][1]}</p><div class="shots"></div>`;
   for(const f of group){
     const b=document.createElement('button');b.className='thumb';
-    const image=new Image();image.src=f+'.png';image.alt=({Atitle:'A 片名',Ascale:'A 三组坐标',Adraw:'A 拖动画笔',Btitle:'B 片名',Bscale:'B 对照画机翼位置',Bclick:'B 对照点击位置'})[f];
+    const image=new Image();image.src=f+'.png';image.alt=({Atitle:'A 片名',Ascale:'A 三组坐标',Adraw:'A 拖动画笔',Btitle:'B 片名',Bscale:'B 对照画机翼位置',Bclick:'B 对照撤销前后'})[f];
     b.append(image);a.querySelector('.shots').append(b);
     b.onclick=()=>{dialog.querySelector('img').src=image.src;dialog.showModal()};
   }

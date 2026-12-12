@@ -55,9 +55,9 @@
         "102D38",
         "FFF9E9",
         "F9FAF7",
-        "1444E9",
+        "39393B",
+        "1869DB",
         "2689FF",
-        "74D9FF",
         "FFFFFF",
         "E95232",
         "ADDDDA",
@@ -85,7 +85,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "preview",
-  "next": "机场版三维飞机和蓝色接管动画，待 WaterRun 审片反馈",
+  "next": "重写稿 4aac4b6c 与接管动画已做成 120 秒有声预览 R10，待 WaterRun 看片反馈。",
   "credits": {
     "planner": "WaterRun",
     "models": [

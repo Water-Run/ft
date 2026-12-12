@@ -19,7 +19,7 @@ async function main(){
     });
     for (const id of ['Atitle','Ascale','Adraw','Btitle','Bscale','Bclick']){
       const problems=await page.evaluate((id)=>{
-        paintFrame(id,58);
+        paintFrame(id);
         return [...document.querySelectorAll('text')].flatMap(node=>{
           const {left,right,top,bottom}=node.getBoundingClientRect();
           return left<60 || right>1860 || top<0 || bottom>1080 ? [node.textContent] : [];

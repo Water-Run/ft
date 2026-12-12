@@ -74,17 +74,17 @@ function titleB() {
     overlay(6,ink,drag[0],'截图');
 }
 function compareB(which) {
-  const mode=which==='scale', p=mode?38.5:94.5;
-  const ids=mode?['wrong','right']:['miss','retry'];
-  const captions=mode?['直接使用缩小后的坐标','还原到浏览器坐标']:['点击旧位置','对照新截图再点'];
+  const mode=which==='scale', p=mode?67:43.5;
+  const ids=mode?['wrong','right']:['wrong','board'];
+  const captions=mode?['直接使用缩小后的坐标','还原到浏览器坐标']:['撤销前','撤销后'];
   let result=rect(0,0,1920,968,ink);
-  const locs=mode?[drag[0],points[0]]:[pos(GALLERY.miss),pos(GALLERY.retry)];
+  const locs=mode?[drag[0],points[0]]:[BOARD.undo.point,BOARD.undo.point];
   for (let i=0;i<2;i++) {
     const x=80+i*906,y=298;
-    const [a,b]=locs[i], px=mode?a/2:a, py=mode?b/2:b;
+    const [a,b]=locs[i], px=a/2, py=b/2;
     result+=txt(x,225,62,captions[i],i?mist:paper,740)+rect(x,258,844,4,i?mist:red)+
       photo(ids[i],x,y,1.055)+(mode?arrow(x+px*1.055,y+py*1.055,0.88):
-      group(x+px*1.055,y+py*1.055,1,pathD('M-130 -27v-24h28M102 -51h28v24M-130 27v24h28M102 51h28v-24',red,7)))+
+      group(x+px*1.055,y+py*1.055,1,pathD('M-111 -14v-22h23M88 -36h23v22M-111 14v22h23M88 36h23v-22',red,7)))+
       txt(x,899,38,'浏览器落点',mist,570)+txt(x+838,900,53,fmt(locs[i]),paper,680,true,true);
   }
   return result+overlay(p,ink,locs[1]);
@@ -150,7 +150,7 @@ function study(t,engine=false) {
 }
 window.penStudy=study;
 window.PenArt={ink,paper,red,mist,sea,txt,rect,pathD,group,dot,arrow,aim,line,hull,span,blend,smooth,fmt,pos};
-window.paintFrame=(kind,t=58)=>{
+window.paintFrame=(kind,t=time.scenes.find(sc=>sc.id==='draw').start+10)=>{
   const frames={Atitle:titleA,Ascale:scaleA,Adraw:()=>study(t),Btitle:titleB,
     Bscale:()=>compareB('scale'),Bclick:()=>compareB('click')};
   if (!frames[kind]) throw Error(kind);

@@ -10,7 +10,7 @@ const audio=JSON.parse(read('voices.json')), music=JSON.parse(read('music.json')
 const lines=['b1','b2','b3'].map(id=>estimate.cues[id].tts).join('');
 if(lines!==audio.sample || audio.rows.length!==5 || music.length!==3) throw Error('试听样段与文案或清单不一致');
 if(estimate.problems.length || estimate.total!==120) throw Error('时间线有误');
-const names=['机翼怎么到了塔台旁','从截图到画布','拖动鼠标画机翼','画廊里的一次点击','何时停手','片尾名单'];
+const names=['从教你点到替你点','谁点了撤销','为什么要换算坐标','画一笔要经过哪些点','怎样知道画对了','片尾名单'];
 const scenes=content.scenes.map((s,i)=>({...s,label:names[i],at:estimate.scenes[i].start,end:estimate.scenes[i].end}));
 const shots=[['Atitle','Ascale','Adraw'],['Btitle','Bscale','Bclick']];
 const sources=['wing.mp4',...shots.flat().map(id=>id+'.png'),...audio.rows.map(row=>row.src),...music.map((_,i)=>'m'+(i+1)+'.mp3')];

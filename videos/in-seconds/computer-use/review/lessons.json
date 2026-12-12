@@ -1,12 +1,12 @@
 {
   "schema": 2,
-  "version": "2026-12-12.1",
+  "version": "2026-12-12.2",
   "items": {
     "F01": {
-      "rev": 2,
-      "result": "pending",
+      "rev": 3,
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 R10。通读 4aac4b6c，回听与 R10 音轨相同的 R9 混音并抽查 R10 画面。0–19 秒从教你点到替你点，19–46.25 秒在画板撤销，46.25–94.25 秒换算坐标后补翼，94.25–112.5 秒用新截图对比两次结果并回答谁动手。改前跳步、删除的支线和各段的因果见 review/NOTES.md。"
     },
     "F02": {
       "rev": 3,
@@ -225,5 +225,16 @@
       "evidence": ""
     }
   },
-  "history": []
+  "history": [
+    {
+      "version": "2026-12-12.1",
+      "id": "F01",
+      "item": {
+        "rev": 2,
+        "result": "pending",
+        "note": "",
+        "evidence": ""
+      }
+    }
+  ]
 }

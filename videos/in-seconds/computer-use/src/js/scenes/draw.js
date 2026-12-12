@@ -1,116 +1,98 @@
-// 将同一条拖动请求交给两种坐标映射。两边都按浏览器的实际回显描边。
+// 画板和左栏的事件放大图共享同一条实测路径。定位起点不计入按下后的 12 次移动。
 scene('draw',({root,s})=>{
-  const {B,wrong,correct,home,paper,ink,mist,red,txt,text,number,rect,group,span,spanIn,
-    interval,lerpPt,arrowHead,fade,fmt,trail,board,paint,column,zoom,dx,dy,marker,layer,
-    label,cursor,corners,state,sound,pos,hull,stroke,crop,sea,detail,ticket,slideIn}=CU;
-  const world=h('div','world',root);
-  makeCamera(world,1920,VH);
-  const go=Q(T('b1')), down=Q(T('b1','按住')), drag=Q(T('b2')), left=Q(T('b2','向左')),
-    up=Q(T('b2','画回')), join=Q(T('b2','再连')), back=Q(Tend('b2')), count=Q(T('b3')), connect=Q(T('b4')),
-    release=Q(T('b5')), white=Q(T('b5','填成')-0.4), see=Q(T('b6')), verify=Q(T('b6','检查'));
-  const stamps=[drag,left,up,join,back];
-  const inner=data=>data.local.map((x,i)=>x/B.factor[i]);
-  const bands=(a,on,highlight)=>{
-    let r='';
-    for(let j=0;j<B.moveCount;j++) {
-      const glow=clamp(1-Math.abs(highlight-j-1));
-      const h=35+27*glow, x=299+45*j;
-      r+=rect(x,904-h,36,h,paper,0.16)+rect(x,904-h,36,h,a,span(on,j,j+1))+
-        rect(x,904-h,36,h,red,glow);
+  const {B,correct,home,ink,mist,red,paper,sea,txt,text,number,rect,group,span,spanIn,
+    interval,fade,fmt,trail,board,paint,column,dx,dy,marker,layer,agent,control,fly,clickAt,
+    label,corners,state,sound,pos,stroke,crop,detail,ticket,bridge,lerpPt,blend}=CU;
+  const world=h('div','world',root);makeCamera(world,1920,VH);
+  const go=Q(T('b1')),points=Q(T('b2')),map=Q(T('b3')),down=Q(T('b3','按住')),
+    drag=Q(T('b4')),back=Q(Tend('b4')),count=Q(T('b5')),connect=Q(T('b6')),
+    release=Q(T('b7')),white=Q(T('b7','填成'));
+  const p=B.undo.undoAt;
+  const point=([x,y])=>[706+(x-B.drag[0][0])*3.25,245+(y-B.drag[0][1])*3.25];
+  const coords=correct.map(e=>point([e.x/2,e.y/2]));
+  const line=(a,b)=>'M'+a.join(' ')+'L'+b.join(' ');
+  function diagram(t,visible,focus){
+    const show=span(t,points+.08,map-.26);
+    const moved=spanIn(t,map,.79);
+    let art=rect(0,0,800,500,paper)+txt(53,91,44,t<count?'拖动路径':'鼠标移动事件',ink,720)+
+      number(740,91,45,t<count?'drag':'mousemove',sea,true)+rect(55,130,690,3,sea);
+    for(let i=0;i<4;i++){
+      const a=coords[3*i],b=coords[3*i+3];
+      const k=span(show*4,i,i+1);
+      art+=fade(k,stroke(line(a,lerpPt(a,b,k)),sea,7));
     }
-    return r;
-  };
+    for(let i=0;i<4;i++){
+      const k=span(show*4,i-.11,i+.16);
+      art+=fade(k,marker(...coords[i*3],11));
+    }
+    const display=spanIn(t,count-.22);
+    const value=fade(1-display,txt(55,454,35,t<map?'起点':'网页起点',sea)+
+      number(742,457,44,fmt(moved<.5?B.drag[0]:B.points[0]),ink,true));
+    art+=value;
+    for(let i=1;i<=B.moveCount;i++){
+      const a=coords[i-1],b=coords[i],k=span(visible,i-1,i);
+      const hi=clamp(1-Math.abs(focus-i));
+      const x=56+(i-1)*58;
+      art+=fade(display,rect(x,416,46,27,sea,.14)+rect(x,416,46,27,sea,k)+rect(x,405,46,38,red,hi));
+      art+=fade(k,stroke(line(a,b),ink,5)+CU.dot(...b,7.5,ink,paper,2));
+      art+=fade(hi,stroke(line(a,b),red,8)+marker(...b,11));
+    }
+    return art;
+  }
   layer(world,s,t=>{
-    const downState=interval(t,down,release,0.22), lifted=spanIn(t,release,0.24);
-    const progress=stamps.slice(0,4).reduce((p,at,i)=>p+3*span(t,at,stamps[i+1]),0);
-    const k=Math.floor(progress+1e-7);
-    const reading=interval(t,count,release-0.45);
-    const num=clamp((t-count)/(connect-count-0.4))*B.moveCount;
-    const focus=t<connect?num:1+(B.moveCount-1)*clamp((t-connect)/(release-connect-0.55));
-    const index=reading>0.5?Math.round(focus):k;
-    const finished=spanIn(t,white,0.56);
-    const pre=1-spanIn(t,drag,0.35);
-    let art='';
-    for(const [j,rows] of [wrong,correct].entries()) {
-      const {tip}=trail(rows,progress);
-      const pen=lerpPt([dx+77,dy+385],[dx+tip[0],dy+tip[1]],span(t,go,down-0.15));
-      const loc=inner(rows[0]);
-      const trace=paint(rows,progress,finished,num*reading,focus);
-      // 对照同一串拖动点，把实际收到的移动按先后展开。每一段指明新接上的边。
-      const stage=stamps.filter(at=>t>=at).length;
-      const now=['按住左键','到翼尖','向左拐','回机身','连回起点','轮廓闭合'][stage];
-      const arrowPath=['','M73 9L-73-9M-24-45L-73-9-35 39','M72 0H-72m42-42-42 42 42 42',
-        'M-70-23L70 23M42-33 70 23 14 51','M-73 15 73-15M25-46 73-15 42 33','M48 46a65 65 0 1 1 11-78M16-47l46 18 14-49'];
-      const face=stage===0?group(610,87,0.64,hull(0,0,1,downState)):
-        group(672,183,1,stroke(arrowPath[stage],ink,16));
-      const showDirection=interval(t,down-0.18,count-0.35,0.28);
-      const arrows=rect(544,0,256,500,mist)+fade(interval(t,up,back,0.18),rect(544,0,256,500,paper))+face+
-        txt(572,346,41,now,ink,740)+txt(572,422,30,stage===0?'mousedown':'mousemove',sea,620);
-      const lamp=span(t,connect,connect+0.36);
-      const outline=group(0,0,1,rect(544,0,256,500,mist)+
-        txt(569,69,31,lamp>0.5?'连到下一点':'移动记录',ink,730)+
-        txt(567,446,31,'画布坐标',ink,640)+
-        number(567,392,29,fmt(rows[index].local),ink));
-      // 右边给一块等大的局部图，只画当前走过的点和连线。
-      const detailPts=rows.map(e=>{
-        const p=home(e),k=j?.91:1.82;
-        return [757+(p[0]-loc[0])*k,216+(p[1]-loc[1])*k];
-      });
-      let loupe=outline;
-      for(let n=1;n<=B.moveCount;n++){
-        const a=detailPts[n-1],b=detailPts[n];
-        const show=span(num,n-1,n),focusAt=clamp(1-Math.abs(n-focus));
-        const to=lerpPt(a,b,show);
-        loupe+=fade(show,stroke('M'+a.join(' ')+'L'+to.join(' '),ink,5));
-        loupe+=fade(focusAt,stroke('M'+a.join(' ')+'L'+b.join(' '),red,10));
-        loupe+=fade(show,marker(...b,7+focusAt*9));
-      }
-      const scan=span(t,see,see+1.4);
-      let overlay=fade(pre,marker(loc[0]+dx,loc[1]+dy,8+4*downState))+
-        CU.clickAt(t,down,pen)+CU.clickAt(t,release,pen)+
-        fade(1-reading-spanIn(t,release+.35,0.48),CU.agent(pen,0.97,downState))+
-        fade(lifted*(1-spanIn(t,see,0.36)),corners(559,286,217,59,1,red))+
-        fade(interval(t,see,see+1.42,0.22),rect(dx,dy+449*scan,480,4,red));
-      // 取回画面后沿两次实际的翼面范围展开，依次核对落笔位置与翼尖。
-      const a=span(t,verify-0.15,verify+1.37);
-      overlay+=fade(showDirection,arrows)+fade(reading,loupe);
-      const fillIndicator=interval(t,release,white+0.62,0.25);
-      const checkbox=span(t,release+1.20,release+1.52);
-      overlay+=fade(fillIndicator,rect(544,0,256,500,sea)+group(608,44,0.64,hull(0,0,1,0))+
-        text(575,311,40,'松开左键')+text(578,402,34,'mouseup')+
-        fade(checkbox,rect(544,0,256,500,paper)+
-          stroke('M611 176l45 45 87-106',sea,23)+txt(584,349,42,'闭合填色',ink,740)));
-      const eventValue=(t>=release||stage===2||stage===4?ticket:label)(t<release?'浏览器落点':'左键松开',fmt(pos(rows[index])));
-      const events=fade(1-reading,eventValue)+
-        fade(reading,text(0,899,34,'移动事件',mist,580)+number(172,901,44,String(index).padStart(2,'0'))+
-        bands(j?mist:paper,num,focus));
-      const caption=j?'还原到浏览器坐标':'直接使用缩小后的坐标';
-      const full=spanIn(t,see,0.56);
-      const wing=rows.map(home);
-      const xMin=Math.min(...wing.map(p=>p[0])), yMin=Math.min(...wing.map(p=>p[1]));
-      const yMax=Math.max(...wing.map(p=>p[1]));
-      const boxW=(loc[0]-xMin)*5/3*a+39, boxH=(yMax-yMin)*5/3+30;
-      const focusFrame=group(0,57,1,crop(0,0,800,385,trace,480,231,0,0)+
-        fade(spanIn(t,verify-0.15),corners(loc[0]*5/3+20-boxW,yMin*5/3-15,boxW,boxH,0.86,j?ink:red)));
-      const closeLook=span(t,count+1.3,count+1.83);
-      const showLines=span(t,connect-0.2,connect+0.24);
-      const stepBack=span(t,connect+1.65,connect+2.13);
-      const z=1+(j?0.45:1.05)*closeLook+(j?0.38:0.86)*showLines-(j?0.83:1.91)*stepBack;
-      const center=j?[196,153]:[78,68];
-      const controlling=interval(t,go-.18,release+.65,.36);
-      const body=fade(1-full,board(detail(trace,z,center,450,480),overlay)+CU.control(t,controlling))+fade(full,focusFrame);
-      const shifted=spanIn(t,verify+0.25,0.36);
-      const endTitle=j?'接上机身':'落在塔台旁';
-      const result=slideIn(ticket('核对位置',endTitle,j?mist:paper),shifted,-190);
-      art+=column(j,caption,body,fade(1-spanIn(t,verify-0.15,0.33),events)+result);
-    }
-    return state(art,pos(correct[index]),reading>0.5?'右侧记录':'右侧落点');
+    const open=spanIn(t,points-.3,.43),active=interval(t,map-.28,release+.76,.36);
+    const pressing=interval(t,down-.07,release,.14);
+    // 12 次插值按原四边分配，每边三次。对短边留足辨认方向的时间。
+    const progress=[0,.37,.51,.83,1].slice(0,4).reduce((n,f,i)=>
+      n+3*span(t,blend(drag,back,f),blend(drag,back,[.37,.51,.83,1][i])),0);
+    const seen=clamp((t-count)/(connect-count-.34))*B.moveCount;
+    const focus=t<connect?seen:1+11*clamp((t-connect)/(release-connect-.34));
+    const read=interval(t,count-.2,release-.32);
+    const now=Math.round(focus);
+    const intro=board(paint(correct,0),fade(spanIn(t,go+.22),CU.undoBox()+marker(...p,8)));
+    const tick=spanIn(t,map,.41);
+    const goal=detail(intro,1+.53*span(t,go+.08,points-.41),p);
+    const sketch=diagram(t,seen,focus);
+    const single=label('点一下',fmt(p));
+    const list=spanIn(t,points+1.47,.47)*(1-spanIn(t,map-.2,.42));
+    const route=CU.swap(list,label(tick>.5?'网页上的路径':'截图上的路径',tick>.5?'逐点换算':'一串点'),
+      ticket('机翼轮廓','四条边'));
+    const footer=CU.swap(open,single,CU.swap(spanIn(t,count-.2),route,
+      ticket(t<connect?'按住左键时的移动':'依次连接相邻两点',t<connect?String(now).padStart(2,'0')+' / 12':'共 12 段')));
+    const terminal=spanIn(t,release-.14,.4);
+    const set=spanIn(t,release+1.22,.55);
+    const message=rect(0,0,800,500,paper)+
+      group(92,78,1,CU.hull(0,0,1,pressing))+
+      txt(363,172,53,'松开左键',ink,680)+number(365,244,44,'mouseup',sea)+
+      fade(set,rect(371,320,54,54,ink)+stroke('M382 346l12 13 22-27',paper,6)+txt(444,367,44,'闭合后填色',ink));
+    const left=column(0,t<points?'点击只要一个点':t<release?'拖动要给出一条路径':'画板的填色设置',
+      CU.replaceFrame(CU.replaceFrame(goal,sketch,open),message,terminal),
+      CU.swap(terminal,footer,ticket('填充颜色','白色')));
+    const trailNow=trail(correct,progress);
+    const k=span(t,map+.06,down-.26),q=fly(p,[dx+trailNow.tip[0],dy+trailNow.tip[1]],k,-65);
+    const preview=interval(t,points+.45,down-.45);
+    const guide=fade(preview,group(dx,dy,1,CU.dash(CU.line(correct.map(home)),ink,2.2)));
+    const filled=spanIn(t,release+.12,.3);
+    const trace=paint(correct,progress,filled,read*seen,focus);
+    const pair=interval(t,connect+1.27,release-.49,.39);
+    const over=guide+fade(active,clickAt(t,down,q)+clickAt(t,release,q)+agent(q,.77,pressing,-8*(1-k)))+
+      fade(interval(t,release+1.21,white+.4),corners(555,292,228,52,.82,red))+
+      fade(spanIn(t,white,.35),group(dx,dy,1,CU.wingBox(correct,1,ink)));
+    const zoom=1+.76*span(t,down-.52,drag+.14)+.42*span(t,count+1.35,connect-.27)-
+      1.18*span(t,release-.67,release+.63);
+    const rightArt=detail(board(trace,over),zoom,[258,184])+control(t,active);
+    const flow=fade(interval(t,map-.06,down-.31),bridge(k));
+    const stage=t<map?'等待拖动':t<down?'移到起点':t<release?'按住左键':'松开左键';
+    const footerRight=CU.swap(terminal,CU.swap(pair,label('鼠标',stage),ticket('连接相邻两点','lineTo',mist)),
+      CU.swap(spanIn(t,white-.35),label('机翼','轮廓闭合'),ticket('机翼','已填白',mist)));
+    const right=column(1,'浏览器里的画板',rightArt,footerRight);
+    return state(left+right+flow,t<points?p:t<map?B.drag[0]:B.points[0],t<map?'截图坐标':'网页起点');
   });
-  sound('tick',go,0.4,-0.5); sound('key',down,0.95,0.35);
-  for (const at of [drag,left,up,join])sound('pop',at,0.55,0.28);
-  sound('tick',back,0.6); sound('blip',count);
-  for (let i=1;i<=B.moveCount;i++)sound('tick',count+i*(connect-count-0.4)/B.moveCount,0.21,(i-6)*0.08);
-  sound('pop',connect,0.44,-0.2); sound('tick',(connect+release)/2,0.5,0.15);
-  sound('key',release,0.9);sound('tick',release+0.4);sound('chime',white,0.64,0.3);
-  sound('blip',see,0.53);sound('pop',verify,0.56,0.4);
+  sound('tick',go+.2,.47,-.3);sound('blip',go+1.56,.43,-.3);sound('pop',points,.55,-.35);
+  for(let i=1;i<=4;i++)sound('tick',points+(map-points)*i/4,.32,-.38);
+  sound('blip',map+.28,.52);sound('key',down,.87,.38);
+  for(const n of [.37,.51,.83,1])sound('pop',drag+(back-drag)*n,.39,.28);
+  sound('tick',count,.55);for(let j=1;j<=B.moveCount;j++)sound('tick',count+j*(connect-count-.34)/12,.22,-.34);
+  sound('pop',connect,.42,-.3);sound('tick',(connect+release)/2,.53);sound('key',release,.85,.33);
+  sound('pop',release+1.38,.43);sound('chime',white,.62,.35);
 });

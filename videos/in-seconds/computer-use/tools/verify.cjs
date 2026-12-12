@@ -13,9 +13,13 @@ function checkNumbers(){
   const sentence=id=>script.find(x=>x.id===id).text;
   const nums=id=>sentence(id).match(/\d+/g).map(Number);
   assert.deepEqual(nums('a2'),BOARD.drag[0]);
-  assert.deepEqual(nums('a5'),[BOARD.factor[0]]);
-  assert.deepEqual(nums('b3'),[BOARD.moveCount]);
-  assert.deepEqual(nums('c5'),[GALLERY.dy]);
+  assert.deepEqual(nums('a7'),[BOARD.factor[0]]);
+  assert.deepEqual(nums('b5'),[BOARD.moveCount]);
+  assert.deepEqual(nums('d1'),[BOARD.unscaled.filter(e=>e.buttons&&e.event==='mousemove').length]);
+  assert.deepEqual(BOARD.undo.point,BOARD.undo.undoAt.map((v,i)=>v*BOARD.factor[i]));
+  assert.deepEqual(BOARD.undo.clicked.map(e=>e.event),['mousedown','mouseup','click']);
+  assert.ok(BOARD.undo.restored&&BOARD.undo.changed);
+  assert.equal(GALLERY.retry.y-GALLERY.miss.y,GALLERY.dy);
   assert.deepEqual(check.estimate.problems,[]);
   assert.equal(check.estimate.total,120);
   assert.equal(check.estimate.cues.z1.start,112.5);
@@ -94,10 +98,10 @@ async function test(){
         }
         return document.querySelector('#frame').innerHTML;
       };
-      for (const id of ['Atitle','Ascale','Adraw','Btitle','Bscale','Bclick'])shot(id,58);
-      const sample=shot('Adraw',58),checkStart=layoutScript({}).scenes.find(s=>s.id==='draw').start;
+      for (const id of ['Atitle','Ascale','Adraw','Btitle','Bscale','Bclick'])shot(id);
+      const sample=shot('Adraw'),checkStart=layoutScript({}).scenes.find(s=>s.id==='draw').start;
       for (let i=0;i<=190;i++) shot('Adraw',checkStart+i/10);
-      if(shot('Adraw',58)!==sample) failed.add('重复跳转不一致');
+      if(shot('Adraw')!==sample) failed.add('重复跳转不一致');
       return [...failed];
     },require('../project.json').check.min_font);
     assert.deepEqual(failures,[]);
@@ -105,4 +109,5 @@ async function test(){
     console.log('六张静帧、画机翼每 0.1 秒的 SVG 字号与边界、往返跳转一致性正常');
   }finally{await browser.close();}
 }
-test().catch(e=>{console.error(e);process.exitCode=1;});
+if(process.argv.includes('--numbers'))checkNumbers();
+else test().catch(e=>{console.error(e);process.exitCode=1;});

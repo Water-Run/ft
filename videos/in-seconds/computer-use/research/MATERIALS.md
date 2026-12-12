@@ -11,6 +11,17 @@
 
 两架飞机处在同一幅虚构机场插画的不同景深。主图采用拼合机位，机坪用独立的地面透视。机身和停机坪没有字。右侧的画板工具及画廊说明属于界面。
 
-蓝色鼠标参照 [OpenAI 演示封面](https://pbs.twimg.com/amplify_video_thumb/2044827718240600064/img/AJgNSenD5crsQCZq.jpg)的蓝色圆角箭头与白边，用本片 [parts.js](../src/js/parts.js) 的路径重画。蓝色边缘按策划者要求定制，没有截取用户桌面或客户端资源。
+## Codex 操作提示
+
+R8 按 [OpenAI 演示封面](https://pbs.twimg.com/amplify_video_thumb/2044827718240600064/img/AJgNSenD5crsQCZq.jpg)画了亮蓝鼠标。WaterRun 提醒「ComputerUse的鼠标不是黑的吗?」。2026-12-12 至 13 日对照实机画面复查。封面是宣传构图，无法仅凭它判断任务执行时的指针颜色。
+
+| 参照 | 采用与限制 |
+|---|---|
+| [OpenAI 介绍 Mac 上的独立指针](https://openai.com/index/codex-for-almost-everything/)和[平台区别](https://learn.chatgpt.com/docs/computer-use) | macOS 支持独立光标，Windows 在活动桌面操作。旁白讲网页操作原理，不把本片实验说成 Codex 内部录屏。 |
+| [指针外观记录](https://github.com/iFurySt/open-computer-use/blob/main/docs/references/codex-computer-use-reverse-engineering/software-cursor-overlay.md)及其中的[局部图](https://raw.githubusercontent.com/iFurySt/open-computer-use/main/docs/references/codex-computer-use-reverse-engineering/assets/extracted-2026-04-19/official-software-cursor-pointer-raw-crop.png) | 深炭灰填充，白色细边，圆润的三角形朝左上，右下内凹。以尖端为落点。仅作外观参考，未引入客户端图像或代码。 |
+| [MacStories 使用记录](https://www.macstories.net/notes/openais-new-codex-app-has-the-best-computer-use-feature-ive-ever-tested/) | 指针颜色可能随壁纸变化。靠近按钮时走缓弧，拖动期间沿实验轨迹。 |
+| [GIGAZINE 的 Windows 画图记录](https://gigazine.net/news/20260601-codex-windows-computer-use/)与[接管提示](https://i.gzn.jp/img/2026/06/01/codex-windows-computer-use/04.png) | 只取上沿蓝底白字提示与 Esc 取消的布局信息。边缘用低亮度蓝线，按 WaterRun 要求保留。蓝边、提示和深灰指针在执行窗口内组合使用。文案是中文简写，按压反馈为演示放大。 |
+
+[绘制代码](../src/js/parts.js)由本片自行编写。照片和网页截图不随仓库分发。整个制作过程未用 Computer Use 接管真实桌面。
 
 [画板](lab/paint.html)有画笔、颜色、闭合填色与撤销。[画廊](lab/gallery.html)展示画完的图。按[实验步骤](FACTS.md)重放可取得错误换算、撤销、四条边、填色及收藏的不同状态。画板、画廊、插画与程序配乐是可编辑源文件，随项目以 GPL-3.0-or-later 提供。

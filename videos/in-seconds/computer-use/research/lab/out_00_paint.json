@@ -362,5 +362,40 @@
         124
       ]
     }
-  ]
+  ],
+  "undo": {
+    "undoAt": [
+      672,
+      443
+    ],
+    "point": [
+      1344,
+      886
+    ],
+    "clicked": [
+      {
+        "event": "mousedown",
+        "x": 1344,
+        "y": 886,
+        "button": 0,
+        "target": "undo"
+      },
+      {
+        "event": "mouseup",
+        "x": 1344,
+        "y": 886,
+        "button": 0,
+        "target": "undo"
+      },
+      {
+        "event": "click",
+        "x": 1344,
+        "y": 886,
+        "button": 0,
+        "target": "undo"
+      }
+    ],
+    "changed": true,
+    "restored": true
+  }
 }

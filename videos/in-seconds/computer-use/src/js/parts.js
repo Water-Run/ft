@@ -1,7 +1,7 @@
 // 两个窗口都使用实测视口尺寸。SVG 的指针位置与实验数据共享同一套坐标转换。
 const CU = (() => {
   const {ink,paper,red,mist,sea,txt,rect,pathD,group,dot,arrow,aim,line,hull,span,blend,smooth,fmt,pos} = PenArt;
-  const B=BOARD, G=GALLERY;
+  const B=BOARD;
   const [W,H]=B.screen;
   const [dx,dy]=B.offset.map((v,i)=>v/B.factor[i]);
   const [x,y]=B.drag[0], [u,v]=B.points[0], local=B.events[1].local;
@@ -50,33 +50,30 @@ const CU = (() => {
   const pins=(p,q)=>`M${p[0]} ${p[1]}L${q[0]} ${q[1]}`;
   const marker=(a,b,r=16)=>dot(a,b,r,red,paper,4)+dot(a,b,r*0.36,ink);
   const cursor=(p,sz=0.75,down=0)=>arrow(p[0],p[1],sz*(1-0.18*down));
-  // 蓝色指针以尖端为锚点，只在执行程序接管时出现。
-  const activeBlue='#1444e9',rimBlue='#2689ff',ice='#74d9ff',white='#ffffff';
-  function agent(p,sz=.85,pressure=0,rot=0){
-    const k=clamp(pressure);
-    const shape='M0 0Q3 -3 10 0L60 19Q69 23 61 29L40 39 29 61Q24 69 19 59L0 9Q-3 3 0 0Z';
-    const layers=pathD(shape,ink,9,ink,'stroke-linejoin="round" opacity=".27"')+
-      pathD(shape,white,5.2,activeBlue,'stroke-linejoin="round"')+
-      pathD('M3 3L53 22L37 30L16 16Z','none',0,rimBlue,'opacity=".90"')+
-      pathD('M4 4L27 13L11 10L12 19Z','none',0,ice);
-    return group(p[0],p[1],sz,'<g transform="rotate('+rot+') scale('+(1-.16*k)+')">'+layers+'</g>');
+  // 按实机指针的轮廓重画。尖端固定在事件坐标，缩放和转向不移动落点。
+  const graphite='#39393b',blue='#1869db',edge='#2689ff',white='#ffffff';
+  function agent(p,sz=1,pressure=0,tilt=0){
+    const d='M0 0C1.7 -1.9 5.4 -1.6 9.2 -.1L43.8 14.1C49.5 16.6 49.2 21.7 43.1 24L30.6 28.8Q29.3 29.3 28.7 30.7L23.8 43.4C21.5 49.3 16.3 49.4 13.9 43.6L-.3 9.2Q-2.5 2.6 0 0Z';
+    const shade=[17,12,8].map((w,i)=>pathD(d,ink,w,ink,'opacity="'+[.046,.068,.12][i]+'"')).join('');
+    return group(p[0],p[1],sz*(1-.12*clamp(pressure)),
+      '<g transform="rotate('+tilt+')">'+group(.8,2.7,1,shade)+pathD(d,white,4.5,graphite)+'</g>');
   }
-  function control(t,active,h=H,w=W){
+  // 蓝色边界只属于正在接收输入的窗口。上沿提示不随画布的缩放移动。
+  function control(t,active,h=H,w=W,banner=w>=W){
     if(active<=0)return '';
-    const path='M20 3H'+(w-20)+'Q'+(w-3)+' 3 '+(w-3)+' 20V'+(h-20)+
-      'Q'+(w-3)+' '+(h-3)+' '+(w-20)+' '+(h-3)+'H20Q3 '+(h-3)+' 3 '+(h-20)+'V20Q3 3 20 3Z';
-    const bright=pathD(path,ice,3.5,'none','stroke-linecap="round" stroke-dasharray="142 36 31 '+
-      (w+h-228)+'" stroke-dashoffset="'+(-t*146)+'"');
+    const boundary='M2 2H'+(w-2)+'V'+(h-2)+'H2Z';
+    const bar=rect(w/2-159,0,318,40,blue)+
+      '<text x="'+w/2+'" y="29" text-anchor="middle" fill="'+white+'" font-size="24" font-weight="600">Codex 操作中 · Esc 取消</text>';
     return fade(active,crop(0,0,w,h,
-      fade(.045,stroke(path,rimBlue,41))+fade(.075,stroke(path,rimBlue,29))+
-      fade(.14,stroke(path,rimBlue,19))+fade(.35,stroke(path,rimBlue,12))+
-      stroke(path,activeBlue,7)+stroke(path,rimBlue,4.6)+bright));
+      fade(.04,stroke(boundary,edge,36))+fade(.09,stroke(boundary,edge,22))+
+      fade(.17,stroke(boundary,edge,13))+stroke(boundary,edge,5.5)+
+      stroke(boundary,blue,2.6)+(banner?bar:'')));
   }
   function clickAt(t,when,p){
-    const u=clamp((t-when)/.55);
+    const u=clamp((t-when)/.38);
     if(u<=0||u>=1)return '';
-    return group(p[0],p[1],1,dot(0,0,12+31*smooth(u),'none',white,6)+
-      dot(0,0,12+31*smooth(u),'none',activeBlue,3.6),Math.sin(Math.PI*u)*.97);
+    const r=6+17*smooth(u);
+    return group(p[0],p[1],1,dot(0,0,r,'none',white,4)+dot(0,0,r,'none',graphite,2),Math.sin(Math.PI*u)*.78);
   }
   const crop=(x,y,w,h,art,vw=w,vh=h,ox=0,oy=0)=>w<=0 || h<=0 ? '' :
     `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${ox} ${oy} ${vw} ${vh}" overflow="hidden" preserveAspectRatio="none">${art}</svg>`;
@@ -95,7 +92,7 @@ const CU = (() => {
     }
     return plate('airfield')+trace+plate('surface')+pins;
   }
-  function board(drawing,extra='') {
+  function board(drawing,extra='',pressed=0) {
     let ui=rect(544,0,256,H,paper)+
       pathD('M581 36h-10v22h22V46M577 51l4-8 12-12 6 6-13 12Z',ink,3)+
       txt(611,58,28,'画板',ink,800)+txt(571,133,41,'起飞',ink,820)+rect(571,161,202,2,ink)+
@@ -105,21 +102,27 @@ const CU = (() => {
       ui+=rect(a,232,38,38,ink)+rect(a+2,234,34,34,color);
     });
     ui+=stroke('M565 226h50v50h-50Z',ink)+rect(571,304,22,22,ink)+stroke('M576 315l5 5 8-11',paper,3)+
-      txt(605,325,25,'闭合后填色',ink,580)+rect(571,417,202,53,ink)+
+      txt(605,325,25,'闭合后填色',ink,580)+rect(571,417,202,53,ink)+rect(571,417,202,53,sea,pressed)+
       stroke('M646 434l-10 9 10 9m-9-9h20q11 0 11 7t-11 7',paper,3)+text(680,454,25,'撤销');
     return rect(0,0,W,H,ink)+group(dx,dy,1,drawing)+ui+extra;
   }
-  const heart=(a,b,s,fill)=>group(a,b,s,pathD('M18 31L5 18C-4 8 10-2 18 8C26-2 40 8 31 18Z',fill?red:paper,3,fill?red:'none'));
-  function gallery(moved=0,checked=0,extra='') {
-    const by=G.hit.y+moved*G.dy;
-    const note=txt(528,228,25,'737 正在起飞',ink,540)+txt(528,264,25,'747 停在机坪上',ink,540);
-    const btn=rect(528,by-39,224,78,ink)+
-      fade(1-checked,heart(586,by-18,1,false)+text(634,by+11,30,G.miss.label))+
-      fade(checked,heart(571,by-18,1,true)+text(619,by+11,30,G.retry.label));
-    return rect(0,0,G.width,G.height,paper)+paint(correct)+
-      rect(528,51,24,23,sea)+stroke('M533 46h24v23',sea,3)+pathD('M530 71l7-11 5 6 4-4 5 9Z',paper,0,paper)+
-      txt(567,73,26,'画廊',sea)+txt(527,162,58,'起飞',ink,820)+fade(span(moved,0.6,1),note)+btn+extra;
+  // 鼠标自由移动稍带弧度，拖动时仍沿实验记录逐段直线行进。
+  function fly(from,to,u,bend=40) {
+    const p=lerpPt(from,to,u);
+    return [p[0],p[1]+bend*4*u*(1-u)];
   }
+  function bridge(k,back=false){
+    const a=back?989:931,b=1920-a;
+    return stroke('M'+a+' 545H'+b,mist,4)+arrowHead(b,545,back?180:0,mist)+
+      dot(blend(a,b,k),545,8,red,ink,2);
+  }
+  const undoBox=(amount=1)=>corners(559,407,224,73,.76*amount,red);
+  // 航站楼和客机的图层要一起裁剪，提示框也跟着同一变换。
+  const wingBox=(rows,k=1,c=red)=>{
+    const pts=rows.map(home),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+    const x=Math.min(...xs),y=Math.min(...ys);
+    return corners(x-9,y-9,Math.max(...xs)-x+18,Math.max(...ys)-y+18,.53*k,c);
+  };
   const sides=[80,996], size=844, zoom=size/W;
   function column(index,title,content,foot='',alpha=1) {
     const use=index===1?mist:paper;
@@ -141,6 +144,10 @@ const CU = (() => {
     if(k<=0)return '';
     if(k>=1)return art;
     return crop(0,0,size,VH,group((1-k)*dx,0,1,art,k));
+  }
+  // 共享一个排字位置的两层不同时出现。不透明度的低点切换字形。
+  function swap(k,prev,next) {
+    return k<.5 ? fade(1-.58*span(k,0,.5),prev) : fade(.42+.58*span(k,.5,1),next);
   }
   function replaceFrame(prev,next,k) {
     if(k<=0)return prev;
@@ -169,8 +176,8 @@ const CU = (() => {
     });
   }
   const sound=(name,when,g=0.68,p=0)=>sfx(name,Q(when),{g,p});
-  return {B,G,W,H,dx,dy,x,y,u,v,local,correct,wrong,home,ink,paper,sea,red,mist,
+  return {B,W,H,dx,dy,x,y,u,v,local,correct,wrong,home,ink,paper,sea,red,mist,
     txt,text,number,rect,pathD,group,dot,arrow,aim,line,hull,span,blend,smooth,fmt,pos,fade,
-    stroke,dash,spanIn,interval,lerpPt,pins,marker,cursor,agent,control,clickAt,crop,trail,paint,board,heart,gallery,
-    sides,size,zoom,column,label,arrowHead,corners,state,layer,sound,detail,ticket,slideIn,replaceFrame,plate};
+    stroke,dash,spanIn,interval,lerpPt,pins,marker,cursor,agent,control,clickAt,crop,trail,paint,board,
+    sides,size,zoom,fly,bridge,undoBox,wingBox,column,label,arrowHead,corners,state,layer,sound,detail,ticket,slideIn,swap,replaceFrame,plate};
 })();

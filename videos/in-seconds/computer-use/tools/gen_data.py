@@ -32,7 +32,12 @@ for key, route in [("events", paint["points"]), ("unscaled", paint["drag"])]:
     assert [[e["x"], e["y"]] for e in events[1:-1:3]] == route
     for e in events:
         assert e["local"] == [e["x"]-paint["offset"][0], e["y"]-paint["offset"][1]]
-board = {k: paint[k] for k in ["screen", "offset", "drag", "points", "events", "unscaled"]}
+undo = paint["undo"]
+assert undo["point"] == [v * f for v, f in zip(undo["undoAt"], factor)]
+assert undo["changed"] and undo["restored"]
+assert undo["clicked"] == [dict(event=e, x=undo["point"][0], y=undo["point"][1], button=0, target="undo")
+                           for e in ("mousedown", "mouseup", "click")]
+board = {k: paint[k] for k in ["screen", "offset", "drag", "points", "events", "unscaled", "undo"]}
 board.update(viewport=viewport, factor=factor, moveCount=len(paint["events"])-3)
 target = root / "src/js/data.js"
 target.write_text("// 由 tools/gen_data.py 从实验回显生成，不要手改。\n"

@@ -61,7 +61,7 @@ def compose(ctx):
     for bar in range(math.ceil(ctx["total"]/2)):
         at = bar*4*BEAT
         stage = next((s["id"] for s in sections if s["start"] <= at < s["end"]), "outro")
-        active, lift = stage in ("draw","shift","close"), stage == "shift"
+        active, lift = stage in ("undo","draw","close"), stage == "draw"
         tail = stage == "outro"
         def hit(step,*args):
             put(at+step*0.25,*args)
@@ -147,7 +147,7 @@ if __name__ == "__main__":
     sr = 44100
     marks = [0, 8, 20, 34, 46, 52, 60]
     sections = [dict(id=k,start=a,end=b) for k,a,b in zip(
-        ["open","scale","draw","shift","close","outro"],marks,marks[1:])]
+        ["open","undo","scale","draw","close","outro"],marks,marks[1:])]
     for i,name in enumerate(NAMES,1):
         y = compose(dict(sr=sr,n=sr*60,total=60,scenes=sections,audio={"study":i}))
         y *= 0.86/np.abs(y).max()

@@ -4,9 +4,9 @@
 
 ## 状态
 
-2026-12-12，制作方从取证开始制作。WaterRun 已确认机场版中文稿 `449ebc32` 和 V4、M1、B。当前交审的是机场版有声预览 r8，等待 WaterRun 审片意见。先前的候选页和预览留作历史记录。r6 有位图闪失，勿用作预览。
+2026-12-13，制作方。WaterRun 对 R8 的叙事提出修改，已确认整篇重写的中文稿 [4aac4b6c](review/script.zh.4aac4b6caf6c2f95f4662b2fda6b0e037d75e581a4fc77182cd4e3fc7752d76e.md) 和 V4、M1、B。交审版本为 R10。R8 与更早的版本只有历史参考价值，原稿的确认不适用于本轮。R9 为内部检查版本。
 
-本机同目录打开 `out/zh/preview-r8.html` 或 `out/zh/preview-r8.mp4`。1280 × 720，15 帧/秒，共 1800 帧，音视频各 120.000 秒。[三维模型和建模说明](../../../kit/models/airliners/README.md)可供别的项目单独使用。补完机翼的无字实验图在 `out/lab/finished.png`。正式片和封面尚未制作。
+本机打开 `out/zh/preview-r10.html` 逐帧标记，或播放同目录的 `preview-r10.mp4`。1280 × 720，30 帧/秒，共 3600 帧，音视频各 120.000 秒。[通用客机模型与多视角工作流](../../../kit/models/airliners/README.md)保留了 737-800 和 747-400 的可编辑源文件。无字成画在 `out/lab/finished.png`。正式片和封面尚未制作。
 
 ## 简报
 
@@ -42,7 +42,7 @@ WaterRun 于 2026-12-12 指定
 >
 > 不要使用Computer Use
 
-本轮继续收到以下要求，机场版已确认的文案维持不变。
+以下画面调整完成时，R8 仍沿用原机场版文案。
 
 > 画的还是很不像. 参考图片, 737和747的全部角度, 完整优化
 >
@@ -61,48 +61,50 @@ WaterRun 于 2026-12-12 指定
 
 本次没有用 Computer Use 操作真实桌面。查阅照片和本地渲染使用公开网页、命令行及项目自带的无头渲染工具。
 
-沿用原片单的 `computer-use`，由独立片移入速通。标题按公开文档分词写 Computer Use。面向会用鼠标、希望了解软件内部机制的观众。核心问题是模型给出的坐标和动作，怎么变成画板上一笔看得见的线。
+R8 后的新要求
 
-| 时间（秒） | 段落 | 这段回答什么 |
+> 推送吧. 模型建模的很好, 经验记得落盘
+>
+> 问题还是出现在文稿上, 不知道在讲啥, 前言不搭后语没有背景没有收尾过渡莫名其妙, 用户看了一脸懵逼.
+>
+> 你好好参考之前Opus做的速通视频的稿件, 重写, 思考.
+>
+> 另外, ComputerUse的鼠标不是黑的吗? 联网看看CodeX Computer Use的样子, 模拟的像一点.
+>
+> 这个文稿问题和反馈也记进经验 避免后来者再犯
+>
+> 当然也不要被Opus的模板锁死 但是你前面那个肯定是问题很大
+
+2026-12-13，WaterRun 读完全稿后回复「确认中文稿 4aac4b6c，沿用 V4、M1、B 制作新版有声预览」。
+
+沿用原片单的 `computer-use`，由独立片移入速通。标题按公开文档分词写 Computer Use。面向会用鼠标、还不了解模型如何与软件配合的观众。主问题是同样看一张截图，AI 怎么能从教你点按钮变成替你动手。
+
+| 时间（秒） | 段落 | 这一段推进了什么 |
 |---|---|---|
-| 0–24 | open | 机翼为什么出现在塔台旁。先区分模型给动作与程序实际操作的分工，再把范围收窄到网页画板。 |
-| 24–52 | scale | 为什么同一串点会落在不同地方。沿着翼根的起笔点，把截图、浏览器和画布的坐标对齐。 |
-| 52–78 | draw | 程序怎样按住左键画出四条边。用实际记录的移动事件还原拖动和闭合填色。 |
-| 78–98.75 | shift | 坐标比例正确时，截图过时仍然会点偏。画廊用前一段画完的同一幅《起飞》。 |
-| 98.75–112.5 | close | 继续点反而取消收藏。回传界面也用来判断什么时候停。 |
-| 112.5–120 | outro | 片尾署名和开源信息，无旁白。 |
+| 0–19 | open | 起飞的 737 有一片机翼留在塔台旁。AI 能指出「撤销」，但谁替你点击？ |
+| 19–46.25 | undo | 程序把任务和截图交给模型。点击指令带回位置，程序换算并模拟按下、松开。画板撤掉错笔。 |
+| 46.25–70.25 | scale | 撤销后还得把机翼补上。用新图选点，照抄坐标就会落回塔台旁，这才解释换算的原因。 |
+| 70.25–94.25 | draw | 同样的方法从一个点扩展到一串点。按住、拖四条边、逐点连线，松开后由画板填白。 |
+| 94.25–112.5 | close | 两次都有 12 次移动。看新图确认机翼接回了机身，再回答谁把指令变成操作。 |
+| 112.5–120 | outro | 无字成画和署名。片尾没有旁白。 |
 
-只讲公开的截图和坐标动作路线。用自制可操作的网页画板，不冒充系统自带画图软件或厂商客户端。浏览器真实执行动作，模型选择的路径留作固定实验输入。没有调用第三方 Computer Use 服务，没有测识别准确率。对照组故意略去尺寸换算。模型训练、读取页面结构和平台权限配置不在这两分钟里展开。
+只讲公开的截图和坐标动作路线。对话为情境示意。自制网页画板在无头浏览器中接收真实的鼠标事件，脚本使用固定的输入。没有调用厂商 Computer Use 服务，没有接管系统桌面或测量识别率。对照组故意略去缩放换算。R8 的画廊实验留在取证资料，不进入新稿。删去独立的桌面输入接口和画布局部偏移讲解，避免两分钟内转换多套坐标和任务。
 
 ## 设计
 
-从[原画、实拍参考和实验界面](research/MATERIALS.md)取材。737-800 用略仰视的侧前方视角，747-400 用侧前方突出上层客舱，片名卡另用接近正面的机位交代四个进气口。机身不写字、不用航司标志。秒尺和倒计时按系列固定，右上显示当前参照系和坐标。[场景部件](src/js/parts.js)与[初审关键帧](src/design/frames.js)使用同一份[实测数据](src/js/data.js)。
+737-800 取起飞侧前视角，747-400 取机坪侧前和近正面两种机位。机身不印文字和航司标志。[参考与取材范围](research/MATERIALS.md)列出原图依据和复核的边界。计时和秒尺按系列做法，右上只放当时需要参照的坐标或结果。
 
-蓝色边缘只标在正在执行动作的窗口上。普通指针用于测量图解和桌面输入，白边蓝指针用于模拟接管。按下时缩放以尖端为轴，点击有落点反馈，交还时收起。两侧同时拖动表示两次实验并列重放。
+保留选定的 B 方向。截图和画板先并排，再换成指令和画板，最后并列检查塔台和机身。两栏沿用同一套[画板组件](src/js/parts.js)和[实验记录](src/js/data.js)。操作期间才点亮蓝色窗口边缘、上沿取消提示和白边深灰指针。尖端固定在事件坐标，移向控件略带弧线，拖动画笔经过实测各点。颜色和提示为综合不同平台实机资料的模拟。
 
-- A 跟着笔尖走。a2–a7 把同一点的三个位置排成竖列。b1–b5 左侧保留画布，右侧用鼠标按键与移动记录交代线条从哪儿来。收笔前停留在闭合轮廓，松开时填白。
-- B 并排对照。a4 比较塔台旁的机翼和接上机身的机翼，c4–c6 比较点中文字与点中按钮。两边共用原始数据，用局部放大指出差别。
-- 初审动作研究采用 A，原稿取 53–72 秒，19 秒无声。右侧每一格对应按住左键时的一次移动。插值只让指针连续运动，坐标和事件计数取原始记录。开头提示目标位置，回放时切换到记录值。
-- 正片按策划者选定的 B 方向并排对照，音色 V4 为 MiniMax speech-2.8-hd 的 Chinese (Mandarin)_Sweet_Lady，语速 1.06。M1《折线》在 0.25 秒网格上用三、三、二分组的木音回应转折。按下、路径拐弯、松开填色与点偏分别配声。初审中 A 的 19 秒样段仅保留作比较。
+V4 用 MiniMax speech-2.8-hd 的 Chinese (Mandarin)_Sweet_Lady，语速 1.06。M1《折线》在 0.25 秒网格上用三、三、二分组的木音回应转折。按下、拖动方向变化、抬起和核对结果按实配语音重新对时。
 
 ## 交接
 
-[事实表](research/FACTS.md)分开列了厂商文档与本地实验。[机场版确认稿](review/script.zh.449ebc32f184d1038428bd150ac882242756507f7c3faf1e2f5727411a2432a9.md)保留初估时长，实际时序按 [script.js](src/js/script.js) 和 [配音计时](src/js/timing.zh.js) 计算。源码入口 [index.html](src/index.html) 已接入六场。[校对与自查](review/NOTES.md)记载轮次、声音选择和待审范围。正式片和封面尚未制作。
+先看[本轮校对与复盘](review/NOTES.md)，再看[事实表](research/FACTS.md)第一组句号。中文稿由 [script.js](src/js/script.js) 管理，[逐句时长](src/js/timing.zh.js)由配音工具生成。入口 [index.html](src/index.html) 包含六场。R8 的素材探索与文稿可在 `f5bfe2f5` 追溯。公共经验见 [F01](../../../docs/lessons.md#f01-一个核心问题贯穿全片) 与反馈 P131、P132。
 
 ## 复现
 
-本片的三张画面素材由 [机场场景](tools/aircraft/model.cpp) 和[机坪](tools/aircraft/apron.hpp)合成。重建时在本片目录执行 `node tools/aircraft/build.cjs`，再按[事实表](research/FACTS.md)重放实验。投影变化会改变翼尖坐标，先复查生成的 `out/aircraft/path.json` 与 [wing.json](research/lab/wing.json) 再同步。只有重做初审候选时才运行下面的试听和关键帧命令，Python 使用仓库环境。试听脚本只读取 b1–b3，依赖本机 MiniMax 配置。
-
-```sh
-node ../../../kit/tools/script-review.js . export
-python tools/samples.py
-python tools/music.py
-node tools/frames.cjs --motion
-node tools/audition.cjs
-node tools/verify.cjs
-node ../../../kit/tools/look.js . 58 62 69 --brief
-node ../../../kit/tools/overlap.js . --from 53 --to 72 --step 0.25 --workers 1
-```
+本片的三张画面素材由 [机场场景](tools/aircraft/model.cpp) 和[机坪](tools/aircraft/apron.hpp)合成。重建时在本片目录执行 `node tools/aircraft/build.cjs`，再按[事实表](research/FACTS.md)重放实验。投影变化会改变翼尖坐标，先复查生成的 `out/aircraft/path.json` 与 [wing.json](research/lab/wing.json) 再同步。生成网页实测数据后先运行 `node tools/verify.cjs --numbers`，复核撤销的位置与状态、两次移动计数、机翼起点、缩放和片尾时间。初审的音色、配乐及 A、B 选样工具仅在需重新选样时使用。
 
 制作有声预览时，先核对人工确认。重做时使用新轮次，不覆盖已交审文件。引擎由工具启动并载入字体、GSAP 和项目数据。预览使用 Chromium Headless Shell，通过本机 CHROME 指定，仅影响本次命令。
 
@@ -113,9 +115,9 @@ node ../../../kit/tools/stats.js .
 node ../../../kit/tools/check.js .
 node ../../../kit/tools/overlap.js . --step 0.25 --workers 1
 node ../../../kit/tools/readable.js . --step 0.1
-node ../../../kit/tools/preview.js . --mix --lang zh --scale 0.6666666666666666 --fps 15 --crf 16 --workers 2 --threads 2 --round r9
-node tools/check-plates.cjs r9
-node ../../../kit/tests/screening.js . --lang zh --round r9
+node ../../../kit/tools/preview.js . --mix --lang zh --scale 0.6666666666666666 --fps 30 --crf 16 --workers 3 --threads 2 --round r11
+node tools/check-plates.cjs r11
+node ../../../kit/tests/screening.js . --lang zh --round r11
 ```
 
 本片可编辑源码随项目以 GPL-3.0-or-later 提供。音视频生成物留在本机。尚未进入正式交付或发布阶段。
