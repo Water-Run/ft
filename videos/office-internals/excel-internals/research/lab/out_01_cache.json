@@ -1,0 +1,171 @@
+{
+  "sha256": "3272eed2e975e7977c5712a7ce54b3b1fc3e6815c32227d0fb8c7f0ac2e4bf29",
+  "original": {
+    "file": "报名.xlsx",
+    "table": [
+      "蓝厅",
+      "合计"
+    ],
+    "cells": {
+      "A1": {
+        "type": "s",
+        "f": null,
+        "v": "0"
+      },
+      "B1": {
+        "type": null,
+        "f": null,
+        "v": "12"
+      },
+      "A2": {
+        "type": "s",
+        "f": null,
+        "v": "0"
+      },
+      "B2": {
+        "type": null,
+        "f": null,
+        "v": "18"
+      },
+      "A3": {
+        "type": "s",
+        "f": null,
+        "v": "1"
+      },
+      "B3": {
+        "type": null,
+        "f": "SUM(B1:B2)",
+        "v": "30"
+      }
+    },
+    "formula": "=SUM(B1:B2)",
+    "rows": [
+      [
+        "蓝厅",
+        12
+      ],
+      [
+        "蓝厅",
+        18
+      ],
+      [
+        "合计",
+        30
+      ]
+    ],
+    "cached": 30,
+    "total": 30
+  },
+  "edited": {
+    "file": "补报.xlsx",
+    "table": [
+      "蓝厅",
+      "合计"
+    ],
+    "cells": {
+      "A1": {
+        "type": "s",
+        "f": null,
+        "v": "0"
+      },
+      "B1": {
+        "type": null,
+        "f": null,
+        "v": "12"
+      },
+      "A2": {
+        "type": "s",
+        "f": null,
+        "v": "0"
+      },
+      "B2": {
+        "type": null,
+        "f": null,
+        "v": "19"
+      },
+      "A3": {
+        "type": "s",
+        "f": null,
+        "v": "1"
+      },
+      "B3": {
+        "type": null,
+        "f": "SUM(B1:B2)",
+        "v": "30"
+      }
+    },
+    "formula": "=SUM(B1:B2)",
+    "rows": [
+      [
+        "蓝厅",
+        12
+      ],
+      [
+        "蓝厅",
+        19
+      ],
+      [
+        "合计",
+        30
+      ]
+    ],
+    "cached": 30,
+    "total": 31
+  },
+  "zero": {
+    "file": "零人.xlsx",
+    "table": [
+      "蓝厅",
+      "合计"
+    ],
+    "cells": {
+      "A1": {
+        "type": "s",
+        "f": null,
+        "v": "0"
+      },
+      "B1": {
+        "type": null,
+        "f": null,
+        "v": "0"
+      },
+      "A2": {
+        "type": "s",
+        "f": null,
+        "v": "0"
+      },
+      "B2": {
+        "type": null,
+        "f": null,
+        "v": "18"
+      },
+      "A3": {
+        "type": "s",
+        "f": null,
+        "v": "1"
+      },
+      "B3": {
+        "type": null,
+        "f": "SUM(B1:B2)",
+        "v": "30"
+      }
+    },
+    "formula": "=SUM(B1:B2)",
+    "rows": [
+      [
+        "蓝厅",
+        0
+      ],
+      [
+        "蓝厅",
+        18
+      ],
+      [
+        "合计",
+        30
+      ]
+    ],
+    "cached": 30,
+    "total": 18
+  }
+}

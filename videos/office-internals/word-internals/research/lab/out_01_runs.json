@@ -1,0 +1,80 @@
+{
+  "before": {
+    "name": "通知.docx",
+    "paragraph": "蓝厅共31人。",
+    "raw_match": false,
+    "style": "Notice",
+    "color": "185ABD",
+    "runs": [
+      {
+        "text": "蓝厅共",
+        "bold": false,
+        "direct": null
+      },
+      {
+        "text": "31",
+        "bold": true,
+        "direct": null
+      },
+      {
+        "text": "人。",
+        "bold": false,
+        "direct": null
+      }
+    ],
+    "document_sha256": "709ba88d3f93447ec4e2c9887451172ddb8e649a103f9e56f83d6fb4f9c3fb85",
+    "styles_sha256": "a4eaa07d1de213beed800baf72faa43c4292dd4ed16a750b2ea7930e61cf790d"
+  },
+  "changed": {
+    "name": "换色.docx",
+    "paragraph": "蓝厅共31人。",
+    "raw_match": false,
+    "style": "Notice",
+    "color": "107C41",
+    "runs": [
+      {
+        "text": "蓝厅共",
+        "bold": false,
+        "direct": null
+      },
+      {
+        "text": "31",
+        "bold": true,
+        "direct": null
+      },
+      {
+        "text": "人。",
+        "bold": false,
+        "direct": null
+      }
+    ],
+    "document_sha256": "709ba88d3f93447ec4e2c9887451172ddb8e649a103f9e56f83d6fb4f9c3fb85",
+    "styles_sha256": "36360a53541838f5de2460f850527e043dd51cf6f4e5bf36f455083331881088"
+  },
+  "direct": {
+    "name": "锁色.docx",
+    "paragraph": "蓝厅共31人。",
+    "raw_match": false,
+    "style": "Notice",
+    "color": "107C41",
+    "runs": [
+      {
+        "text": "蓝厅共",
+        "bold": false,
+        "direct": null
+      },
+      {
+        "text": "31",
+        "bold": true,
+        "direct": "185ABD"
+      },
+      {
+        "text": "人。",
+        "bold": false,
+        "direct": null
+      }
+    ],
+    "document_sha256": "1a1859d5dfafac0ba54c5d2563d7ff01489a0416a2e823ad2bb26f16289c1297",
+    "styles_sha256": "36360a53541838f5de2460f850527e043dd51cf6f4e5bf36f455083331881088"
+  }
+}

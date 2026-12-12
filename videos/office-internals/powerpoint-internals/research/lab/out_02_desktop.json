@@ -1,0 +1,50 @@
+{
+  "version": "16.0",
+  "results": [
+    {
+      "name": "汇报.pptx",
+      "pages": [
+        {
+          "title": "蓝厅共31人。",
+          "cm": 1.0,
+          "ruleCm": 9.0
+        },
+        {
+          "title": "读书会安排",
+          "cm": 1.0,
+          "ruleCm": 9.0
+        }
+      ]
+    },
+    {
+      "name": "改母版.pptx",
+      "pages": [
+        {
+          "title": "蓝厅共31人。",
+          "cm": 4.0,
+          "ruleCm": 9.0
+        },
+        {
+          "title": "读书会安排",
+          "cm": 1.0,
+          "ruleCm": 9.0
+        }
+      ]
+    },
+    {
+      "name": "改版式.pptx",
+      "pages": [
+        {
+          "title": "蓝厅共31人。",
+          "cm": 2.0,
+          "ruleCm": 9.0
+        },
+        {
+          "title": "读书会安排",
+          "cm": 1.0,
+          "ruleCm": 9.0
+        }
+      ]
+    }
+  ]
+}

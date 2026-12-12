@@ -1,0 +1,182 @@
+{
+  "before": {
+    "file": "汇报.pptx",
+    "edges": [
+      "../slideLayouts/slideLayout6.xml",
+      "../slideLayouts/slideLayout6.xml",
+      "../slideMasters/slideMaster1.xml"
+    ],
+    "layers": [
+      {
+        "type": "title",
+        "idx": null,
+        "y": null
+      },
+      {
+        "type": "title",
+        "idx": null,
+        "y": 360000
+      },
+      {
+        "type": "title",
+        "idx": null,
+        "y": null
+      },
+      {
+        "type": "title",
+        "idx": null,
+        "y": 360000
+      }
+    ],
+    "size": [
+      32.0,
+      18.0
+    ],
+    "text": [
+      "蓝厅共31人。",
+      "读书会安排"
+    ],
+    "top": [
+      1.0,
+      1.0
+    ],
+    "geometry": {
+      "x": 2.0,
+      "width": 28.0,
+      "height": 3.0,
+      "barWidth": 8.0,
+      "barHeight": 0.25
+    },
+    "rectangle": "rect",
+    "rule": [
+      9.0,
+      9.0
+    ],
+    "sha256": {
+      "ppt/slides/slide1.xml": "d10b84c1b72469442589275c232d5cdf086ae14630177e30c8206cd44c09d89f",
+      "ppt/slides/slide2.xml": "0537ce5916ea8d49a74fb7281f057ce87db41beff93d56173c157d8cd1aa2d52",
+      "ppt/slideLayouts/slideLayout6.xml": "18e5b26c6f7c30dabe0b294faf38b2d2ef60ae778fbba9c3fe71f6560143a402",
+      "ppt/slideMasters/slideMaster1.xml": "56b80c438e3e83fd82f04f60b495c2ab995459aa7ee185c342e4166945fed9ca"
+    }
+  },
+  "master": {
+    "file": "改母版.pptx",
+    "edges": [
+      "../slideLayouts/slideLayout6.xml",
+      "../slideLayouts/slideLayout6.xml",
+      "../slideMasters/slideMaster1.xml"
+    ],
+    "layers": [
+      {
+        "type": "title",
+        "idx": null,
+        "y": null
+      },
+      {
+        "type": "title",
+        "idx": null,
+        "y": 360000
+      },
+      {
+        "type": "title",
+        "idx": null,
+        "y": null
+      },
+      {
+        "type": "title",
+        "idx": null,
+        "y": 1440000
+      }
+    ],
+    "size": [
+      32.0,
+      18.0
+    ],
+    "text": [
+      "蓝厅共31人。",
+      "读书会安排"
+    ],
+    "top": [
+      4.0,
+      1.0
+    ],
+    "geometry": {
+      "x": 2.0,
+      "width": 28.0,
+      "height": 3.0,
+      "barWidth": 8.0,
+      "barHeight": 0.25
+    },
+    "rectangle": "rect",
+    "rule": [
+      9.0,
+      9.0
+    ],
+    "sha256": {
+      "ppt/slides/slide1.xml": "d10b84c1b72469442589275c232d5cdf086ae14630177e30c8206cd44c09d89f",
+      "ppt/slides/slide2.xml": "0537ce5916ea8d49a74fb7281f057ce87db41beff93d56173c157d8cd1aa2d52",
+      "ppt/slideLayouts/slideLayout6.xml": "18e5b26c6f7c30dabe0b294faf38b2d2ef60ae778fbba9c3fe71f6560143a402",
+      "ppt/slideMasters/slideMaster1.xml": "80165503a8f1e66b3d4167451b58785c87a9b2eb18bb8f13e0838957ba50e99a"
+    }
+  },
+  "layout": {
+    "file": "改版式.pptx",
+    "edges": [
+      "../slideLayouts/slideLayout6.xml",
+      "../slideLayouts/slideLayout6.xml",
+      "../slideMasters/slideMaster1.xml"
+    ],
+    "layers": [
+      {
+        "type": "title",
+        "idx": null,
+        "y": null
+      },
+      {
+        "type": "title",
+        "idx": null,
+        "y": 360000
+      },
+      {
+        "type": "title",
+        "idx": null,
+        "y": 720000
+      },
+      {
+        "type": "title",
+        "idx": null,
+        "y": 1440000
+      }
+    ],
+    "size": [
+      32.0,
+      18.0
+    ],
+    "text": [
+      "蓝厅共31人。",
+      "读书会安排"
+    ],
+    "top": [
+      2.0,
+      1.0
+    ],
+    "geometry": {
+      "x": 2.0,
+      "width": 28.0,
+      "height": 3.0,
+      "barWidth": 8.0,
+      "barHeight": 0.25
+    },
+    "rectangle": "rect",
+    "rule": [
+      9.0,
+      9.0
+    ],
+    "sha256": {
+      "ppt/slides/slide1.xml": "d10b84c1b72469442589275c232d5cdf086ae14630177e30c8206cd44c09d89f",
+      "ppt/slides/slide2.xml": "0537ce5916ea8d49a74fb7281f057ce87db41beff93d56173c157d8cd1aa2d52",
+      "ppt/slideLayouts/slideLayout6.xml": "5b5506ace16c81f39391be70941f644fe61d314d8f3fafa69d55d730f2ea52bb",
+      "ppt/slideMasters/slideMaster1.xml": "80165503a8f1e66b3d4167451b58785c87a9b2eb18bb8f13e0838957ba50e99a"
+    }
+  }
+}

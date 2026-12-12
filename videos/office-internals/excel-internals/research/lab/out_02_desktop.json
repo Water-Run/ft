@@ -1,0 +1,19 @@
+{
+  "version": "16.0",
+  "results": [
+    {
+      "name": "报名.xlsx",
+      "hall": "蓝厅",
+      "b2": 18.0,
+      "formula": "=SUM(B1:B2)",
+      "total": 30.0
+    },
+    {
+      "name": "补报.xlsx",
+      "hall": "蓝厅",
+      "b2": 19.0,
+      "formula": "=SUM(B1:B2)",
+      "total": 31.0
+    }
+  ]
+}

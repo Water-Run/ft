@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Office 底层原理 · 五集联审</title>
+<style>
+@font-face{font-family:Han;src:url(../../../../../assets/fonts/NotoSansSC.ttf);font-weight:100 900}
+@font-face{font-family:Latin;src:url(../../../../../assets/fonts/Inter.ttf);font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#1a2538;font:15px/1.65 Latin,Han,"Microsoft YaHei",sans-serif;--line:#dce1ea;--muted:#566272;--blue:#0a5eae}
+h1,h2,h3,p{margin:0}
+button,select,textarea{font:inherit;color:inherit}
+button,a,select{cursor:pointer}
+button,a{touch-action:manipulation}
+button{border:1px solid var(--line);background:white;border-radius:7px;font-size:14px;padding:7px 15px;font-weight:550}
+button:hover,select:hover{background:#edf3fa}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2584e6;outline-offset:3px}
+.primary{background:var(--blue);border-color:var(--blue);color:white}
+.primary:hover{background:#074d93}
+.top{background:white;border-bottom:1px solid var(--line)}
+.wrap{max-width:1610px;margin:0 auto;padding:0 4vw}
+.row,nav,.head,.actions,.options,.tabs,.track,.choices{display:flex;align-items:center;gap:14px}
+.top .row{height:76px}
+h1{font-size:22px;letter-spacing:-.6px}
+#brand{width:43px;height:43px}
+.push{margin-left:auto}
+.status{font-size:14px;color:var(--muted)}
+.top .status{border-left:1px solid var(--line);padding-left:18px}
+nav{gap:6px;padding:16px 0 0;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{text-align:left;font-size:16px;font-weight:620;padding:12px 15px;background:transparent;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;border:0;border-bottom:3px solid transparent;border-radius:7px 7px 0 0}
+nav button img{width:32px}
+nav button small{display:block;font-weight:500;color:var(--muted);font-size:12px;line-height:1.55;font-variant-numeric:tabular-nums}
+nav button.current{background:white;border-color:var(--accent);color:var(--accent)}
+nav button span:last-child{font-size:13px;color:#536073}
+.head{justify-content:space-between;padding:25px 0 22px 0}
+h2{font-size:clamp(24px,2.1vw,34px);letter-spacing:-.65px;font-weight:690;line-height:1.4}
+.head p{margin-top:5px;color:#586474;font-size:16px}
+.actions{gap:18px}
+a{font-size:14px;color:#115c9f;text-underline-offset:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:#fff;border-radius:12px;border:1px solid var(--line);min-width:0}
+.view{padding:17px}
+.options{justify-content:space-between;margin-bottom:15px;flex-wrap:wrap}
+h3{font-size:18px;font-weight:670}
+.tabs{gap:4px;background:#edf0f4;padding:4px;border-radius:8px}
+.tabs button{padding:5px 12px;line-height:1.45;background:transparent;border:none;border-radius:5px;font-size:14px}
+.tabs button.active{background:white;color:var(--blue);box-shadow:0 1px 3px #0001}
+#screen{display:block;width:100%;position:relative;margin:0;padding:0;border:1px solid #e6eaf1;border-radius:6px;overflow:hidden}
+#screen img{display:block;width:100%;aspect-ratio:16/9}
+#screen span{position:absolute;top:6px;right:6px;width:27px;height:27px;line-height:25px;border-radius:5px;border:1px solid #0001;background:#ffffffee;color:#124c83;font-size:19px}
+#tiles{display:flex;gap:8px;margin:14px 0 10px}
+#tiles button{flex:1;min-width:0;padding:8px 4px;font-size:14px;border-color:#e6eaf1}
+#tiles button.active{border-color:var(--blue);color:var(--blue);background:#eff6ff}
+#frameNote,#opinion,.explain{font-size:14px;color:var(--muted)}
+#frameNote{min-height:46px}
+#frameNote a{margin-left:8px}
+#reader{position:sticky;top:10px;overflow:hidden}
+#reader .options{padding:17px 22px 14px;margin:0}
+#opinion{padding:12px 22px;background:#f0f5fd;color:#2d4867}
+#prose{max-height:clamp(290px,calc(100vh - 357px),800px);overflow:auto;padding:2px 24px 28px;scrollbar-color:#c9ced9 transparent}
+#prose section{padding-top:24px}
+#prose h3{margin-bottom:9px}
+#prose h3 time{font-size:13px;font-weight:540;font-variant-numeric:tabular-nums;color:var(--muted);display:inline-block;margin-right:12px}
+#prose p{font-size:17px;line-height:2.02}
+#prose strong{color:var(--accent);font-weight:680}
+#prose sup{font:500 11px Latin;color:#677489;margin-right:3px}
+#prose .line{cursor:pointer;border-radius:4px}
+#prose .line:hover,#prose .focus{background:#fff0b8}
+#prose.list .line{display:flex;font-size:16px;border-bottom:1px solid #e2e7ef;gap:12px;padding:6px 0;align-items:baseline}
+#prose.list .line sup{min-width:28px;color:var(--blue);font-size:13px}
+#prose footer{margin-top:24px;padding:18px;background:#f3f7fc;border-radius:7px;color:#37506b;font-size:15px}
+.foot{padding:13px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tracks{margin-top:18px;padding:21px}
+.track{padding:11px 0;border-top:1px solid #e5eaf0}
+.track span{min-width:113px;line-height:1.5;font-weight:600;font-size:15px}
+.track small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+audio{height:35px;width:100%;min-width:100px}
+.track button{white-space:nowrap;padding:5px 11px}
+.track button.chosen{color:#fff;background:#0966af}
+.quote{color:#4b5b71;margin:9px 0 14px;line-height:1.8}
+.choices{margin-top:13px;font-size:14px;justify-content:space-between}
+select{border-radius:6px;background:#fff;border:1px solid var(--line);padding:5px 12px;max-width:100%}
+textarea{width:100%;padding:12px 14px;line-height:1.7;border:1px solid #b8c4d3;border-radius:7px;margin-top:13px;background:white;resize:vertical}
+.end{color:#5d6878;padding:26px 0 44px;font-size:13px}
+dialog{border:none;padding:24px 28px;max-width:min(95vw,710px);width:100%;border-radius:13px;color:#15243b}
+dialog::backdrop{background:#0e192ace}
+#zoom{padding:0;border-radius:6px;width:auto;max-width:97vw;max-height:95vh}
+#zoom img{display:block;width:min(97vw,168vh)}
+#zoom button{position:absolute;right:8px;bottom:8px}
+#report h2{font-size:23px}
+#report textarea{font-size:15px}
+@media(max-width:1170px){.wrap{padding:0 2.5vw}.layout{gap:14px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}nav button{font-size:14px;padding:10px;gap:6px}.head .actions{gap:10px}.view{padding:13px}#prose{padding:0 16px 20px}#tiles button{font-size:13px}}
+@media(max-width:940px){nav{overflow-x:auto;grid-template-columns:repeat(5,minmax(138px,1fr))}nav button{display:flex}#screen span{display:none}nav button span:last-child{display:none}.layout{display:flex;flex-direction:column}.left{display:contents}.view,.panel{width:100%}.tracks{order:3;margin-top:0}#reader{position:static}.head{align-items:start;flex-direction:column;gap:8px}#prose{max-height:60vh}.top .status{display:none}.wrap{padding:0 16px}.head{padding:17px 0}.actions{flex-wrap:wrap}}
+@media(max-width:520px){.top .row{height:63px;gap:7px}h1{font-size:18px}#brand{width:32px;height:32px}.head p{font-size:15px}.top button{padding:6px 10px}.options h3{font-size:16px}.tabs button{padding:5px 8px;font-size:13px}#tiles{gap:4px}#tiles button{font-size:12px}.tracks{padding:14px}.track{flex-wrap:wrap;gap:6px}.track audio{order:3;width:100%}.track button{margin-left:auto}.choices{flex-wrap:wrap}#frameNote{min-height:0}#prose p{font-size:16px}}
+#outline{max-width:min(95vw,850px)}
+#stages button{display:flex;text-align:left;align-items:center;width:100%;padding:12px 5px;gap:15px;border:0;border-bottom:1px solid var(--line);border-radius:0}
+#stages img{width:132px;border-radius:4px}
+#stages b,#stages small{display:block}
+#stages b{font-size:16px}
+#stages small{color:var(--muted);font-size:14px;margin-top:4px}
+#stages em{font-style:normal;color:var(--blue);white-space:nowrap}
+#all{margin-top:12px}
+@media(max-width:580px){#stages img{display:none}#stages em{font-size:12px}.top button{font-size:13px;padding:6px}h1{font-size:16px}.top .row{gap:5px}#brand{width:26px}}
+</style>
+<body>
+<div class="top"><div class="wrap row"><img id="brand" alt="Office" src="../../../office-binary-formats/research/_src/Office.svg"><h1>Office 底层原理</h1><span class="status" id="total"></span><button class="push" id="sequence">五集主线</button><button class="primary" id="collect">汇总意见</button></div></div>
+<div class="wrap">
+<nav aria-label="选择分集" id="nav"></nav>
+<div class="head"><div><h2 id="film"></h2><p id="intro"></p></div><div class="actions" id="links"></div></div>
+<div class="layout">
+<div class="left">
+<div class="panel view">
+<div class="options"><h3>画面方向</h3><div class="tabs" id="styles"><button data-style="A">A　追踪来源</button><button data-style="B">B　并排对照</button></div></div>
+<button id="screen" aria-label="放大关键帧"><img id="hero" alt=""><span>⤢</span></button>
+<div id="tiles"></div>
+<div id="frameNote"></div>
+<div class="choices"><label for="pick">本集画面偏好</label><select id="pick"><option value="">待选</option><option>A 追踪来源</option><option>B 并排对照</option><option>A 开场，B 对照</option><option>B 开场，A 追踪</option></select></div>
+</div>
+<div id="sound" class="panel tracks"><h3>旁白试听</h3><p class="quote" id="quote"></p><div id="voices"></div>
+<p class="explain">同一段代表句，均为微软中文语音，原速。</p>
+<h3 style="margin-top:23px">配乐小样</h3><p class="quote">各听约一分钟，比较引子、推进和收束。</p><div id="music"></div><button id="all">用本集选择填入其余空项</button><div id="applied" class="explain" role="status"></div></div>
+</div>
+<div class="panel" id="reader">
+<div class="options"><h3>中文初稿</h3><div class="tabs" id="mode"><button data-mode="flow" class="active">连贯阅读</button><button data-mode="list">逐句校对</button></div></div>
+<div id="opinion"></div>
+<div id="prose" tabindex="0"></div>
+<div class="foot"><span id="version" class="status"></span><a id="export" target="_blank">校对稿与多音字表 ↗</a></div>
+<div style="padding:0 20px 14px"><textarea id="comments" rows="2" placeholder="点选正文带入句号，写下本集意见" aria-label="本集意见"></textarea></div>
+</div></div>
+<p class="end">本地联审 · 时长按文案估算，含静默片尾。意见只在本页汇总，不会提交或确认稿本。应用图标归微软所有。</p>
+</div>
+<dialog id="outline"><div class="row"><h2>从报名表到读书会汇报</h2><button class="push" id="back">关闭</button></div>
+<p class="quote">眼前这一项，究竟是在哪里写下来的？</p><div id="stages"></div></dialog>
+<dialog id="zoom"><img id="large" alt="关键帧大图"><button id="shrink">关闭</button></dialog>
+<dialog id="report"><div class="row"><h2>五集联审意见</h2><button class="push" id="hide">关闭</button></div>
+<p class="quote">可把下方意见复制到会话里。只有明确确认的稿本才会进入正式配音。</p>
+<textarea id="result" rows="14" readonly aria-label="汇总内容"></textarea><div class="row"><span id="msg" class="status"></span><button id="copy" class="primary push">复制意见</button></div></dialog>
+<script>
+const films = /*RECORDS*/, initial = /*INITIAL*/;
+(function live(){
+  const $=id=>document.getElementById(id);
+  const time=x=>`${Math.floor(Math.round(x)/60)}:${String(Math.round(x)%60).padStart(2,'0')}`;
+  const enc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  let current=initial, shot=0, mode='flow';
+  const notes=films.map(()=>({picture:'',voice:'',music:'',text:''}));
+  const path=f=>`../../../${f.slug}/`;
+  const media=f=>path(f)+'out/audition/';
+  $('total').textContent=`五集联审　/　共约 ${time(films.reduce((s,f)=>s+f.duration,0))}`;
+  $('nav').innerHTML=films.map((f,i)=>`<button data-id="${i}"><img src="${path(f)}research/_src/${f.app}.svg" alt="">
+    <span><small>第 ${i+1} 集</small>${i===0?'传统二进制':i===1?'Open XML':f.name}</span><span>${time(f.duration)}</span></button>`).join('');
+  function frame(k) {
+    shot=k;
+    const f=films[current],item=f.frames[k];
+    $('hero').src=media(f)+item.key+'.png';
+    $('large').src=$('hero').src;
+    $('hero').alt=`${f.name} ${item.key} ${item.cue?'图解':'开场'}`;
+    $('tiles').innerHTML=f.frames.map(({key,cue},i)=>`<button class="${i===k?'active':''}" data-k="${i}">${key}　${cue?'图解':'开场'}</button>`).join('');
+    for(const b of $('styles').children)b.classList.toggle('active',b.dataset.style===item.key[0]);
+    $('frameNote').innerHTML=enc(f.design)+(item.cue?`<a id="jump" href="#${item.cue}">定位 ${item.cue}</a>`:'');
+    if(item.cue)$('jump').onclick=e=>{
+      e.preventDefault();
+      const target=$('cue-'+item.cue);
+      target.scrollIntoView({block:'center'});
+      document.querySelectorAll('.focus').forEach(el=>el.classList.remove('focus'));
+      target.classList.add('focus');
+    };
+  }
+  function audioRows(target,items,type) {
+    const rows=items.map((a,i)=>{
+      const name=type==='voice'?a.voice.replace('zh-CN-','').replace('Neural',''):a.name;
+      return `<div class="track"><span>${name}<small>${type==='voice'?'候选 '+(i+1):a.bpm+' BPM'}</small></span>
+        <audio aria-label="${name}" controls preload="metadata" src="${media(films[current])+a.file}"></audio>
+        <button data-value="${name}" aria-label="选用 ${name}"></button></div>`;
+    }).join('');
+    const host=$(target);
+    host.innerHTML=rows;
+    const update=()=>host.querySelectorAll('button').forEach(b=>{
+      const pick=notes[current][type]===b.dataset.value;
+      b.classList.toggle('chosen',pick);
+      b.textContent=pick?'已选':'选择';
+      b.setAttribute('aria-pressed',pick);
+    });
+    host.onclick=e=>{
+      const name=e.target.dataset.value;
+      if(name){notes[current][type]=notes[current][type]===name?'':name;update()}
+    };
+    update();
+  }
+  function openFilm(i) {
+    current=i;
+    $('applied').textContent='';
+    const f=films[i];
+    document.documentElement.style.setProperty('--accent',f.accent);
+    document.querySelectorAll('audio').forEach(a=>a.pause());
+    document.querySelectorAll('#nav button').forEach((b,k)=>{
+      b.classList.toggle('current',k===i);
+      b.setAttribute('aria-pressed',k===i);
+    });
+    $('film').textContent=f.title;
+    $('intro').textContent=f.intro;
+    $('links').innerHTML=`<a href="#sound">试听 ↓</a><a target="_blank" href="${path(f)}research/FACTS.md">实验依据 ↗</a><a target="_blank" href="${path(f)}research/MATERIALS.md">图标来源 ↗</a>`;
+    $('opinion').textContent=f.focus;
+    $('prose').innerHTML=f.chapters.map(ch=>`<section><h3><time>${time(ch.start)}</time>${enc(ch.name)}</h3>
+      <p>${ch.lines.map(c=>`<span title="给 ${c.id} 写意见" class="line" id="cue-${c.id}" data-line="${c.id}"><sup>${c.id}</sup><span>${enc(c.text).replace(/\*([^*]+)\*/g,'<strong>$1</strong>')}</span></span>`).join('')}</p></section>`).join('')+
+      `<footer><strong>${current===films.length-1?'全系列收束':'接到下一集'}</strong>　${enc(f.transition)}</footer>`;
+    $('prose').scrollTop=0;
+    $('version').textContent=`首稿 ${f.hash.slice(0,8)}　·　约 ${time(f.duration)}　·　待确认`;
+    $('export').href=path(f)+'review/'+f.script;
+    $('comments').value=notes[i].text;
+    $('pick').value=notes[i].picture;
+    frame(shot);
+    $('quote').textContent=f.chapters.flatMap(c=>c.lines).filter(l=>f.voices.ids.includes(l.id)).map(l=>l.text.replaceAll('*','')).join('');
+    audioRows('voices',f.voices.samples,'voice');
+    audioRows('music',f.music,'music');
+  }
+  $('nav').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    openFilm(+b.dataset.id);b.scrollIntoView({inline:'nearest',block:'nearest'});
+  };
+  $('styles').onclick=e=>{if(e.target.dataset.style)frame((e.target.dataset.style==='A'?0:2)+shot%2)};
+  $('tiles').onclick=e=>{if(e.target.dataset.k!=null)frame(+e.target.dataset.k)};
+  $('screen').onclick=()=>$('zoom').showModal();
+  $('shrink').onclick=()=>$('zoom').close();
+  $('mode').onclick=e=>{
+    if(!e.target.dataset.mode)return;
+    mode=e.target.dataset.mode;
+    $('prose').className=mode;
+    for(const b of $('mode').children)b.classList.toggle('active',b.dataset.mode===mode);
+  };
+  $('prose').onclick=e=>{
+    const line=e.target.closest('.line');if(!line)return;
+    $('prose').querySelectorAll('.focus').forEach(el=>el.classList.remove('focus'));
+    line.classList.add('focus');
+    const field=$('comments');
+    field.value+=(field.value?'\n':'')+line.dataset.line+'　';
+    notes[current].text=field.value;
+    field.focus();
+  };
+  $('pick').onchange=e=>notes[current].picture=e.target.value;
+  $('comments').oninput=e=>notes[current].text=e.target.value;
+  document.addEventListener('play',e=>{
+    if(e.target.tagName==='AUDIO')document.querySelectorAll('audio').forEach(el=>{if(el!==e.target)el.pause()});
+  },true);
+  $('collect').onclick=()=>{
+    $('result').value=films.map((f,i)=>{
+      const n=notes[i];
+      return `第 ${i+1} 集　${f.name}　${f.hash.slice(0,8)}\n画面 ${n.picture||'待选'}　旁白 ${n.voice||'待选'}　配乐 ${n.music||'待选'}${n.text?'\n'+n.text:''}`;
+    }).join('\n\n');
+    $('msg').textContent='';
+    $('report').showModal();
+  };
+  $('hide').onclick=()=>$('report').close();
+  $('sequence').onclick=()=>{
+    $('stages').innerHTML=films.map((f,i)=>`<button data-i="${i}"><img src="${media(f)}A1.png" alt="">
+      <span><b>${i+1}　${enc(f.intro)}</b><small>${enc(f.transition)}</small></span>
+      <em class="push">${time(f.duration)}</em></button>`).join('');
+    $('outline').showModal();
+  };
+  $('stages').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    $('outline').close();openFilm(+b.dataset.i);
+    $('nav').children[current].scrollIntoView({block:'nearest',inline:'nearest'});
+  };
+  $('back').onclick=()=>$('outline').close();
+  $('all').onclick=()=>{
+    const src=notes[current];let count=0;
+    for(const item of notes) for(const k of ['picture','voice','music']){
+      if(src[k]&&!item[k]){item[k]=src[k];count++}
+    }
+    $('applied').textContent=count?`已填入 ${count} 个空项。已有选择保持不变。`:'没有可填的空项。先选画面、旁白或配乐。';
+  };
+  $('copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText($('result').value);$('msg').textContent='已复制'}
+    catch{$('result').select();$('msg').textContent='已选中，可用 Ctrl+C 复制'}
+  };
+  openFilm(initial);
+  $('nav').scrollLeft=Math.max(0,$('nav').children[current].offsetLeft-$('nav').offsetLeft-14);
+})();
+</script></body></html>

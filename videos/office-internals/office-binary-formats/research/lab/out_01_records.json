@@ -1,0 +1,73 @@
+{
+  "book": "报名.xls",
+  "format": "Excel 97–2003",
+  "biff": 80,
+  "rows": [
+    [
+      "蓝厅",
+      12
+    ],
+    [
+      "蓝厅",
+      18
+    ]
+  ],
+  "streams": [
+    [
+      "Workbook"
+    ]
+  ],
+  "labels": [
+    {
+      "cell": "A1",
+      "offset": 1248,
+      "length": 10,
+      "row": 0,
+      "col": 0,
+      "index": 0,
+      "hex": "FD 00 0A 00 00 00 00 00 11 00 00 00 00 00"
+    },
+    {
+      "cell": "A2",
+      "offset": 1296,
+      "length": 10,
+      "row": 1,
+      "col": 0,
+      "index": 0,
+      "hex": "FD 00 0A 00 01 00 00 00 11 00 00 00 00 00"
+    }
+  ],
+  "sst": {
+    "offset": 923,
+    "count": 2,
+    "distinct": 1,
+    "text": "蓝厅",
+    "hex": "02 00 00 00 01 00 00 00 02 00 01 DD 84 85 53"
+  },
+  "parts": [
+    "[Content_Types].xml",
+    "_rels/.rels",
+    "xl/_rels/workbook.xml.rels",
+    "xl/worksheets/sheet1.xml",
+    "xl/workbook.xml",
+    "xl/sharedStrings.xml",
+    "xl/styles.xml",
+    "xl/theme/theme1.xml",
+    "docProps/core.xml",
+    "docProps/app.xml"
+  ],
+  "files": [
+    {
+      "name": "报名.xls",
+      "zip": false,
+      "signature": "D0 CF 11 E0 A1 B1 1A E1",
+      "sha256": "09e579c3ba803727cd7a9e769a4540c5db1680738c224ff347d80062210adce4"
+    },
+    {
+      "name": "报名.xlsx",
+      "zip": true,
+      "signature": "50 4B 03 04 14 00 00 00",
+      "sha256": "13c325b3cfec81f732b6d21dd997b8f503ebcc38a9f193040fd62cbbf03fc8a5"
+    }
+  ]
+}
