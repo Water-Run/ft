@@ -84,17 +84,17 @@ window.ENGINE = {
     const tF6 = L.cues.f6 ? L.cues.f6.start : 99.9;
     const s5e = L.scenes.find((s) => s.id === 'store')?.end || 44.0;
     const labels = [
-      [0,      'DDR5 · 本机实测',    '内存随机读: 129 ns',    false],
-      [tO4,    'DDR5 · 288 针硅片',  '无机械件 · 纯电直达',    false],
-      [20.25,  '1T1C · 32 ms 刷新',  '存储字符: A (01000001)', false],
-      [tS5,    '断电 · 电荷泄空',     '易失: 数据已清零',       true],
-      [44.0,   '随机存取 · 行列直达', '目标: ROW 04 → A',      false],
-      [tR5,    '行缓存 · ROW BUFFER','整行锁存 → 送往 CPU',    false],
-      [76.25,  '纯电直达 · 就地改写', '128.5 ns vs 112 µs',   false],
-      [tF3,    '64-bit · DDR 双沿',  '实测: 29.19 GB/s',      false],
-      [tF6,    '存储金字塔 · 实测',  'SRAM 1.6 ns · DRAM',   false],
-      [110.25, '1T1C · 纳秒工作台',  'SRAM ← DRAM → SSD',     false],
-      [120.75, '128 秒 · 内存原理',  'GPL-3.0-or-later',      false],
+      [0,      'DDR5 · 本机实测',        '内存随机读: 129 纳秒',    false],
+      [tO4,    '内存条 · 纯电子硅片',    '无机械件 · 通电即达',     false],
+      [20.25,  '怎么存 · 1 开关 + 1 电容', '存储字符: A (01000001)', false],
+      [tS5,    '断电 · 电荷泄空',        '易失性: 数据清零',        true],
+      [43.75,  '怎么读 · 行列直达',      '坐标: 第 4 行 → 字母 A',  false],
+      [tR5,    '行缓存 · 整行暂存区',    '整行上千字节就绪',        false],
+      [75.5,   '为什么快 ① 纯电直达',    '129 纳秒 vs 慢 873 倍',  false],
+      [tF3,    '为什么快 ② 行缓存+DDR',  '实测连续读: 29.19 GB/s', false],
+      [tF6,    '存储层级 · 速度对比',    'SRAM 1.6 纳秒 · DRAM',   false],
+      [110.25, '全片总结 · 三层分工',    'SRAM ← 内存 → 硬盘',     false],
+      [120.75, '128 秒 · 内存原理',      'GPL-3.0-or-later',       false],
     ];
     let lastKey = -1;
     F((t) => {

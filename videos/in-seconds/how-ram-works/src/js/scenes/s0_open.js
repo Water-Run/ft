@@ -34,18 +34,18 @@ scene('open', ({ root, s }) => {
   const cpuCoreBox = svg('rect', { x: 118, y: 310, width: 212, height: 210, fill: C.chip, stroke: C.gold, 'stroke-width': 3 }, rSvg);
   const cpuPulseRing = svg('rect', { x: 132, y: 324, width: 184, height: 182, fill: 'none', stroke: C.gold, 'stroke-width': 2, opacity: 0.4 }, rSvg);
   txt(raceWrap, 'inter gold', 'CPU', 114, 214).style.cssText += ';width:220px;text-align:center;font-size:64px;font-weight:900;';
-  txt(raceWrap, 'mono muted', '读取目标字符', 114, 336).style.cssText += ';width:220px;text-align:center;font-size:25px;font-weight:700;';
+  txt(raceWrap, 'sans muted', '读取目标字符', 114, 336).style.cssText += ';width:220px;text-align:center;font-size:25px;font-weight:700;';
   txt(raceWrap, 'inter gold', 'A', 114, 372).style.cssText += ';width:220px;text-align:center;font-size:112px;font-weight:900;line-height:1;';
   txt(raceWrap, 'mono silk', '01000001', 114, 548).style.cssText += ';width:220px;text-align:center;font-size:30px;font-weight:900;';
-  txt(raceWrap, 'mono muted', 'ASCII 65 · 0x41', 114, 594).style.cssText += ';width:220px;text-align:center;font-size:24px;';
+  txt(raceWrap, 'sans muted', 'ASCII 65 · 8 位', 114, 594).style.cssText += ';width:220px;text-align:center;font-size:24px;';
   const cpuReturnBadge = txt(raceWrap, 'mono gold', '已收到 A!', 114, 710);
   cpuReturnBadge.style.cssText += ';width:220px;text-align:center;font-size:30px;font-weight:900;border:2px solid #E5A93B;padding:8px 0;background:#153B2B;';
 
   // ── 赛道 1（上半部 y=156..492）：CPU ⇄ 实物 DDR5 内存条（极速往返电脉冲 + 873 次实时累加！）──
   svg('rect', { x: 404, y: 156, width: 1432, height: 336, fill: C.deep, stroke: C.gold, 'stroke-width': 2.5 }, rSvg);
-  txt(raceWrap, 'sans gold', '赛道 ① 主内存 · DDR5 内存条', 436, 174).style.cssText += ';font-size:30px;font-weight:900;';
-  const ramLatencyLbl = txt(raceWrap, 'inter gold', '129 ns', 920, 168);
-  ramLatencyLbl.style.cssText += ';font-size:44px;font-weight:900;';
+  txt(raceWrap, 'sans gold', '赛道 ① 主内存（DDR5 内存条）', 436, 174).style.cssText += ';font-size:30px;font-weight:900;';
+  const ramLatencyLbl = txt(raceWrap, 'inter gold', '129 纳秒', 936, 168);
+  ramLatencyLbl.style.cssText += ';font-size:40px;font-weight:900;';
   const ramTripsLbl = txt(raceWrap, 'mono silk', '往返完成：1 次', 1438, 178);
   ramTripsLbl.style.cssText += ';font-size:28px;font-weight:800;';
 
@@ -54,8 +54,8 @@ scene('open', ({ root, s }) => {
   svg('line', { x1: 364, y1: 292, x2: 1218, y2: 292, stroke: C.gold, 'stroke-width': 2 }, rSvg);
   svg('line', { x1: 364, y1: 364, x2: 1218, y2: 364, stroke: C.bdr, 'stroke-width': 6 }, rSvg);
   svg('line', { x1: 364, y1: 364, x2: 1218, y2: 364, stroke: C.gold, 'stroke-width': 2 }, rSvg);
-  txt(raceWrap, 'mono muted', '地址请求 →', 436, 248).style.fontSize = '24px';
-  txt(raceWrap, 'mono gold', '← 秒回字母 A（电信号直达）', 436, 384).style.cssText += ';font-size:24px;font-weight:700;';
+  txt(raceWrap, 'sans muted', '发出请求 →', 436, 248).style.fontSize = '24px';
+  txt(raceWrap, 'sans gold', '← 秒回字母 A（电信号直达）', 436, 384).style.cssText += ';font-size:24px;font-weight:700;';
 
   // 内存赛道上的多组极速往返金色数据包（持续穿梭！）
   const ramReqDots = [0, 1, 2].map(() => svg('rect', { x: 380, y: 280, width: 64, height: 24, fill: C.gold }, rSvg));
@@ -70,25 +70,25 @@ scene('open', ({ root, s }) => {
   const ssdTrackG = h('div', 'abs', raceWrap); px(ssdTrackG, 404, 524, 1432, 340);
   const stSvg = svg('svg', { width: 1432, height: 340, viewBox: '0 0 1432 340' }, ssdTrackG);
   svg('rect', { x: 0, y: 0, width: 1432, height: 340, fill: C.deep, stroke: C.warn, 'stroke-width': 2.5 }, stSvg);
-  txt(ssdTrackG, 'sans silk', '赛道 ② 同机 NVMe 固态硬盘', 32, 18).style.cssText += ';font-size:30px;font-weight:900;';
-  const ssdLatencyLbl = txt(ssdTrackG, 'inter silk', '112,162 ns', 558, 12);
-  ssdLatencyLbl.style.cssText += ';font-size:44px;font-weight:900;';
+  txt(ssdTrackG, 'sans silk', '赛道 ② 固态硬盘（SSD）', 32, 18).style.cssText += ';font-size:30px;font-weight:900;';
+  const ssdLatencyLbl = txt(ssdTrackG, 'inter silk', '112,162 纳秒', 506, 14);
+  ssdLatencyLbl.style.cssText += ';font-size:40px;font-weight:900;';
   const ssdTripsLbl = txt(ssdTrackG, 'mono gold', '慢 873 倍 · 第 1 次读取中', 996, 22);
   ssdTripsLbl.style.cssText += ';font-size:27px;font-weight:800;';
 
   // 慢速 PCIe/NVMe 请求与排队链路
   svg('line', { x1: 0, y1: 140, x2: 816, y2: 140, stroke: C.bdr, 'stroke-width': 6 }, stSvg);
   svg('line', { x1: 0, y1: 212, x2: 816, y2: 212, stroke: C.bdr, 'stroke-width': 6 }, stSvg);
-  txt(ssdTrackG, 'mono muted', '指令队列 → 控制器映射 → 闪存读取 →', 32, 96).style.fontSize = '24px';
-  txt(ssdTrackG, 'mono muted', '← 仍在等待返回（同机 4 KB 无缓冲实测）', 32, 230).style.fontSize = '24px';
+  txt(ssdTrackG, 'sans muted', '主控队列 → 地址映射 → 闪存读取 →', 32, 96).style.fontSize = '24px';
+  txt(ssdTrackG, 'sans muted', '← 仍在等待返回（同机无缓冲实测）', 32, 230).style.fontSize = '24px';
 
   // 缓慢爬行的单个固态硬盘请求包 + 真实 M.2 2280 SSD 外形（M-key 防呆缺口 + 右侧半圆螺丝缺口！）
   const ssdPacket = svg('rect', { x: 14, y: 128, width: 78, height: 24, fill: C.warn }, stSvg);
   const m2 = buildM2Ssd(stSvg, 822, 104, 564, 138);
   const ssdCtrl = m2.ctrl, ssdNand1 = m2.nand1;
-  txt(ssdTrackG, 'mono silk', '主控', 876, 158).style.cssText += ';width:96px;text-align:center;font-size:24px;font-weight:700;';
-  txt(ssdTrackG, 'mono muted', 'NAND 闪存', 1034, 158).style.cssText += ';width:152px;text-align:center;font-size:24px;font-weight:700;';
-  txt(ssdTrackG, 'mono muted', 'NAND 闪存', 1202, 158).style.cssText += ';width:152px;text-align:center;font-size:24px;font-weight:700;';
+  txt(ssdTrackG, 'sans silk', '主控', 876, 158).style.cssText += ';width:96px;text-align:center;font-size:24px;font-weight:700;';
+  txt(ssdTrackG, 'sans muted', '闪存颗粒', 1034, 158).style.cssText += ';width:152px;text-align:center;font-size:24px;font-weight:700;';
+  txt(ssdTrackG, 'sans muted', '闪存颗粒', 1202, 158).style.cssText += ';width:152px;text-align:center;font-size:24px;font-weight:700;';
 
   // 底部 SSD 真实进度条（从 0 缓慢爬到 100%）
   svg('rect', { x: 32, y: 288, width: 1368, height: 24, fill: C.pcb, stroke: C.line, 'stroke-width': 1.5 }, stSvg);
@@ -115,10 +115,10 @@ scene('open', ({ root, s }) => {
   const hLine2 = txt(titleWrap, 'sans silk', '以及它<span class="gold">为什么这么快</span>', 596, 240);
   hLine2.style.cssText += ';font-size:70px;font-weight:900;line-height:1.15;';
   const tTrace = svg('path', { d: 'M 596,356 L 1824,356 L 1824,474 L 960,474 L 960,518', fill: 'none', stroke: C.gold, 'stroke-width': 3.5 }, tSvg);
-  txt(titleWrap, 'mono muted', '实测：129 ns vs 112 µs（873×）', 596, 384).style.fontSize = '27px';
+  txt(titleWrap, 'sans muted', '本机实测：内存 129 纳秒 vs 固态硬盘慢 873 倍', 596, 384).style.fontSize = '27px';
 
   const titleDimm = buildDimmSVG(tSvg, 130, 520, 1, { cutIdx: -1 });
-  txt(titleWrap, 'mono muted', 'DDR5 · 288 针 UDIMM', 130, 856).style.fontSize = '26px';
+  txt(titleWrap, 'sans muted', '内存条实物结构 · 底部 288 根镀金触点（金手指）', 130, 856).style.fontSize = '26px';
 
   const tHero = tOT - 0.04;
   show(titleWrap, tHero, { d: 0.22 });
@@ -139,33 +139,33 @@ scene('open', ({ root, s }) => {
   // 左侧真实 3.5 寸机械硬盘外腔 + 四角螺孔 + 音圈马达(VCM)磁体 + 锥形寻道摆臂
   const hddMech = buildHddChassis(hddSvg, 84, 206, 664, 690, 396, 540, 212);
   const platterG = hddMech.platterG, armG = hddMech.armG;
-  txt(hddWrap, 'mono gold', '7200 RPM 机械硬盘 · 物理腔体示意', 132, 230).style.cssText += ';font-size:25px;font-weight:800;';
-  txt(hddWrap, 'mono muted', '红弧 = 扇区转半圈（180°）到达磁头', 132, 838).style.fontSize = '25px';
+  txt(hddWrap, 'sans gold', '7200 转机械硬盘 · 内部结构', 132, 230).style.cssText += ';font-size:25px;font-weight:800;';
+  txt(hddWrap, 'sans muted', '红弧 = 等盘片转半圈（180°）才能读到', 132, 838).style.fontSize = '25px';
 
   // 右上：实时跳动纳秒秒表 + 动态旋转进度条
   svg('rect', { x: 784, y: 206, width: 1052, height: 320, fill: C.deep, stroke: C.warn, 'stroke-width': 2.5 }, hddSvg);
-  txt(hddWrap, 'sans silk', '每分钟 7200 转 → 转一圈 8.33 ms，等半圈：', 822, 236).style.cssText += ';font-size:32px;font-weight:700;';
-  const hddWatch = txt(hddWrap, 'inter gold', '4,166,667 ns', 822, 304);
-  hddWatch.style.cssText += ';font-size:74px;font-weight:900;';
-  txt(hddWrap, 'mono silk', '（= 4.17 ms，未计磁头寻道）', 1390, 344).style.fontSize = '26px';
+  txt(hddWrap, 'sans silk', '盘片每分钟转 7200 圈，光等它转半圈就要：', 822, 236).style.cssText += ';font-size:32px;font-weight:700;';
+  const hddWatch = txt(hddWrap, 'inter gold', '4,166,667 纳秒', 822, 304);
+  hddWatch.style.cssText += ';font-size:66px;font-weight:900;';
+  txt(hddWrap, 'sans silk', '（约 4.17 毫秒）', 1420, 340).style.fontSize = '28px';
   // 实时等待进度条（伴随盘片转动推进）
   svg('rect', { x: 822, y: 422, width: 974, height: 28, fill: C.pcb, stroke: C.line, 'stroke-width': 1.5 }, hddSvg);
   const hddProgFill = svg('rect', { x: 822, y: 422, width: 0, height: 28, fill: C.warn }, hddSvg);
-  const hddRamRuns = txt(hddWrap, 'mono gold', '等这一半圈的工夫，内存已能读完 32,415 次！', 822, 466);
+  const hddRamRuns = txt(hddWrap, 'sans gold', '等这一半圈的工夫，内存已能读完 32,415 次！', 822, 466);
   hddRamRuns.style.cssText += ';font-size:27px;font-weight:800;';
 
-  // 右下：三档速度实时脉冲对比轨（3 条活轨道持续飙车，不是静态表格！）
+  // 右下：三档速度实时脉冲对比轨（全部统一用「纳秒」，小白一眼看懂差距！）
   const laneSpecs = [
-    { name: 'DDR5 主内存', val: '129 ns',       col: C.gold, bdr: C.gold, spd: 3.4 },
-    { name: 'NVMe 固态硬盘', val: '112,162 ns', col: C.row,  bdr: C.bdr,  spd: 0.42 },
-    { name: '7200 转机械硬盘', val: '4,166,667 ns', col: C.warn, bdr: C.warn, spd: 0.14 },
+    { name: '主内存（DDR5）', val: '129 纳秒',    col: C.gold, bdr: C.gold, spd: 3.4 },
+    { name: '固态硬盘（SSD）', val: '11.2 万纳秒', col: C.row,  bdr: C.bdr,  spd: 0.42 },
+    { name: '机械硬盘（转半圈）', val: '417 万纳秒', col: C.warn, bdr: C.warn, spd: 0.14 },
   ];
   const hddLanes = [];
   laneSpecs.forEach((r, idx) => {
     const ry = 556 + idx * 116;
     svg('rect', { x: 784, y: ry, width: 1052, height: 96, fill: C.deep, stroke: r.bdr, 'stroke-width': idx === 2 ? 3 : 2 }, hddSvg);
     txt(hddWrap, 'sans silk', r.name, 816, ry + 14).style.cssText += ';font-size:26px;font-weight:800;';
-    txt(hddWrap, 'inter ' + (idx === 0 ? 'gold' : 'silk'), r.val, 1546, ry + 24).style.cssText += ';font-size:34px;font-weight:900;';
+    txt(hddWrap, 'inter ' + (idx === 0 ? 'gold' : 'silk'), r.val, 1534, ry + 24).style.cssText += ';font-size:34px;font-weight:900;';
     svg('rect', { x: 816, y: ry + 56, width: 694, height: 22, fill: C.pcb, stroke: C.line, 'stroke-width': 1 }, hddSvg);
     const runner = svg('rect', { x: 816, y: ry + 56, width: idx === 0 ? 120 : 68, height: 22, fill: r.col }, hddSvg);
     hddLanes.push({ runner, spd: r.spd, w: idx === 0 ? 120 : 68 });
@@ -194,12 +194,12 @@ scene('open', ({ root, s }) => {
   const zoomFrame = svg('rect', { x: 576, y: 378, width: 168, height: 192, fill: 'none', stroke: C.gold, 'stroke-width': 4, opacity: 0 }, dSvg);
   const callLine = svg('path', { d: 'M 660,378 L 660,272 L 742,272', fill: 'none', stroke: C.gold, 'stroke-width': 3 }, dSvg);
   const callDot = svg('circle', { cx: 660, cy: 378, r: 7, fill: C.gold }, dSvg);
-  const callTxt = txt(dimmWrap, 'mono gold', '单颗硅芯片 → 即将放大内部阵列', 760, 254);
+  const callTxt = txt(dimmWrap, 'sans gold', '单颗黑色硅芯片 → 放大看内部！', 760, 254);
   callTxt.style.cssText += ';font-size:28px;font-weight:800;';
 
   svg('rect', { x: 130, y: 716, width: 1660, height: 150, fill: C.deep, stroke: C.bdr, 'stroke-width': 2 }, dSvg);
-  txt(dimmWrap, 'sans silk', '8 颗硅芯片直连金手指：无马达、无磁头', 166, 744).style.cssText += ';font-size:32px;font-weight:800;';
-  txt(dimmWrap, 'mono muted', 'JEDEC DDR5 · 133.35×31.25 mm · 288 针', 166, 806).style.fontSize = '26px';
+  txt(dimmWrap, 'sans silk', '8 颗硅芯片直连金手指：无马达、无转盘', 166, 744).style.cssText += ';font-size:32px;font-weight:800;';
+  txt(dimmWrap, 'sans muted', '标准 DDR5 内存条 · 288 根金手指将电信号直达芯片', 166, 806).style.fontSize = '26px';
 
   show(dimmWrap, tO4 - 0.04, { d: 0.3, y: 12 });
   sfx('blip', tO4 + 0.08, { g: 0.62, p: 0 });
