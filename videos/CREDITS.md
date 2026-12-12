@@ -65,11 +65,11 @@
 | [AMD Go! 恐龙年代的AMD](eras/amd-early/README.md) | 预览迭代 | WaterRun | GPT-6.3-Astra：史料核对、文案、视觉设计、配乐、联审页、动画、混音 | MiniMax speech-2.8-hd：普通话旁白 |
 | [AMD No! 农机年代的AMD](eras/amd-bulldozer-era/README.md) | 预览迭代 | WaterRun | GPT-6.3-Astra：史料核对、文案、视觉设计、配乐、联审页、动画、混音 | MiniMax speech-2.8-hd：普通话旁白 |
 | [AMD Yes! 锐龙年代的AMD](eras/amd-ryzen/README.md) | 预览迭代 | WaterRun | GPT-6.3-Astra：史料核对、文案、视觉设计、配乐、联审页、动画、混音 | MiniMax speech-2.8-hd：普通话旁白 |
-| [回顾：传统 Office 二进制格式](office-internals/office-binary-formats/README.md) | 审稿 | WaterRun | GPT-6.3-Astra：取证、系列编排、文案、关键帧、配乐小样、联审页 | 未登记 |
-| [引入 OpenXML](office-internals/openxml/README.md) | 审稿 | WaterRun | GPT-6.3-Astra：取证、系列编排、文案、关键帧、配乐小样、联审页 | 未登记 |
-| [Excel 的底层是什么样的？](office-internals/excel-internals/README.md) | 审稿 | WaterRun | GPT-6.3-Astra：取证、系列编排、文案、关键帧、配乐小样、联审页 | 未登记 |
-| [Word 的底层是什么样的？](office-internals/word-internals/README.md) | 审稿 | WaterRun | GPT-6.3-Astra：取证、系列编排、文案、关键帧、配乐小样、联审页 | 未登记 |
-| [PowerPoint 的底层是什么样的？](office-internals/powerpoint-internals/README.md) | 审稿 | WaterRun | GPT-6.3-Astra：取证、系列编排、文案、关键帧、配乐小样、联审页 | 未登记 |
+| [回顾：传统 Office 二进制格式](office-internals/office-binary-formats/README.md) | 预览迭代 | WaterRun | GPT-6.3-Astra：取证、文案、视觉设计、场景、配乐、联审 | Microsoft neural TTS：配音 · zh-CN-YunxiNeural |
+| [引入 OpenXML](office-internals/openxml/README.md) | 预览迭代 | WaterRun | GPT-6.3-Astra：取证、文案、视觉设计、场景、配乐、联审 | Microsoft neural TTS：配音 · zh-CN-YunxiNeural |
+| [Excel 的底层是什么样的？](office-internals/excel-internals/README.md) | 预览迭代 | WaterRun | GPT-6.3-Astra：取证、文案、视觉设计、场景、配乐、联审 | Microsoft neural TTS：配音 · zh-CN-YunxiNeural |
+| [Word 的底层是什么样的？](office-internals/word-internals/README.md) | 预览迭代 | WaterRun | GPT-6.3-Astra：取证、文案、视觉设计、场景、配乐、联审 | Microsoft neural TTS：配音 · zh-CN-YunxiNeural |
+| [PowerPoint 的底层是什么样的？](office-internals/powerpoint-internals/README.md) | 预览迭代 | WaterRun | GPT-6.3-Astra：取证、文案、视觉设计、场景、配乐、联审 | Microsoft neural TTS：配音 · zh-CN-YunxiNeural |
 | [Lua源码全解析](source-code/lua-source/README.md) | 预览迭代 | WaterRun | GPT-6.1 Sol：源码测绘、取证<br>Claude Opus 5.5：分集拟定、补充取证、文案、视觉设计、配乐<br>Gemini 4 Neon：文案审读、文案优化、视觉与前端优化、预览迭代<br>MiniMax M4：文案定稿、视觉实现、场景实现、声音、验收<br>GPT-6.3-Astra：画面修复、布局优化、讲解节奏与源码导读、动作音效、预览迭代 | MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Crisp_Girl |
 | [道交法中的路权](standalone/traffic-law-right-of-way/README.md) | 审稿 | WaterRun | Kimi K2.8：第 5–6 稿润色<br>型号未记录（经 Codex 客户端）：取证、立项、第 7 稿<br>Claude Opus 5.5：补充取证、中文文案<br>GPT-6 Astra：提示组织、源稿核对、反馈整合<br>Gemini 4 Argon：第 1–2 轮文案讨论 | 未登记 |
 | [怎么打手枪？](standalone/pistol-shooting/README.md) | 取证 | WaterRun | 未登记 | 未登记 |
