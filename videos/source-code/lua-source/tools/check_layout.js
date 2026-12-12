@@ -18,6 +18,35 @@ async function check(page) {
     for (const map of maps) {
       check(map.querySelectorAll(':scope > g').length === files.length, '地图上的文件块数有误');
     }
+    // 防止开场重新变成长代码滚动，或只留下文件名，让观众自己猜代码的用途。
+    check(!document.querySelector('#sc-open .code'), '开场应先交代四行结果');
+    const sections = [...document.querySelectorAll('[data-read]')];
+    for (const sc of L.scenes.filter((s) => s.chap)) {
+      const root = document.getElementById('sc-' + sc.id);
+      check(root.querySelector('[data-read]'), sc.id + ' 缺少导读');
+    }
+    for (const section of sections) {
+      const cue = section.dataset.read;
+      const guide = section.querySelector('.lesson-note');
+      check(guide && guide.textContent.trim(), cue + ' 没有中文解释');
+      const paper = section.querySelector('.read-paper');
+      if (!paper) continue;
+      check(paper.querySelectorAll('.row').length <= 5, cue + ' 摘录超过五行');
+      check(+section.dataset.readEnd - T(cue) >= 8, cue + ' 摘录停留不足八秒');
+    }
+    for (const cue of ['v21','p50','c8','r19','k26','u44','e23','a14','w55']) {
+      window.seek(T(cue) + 1.2);
+      const page = sections.find((s) => T(s.dataset.read) <= T(cue) && T(cue) < +s.dataset.readEnd);
+      const note = page.querySelector('.lesson-note').getBoundingClientRect();
+      const panel = page.querySelector('.read-paper') || document.querySelector('#sc-recap .code');
+      check(note.height && note.bottom < panel.getBoundingClientRect().top, cue + ' 解释应在代码上方');
+    }
+    // 循环的回边和三个运算步骤在同一图层空间定位，不能把第二个 SVG 挤进右栏。
+    for (const cue of ['r10', 'r13']) {
+      window.seek(T(cue) + 0.75);
+      const charts = [...document.querySelectorAll('#sc-vm .drawing > svg')].filter(s => s.getBoundingClientRect().width);
+      check(charts.length === 2 && charts.every(s => s.getBoundingClientRect().right < 1040), cue + ' 解释循环图形越过左栏');
+    }
     for (const [cue, file] of [['p50', 'lparser.h'], ['p58', 'lparser.c'], ['p70', 'lcode.c'], ['a27', 'loadlib.c']]) {
       window.seek(T(cue) + 0.5);
       check(document.querySelector('.hud-file').textContent === file, cue + ' 当前文件错误');
@@ -88,5 +117,5 @@ async function check(page) {
       assert.deepEqual(logs, []);
     } finally { await browser.close(); }
   } finally { server.close(); }
-  console.log('地图、当前文件、四行回显、源码滚动、重散列与片尾署名检查通过');
+  console.log('导读位置、代码行数与停留、地图、解释循环、回显、源码定位、重散列及片尾检查通过');
 })().catch((e) => { console.error(e); process.exitCode = 1; });

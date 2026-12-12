@@ -1,14 +1,5 @@
-// 本片共用的部件（r4 审美升级版）。颜色与图形的语义写在 src/css/style.css 开头；位置一律用 px() 写死像素，动作只通过引擎的登记函数。
-// 版面约定：左上角（y < 150）是常驻的标志与章节，右上角（x > 1560, y < 170）是 3D 源码小地图，底部 y ≥ 968 是字幕条；
-// 内容排在这三块之外。各场景直接给 world 建镜头，多数章节的镜头固定，靠内容变化推进。
-const SAFE = { l: 120, r: 1800, t: 170, b: 950 };
-const NAVY = '#000080', NAVY_TOP = '#3B3BA0', NAVY_SIDE = '#000058';
-const INK = '#000000', RED = '#FF0000', RULE = '#CCCCCC', ORBIT = '#808080', DIM = '#5A5A5A', PAGE = '#FFFFFF', SHEET = '#F6F7FC', HL = '#D0D0FF';
-// 压淡的稳态不透明度，全片统一：压淡后的字仍须 ≥4.5:1 —— navy 压白 7.47:1、ink 压白 8.86:1、白字压深蓝 7.47:1；
-// 次要文字与词法着色由下面的 dimPass() 逐帧反算，使压淡后的合成对比度始终 ≥4.5:1。
-const DIMT = 0.71;
-// 高亮条的闸门：宿主（自己与祖先）的累计不透明度达到这个值才亮条 —— 被压淡的元素不亮条。
-const BARGATE = 0.99;
+// Lua 画面共用的图形、文字和词法着色。讲解的时间线见 reading.js。
+const NAVY = '#000080', PAGE = '#FFFFFF';
 
 // 文字：txt(父, x, y, html, 类名)
 const txt = (parent, x, y, html, cls = '') => { const e = h('div', 'abs ' + cls, parent, html); px(e, x, y); return e; };
@@ -20,15 +11,6 @@ function mark(parent, size = 36, color = NAVY) {
   svg('path', { d: 'M11.5 11.5 L28.5 28.5 M28.5 11.5 L11.5 28.5', stroke: PAGE, 'stroke-width': 3, fill: 'none' }, s);
   return s;
 }
-// 小节标题：菱形标记 + 蓝色常规字重的标题。h2(父, x, y, 文字, { size })
-function h2(parent, x, y, text, o = {}) {
-  const e = h('div', 'abs h2', parent); px(e, x, y);
-  const size = o.size || 56;
-  e.style.fontSize = size + 'px';
-  mark(e, Math.round(size * 0.62));
-  h('span', '', e, text);
-  return e;
-}
 
 // ── 斜二测 3D 建筑体块工具（纯平涂 SVG 多边形，零阴影零渐变，与 cover.html / fusion.html 同源） ──
 // 正面是不变形矩形 (x, y, w, h)，顶面与右侧面沿 30° 右上方收进，深度 d（默认 14px）。
@@ -39,11 +21,6 @@ const OBOX_THEMES = {
   sheet:  { front: '#F6F7FC', top: '#FFFFFF', side: '#DCDFE8', stroke: '#000080', text: '#000080' },
   soft:   { front: '#F6F7FC', top: '#FFFFFF', side: '#E2E4EE', stroke: '#CCCCCC', text: '#5A5A5A' },
   ink:    { front: '#18181F', top: '#42424E', side: '#000000', stroke: '#000000', text: '#FFFFFF' },
-  hollow: { front: 'none',    top: 'none',    side: 'none',    stroke: '#BBBBBB', text: '#5A5A5A', dash: '5 4' },
-  cobalt: { front: '#1B3B8C', top: '#4662AD', side: '#11265C', stroke: '#000080', text: '#FFFFFF' },
-  slate:  { front: '#5C6BC0', top: '#8390D4', side: '#3F4B8E', stroke: '#000080', text: '#FFFFFF' },
-  periw:  { front: '#909AE0', top: '#B4BCEE', side: '#6A74BA', stroke: '#000080', text: '#000080' },
-  red:    { front: '#FF0000', top: '#FF5A5A', side: '#B30000', stroke: '#B30000', text: '#FFFFFF' },
 };
 function oboxFaces(x, y, w, h, d = 14) {
   const dx = +(d * 0.866).toFixed(2), dy = +(d * 0.5).toFixed(2);
@@ -93,127 +70,6 @@ function slab3d(parent, o) {
     v.style.color = t.text;
   };
   return { el: wrap, v, box: bx, setTheme };
-}
-
-// ── 读入线与高亮 ──
-function pgOf(b) {
-  let pg = b._pg;
-  if (!pg || pg.parentNode !== b) { pg = h('i', 'pg', b); b._pg = pg; }
-  return pg;
-}
-function pgLine(b, t, a, c) {
-  const pg = pgOf(b);
-  const p = c === Infinity ? 1 - Math.exp(-(t - a) / 6) : Math.max(0, Math.min(1, (t - a) / Math.max(0.2, c - a)));
-  const tr = 'scaleX(' + p.toFixed(4) + ')';
-  if (pg.style.transform !== tr) pg.style.transform = tr;
-}
-function pgOff(b) {
-  const pg = b && b._pg;
-  if (pg && pg.style.transform !== 'scaleX(0.0000)') pg.style.transform = 'scaleX(0.0000)';
-}
-// 高亮：给元素垫一层高亮底（非代码用深蓝反白，.code .row 用 lua.org 淡紫 + 10px 深蓝左轨 + 深蓝反白行号徽标）。
-function hl(el, t0, t1 = Infinity) {
-  if (!el._bar) { el._bar = h('i', 'bar', el); el.insertBefore(el._bar, el.firstChild); }
-  const w = el._barw || (el._barw = []);
-  w.push([t0, t1]);
-  if (w.length === 1) {
-    const b = el._bar;
-    const round = el.classList.contains('disc');
-    if (!round) pgOf(b);
-    F((t) => {
-      let on = false, a = 0, c = 0;
-      for (const [x, y] of w) if (t >= x && t < y) { on = true; a = x; c = y; break; }
-      if (on && effOp(el) < BARGATE) on = false;
-      if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
-      const ov = on ? '1' : '0';
-      if (b.style.opacity !== ov) b.style.opacity = ov;
-      if (on && !round) pgLine(b, t, a, c); else pgOff(b);
-    });
-  }
-  return el;
-}
-// 累计不透明度（自己与祖先相乘）：宿主还没显实时不能亮带。
-function effOp(el) {
-  let o = 1;
-  for (let n = el; n && n.id !== 'stage'; n = n.parentElement) {
-    const v = parseFloat(n.style.opacity);
-    if (!isNaN(v)) o *= v;
-  }
-  return o;
-}
-// 与 hl() 配套：自己画高亮条的场合（条不在 hl() 里）也要给文字所在的元素加 .hlon。
-function bandOn(el, t0, t1 = Infinity) {
-  const w = el._hlw || (el._hlw = []);
-  w.push([t0, t1]);
-  if (w.length === 1) F((t) => {
-    let on = w.some(([a, b]) => t >= a && t < b);
-    if (on && effOp(el) < BARGATE) on = false;
-    if (on !== el._hlon) { el._hlon = on; el.classList.toggle('hlon', on); }
-  });
-  return el;
-}
-// 退淡 / 恢复：dim(元素, 起, 止, 透明度)。同一元素不要再叠别的透明度补间。
-function dim(el, t0, t1 = Infinity, a = DIMT) {
-  fromTo(el, t0, { opacity: 1 }, { opacity: a, duration: 0.4, ease: 'power1.out' });
-  if (t1 !== Infinity) to(el, t1, { opacity: 1, duration: 0.4, ease: 'power1.in' });
-  return el;
-}
-
-// ── 灰字与词法着色对比度补偿（帧函数，由 config.js 的 after() 登记）──
-const DIMREC = new WeakMap();
-const DIMSET = new Set();
-function dimPass() {
-  const stage = document.getElementById('stage');
-  if (!stage) return;
-  const num = (s) => { const m = (s || '').match(/[\d.]+/g); return m ? m.map(Number) : null; };
-  const hasText = (el) => { for (const n of el.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()) return true; return false; };
-  const barLit = (el) => {
-    for (const p of [el, el.parentElement]) {
-      if (!p) continue;
-      for (const c of p.children) if (c.classList && c.classList.contains('bar') && parseFloat(getComputedStyle(c).opacity) > 0.5) return true;
-    }
-    return false;
-  };
-  for (const el of DIMSET) {
-    const rec = DIMREC.get(el);
-    if (!rec) continue;
-    if (el.style.color !== rec.mine || el.style.getPropertyPriority('color') !== '') { DIMREC.delete(el); continue; }
-    if (rec.inline) el.style.color = rec.inline; else el.style.removeProperty('color');
-  }
-  DIMSET.clear();
-  const walk = (el, A, inn, fin) => {
-    if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
-    const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') return;
-    const a = A * parseFloat(cs.opacity);
-    const m = num(cs.backgroundColor);
-    let in2 = inn;
-    if (m && m.length >= 3) {
-      const al = m.length > 3 ? m[3] : 1;
-      if (al > 0) in2 = al >= 1 ? [m[0], m[1], m[2]] : [0, 1, 2].map((i) => m[i] * al + inn[i] * (1 - al));
-    }
-    const fin2 = in2 === inn ? fin : [0, 1, 2].map((i) => fin[i] + (in2[i] - inn[i]) * a);
-    if (a > 0.02 && a < 0.995 && hasText(el) && !barLit(el) && fin2[0] >= 200 && fin2[1] >= 200 && fin2[2] >= 200
-      && el.style.getPropertyPriority('color') !== 'important') {
-      const c = num(getComputedStyle(el).color);
-      if (c && c.length === 3) {
-        const lv = (c[0] + c[1] + c[2]) / 3;
-        const gray = Math.abs(c[0] - c[1]) <= 12 && Math.abs(c[1] - c[2]) <= 18;
-        const tok = el.classList.contains('st') || el.classList.contains('cm') || el.classList.contains('num') || el.classList.contains('ty');
-        if ((gray || tok) && lv >= 35 && lv <= 200) {
-          const t = [0, 1, 2].map((i) => Math.round(Math.min(255, Math.max(0, in2[i] + (c[i] - fin2[i]) / a))));
-          if (Math.abs(t[0] - c[0]) + Math.abs(t[1] - c[1]) + Math.abs(t[2] - c[2]) > 3) {
-            const inline = el.style.color;
-            el.style.color = 'rgb(' + t.join(',') + ')';
-            DIMREC.set(el, { inline, mine: el.style.color });
-            DIMSET.add(el);
-          }
-        }
-      }
-    }
-    for (const ch of el.children) walk(ch, a, in2, fin2);
-  };
-  walk(stage, 1, [255, 255, 255], [255, 255, 255]);
 }
 
 // ── 代码块与高对比度词法着色（Lua + C） ──
@@ -277,122 +133,5 @@ function codeText(text, kind) {
   }
   return out;
 }
-function code(parent, o) {
-  const el = h('div', 'abs code ' + (o.kind === 'c' ? 'cside' : 'lua'), parent);
-  px(el, o.x, o.y, o.w);
-  if (o.size) el.style.fontSize = o.size + 'px';
-  const rows = (o.lines || []).map(([no, text]) => {
-    const r = h('div', 'row', el);
-    if (o.ln !== false) h('span', 'ln', r, no == null ? '' : String(no));
-    h('span', 'tx', r, text === '' ? '&nbsp;' : codeText(text, o.kind));
-    return r;
-  });
-  return { el, rows };
-}
 
-// 终端：不画窗框。term(父, { x, y, w, size })
-function term(parent, o) {
-  const el = h('div', 'abs term', parent); px(el, o.x, o.y, o.w);
-  if (o.size) el.style.fontSize = o.size + 'px';
-  return {
-    el,
-    cmd(text, t, opt = {}) {
-      const r = h('div', 'cmd', el); h('span', 'pr', r, '$ ');
-      const c = h('span', '', r);
-      const end = typeText(c, esc(text), t, opt.cps || 24, { cursorUntil: opt.cursorUntil, sfxGain: opt.sfxGain });
-      return { row: r, end };
-    },
-    out(text, t, cls = '') {
-      const r = h('div', 'out ' + cls, el);
-      h('span', 'v', r, esc(text).replace(/\t/g, '    '));
-      appear(r, t);
-      return r;
-    },
-  };
-}
-
-// 值格：一个 TValue 的位置。cell(父, { x, y, w, h, text, cls })；cls: 'empty' | 'c' | 'solid'
-function cell(parent, o) {
-  const e = h('div', 'abs cell ' + (o.cls || ''), parent); px(e, o.x, o.y, o.w || 96, o.h || 64);
-  h('span', 'v', e, o.text != null ? esc(o.text) : '');
-  return e;
-}
-// 堆对象：圆盘。disc(父, { x, y, d, text, cls })；cls: 'c' | 'hollow'
-function disc(parent, o) {
-  const e = h('div', 'abs disc ' + (o.cls || ''), parent); px(e, o.x, o.y, o.d || 96, o.d || 96);
-  h('span', 'v', e, o.text != null ? o.text : '');
-  return e;
-}
-// 一排（或一列）值格，带编号。slots(父, { x, y, n, w, h, gap, dir: 'h'|'v', texts, from, idx, cls })
-function slots(parent, o) {
-  const wrap = h('div', 'abs', parent); px(wrap, o.x, o.y);
-  const w = o.w || 96, hh = o.h || 64, gap = o.gap != null ? o.gap : 8, v = o.dir === 'v';
-  const cells = [], idxs = [];
-  for (let i = 0; i < o.n; i++) {
-    const cx = v ? 0 : i * (w + gap), cy = v ? i * (hh + gap) : 0;
-    cells.push(cell(wrap, { x: cx, y: cy, w, h: hh, text: (o.texts || [])[i], cls: o.cls }));
-    if (o.idx !== false) idxs.push(txt(wrap, v ? -50 : cx, v ? cy + (hh - 34) / 2 : hh + 6, String((o.from || 0) + i), 'slotno'));
-  }
-  return { el: wrap, cells, idxs };
-}
-
-// 一排字节格（内存条），带编号。
-function strip(parent, o) {
-  const wrap = h('div', 'abs', parent); px(wrap, o.x, o.y);
-  const w = o.w || 64, hh = o.h || 64, gap = o.gap != null ? o.gap : 4, cells = [], idxs = [];
-  for (let i = 0; i < o.n; i++) {
-    cells.push(cell(wrap, { x: i * (w + gap), y: 0, w, h: hh, text: (o.texts || [])[i], cls: o.cls }));
-    if (o.idx !== false) idxs.push(txt(wrap, i * (w + gap), hh + 6, String((o.from || 0) + i), 'slotno'));
-  }
-  return { el: wrap, cells, idxs };
-}
-// 位格：bit(父, { x, y, w, h, text, on })；on 为 true 时反白
-function bit(parent, o) {
-  const e = h('div', 'bit' + (o.on ? ' on' : ''), parent); px(e, o.x, o.y, o.w || 72, o.h || 72);
-  h('span', 'v', e, o.text != null ? esc(o.text) : '');
-  return e;
-}
-// 一条横线。
-function rule(parent, x, y, w, o = {}) {
-  const e = h('div', 'rule ' + (o.color || 'ink'), parent); px(e, x, y, w, o.h || 3);
-  return e;
-}
-// 括线：一段横线，两端各垂下一小段，上方（或下方）居中写标签。
-function brk(parent, o) {
-  const wrap = h('div', 'abs', parent); px(wrap, o.x, o.y);
-  const d = o.drop != null ? o.drop : 14, col = { ink: INK, navy: NAVY, rule: RULE, orbit: ORBIT, dim: DIM }[o.color || 'rule'];
-  const s = svg('svg', { width: o.w, height: d, viewBox: `0 0 ${o.w} ${d}`, style: 'display:block;overflow:visible' }, wrap);
-  svg('path', { d: o.below ? `M1,1 L1,${d - 1} L${o.w - 1},${d - 1} L${o.w - 1},1` : `M1,${d - 1} L1,1 L${o.w - 1},1 L${o.w - 1},${d - 1}`, fill: 'none', stroke: col, 'stroke-width': 2 }, s);
-  if (o.text) { const t = h('div', 'brk ' + (o.cls || ''), wrap, esc(o.text)); t.style.width = o.w + 'px'; t.style.left = '0px'; t.style.top = o.below ? d + 8 + 'px' : -42 + 'px'; }
-  return wrap;
-}
-
-// 注解：术语第一次出现时交代它是什么。
-function gloss(parent, o) {
-  const e = h('div', 'abs gloss', parent, '<b>' + esc(o.term) + '</b>' + (o.text ? '：' + esc(o.text) : ''));
-  px(e, o.x, o.y, o.w);
-  e.dataset.gloss = o.term;
-  return e;
-}
-// 带标题的框。
-function frame(parent, o) {
-  const e = h('div', 'abs frame ' + (o.cls || ''), parent); px(e, o.x, o.y, o.w, o.h);
-  if (o.title) h('div', 'cap', e, o.title);
-  return e;
-}
-// 连线 / 指针。
-function wire(ov, a, b, o = {}) {
-  const [x1, y1] = a, [x2, y2] = b;
-  let d;
-  if (o.bend) {
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
-    d = 'M' + x1 + ',' + y1 + ' Q' + (mx - dy / len * o.bend).toFixed(1) + ',' + (my + dx / len * o.bend).toFixed(1) + ' ' + x2 + ',' + y2;
-  } else d = 'M' + x1 + ',' + y1 + ' L' + x2 + ',' + y2;
-  return path(ov, d, o.color || 'navy', { w: o.w || 2.5, arrow: o.arrow !== false, dashed: o.dashed, opacity: o.opacity });
-}
-function wireIn(p, t, d = 0.7) { if (p.getAttribute('marker-end')) arrowIn(p, t, d); else draw(p, t, d); return p; }
-
-// 常用的小动作（都登记在时间线上，画面只由 t 决定）
 const fadeIn = (e, t, o = {}) => show(e, t, { y: 0, d: o.d || 0.5, a: o.a != null ? o.a : 1 });
-const fadeOut = (e, t, o = {}) => hide(e, t, { y: 0, d: o.d || 0.4 });
-const pop = (e, t, o = {}) => { slam(e, t, { from: o.from || 1.25, d: o.d || 0.4 }); sfx(o.sfx || 'pop', t + 0.05, { g: o.g != null ? o.g : 0.7 }); return e; };

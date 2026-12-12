@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "version": "2026-11-23.2",
+  "version": "2026-12-12.1",
   "items": {
     "F01": {
       "rev": 2,
@@ -135,7 +135,7 @@
       "evidence": ""
     },
     "F23": {
-      "rev": 1,
+      "rev": 2,
       "result": "pending",
       "note": "",
       "evidence": ""
@@ -217,6 +217,12 @@
       "result": "pending",
       "note": "",
       "evidence": ""
+    },
+    "F37": {
+      "rev": 1,
+      "result": "pending",
+      "note": "",
+      "evidence": ""
     }
   },
   "history": [
@@ -233,6 +239,16 @@
     {
       "version": "2026-11-10.1",
       "id": "F25",
+      "item": {
+        "rev": 1,
+        "result": "pending",
+        "note": "",
+        "evidence": ""
+      }
+    },
+    {
+      "version": "2026-11-23.2",
+      "id": "F23",
       "item": {
         "rev": 1,
         "result": "pending",

@@ -1,0 +1,59 @@
+/* 一处读源码，一处看状态。所有动作由 seek(t) 写入，不用 CSS 动画。 */
+.lesson { position:absolute; inset:0; color:#13182F; }
+.lesson-title { left:116px; top:146px; font:500 62px/1.24 "Inter","Sans SC"; color:var(--navy); letter-spacing:-.01em; }
+.lesson-note { left:120px; top:264px; width:858px; color:#21243A; font:400 38px/1.52 "Inter","Sans SC"; white-space:normal; text-wrap:balance; }
+.lesson-note b { font-weight:600; color:var(--navy); }
+.read-paper { left:120px; top:420px; width:852px; }
+.read-paper .source-label { color:#515975; font:500 28px/1.3 "Mono","Sans SC"; margin-bottom:14px; }
+.read-paper .code { border:none; border-left:5px solid var(--navy); background:#F4F5FC; color:#111839; line-height:1.55; padding:17px 0; }
+.read-paper .code .row { padding:0 22px 0 26px; }
+.read-paper .code .ln { min-width:0; padding:0; margin:0 24px 0 0; color:#535970; }
+.read-paper .code .tx { position:relative; }
+.read-paper .code .st { color:#0B5050; }
+.read-paper .code .cm { color:#414963; }
+.read-paper .code .num { color:#643383; }
+.read-paper .code .kw { color:#000074; }
+.read-paper .code .row .tint { position:absolute; inset:0; background:#D6DAFF; }
+.read-paper .code .row .tint::before { content:""; position:absolute; inset:0 auto 0 0; width:7px; background:var(--navy); }
+.read-paper .notation { font:500 46px/1.5 "Mono","Sans SC"; color:var(--navy); }
+.read-paper .notation .row { white-space:pre; }
+.drawing { left:120px; top:760px; width:852px; height:162px; }
+.trace { left:1040px; top:252px; width:752px; height:656px; }
+.trace-title { position:absolute; left:44px; top:0; font:500 32px/1.35 "Inter","Sans SC"; color:#555A72; }
+.trace-row { position:absolute; left:44px; width:706px; }
+.trace-row .ink { position:absolute; inset:0; background:#9DAAF1; transform-origin:0 50%; }
+.trace-row .hair { position:absolute; left:0; right:0; top:-2px; height:2px; background:#DBDDEA; }
+.trace-row .arg, .trace-row .val { position:absolute; font:500 38px/1.3 "Inter","Sans SC"; color:#151B33; }
+.trace-row .val { color:var(--navy); }
+.trace-row .literal { font-family:"Mono","Sans SC"; white-space:pre; }
+.trace-row .pin { position:absolute; left:-39px; width:19px; height:19px; background:var(--navy); border-radius:50%; }
+.trace .spine { position:absolute; left:13px; width:3px; background:#C4C9E8; }
+.trace .advance { position:absolute; left:12px; width:5px; background:#565DB1; transform-origin:50% 0; }
+.trace .indicator { position:absolute; left:2px; width:25px; height:25px; border:4px solid white; border-radius:50%; background:var(--navy); }
+.trace-row .flow { color:#222972; font:400 43px/1 "Inter"; }
+.trace.stack .trace-row { border-left:4px solid #6069B4; background:#F5F6FB; }
+.trace.stack .trace-row .hair { background:#B6BEDD; }
+.trace.stack .trace-row .arg { font-family:"Mono","Sans SC"; }
+.trace.trace-lines .arg { color:#303957; }
+.trace.trace-lines .val { font-size:43px; }
+.trace.trace-lines .pin { width:15px; height:15px; left:-37px; }
+.figure-label { font:500 30px/1.25 "Inter","Sans SC"; color:#474F6F; }
+.figure-text { font:500 36px/1.25 "Mono","Sans SC"; color:var(--navy); text-align:center; }
+.lesson .term { color:#0B1450; }
+.lesson .term .out { font:500 34px/1.64 "Mono","Sans SC"; color:#101847; padding-left:15px; }
+.lesson .term .out .v { white-space:pre; }
+#caption span { font-weight:500; }
+.hud-tl { left:116px; top:48px; }
+.hud-map { right:112px; top:26px; }
+.hud-ch .no { color:var(--navy); background:none; border:none; padding:0 2px 0 8px; }
+.hud-file { color:#4F5670; }
+.chapter .sub { font-size:40px; width:730px; color:#3B4361; }
+.open-hero { font:500 87px/1.24 "Inter","Sans SC"; letter-spacing:-1px; color:var(--navy); }
+.open-line { font:400 43px/1.32 "Inter","Sans SC"; color:#22263B; }
+.open-result { position:absolute; left:0; width:1620px; height:122px; border-top:2px solid #D3D7EE; }
+.open-result .out-ink { position:absolute; inset:0; background:#CAD1FF; transform-origin:0 50%; }
+.open-result .out-index { position:absolute; left:22px; top:39px; font:500 34px/1.1 "Mono"; color:#49538F; }
+.open-result .out-name { position:absolute; left:112px; top:30px; font:500 43px/1.3 "Inter","Sans SC"; color:var(--navy); }
+.open-result .out-state { position:absolute; left:400px; top:31px; font:500 41px/1.35 "Mono","Sans SC"; color:#1C2444; }
+.open-result .out { position:absolute; left:928px; right:0; top:31px; }
+.open-result .out .v { position:relative; }

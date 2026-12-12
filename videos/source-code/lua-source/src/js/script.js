@@ -997,7 +997,7 @@ Lua 也总在某个宿主里运行，哪怕那只是命令行程序 lua ~
 那 28 行也一样 ~
 下一次运行，还会打印出同样的四行 |0.85
 !pause 3.0
-`, 2.3, 0.6),
+`, 4.3, 0.6),
 
     { id: 'credits', chap: null, lead: 0.4, tail: 0.6, cues: [['credits', null, { pause: 10, credits: true }]] },
   ];
@@ -1134,9 +1134,22 @@ Lua 也总在某个宿主里运行，哪怕那只是命令行程序 lua ~
   };
   const strip = (s) => s.replace(/\*/g, '');
   const ttsNorm = (s) => { for (const [re, to] of SAY[LANG] || []) s = s.replace(re, to); return s; };
+  // r6 只调句间停顿，保持原有每条语音、发音和词级锚点。
+  // 计数、暂停、返回、捕获各有独立的读屏时间。正文按完整语意组收尾，连读处保持连读。
+  const readingPause = (id, o) => {
+    if (o.pause != null) return o.gap;
+    const open = { o3: 1.25, o4: 1.35, o5: 1.75, o6: 1.65, o7: 1.65, o8: 1.85, o10: 1.85, o13: 1.65 };
+    if (open[id] != null) return open[id];
+    // 少数收束句本身很短。先停在结果上，再换讲解对象。
+    const hold = { p49: 0.85, p68: 1.1, k34: 0.8, t39: 0.85, t51: 0.7,
+      y9: 0.9, y17: 0.75, y41: 0.55, w3: 0.9, w6: 0.9 };
+    if (hold[id]) return +(o.gap + hold[id]).toFixed(2);
+    if (o.cont) return o.gap;
+    return +(o.gap + (o.gap >= 1 ? 0.45 : 0.24)).toFixed(2);
+  };
   const SCRIPT = RAW.map((sc) => ({
     ...sc, chap: sc.chap ? [sc.chap[0], pick(sc.chap[1])] : null,
-    cues: sc.cues.map(([id, cap, o = {}]) => [id, pick(cap), { ...o, tts: pick(o.tts), gap: pick(o.gap) }]),
+    cues: sc.cues.map(([id, cap, o = {}]) => [id, pick(cap), { ...o, tts: pick(o.tts), gap: readingPause(id, o) }]),
   }));
   // 没说完的句子以逗号收尾，合成时语调不落下
   const ttsText = (c) => (c[2] && c[2].tts) || ttsNorm(strip(c[1]) + (LANG === 'zh' ? (c[2] && c[2].cont ? '，' : '。') : ''));

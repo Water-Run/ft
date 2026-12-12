@@ -60,10 +60,6 @@ const archRows = () => [
   { label: '支持工具', kind: 'core', files: ['ldebug.c', 'ldump.c', 'lundump.c', 'lctype.c', 'lopcodes.c'] },
 ];
 
-let OPEN_DOCK = 0;
-let OPEN_UNDOCK = 0;
-let OPEN_MAP = 0;
-
 window.HUD_FILES = [];
 window.hudFile = (t, name) => { window.HUD_FILES.push({ t, name }); };
 
@@ -103,11 +99,9 @@ window.ENGINE = {
       const a = idx === 0 ? -1 : s.start + cut, b = nx ? nx.start + cut : Infinity;
       F((t) => { root.style.display = (t >= a && t < b) ? '' : 'none'; });
     }
-    F(() => dimPass());
   },
   chrome() {
     const rows = archRows();
-    OPEN_DOCK = Tend('o3') + 1.0; OPEN_UNDOCK = T('oT15') + 0.1; OPEN_MAP = T('o12') - 0.3;
     const hud = document.getElementById('hud');
     // 左上：官方标志 + 章号徽标 + 章名 + 当前源文件
     const tl = h('div', 'hud-tl', hud);
@@ -135,9 +129,9 @@ window.ENGINE = {
       const sc = L.scenes.find((x) => t >= x.start && t < x.end) || L.scenes[L.scenes.length - 1];
       let cur = '';
       for (const f of window.HUD_FILES) { if (f.t > t) break; if (f.t >= sc.start) cur = f.name; }
-      const bare = !sc.chap, inOpen = sc.id === 'open';
-      const logoVis = sc.id === 'credits' || (inOpen && (t < OPEN_DOCK || t >= OPEN_UNDOCK)) ? 'hidden' : 'visible';
-      const mapDisp = sc.id === 'credits' || (inOpen && t < OPEN_MAP) ? 'none' : '';
+      const bare = !sc.chap;
+      const logoVis = bare ? 'hidden' : 'visible';
+      const mapDisp = bare ? 'none' : '';
       const key = sc.id + '|' + cur + '|' + logoVis + '|' + mapDisp;
       if (key === lastKey) return;
       lastKey = key;
@@ -209,7 +203,7 @@ window.ENGINE = {
       // 文件名只排一行，给典型文件留出读完的时间。
       const chFiles = CHAP_FILES[s.id] || [];
       const fBox = h('div', 'ch-files', card);
-      h('div', 'ch-files-hd', fBox, `本章重点　${chFiles.length} / ${DATA.totals.c} 个 C 文件`);
+      h('div', 'ch-files-hd', fBox, `重点文件　${chFiles.length} / ${DATA.totals.c}`);
       const fList = h('div', 'ch-files-list', fBox);
       const shown = chFiles.slice(0, 4);
       const pills = shown.map((n) => h('span', 'ch-pill', fList, n));
@@ -247,7 +241,7 @@ window.ENGINE = {
       });
       // 分阶段呈现：卡片入场 → 右侧 3D 源码建筑擦入 → 文件徽标组渐入，杜绝章节卡长停留静止
       wipe(mapWrap, tMap, { dir: 'l', d: 0.5 });
-      wipe(fBox, tLit0, { dir: 'l', d: 0.4 });
+      fadeIn(fBox, tMap, { d: 0.52 });
       pills.forEach((el, k) => {
         const tk = tLit0 + 0.06 * k;
         fadeIn(el, tk, { d: 0.22 });
