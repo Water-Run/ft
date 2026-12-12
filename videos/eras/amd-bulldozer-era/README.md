@@ -2,9 +2,13 @@
 
 ## 状态
 
-2026-12-12　准备方兼制作方。三期联审第二版，第 2 期。[中文第二稿 0988891f](review/script.zh.0988891f092292feb3dcfb88e6c954dccc0a583e66ef1f713835cd7c1a59663a.md) 共 110 句，含静默署名估时 07:19。**待 WaterRun 校对。** 本轮交付通读稿、五张关键帧、开场与片尾短试读、全长器乐试样《八路时钟》和跨期接续。未制作全片旁白和正式场景，未验收。策划指定署名 GPT-6.3-Astra。
+2026-12-12　制作方，前期兼准备方。第 2 期《农机年代》中文有声预览。WaterRun 确认使用[中文第二稿](review/script.zh.0988891f092292feb3dcfb88e6c954dccc0a583e66ef1f713835cd7c1a59663a.md)制作预览。全片 110 句，含片尾静默署名，实测约 07:32。待看片反馈，未登记正式验收或发布。署名 GPT-6.3-Astra。
 
 ## 简报
+
+> 推送 然后开发后两期预览, 每完成一期推送一次, 然后下一期
+>
+> 确认农机和锐龙两期，依次制作推送
 
 策划 2026-12-12 原话
 
@@ -32,11 +36,21 @@
 
 ## 设计与交接
 
-琥珀色线路、履带轮廓、FX 实物与模块分工，落到同一轮多线程成绩。 配乐《八路时钟 · 112 BPM》，沿用 M1 的五度跳进再下行。沿用已选 V1 沉稳男声。第三方照片按原许可，仅本地审片，发布前复核。事实表见 [FACTS](research/FACTS.md)，署名见 [project.json](project.json)。下一步先收校对意见，再确认各期稿本。
+琥珀色线路、履带轮廓、FX 实物与模块分工，落到同一轮多线程成绩。 配乐《八路时钟 · 112 BPM》，沿用 M1 的五度跳进再下行。沿用已选 V1 沉稳男声。第三方照片按原许可，仅本地审片，发布前复核。事实表见 [FACTS](research/FACTS.md)，署名见 [project.json](project.json)。沿用 V1 普通话，按实测时间重排音乐。
 
 三期现连排在「一个电子时代」。[接稿说明](../amd-early/review/HANDOFF.md) 列有篇目、接续和复核范围。片源以本期 [script.js](src/js/script.js) 为准，改动后重导出校对稿。旁白试读由第一期 `tools/auditions.py` 取短段，V1 为 MiniMax speech-2.8-hd 的 Chinese (Mandarin)_Sincere_Adult，语速 1.04。三首原创配乐共享四音动机，按各期场次估时编排。名单只上画面。
 
-### 本地复现
+### 本期有声预览
+
+开篇接上期的 FX 和铜色包装。奥斯汀的低温测试台与旧金山同频渲染各计一次时间。中间在同一模块内走完取指、整数和浮点路径，再换成两块屏幕，先画一条线程的次序，再给出全核得分。结尾的铜色转为深靛，留给第三期的包装盒。
+
+场景的起止、配音句号和合成音效见 [sequence.js](src/js/sequence.js)。[story.js](src/js/story.js) 编排本期的实物与讲解过程。[parts.js](src/js/parts.js) 和 [press.js](src/js/press.js) 在本片内固定了三部曲共用的绘图部件与本期配色。
+
+在本片目录先运行 `python tools/photos.py`、`python tools/gen_data.py`、`node tools/prepare-film.cjs`，再用 `node ../../../kit/tools/tts.js . --lang zh` 建本地旁白缓存，限流时用环境变量 `LVS_TTS_JOBS=1`。原片段音量检查用 `python tools/voice-levels.py`，仍需实际回听。按仓库规则跑 scan、readable 和 overlap。用 `node ../../../kit/tools/preview.js . --mix --lang zh --round r1 --scale 0.5 --fps 24 --gpu 1 --encoder auto --workers 3 --cq 23 --crf 19` 出预览，同一轮不覆盖。
+
+入口为本片 `out/zh/preview-r1.html` 和同目录同名 MP4。按[逐帧审片规范](../../../docs/reference/tools.md#逐帧审片)提供时间轴、五档双向跳帧、带截图的标记、本机即时保存和含图备份。验证用 `node ../../../kit/tests/screening.js . --lang zh --round r1`。
+
+### 首次联审的本地复现
 
 - 在各期目录用仓库环境运行 `python tools/photos.py` 和 `python tools/gen_data.py`。前者按已登记的原始哈希核对 Commons 照片。
 - 下面步骤都在第一期目录 `videos/eras/amd-early/` 运行。仅导出文字用 `node tools/reading.cjs`。已有本地试读则复用，否则用 `python tools/auditions.py` 生成六段短样，需要仓库配置的语音服务。正式配音另待文案确认。

@@ -1,0 +1,8 @@
+#stage,#bg{background:#04382e;color:#fff4dc}
+.world,.ink,.plate{position:absolute;left:0;top:0;width:1920px;height:968px;overflow:hidden}
+.ink{overflow:visible}
+.letter{position:absolute;white-space:nowrap;line-height:1.12;font-family:Inter,"Sans SC";font-variant-numeric:tabular-nums;}
+#caption{height:112px;bottom:0;background:#231611;color:#fffcef;letter-spacing:.3px}
+#caption span{font:540 46px/1.22 "Sans SC"}
+#hud{overflow:hidden}
+#hud canvas{position:absolute;left:0;top:0}
