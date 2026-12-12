@@ -9,11 +9,11 @@ function emblem(){
  many(3,i=>'<path d="M80 '+(93+i*43)+'l162 -70 163 70 -163 70Z M245 '+(93+i*43)+'H628l67 -66h110"/>')+many(3,i=>'<circle cx="816" cy="'+(27+43*i)+'" r="10"/>'))+'</g>',900,290)
 }
 function plate(){
- const prefix=title.split('——')[0], sub=title.split('——')[1].split('，')[0];
+ const [prefix,era]=title.split(/(?<=!) /), sub=['Athlon','Bulldozer','Ryzen'][part];
  const unit=part?image(part===1?'fx8350':'r5800',1059,148,732,732,'transform:rotate(11deg)'):chip('xp',1053,148,738,11);
  return pcb()+box(98,37,821,251,emblem())+
  tx(100,296,179,prefix,'','font-weight:900;letter-spacing:-8px')+
- tx(103,519,177,titleCN,'','font-weight:900;letter-spacing:-7px')+
+ tx(103,525,118,era,'','font-weight:880;letter-spacing:-4px')+
  tx(111,787,57,sub+'   /   '+years,'lime mono','font-weight:680')+socket(1058,158,747)+unit;
 }
 function moduleFX(){

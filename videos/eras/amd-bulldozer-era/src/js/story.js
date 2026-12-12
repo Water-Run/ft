@@ -303,9 +303,9 @@ const Story=(()=>{
  }
  return {opening,rig,capture,pair,quote,vintage,modules,detail,lanes,drawBoth,pipeline,ranking,pile,hot,years,cores,value,drawing,goal,building,match,show,secs,ryzen,
   packageShot:()=>lens('fx4100','2011.10.12','AMD FX','推土机','FX-4100 实物'),
-  cover:()=>inkStamp('','AMD No!','农机年代','Bulldozer  /  2011–2016','fx8350',bulldozer),
+  cover:()=>inkStamp('Bulldozer  /  2011–2016','fx8350',bulldozer),
   chip:()=>lens('fx6100','推土机实物','FX-6100','六个整数核心','同架构的六核型号'),
   box:()=>lens('fx9590','最高加速频率','5 GHz','FX-9590','2013 年六月　洛杉矶'),
   summers:()=>{rail('从测试台到家用电脑','处理器散热示意');caption('','几个夏天','长期使用中的散热');fan(1360,521,369);leads(96,792,675)},
-  receipt:()=>credit('农机年代',bulldozer)};
+  receipt:()=>credit(bulldozer)};
 })();

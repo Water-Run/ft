@@ -156,8 +156,9 @@ const Akiba=(()=>{
     within(-356,-356,712,712,()=>P.ctx.drawImage(a,-445,-445,891,891))
   },.12+.07*rise(u*1.25));
   P.ctx.drawImage(P.imgs.fossil,94,62,800,247);
-  text('AMD Go!',92,305,177,cream,889,905);
-  text('恐龙年代',94,518,173,cream,852,910);
+  const [head,era]=PROJECT.titles.zh.split(/(?<=!) /);
+  text(head,92,305,177,cream,889,905);
+  text(era,94,531,122,cream,878,878);
   text('Athlon   /   1999–2010',101,785,51,acid,830,620,'left','Mono');
   for(let j=0;j<22;j++){rect(1038+j*37,903,26,67,j/22<u?acid:brass)}
  }

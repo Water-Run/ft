@@ -64,10 +64,11 @@ const Parts=(()=>{
    for(let i=0;i<13;i++)route([476,109+22*i,576,54+22*i],circuit,6);
   })
  }
- function inkStamp(tag,head,foot,small,picture,emblem,sub){
+ function inkStamp(small,picture,emblem){
+  const [head,era]=PROJECT.titles.zh.split(/(?<=!) /);
   edge();rect(0,0,710,246,bg);
   at(87,34,.83,emblem);
-  text(head,89,302,164,cream,870,896);text(foot,92,507,170,cream,880,875);
+  text(head,89,302,164,cream,870,896);text(era,92,524,122,cream,880,875);
   text(small,94,779,51,acid,827,672,'left','Mono');
   at(1429,502-69*P.rise(1.47*P.q),1,()=>{
    rect(-375,-362,750,742,paper);
@@ -75,11 +76,12 @@ const Parts=(()=>{
   },.083+.115*P.q);
   for(let j=0;j<23;j++)rect(1041+j*37,908,26,64,j/23<P.q?acid:brass);
  }
- function credit(title,emblem){
+ function credit(emblem){
   edge();rect(0,0,880,280,bg);rect(1340,692,580,206,bg);
   const c=PROJECT.credits;
   text('开源视频',94,81,53,acid,802,790);
-  text(PROJECT.titles.zh.split('——')[0],83,234,127,cream,838,870);text(title,91,425,127,cream,782,853);
+  const [head,era]=PROJECT.titles.zh.split(/(?<=!) /);
+  text(head,83,234,127,cream,838,870);text(era,91,425,109,cream,821,853);
   const left=967;
   for(const [label,value,y] of [['策划',c.planner,87],[c.models[0].roles.join(' · '),c.models[0].name,292],[c.services[0].roles.join(' · '),c.services[0].name,492]]){
    text(label,left,y,38,cream,842,560);

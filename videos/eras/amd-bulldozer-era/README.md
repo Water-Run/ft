@@ -1,10 +1,19 @@
-# AMD No!——Bulldozer，AMD 的农机年代
+# AMD No! 农机年代的AMD
 
 ## 状态
 
-2026-12-12　制作方，前期兼准备方。第 2 期《农机年代》中文有声预览。WaterRun 确认使用[中文第二稿](review/script.zh.0988891f092292feb3dcfb88e6c954dccc0a583e66ef1f713835cd7c1a59663a.md)制作预览。全片 110 句，含片尾静默署名，实测约 07:32。待看片反馈，未登记正式验收或发布。署名 GPT-6.3-Astra。
+2026-12-12　制作方，前期兼准备方。第 2 期有声预览 R2 已按策划指定片名更新，入口为 `out/zh/preview-r2.html`，与同名 MP4 一起使用。[中文第二稿更名版 c27ac99e](review/script.zh.c27ac99eed98bafe948d55e096a8e4e26217e0e45e59b4bcd636cf03dd50eac7.md) 共 110 句，含片尾署名约 07:32。正文、章节、配音与时间线未变，确认依据见[校对记录](review/NOTES.md)。待审片反馈，未登记正式验收或发布。制作署名 GPT-6.3-Astra。
 
 ## 简报
+
+策划 2026-12-12 指定三个片名，感叹号后保留一个半角空格。
+
+> 片名改成:
+> AMD Go! 恐龙年代的AMD
+> AMD No! 农机年代的AMD
+> AMD Yes! 锐龙年代的AMD
+
+本期片头、片尾和审片页均以 `project.json` 中的片名为准。技术名称与年份保留在片头的年代说明里。原预览 R1 和原轮次批注仍可从 `out/zh/preview-r1.html` 回看。
 
 > 推送 然后开发后两期预览, 每完成一期推送一次, 然后下一期
 >
@@ -46,9 +55,9 @@
 
 场景的起止、配音句号和合成音效见 [sequence.js](src/js/sequence.js)。[story.js](src/js/story.js) 编排本期的实物与讲解过程。[parts.js](src/js/parts.js) 和 [press.js](src/js/press.js) 在本片内固定了三部曲共用的绘图部件与本期配色。
 
-在本片目录先运行 `python tools/photos.py`、`python tools/gen_data.py`、`node tools/prepare-film.cjs`，再用 `node ../../../kit/tools/tts.js . --lang zh` 建本地旁白缓存，限流时用环境变量 `LVS_TTS_JOBS=1`。原片段音量检查用 `python tools/voice-levels.py`，仍需实际回听。按仓库规则跑 scan、readable 和 overlap。用 `node ../../../kit/tools/preview.js . --mix --lang zh --round r1 --scale 0.5 --fps 24 --gpu 1 --encoder auto --workers 3 --cq 23 --crf 19` 出预览，同一轮不覆盖。
+在本片目录先运行 `python tools/photos.py`、`python tools/gen_data.py`、`node tools/prepare-film.cjs`，再用 `node ../../../kit/tools/tts.js . --lang zh` 建本地旁白缓存，限流时用环境变量 `LVS_TTS_JOBS=1`。原片段音量检查用 `python tools/voice-levels.py`，仍需实际回听。按仓库规则跑 scan、readable 和 overlap。用 `node ../../../kit/tools/preview.js . --mix --lang zh --round r2 --scale 0.5 --fps 24 --gpu 1 --encoder auto --workers 3 --cq 23 --crf 19` 出预览，同一轮不覆盖。
 
-入口为本片 `out/zh/preview-r1.html` 和同目录同名 MP4。按[逐帧审片规范](../../../docs/reference/tools.md#逐帧审片)提供时间轴、五档双向跳帧、带截图的标记、本机即时保存和含图备份。验证用 `node ../../../kit/tests/screening.js . --lang zh --round r1`。
+入口为本片 `out/zh/preview-r2.html` 和同目录同名 MP4。按[逐帧审片规范](../../../docs/reference/tools.md#逐帧审片)提供时间轴、五档双向跳帧、带截图的标记、本机即时保存和含图备份。验证用 `node ../../../kit/tests/screening.js . --lang zh --round r2`。
 
 ### 首次联审的本地复现
 

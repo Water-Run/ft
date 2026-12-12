@@ -9,7 +9,7 @@ const image=(key,l,t,w,h,css='',style='')=>box(l,t,w,h,img(key).replace('<img','
 const chip=(key,l,t,w,deg=0,css='')=>box(l,t,w,w,`<div class="chip ${key}">${img(key)}</div>`,`transform:rotate(${deg}deg);${css}`);
 const rule=(l,t,w,h=2,color='currentColor')=>box(l,t,w,h,'','background:'+color);
 const caption=k=>`<div class="caption"><span>${cue[k].cap}</span></div>`;
-const titleCN=title.split('的').at(-1).trim();
+const titleCN=title.match(/(?:恐龙|农机|锐龙)年代/)?.[0]||title;
 const circ=(a,b,r,c='var(--gold)')=>`<circle cx="${a}" cy="${b}" r="${r}" fill="${c}"/><circle cx="${a}" cy="${b}" r="${r*.48}" fill="#041e19"/>`;
 function pcb(){
   const path=(d,c='var(--circuit)',w=4)=>`<path fill="none" stroke="${c}" stroke-width="${w}" d="${d}"/>`;

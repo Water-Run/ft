@@ -1,10 +1,19 @@
-# AMD Yes!——Ryzen，AMD 的锐龙年代
+# AMD Yes! 锐龙年代的AMD
 
 ## 状态
 
-2026-12-12　制作方，前期兼准备方。三部曲第三期，WaterRun 确认按[中文第二稿](review/script.zh.52a16c9fdcb9750a3749c71b1fd9807895f3ad18bb4fa89ff074bcbdbfe951a4.md)制作有声预览 R2。110 句，含静默署名约 07:27。等待看片反馈，未登记正式验收或发布。署名 GPT-6.3-Astra。
+2026-12-12　制作方，前期兼准备方。第 3 期有声预览 R3 已按策划指定片名更新，入口为 `out/zh/preview-r3.html`，与同名 MP4 一起使用。[中文第二稿更名版 0d736983](review/script.zh.0d736983443b22092585ca6aa53c4818e97dc3babac3924cb988567ab4607bdf.md) 共 110 句，含片尾署名约 07:27。正文、章节、配音与时间线未变，确认依据见[校对记录](review/NOTES.md)。待审片反馈，未登记正式验收或发布。制作署名 GPT-6.3-Astra。
 
 ## 简报
+
+策划 2026-12-12 指定三个片名，感叹号后保留一个半角空格。
+
+> 片名改成:
+> AMD Go! 恐龙年代的AMD
+> AMD No! 农机年代的AMD
+> AMD Yes! 锐龙年代的AMD
+
+本期片头、片尾和审片页均以 `project.json` 中的片名为准。技术名称与年份保留在片头的年代说明里。原预览 R2 和原轮次批注仍可从 `out/zh/preview-r2.html` 回看。
 
 > 推送 然后开发后两期预览, 每完成一期推送一次, 然后下一期
 >
@@ -52,7 +61,7 @@
 
 在本片目录运行 `python tools/photos.py`、`python tools/gen_data.py` 和 `node tools/prepare-film.cjs` 准备本地素材。按需用 `node ../../../kit/tools/tts.js . --lang zh` 重建本地旁白缓存，限频时设置 `LVS_TTS_JOBS=1`。运行 `python tools/voice-levels.py` 检查异常电平，再用实际声音复核。按仓库流程执行 scan、readable 和 overlap。
 
-运行 `node ../../../kit/tools/preview.js . --mix --lang zh --round r2 --scale 0.5 --fps 24 --gpu 1 --encoder auto --workers 4 --cq 23 --crf 19`。保留 `out/zh/preview-r2.html` 和同名 MP4 在同目录，再运行 `node ../../../kit/tests/screening.js . --lang zh --round r1`。审片用[统一流程](../../../docs/reference/tools.md#逐帧审片)，本机保存标记与截图。新一轮更换轮次号。
+运行 `node ../../../kit/tools/preview.js . --mix --lang zh --round r3 --scale 0.5 --fps 24 --gpu 1 --encoder auto --workers 4 --cq 23 --crf 19`。保留 `out/zh/preview-r3.html` 和同名 MP4 在同目录，再运行 `node ../../../kit/tests/screening.js . --lang zh --round r3`。审片用[统一流程](../../../docs/reference/tools.md#逐帧审片)，本机保存标记与截图。新一轮更换轮次号。
 
 ### 联审页历史复现
 
