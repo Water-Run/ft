@@ -16,7 +16,14 @@ module.exports = function word({d,label}){
       <div class="whole"><span>合并文字</span>${sentence(a)}</div></div>`,'a10'],
     compare:['段落改绿，数字跟着变吗？',label('数字只设粗体',sample(b,'绿色','颜色沿用段落样式'))+
         label('数字另设蓝色',sample(c,'绿色','颜色取自文字片段')),'c4'],
-    css:`.sentence{white-space:nowrap;font-size:83px;line-height:1.4;letter-spacing:-2px}
+    bookends:[
+      ['letter',`<h2 class="head">一份只有一句话的通知</h2><div class="stationery"><p>${a.name}</p>${sentence(a)}</div>`,'o3'],
+      ['letter',`<h2 class="head">三个片段，一句完整的通知</h2><div class="stationery">
+        <p class="runs">${c.runs.map(r=>`<span>${r.text}</span>`).join('')}</p>${sentence(c)}</div>`,'d2']
+    ],
+    css:`.stationery{position:absolute;inset:347px 112px 210px;border-left:18px solid var(--brand);padding:66px 90px;background:white}
+      .letter .sentence{font-size:149px;margin-top:41px}.runs{display:flex;gap:12px}.runs span{padding:6px 30px;background:var(--tint);color:#184a94}
+      .sentence{white-space:nowrap;font-size:83px;line-height:1.4;letter-spacing:-2px}
       .doc{padding:46px 52px}.ruler{margin:33px auto 0;width:86%;height:24px;border-top:2px solid #98a9c0;border-bottom:2px solid #98a9c0}
       .tools{display:flex;align-items:center;gap:36px;margin-bottom:53px;font-size:36px;color:#3c526c}
       .tools strong{font-size:39px;padding:5px 20px;background:var(--tint);color:var(--brand)}.tools span{margin-left:auto;font-size:30px}
