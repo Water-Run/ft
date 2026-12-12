@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>有声预览</title><style>/*STYLE*/</style></head>
+<body><main>
+<header><div><div class="eyebrow" id="edition"></div><h1></h1></div>
+<div class="tools"><span id="status" role="status"></span><button id="export">导出意见</button><button id="backup">备份含图</button><button id="restore">恢复</button><input type="file" id="importFile" accept=".json" hidden></div></header>
+<div id="alert" role="alert" hidden></div>
+<div id="layout">
+<section class="monitor">
+ <video id="film" playsinline controls preload="auto" aria-label="有声预览"></video>
+ <div class="line transport"><button id="play" aria-label="播放或暂停">播放</button><strong id="clock"></strong><form id="locate"><label>帧 <input id="frame" inputmode="numeric" type="number" min="0" step="1" required></label><small id="maximum"></small><button>定位</button></form>
+ <span class="fill"></span><button id="prevMark" title="上一条标记">上条</button><button id="nextMark" title="下一条标记">下条</button>
+ <button id="stamp" class="accent">＋ 记下此刻</button></div>
+ <div class="track" aria-label="标记时间线"><div id="divisions"></div><div id="pins"></div><input id="scrub" type="range" min="0" step="1" value="0" aria-label="逐帧时间线"></div>
+ <div class="line times"><span>00:00</span><span id="here"></span><span id="total"></span></div>
+ <div class="steps" id="steps" aria-label="逐帧前后移动"></div>
+ <div class="line cue"><span id="cue"></span><span id="keyboard">← → 逐帧　M 标记　空格播放</span></div>
+ <div class="general"><label for="general">整体意见</label><textarea id="general" rows="3" placeholder="全片的叙事、节奏或声音…"></textarea></div>
+</section>
+<aside>
+ <div class="tabs"><button id="byChapter" aria-pressed="true">章节</button><button id="byMarker" aria-pressed="false">标记 <span id="count"></span></button></div>
+ <nav id="chapters" aria-label="章节跳转"></nav>
+ <section id="review" hidden>
+  <div id="rows"></div>
+  <div id="empty"><strong>留下一条标记</strong><p>按 M 或点「记下此刻」，暂停并记录这一帧。直接粘贴截图也可以创建标记。</p></div>
+  <div id="editor" hidden>
+   <div class="line"><button id="backTo" class="time"></button><button id="remove" class="subtle">删除标记</button></div>
+   <p id="excerpt"></p>
+   <textarea id="comment" rows="4" aria-label="这条标记的意见" placeholder="需要调整什么？可在这里粘贴截图。"></textarea>
+   <div id="gallery"></div>
+   <label class="attach" id="drop">粘贴截图 · 拖入或选择图片<input type="file" id="pictures" accept="image/png,image/jpeg,image/webp" multiple></label>
+  </div>
+  <button id="undo" hidden>撤销删除</button>
+ </section>
+ <p class="tip">点击时间线上的标记回到原帧。意见与截图保存在此浏览器，换设备前请备份。</p>
+ <a id="media" download>保存视频 MP4 ↓</a>
+</aside></div>
+<footer><span id="credit"></span><span id="version"></span></footer>
+</main>
+<dialog id="viewer"><img alt="标记截图"><button id="dismiss">关闭 ×</button></dialog>
+<script id="payload" type="application/json">/*DATA*/</script>
+<script>/*SCRIPT*/</script></body></html>

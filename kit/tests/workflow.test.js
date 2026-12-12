@@ -716,3 +716,14 @@ test('中文交审稿附多音字清单：标出位置、读音与已改写的�
   assert.match(list, /不是闸门/);
   assert.doesNotMatch(read('en'), /多音字清单/);
 });
+
+test('审片模板内嵌显示时间并安全保留正文，五档跳帧与自动保存接入同一页', () => {
+  const {render}=require('../tools/screening');
+  const data={pts:[0,41667,83334,125500],end:166670,title:'字幕 </script><script>外来内容</script>'};
+  const page=render(data),payload=page.match(/<script id="payload" type="application\/json">([^<]*)<\/script>/);
+  assert.deepEqual(JSON.parse(payload[1]),data);
+  assert.ok(!page.includes(data.title));
+  assert.match(page,/\[-300,-90,-30,-10,-1,0,1,10,30,90,300\]/);
+  assert.match(page,/localStorage\.setItem/);assert.match(page,/indexedDB\.open/);
+  assert.doesNotThrow(()=>new (require('node:vm').Script)(page.match(/<script>([\s\S]+?)<\/script>/)[1]));
+});

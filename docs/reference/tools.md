@@ -42,7 +42,8 @@ node kit/tools/<工具>.js <视频目录> [参数…]
 | `margin.js` | 按像素量每句画面的外接范围，列出贴边的句子 | 第一种 | 约半分钟 |
 | `audio.js [键=值…]` | 混音并做数值自检 | 全部 | 8 分钟的片子每种语言约 1 分钟 |
 | `asr.js` | 语音识别回听旁白，逐句对照 | 全部 | 每种语言约 1–2 分钟 |
-| `preview.js [--mix] [--from 秒 --to 秒] [--round r3]` | 有声区间 / 全片预演与像素静止检测；`--round` 另存一份交审用的 `preview-r3.mp4`；可设 scale、fps、gpu、encoder、workers | 第一种，可指定 all | 依区间与画面复杂度 |
+| `preview.js [--mix] [--from 秒 --to 秒] [--round r3]` | 有声区间或全片预演与像素静止检测，`--round` 另存同名 MP4 和逐帧审片 HTML，可设 scale、fps、gpu、encoder、workers | 第一种，可指定 all | 依区间与画面复杂度 |
+| `screening.js --round r3 [--from 实际首帧秒数]` | 给已有预览重建审片 HTML，保留同名 MP4 | 第一种，可指定 all | 数秒 |
 | `render.js` | 正式渲染成无声画面 | 全部 | 见下 |
 | `finish.js` | 响度处理、封装、字幕、成片检查 | 全部 | 每种语言约 1 分钟 |
 | `covers.js` | 出各语言的两版封面 | 全部 | 约 15 秒 |
@@ -107,7 +108,7 @@ node kit/tools/render.js <视频> --lang zh --gpu 1 --encoder auto --workers 2
 |---|---|
 | 验证一段解释、转场和声音（先选实际的起止秒数） | `node kit/tools/preview.js <视频> --lang zh --from 20 --to 40 --mix --scale 0.5 --fps 30 --gpu 1 --encoder auto --workers 2` |
 | 全片粗看结构与节奏 | `node kit/tools/preview.js <视频> --lang zh --mix --gpu 1 --encoder auto --workers 2`；缺省 480×270、15fps、mb=1 |
-| 交给策划者的一轮预览（先做完[自对抗审查](../process.md#2-自对抗审查)） | 同上，加 `--round r3`（常配 `--scale 0.5 --fps 30`）；交出 `out/zh/preview-r3.mp4`，以后的验证预演不会覆盖它 |
+| 交给策划者的一轮预览（先做完[自对抗审查](../process.md#2-自对抗审查)） | 同上，加 `--round r3`（常配 `--scale 0.5 --fps 30`）。交出 `out/zh/preview-r3.html` 和同名 MP4。之后验证预演不覆盖这两份文件 |
 | 检查正式尺寸的小字与运动模糊 | `node kit/tools/render.js <视频> --lang zh --from 20 --to 40 --out out/zh/detail.mp4 --gpu 1 --encoder auto --workers 2`；沿用本片正式 fps / scale / mb |
 | 正式成片 | `audio.js` → `render.js` → `finish.js` → `covers.js` → `check.js --final`，继续执行实际视听与策划者验收 |
 
@@ -291,3 +292,12 @@ Python 还会查仓库的 `.venv/`。`kit/studio.json` 是公开制作默认值�
 | `blank_check.py` | 成片里几乎为空的时段 | `finish.js` |
 
 `audio_check.py`、`blank_check.py` 也可以单独运行，用法见各自文件头部。
+
+## 逐帧审片
+
+每轮交付预览时用 `node kit/tools/preview.js <视频> --lang zh --mix --round r3`。静止与有声检查通过后，打开同一目录的 `preview-r3.html`。已有有效视频，且文案与时间线仍匹配时，可运行 `node kit/tools/screening.js <视频> --lang zh --round r3` 重建播放器。首次为已有区间片建页时，`--from` 取该片渲染记录中首帧的实际秒数。
+
+- **按帧定位。** 首帧编号 0。跳帧会暂停。点前后 1、10、30、90、300 帧按钮，或输入帧号。左右方向键默认走 1 帧，配合 Shift 走 10 帧、Alt 走 30 帧、Ctrl 或 Command 走 90 帧，再加 Shift 走 300 帧。部分组合键可能被系统占用，按钮始终可用。工具按视频中每帧的实际显示时间定位，可处理渲染分段的微小时间差。
+- **记录意见。** 按 M 或点「记下此刻」记录帧号、时间、句号和原文。同一帧再次标记会打开旧条目。点击时间轴标记或侧栏条目即可回看，按 [ 和 ] 或点击「上条」「下条」来回跳转。粘贴截图时，标记输入框内的图片附在所选条目，其他位置的图片附到当前帧。可拖入、放大、移除，误删可撤销一次。
+- **自动保存。** 输入时写入浏览器本地存储，截图存入 IndexedDB，按视频、轮次、语言和稿本隔离。关闭前留意保存提示。清理浏览数据、换浏览器、更换路径或隐私模式都可能丢失本机记录。「导出意见」提供文字，「备份含图」保存带图 JSON，换机后用「恢复」导入同一轮。页面不上传内容。
+- **交出前检查。** 在实际 MP4 上执行 `node kit/tests/screening.js <视频> --lang zh --round r3`，用临时浏览器检查解码位置、标记时间线、截图、刷新、备份与手机宽度。结合实看片段检查字幕和声音，记录检查范围。不要提交审片文件、批注和截图。
