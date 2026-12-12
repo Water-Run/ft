@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-共 225 部：已成片 35，制作中 19，计划中 167，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
+共 226 部：已成片 35，制作中 20，计划中 167，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
 
 [Credit 盘点](CREDITS.md)：按模型汇总参与片目，列出各片分工、服务与交付前署名缺口。
 
@@ -59,6 +59,7 @@
 | [旋转的光盘年代](storage-media/optical/) | [存储介质](storage-media/README.md) | 审稿 | 本轮交审稿 review/script.zh.1158f48a541754822f53edbe482e2a034727830a5265dfcd90738a21f317cc10.md（120 句旁白，预估 548.2 秒）由制作方按策划者 2026-12-12 的授权重排改写（起承转合、改正错误、原十四条取舍已定）；审片页 out/audition/index.html 已用新稿重建，配音候选用新稿重新合成；等策划者通读并明确确认文案、选定音色与配乐方向（视觉方向已定 A，可改选），确认后才配音（tts.js）、做代表段、铺场景 | 待同步 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4、Claude Opus 5.5 |
 | [手里的量子力学：闪存的一统天下](storage-media/flash/) | [存储介质](storage-media/README.md) | 审稿 | 2026-12-12 制作方（Claude Opus 5.5）按策划者授权改稿：交审稿 review/script.zh.90c640ed5b8cd4a770205a40d3b7e1e42f9bcbc4ba3f96c73d58eb30f2a746ef.md（190 句旁白，预估 794.0 秒），审片页 out/audition/index.html 已用新稿重建；等策划者明确确认文案并选定音色与配乐方向（视觉方向已定 a，可推翻），确认后才配音（tts.js）、做有声代表段、铺开场景 | 待同步 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4、Claude Opus 5.5 |
 | [120 秒搞懂 PHP 是如何呈现出一个网站的](in-seconds/php/) | [XX 秒速通](in-seconds/README.md) | 预览迭代 | 预览 r1 已交（out/zh/preview-r1.mp4）：等策划者看片意见——画面与运镜、配音与配乐听感（制作方只有数值自检与音频理解模型的评价，没有连续听过）、配乐电平；逐条处理后出预览 r2 或正式片 | 待同步 | MiniMax M4 |
+| [100秒搞明白SVN: 中心化的代码管理](in-seconds/svn/) | [XX 秒速通](in-seconds/README.md) | 预览迭代 | 按策划者 2026-12-12 反馈重构 128 秒五段式叙事并重做全片配音、场景与 r2 预览 | 待同步 | GPT-6.3 Astra、Gemini 4 Neon |
 | [PowerPC 时代的麦金塔](eras/powerpc-macintosh/) | [一个电子时代](eras/README.md) | 预览迭代 | 预览 r1 已出（out/zh/preview-r1.mp4），等策划者看片意见：画面与运镜、配音与配乐听感（制作方听不到声音）、配乐电平、封面第一版；逐条处理后出预览 r2 或正式片。真实素材里再分发权利未解决的条目，发布前须取得许可、替换或移除 | 待同步 | MiniMax M4 |
 | [AMD Go! 恐龙年代的AMD](eras/amd-early/) | [一个电子时代](eras/README.md) | 预览迭代 | 有声预览 r3 已按策划指定片名更新，待 WaterRun 看片反馈。 | 待同步 | GPT-6.3-Astra |
 | [AMD No! 农机年代的AMD](eras/amd-bulldozer-era/) | [一个电子时代](eras/README.md) | 预览迭代 | 有声预览 r2 已按策划指定片名更新，待 WaterRun 看片反馈。 | 待同步 | GPT-6.3-Astra |
@@ -339,10 +340,11 @@
 | 27 | 96秒了解TTFT(首Token延迟) | zh | 已成片 | [`ttft`](in-seconds/ttft/) | 2026-11-19 发布（哔哩哔哩 BV174sb6yECY）；交付与发布一起登记。 |
 | 28 | 128秒有关大模型的缓存命中 | zh | 计划中 | `llm-cache-hits` |  |
 | 29 | 192秒速通现代密码学 | zh | 计划中 | `modern-crypto` |  |
-| 30 | 100秒搞明白SVN: 中心化的代码管理 | zh | 计划中 | `svn` | 2026-11-17 策划者新增（原话「100秒搞明白SVN: 中心化的代码管理」）；定长 100 秒。 |
+| 30 | 100秒搞明白SVN: 中心化的代码管理 | zh | 制作中 | [`svn`](in-seconds/svn/) | 2026-11-17 策划者新增（原话「100秒搞明白SVN: 中心化的代码管理」）；定长 100 秒。 |
 | 31 | 100秒了解Windows沙盒: 系统自带的便携VM | zh | 已成片 | [`windows-sandbox`](in-seconds/windows-sandbox/) | 2026-12-03 由原定 128 秒改为 100 秒，沿用原集号；现代 Windows 视听风格。 |
 | 32 | 200 秒了解正则表达式 | zh | 已成片 | [`regex`](in-seconds/regex/) |  |
 | 33 | 120 秒速通｜Computer Use 是怎么控制你的电脑的？ | zh | 制作中 | [`computer-use`](in-seconds/computer-use/) | 2026-12-12 由独立片转入「XX 秒速通」，定长 120 秒。 |
+| 34 | 96秒了解UAC | zh | 计划中 | `uac` | 2026-12-13 策划者新增（原话「片单加一个96秒了解UAC」）；定长 96 秒。 |
 
 ### 权限机制的设计
 

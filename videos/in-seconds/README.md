@@ -80,8 +80,9 @@
 | 27 | 96秒了解TTFT(首Token延迟) | zh | 已成片 | [`ttft`](ttft/) |
 | 28 | 128秒有关大模型的缓存命中 | zh | 计划中 | `llm-cache-hits` |
 | 29 | 192秒速通现代密码学 | zh | 计划中 | `modern-crypto` |
-| 30 | 100秒搞明白SVN: 中心化的代码管理 | zh | 计划中 | `svn` |
+| 30 | 100秒搞明白SVN: 中心化的代码管理 | zh | 制作中 | [`svn`](svn/) |
 | 31 | 100秒了解Windows沙盒: 系统自带的便携VM | zh | 已成片 | [`windows-sandbox`](windows-sandbox/) |
 | 32 | 200 秒了解正则表达式 | zh | 已成片 | [`regex`](regex/) |
 | 33 | 120 秒速通｜Computer Use 是怎么控制你的电脑的？ | zh | 制作中 | [`computer-use`](computer-use/) |
+| 34 | 96秒了解UAC | zh | 计划中 | `uac` |
 <!-- catalog:end -->
