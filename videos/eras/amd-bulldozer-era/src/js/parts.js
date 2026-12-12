@@ -83,12 +83,16 @@ const Parts=(()=>{
   const [head,era]=PROJECT.titles.zh.split(/(?<=!) /);
   text(head,83,234,127,cream,838,870);text(era,91,425,109,cream,821,853);
   const left=967;
-  for(const [label,value,y] of [['策划',c.planner,87],[c.models[0].roles.join(' · '),c.models[0].name,292],[c.services[0].roles.join(' · '),c.services[0].name,492]]){
-   text(label,left,y,38,cream,842,560);
-   text(value,left,y+61,58,acid,852,749);
-  }
-  text(PROJECT.license,left,729,38,acid,839,615,'left','Mono');
-  text(c.repository.replace('https://',''),left,809,36,cream,844,555,'left','Mono');
+  // 名单逐行取自 project.json：策划、每个参与模型、旁白服务。行距按四行排定，模型增减时整体压缩。
+  const rows=[['策划',c.planner],...c.models.map(m=>[m.roles.join(' · '),m.name]),...c.services.map(s=>[s.roles.join(' · '),s.name])];
+  const step=Math.min(205,521/Math.max(1,rows.length-1));
+  rows.forEach(([label,value],j)=>{
+   const y=64+j*step;
+   text(label,left,y,36,cream,842,560);
+   text(value,left,y+55,54,acid,852,749);
+  });
+  text(PROJECT.license,left,745,38,acid,839,615,'left','Mono');
+  text(c.repository.replace('https://',''),left,817,36,cream,844,555,'left','Mono');
   at(89,610,.8,emblem);
   leads(94,832,676,4);
   for(let j=0;j<25;j++)rect(943+j*35,891,26,81,j/25<P.q?acid:circuit);

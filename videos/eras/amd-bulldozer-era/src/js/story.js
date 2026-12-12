@@ -58,10 +58,10 @@ const Story=(()=>{
    rect(0,0,876,507,black);outline(8,8,860,490,mint,6);
    rect(39,52,795,293,pine);mark('8.429',427,201,178,acid,800,'center','Mono');waves(70,384,705,9,cream);
    const k=prog('o9',1.43);
-   if(k>0)at(425*k,108*k,.64,()=>{
+   if(k>0)at(425*k,108*k,.64,()=>tint(k,()=>{
     rect(0,0,630,659,paper);rect(31,33,568,444,bg);
     mark('8.429 GHz',315,260,86,cream,740,'center','Mono');mark('验证文件',316,570,68,black,749,'center')
-   },.12*k)
+   }),.12*k)
   })
  }
  function pair(){
@@ -75,7 +75,10 @@ const Story=(()=>{
   rail('中关村在线   /   当日报价','速龙 II X4 640   ·   散装');
   price(99,263,859,acid,'速龙 II X4 640','655','人民币　元');
   text('闪龙　速龙　羿龙',1084,276,72,cream,740,720);
-  text('降了 10 元',1084,505,97,acid,702,770,'left','Inter',prog('a5',.62));
+  const drop=prog('a5',.62,.3);
+  text('665',1084,500,82,cream,230,700,'left','Mono',drop);
+  tint(drop,()=>line(1080,548,1080+190*drop,548,red,9));
+  text('→　655',1300,500,82,acid,420,760,'left','Mono',drop);
   leads(1094,760,659)
  }
  function vintage(){
@@ -122,6 +125,31 @@ const Story=(()=>{
   const note=zen?'各有一套':phase===2?'合用一套':phase===1?'各做各的':'两边合用';
   caption('',note,zen?'浮点运算部件':phase===2?'浮点运算':phase===1?'整数运算':'取指、解码',zen?'每核可跑两条线程':'');
   moduleAt(920,203,1.16,0,zen);leads(102,755,673)
+ }
+ function area(){
+  // 同样大小的两片硅：左边每个核心各带一套前端和浮点，右边两核一组合用这两样，同样面积排下更多整数核心。面积为示意。
+  rail('推土机　/　一片硅上的核心数','面积示意　·　非实际版图');
+  const die=(x,label,c)=>{rect(x,186,700,560,black);outline(x+6,192,688,548,mint,5);text(label,x,772,42,c,700,650,'center')};
+  die(130,'取指解码与浮点各核一套',cream);die(1090,'取指解码与浮点两核合用',acid);
+  for(let i=0;i<6;i++){
+   const x=160+(i%3)*218,y=216+Math.floor(i/3)*262,k=prog('a16',.5,i*.06);
+   tint(k,()=>{rect(x,y,200,240,pine);rect(x+12,y+12,176,52,acid);rect(x+12,y+80,176,82,mint);rect(x+12,y+176,176,52,brass)});
+   // a17 逐个数整数核心：左边每 0.42 秒数一个，右边每 0.32 秒数一个，同时数完。
+   const n=P.rise((P.t-T('a17')-.2-i*.42)/.3);
+   if(n>0)tint(n,()=>{rect(x+12,y+80,176,82,cream);mark(String(i+1),x+100,y+122,48,bg,'800','center','Mono')});
+  }
+  for(let i=0;i<4;i++){
+   const x=1120+(i%2)*326,y=216+Math.floor(i/2)*262,k=P.rise((P.t-T('a16')-.4-i*.32)/.55);
+   if(k<=0)continue;
+   at(x,y-40*(1-k),1,()=>tint(k,()=>{rect(0,0,310,240,pine);rect(12,12,286,52,acid);rect(12,80,136,82,mint);rect(162,80,136,82,mint);rect(12,176,286,52,brass)}));
+   for(let c=0;c<2;c++){
+    const j=i*2+c,n=P.rise((P.t-T('a17')-.2-j*.32)/.3);
+    if(n>0)tint(n,()=>{rect(x+12+150*c,y+80,136,82,cream);mark(String(j+1),x+80+150*c,y+122,48,bg,'800','center','Mono')});
+   }
+  }
+  const show=prog('a17',.5,2.75);
+  text('核心 × 6',130,836,40,cream,700,620,'center','Mono',show);
+  text('核心 × 8',1090,836,40,acid,700,620,'center','Mono',show);
  }
  function lanes(){
   const game=since('b19')>-.25;
@@ -173,25 +201,87 @@ const Story=(()=>{
   text('FX 比羿龙多 0.13 分',613,849,47,acid,1087,715,'left','Inter',prog('b15',.6))
  }
  function pile(){
-  rail('2012 年十月　/　打桩机','TechSpot　·　同价位测试');
-  lensPanel();
-  text('约 200 美元',90,181,94,acid,921,838);
-  text('FX-8350',99,400,68,cream,792,770);
-  text('酷睿 i5-3470',99,518,65,blue,769,738);
-  if(got('c4'))text('应用领先　/　游戏稍慢',99,749,51,cream,841,680);
+  // 打桩机先以实物出场；讲到那轮测试时，照片让位给同价位的两组成绩，以 i5-3470 记为 100。
+  const chart=prog('c4',.8,-.3),same=prog('c3',.7);
+  rail('2012 年十月　/　打桩机',chart>.5?'TechSpot　·　i5-3470 记为 100':'TechSpot　·　同价位测试');
+  text('FX-8350',99,196,104,acid,760,840);
+  text('酷睿 i5-3470',99,347,70,blue,760,760,'left','Inter',same);
+  route([100,476,100+640*same,476],brass,6);
+  text('约 200 美元',99,512,78,cream,760,820,'left','Inter',same);
+  text('同一价位',102,623,44,brass,700,640,'left','Inter',same);
+  tint(1-chart,()=>within(965,178,848,604,()=>photo('fx8350',929,174-126*clamp((P.t-T('c1'))/14),930,930,.53,.5)));
+  text('IToms   /   CC BY-SA 3.0',972,832,28,cream,841,535,'left','Mono',1-chart);
+  if(chart>0){
+   const grow=(t0,d)=>P.rise((P.t-t0)/d);
+   const base=grow(T('c4')-.1,.9),apps=grow(T('c5')+.15,1.1),games=grow(T('c5','玩游戏')-.1,1.1);
+   const x0=966,unit=5.6;
+   const groups=[['应用组',113,'+13%',apps,236],['游戏组',97,'−3%',games,520]];
+   for(const [name,v,delta,f,y] of groups){
+    text(name,x0,y,46,cream,420,700,'left','Inter',chart);
+    tint(chart,()=>{
+     rect(x0,y+78,unit*100*base,62,blue);
+     rect(x0,y+156,unit*v*f,62,acid);
+     if(f>0)within(x0,y+156,unit*v*f,62,()=>{for(let j=0;j<5;j++)rect(x0+unit*v*f*pulse(.21,j/5)-6,y+156,12,62,brass)});
+    });
+    text(delta,x0+unit*Math.max(v,100)+30,y+158,54,acid,200,760,'left','Mono',chart*P.rise((f-.85)*7));
+   }
+   tint(chart,()=>{for(let k=0;k<17;k++)rect(x0+unit*100-2,300+k*28,5,16,cream)});
+   text('100',x0+unit*100-60,800,36,cream,120,600,'center','Mono',chart*base);
+  }
   leads(102,842,684,3)
  }
- function lensPanel(){
-  within(965,178,848,604,()=>photo('fx8350',929,174-126*P.q,930,930,.53,.5));
-  stamp('fx8350',972,832,841)
+ function cooler(heat,boxed){
+  // 散热片、风扇和处理器；heat 为 220 W 热流的显影程度，boxed 为装进整机机箱的程度。
+  const s=lerp(1,.62,boxed),cx=lerp(1340,1430,boxed),cy=lerp(486,440,boxed);
+  tint(boxed,()=>{
+   rect(1160,128,616,762,black);outline(1168,136,600,746,mint,6);
+   for(let j=0;j<4;j++)rect(1206,742+j*30,170,12,circuit);
+   circ(1716,792,15,acid);rect(1206,176,520,40,pine);
+  });
+  at(cx,cy,s,()=>{
+   // 侧视的塔式散热器：左边鳍片，右边风扇，处理器在鳍片正下方，热量沿鳍片往上走。
+   rect(-370,282,400,60,black);rect(-268,290,196,44,circuit);outline(-268,290,196,44,brass,4);
+   for(let k=0;k<3;k++)rect(-240+k*66,-236,14,520,brass);
+   for(let j=0;j<13;j++){const y=-236+j*40,glow=heat*(.55+.35*Math.sin(j*.8+1));rect(-360,y,380,16,mint);tint(glow,()=>rect(-360,y,380,16,brass))}
+   for(let i=0;i<16;i++){
+    const v=pulse(.3,i/16),a=Math.sin(v*Math.PI)*heat;
+    if(a>.02)tint(a,()=>rect(-345+(i*53)%350,270-v*520,14,24,i%2?acid:cream));
+   }
+   fan(214,24,236);
+  })
  }
  function hot(){
-  rail('FX-9590　/　2013 年','热设计功耗与散热器示意');
-  text('4.7 GHz',98,232,119,cream,791,819,'left','Mono');text('基础频率',99,397,46,brass,731,628);
-  text('5 GHz',98,546,132,cream,791,828,'left','Mono');text('最高加速频率',103,728,46,brass,704,631);
-  for(let j=0;j<25;j++){const x=1045+27*j;rect(x,274,13,454,mint)}
-  fan(1370,504,327);
-  text('220 W',1012,803,82,acid,752,788,'center','Mono',prog('c12',.5))
+  rail('FX-9590　/　2013 年',got('c13')?'整机示意':'规格表与散热器示意');
+  // 规格表一开始就写全，旁白读到哪一行，高亮就停在哪一行；中间几行只示意表格还长。
+  const rowY=[198,318,438,520,602,684];
+  const row=prog('c10',.5)+4*clamp((P.t-T('c11')-.2)/3.1);
+  const i=Math.min(4,Math.floor(row)),hy=lerp(rowY[i],rowY[i+1],row-i);
+  rect(92,150,780,660,paper);outline(104,162,756,636,olive,4);
+  outline(116,hy-22,732,104,bg,6);rect(104,hy-22,14,104,brass);
+  const lines=[['最高加速频率','5 GHz'],['基础频率','4.7 GHz']];
+  lines.forEach(([k,v],j)=>{text(k,140,rowY[j],44,bg,360,700);text(v,450,rowY[j]-10,74,bg,380,800,'right','Mono')});
+  for(let j=2;j<5;j++){rect(140,rowY[j]+4,250+40*(j%2),20,'#c9b99c');rect(560,rowY[j]+4,170,20,'#c9b99c')}
+  text('热设计功耗',140,rowY[5],44,bg,360,700);text('220 W',450,rowY[5]-10,74,red,380,800,'right','Mono');
+  cooler(prog('c12',1.6,.2),prog('c13',1.3,.1));
+ }
+ function sun(x,y,k){
+  tint(k,()=>{circ(x,y,30,acid);for(let j=0;j<8;j++){const a=j*Math.PI/4;line(x+Math.cos(a)*42,y+Math.sin(a)*42,x+Math.cos(a)*58,y+Math.sin(a)*58,acid,7)}})
+ }
+ function summers(){
+  // 同一条时间轴上，测试台只需撑几秒，买主的电脑要一年年用下去。长度只示意先后与悬殊，不标具体时长。
+  rail('从测试台到家用电脑','同一时间轴　·　示意');
+  cooler(1,1);
+  const a=prog('c14',1.1,.3),b=clamp((P.t-T('c15')-.2)/3.3);
+  text('奥斯汀测试台',96,212,50,acid,700,760,'left','Inter');
+  // 测试台上的读数只撑几秒：读数屏亮起、计时条走完一小截后熄掉，截图留在旁边。
+  const hold=clamp((P.t-T('c14')-.3)/3),off=P.rise((P.t-T('c14')-3.4)/.5);
+  line(98,346,1010,346,circuit,6);rect(98,316,30*hold,60,acid);
+  tint(a,()=>{rect(470,190,420,112,black);outline(476,196,408,100,mint,4)});
+  tint(a*(1-.75*off),()=>mark('8.429 GHz',680,246,60,acid,'800','center','Mono'));
+  if(off>0)at(860,180+40*(1-off),.26,()=>tint(off,()=>{rect(0,0,630,520,paper);rect(31,33,568,330,bg);mark('8.429 GHz',315,198,86,cream,'800','center','Mono');mark('截图',316,440,68,black,'800','center')}),.12);
+  text('家用电脑',96,488,50,cream,700,760,'left','Inter',prog('c15',.6));
+  line(98,622,1010,622,circuit,6);rect(98,592,912*P.rise(b),60,brass);
+  for(let j=0;j<4;j++)sun(240+j*235,722,P.rise((b*912-(142+j*235))/90));
  }
  function years(){
   rail('高端桌面 FX　/　架构代号','四代设计的产品去向');
@@ -237,11 +327,46 @@ const Story=(()=>{
   leads(90,727,674,3)
  }
  function goal(){
+  // 沿用上一镜的图纸网格。扫描线每过一个时钟周期，两行各落下这个周期做完的指令：挖掘机 5 格，Zen 目标 7 格（多四成）。
+  rect(0,0,1920,968,black);
+  for(let j=0;j<71;j++)line(j*27,125,j*27,968,pine,2);
+  for(let j=0;j<31;j++)line(0,125+j*27,1920,125+j*27,pine,2);
   rail('Zen　/　相比挖掘机','研发目标　·　不代表实测');
-  text('每周期完成的指令数',98,201,78,cream,1700,750);
-  waves(98,409,1680,8,brass);
-  text('提高四成',95,609,146,acid,899,838);
-  if(got('e9'))text('功耗也要一起算',957,688,63,cream,827,718,'right')
+  const n=8,x0=372,cw=180;
+  const sweep=clamp((P.t-T('e6')-.3)/6.2),cyc=sweep*n;
+  const power=got('e10')?clamp((P.t-T('e10')-.2)/2.4):0;
+  // e8 起比较已经讲完，挖掘机一行退淡；e9 讲“定下四成的目标”时，Zen 每个周期多出的两格逐个从虚框变实，整格染上暖色。
+  const dimEx=P.rise((P.t-T('e8')-.2)/.8);
+  const commit=i=>P.rise((P.t-T('e9')-.1-i*.45)/.4);
+  text('时钟',99,186,44,cream,240,650);
+  for(let i=0;i<n;i++){const x=x0+i*cw;route([x,252,x,192,x+cw*.5,192,x+cw*.5,252,x+cw,252],brass,8)}
+  const rows=[['挖掘机',5,0,366,cream],['Zen 目标',7,2,526,acid]];
+  for(const [name,count,extra,y,c] of rows){
+   const fade=extra?1:1-.62*dimEx;
+   text(name,99,y+14,52,c,250,760,'left','Inter',fade);
+   for(let i=0;i<n;i++){
+    const x=x0+i*cw,on=clamp((cyc-i)*2.5)*fade;
+    rect(x+8,y,cw-16,104,'#1a100c');tint(fade,()=>outline(x+8,y,cw-16,104,circuit,3));
+    if(extra)tint(commit(i)*.3,()=>rect(x+8,y,cw-16,104,acid));
+    for(let k=0;k<count;k++){
+     const tx=x+20+k*21,target=k>=count-extra;
+     if(on<=0)continue;
+     if(target){outline(tx,y+20,15,64,acid,3);tint(on*commit(i),()=>rect(tx,y+20,15,64,acid))}
+     else tint(on,()=>rect(tx,y+20+(1-on)*30,15,64,c))
+    }
+    if(extra){const c2=commit(i);if(c2>0&&power<=0){const f=Math.sin(Math.min(1,(P.t-T('e9')-.1-i*.45)/1)*Math.PI);tint(f*.9,()=>{outline(x+8,y,cw-16,104,cream,6);rect(x+8,y-20,cw-16,10,cream)})}}
+    if(extra&&power>0){const p=clamp((power*n-i)*2.5);tint(p*.9,()=>outline(x+8,y,cw-16,104,cream,5))}
+   }
+  }
+  text('+40%',x0+n*cw-170,650,50,acid,170,800,'right','Mono',P.rise((sweep-.95)*12));
+  text('功耗',99,742,52,brass,250,760,'left','Inter',prog('e10',.5));
+  if(power>0)for(let i=0;i<n;i++){
+   const x=x0+i*cw,p=clamp((power*n-i)*2.5);
+   rect(x+8,738,cw-16,58,'#1a100c');outline(x+8,738,cw-16,58,circuit,3);
+   tint(p,()=>rect(x+20,752,(cw-40)*p,30,brass));
+  }
+  const head=power>0&&power<1?power:sweep<1&&sweep>0?sweep:-1;
+  if(head>=0){const hx=x0+head*n*cw;rect(hx-3,170,6,power>0?650:520,cream)}
  }
  function building(){
   const street=since('z14')>-.25;
@@ -256,7 +381,19 @@ const Story=(()=>{
   for(let j=0;j<12;j++)rect(j*273-P.q*461,899,136,16,paper);
   if(street){for(let i=0;i<2;i++){
    const x=789+624*i-181*P.q;rect(x,405,13,405,mint);route([x,442,x,391,x+61,351,x+153,351],mint,11);rect(x+117,343,80,24,cream)
-  }}
+  }
+   // 记者散场后沿街往回走：从 z16 起入画，步幅随时间摆动，只示意人物，不画表情。
+   const w=P.t-T('z16')+.4;
+   if(w>0){
+    const x=lerp(880,1560,clamp(w/7)),sw=Math.sin(w*6.2),k=clamp(w/.5);
+    tint(k,()=>at(x,796,1,()=>{
+     line(-6,-92,-6+26*sw,0,black,15);line(6,-92,6-26*sw,0,black,15);
+     P.draw('M-30 -205Q0 -222 30 -205L36 -92L-36 -92Z',olive);
+     line(-26,-190,-30-22*sw,-110,olive,13);line(26,-190,30+22*sw,-110,olive,13);
+     circ(0,-236,26,paper);P.draw('M-27 -242Q-22 -270 4 -266Q30 -262 27 -238L18 -248L-12 -250Z',black);
+    }));
+   }
+  }
   poly([0,0,767,0,767,703,571,881,0,881],black);
   text('2016.08',91,149,66,acid,610,674,'left','Mono');
   text('旧金山',86,299,135,cream,642,854);
@@ -278,15 +415,30 @@ const Story=(()=>{
   }
  }
  function secs(){
-  rail('两次计时','记者回忆　·　示意');
-  const arr=[['2011　奥斯汀','截下频率纪录','几秒钟'],['2016　旧金山','两幅画的先后','一两秒']];
-  for(let j=0;j<2;j++){
-   const x=97+j*881;
-   text(arr[j][0],x,195,55,j?blue:acid,814,772);
-   text(arr[j][1],x,344,64,cream,824,777);
-   text(arr[j][2],x,504,104,cream,819,834);
-   waves(x,747,768,j?4:6,j?blue:acid)
+  // 两段计时用同一把尺：每秒 190 像素。奥斯汀读数撑住约三秒半，旧金山两幅画先后相差约一秒半，均为示意长度。
+  rail('两次计时','当事人与记者回忆　·　同一比例尺　·　刻度为秒　·　示意');
+  const S=150,hold=3.5,gap=1.6;
+  text('2011　奥斯汀',97,166,52,acid,780,772);
+  text('2016　旧金山',981,166,52,blue,780,772);
+  const ta=P.t-T('z11')-.3,tb=P.t-T('z12')-.2;
+  at(97,262,.86,()=>{
+   rect(0,0,876,507,black);outline(8,8,860,490,mint,6);
+   rect(39,52,795,293,pine);mark('8.429',427,201,178,acid,800,'center','Mono');waves(70,384,705,9,cream);
+   const k=P.rise((ta-hold+.4)/.6);
+   if(k>0)at(425*k,60*k,.56,()=>tint(k,()=>{rect(0,0,630,659,paper);rect(31,33,568,444,bg);mark('8.429 GHz',315,260,86,cream,740,'center','Mono');mark('截图',316,570,68,black,749,'center')}),.12*k);
+  });
+  const fa=clamp(tb/1.7),fb=clamp(tb/(1.7+gap));
+  for(let i=0;i<2;i++){
+   const x=981+i*430;
+   monitor(x,282,390,i?fb:fa,1);
+   text(i?'英特尔':'AMD Zen',x,588,42,i?blue:acid,390,760,'center');
   }
+  line(97,758,97+S*5,758,circuit,4);line(981,758,981+S*5,758,circuit,4);
+  for(let j=0;j<=4;j++){rect(97+S*j-2,742,4,32,circuit);rect(981+S*j-2,742,4,32,circuit)}
+  const la=clamp(ta/hold)*hold*S,lb=clamp((tb-1.7)/gap)*gap*S;
+  rect(97,724,la,30,acid);rect(981,724,lb,30,blue);
+  text('读数维持',97,806,38,cream,400,600,'left','Inter',prog('z11',.6,.3));
+  text('先后之差',981,806,38,cream,400,600,'left','Inter',P.rise((tb-1.7)*3));
  }
  function ryzen(){
   const u=P.q;rect(0,0,1920,968,'#202139');
@@ -301,11 +453,11 @@ const Story=(()=>{
   }
   leads(95,827,752,3)
  }
- return {opening,rig,capture,pair,quote,vintage,modules,detail,lanes,drawBoth,pipeline,ranking,pile,hot,years,cores,value,drawing,goal,building,match,show,secs,ryzen,
+ return {opening,rig,capture,pair,quote,vintage,modules,detail,lanes,drawBoth,pipeline,ranking,pile,hot,area,years,cores,value,drawing,goal,building,match,show,secs,ryzen,
   packageShot:()=>lens('fx4100','2011.10.12','AMD FX','推土机','FX-4100 实物'),
   cover:()=>inkStamp('Bulldozer  /  2011–2016','fx8350',bulldozer),
-  chip:()=>lens('fx6100','推土机实物','FX-6100','六个整数核心','同架构的六核型号'),
+  chip:area,
   box:()=>lens('fx9590','最高加速频率','5 GHz','FX-9590','2013 年六月　洛杉矶'),
-  summers:()=>{rail('从测试台到家用电脑','处理器散热示意');caption('','几个夏天','长期使用中的散热');fan(1360,521,369);leads(96,792,675)},
+  summers,
   receipt:()=>credit(bulldozer)};
 })();
