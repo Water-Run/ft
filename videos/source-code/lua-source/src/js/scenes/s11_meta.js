@@ -8,7 +8,8 @@
    讲过后退回白底。头栏、字段行、操作带都是「对象的一步动作或状态」，不复述旁白。
    注意：同一条线要描两次时各建一条（每条只描一次）；同一元素再显示一次只用 again()（to 补间），不用 fadeIn / appear / pop。 */
 scene('meta', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  makeCamera(world);
   const ovT = overlay(world);
   const HL = '#D0D0FF', PAGE = '#FFFFFF', MONO = '"Mono", "Sans SC"', KEY = '#5A5A5A';
   const sty = h('style', '', document.head);
@@ -305,6 +306,13 @@ scene('meta', ({ root, s, c0 }) => {
   const fnL = bandLine(world, 700, 628, 620, 'luaV_finishget', { size: 34, color: INK });
   fadeIn(fnL.e, T('e19', '通用') - 0.1, { d: 0.3 }); lit(fnL, T('e19', '通用') - 0.1, T('e19', '元表') - 0.1);
   const tk2 = pill(CX[0] + CW - 24 - 150, CY + 10, 'speak', 150);
+  // 沿 __index 链换表时，从表头上方经过，避开 Dog 和 Animal 的名字。
+  const moveKey = (el, t, x, duration) => {
+    to(el, t, { x, duration, ease: 'power2.inOut' });
+    const d = duration * 0.32;
+    to(el, t, { y: -76, duration: d, ease: 'power2.out' });
+    to(el, t + duration - d, { y: 0, duration: d, ease: 'power2.in' });
+  };
   pop(tk2, T('e17', '简写') - 0.4, { from: 1.2, g: 0 });
   /* 指向自身的 __index 回路：从 __index 行左侧平顺弯回表头左侧，绝不刺穿 Dog / Animal 标题文字 */
   const selfA = [
@@ -319,13 +327,13 @@ scene('meta', ({ root, s, c0 }) => {
   appear(ST[0].g, t18b); keyed(ST[0].txS).at(t18b, { html: 'speak → nil' });
   lit(ST[0], t18b, t25);
   pulse(ST[0].txS, t19n, 1.2, 0.5, 'left center');
-  to(tk2, t19m, { x: 610, duration: 0.5, ease: 'power2.inOut' });
+  moveKey(tk2, t19m, 610, 0.5);
   hlR(S2[1].rs[0], t19m + 0.5, t20a - 0.15, { out: 0.15 }); pulse(S2[1].rs[0].vs, t20a, 1.3); wireIn(selfA[0], t20a, 0.4);
   hlR(S2[1].rs[1], t20a, t21); pulse(S2[1].rs[1].vs, t20a, 1.2);
   appear(ST[1].g, t20a + 0.45); keyed(ST[1].txS).at(t20a + 0.45, { html: 'speak → nil' });
   lit(ST[1], t20a + 0.45, t25);
   pulse(ST[1].txS, t21, 1.2, 0.5, 'left center');
-  to(tk2, t22m, { x: 1220, duration: 0.5, ease: 'power2.inOut' });
+  moveKey(tk2, t22m, 1220, 0.5);
   hlR(S2[2].rs[0], t22i, t23a - 0.15, { out: 0.15 }); pulse(S2[2].rs[0].vs, t23a, 1.3); wireIn(selfA[1], t23a, 0.4);
   hlR(S2[2].rs[1], t23a, t23f); pulse(S2[2].rs[1].vs, t23a, 1.25);
   appear(ST[2].g, t23f + 0.5); keyed(ST[2].txS).at(t23f + 0.5, { html: 'speak → function' }); to(ST[2].txS, t23f + 0.5, { color: NAVY, duration: 0.2 }); lit(ST[2], t23f + 0.5, t25); sfx('chime', t23f + 0.5, { g: 0.35 });
@@ -348,9 +356,9 @@ scene('meta', ({ root, s, c0 }) => {
     chState = st;
     chSteps.forEach((s, i) => s.setTheme(st === 3 ? 'navy' : (i === st ? 'navy' : (i < st ? 'lav' : 'sheet'))));
   });
-  to(tk2, t24, { x: 0, duration: 0.45, ease: 'power2.inOut' });
-  to(tk2, t24a, { x: 610, duration: 0.45, ease: 'power2.inOut' });
-  to(tk2, t24b, { x: 1220, duration: 0.45, ease: 'power2.inOut' });
+  moveKey(tk2, t24, 0, 0.45);
+  moveKey(tk2, t24a, 610, 0.45);
+  moveKey(tk2, t24b, 1220, 0.45);
   pulse(L1, t24c, 1.3, 0.6); pulse(L2, t24c + 0.2, 1.3, 0.6);
 
   /* ── 第五段（e25–e28）：lvm.c 里的 luaV_finishget 循环 ── */
@@ -415,8 +423,8 @@ scene('meta', ({ root, s, c0 }) => {
   hlC(cb.rows[1], t26, t26 + 1.8); hlC(cb.rows[2], t26 + 0.3, t26 + 1.8);
   fadeIn(a2F, t26, { d: 0.3 }); pulse(a2F, t26 + 1.1, 1.05, 0.5);
   hlC(cb.rows[3], t27, t29); fadeIn(a3F, t27, { d: 0.3 });
-  to(tk2, t27, { x: 610, duration: 0.4, ease: 'power2.inOut' }); pulse(S2[1].rs[0].vs, t27 + 0.4, 1.25);
-  to(tk2, t27b, { x: 1220, duration: 0.4, ease: 'power2.inOut' }); hlR(S2[2].rs[1], t27b + 0.4, t28); pulse(S2[2].rs[1].vs, t27b + 0.4, 1.2);
+  moveKey(tk2, t27, 610, 0.4); pulse(S2[1].rs[0].vs, t27 + 0.4, 1.25);
+  moveKey(tk2, t27b, 1220, 0.4); hlR(S2[2].rs[1], t27b + 0.4, t28); pulse(S2[2].rs[1].vs, t27b + 0.4, 1.2);
   to(loopA, t28, { opacity: DIMT, duration: 0.25 }); to(loopA, t28 + 0.3, { opacity: 1, duration: 0.35 });
   hlC(cb.rows[0], t28m, t29); fadeIn(a1F, t28m, { d: 0.3 });
 
@@ -424,7 +432,7 @@ scene('meta', ({ root, s, c0 }) => {
   [cbH, cbSub, cb.el, a1F, a2F, a3F, loopA, tk2].forEach((e) => fade(e, t29, 0.3));
   const wp = pill(CX[0] + CW - 24 - 196, CY + 10, 'color =', 196, true);
   pop(wp, T('e29') + 0.05, { from: 1.2, g: 0.35 });
-  to(wp, t29m, { x: 610, duration: 0.45, ease: 'power2.inOut' }); keyed(wp).at(t29m + 0.42, { html: '__newindex' });
+  moveKey(wp, t29m, 610, 0.45); keyed(wp).at(t29m + 0.42, { html: '__newindex' });
   focus(S2[1], T('e29') + 0.05, t31);
   hlR(S2[1].rs[0], t29m + 0.45, t29m + 0.75, { d: 0.12, out: 0.12 }); hlR(S2[1].rs[1], t29m + 0.75, t29m + 1.05, { d: 0.12, out: 0.12 });
   again(ST[1].g, t29m + 1.05, 0.01); keyed(ST[1].txS).at(t29m + 1.05, { html: '__newindex → nil' }); lit(ST[1], t29m + 1.05, t31);
@@ -471,7 +479,7 @@ scene('meta', ({ root, s, c0 }) => {
   look(T('e32') + 0.2, 2); look(T('e32', '白查') - 0.25, 3);
   hlR(S2[1].rs[0], t31m + 0.5, t31h, { out: 0.2 });
   focus(S2[1], t31m + 0.5, t35b);
-  [probeCard, prW1, prW2, prW3, tally].forEach((e) => fade(e, t33, 0.25));
+  [probeCard, prW1, prW2, prW3, tally].forEach((e) => fade(e, t33 - 0.2, 0.25));
   [S2[0].g, S2[2].g, L1, P1].forEach((e) => to(e, t33 + 0.1, { opacity: DIMT, duration: 0.4 }));
   HUD.push([T('e33'), 'ltable.h']);
 
@@ -633,5 +641,6 @@ scene('meta', ({ root, s, c0 }) => {
   fadeIn(leg41b, t41n + 1.55, { d: 0.3 });
 
   HUD.sort((a, b) => a[0] - b[0]).forEach(([t, n]) => hudFile(t, n));
+  sfx('tick', T('e12', '下划线') - 0.35, { g: 0.28, p: 0.32 });
   world.appendChild(ovT);
 });

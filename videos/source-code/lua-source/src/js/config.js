@@ -8,18 +8,18 @@ const CHAP_FILES = {
   intro: ['lua.c', 'luac.c', 'lauxlib.c'],
   map: ['lua.c', 'luac.c', 'lzio.c', 'llex.c', 'lparser.c', 'lcode.c', 'lvm.c', 'ldo.c', 'ltable.c', 'lfunc.c', 'lobject.c', 'lstring.c', 'lmem.c', 'lgc.c', 'lapi.c'],
   value: ['lobject.c', 'lstring.c'],
-  lex: ['lzio.c', 'llex.c', 'lstring.c', 'lparser.c'],
-  parse: ['lparser.c', 'lcode.c', 'lopcodes.c'],
-  code: ['lopcodes.c', 'lvm.c'],
+  lex: ['lzio.c', 'llex.c', 'lstring.c', 'lparser.c', 'ldo.c'],
+  parse: ['lparser.c', 'lcode.c', 'lopcodes.c', 'luac.c', 'lobject.c'],
+  code: ['lopcodes.c', 'lvm.c', 'lobject.c'],
   vm: ['lvm.c', 'lstrlib.c', 'ltm.c'],
-  call: ['ldo.c', 'lvm.c', 'lstate.c', 'lbaselib.c'],
+  call: ['ldo.c', 'lvm.c', 'lstate.c', 'lbaselib.c', 'lopcodes.c'],
   closure: ['lfunc.c', 'lparser.c', 'lvm.c', 'lobject.c'],
   table: ['ltable.c', 'lobject.c', 'lvm.c'],
   meta: ['ltm.c', 'lvm.c', 'ltable.c'],
   error: ['ldo.c', 'lbaselib.c', 'lfunc.c'],
   coro: ['lcorolib.c', 'ldo.c', 'lstate.c', 'lbaselib.c'],
   gc: ['lgc.c', 'lmem.c', 'lstate.c'],
-  capi: ['lapi.c', 'lauxlib.c', 'lbaselib.c', 'lcorolib.c', 'linit.c', 'loadlib.c', 'lua.c'],
+  capi: ['lapi.c', 'lauxlib.c', 'lbaselib.c', 'lcorolib.c', 'linit.c', 'loadlib.c', 'lua.c', 'ldo.c'],
   versions: ['lvm.c', 'lgc.c', 'ltable.c', 'lparser.c', 'lobject.c', 'lstring.c'],
   recap: ['lua.c', 'lzio.c', 'llex.c', 'lstring.c', 'lparser.c', 'lcode.c', 'lvm.c', 'ldo.c', 'ltable.c', 'lfunc.c', 'ltm.c', 'lstate.c', 'lcorolib.c', 'lbaselib.c', 'lgc.c'],
   end: ['lua.c', 'lzio.c', 'llex.c', 'lparser.c', 'lcode.c', 'lvm.c', 'ldo.c', 'lobject.c', 'lstate.c', 'lfunc.c', 'lstring.c', 'ltable.c', 'ltm.c', 'lgc.c', 'lmem.c', 'lapi.c'],
@@ -30,31 +30,30 @@ const PART = {
   closure: '三、运行时的机制', table: '三、运行时的机制', meta: '三、运行时的机制', error: '三、运行时的机制', coro: '三、运行时的机制', gc: '三、运行时的机制',
   capi: '四、边界与演进', versions: '四、边界与演进', recap: '四、边界与演进', end: '四、边界与演进',
 };
-// 每章副标题（源于 fusion.json outline，一句话交代本章要回答的问题）
+// 章节卡只停留约四秒，每次留下一个短问题。逐步解答留给后面的演示。
 const CHAP_SUB = {
-  intro: '从里约热内卢的月亮出发，看命令行程序 lua 与宿主',
-  map: '34 个 C 文件怎样分工，加载与执行为何分成两步',
-  value: '同一个变量为何能装任何值，整数与浮点为何不同',
-  lex: '字符流怎样切成记号，为何 while 报错而 global 可以',
-  parse: '不建语法树，三行源码怎样边读边落成十条指令',
-  code: '一条 32 位指令怎样切分，寄存器式与栈式的差异',
-  vm: '解释循环如何取指分派，快路走不通时交给谁',
-  call: '同样是递归，Lua 调用、pcall 与尾调用的三种结局',
-  closure: '循环里诞生的函数，开放与关闭上值如何留住外层变量',
-  table: '数组与哈希两半并存，冲突、重散列与 5.5 紧凑布局',
-  meta: '两张表如何相加，对象怎样沿 __index 一代代往上找',
-  error: 'C 语言没有异常，setjmp 与 longjmp 如何一步回到 pcall',
-  coro: '独立的 lua_State 与共享的 global_State，让出与续接',
-  gc: '三色标记、写屏障、双白色，以及增量与分代回收',
-  capi: '虚拟栈架起 C 与 Lua 的边界，标准库也只走同一套接口',
-  versions: '从 4.0 到 5.5，对外同样的四行，对内一再换代的实现',
-  recap: '从敲下 lua 到 lua_close，28 行程序的完整运行路径',
-  end: '反复出现的几种做法，与三万多行 C 里的简洁哲学',
+  intro: '谁在运行 Lua 脚本？',
+  map: '加载完就执行了吗？',
+  value: '值的类型记在哪里？',
+  lex: '为何 while 不能当变量名？',
+  parse: '三行源码怎样变成指令？',
+  code: '32 位里放了什么？',
+  vm: '取到指令后怎么走？',
+  call: '递归一千万次，栈有多深？',
+  closure: '函数返回后，变量去哪了？',
+  table: '一个键放在哪一格？',
+  meta: '两张表能相加吗？',
+  error: '怎样一步跳回 pcall？',
+  coro: '暂停后，谁记住了进度？',
+  gc: '哪些对象能被回收？',
+  capi: 'C 和 Lua 怎样传值？',
+  versions: '同一行加法，指令怎么变？',
+  recap: '28 行程序怎样跑完？',
+  end: '简洁从何而来？',
 };
-// 五层源码建筑分层（与 fusion.html / cover.html 保持完全一致的视觉结构）
-const ARCH_EXTRA_LIBS = new Set(['linit.c', 'loadlib.c', 'lmathlib.c', 'liolib.c', 'loslib.c', 'lutf8lib.c', 'ldblib.c']);
-const ARCH_ROWS = [
-  { label: '宿主与库', kind: 'host', files: ['lua.c', 'luac.c', 'lauxlib.c', 'lbaselib.c', 'lstrlib.c', 'ltablib.c', 'lcorolib.c', '…'] },
+// 每个体块对应一个 C 文件。两幅图共用同一顺序，两个程序与 12 个库文件之间留出间隔。
+const archRows = () => [
+  { label: '宿主与库', kind: 'host', files: [...DATA.files.programs, ...DATA.files.lib] },
   { label: 'C API',   kind: 'api',  files: ['lapi.c'] },
   { label: '编译执行', kind: 'core', files: ['lzio.c', 'llex.c', 'lparser.c', 'lcode.c', 'lvm.c', 'ldo.c'] },
   { label: '核心数据', kind: 'core', files: ['lobject.c', 'lstring.c', 'ltable.c', 'ltm.c', 'lfunc.c', 'lgc.c', 'lstate.c', 'lmem.c'] },
@@ -86,7 +85,7 @@ function _oblBox(sv, x, y, w, h, d, fills, stroke, sw = 1.2) {
 }
 const _MAP_IDLE = ['#F3F4FA', '#FFFFFF', '#DFE1EC'];
 const _MAP_ON   = ['#000080', '#3B3BA0', '#000058'];
-const _MAP_CUR  = ['#D0D0FF', '#E8E9FF', '#9E9EE0'];
+const _MAP_RELATED = ['#D0D0FF', '#E8E9FF', '#9E9EE0'];
 const _MAP_HOST = ['#FFFFFF', '#F6F7FC', '#E2E4EE'];
 
 window.ENGINE = {
@@ -96,6 +95,7 @@ window.ENGINE = {
   sceneFade: false,
   sceneCut: 0.45,
   after() {
+    window.HUD_FILES.sort((a, b) => a.t - b.t);
     const cut = window.ENGINE.sceneCut != null ? window.ENGINE.sceneCut : 0.45;
     for (const s of L.scenes) {
       const root = document.getElementById('sc-' + s.id);
@@ -106,6 +106,7 @@ window.ENGINE = {
     F(() => dimPass());
   },
   chrome() {
+    const rows = archRows();
     OPEN_DOCK = Tend('o3') + 1.0; OPEN_UNDOCK = T('oT15') + 0.1; OPEN_MAP = T('o12') - 0.3;
     const hud = document.getElementById('hud');
     // 左上：官方标志 + 章号徽标 + 章名 + 当前源文件
@@ -118,11 +119,13 @@ window.ENGINE = {
     const map = h('div', 'hud-map', hud);
     const msvg = svg('svg', { width: 276, height: 108, viewBox: '0 0 276 108' }, map);
     const mcells = {};
-    ARCH_ROWS.forEach((row, r) => {
-      const y0 = 14 + r * 19, W = 22, G = 4, H = 11, D = 7;
+    rows.forEach((row, r) => {
+      const y0 = 14 + r * 19, H = 11, D = 5;
+      const step = row.kind === 'host' ? 18 : 32;
       row.files.forEach((fname, i) => {
-        const w = row.kind === 'api' ? 8 * (W + G) - G : W;
-        const bx = _oblBox(msvg, i * (W + G), y0, w, H, D, _MAP_IDLE, '#B8BCD0', 1);
+        const w = row.kind === 'api' ? 250 : step - 6;
+        const x = i * step + (row.kind === 'host' && i >= DATA.files.programs.length ? 4 : 0);
+        const bx = _oblBox(msvg, x, y0, w, H, D, _MAP_IDLE, '#B8BCD0', 1);
         mcells[fname] = { bx, kind: row.kind };
       });
     });
@@ -133,7 +136,7 @@ window.ENGINE = {
       let cur = '';
       for (const f of window.HUD_FILES) { if (f.t > t) break; if (f.t >= sc.start) cur = f.name; }
       const bare = !sc.chap, inOpen = sc.id === 'open';
-      const logoVis = inOpen && (t < OPEN_DOCK || t >= OPEN_UNDOCK) ? 'hidden' : 'visible';
+      const logoVis = sc.id === 'credits' || (inOpen && (t < OPEN_DOCK || t >= OPEN_UNDOCK)) ? 'hidden' : 'visible';
       const mapDisp = sc.id === 'credits' || (inOpen && t < OPEN_MAP) ? 'none' : '';
       const key = sc.id + '|' + cur + '|' + logoVis + '|' + mapDisp;
       if (key === lastKey) return;
@@ -146,17 +149,16 @@ window.ENGINE = {
       ti.textContent = sc.chap ? sc.chap[1] : '';
       file.textContent = cur;
       const lit = new Set(CHAP_FILES[sc.id] || []);
-      const extraLit = [...lit].some((x) => ARCH_EXTRA_LIBS.has(x));
-      const extraCur = ARCH_EXTRA_LIBS.has(cur);
+      const moduleFile = cur.replace(/\.h$/, '.c');
       for (const n in mcells) {
         const item = mcells[n];
-        const isCur = n === '…' ? extraCur : n === cur;
-        const isLit = n === '…' ? extraLit : lit.has(n);
+        const isCur = n === moduleFile;
+        const isLit = lit.has(n);
         if (isCur) {
-          item.bx.paint(_MAP_CUR, '#000080');
+          item.bx.paint(_MAP_ON, '#000080');
           item.bx.g.setAttribute('transform', 'translate(0,-3)');
         } else if (isLit) {
-          item.bx.paint(_MAP_ON, '#000080');
+          item.bx.paint(_MAP_RELATED, '#8186CC');
           item.bx.g.setAttribute('transform', 'translate(0,-1)');
         } else {
           item.bx.paint(item.kind === 'host' ? _MAP_HOST : _MAP_IDLE, '#B8BCD0');
@@ -188,35 +190,30 @@ window.ENGINE = {
       const m3 = svg('svg', { width: 940, height: 590, viewBox: '0 0 940 590' }, mapWrap);
       const litSet = new Set(CHAP_FILES[s.id] || []);
       const litSlabs = [];
-      ARCH_ROWS.forEach((row, r) => {
-        const y0 = 64 + r * 102, x0 = 178, H = 56, D = 26;
+      rows.forEach((row, r) => {
+        const y0 = 64 + r * 102, x0 = 178, H = 56;
         // 左侧层名（与 3D 块基线对齐）
         const lbl = svg('text', { x: x0 - 22, y: y0 + 36, 'text-anchor': 'end', 'font-family': 'Sans SC', 'font-size': 26, fill: '#5A5A5A' }, m3);
         lbl.textContent = row.label;
-        const step = row.kind === 'api' ? 740 : 91;
-        const bw = row.kind === 'api' ? 720 : 83;
+        const step = row.kind === 'host' ? 51 : 92;
+        const bw = row.kind === 'api' ? 720 : step - 14;
         row.files.forEach((fname, i) => {
-          const x = x0 + i * step;
-          const bx = _oblBox(m3, x, y0, bw, H, D, row.kind === 'host' ? _MAP_HOST : _MAP_IDLE, '#BCC0D4', 1.4);
-          const shortNm = fname.replace(/\.c$/, '');
-          const tx = svg('text', {
-            x: x + bw / 2, y: y0 + 34, 'text-anchor': 'middle',
-            'font-family': 'Mono', 'font-size': 15.5, fill: '#5A5A5A',
-          }, bx.g);
-          tx.textContent = shortNm;
-          const match = fname === '…' ? [...litSet].some((f) => ARCH_EXTRA_LIBS.has(f)) : litSet.has(fname);
-          if (match) litSlabs.push({ bx, tx, fname });
+          const x = x0 + i * step + (row.kind === 'host' && i >= DATA.files.programs.length ? 20 : 0);
+          const idle = row.kind === 'host' ? _MAP_HOST : _MAP_IDLE;
+          const bx = _oblBox(m3, x, y0, bw, H, 14, idle, '#BCC0D4', 1.6);
+          // 头文件只在角标写出原名。章节卡的体块不塞入缩小后读不清的文件名。
+          if (litSet.has(fname)) litSlabs.push({ bx, idle });
         });
       });
 
-      // 右下：本章聚焦文件清晰大字徽标（仅列本章核心文件，最多展示前 8 个 + 计数，绝不堆 34 个挤成墙）
+      // 文件名只排一行，给典型文件留出读完的时间。
       const chFiles = CHAP_FILES[s.id] || [];
       const fBox = h('div', 'ch-files', card);
-      h('div', 'ch-files-hd', fBox, `本章涉及（${chFiles.length} 个文件）`);
+      h('div', 'ch-files-hd', fBox, `本章重点　${chFiles.length} / ${DATA.totals.c} 个 C 文件`);
       const fList = h('div', 'ch-files-list', fBox);
-      const shown = chFiles.slice(0, 7);
+      const shown = chFiles.slice(0, 4);
       const pills = shown.map((n) => h('span', 'ch-pill', fList, n));
-      if (chFiles.length > shown.length) pills.push(h('span', 'ch-pill', fList, `… 等 ${chFiles.length} 个`));
+      if (chFiles.length > shown.length) pills.push(h('span', 'ch-pill', fList, '…'));
 
       const t0 = s.start + 0.05, t1 = s.start + s.lead - 0.45;
       const span = Math.max(1.2, t1 - t0);
@@ -233,11 +230,9 @@ window.ENGINE = {
           last = on;
           if (on) {
             sl.bx.paint(_MAP_ON, '#000080');
-            sl.tx.setAttribute('fill', '#FFFFFF');
             sl.bx.g.setAttribute('transform', 'translate(0,-7)');
           } else {
-            sl.bx.paint(_MAP_IDLE, '#BCC0D4');
-            sl.tx.setAttribute('fill', '#5A5A5A');
+            sl.bx.paint(sl.idle, '#BCC0D4');
             sl.bx.g.setAttribute('transform', '');
           }
         });
@@ -254,7 +249,7 @@ window.ENGINE = {
       wipe(mapWrap, tMap, { dir: 'l', d: 0.5 });
       wipe(fBox, tLit0, { dir: 'l', d: 0.4 });
       pills.forEach((el, k) => {
-        const tk = tLit0 + 0.1 + k * Math.min(0.18, litSpan / Math.max(1, pills.length));
+        const tk = tLit0 + 0.06 * k;
         fadeIn(el, tk, { d: 0.22 });
       });
 

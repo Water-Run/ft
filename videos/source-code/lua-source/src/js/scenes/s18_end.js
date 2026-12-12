@@ -6,7 +6,8 @@
 //      各段内容都在它下面展开，站点自己被点亮、被跑过（z1、z7、z10、z11、z18、z24、z25、z28、z32–z34）。
 // 时刻全部由 T() / T() 推出；画面是 t 的纯函数（只用引擎的 to / fromTo / show / hide / draw / keyed / F）。
 scene('end', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  makeCamera(world);
   const ovT = overlay(world);                       // 构建结束时移到最上层：轨道上的点、阅读线、括线
   const HL = '#D0D0FF', PAGE = '#FFFFFF';
   const F38 = '500 38px/1.3 "Inter", "Sans SC"', F28 = '400 28px/1.3 "Inter", "Sans SC"';

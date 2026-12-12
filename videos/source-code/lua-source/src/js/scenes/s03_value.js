@@ -7,7 +7,8 @@
 //       所以此刻正在讲的对象一律做成实心深蓝底 + 白字（lite），讲过后退回白底或浅紫；
 //       代码行的高亮带跟着旁白逐句移动，每句至少换一次落点。
 scene('value', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  makeCamera(world);
   const ov = overlay(world);
   const V = DATA.chapters.value, OUT = V.runs[0].out;
   const HL = '#D0D0FF', PAGE = '#FFFFFF', RULE = '#CCCCCC';
@@ -310,7 +311,7 @@ scene('value', ({ root, s, c0 }) => {
 
   const t17 = T('v17') - 0.15;
   [tabF, ...slots.slice(1), ...tags.slice(1)].forEach((e) => fout(e, t17));
-  fout(codeC0.el, t17);
+  fout(codeC0.el, t17 - 0.3, 0.28);
   keyed(fName).at(t17, { html: 'lobject.h', cls: 'abs lab ink' });
   hudFile(t17, 'lobject.h');
   // ── 16 字节 TValue（斜二测 3D 建筑体块：8B Value + 1B tt_ + 7B 虚线对齐空隙，呼应 key-fusion-3）──
@@ -390,7 +391,7 @@ scene('value', ({ root, s, c0 }) => {
   hl(codeC2.rows[1], T('v20'), T('v21') - 0.05);
   // 合在一起叫标签值
   lite([...valCells, tt], T('v21'), T('v22') - 0.5, { after: 'hl' });
-  const gl = gloss(world, { x: 900, y: 472, w: 720, term: '标签值', text: '一个值本身，加上说明它是哪种类型的标签。' });
+  const gl = gloss(world, { x: 900, y: 478, w: 720, term: '标签值', text: '一个值本身，加上说明它是哪种类型的标签。' });
   fin(gl, T('v21', '叫作'), 0.4);
   const bTV = brk(world, { x: 900, y: 316, w: 478, text: 'TValue', below: true, color: 'ink', cls: 'ink' });
   fin(bTV, T('v21', '类型名'), 0.3);
@@ -441,6 +442,7 @@ scene('value', ({ root, s, c0 }) => {
   const kC = brk(world, { x: BX(6), y: BY + BH + 14, w: BW, text: '可回收', below: true, color: 'navy', cls: 'navy' });
   lite(bitsD.slice(0, 4), T('v25') + 0.5, T('v32'), { after: 'hl' });
   fin(kB, T('v25') + 0.1, 0.3);
+  sfx('tick', T('v25') + 0.5, { g: 0.28, p: 0.4 });
   // 左栏：手册里的 8 种基本类型，与内部的 9 个编号（默认白底细分隔线，避免满屏淡紫；cBox 置于列表右缘之外）
   const LY = 236, LH = 42;
   const mkRow = (name, no, y, tNo) => {
@@ -586,6 +588,7 @@ scene('value', ({ root, s, c0 }) => {
   hudFile(t41, 'c04_value.lua');
   vanish(pSa, T('v41') - 0.05);
   const tStr = T('v41', '字符串'), tTab = T('v41', '又换成表');
+  for (const t of [tStr, tTab]) sfx('pop', t, { g: 0.24, p: 0.3 });
   keyed(valText.firstChild).at(T('v41') - 0.1, { html: '1' }).at(tStr, { html: '' });
   keyed(ttSpan).at(T('v41') - 0.1, { html: '03' }).at(tStr, { html: '44' }).at(tTab, { html: '45' });
   keyed(read.firstChild).at(T('v41') - 0.1, { html: 'integer' }).at(tStr, { html: 'string' }).at(tTab, { html: 'table' });

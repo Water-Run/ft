@@ -54,7 +54,8 @@ if (!document.getElementById('lex-style')) {
 }
 
 scene('lex', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  const cam = makeCamera(world);
   const ov = overlay(world);
   cam.cut(s.start, { x: 960, y: 540, z: 1 });
 
@@ -356,6 +357,7 @@ scene('lex', ({ root, s, c0 }) => {
 
   // ══ A：三行源码与终端里的真实回显（x1–x6）══
   hudFile(T('x1'), 'c05_lex.lua');
+  sfx('tick', T('x4') + 0.2, { g: 0.26, p: -0.35 });
   const SRC = [
     { y: 190, html: '<span>local </span><span class="kw"><span>while</span></span><span> = 1</span>' },
     { y: 330, html: '<span>local global = 5</span>' },
@@ -417,6 +419,7 @@ scene('lex', ({ root, s, c0 }) => {
 
   // ══ B：第一个字节（x7–x10）══
   hudFile(T('x7'), 'ldo.c');
+  sfx('tick', T('x10') + 0.15, { g: 0.28, p: -0.3 });
   const exSig = mkCode([
     [31, "/* mark for precompiled code ('<esc>Lua') */"],
     [32, '#define LUA_SIGNATURE   "\\x1bLua"'],
@@ -480,7 +483,7 @@ scene('lex', ({ root, s, c0 }) => {
   focus(exRead, 1, tBack, T('x10') + 0.2);
   showCode(exElse, T('x10') + 0.4, 2);
   focus(exElse, 2, T('x10') + 0.7, T('x11') - 0.2);
-  hideCode(exRead, T('x10') + 0.3);
+  hideCode(exRead, T('x10'));
   [firstLab, brEq, brNe, undLab, parLab].forEach((e) => fout(e, T('x11') - 0.2, 0.35, 1));
   fout(undBox, T('x11') - 0.2, 0.35, 1);
   fout(parBox, T('x11') - 0.2, 0.35, 1);
@@ -491,6 +494,7 @@ scene('lex', ({ root, s, c0 }) => {
 
   // ══ C：源码起初只是一串字符（x11–x15）══
   hudFile(T('x11'), 'lzio.h');
+  sfx('tick', T('x13') + 0.3, { g: 0.23, p: 0.25 });
   const exZgetc = mkCode([
     [20, '#define zgetc(z)  (((z)->n--)>0 ?  cast_uchar(*(z)->p++) : luaZ_fill(z))'],
   ], 120, AY, 1680);
@@ -532,7 +536,7 @@ scene('lex', ({ root, s, c0 }) => {
     return { f, g };
   };
   const gLex = titled(BX, 810, 830, 140, '词法分析', '词法分析', '把字符流切成记号的工作。');
-  const gTok = titled(980, 810, 800, 140, '记号', '记号', '切分字符流得到的每一个单位。');
+  const gTok = titled(980, 810, 800, 140, '记号', '记号', '词法分析的输出单位');
   fin(gLex.f, T('x16') + 0.2, 0.4);
   fin(gLex.g, T('x16') + 0.3, 0.4);
   fin(gTok.f, T('x17') + 0.2, 0.4);
@@ -586,6 +590,8 @@ scene('lex', ({ root, s, c0 }) => {
   fin(lVal, T('x19') + 0.5, 0.3); fin(cVal, T('x19') + 0.65, 0.3);
   lit(cKind, T('x19') + 0.35, T('x21') + 0.2);
   lit(cVal, T('x19') + 0.65, T('x21') + 0.2);
+  sfx('pop', T('x19') + 0.35, { g: 0.28, p: 0.32 });
+  sfx('pop', T('x19') + 0.65, { g: 0.22, p: 0.38 });
   // 圆盘右移到 x=816，指针箭头从 cVal 右沿(750) 干净指向圆盘左沿(814)，绝不穿框
   const strDisc = disc(world, { x: 816, y: 828, d: 120, text: '字符串', cls: 'hollow' });
   strDisc.style.fontSize = '30px';
@@ -605,6 +611,7 @@ scene('lex', ({ root, s, c0 }) => {
 
   // ══ F：一个大的 switch（x22–x27）══
   hudFile(T('x22'), 'llex.c');
+  sfx('tick', T('x23') + 0.3, { g: 0.24, p: -0.32 });
   const exSwitch = mkCode([
     [467, 'static int llex (LexState *ls, SemInfo *seminfo) {'],
     [468, '  luaZ_resetbuffer(ls->buff);'],
@@ -614,7 +621,7 @@ scene('lex', ({ root, s, c0 }) => {
   showCode(exSwitch, T('x22') + 0.2, 0);
   focus(exSwitch, 0, T('x22') + 0.35, T('x22') + 1.45);
   focus(exSwitch, 2, T('x22') + 1.45, T('x22') + 2.35);
-  focus(exSwitch, 3, T('x22') + 2.35, T('x23') + 0.3);
+  focus(exSwitch, 3, T('x22') + 2.35, T('x23') - 0.3);
   hideCode(exToken, T('x22') - 0.25);
   hideCode(exSem, T('x22') - 0.25);
   const exSkip = mkCode([
@@ -625,7 +632,7 @@ scene('lex', ({ root, s, c0 }) => {
     [475, "      case ' ': case '\\f': case '\\t': case '\\v': {  /* spaces */"],
   ], 120, AY, 1680);
   showCode(exSkip, T('x23') + 0.1, 0);
-  hideCode(exSwitch, T('x23') + 0.05);
+  hideCode(exSwitch, T('x23') - 0.3);
   focus(exSkip, 0, T('x23') + 0.3, T('x23') + 0.75);
   focus(exSkip, 4, T('x23') + 0.9, T('x24') - 0.1);
   const exComment = mkCode([
@@ -637,7 +644,7 @@ scene('lex', ({ root, s, c0 }) => {
     [484, "        if (ls->current == '[') {  /* long comment? */"],
   ], 120, AY, 1680);
   showCode(exComment, T('x24') + 0.1, 0);
-  hideCode(exSkip, T('x24') + 0.05);
+  hideCode(exSkip, T('x24') - 0.3);
   focus(exComment, 0, T('x24') + 0.4, T('x24') + 0.85);
   focus(exComment, 3, T('x24') + 0.85, T('x25') - 0.1);
   const exLong = mkCode([
@@ -648,7 +655,7 @@ scene('lex', ({ root, s, c0 }) => {
     [489, "            luaZ_resetbuffer(ls->buff);  /* previous call may dirty the buff. */"],
   ], 120, AY, 1680);
   showCode(exLong, T('x25') + 0.1, 0);
-  hideCode(exComment, T('x25') + 0.05);
+  hideCode(exComment, T('x25') - 0.3);
   focus(exLong, 0, T('x25') + 0.3, T('x25') + 1.5);
   focus(exLong, 2, T('x25') + 1.5, T('x25') + 2.6);
   focus(exLong, 3, T('x25') + 2.6, T('x26') + 0.8);
@@ -807,6 +814,7 @@ scene('lex', ({ root, s, c0 }) => {
   fout(objLab, T('x37') - 0.2, 0.3);
   lit(strObj, T('x36') + 0.45, T('x36') + 2.1);
   lit(extraBox, T('x36') + 0.75, T('x36') + 2.1);
+  sfx('pop', T('x36') + 0.75, { g: 0.28, p: 0.36 });
   lit(strObj, T('x42') + 1.6, T('x43') + 1.2);
   lit(extraBox, T('x43') + 0.2, T('x43') + 1.6);
   const stripLab = txt(world, BX + 520, CY, '23 个保留字', 'lx-note');
@@ -831,6 +839,8 @@ scene('lex', ({ root, s, c0 }) => {
   const plainBox = cell(world, { x: BX + 1560, y: ITY, w: 120, h: 84, text: '0' });
   fin(plainLab, T('x39') + 0.2, 0.3); fin(plainBox, T('x39') + 0.35, 0.3);
   lit(plainBox, T('x39') + 0.35, T('x43') + 1.2);
+  sfx('pop', T('x39') + 0.35, { g: 0.24, p: 0.36 });
+  sfx('tick', T('x42') + 1.6, { g: 0.26, p: 0.32 });
   const mkName = cell(world, { x: BX + 520, y: ITY, w: 200, h: 84, text: '名字' });
   const mkTable = cell(world, { x: BX + 780, y: ITY, w: 230, h: 84, text: '驻留表' });
   const mkBack = cell(world, { x: BX + 1070, y: ITY, w: 280, h: 84, text: '同一个对象' });
@@ -918,6 +928,8 @@ scene('lex', ({ root, s, c0 }) => {
   const wCompat2 = wire(ov, [BX + 700, ITY + 42], [BX + 770, ITY + 42], { color: 'navy', w: 2.5 });
   fin(gBox, T('x49') + 0.6, 0.3); wireIn(wCompat1, T('x49') + 0.4, 0.35);
   lit(gBox, T('x49') + 0.6, T('x50') + 0.3);
+  sfx('pop', T('x49') + 0.6, { g: 0.28, p: 0.36 });
+  sfx('tick', T('x53') + 0.3, { g: 0.24, p: -0.28 });
   fin(globBox, T('x50') + 0.3, 0.3); wireIn(wCompat2, T('x50') + 0.15, 0.35);
   lit(globBox, T('x50') + 0.3, T('x51') - 0.3);
   [compBox, gBox, globBox, wCompat1, wCompat2].forEach((e) => fout(e, T('x51') - 0.35, 0.3, 1));

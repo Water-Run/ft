@@ -3,7 +3,8 @@
 // 上层是两边与栈的关系（宿主 · 栈 · Lua 一侧），下层是真实的 C 源码摘录（带真实行号）。
 // 时刻全部由 T() 推出；画面只由 t 决定。
 scene('capi', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  makeCamera(world);
   const ov = overlay(world);
 
   // ── 版面：左宿主 · 中虚拟栈 · 右 Lua 一侧；下面一层是源码 ──
@@ -122,6 +123,7 @@ scene('capi', ({ root, s, c0 }) => {
   // ── 源码层：一次只放一段摘录，行号是真的，跳过的行在行号栏里留空档 ──
   let curCode = null;
   const setCode = (lines, t, o = {}) => {
+    if (o.tag) hudFile(t, o.tag);
     // 旧的一段要先退干净：两段源码在同一处一起出现，行号与文件名会叠在一起
     if (curCode) { out(curCode.el, t - 0.4); out(curCode.tag, t - 0.4); }
     const c = code(world, { x: LX, y: BY, w: o.w || 1680, lines, kind: o.kind || 'c' });
@@ -263,17 +265,13 @@ scene('capi', ({ root, s, c0 }) => {
   const t7 = T('a7');
   out(tvBox, t7 - 0.05, 0.35); out(tvCode.el, t7 - 0.05, 0.35);
   out(tvTag, t7 - 0.05, 0.3); out(tvWall, t7 - 0.05, 0.3); out(tvNote, t7 - 0.05, 0.3);
-  const stackFrame = frame(world, { x: SX, y: 314, w: SW, h: 282, title: '虚拟栈' });
+  const stackFrame = frame(world, { x: SX, y: 314, w: SW, h: 282 });
+  const stackTitle = txt(world, SX, 238, '虚拟栈', 't-body navy');
+  css(stackTitle, { width: SW + 'px', textAlign: 'center' });
   stackFrame.style.background = PAGE;
   wipe(stackFrame, t7 + 0.4, { dir: 'l', d: 0.6 });        /* 旧的 TValue 代码块 t7+0.30 才退干净：标题等它退完再出，否则两者相交 */
-  // 术语注解：墨蓝标题栏 + 一句定义（data-gloss 留在定义上），底部 272 距虚拟栈标题（297）留 25px 净空
-  const glF = frame(world, { x: SX, y: 158, w: 450, h: 120, cls: 'navy' });
-  glF.style.background = '#F6F7FC';
-  const glHead = h('div', 'head', glF, '虚拟栈');
-  glHead.style.height = '38px'; glHead.style.lineHeight = '38px'; glHead.style.fontSize = '28px';
-  const gl = gloss(glF, { x: 16, y: 44, w: 418, term: '虚拟栈', text: '' });
-  gl.innerHTML = esc('C API 交给宿主的一列值格，压入值，再按位置取出。');
-  css(gl, { background: 'transparent', borderLeft: 'none', padding: '0', lineHeight: '1.28' });
+  // 定义退场后由独立标题接替，给栈框里的下标说明留出整行。
+  const glF = gloss(world, { x: SX, y: 202, w: SW, term: '虚拟栈', text: '供宿主读写的值格' });
   fadeIn(glF, t7 + 0.35, { d: 0.5 });
   sfx('whoosh', t7 + 0.1, { g: 0.4 });
 
@@ -309,6 +307,7 @@ scene('capi', ({ root, s, c0 }) => {
   const t8 = T('a8'), t8p = T('a8', '压进栈'), t8g = T('a8', '取出来');
   // 定义讲完了，注解框先退场，栈本身留着
   out(glF, t8p - 0.6, 0.45);
+  fadeIn(stackTitle, t8p - 0.15, { d: 0.35 });
   out(slot0, t8p - 0.45);
   const c8a = pushCell('19', 0, t8p, { fromLeft: true, wins: [[t8p, t8g + 0.35]] });
   const c8b = pushCell('23', 1, t8p + 0.85, { fromLeft: true, wins: [[t8p + 0.85, T('a9')]] });
@@ -698,5 +697,6 @@ scene('capi', ({ root, s, c0 }) => {
   out(curCode.el, tEndOut, 0.4); out(curCode.tag, tEndOut, 0.4);
   out(hostFrame, tEndOut, 0.45);
   out(stackFrame, tEndOut, 0.45);
+  out(stackTitle, tEndOut, 0.45);
   out(luaFrame, tEndOut, 0.45);
 });

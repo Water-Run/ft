@@ -4,7 +4,8 @@
 // 右边是同一条指令在指令列表里的那一行；底部是源码摘录，讲到哪一行，深蓝带就落到哪一行。
 // 时刻全部由 T() 推出；画面只由 t 决定。
 scene('code', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  const cam = makeCamera(world);
   const ov = overlay(world);
   cam.track(s.start, { x: 960, y: 540, z: 1 }, []);
   const PAST = '#D0D0FF';
@@ -421,7 +422,7 @@ scene('code', ({ root, s, c0 }) => {
 
   // ═══ 注解 ═══════════════════════════════════════════════
   // 注解从 y+94 起，两行 78px：框高 190 才装得下（原来 150，底边框横穿第二行「行。」）
-  const gByte = titled(130, 430, 1000, 190, '字节码', tByte + 2.1, '字节码', '编译好的指令序列：每条指令是一个 32 位整数，解释器照着执行。', 950);
+  const gByte = titled(130, 430, 1000, 190, '字节码', tByte + 1.45, '字节码', '编译所得的指令序列', 950);
   fadeOut(gByte.f, tOp - 0.45, { d: 0.35 });
   fadeOut(gByte.g, tOp - 0.45, { d: 0.35 });
 
@@ -473,7 +474,7 @@ scene('code', ({ root, s, c0 }) => {
   swapAt(regCells[0].querySelector('.v'), 'R0 = 1', 'R0 = 8', tFlow + 0.45);
   past(regCells[1], tFlow23); past(regCells[3], tFlow23);
   past(regEq, tRvm + 1.2);
-  const gRvm = titled(130, 596, 1000, 150, '寄存器式虚拟机', tRvm - 0.3, '寄存器式虚拟机', '操作数就是寄存器编号：读哪几格、写哪一格。', 950);
+  const gRvm = titled(130, 596, 1000, 150, '寄存器式虚拟机', tRvm - 0.3, '寄存器式虚拟机', '用寄存器编号指明读写位置', 950);
   regCells.forEach((e) => fadeOut(e, t40 - 0.6, { d: 0.3 }));
   fadeOut(regEq, t40 - 0.6, { d: 0.3 });
   to(w1, t40 - 0.6, { opacity: 0, duration: 0.3 }); to(w2, t40 - 0.6, { opacity: 0, duration: 0.3 });
@@ -557,7 +558,7 @@ scene('code', ({ root, s, c0 }) => {
   to(cellR, tStore, { x: 270, duration: 0.7, ease: 'power2.inOut' });
   keyed(cellR.querySelector('.v')).at(tStore + 0.5, { html: 'a = 5' });
   // 注解三行 118px：框高 230 才装得下（原来 200，底边框横穿第三行）
-  const gStack = titled(700, 466, 430, 230, '栈式虚拟机', tStack - 0.35, '栈式虚拟机', '操作数默认在栈顶：取哪两个值、结果放哪，都由栈顶的位置决定。', 390);
+  const gStack = titled(700, 466, 430, 230, '栈式虚拟机', tStack - 0.35, '栈式虚拟机', '从栈顶取操作数', 390);
 
   // ═══ 第 29 句起：5.0 的一条 ADD ═════════════════════════
   dropListing(l40, t50);

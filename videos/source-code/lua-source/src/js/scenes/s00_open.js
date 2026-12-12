@@ -2,7 +2,8 @@
 // 画面：标志 → 嵌进宿主框 → 28 行程序与四行输出 → 五个版本各跑一遍 → 34 / 27 / 32202 → 片名。
 // 时刻全部由 T()/Tend() 推出。OPEN_DOCK、OPEN_UNDOCK 在 config.js 里（常驻层的标志与小地图要和这里配合）。
 scene('open', ({ root }) => {
-  const { world } = stage(root);
+  const world = h('div', 'world', root);
+  makeCamera(world);
   const ov = overlay(world);
   const tDock = OPEN_DOCK - 0.9;       // 标志飞向左上角，0.9 秒到位
   const tTitle = OPEN_UNDOCK;          // 停顿开始：换成片名
@@ -42,7 +43,8 @@ scene('open', ({ root }) => {
 
   // ── 28 行程序（左，28px 可读字号 + 视口确定性滚动）与它的四行输出（右）──
   const progWrap = h('div', 'abs', world);
-  px(progWrap, 120, 170, 990, 750);
+  const lineH = 39, pageH = 19 * lineH;
+  px(progWrap, 120, 170, 990, pageH + 2);
   css(progWrap, {
     overflow: 'hidden',
     background: 'var(--sheet)',
@@ -53,7 +55,7 @@ scene('open', ({ root }) => {
     boxSizing: 'border-box',
   });
   const prog = code(progWrap, { x: 0, y: 0, w: 985, lines: DATA.counter.src.map((t, i) => [i + 1, t]), kind: 'lua', size: 28, ln: true });
-  css(prog.el, { lineHeight: '1.38', padding: '12px 0', border: 'none', background: 'transparent' });
+  css(prog.el, { lineHeight: lineH + 'px', padding: '0', border: 'none', background: 'transparent' });
   prog.rows.forEach((r, idx) => {
     r.style.padding = '0 20px 0 18px';
     const ln = r.querySelector('.ln'), tx = r.querySelector('.tx');
@@ -65,10 +67,12 @@ scene('open', ({ root }) => {
   });
   // 右缘细滚动轨与深蓝滑块，随确定性视口滚动同步指示当前所在行段
   const rail = h('div', 'abs', progWrap);
-  px(rail, 976, 14, 4, 722);
+  const railH = pageH - 28, maxScroll = prog.el.offsetHeight - pageH;
+  px(rail, 976, 14, 4, railH);
   rail.style.background = '#E2E4EE';
   const thumb = h('div', 'abs', rail);
-  px(thumb, 0, 0, 4, 430);
+  const thumbH = railH * pageH / prog.el.offsetHeight;
+  px(thumb, 0, 0, 4, thumbH);
   thumb.style.background = NAVY;
 
   wipe(progWrap, T('o4') - 0.1, { dir: 'l', d: 0.7 }); sfx('whoosh', T('o4') - 0.1, { g: 0.4 });
@@ -105,12 +109,12 @@ scene('open', ({ root }) => {
   outs.forEach((r, i) => hl(r, T('o' + (5 + i)) + 0.3, i < 3 ? T('o' + (6 + i)) : Tend('o8') + 0.5, { d: 0.25, out: 0.3 }));
 
   // 确定性视口滚动：紧跟当前讲解的源码行（o4 四个 print → o5 计数器与第 16 行 → o6–o8 协程与 pcall）
+  const middle = prog.rows[4].offsetTop;
   const scrollSegs = [
-    [tPrint - 0.1, tPrint + 1.0, 0, 468],
-    [T('o5') - 0.15, T('o5') + 0.45, 468, 205],
-    [T('o6') - 0.15, T('o6') + 0.45, 205, 476],
+    [tPrint - 0.1, tPrint + 1.0, 0, maxScroll],
+    [T('o5') - 0.15, T('o5') + 0.45, maxScroll, middle],
+    [T('o6') - 0.15, T('o6') + 0.45, middle, maxScroll],
   ];
-  const maxScroll = 476;
   F((t) => {
     let sy = 0;
     for (const [a, b, v0, v1] of scrollSegs) {
@@ -119,16 +123,16 @@ scene('open', ({ root }) => {
     }
     const tr = 'translateY(' + (-sy).toFixed(1) + 'px)';
     if (prog.el.style.transform !== tr) prog.el.style.transform = tr;
-    const ty = (sy / maxScroll * (722 - 430)).toFixed(1) + 'px';
+    const ty = (sy / Math.max(1, maxScroll) * (railH - thumbH)).toFixed(1) + 'px';
     if (thumb.style.top !== ty) thumb.style.top = ty;
   });
 
   // 第一行：计数器从 40 走到 42，又走到 45——每走到一个值，那个值格是实心的（此刻正在讲），前一个退回白底
   const strip = [40, 42, 45].map((v, i) => { const c = cell(world, { x: 1150 + i * 220, y: 524, w: 170, h: 120, text: String(v) }); c.style.fontSize = '56px'; return c; });
-  const sArrows = [0, 1].map((i) => txt(world, 1150 + i * 220 + 181, 557, '→', 't-body navy'));
+  const sArrows = [0, 1].map((i) => txt(world, 1150 + i * 220 + 180, 565, '→', 'lab navy'));
   const sT = [T('o5', '40'), T('o5', '42'), T('o5', '45')];
   strip.forEach((c, i) => { pop(c, sT[i], { from: 1.2, g: 0.45 }); classAt(c, 'solid', sT[i], sT[i + 1]); });
-  sArrows.forEach((a, i) => fadeIn(a, sT[i + 1] - 0.1, { d: 0.25 }));
+  sArrows.forEach((a, i) => fadeIn(a, sT[i + 1] + 0.08, { d: 0.25 }));
   [...strip, ...sArrows].forEach((e) => fadeOut(e, T('o6') - 0.1, { d: 0.3 }));
 
   // ── 五个版本：每一列是一个版本，四行输出各打一个 SVG 勾选标记 ──

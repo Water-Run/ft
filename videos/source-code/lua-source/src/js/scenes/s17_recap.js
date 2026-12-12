@@ -1,17 +1,24 @@
 /* recap：再走一遍 —— 把 02_counter.lua 这 28 行程序从头到尾走一遍。
-   主画面：左侧是这份程序本身（窗口位置不动，内容在窗口里滚动；此刻讲到的行垫实心深蓝底、白字，其余退淡）；
+   主画面：左侧是这份程序本身（窗口位置不动，内容在窗口里滚动；当前行垫淡紫底，其余退淡）；
    右下是它的四行输出（讲到一处多出一行，那一行整行压实心深蓝底、白字）；
    右上是「此刻的机制」小图：每段只画一个机制，此刻正在讲的那一块实心深蓝底、白字，讲过后退回白底。
    事实：FACTS T01–T08、F02、F10、F23、F31、P09、P10、P14、P21、P26、P27、P33、P35、P36、P45；
    DATA.counter 的 src / out / listing；lua-5.5.1 的 llex.c:44–53（保留字表）、llex.c:75–84（extra 编号）。
    画面只由 t 决定：滚动、行的高亮与退场、实心块的亮起与退回都用 F() 直接算，不用补间、不用随机数。 */
 scene('recap', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  makeCamera(world);
   const ov = overlay(world);
   const PAGE = '#FFFFFF', NAVY = '#000080', INK = '#000000', RED = '#FF0000', HL = '#D0D0FF', DIM = '#5A5A5A', RULE = '#CCCCCC';
   const MONO = '"Mono", "Sans SC"';
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (k) => k * k * (3 - 2 * k);
+
+  // 右栏机制图的关键变化。文件加载、访问字段用轻击，创建对象用弹出声。
+  for (const t of [T('w6') + 0.5, T('w9', 'local'), T('w16', '上值'), T('w19', 'env'),
+    T('w24', 'call'), T('w30', 'up val'), T('w32', 'set metatable'), T('w36', 'index'),
+    T('w39', 'get tab up'), T('w41', 'set tab up')]) sfx('tick', t, { g: 0.26, p: 0.36 });
+  for (const t of [T('w25') + 0.2, T('w27') + 0.3]) sfx('pop', t, { g: 0.3, p: 0.38 });
 
   /* ── 小工具 ── */
   const mono = (parent, x, y, html, o = {}) => {
@@ -111,20 +118,20 @@ scene('recap', ({ root, s, c0 }) => {
   const CX = 120, CY = 175, CW = 1040, CH = 647;
   const wrap = h('div', 'abs', world); px(wrap, CX, CY, CW, CH);
   css(wrap, { background: '#F6F7FC', borderLeft: '5px solid ' + NAVY, borderTop: '1px solid #D4D6E4', borderBottom: '2px solid #D4D6E4', clipPath: 'inset(0px)' });
-  const viewport = h('div', 'abs', wrap); px(viewport, 0, 0, CW, CH);
-  viewport.style.clipPath = 'inset(62px 0px 0px 0px)';     // 标题条之下才是窗口；视口不动，代码在里面滚
-  const scroller = h('div', 'abs', viewport); px(scroller, 0, 0, CW, 4000);
-  // y=62：代码块从视口的标题条下沿开始，行高 39px 整除可见带（585=15×39），
-  // 上下沿始终落在行边界上，纯扁平设计不叠渐变遮罩
+  const titleH = 62, viewH = CH - titleH;
+  const viewport = h('div', 'abs', wrap); px(viewport, 0, titleH, CW, viewH);
+  viewport.style.overflow = 'hidden';
+  const scroller = h('div', 'abs', viewport); px(scroller, 0, 0, CW);
+  // 标题与滚动区分开，视口高 585 = 15 × 39，停住时能看清首尾两行。
   const cb = code(scroller, {
-    x: 0, y: 62, w: CW, kind: 'lua', size: 30,
+    x: 0, y: 0, w: CW, kind: 'lua', size: 30,
     lines: DATA.counter.src.map((t, i) => [i + 1, t]),
   });
   cb.el.style.background = 'transparent';
   cb.el.style.borderLeft = 'none';
   cb.el.style.borderTop = 'none';
   cb.el.style.borderBottom = 'none';
-  cb.el.style.padding = '0 0 40px';
+  cb.el.style.padding = '0';
   cb.el.style.lineHeight = '1.3';
   cb.rows.forEach((r) => {
     r.style.padding = '0 16px 0 18px';
@@ -146,15 +153,13 @@ scene('recap', ({ root, s, c0 }) => {
   // 每行的高度：折成两行的代码行是 78px，不是 39px（可见带 585 = 15×39，行高都是 39 的倍数）
   const rowH = cb.rows.map((r) => r.offsetHeight);
   const fileName = mono(wrap, 18, 15, '02_counter.lua', { size: 32, color: NAVY, w: 600 });
-  fileName.setAttribute('data-overlap-ok', '');   // 标题条压在滚动的代码之上，代码从它底下过
   // 标题栏右侧：实时等宽行号读数 + 4px 连续进度轨，替代 28 个杂乱灰块
   const mapN = DATA.counter.src.length;
   const lineCounter = mono(wrap, CW - 250, 18, '第 01 / ' + mapN + ' 行', { size: 28, color: DIM });
   lineCounter.style.width = '230px'; lineCounter.style.textAlign = 'right';
-  lineCounter.setAttribute('data-overlap-ok', '');
   const progTrack = h('div', 'abs', wrap); px(progTrack, 0, 58, CW, 4); progTrack.style.background = '#D4D6E4';
   const progFill = h('div', 'abs', wrap); px(progFill, 0, 58, 0, 4); progFill.style.background = NAVY;
-  const maxScroll = Math.max(0, cb.el.offsetTop + cb.el.offsetHeight - CH);
+  const maxScroll = Math.max(0, cb.el.offsetHeight - viewH);
 
   /* 当前讲到的行：一条时刻表。相邻两条讲同一组行时合成一条（带子不退回）。
      行与垫条的透明度、文字的颜色都由 t 直接算出（画面是 t 的纯函数） */
@@ -259,7 +264,7 @@ scene('recap', ({ root, s, c0 }) => {
     [T('w63'), [28]],
   ];
   const STATES = [];
-  FOCUS.forEach(([t, lines]) => {
+  FOCUS.sort((a, b) => a[0] - b[0]).forEach(([t, lines]) => {
     const key = lines.join(',');
     const last = STATES[STATES.length - 1];
     if (last && last.key === key) { last.to = t; return; }
@@ -284,29 +289,32 @@ scene('recap', ({ root, s, c0 }) => {
     return [0, 0];
   };
   /* 窗口里的滚动：当前讲到的行滑出窗口时才翻页；停下时上下沿正好切在行的边界上 */
-  const CLIPT = 62;                                   // 标题条占的高度
   const scrollKeys = [];
   {
     let sc = 0;
     STATES.forEach((st) => {
       if (st.lines.length) {
         const i = st.lines[0] - 1;
-        const rt = cb.el.offsetTop + rowTop[i], rb = rt + cb.rows[i].offsetHeight;
-        // 上下各留一整行：留的那一行多高就留多高，行高不同才不会被拦腰切一半
+        const rt = rowTop[i], rb = rt + rowH[i];
+        // 两行高的语句只露出一半也需要滚动。当前行旁尽量保留一行上下文。
         const prevH = i > 0 ? rowH[i - 1] : 0, nextH = i + 1 < rowH.length ? rowH[i + 1] : 0;
-        if (rb <= CLIPT + sc) sc = Math.max(0, rt - CLIPT - prevH);
-        else if (rt >= CH + sc) sc = Math.min(maxScroll, rb - CH + nextH);
+        if (rt < sc) sc = Math.max(0, rt - prevH);
+        else if (rb > viewH + sc) sc = Math.min(maxScroll, rb - viewH + nextH);
       }
-      scrollKeys.push([st.t, sc]);
+      const last = scrollKeys.at(-1);
+      if (!last || last.y !== sc) scrollKeys.push({ t: st.t, y: sc });
     });
   }
   const scrollAt = (t) => {
     let i = 0;
-    while (i < scrollKeys.length - 1 && scrollKeys[i + 1][0] <= t) i++;
+    while (i < scrollKeys.length - 1 && scrollKeys[i + 1].t <= t) i++;
     const a = scrollKeys[i], b = scrollKeys[i + 1];
-    if (!b) return a[1];
-    const k = clamp((t - (b[0] - 0.3)) / 1.2);
-    return a[1] + (b[1] - a[1]) * smooth(k);
+    if (!b) return a.y;
+    // 换行前完成整段缓动。原来在下一锚点前 0.3 秒启动 1.2 秒的滚动，
+    // 切段时只走了 15.6%，余下的位移全落在一帧。
+    const d = Math.min(b.t - a.t, 0.36 + Math.abs(b.y - a.y) / 1200);
+    const k = clamp(1 - (b.t - t) / d);
+    return a.y + (b.y - a.y) * smooth(k);
   };
   F((t) => {
     scroller.style.transform = 'translateY(' + (-scrollAt(t)).toFixed(1) + 'px)';
@@ -338,13 +346,16 @@ scene('recap', ({ root, s, c0 }) => {
   const cmdRow = tm.cmd('lua 02_counter.lua', T('w3') - 0.4, { cps: 24, cursorUntil: T('w4'), sfxGain: 0.35 });
   // $ 提示符等到开始敲命令才出现：章节卡还在屏上时，它会压住卡上的文件名
   fromTo(cmdRow.row, T('w3') - 0.4, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, immediateRender: true });
-  const OUTS = DATA.counter.out;
+  // 输出的真实分隔符是制表符，按列宽排版，第四行的 counter-error 保持完整。
+  const OUTS = DATA.counter.out.map((s) => s.split('\t'));
+  // 只有后面还有字段的行才需要为这一列留空，末列错误字符串不挤占状态列。
+  const widths = [];
+  for (const row of OUTS) row.slice(0, -1).forEach((v, j) => {
+    widths[j] = Math.max(widths[j] || 0, v.length + 2);
+  });
   const outRows = [[T('w44') + 0.2, 0], [T('w51') + 0.2, 1], [T('w55') + 0.2, 2], [T('w59') + 0.2, 3]].map(([t, i]) => {
-    const r = tm.out(OUTS[i].replace(/\t/g, '    '), t);
-    r.style.fontSize = '30px';
-    // 「protected false counter-dead」比终端框宽（630px > 600px）：在框里折行，
-    // 免得字尾伸出高亮条、条亮时压到白底上
-    r.style.whiteSpace = 'pre-wrap';
+    const r = tm.out(OUTS[i].map((v, j, row) => j === row.length - 1 ? v : v.padEnd(widths[j])).join(''), t);
+    css(r, { fontSize: '30px', paddingLeft: '19px', whiteSpace: 'pre' });
     sfx('chime', t, { g: 0.35 });
     return { r, t };
   });
@@ -651,8 +662,8 @@ scene('recap', ({ root, s, c0 }) => {
   fadePhase(5, T('w45') - 0.4);
 
   /* ⑦ 协程（w45–w55） */
-  const resumeBox = mk(world, 1330, 185, 250, 76, 'resume', { border: INK, color: INK });
-  const jumpMark = box(world, 1200, 200, 118, 46, 'setjmp', { border: RED, color: INK, size: 28 });
+  const resumeBox = mk(world, 1360, 185, 185, 76, 'resume', { border: INK, color: INK });
+  const jumpMark = box(world, 1200, 200, 128, 46, 'setjmp', { border: RED, color: INK, size: 28 });
   const coMain = card(world, 1200, 300, 284, 128, '主线程');
   const coThread = card(world, 1510, 300, 290, 128, '协程');
   const mainSlots = ['fn', 'st', 'co'].map((nm, i) => {
@@ -686,6 +697,7 @@ scene('recap', ({ root, s, c0 }) => {
   P[6].push(link(1655, 428, 1655, 468, 'navy', T('w46') + 1.3, { d: 0.45 }));
   const resArrow1 = link(1470, 261, 1590, 300, 'red', T('w47') + 0.8, { d: 0.5 });
   P[6].push(resArrow1);
+  sfx('tick', T('w47') + 0.8, { g: 0.28, p: 0.35 });
   fadeIn(jumpMark, T('w47') + 1.4, { d: 0.3 });
   pulse(resumeBox.e, T('w47') + 1.8, 1.1, 0.6);
   pulse(coThread, T('w47') + 3.2, 1.06, 0.6);
@@ -696,25 +708,26 @@ scene('recap', ({ root, s, c0 }) => {
   to(resArrow1, T('w49') + 0.1, { autoAlpha: 0, duration: 0.25 });
   const yieldArrow = link(1555, 300, 1440, 261, 'red', T('w49') + 0.3, { d: 0.5, bend: -22 });
   P[6].push(yieldArrow);
+  sfx('blip', T('w49') + 0.3, { g: 0.25, p: 0.2 });
   pulse(resumeBox.e, T('w49') + 2.0, 1.1, 0.6);
-  const cFrames = ['resume', 'yield'].map((nm, i) => box(world, 1596 + i * 104, 200, 98, 46, nm, { border: RULE, color: DIM, size: 28 }));
+  const cFrames = ['resume', 'yield'].map((nm, i) => box(world, 1570 + i * 122, 200, 114 - i * 8, 46, nm, { border: RULE, color: DIM, size: 28 }));
   P[6].push(...cFrames);
   cFrames.forEach((c, i) => fadeIn(c, T('w50') + 0.2 + i * 0.18, { d: 0.3 }));
-  cFrames.forEach((c, i) => to(c, T('w50') + 1.2 + i * 0.18, { autoAlpha: 0, duration: 0.3 }));
+  cFrames.forEach((c, i) => to(c, T('w50') + 2.8 - i * 0.18, { autoAlpha: 0, duration: 0.3 }));
   pulse(coThread, T('w50') + 2.2, 1.06, 0.6);
   fadeIn(suspLab, T('w51') + 0.5, { d: 0.35 });
   pulse(suspLab, T('w51') + 1.8, 1.1, 0.6);
   pulse(coThread, T('w51') + 3.0, 1.06, 0.6);
   to(yieldArrow, T('w52') + 0.1, { autoAlpha: 0, duration: 0.25 });
+  to(suspLab, T('w52'), { autoAlpha: 0, duration: 0.3 });
   P[6].push(link(1470, 261, 1590, 300, 'red', T('w52') + 0.3, { d: 0.5 }));
   pulse(resumeBox.e, T('w52') + 1.6, 1.1, 0.6);
   pulse(coSlots[0], T('w53') + 1.6, 1.12, 0.6);
   pulse(coThread, T('w53') + 2.8, 1.06, 0.6);
   const deadLab = mono(world, 1606, 204, 'dead', { size: 28, color: INK });
   P[6].push(deadLab);
-  // 「suspended」退场走完，「dead」才进场：两个标签同位，交叉淡变会叠印成 "deadended"
+  // 第二次恢复后已不再挂起，返回后才显示 dead（T06–T07、P53）。
   fadeIn(deadLab, T('w54') + 0.7, { d: 0.3 });
-  to(suspLab, T('w54') + 0.4, { autoAlpha: 0, duration: 0.3 });
   pulse(deadLab, T('w55') + 1.2, 1.1, 0.6);
   pulse(coThread, T('w55') + 2.6, 1.06, 0.6);
   const C1 = { e: resumeBox.e, p: [{ el: resumeBox.e.querySelector('span'), base: INK }] };
@@ -734,8 +747,8 @@ scene('recap', ({ root, s, c0 }) => {
   fadePhase(6, T('w56') - 0.4);
 
   /* ⑧ 保护调用与错误（w56–w59） */
-  const pcallBox = mk(world, 1330, 196, 260, 78, 'pcall', { border: INK, color: INK });
-  const pcallMark = box(world, 1200, 212, 118, 46, 'setjmp', { border: RED, color: INK, size: 28 });
+  const pcallBox = mk(world, 1360, 196, 240, 78, 'pcall', { border: INK, color: INK });
+  const pcallMark = box(world, 1200, 212, 128, 46, 'setjmp', { border: RED, color: INK, size: 28 });
   const errCell = mk(world, 1330, 386, 300, 82, 'counter-error', {});
   const cFrames2 = ['pcall', 'error'].map((nm, i) => box(world, 1350 + i * 124, 300, 108, 48, nm, { border: RULE, color: DIM, size: 28 }));
   P[7].push(pcallBox.e, pcallMark, errCell.e, ...cFrames2);
@@ -743,9 +756,12 @@ scene('recap', ({ root, s, c0 }) => {
   fadeIn(pcallMark, T('w56') + 0.9, { d: 0.3 });
   cFrames2.forEach((c, i) => fadeIn(c, T('w56') + 1.2 + i * 0.15, { d: 0.3 }));
   fadeIn(errCell.e, T('w57') + 0.3, { d: 0.35 });
-  P[7].push(link(1420, 386, 1404, 274, 'red', T('w57') + 0.8, { d: 0.5 }));
+  // 跳转路径绕开中间的两个 C 帧，落到 pcall 留下的 setjmp 位置。
+  const jumpBack = path(ov, 'M1330,427 H1264 V258', 'red', { w: 3 });
+  wireIn(jumpBack, T('w57') + 0.8, 0.6);
+  P[7].push(jumpBack);
   cFrames2.forEach((c, i) => to(c, T('w58') + 0.2 + i * 0.15, { autoAlpha: 0, duration: 0.3 }));
-  P[7].push(link(1532, 348, 1532, 274, 'red', T('w58') + 0.7, { d: 0.45 }));
+  P[7].push(link(1328, 235, 1360, 235, 'red', T('w58') + 0.7, { d: 0.45 }));
   pulse(pcallBox.e, T('w58') + 1.8, 1.1, 0.6);
   pulse(pcallBox.e, T('w59') + 1.4, 1.1, 0.6);
   const D1 = { e: pcallBox.e, p: [{ el: pcallBox.e.querySelector('span'), base: INK }] };
@@ -781,7 +797,7 @@ scene('recap', ({ root, s, c0 }) => {
   PATH.forEach((grp) => {
     const wmax = Math.max(...grp.map((s) => s.length)) * 16.8 + 30;
     const e = h('div', 'abs', world); px(e, px0, 866, wmax, 78);
-    css(e, { border: '2px solid ' + RULE, background: PAGE, opacity: '0' });
+    css(e, { border: '2px solid ' + RULE, background: PAGE, opacity: '0', display: 'grid', placeItems: 'center' });
     const sp = h('span', 'v', e, grp.map(esc).join('<br>'));
     sp.style.cssText = 'position:relative;display:block;text-align:center;font:500 28px/1.2 ' + MONO + ';color:' + DIM;
     pathTags.push({ e, sp, x: px0, w: wmax });
@@ -811,11 +827,11 @@ scene('recap', ({ root, s, c0 }) => {
     to(g, Tend(id) - 0.15, { autoAlpha: 0, duration: 0.45, ease: 'power1.in' });
     return g;
   };
-  glossAt('w5', '分代回收', '回收器的两种模式之一：平时只回收新近产生的对象');
-  glossAt('w12', '字符串表', '所有短字符串的存放处；内容相同就复用同一个对象');
-  glossAt('w15', '原型', '编译期写下的东西：指令、常量与上值的描述');
-  glossAt('w24', '调用帧', '一次调用在栈上的记录：被调的函数、参数与返回位置');
-  glossAt('w47', '跳转点', '保护调用在 C 栈上记下的位置；出错时 longjmp 回到这里');
+  glossAt('w5', '分代回收', '平时侧重回收新对象');
+  glossAt('w12', '字符串表', '复用短串的表');
+  glossAt('w15', '原型', '函数的编译结果');
+  glossAt('w24', '调用帧', '一次函数调用的栈上记录');
+  glossAt('w47', '跳转点', 'longjmp 跳回的 C 栈位置');
 
   /* ── 当前源文件（左上角）── */
   const HUD = [

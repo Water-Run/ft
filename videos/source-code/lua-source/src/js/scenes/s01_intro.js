@@ -4,7 +4,8 @@
 // 「此刻正在讲」的一处填成实心深蓝、字反白；填充与字色都由 t 直接算出，任意 seek 都一致。
 // 画面里的每个数字与摘录都有出处：FACTS.md 的 P01/P02/P03/P45/P56/P57/Q30/V02，data.js 的 DATA.logo 与 DATA.counter。
 scene('intro', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  const cam = makeCamera(world);
   const ov = overlay(world);
   root.classList.add('s01');
   if (!document.getElementById('s01-style')) {
@@ -459,7 +460,7 @@ scene('intro', ({ root, s, c0 }) => {
   wipe(pack, T('i24'), { dir: 'l', d: 0.8 }); sfx('whoosh', T('i24'), { g: 0.5 });
   fadeOut(hostB, T('i24') - 0.1, { d: 0.35 });
   fadeOut(capB, T('i24') - 0.1, { d: 0.35 });
-  fadeOut(gl, T('i24') - 0.1, { d: 0.35 });
+  fadeOut(gl, T('i24') - 0.4, { d: 0.35 });
 
   const mkTile = (x, y, w, hh, main, sub) => {
     const html = '<span class="t-m" style="font:700 32px/1.15 Mono,\'Sans SC\'">' + esc(main) + '</span>'

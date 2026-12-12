@@ -5,7 +5,8 @@
 // 事实：FACTS F16、F17、F39、P22、P24、P25、Q05、Q20；DATA.chapters.call 的程序与真实回显；
 //       ldo.c / lstate.h / lvm.c / ldo.h / lopcodes.h 的原文摘录。
 scene('call', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  makeCamera(world);
   const ov = overlay(world);
   const V = DATA.chapters.call;
   const OUT = V.runs[0].out;                 // 真实回显的六行
@@ -163,13 +164,14 @@ scene('call', ({ root, s, c0 }) => {
   const tB197 = T('k7', '200');
   const tC0 = T('k9') + 0.40;
   const tC10m = T('k10', '一千万层');
+  sfx('blip', tC10m + 0.55, { g: 0.32, p: 0.38 });
   const tD0 = T('k32');
   const tD499k = T('k38', '五十万层');
   const tE0 = T('k39');
   const tE197 = T('k43', 'C stack overflow') - 0.5;
   const tF0 = T('k44');
 
-  // 深度：三种写法各长一次；Lua 栈每深一层占 2 格，尾调用则一格也不占
+  // Q05、Q20：deep 每深一层多占两格。尾调用复用帧，递归次数与栈深分开表示。
   const interp = (kf, t) => {
     if (t <= kf[0][0]) return kf[0][1];
     for (let i = 1; i < kf.length; i++) {
@@ -200,7 +202,7 @@ scene('call', ({ root, s, c0 }) => {
   const CX = 716, CW = 176;
   const rowY = (i) => R0 + Math.floor(i / 2) * 126 + (i % 2) * 60;
   const luaCells = [], cCells = [], slotNo = [];
-  const CTXT = ['n', 'deep', 'n-1', 'deep', '', ''];
+  const CTXT = ['n', 'deep', 'n-1', 'deep', 'n-2', 'deep'];
   for (let i = 0; i < NROW; i++) {
     const c = cell(world, { x: LX, y: rowY(i), w: LW, h: LH, text: CTXT[i], cls: 'nav' });
     c._base3d = 'sheet';
@@ -245,7 +247,7 @@ scene('call', ({ root, s, c0 }) => {
     add3d(c, KW, KH, 8, 'sheet');
     const sp = h('span', '', c);
     textAt(sp, [[0, '第 ' + (k + 1) + ' 层'],
-      [T('k19', 'Lua 函数'), 'CallInfo · 寄存器 ' + (2 * k) + '–' + (2 * k + 1)]]);
+      [T('k19', 'Lua 函数'), 'CallInfo · 第 ' + (k + 1) + ' 层']]);
     HIDE(c); cards.push(c);
     const yT = KY[k] + 10, yB = KY[k] + KH - 10, yM = KY[k] + KH / 2;
     const br = path(ov, 'M309,' + yT + ' L319,' + yT + ' L319,' + yB + ' L309,' + yB + ' M319,' + yM + ' L331,' + yM, 'navy', { w: 2.5, arrow: false });
@@ -305,15 +307,15 @@ scene('call', ({ root, s, c0 }) => {
   const argCell = cell(world, { x: 1350, y: 200, w: 270, h: 120, text: 'n-1', cls: 'nav' });
   const r1 = txt(world, 1040, 164, '1 号', 'mono navy'); r1.style.fontSize = '28px';
   const r2 = txt(world, 1350, 164, '2 号', 'mono navy'); r2.style.fontSize = '28px';
-  // 这一组（A/B/C 三个框、三个说明、指令文本）整体上移 12px：
-  // 下面的注解（寄存器）才有 ≥24px 的间距，不再贴着「CALL 1 2 2」
-  const boxA = h('div', 'abs bx', world, 'A 1'); px(boxA, 980, 338, 240, 130);
-  const boxB = h('div', 'abs bx', world, 'B 2'); px(boxB, 1240, 338, 240, 130);
-  const boxC = h('div', 'abs bx', world, 'C 2'); px(boxC, 1500, 338, 240, 130);
-  const capA = txt(world, 980, 478, 'A 函数位置', 't-note navy');
-  const capB = txt(world, 1240, 478, 'B 参数个数', 't-note navy');
-  const capC = txt(world, 1500, 478, 'C 返回值个数', 't-note navy');
-  const callTxt = txt(world, 1040, 526, 'CALL 1 2 2', 'mono navy'); callTxt.style.fontSize = '34px';
+  // Q20 的 CALL 只传入 n-1，只取一个结果。字段编码和实际个数分开标。
+  const boxA = h('div', 'abs bx', world, 'A 1'); px(boxA, 980, 338, 240, 96);
+  const boxB = h('div', 'abs bx', world, 'B 2'); px(boxB, 1240, 338, 240, 96);
+  const boxC = h('div', 'abs bx', world, 'C 2'); px(boxC, 1500, 338, 240, 96);
+  const capA = txt(world, 980, 442, '函数在 1 号', 't-note navy');
+  const capB = txt(world, 1240, 442, '传 1 个参数', 't-note navy');
+  const capC = txt(world, 1500, 442, '取 1 个结果', 't-note navy');
+  for (const cap of [capA, capB, capC]) css(cap, { width: '240px', textAlign: 'center' });
+  const callTxt = txt(world, 980, 490, 'CALL 1 2 2', 'mono navy'); css(callTxt, { width: '760px', textAlign: 'center', fontSize: '34px' });
   const arrowA = path(ov, 'M1100,336 L1100,322', 'navy', { w: 2.5 });
   const arrowB = path(ov, 'M1410,336 L1410,322', 'navy', { w: 2.5 });
   [fnCell, argCell, r1, r2, boxA, boxB, boxC, capA, capB, capC, callTxt].forEach(HIDE);
@@ -386,7 +388,7 @@ scene('call', ({ root, s, c0 }) => {
 
   // ── 注解 ──
   const gl1 = gloss(world, { x: 940, y: 564, w: 700, term: '寄存器', text: '解释器执行栈上相对函数基址的一个槽位，一个值占一格；不是 CPU 的寄存器' });
-  const gl2 = gloss(world, { x: 940, y: 528, w: 700, term: '调用帧', text: '一次函数调用在解释器里留下的记录，类型名 CallInfo；里面记着这一层函数的寄存器从哪一格到哪一格，以及眼下执行到哪条指令' });
+  const gl2 = gloss(world, { x: 980, y: 556, w: 760, term: '调用帧', text: '记录一次调用的结构 CallInfo，保存本层的寄存器范围和指令位置。' });
   const gl3 = gloss(world, { x: 940, y: 528, w: 700, term: '尾调用', text: '函数在返回前最后一步调用的另一个函数；被调用的函数直接占用当前这一帧，栈不再增长' });
   [gl1, gl2, gl3].forEach(HIDE);
 
@@ -658,7 +660,13 @@ scene('call', ({ root, s, c0 }) => {
   op(f2, tCshow, DIMT, 0.3);
   for (let i = 2; i < NROW; i++) op(luaCells[i], tCshow, 0, 0.25);
   for (let i = 1; i < NROW; i++) op(cCells[i], tCshow, 0, 0.25);
-  textAt(luaCells[1].querySelector('.v'), [[0, 'deep'], [tCshow, 'loop'], [tD0, 'deep'], [tF0 - 0.2, 'loop']]);
+  // pcall 示例没有 deep 的 n、n-1，不能沿用上一段的值。尾调用只保留一层。
+  luaCells.forEach((el, i) => {
+    const name = CTXT[i], pc = i % 2 ? 'pcall' : '…';
+    textAt(el.querySelector('.v'), [[0, name], [tB0, pc], [tC0, i ? 'loop' : 'n'],
+      [T('k12'), name], [tE0, pc], [tF0, i ? 'loop' : 'n']]);
+  });
+  [...cards.slice(1), ...brackets.slice(1)].forEach((el) => op(el, tCshow, 0, 0.3));
   // k11：三种结局并排；带子从一种写法移到另一种写法
   SHOW(f1, T('k11'), 1); SHOW(f2, T('k11'), 1); SHOW(f3, T('k11'), 1);
   miniBars.forEach((els, i) => { const tt = T('k11') + 0.2 + i * 0.8; els.forEach((e) => SHOW(e, tt, 1, 0.3)); });
@@ -668,7 +676,13 @@ scene('call', ({ root, s, c0 }) => {
   // k12 起：三种写法与终端收走，讲解区换人
   const tHideS1 = T('k12') - 0.3;
   [f1, f2, f3, cmd.row, outEl, luaCells[1], ...miniBars.flat()].forEach((e) => op(e, tHideS1, 0, 0.35));
-  [...cards, ...brackets].forEach((c) => { op(c, tHideS1, DIMT, 0.35); op(c, T('k19') - 0.25, 1, 0.35); });
+  [...cards, ...brackets].forEach((c) => op(c, T('k19') - 0.25, 1, 0.35));
+  [cards[0], brackets[0]].forEach((c) => op(c, tHideS1, DIMT, 0.35));
+  // 从传入函数和实参，到逐层换帧，示意图与右栏同步生长。
+  [T('k12'), T('k13'), T('k25'), T('k26'), T('k27')].forEach((t, i) => {
+    SHOW(luaCells[i + 1], t, 1, 0.32);
+    occ(luaCells[i + 1], t + 0.35, t + 1.6);
+  });
   // k12–k15：调用之前
   seg(T('k12'), T('k16') - 0.3, [fnCell]);
   occ(fnCell, T('k12') + 2.30, T('k12') + 4.20);
@@ -678,6 +692,9 @@ scene('call', ({ root, s, c0 }) => {
   occ(argCell, T('k13') - 0.05, T('k13') + 2.10);
   seg(T('k14', 'call'), T('k16') - 0.3, [boxA, boxB, boxC, arrowA, arrowB]);
   occ(boxA, T('k14', 'call'), T('k14', 'call') + 1.44);
+  sfx('tick', T('k14', 'call'), { g: 0.26, p: 0.28 });
+  sfx('tick', T('k17', 'print'), { g: 0.26, p: 0.35 });
+  sfx('pop', T('k20') + 0.1, { g: 0.3, p: -0.36 });
   occ(boxB, T('k14', 'call') + 1.44, T('k14', 'call') + 2.54);
   occ(boxC, T('k14', 'call') + 2.54, T('k14', 'call') + 4.44);
   seg(T('k14', 'call') + 0.45, T('k16') - 0.3, [capA]);
@@ -698,7 +715,7 @@ scene('call', ({ root, s, c0 }) => {
   seg(T('k20'), T('k23') - 0.3, [ci2]);
   seg(T('k21'), T('k23') - 0.3, [ci3]);
   seg(T('k22', '调用帧'), T('k23') - 0.3, [ci4]);
-  seg(T('k22', '调用帧') + 0.7, T('k23') - 0.3, [gl2]);
+  seg(T('k20') + 0.4, T('k23') - 0.3, [gl2]);
   // 四行依次点亮：四条带都在面板退场（k23 前）之前走完，一行换一次
   const t22b = T('k22', '调用帧') - 0.20, t22e = T('k23') - 0.35, st22 = (t22e - t22b) / 4;
   hl(ci1, t22b, t22b + st22, { d: 0.3, out: 0.45 });
@@ -719,7 +736,7 @@ scene('call', ({ root, s, c0 }) => {
   hl(s5c, T('k24') + 3.10, T('k25') - 0.20, { d: 0.3, out: 0.45 });
   hl(s5c, T('k26') - 0.02, T('k26') + 1.80, { d: 0.3, out: 0.45 });   // k26：新的 n 落进新一层的 0 号寄存器，这一格点亮
   seg(T('k25', 'n 减 1'), T('k28') - 0.35, [s5p2]);
-  textAt(s5c.querySelector('.v'), [[0, ''], [T('k26') + 1.50, 'n']]);
+  textAt(s5c.querySelector('.v'), [[0, '—'], [T('k26'), 'n']]);
   seg(T('k26'), T('k28') - 0.35, [s5lab]);
   seg(T('k27', 'call info'), T('k28') - 0.35, [s5chain]);
   chain.forEach((p, i) => SHOW(p, T('k27', 'call info') + 0.14 + i * 0.12));
@@ -807,14 +824,20 @@ scene('call', ({ root, s, c0 }) => {
   let lh = '', ch = '', lf = -1, cf = -1;
   F((t) => {
     const s = stateAt(t);
-    const a = 'Lua 栈 · 递归 ' + fmtN(s.lv) + ' 层<br>占 ' + fmtN(s.slots) + ' / 1 000 000 格';
+    const teaching = t >= T('k12') && t < tD0;
+    const viaC = (t >= tB0 && t < tC0) || (t >= tE0 && t < tF0);
+    const a = teaching ? 'Lua 栈 · deep<br>函数与参数'
+      : !s.grow ? '尾递归 · ' + fmtN(s.lv) + ' 次<br>复用同一帧'
+      : viaC ? 'Lua 栈 · 经 pcall<br>递归 ' + fmtN(s.lv) + ' 层'
+      : 'Lua 栈 · 递归 ' + fmtN(s.lv) + ' 层<br>约 ' + fmtN(s.slots) + ' / 1 000 000 格';
     if (a !== lh) { lh = a; luaHdr.innerHTML = a; }
     const b = 'C 栈 ' + fmtN(s.cc) + ' 层<br>上限 200 层';
     if (b !== ch) { ch = b; cHdr.innerHTML = b; }
-    const f = Math.min(1, s.slots / 1000000);
-    if (Math.abs(f - lf) > 0.002) { lf = f; luaBar.fill.style.width = (f * luaBar.w).toFixed(1) + 'px'; }
-    const g = Math.min(1, s.cc / 200);
-    if (Math.abs(g - cf) > 0.002) { cf = g; cBar.fill.style.width = (g * cBar.w).toFixed(1) + 'px'; }
+    luaBar.track.style.display = teaching || viaC || !s.grow ? 'none' : '';
+    const f = (Math.min(1, s.slots / 1000000) * luaBar.w).toFixed(1);
+    const g = (Math.min(1, s.cc / 200) * cBar.w).toFixed(1);
+    if (f !== lf) { lf = f; luaBar.fill.style.width = f + 'px'; }
+    if (g !== cf) { cf = g; cBar.fill.style.width = g + 'px'; }
   });
 
   // ── 当前源文件 ──
@@ -822,7 +845,13 @@ scene('call', ({ root, s, c0 }) => {
   hudFile(T('k16', 'L do 点 c'), 'ldo.c');
   hudFile(T('k19', 'Lua 函数'), 'lstate.h');
   hudFile(T('k28', 'lua V execute'), 'lvm.c');
+  // 参数进入下一帧，切换执行位置，再把返回值放回调用方。
+  sfx('pop', T('k25', 'n 减 1'), { g: 0.3, p: 0.36 });
+  sfx('tick', T('k28', 'lua V execute'), { g: 0.24, p: -0.32 });
+  sfx('blip', T('k30') + 0.9, { g: 0.27, p: -0.34 });
   hudFile(T('k32'), 'ldo.c');
   hudFile(T('k41', '200'), 'ldo.h');
   hudFile(T('k47', 'tail call'), 'lvm.c');
+  sfx('pop', T('k46', '尾调用') + 0.2, { g: 0.34, p: 0.35 });
+  sfx('tick', T('k50') + 0.6, { g: 0.25, p: 0.32 });
 });

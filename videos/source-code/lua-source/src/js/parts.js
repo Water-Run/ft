@@ -1,6 +1,6 @@
 // 本片共用的部件（r4 审美升级版）。颜色与图形的语义写在 src/css/style.css 开头；位置一律用 px() 写死像素，动作只通过引擎的登记函数。
 // 版面约定：左上角（y < 150）是常驻的标志与章节，右上角（x > 1560, y < 170）是 3D 源码小地图，底部 y ≥ 968 是字幕条；
-// 内容排在这三块之外。镜头画布用 stage() 建；多数章节不需要移动镜头，画面靠内容自己的变化推进。
+// 内容排在这三块之外。各场景直接给 world 建镜头，多数章节的镜头固定，靠内容变化推进。
 const SAFE = { l: 120, r: 1800, t: 170, b: 950 };
 const NAVY = '#000080', NAVY_TOP = '#3B3BA0', NAVY_SIDE = '#000058';
 const INK = '#000000', RED = '#FF0000', RULE = '#CCCCCC', ORBIT = '#808080', DIM = '#5A5A5A', PAGE = '#FFFFFF', SHEET = '#F6F7FC', HL = '#D0D0FF';
@@ -9,9 +9,6 @@ const INK = '#000000', RED = '#FF0000', RULE = '#CCCCCC', ORBIT = '#808080', DIM
 const DIMT = 0.71;
 // 高亮条的闸门：宿主（自己与祖先）的累计不透明度达到这个值才亮条 —— 被压淡的元素不亮条。
 const BARGATE = 0.99;
-
-// 镜头画布
-function stage(root) { const world = h('div', 'world', root); return { world, cam: makeCamera(world) }; }
 
 // 文字：txt(父, x, y, html, 类名)
 const txt = (parent, x, y, html, cls = '') => { const e = h('div', 'abs ' + cls, parent, html); px(e, x, y); return e; };

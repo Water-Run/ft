@@ -5,7 +5,14 @@
 // 事实：FACTS F34、F35、F38、P36、P37、Q10、Q22；DATA.chapters.coro（程序与真实回显）；
 //   C 源码逐字取自 research/_src/lua-5.5.1/src（lcorolib.c、ldo.c、lstate.h、lstate.c、lbaselib.c、ltablib.c），行号写在左边。
 scene('coro', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  makeCamera(world);
+  // 运行权切换、独立栈、参数移交、让出和续接。
+  sfx('tick', T('y24') + 0.1, { g: 0.26, p: 0.28 });
+  sfx('pop', T('y35') + 0.25, { g: 0.28, p: 0.32 });
+  sfx('tick', T('y38') + 0.25, { g: 0.28, p: 0.36 });
+  sfx('blip', T('y40') + 0.9, { g: 0.26, p: -0.32 });
+  sfx('tick', T('y61'), { g: 0.28, p: 0.34 });
   const ov = overlay(world);
   const V = DATA.chapters.coro;
   const PAGE = '#FFFFFF', HL = '#D0D0FF', SHEET = '#F6F7FC', GREY = '#5A5A5A';
@@ -415,7 +422,7 @@ scene('coro', ({ root, s, c0 }) => {
   move(t6 + 1.9, 1620, 300, true);
   side('R', t6 + 0.9, t6 + 1.9); side('L', t6 + 1.9, t8 + 0.2);
   setL(0, '', t8 + 0.2); setL(1, '', t8 + 0.2); setR(0, '', t8 + 0.2);
-  glossAt(t7, t8 - 0.2, '协程', '一种可以暂停并恢复的函数；暂停时它记住自己停在哪里，恢复后从那里接着执行。');
+  glossAt(t7 - 0.7, t8 - 0.2, '协程', '能暂停和恢复的执行流');
   sfx('pop', t7, { g: 0.45 });
   op(tm.el, T('y6'), DIMT, 0.5);
 
@@ -612,12 +619,12 @@ scene('coro', ({ root, s, c0 }) => {
   const stR = lab(world, 1600, 748, 'lua_State');
   op(stL, 0, 0); op(stR, 0, 0);
   op(stL, T('y34'), 1, 0.4); op(stR, T('y34'), 1, 0.4);
-  glossAt(T('y34') + 0.3, T('y35') - 0.1, 'lua_State', '每个协程一份的运行时状态：自己的栈、自己的 CallInfo 链、自己的状态与错误处理点。');
+  glossAt(T('y34') + 0.3, T('y35') + 2.4, 'lua_State', '每个协程独有的状态，包含栈和调用帧。');
   // y35：自己的栈与 CallInfo 链
   band('stt2', T('y35'), T('y36') - 0.2);
   walkBand('stt2', T('y35') + 0.25, 1.4, [0, 1, 2, 3, 4]);
   ciLite([Lci[0], Lci[1], Rci[0], Rci[1]], T('y35') + 0.3, T('y36') - 0.1);
-  glossAt(T('y35') + 3.0, T('y37') - 0.2, 'CallInfo', '一次函数调用在栈上占的一层：记着函数、栈顶、上一个调用层，以及这一层执行到哪条指令。');
+  glossAt(T('y35') + 3.0, T('y37') - 0.2, 'CallInfo', '含函数、栈顶和执行位置的调用记录。');
   // y36：共用的一块 global_State
   op(tm.el, T('y36'), 0, 0.5);
   op(G, T('y36') + 0.2, 1, 0.45);
@@ -633,7 +640,7 @@ scene('coro', ({ root, s, c0 }) => {
   wireIn(pL, T('y37') + 2.2, 0.4); wireIn(pR, T('y37') + 2.5, 0.4);
   to(pL, T('y61') - 0.6, { opacity: 0, duration: 0.45 });
   to(pR, T('y61') - 0.6, { opacity: 0, duration: 0.45 });
-  glossAt(T('y37') + 0.2, T('y39') - 0.2, 'global_State', '一个解释器里所有线程共用的一块：全局表、字符串表、注册表与垃圾回收器都放在这里。');
+  glossAt(T('y37') + 0.2, T('y38') - 0.1, 'global_State', '同一解释器中各线程共享的状态。');
   const gCellWin = [[], [], []];
   gItems.forEach(([b], i) => solid3d(b, gCellWin[i], 'navy', 'white'));
   const y37T = T('y37');
@@ -653,9 +660,9 @@ scene('coro', ({ root, s, c0 }) => {
      落进格子之后芯片先收干净，格子里再出现「参数」 */
   const argChip = cell(world, { x: 0, y: 0, w: 140, h: 44, text: '' });
   anim(argChip, [
-    { t: 0, x: 280, y: 896, op: 0, text: '' },
-    { t: T('y38') + 0.55, x: 280, y: 896, op: 0, text: '' },
-    { t: T('y38') + 0.7, x: 280, y: 896, op: 1, text: '参数' },
+    { t: 0, x: 490, y: 896, op: 0, text: '' },
+    { t: T('y38') + 0.55, x: 490, y: 896, op: 0, text: '' },
+    { t: T('y38') + 0.7, x: 490, y: 896, op: 1, text: '参数' },
     { t: T('y38') + 1.05, x: 620, y: 902, op: 1, text: '参数' },
     { t: T('y38') + 1.4, x: 1440, y: 902, op: 1, text: '参数' },
     { t: T('y38') + 1.75, x: 1440, y: 598, op: 1, text: '参数' },
@@ -665,7 +672,7 @@ scene('coro', ({ root, s, c0 }) => {
   setR(0, '参数', T('y38') + 2.0);        // 芯片收走之后，值才写进格子
   band('jp', T('y39') + 0.8, T('y40') + 0.9);
   walkBand('jp', T('y39') + 1.05, 0.7, [0, 1, 3, 4]);
-  glossAt(T('y39') + 0.9, T('y41') - 0.2, '跳转点', 'resume 在 C 栈上记下的一个位置；出错或让出时，longjmp 一步就能跳回那里。');
+  glossAt(T('y39') + 0.9, T('y41') - 0.2, '跳转点', 'resume 在 C 栈上记下的返回位置。');
   // y40–y44：协程走到 yield，yield 沿抛出错误的路回去
   band('yldB', T('y40') + 0.9, T('y42') - 0.05);
   walkBand('yldB', T('y40') + 1.15, 1.4, [0, 1]);
@@ -737,7 +744,8 @@ scene('coro', ({ root, s, c0 }) => {
   op(contChip, T('y41'), 0, 0.35);
   op(contChip, T('y58') + 0.5, 1, 0.35); op(contChip, T('y63') - 0.2, 0, 0.35);
   /* 续接函数箭头沿 G 下方通道（y=817）绕到右侧间隙（x=1394）接入协程，绝不斜穿 global_State */
-  glossAt(T('y59'), T('y62') - 0.2, '续接函数', 'C 函数登记在调用帧上的一个 Lua 函数；协程让出后醒来，由 Lua 调用它接着往下做。', 856, 748);
+  // F38、P37、Q22。pcall 登记的续接函数为 finishpcall。
+  glossAt(T('y59'), T('y62') - 0.2, '续接函数', '协程恢复时接手后续工作的函数。pcall 登记的是 finishpcall。', 856, 748);
   const contArrow = path(ov, 'M700,817 L1390,817 L1390,640 L1412,640', 'navy', { w: 2.5 });
   wireIn(contArrow, T('y60') + 0.2, 0.5);
   to(contArrow, T('y61') - 0.2, { opacity: 0, duration: 0.4 });

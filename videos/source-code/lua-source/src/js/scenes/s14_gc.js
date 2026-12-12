@@ -7,7 +7,8 @@
 // 事实：FACTS F43、F45–F47、P38–P43、P54、Q11、Q25、Q26、H08；lgc.c / lgc.h / lstate.c / lua.c 原文；
 //       DATA.chapters.gc 的程序与真实回显。
 scene('gc', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  makeCamera(world);
   const V = DATA.chapters.gc, OUT = V.runs[0].out;
   const PAGE = '#FFFFFF', HL = '#D0D0FF';
   const ov = overlay(world);                       // 连线：蓝线 = 指针（画在卡片后面）
@@ -215,6 +216,11 @@ scene('gc', ({ root, s, c0 }) => {
     return r;
   };
   const G = (n) => T('g' + n);
+  // 注册表、黑色标记、原子阶段收束、换白与分代。
+  sfx('pop', G(13), { g: 0.26, p: -0.32 });
+  sfx('tick', G(24), { g: 0.27, p: 0.36 });
+  sfx('blip', G(52), { g: 0.24, p: 0.34 });
+  sfx('tick', G(59), { g: 0.28, p: 0.36 });
 
   // ── 三种标记色与两种白（用于图例、对象链表圆点、圆盘与小方格） ──
   const WHITE = { fill: '#FFFFFF', stroke: RULE, color: NAVY };
@@ -332,7 +338,7 @@ scene('gc', ({ root, s, c0 }) => {
   function t6() { return G(6); } function t7() { return G(7); } function t8() { return G(8); } function t9() { return G(9); }
 
   // ── ② Lua 不亲手释放内存（g5–g9）──
-  const deadG = gloss(world, { x: 120, y: 620, w: 420, term: '死去', text: '回收器能确定程序再也不会碰到它的对象' });
+  const deadG = gloss(world, { x: 120, y: 620, w: 420, term: '死去', text: '回收器确认程序不会再访问的对象' });
   op(deadG, G(8) + 0.2, G(10) - 0.6, 1, 0.35);
   sfx('tick', G(8) + 0.2, { g: 0.3 });
   foc(tblA, G(7), 1.4); foc(tblB, G(7) + 1.6, 1.4);

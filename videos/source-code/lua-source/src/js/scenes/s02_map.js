@@ -24,7 +24,8 @@ if (!document.getElementById('map-style')) {
 }
 
 scene('map', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  const cam = makeCamera(world);
   cam.cut(s.start, { x: 960, y: 540, z: 1 });
   const NAVY = '#000080', INK = '#000000', HL = '#D0D0FF', RULE = '#CCCCCC', PAGE = '#FFFFFF';
   const SOFT = '#F4F5FC';   // 讲过／语境文件：轻盈冷白瓷底 + 深蓝角标，不再把 34 格染成厚重满屏淡紫
@@ -131,10 +132,9 @@ scene('map', ({ root, s, c0 }) => {
   h('span', 'nm', cardLines, '28 行');
   cardLines.style.opacity = '0';
   const bars = h('div', 'abs m-bars', world); px(bars, X0 + 14, ry(2) + 76);
-  const barEls = [];
   for (let i = 0; i < 28; i++) {
     const b = h('i', '', bars); px(b, (i % 4) * 54, Math.floor(i / 4) * 12, 46, 10);
-    barEls.push(b);
+    b.style.background = 'currentColor';
   }
   // 卡片在 [a, b) 这段时间是实心深蓝的（白字），之后退成 rest；底色与字色同时换
   const CARD = [];
@@ -340,13 +340,13 @@ scene('map', ({ root, s, c0 }) => {
     fadeIn(c, t9i + i * 0.08, { d: 0.25 });
     return c;
   });
-  const gIns = gloss(world, { x: GX0, y: 896, w: GW, term: '指令', text: '编译后的机器操作：存放在函数的 Proto 里，由虚拟机逐条取出执行' });
-  fadeIn(gIns, t9i + 0.1, { d: 0.4 });
+  const gIns = gloss(world, { x: GX0, y: 896, w: GW, term: '指令', text: '虚拟机执行的一步操作' });
+  fadeIn(gIns, t9b - 0.1, { d: 0.4 });
 
   // m10：整个脚本已经变成一个函数，交回 lua.c 手里
   const t10s = T('m10', '整个脚本'), t10f = T('m10', '函数');
   insCells.forEach((e) => fadeOut(e, t10s, { d: 0.3 }));
-  fadeOut(gIns, t10s, { d: 0.3 });
+  fadeOut(gIns, t10f + 0.15, { d: 0.3 });
   chipKey.at(t10f, { html: '函数' });
   sfx('blip', t10f, { g: 0.5 });
   setState('lcode.c', t10f, 'lit');
@@ -355,45 +355,33 @@ scene('map', ({ root, s, c0 }) => {
   settle(['lzio.c', 'llex.c', 'lparser.c', 'lcode.c'], t10f + 0.8);
 
   // m11–m12：可程序还一行都没有执行；lua.c 调用这个函数，程序才真正开始
-  // 卡片在深蓝期间，28 行条改为亮白/浅紫（绝不深蓝压深蓝隐身）；下方集成紧凑的实时状态条取代巨大深蓝横幅
+  // 28 根条只表示源文件的行数。程序实际执行指令，不能用经过的时间推算已执行的源码行数（F10、P20）。
   const t11 = T('m11', '一行都没有'), t12 = T('m12'), t12a = T('m12', '调用'), t12b = T('m12', '真正开始'), t14d = T('m14', 'L do'), t15 = T('m15');
   cardOn(t11, t12b, PAGE);
   const statusCard = h('div', 'abs m-status', world); px(statusCard, X0, 824, 620, 82);
   const stLabel = h('div', 'abs', statusCard, '状态：已编译为函数，尚未执行');
   px(stLabel, 18, 10); css(stLabel, { font: '500 28px/1.2 "Inter","Sans SC"', color: NAVY });
-  const stCount = h('div', 'abs', statusCard, '0 / 28 行');
-  px(stCount, 440, 10, 160); css(stCount, { font: '500 28px/1.2 "Mono","Sans SC"', color: DIM, textAlign: 'right' });
   const stTrack = h('div', 'abs', statusCard); px(stTrack, 18, 56, 580, 10); stTrack.style.background = '#D8DCF0';
   const stFill = h('div', 'abs', stTrack); px(stFill, 0, 0, 0, 10); stFill.style.background = NAVY;
   fadeIn(statusCard, T('m11') + 0.1, { d: 0.35 });
   fadeOut(statusCard, t15 - 0.25, { d: 0.3 });
   let lastSt = '';
   F((t) => {
-    const cBg = cardBgAt(t);
-    const k = t < t12b ? 0 : Math.min(28, Math.floor((t - t12b) / Math.max(0.1, t15 - t12b) * 28) + 1);
-    const pCall = t < t12 ? 0 : (t < t12b ? 0.18 * clamp((t - t12) / Math.max(0.1, t12b - t12)) : 0.18 + 0.82 * clamp((t - t12b) / Math.max(0.1, t15 - t12b)));
-    if (cBg === NAVY) {
-      const col = t >= t12a ? PAGE : HL;
-      barEls.forEach((b) => { if (b.style.background !== col) b.style.background = col; });
-    } else {
-      barEls.forEach((b, i) => {
-        const col = t < t12b ? NAVY : (i < k ? NAVY : '#D0D2E4');
-        if (b.style.background !== col) b.style.background = col;
-      });
-    }
-    const msg = t < t12 ? '状态：已编译为函数，尚未执行' : (t < t12a ? '状态：准备调用主函数' : (t < t12b ? '状态：lua.c 发起调用' : (t < t14d ? '状态：开始逐条执行' : '状态：ldo.c 接管调用、返回与跳转')));
+    bars.style.color = cardBgAt(t) === NAVY ? (t >= t12a ? PAGE : HL) : NAVY;
+    const msg = t < t12 ? '加载完成　主函数尚未执行' : t < t12a ? '准备调用主函数'
+      : t < t12b ? 'lua.c　调用主函数' : t < t14d ? 'lvm.c　逐条执行指令' : 'ldo.c　处理调用、返回与跳转';
     if (msg !== lastSt) { lastSt = msg; stLabel.textContent = msg; }
     const callHot = (t >= t12 && t < t12b) || (t >= t14d && t < t15 - 0.25);
     const scBg = callHot ? NAVY : '#F6F7FC';
     if (statusCard.style.backgroundColor !== scBg) {
       statusCard.style.backgroundColor = scBg;
       stLabel.style.color = callHot ? PAGE : NAVY;
-      stCount.style.color = callHot ? HL : DIM;
       stTrack.style.background = callHot ? '#3B3BA0' : '#D8DCF0';
       stFill.style.background = callHot ? PAGE : NAVY;
     }
-    const cnt = k + ' / 28 行';
-    if (stCount.textContent !== cnt) stCount.textContent = cnt;
+    const a = t < t12 ? t11 : t < t12b ? t12 : t < t14d ? t12b : t14d;
+    const b = t < t12 ? t12 : t < t12b ? t12b : t < t14d ? t14d : t15;
+    const pCall = clamp((t - a) / (b - a));
     const fw = (580 * pCall).toFixed(1) + 'px';
     if (stFill.style.width !== fw) stFill.style.width = fw;
   });
@@ -452,7 +440,7 @@ scene('map', ({ root, s, c0 }) => {
   // 「表」与「闭包」顺序复用同一 y=824 注解槽，前者在后者进场前干净退出，零重叠
   const t17a = T('m17', '函数'), t17b = T('m17', '接着走'), t17c = T('m17', 'L func');
   const tTabHide = Math.min(t17b - 0.5, t17a + 0.25);
-  glossAt(824, '表', 'Lua 唯一的数据结构机制：整数下标与字段可以放在同一张表里', t16t, Math.max(1.2, tTabHide - t16t));
+  glossAt(824, '表', '按键存取值的结构', t16t, Math.max(1.2, tTabHide - t16t));
   setState('ltable.c', t16t, 'cur');
   sfx('tick', t16c, { g: 0.4 });
   hudFile(t16c, 'ltable.c');
@@ -460,7 +448,7 @@ scene('map', ({ root, s, c0 }) => {
   // m17：函数返回以后计数器还能接着走，靠的是 lfunc
   setState('ltable.c', t17a, 'lit');
   rowSet(outs[0], t17a, false);
-  glossAt(824, '闭包', '函数连同它从外层带走的变量引用：外层函数返回后仍然有效', t17b, 5.5);
+  glossAt(824, '闭包', '函数和它引用的外层变量组成的对象', t17b, 5.5);
   setState('lfunc.c', t17b, 'cur');
   sfx('tick', t17c, { g: 0.4 });
   hudFile(t17c, 'lfunc.c');
@@ -510,7 +498,7 @@ scene('map', ({ root, s, c0 }) => {
 
   // m22：它们只通过 lapi 留出的接口，和核心打交道 —— 只剩 lapi.c 与目标 lvm.c 是实心深蓝，其余归回轻盈已访/白瓷态
   const t22 = T('m22'), t22a = T('m22', 'L API'), t22b = T('m22', '接口'), t22c = T('m22', '核心');
-  glossAt(824, 'C API', '宿主与核心之间唯一的公开入口：lapi.c 里的 lua_ 函数都走这一层', t22, 5);
+  glossAt(824, 'C API', '宿主调用 Lua 的公开接口', t22, 5);
   setState('lua.c', t22a, 'lit');
   DATA.files.lib.forEach((n) => setState(n, t22a, 'ctx'));
   sfx('blip', t22a, { g: 0.45 });

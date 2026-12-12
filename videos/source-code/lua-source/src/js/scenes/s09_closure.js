@@ -10,7 +10,8 @@
 //     524–529（buildvar）、2158–2163（mainfunc 建 _ENV 上值）；lapi.c 1131–1136（lua_load 放全局表）；
 //     lstate.h 289–294（lua_State.openupval）。
 scene('closure', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  makeCamera(world);
   const ov = overlay(world);
   const V = DATA.chapters.closure;
   const PAGE = '#FFFFFF', HL = '#D0D0FF';
@@ -478,7 +479,7 @@ scene('closure', ({ root, s, c0 }) => {
   show(upNote, T('u11') + 1.2, 1, 0.35);
   keyed(upNote).at(T('u14') + 0.5, { html: '闭包 = 原型 + 外层的变量' });
   op(upNote, T('u16') - 0.2, 0, 0.35);
-  glossAt(T('u13', '闭包') - 0.5, T('u16') - 0.2, '闭包', '函数在运行时求值一次就诞生一个实例；堆上的对象，装着这段指令和它要用的外层变量。');
+  glossAt(T('u13', '闭包') - 0.5, T('u16') - 0.2, '闭包', '堆上的函数对象，把函数原型和所需的上值放在一起。');
   sfx('pop', T('u13', '闭包') - 0.5, { g: 0.5 });
   lite([uvFor[0].u.el, uvFor[1].u.el, uvFor[2].u.el], T('u14'), T('u16'), { d: 0.3 });
   // u11 起整个栈退到后面；u15 用一行字交代那个作用域早已结束
@@ -486,7 +487,7 @@ scene('closure', ({ root, s, c0 }) => {
   const scopeLab = lab(140, 516, '那个作用域早已结束', 'lab navy', 28);
   op(scopeLab, 0, 0);
   op(scopeLab, T('u15') + 0.2, 1, 0.35);
-  op(scopeLab, T('u17'), 0, 0.35);
+  op(scopeLab, T('u17') - 0.35, 0, 0.35);
   // u16–u18：那段栈会被别的调用占去
   panel('upv1', T('u16') + 0.15, T('u19'), 'lobject.h');
   dimRows('upv1', [0, 3, 4], T('u16') + 1.0);
@@ -542,7 +543,7 @@ scene('closure', ({ root, s, c0 }) => {
   show(uvArrow, T('u25') + 0.1, 1, 0.3);
   op(uvNote, T('u27') - 0.15, 0, 0.3);
   op(uvArrow, T('u27') - 0.15, 0, 0.3);
-  glossAt(T('u24') + 0.6, T('u25') + 2.2, '函数原型', '编译期产生的一份函数说明书：指令、常量、要用到的上值。');
+  glossAt(T('u24') + 0.6, T('u25') + 2.2, '函数原型', '编译时记下的指令、常量和上值描述。');
   // u26：CLOSURE 指令才去找那个寄存器
   closB.forEach((c) => op(c.el, T('u26') + 0.2, 1, 0.5));
   panel('push', T('u26'), T('u27'), 'lvm.c');
@@ -583,7 +584,7 @@ scene('closure', ({ root, s, c0 }) => {
   op(reuseLab, T('u31') + 1.1, 1, 0.35);
   cur(reuseLab, T('u31') + 2.5, null);
   op(reuseLab, T('u32') + 0.6, 0, 0.35);
-  glossAt(T('u30', '开放上值') - 0.45, T('u32'), '开放上值', '还指着执行栈上那一格的上值；那一格离开作用域，它就被关闭。');
+  glossAt(T('u30', '开放上值') - 0.45, T('u32'), '开放上值', '仍指向栈上变量的上值。变量离开作用域时关闭。');
   lite([uvWhile.el], T('u31'), T('u32') + 0.4, { d: 0.3 });
   // u32–u33：不在就新造一个
   panel('find2', T('u32'), T('u34'), 'lfunc.c');
@@ -782,7 +783,7 @@ scene('closure', ({ root, s, c0 }) => {
   dimRows('mf', [0, 1, 2], T('u51') + 0.8);
   band('mf', 0, T('u51'), T('u51') + 1.26);                // u51：给主函数造一个 0 号上值
   band('mf', 2, T('u51') + 1.26, T('u52'));                // u51 尾：env->idx = 0
-  glossAt(T('u51', 'env') - 0.3, T('u52') + 1.4, '_ENV', '全局名字查找用的词法环境；主函数把它当作 0 号上值带着，全局表就装在里面。');
+  glossAt(T('u51', 'env') - 0.3, T('u52') + 1.4, '_ENV', '查找全局名字的环境，主函数的第 0 个上值。');
   panel('load', T('u52'), T('u57'), 'lapi.c');
   dimRows('load', [0, 3, 4, 5], T('u52') + 0.8);
   band('load', 0, T('u52'), T('u52') + 1.82);               // u52：这个函数有没有上值
@@ -861,6 +862,11 @@ scene('closure', ({ root, s, c0 }) => {
 
   // ── 当前源文件 ──
   hudFile(T('u11'), 'lobject.h');
+  // 上值定义、原型中的记录、开放上值与环境绑定。
+  sfx('pop', T('u21') + 0.8, { g: 0.28, p: 0.3 });
+  sfx('tick', T('u24') + 0.5, { g: 0.26, p: 0.34 });
+  sfx('pop', T('u30') + 0.28, { g: 0.28, p: 0.3 });
+  sfx('tick', T('u52') + 0.8, { g: 0.27, p: 0.35 });
   hudFile(T('u22'), 'lparser.c');
   hudFile(T('u26'), 'lvm.c');
   hudFile(T('u27'), 'lstate.h');

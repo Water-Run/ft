@@ -6,7 +6,8 @@
 // 事实：FACTS F25、F36、F37、F48、P27、P35、Q09、H05；DATA.chapters.error 的程序与真实回显；
 //       ldo.c / lbaselib.c / lfunc.c 的原文摘录。时刻全部由 T() / c0 推出。
 scene('error', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  const cam = makeCamera(world);
   const ov = overlay(world);
   const V = DATA.chapters.error, SRC = V.src, OUT = V.runs[0].out;
   const PAGE = '#FFFFFF', MONO = '"Mono", "Sans SC"', SANS = '"Inter", "Sans SC"', KEY = '#5A5A5A';
@@ -300,7 +301,7 @@ scene('error', ({ root, s, c0 }) => {
   pop(pillC, t10k + 0.1, { from: 1.25, g: 0.4 });
   fadeIn(DC.el, t10v, { d: 0.35 }); wireIn(PC, t10v + 0.1, 0.6);
   const t11 = T('f11');
-  const gl11 = gloss(world, { x: RX, y: 514, w: 1180, term: '待关闭变量', text: '用 <close> 标出的局部变量，离开作用域时 __close 被调用' });
+  const gl11 = gloss(world, { x: RX, y: 508, w: 1180, term: '待关闭变量', text: '用 <close> 标出的局部变量，离开作用域时 __close 被调用' });
   fadeIn(gl11, t11 + 0.25, { d: 0.35 });
   pulse(pillC, T('f11', '待关闭') - 0.1, 1.15, 0.5);
   pop(v54, T('f11', '5.4') - 0.1, { from: 1.2, g: 0.3 });
@@ -341,7 +342,7 @@ scene('error', ({ root, s, c0 }) => {
   const t16c = T('f16', 'C') - 0.2;
   dimTo(Fc.el, t16c, 1); pulse(Fc.el, t16c + 0.1, 1.06, 0.5); pulse(Fer.el, t16c + 0.35, 1.06, 0.5);
   hlF(Fc, t16c, T('f17') - 0.3);
-  const gl16 = gloss(world, { x: RX, y: 420, w: 420, term: '异常', text: '出错时沿调用栈向外传的控制流。C 语言没有它' });
+  const gl16 = gloss(world, { x: RX, y: 420, w: 420, term: '异常', text: '沿调用栈传出的错误' });
   fadeIn(gl16, T('f16') + 0.3, { d: 0.35 });
   const t17 = T('f17');
   fade(gl16, t17 - 0.45, 0.3); fade(oC1, t17 - 0.45, 0.3); fade(oC2, t17 - 0.45, 0.3);

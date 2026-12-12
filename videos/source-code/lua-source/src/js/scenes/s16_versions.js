@@ -5,7 +5,8 @@
 // 轨下方是一份逐代记下的账：每一代留下了什么，随旁白一行行长出来。
 // 时刻全部由 T() 推出；画面只由 t 决定。
 scene('versions', ({ root, s, c0 }) => {
-  const { world, cam } = stage(root);
+  const world = h('div', 'world', root);
+  makeCamera(world);
   const ov = overlay(world);
   const PAST = '#D0D0FF';                               // 已经讲过 / 相关
 
@@ -299,7 +300,7 @@ scene('versions', ({ root, s, c0 }) => {
   });
   const gcT = note(600, 350, '一步一步地回收', { w: 400 });
   fadeIn(gcT, t8 + 0.2, { d: 0.3 });
-  const gGc = gloss(world, { x: 1080, y: 820, w: 720, term: '增量 GC', text: '回收器按步推进：每次只做一小步，程序不必长时间停下来等一次大回收。' });
+  const gGc = gloss(world, { x: 1080, y: 820, w: 720, term: '增量 GC', text: '把一轮回收分成小步' });
   fadeIn(gGc, t8 + 0.3, { d: 0.4 });
   for (let i = 0; i < 2; i++) sfx('tick', t8 + 0.8 + i * 0.9, { g: 0.3 });
   led.at(t8 + 0.2, { html: L.d });
@@ -322,7 +323,7 @@ scene('versions', ({ root, s, c0 }) => {
   fadeIn(envCell, t9e, { d: 0.3 });
   const envW = wire(ov, [360, 328], [360, 384], { color: 'navy', w: 3 });
   wireIn(envW, t9e + 0.3, 0.5);
-  const gEnv = gloss(world, { x: 1080, y: 820, w: 720, term: '_ENV', text: '全局名字查找用的词法环境：5.2 起，函数把环境当作上值 _ENV 捕获，改写它就改写了全局。' });
+  const gEnv = gloss(world, { x: 1080, y: 820, w: 720, term: '_ENV', text: '查找全局名字的环境' });
   fadeIn(gEnv, t9e + 0.1, { d: 0.4 });
   const coDisc = disc(world, { x: 700, y: 245, d: 90, text: 'co' });
   fadeIn(coDisc, t9 + 3.3, { d: 0.35 });
@@ -396,7 +397,7 @@ scene('versions', ({ root, s, c0 }) => {
   const h551 = mono(150, 164, '5.5.1', { pre: true, size: 30 });
   fadeIn(h551, t12 + 0.05, { d: 0.3 });
   const l551 = listing(150, 206, DATA.add.listings['5.5.1'][0].code, t12 + 0.15, 0.07, [5], 440);
-  const gMm = gloss(world, { x: 1080, y: 820, w: 720, term: 'MMBIN', text: '二元运算的元方法后备指令：ADD 只走数字的快路，字符串落到 MMBIN，由字符串库的 __add 把 "10" 转成整数再相加。' });
+  const gMm = gloss(world, { x: 1080, y: 820, w: 720, term: 'MMBIN', text: '二元运算的后备指令' });
   fadeIn(gMm, t12 + 0.4, { d: 0.4 });
   sfx('pop', t12m, { g: 0.5 });
   led.at(t12 + 0.3, { html: L.h });
@@ -412,7 +413,7 @@ scene('versions', ({ root, s, c0 }) => {
   wireIn(gW, t13g + 0.35, 0.5);
   const gT = note(520, 276, '全局表', { w: 180 });        /* 实心格到 y=250：标签放到 276，离格 26px */
   fadeIn(gT, t13g + 0.3, { d: 0.3 });
-  const gGlo = gloss(world, { x: 1080, y: 820, w: 720, term: 'global', text: '5.5 的 global 声明：把名字声明成全局。没有写声明时仍有隐含的 global *，自由名字照旧是全局的。' });
+  const gGlo = gloss(world, { x: 1080, y: 820, w: 720, term: 'global', text: '声明全局名字' });
   fadeIn(gGlo, t13g + 0.1, { d: 0.4 });
   // 5.4.9 vs 5.5.1 数组布局：提前显现 + 斜二测 3D 块清晰标出每段字节（不再隐身浅灰或黏成无字黑块）
   const arrOldT = mono(1080, 168, '5.4.9（每格 16 B：含 7 B 空隙）', { pre: true, size: 28, color: DIM });
@@ -456,8 +457,8 @@ scene('versions', ({ root, s, c0 }) => {
 
   // ═══ h15：名字相近，里面的东西却一再换过 ═══════════════════
   const t15 = T('h15'), t15b = T('h15', '名字相近'), t15c = T('h15', '里面'), t15d = T('h15', '一再换过');
-  fadeOut(majorT, t15, { d: 0.3 });
-  segs.forEach(e => fadeOut(e, t15, { d: 0.3 }));
+  fadeOut(majorT, t15 - 0.25, { d: 0.3 });
+  segs.forEach(e => fadeOut(e, t15 - 0.25, { d: 0.3 }));
   chipTo(t15 + 0.1, '4.0.1'); chipTo(t15b, '5.0.3'); chipTo(t15c, '5.5.1');
   const addOf = (v, op) => DATA.add.listings[v][0].code.filter(c => c.op === op);
   const cols = [

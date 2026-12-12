@@ -9,7 +9,7 @@
     "zh": "Lua源码全解析"
   },
   "stage": "preview",
-  "next": "等待 WaterRun 审看 out/zh/preview-r4.mp4（58:07.8，540p，第 9 稿旁白 + lua.org 淡紫高亮与 3D 斜二测视觉系统 + 全 20 场景升级，scan.js 0 错误 / freezedetect 0 段 >=3s）；确认后进入正式片 render.js / finish.js / covers.js / check.js --final",
+  "next": "待 WaterRun 审看 out/zh/preview-r5.mp4（58:07.8，540p）与第 9 稿。重点复核表与版本两章的读屏节奏、pcall 读法。获准后再出正式片。",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -48,6 +48,15 @@
           "声音",
           "验收"
         ]
+      },
+      {
+        "name": "GPT-6.3-Astra",
+        "roles": [
+          "画面修复",
+          "布局优化",
+          "动作音效",
+          "预览迭代"
+        ]
       }
     ],
     "services": [
@@ -85,6 +94,7 @@
     "sfx_db": -8
   },
   "check": {
+    "duration": [2700, 3600],
     "caption_width": {
       "zh": 26,
       "en": 44

@@ -73,6 +73,8 @@ svg.mark { flex: none; display: block; }
 .code .tx .ty { color: #1B3B8C; font-weight: 600; }
 .code .tx .bi { color: #2B2A7A; font-weight: 600; }
 .code .tx .st { color: #0A4F4F; }
+/* 计数器的第 26 行可以折行，字符串里的连字符不能把错误名拆开。 */
+#sc-open .code .tx .st, #sc-recap .code .tx .st { display: inline-block; white-space: pre; }
 .code .tx .num { color: #5B1B6E; }
 .code .tx .cm { color: #525766; font-style: italic; }
 
@@ -170,5 +172,7 @@ svg.mark { flex: none; display: block; }
 #caption em { font-style: normal; font-weight: 700; color: var(--navy); }
 
 /* ── 片尾名单 ── */
-.credits { white-space: normal; width: 1560px; columns: 2; column-gap: 120px; }
-.credit-row { break-inside: avoid; margin-bottom: 30px; border-left: 3px solid var(--rule-soft); padding-left: 18px; }
+.credit-rule { background: var(--rule-soft); border-left: 136px solid var(--navy); box-sizing: border-box; }
+.credits { display: grid; gap: 32px; }
+.credit-row { border-left: 4px solid var(--hl-code); padding-left: 24px; }
+.credit-row .t-body { color: var(--navy); font-weight: 500; }
