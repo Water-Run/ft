@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机型对照 · 737-800 / 747-400</title>
+<style>
+:root{color:#14283c;background:#e7edf1;font:16px/1.4 "Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column}
+header,footer,nav{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:1.1rem 3.3vw}
+header{background:#112a40;color:#fff}
+b{font-size:1.35rem;font-weight:660}
+h1{font-size:1rem;font-weight:500;margin:0}
+a{color:inherit;text-underline-offset:.35em}
+button{font:inherit;cursor:pointer;border:1px solid transparent;border-radius:5px;background:transparent;padding:.43rem .83rem;color:inherit}
+button:hover{border-color:currentColor}
+button[aria-pressed=true]{background:#2051cd;color:white}
+header button{font-size:1.14rem;font-weight:650}
+section{position:relative;flex:1;min-height:50dvh}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+nav{justify-content:center;gap:4px}
+footer{border-top:1px solid #bbcad4;background:#f8f9fa;color:#41566d;font-size:14px;gap:.8rem}
+label{display:flex;align-items:center;gap:8px}input{accent-color:#2051cd;max-width:22vw}
+#err{padding:20px;color:#972d25}
+@media(max-width:680px){header,footer{gap:8px;padding:12px 14px}button,header button{font-size:14px;padding:7px 9px}nav{padding:7px}b{font-size:1rem}h1{font-size:.85rem}section{min-height:46dvh}}
+</style>
+<body>
+<header>
+ <b>机型对照</b>
+ <div id="types"><button>737-800</button><button>747-400</button></div>
+ <a id="download">导出 GLB ↓</a>
+</header>
+<nav id="presets"></nav>
+<section id="stage"><canvas id="canvas" aria-label="拖动旋转飞机，滚轮控制缩放"></canvas></section>
+<div id="err" hidden></div>
+<footer>
+ <h1>拖动旋转　·　Shift 拖动平移　·　滚轮缩放　·　双击复位</h1>
+ <label>缩放<input type="range" id="size" min=".6" max="8" step=".01" value="1"></label>
+ <span id="values"></span>
+</footer>
+<script>
+const bytes=/*GLB*/[];
+const $=s=>document.querySelector(s), canvas=$('canvas');
+const angles=[['斜前',-32,6],['正面',0,0],['左侧',-90,0],['右侧',90,0],['尾部',180,0],['俯视',90,90],['机腹',90,-90],['后上方',135,27],['机头细节',-62,2]];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:true});
+let id=0,az=-32,el=6,pan=[0,0],zoom=1,chosen=0,model;
+function makeShader(type,code){
+  const shader=gl.createShader(type);gl.shaderSource(shader,code);gl.compileShader(shader);
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+  return shader;
+}
+function program(){
+  const p=gl.createProgram();
+  gl.attachShader(p,makeShader(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec2 uv;
+layout(location=3) in vec4 base;
+out vec3 N;
+out vec3 C;
+out vec2 U;
+uniform vec3 R,T,E;
+uniform vec2 scale,bias;
+void main(){
+  N=normal;C=base.rgb;U=uv;
+  gl_Position=vec4(vec2(dot(position,R),dot(position,T))*scale+bias,-dot(position,E)/120.,1.);
+}`));
+  gl.attachShader(p,makeShader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec3 C;
+in vec3 N;
+in vec2 U;
+out vec4 color;
+uniform vec3 R,T,E;
+uniform sampler2D skin;
+uniform bool printSkin;
+void main(){
+  vec3 n=normalize(N);
+  if(dot(n,E)<0.)n=-n;
+  vec3 albedo=printSkin?texture(skin,U).rgb:pow(max(C,vec3(0.)),vec3(1./2.2));
+  vec3 l=normalize(.78*T-.57*R+.42*E);
+  float diffuse=max(0.,dot(n,l)), h=pow(max(0.,dot(normalize(E+l),n)),68.);
+  vec3 sky=mix(vec3(.43,.48,.54),vec3(.62,.735,.89),.5+.5*n.y);
+  vec3 lit=albedo*(sky+vec3(.48,.398,.301)*diffuse)+vec3(.1,.09,.08)*h;
+  float top=max(lit.x,max(lit.y,lit.z));
+  if (top>.90) lit*=(.90+.095*(1.-exp(-10.*(top-.90))))/top;
+  color=vec4(lit,1.);
+}`));
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  gl.useProgram(p);return p;
+}
+function buffer(target,bin,view){
+  const handle=gl.createBuffer();gl.bindBuffer(target,handle);
+  gl.bufferData(target,bin.subarray(view.byteOffset,view.byteOffset+view.byteLength),gl.STATIC_DRAW);
+}
+async function loadModel(idx){
+  const raw=Uint8Array.from(atob(bytes[idx]),s=>s.charCodeAt(0)),jlen=new DataView(raw.buffer).getUint32(12,true);
+  const data=JSON.parse(new TextDecoder().decode(raw.subarray(20,jlen+20))),bin=raw.subarray(jlen+28);
+  const image=data.bufferViews[data.images[0].bufferView];
+  const bitmap=await createImageBitmap(new Blob([bin.subarray(image.byteOffset,image.byteOffset+image.byteLength)],{type:'image/png'}));
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bitmap);gl.generateMipmap(gl.TEXTURE_2D);bitmap.close();
+  const groups=[],bounds=[];
+  for(const mesh of data.meshes)for(const part of mesh.primitives){
+    const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+    const ap=data.accessors[part.attributes.POSITION],bv=data.bufferViews[ap.bufferView];
+    buffer(gl.ARRAY_BUFFER,bin,bv);
+    for(const [slot,key] of ['POSITION','NORMAL','TEXCOORD_0','COLOR_0'].entries()){
+      const attr=data.accessors[part.attributes[key]];
+      gl.enableVertexAttribArray(slot);gl.vertexAttribPointer(slot,Number(attr.type[3]),attr.componentType,!!attr.normalized,bv.byteStride,attr.byteOffset);
+    }
+    const a=data.accessors[part.indices];
+    buffer(gl.ELEMENT_ARRAY_BUFFER,bin,data.bufferViews[a.bufferView]);
+    groups.push({vao,count:a.count,skin:part.material});
+    const f=new Float32Array(bin.buffer,bin.byteOffset+bv.byteOffset,bv.byteLength/4);
+    for(let i=0;i<ap.count;i+=3)bounds.push([f[9*i],f[9*i+1],f[9*i+2]]);
+  }
+  const url=URL.createObjectURL(new Blob([raw],{type:'model/gltf-binary'}));
+  return {tex,groups,bounds,url};
+}
+let P,assets;
+function draw(){
+  if(!model)return;
+  const dpr=Math.min(devicePixelRatio,2),W=Math.round(canvas.clientWidth*dpr),H=Math.round(canvas.clientHeight*dpr);
+  if(W<=0||H<=0)return;
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+  gl.viewport(0,0,W,H);gl.clearColor(.906,.929,.945,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.bindTexture(gl.TEXTURE_2D,model.tex);
+  const a=az*Math.PI/180,e=el*Math.PI/180;
+  const R=[-Math.sin(a),0,Math.cos(a)],E=[-Math.cos(a)*Math.cos(e),Math.sin(e),-Math.sin(a)*Math.cos(e)],T=cross(E,R);
+  let l=1e4,r=-1e4,b=1e4,t=-1e4;
+  for(const v of model.bounds){
+    const x=dot(v,R),y=dot(v,T);
+    l=Math.min(l,x);r=Math.max(r,x);b=Math.min(b,y);t=Math.max(t,y);
+  }
+  let s=.89*Math.min(W/(r-l),H/(t-b)),cx=(l+r)*.5,cy=(b+t)*.5;
+  if(chosen===8){
+    const q=id?[-27,5.5,0]:[-15.1,3,0];
+    cx=dot(q,R);cy=dot(q,T);
+    s=Math.min(W/(id?15:8),H/(id?12:6.5))*.91;
+  }
+  s*=zoom;
+  const uniform=k=>gl.getUniformLocation(P,k);
+  for(const [k,v] of Object.entries({E,R,T}))gl.uniform3fv(uniform(k),v);
+  gl.uniform2f(uniform('scale'),2*s/W,2*s/H);gl.uniform2f(uniform('bias'),-2*cx*s/W+pan[0],-2*cy*s/H+pan[1]);
+  for(const item of model.groups){
+    gl.uniform1i(uniform('printSkin'),item.skin);gl.bindVertexArray(item.vao);gl.drawElements(gl.TRIANGLES,item.count,gl.UNSIGNED_INT,0);
+  }
+  $('#size').value=zoom;
+  $('#values').textContent='方位 '+Math.round((az%360+360)%360)+'°　仰角 '+Math.round(el)+'°';
+  for(const [i,button] of [...document.querySelectorAll('#presets button')].entries())button.setAttribute('aria-pressed',String(i===chosen));
+}
+function orient(i){chosen=i;pan=[0,0];zoom=1;[,az,el]=angles[i];draw()}
+function select(i){
+  id=i;model=assets[id];
+  for(const [k,b] of [...document.querySelectorAll('#types button')].entries())b.setAttribute('aria-pressed',String(k===i));
+  $('#download').href=model.url;$('#download').download=id?'747-400.glb':'737-800.glb';
+  draw();
+}
+window.ready=(async()=>{
+  if(!gl)throw Error('当前浏览器未启用 WebGL 2，可查看同目录的多视图和 GLB 文件。');
+  P=program();gl.enable(gl.DEPTH_TEST);assets=await Promise.all([loadModel(0),loadModel(1)]);
+  for(const [i,[name]]of angles.entries()){
+    const b=document.createElement('button');b.textContent=name;b.onclick=()=>orient(i);$('#presets').append(b);
+  }
+  [...document.querySelectorAll('#types button')].forEach((b,i)=>b.onclick=()=>select(i));
+  select(0);
+  let last=null;
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]};
+  canvas.onpointermove=e=>{
+    if(!last)return;
+    let x=e.clientX-last[0],y=e.clientY-last[1];last=[e.clientX,e.clientY];
+    if(e.shiftKey){pan[0]+=2*x/canvas.clientWidth;pan[1]-=2*y/canvas.clientHeight}
+    else {if(chosen!==8)chosen=-1;az+=x*.35;el=Math.max(-90,Math.min(90,el+y*.32))}
+    draw();
+  };
+  canvas.onpointerup=canvas.onlostpointercapture=()=>{last=null};
+  canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(8,Math.max(.6,zoom*Math.exp(-e.deltaY*.0017)));draw()};
+  canvas.ondblclick=()=>orient(0);
+  $('#size').oninput=e=>{zoom=Number(e.target.value);draw()};
+  window.onresize=draw;
+  return gl.getError();
+})().catch(e=>{$('#err').hidden=false;$('#err').textContent=e.message;throw e});
+</script>
+</body>
+</html>

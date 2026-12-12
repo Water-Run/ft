@@ -21,6 +21,7 @@ ft/
   kit/
     studio.json              策划、校对者与源码仓库（独立 fork 改这里）
     engine/                  引擎：新片拷贝一份快照
+    models/                  多片可用的三维模型源码、导出和检查工具
     template/                新片的骨架
     starters/<名字>/         系列的起点代码
     tools/                   工具（Node 入口，部分调用 Python）
