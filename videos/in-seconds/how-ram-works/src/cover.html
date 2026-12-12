@@ -2,79 +2,142 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>封面</title>
+<title>128 秒了解内存是怎么工作的，以及它为什么这么快 — 封面</title>
 <link rel="stylesheet" href="css/base.css">
 <style>
-  /* 投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200；?lang= 切换语言。kit/tools/covers.js 按 2 倍像素出图。
-     TODO: 系列起点的封面版式，文字与纸色一侧的读数换成本集的；做完删掉这一行。
-     与正片同一套颜色与字体，单独排版：墨色一侧是主题词、秒数与片名，纸色一侧是取自正片的一个真实读数。
-     4:3 是重新排布（上墨下纸），不是裁切。底部约 15% 不放文字：投稿平台会在那里叠时长与标题。 */
-  :root { --ink: #0c0d0f; --paper: #f2efe8; --ac: #ff4a1c; }
+  /* 本集投稿封面：方向 1 · 阻焊绿板与铜线剖面（PCB Architectural Blueprint）
+     支持 ?r=169（1920×1080）与 ?r=43（1600×1200）；底部约 15% 留空避开平台角标。
+     严格平涂、零圆角、零投影、零渐变，仅使用本片调色板与字体。 */
+  :root {
+    --pcb: #0F291E;
+    --deep: #091B13;
+    --board: #153B2B;
+    --line: #1E4634;
+    --chip: #161A18;
+    --row: #2A6B4F;
+    --bdr: #355B49;
+    --gold: #E5A93B;
+    --silk: #F5F6F2;
+    --muted: #A7BCB0;
+    --warn: #D95B38;
+  }
   html, body, #stage { width: var(--W); height: var(--H); }
   .r169 { --W: 1920px; --H: 1080px; }
   .r43 { --W: 1600px; --H: 1200px; }
-  #stage { background: var(--ink); color: var(--paper); font-family: "Inter", "Sans SC"; overflow: hidden; }
+  #stage { background: var(--pcb); color: var(--silk); font-family: "Inter", "Sans SC"; overflow: hidden; }
   .abs { position: absolute; white-space: nowrap; }
-  .paper { background: var(--paper); }
-  .big { font: 900 440px "Inter"; letter-spacing: -.04em; line-height: 1; }
-  .tag { background: var(--ac); color: var(--ink); display: flex; align-items: baseline; padding: 6px 34px 16px; }
-  .tag b { font: 800 170px "Mono"; letter-spacing: -.03em; line-height: 1; }
-  .tag i { font: 900 96px "Inter", "Sans SC"; font-style: normal; margin-left: 18px; line-height: 1; }
-  .ttl { font: 900 76px "Inter", "Sans SC"; line-height: 1.16; letter-spacing: -.01em; }
-  .en .ttl { font-size: 80px; }
-  .kick { font: 700 40px "Inter", "Sans SC"; color: var(--ink); }
-  .code { font: 800 150px "Mono"; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
+  .panel { background: var(--deep); border-left: 6px solid var(--gold); }
+  .r43 .panel { border-left: none; border-top: 6px solid var(--gold); }
+
+  .big { font-family: "Sans SC"; font-weight: 900; font-size: 320px; line-height: 0.96; color: var(--silk); letter-spacing: -0.02em; }
+  .tag { background: var(--gold); color: var(--deep); display: flex; align-items: baseline; padding: 10px 36px 16px; }
+  .tag b { font-family: "Inter"; font-weight: 900; font-size: 168px; letter-spacing: -0.04em; line-height: 0.95; }
+  .tag i { font-family: "Sans SC"; font-weight: 900; font-size: 86px; font-style: normal; margin-left: 16px; line-height: 1; }
+  .ttl { font-family: "Sans SC"; font-weight: 900; font-size: 74px; line-height: 1.18; color: var(--silk); }
+  .ttl span { color: var(--gold); }
+
+  .kick { font-family: "Mono", "Sans SC"; font-weight: 800; font-size: 34px; color: var(--gold); }
+  .metric { font-family: "Inter"; font-weight: 900; font-size: 152px; line-height: 0.95; color: var(--gold); letter-spacing: -0.03em; }
+  .sub { font-family: "Mono", "Sans SC"; font-weight: 700; font-size: 34px; color: var(--muted); }
   svg { position: absolute; overflow: visible; }
-  /* 16:9：左墨右纸 */
-  .r169 .paper { left: 1090px; top: 0; width: 830px; height: 1080px; }
-  .r169 .big { left: 84px; top: 52px; }
-  .r169 .tag { left: 100px; top: 492px; }
-  .r169 .ttl { left: 100px; top: 722px; }
-  .r169 .kick { left: 1150px; top: 64px; }
-  .r169 .code { left: 1212px; top: 716px; }
-  /* 4:3：上墨下纸 */
-  .r43 .paper { left: 0; top: 770px; width: 1600px; height: 430px; }
-  .r43 .big { left: 66px; top: 60px; font-size: 470px; }
-  .r43 .tag { left: 1090px; top: 120px; }
-  .r43 .tag b { font-size: 150px; }
-  .r43 .tag i { font-size: 84px; }
-  .r43 .ttl { left: 84px; top: 548px; font-size: 80px; }
-  .r43 .kick { left: 1090px; top: 388px; color: var(--paper); }
-  .r43 .code { left: 80px; top: 824px; font-size: 168px; }
+
+  /* 16:9 布局：左阻焊绿主标题，右深凹芯片阵列与 129 ns 实测读数 */
+  .r169 .panel { left: 1080px; top: 0; width: 840px; height: 1080px; }
+  .r169 .big { left: 88px; top: 74px; }
+  .r169 .tag { left: 96px; top: 432px; }
+  .r169 .ttl { left: 96px; top: 668px; }
+  .r169 .kick { left: 1142px; top: 74px; }
+  .r169 .metric { left: 1142px; top: 650px; }
+  .r169 .sub { left: 1142px; top: 820px; }
+
+  /* 4:3 布局：上主标题与 128 秒徽章，下深凹芯片阵列与 129 ns */
+  .r43 .panel { left: 0; top: 660px; width: 1600px; height: 540px; }
+  .r43 .big { left: 76px; top: 62px; font-size: 300px; }
+  .r43 .tag { left: 930px; top: 104px; }
+  .r43 .tag b { font-size: 156px; }
+  .r43 .tag i { font-size: 78px; }
+  .r43 .ttl { left: 82px; top: 410px; font-size: 74px; }
+  .r43 .kick { left: 84px; top: 704px; }
+  .r43 .metric { left: 84px; top: 768px; font-size: 148px; }
+  .r43 .sub { left: 84px; top: 938px; }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div class="abs paper"></div>
-  <div class="abs big"></div>
-  <div class="abs tag"><b></b><i></i></div>
-  <div class="abs ttl"></div>
-  <div class="abs kick"></div>
-  <div class="abs code"></div>
+  <div class="abs panel"></div>
+  <div class="abs big">内存</div>
+  <div class="abs tag"><b>128</b><i>秒</i></div>
+  <div class="abs ttl">它怎么工作，<br>以及<span>为什么这么快</span></div>
+  <div class="abs kick">DDR5 · 1T1C · ROW 04 ('A' = 01000001)</div>
+  <div class="abs metric">129 ns</div>
+  <div class="abs sub">本机实测随机读 · 比 NVMe SSD 快 873 倍</div>
 </div>
 <script>
-  const q = new URLSearchParams(location.search), lang = q.get('lang') || 'zh', wide = q.get('r') !== '43';
-  document.documentElement.className = (wide ? 'r169' : 'r43') + ' ' + lang;
-  const TEXT = {
-    zh: { big: '主题', n: '60', unit: '秒', title: '片名的后半句，<br>分两行', kick: 'XX 秒速通', code: '000 000' },
-    en: { big: 'Topic', n: '60', unit: 's', title: 'The rest of the title,<br>in two lines', kick: 'In XX Seconds', code: '000 000' },
-  }[lang];
-  document.querySelector('.big').textContent = TEXT.big; document.querySelector('.tag b').textContent = TEXT.n; document.querySelector('.code').textContent = TEXT.code;
-  document.querySelector('.tag i').textContent = TEXT.unit;
-  document.querySelector('.ttl').innerHTML = TEXT.title;
-  document.querySelector('.kick').textContent = TEXT.kick;
-  // 纸色一侧的图形。首集是 30 秒表盘（指针停在第 7 秒，走过的刻度是朱红）；换成本集仪表的静态样子
-  const NS = 'http://www.w3.org/2000/svg', INK = '#0c0d0f', AC = '#ff4a1c';
-  const [cx, cy, r] = wide ? [1505, 390, 262] : [1330, 986, 166], sec = 7;
-  const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 10); s.setAttribute('height', 10); s.style.left = cx + 'px'; s.style.top = cy + 'px';
-  const line = (x1, y1, x2, y2, c, w) => { const e = document.createElementNS(NS, 'line'); for (const [k, v] of Object.entries({ x1, y1, x2, y2, stroke: c, 'stroke-width': w })) e.setAttribute(k, v); s.appendChild(e); };
-  for (let i = 0; i < 30; i++) { const a = i * Math.PI / 15, big = i % 5 === 0, r0 = r * (big ? 0.8 : 0.89); line(r0 * Math.sin(a), -r0 * Math.cos(a), r * Math.sin(a), -r * Math.cos(a), i >= 1 && i <= sec ? AC : INK, big ? r * 0.04 : r * 0.022); }
-  const a = sec * Math.PI / 15; line(-0.2 * r * Math.sin(a), 0.2 * r * Math.cos(a), 1.08 * r * Math.sin(a), -1.08 * r * Math.cos(a), AC, r * 0.034);
-  const hub = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ x: -r * 0.05, y: -r * 0.05, width: r * 0.1, height: r * 0.1, fill: AC })) hub.setAttribute(k, v); s.appendChild(hub);
-  document.getElementById('stage').appendChild(s);
+  const q = new URLSearchParams(location.search), wide = q.get('r') !== '43';
+  document.documentElement.className = wide ? 'r169' : 'r43';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const C = {
+    deep: '#091B13', board: '#153B2B', line: '#1E4634',
+    row: '#2A6B4F', bdr: '#355B49', gold: '#E5A93B', silk: '#F5F6F2',
+  };
+  const svgEl = document.createElementNS(NS, 'svg');
+  const gx = wide ? 1142 : 880, gy = wide ? 156 : 706;
+  const cw = wide ? 78 : 70, ch = wide ? 56 : 44, gapX = wide ? 12 : 10, gapY = wide ? 12 : 10;
+  const rows = wide ? 6 : 5, cols = 8;
+  const bitsA = [0, 1, 0, 0, 0, 0, 0, 1];
+  const hiRow = wide ? 3 : 2;
+  const W = cols * cw + (cols - 1) * gapX + 36;
+  const H = rows * ch + (rows - 1) * gapY + 36;
+
+  svgEl.setAttribute('width', W);
+  svgEl.setAttribute('height', H);
+  svgEl.style.left = gx + 'px';
+  svgEl.style.top = gy + 'px';
+
+  const mk = (tag, attrs) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    svgEl.appendChild(e);
+    return e;
+  };
+  mk('rect', { x: 0, y: 0, width: W, height: H, fill: C.deep, stroke: C.bdr, 'stroke-width': 3 });
+  // 选中行金线
+  const rowY = 18 + hiRow * (ch + gapY) + ch / 2;
+  mk('line', { x1: 0, y1: rowY, x2: W, y2: rowY, stroke: C.gold, 'stroke-width': 4 });
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = 18 + c * (cw + gapX);
+      const y = 18 + r * (ch + gapY);
+      const onRow = r === hiRow;
+      const isOne = onRow && bitsA[c] === 1;
+      mk('rect', {
+        x, y, width: cw, height: ch,
+        fill: isOne ? C.gold : (onRow ? C.row : C.board),
+        stroke: isOne ? C.silk : (onRow ? C.gold : C.line),
+        'stroke-width': onRow ? 2.5 : 1.5,
+      });
+      if (onRow) {
+        const t = mk('text', {
+          x: x + cw / 2, y: y + ch / 2 + 12,
+          'text-anchor': 'middle',
+          fill: isOne ? C.deep : C.silk,
+          'font-family': 'Mono', 'font-size': wide ? 34 : 28, 'font-weight': 900,
+        });
+        t.textContent = String(bitsA[c]);
+      }
+    }
+  }
+  document.getElementById('stage').appendChild(svgEl);
+
   const sample = document.getElementById('stage').textContent;
-  Promise.all([document.fonts.load('900 40px "Sans SC"', sample), document.fonts.load('700 40px "Sans SC"', sample), document.fonts.load('900 40px "Inter"', sample), document.fonts.load('700 40px "Inter"', sample), document.fonts.load('800 40px "Mono"', sample)])
-    .then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });
+  Promise.all([
+    document.fonts.load('900 40px "Sans SC"', sample),
+    document.fonts.load('700 40px "Sans SC"', sample),
+    document.fonts.load('900 40px "Inter"', sample),
+    document.fonts.load('800 40px "Mono"', sample),
+  ]).then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });
 </script>
 </body>
 </html>

@@ -22,7 +22,6 @@ const BEAT = 60 / BPM;
 const HALF = BEAT / 2;
 const Q = (t, g = HALF) => Math.round(t / g + 1e-6) * g;
 const Qf = (t, g = HALF) => Math.floor(t / g + 1e-6) * g;
-const WIPE = BEAT;                                 // 换场用时：恰为一拍（0.46875s）
 
 window.ENGINE = {
   fonts: [
@@ -70,25 +69,32 @@ window.ENGINE = {
       sfx('tick', sec, { g: 0.72, p: -0.6 });
     }
 
-    // ── 右上角：本集专属仪表「32 ms 电容电量刷新计 + 实时追踪读数」 ──
+    // ── 右上角：本集专属仪表「32 ms 电容电量刷新计 + 随叙事同步的遥测读数（不剧透后续术语）」 ──
     const right = h('div', 'hud-r', hud);
-    const hk = h('div', 'hk', right, 'DDR5 · 32 ms 刷新');
-    const hv = h('div', 'hv', right, '追踪: A (01000001)');
+    const hk = h('div', 'hk', right, 'DDR5 · 本机实测');
+    const hv = h('div', 'hv', right, '随机读延迟: 129 ns');
     const hbar = h('div', 'hbar', right);
     const hfill = h('div', 'hfill', hbar);
     window.HUD = { left, right };
 
-    // 按时间段更新仪表读数与电容电量衰减条（纯函数，完全由 t 决定）
-    const s5t = L.cues.s5 ? L.cues.s5.start : 38.5;
+    const tO4 = L.cues.o4 ? L.cues.o4.start : 15.2;
+    const tS5 = L.cues.s5 ? L.cues.s5.start : 38.0;
+    const tR5 = L.cues.r5 ? L.cues.r5.start : 65.4;
+    const tF3 = L.cues.f3 ? L.cues.f3.start : 85.5;
+    const tF6 = L.cues.f6 ? L.cues.f6.start : 99.9;
     const s5e = L.scenes.find((s) => s.id === 'store')?.end || 44.0;
     const labels = [
-      [0,     'DDR5 · 本机 129 ns',     '追踪: A (01000001)'],
-      [20.25, '1T1C · 32 ms 刷新',      '电容: A = 01000001'],
-      [s5t,   '断电 · 电荷泄空',         '易失: 数据已清空'],
-      [44.0,  'ACT ROW 04 → RD',        '行缓存: 01000001'],
-      [76.25, '64-bit · DDR 双沿',      '实测: 29.19 GB/s'],
-      [110.25,'1T1C · 纳秒工作台',      'SRAM ← DRAM → SSD'],
-      [120.75,'128 秒 · 内存原理',      'GPL-3.0-or-later'],
+      [0,      'DDR5 · 本机实测',    '内存随机读: 129 ns',    false],
+      [tO4,    'DDR5 · 288 针硅片',  '无机械件 · 纯电直达',    false],
+      [20.25,  '1T1C · 32 ms 刷新',  '存储字符: A (01000001)', false],
+      [tS5,    '断电 · 电荷泄空',     '易失: 数据已清零',       true],
+      [44.0,   '随机存取 · 行列直达', '目标: ROW 04 → A',      false],
+      [tR5,    '行缓存 · ROW BUFFER','整行锁存 → 送往 CPU',    false],
+      [76.25,  '纯电直达 · 就地改写', '128.5 ns vs 112 µs',   false],
+      [tF3,    '64-bit · DDR 双沿',  '实测: 29.19 GB/s',      false],
+      [tF6,    '存储金字塔 · 实测',  'SRAM 1.6 ns · DRAM',   false],
+      [110.25, '1T1C · 纳秒工作台',  'SRAM ← DRAM → SSD',     false],
+      [120.75, '128 秒 · 内存原理',  'GPL-3.0-or-later',      false],
     ];
     let lastKey = -1;
     F((t) => {
@@ -97,59 +103,72 @@ window.ENGINE = {
       if (idx !== lastKey) {
         hk.textContent = labels[idx][1];
         hv.textContent = labels[idx][2];
-        const isWarn = idx === 2;
+        const isWarn = labels[idx][3];
         hk.style.color = isWarn ? C.silk : C.gold;
         right.style.borderLeftColor = isWarn ? C.warn : C.gold;
         lastKey = idx;
       }
       // 电容电量条：正常每 2.0s 模拟一次 32 ms 漏电衰减并瞬时补满；断电段（s5）跌至 0%
       let level;
-      if (t >= s5t && t < s5e) {
-        level = clamp(1 - (t - s5t) / 1.1, 0, 1);
+      if (t >= tS5 && t < s5e) {
+        level = clamp(1 - (t - tS5) / 1.1, 0, 1);
         hfill.style.background = C.warn;
       } else {
         const cyc = (t % 2.0) / 2.0;
-        level = Math.exp(-cyc * 0.62); // 从 100% 缓降至 ~54% 触发刷新拉满
+        level = Math.exp(-cyc * 0.62);
         hfill.style.background = C.gold;
       }
       hfill.style.width = (level * 364).toFixed(1) + 'px';
     });
 
-    // 换场金色走线扫描刃
+    // 换场金色水平总线扫描光束（干净利落，不让两个场景文字重叠裁切）
     window.SCAN_EDGE = h('div', 'scan-edge', hud);
   },
   after() {
     const roots = L.scenes.map((s) => document.getElementById('sc-' + s.id));
-    const lastClip = roots.map(() => null);
     const edge = window.SCAN_EDGE;
+    const DIP_OUT = 0.12;
+    const DIP_IN = 0.16;
+    const BEAM_HALF = 0.14;
+
     F((t) => {
-      let edgeX = -1;
-      L.scenes.forEach((s, i) => {
-        const nx = L.scenes[i + 1], root = roots[i];
-        const vis = t >= s.start - 1e-6 && (!nx || t < nx.start + WIPE);
+      let beamY = -1;
+      for (let i = 0; i < L.scenes.length; i++) {
+        const s = L.scenes[i];
+        const nx = L.scenes[i + 1];
+        const root = roots[i];
+        // 严格单场景可见：任意时刻最多只有一个场景处于显示状态，零跨场重叠、零腰斩文字
+        const vis = t >= s.start - 1e-6 && (!nx || t < nx.start - 1e-6);
         root.style.display = vis ? '' : 'none';
-        let clip = 'none';
-        if (vis && i > 0 && t < s.start + WIPE) {
-          const p = ease.io3(clamp((t - s.start) / WIPE, 0, 1));
-          const x = 1920 * p;
-          clip = `inset(0px ${(1920 - x).toFixed(1)}px 0px 0px)`;
-          edgeX = x;
+        if (vis) {
+          let op = 1;
+          if (i > 0 && t < s.start + DIP_IN) {
+            op = 0.28 + 0.72 * ease.out3(clamp((t - s.start) / DIP_IN, 0, 1));
+          } else if (nx && t > nx.start - DIP_OUT) {
+            op = 0.28 + 0.72 * (1 - clamp((t - (nx.start - DIP_OUT)) / DIP_OUT, 0, 1));
+          }
+          root.style.opacity = op.toFixed(3);
         }
-        if (clip !== lastClip[i]) { root.style.clipPath = clip; lastClip[i] = clip; }
-      });
+        // 场间切点附近扫过一道金色 PCB 总线扫描线
+        if (i > 0 && Math.abs(t - s.start) <= BEAM_HALF) {
+          const p = clamp((t - (s.start - BEAM_HALF)) / (2 * BEAM_HALF), 0, 1);
+          beamY = 108 + ease.io3(p) * 852;
+        }
+      }
       if (edge) {
-        if (edgeX >= 0 && edgeX <= 1920) {
+        if (beamY >= 0) {
           edge.style.display = '';
-          edge.style.left = (edgeX - 3).toFixed(1) + 'px';
+          edge.style.top = beamY.toFixed(1) + 'px';
         } else {
           edge.style.display = 'none';
         }
       }
     });
+
     // 场间换场音效：与每场内容动作区分，不过度重复 whoosh
     L.scenes.slice(1).forEach((s, idx) => {
       if (idx === L.scenes.length - 2) sfx('chime', s.start, { g: 0.48, p: 0 });
-      else sfx('whoosh', Math.max(0.05, s.start - 0.14), { g: 0.52, p: 0 });
+      else sfx('whoosh', Math.max(0.05, s.start - 0.10), { g: 0.48, p: 0 });
     });
   },
 };

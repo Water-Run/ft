@@ -91,17 +91,17 @@ body { font-family: "Inter", "Sans SC"; color: var(--silk); }
 .hud-l .u { font-family: "Sans SC"; font-weight: 700; font-size: 28px; line-height: 1; color: var(--muted); margin-left: 8px; }
 
 .hud-r {
-  position: absolute; left: 1446px; top: 38px; width: 406px; height: 66px;
-  background: var(--deep); border-left: 5px solid var(--gold); padding: 4px 12px 4px 16px;
+  position: absolute; left: 1442px; top: 36px; width: 410px; height: 72px;
+  background: var(--deep); border-left: 5px solid var(--gold); padding: 3px 12px 4px 16px;
 }
-.hud-r .hk { font-family: "Mono", "Sans SC"; font-weight: 700; font-size: 24px; line-height: 1.15; color: var(--gold); white-space: nowrap; }
-.hud-r .hv { font-family: "Mono", "Sans SC"; font-weight: 500; font-size: 24px; line-height: 1.15; color: var(--silk); margin-top: 2px; white-space: nowrap; }
-.hud-r .hbar { position: absolute; left: 16px; top: 58px; width: 364px; height: 6px; background: var(--line); }
-.hud-r .hfill { position: absolute; left: 0; top: 0; height: 6px; background: var(--gold); }
+.hud-r .hk { font-family: "Mono", "Sans SC"; font-weight: 700; font-size: 25px; line-height: 1.12; color: var(--gold); white-space: nowrap; }
+.hud-r .hv { font-family: "Mono", "Sans SC"; font-weight: 500; font-size: 25px; line-height: 1.12; color: var(--silk); margin-top: 2px; white-space: nowrap; }
+.hud-r .hbar { position: absolute; left: 16px; top: 64px; width: 364px; height: 5px; background: var(--line); }
+.hud-r .hfill { position: absolute; left: 0; top: 0; height: 5px; background: var(--gold); }
 
-/* 换场金色走线扫描刃 */
+/* 换场金色水平总线扫描光束（单场景干净切换，绝不裁切文字） */
 .scan-edge {
-  position: absolute; top: 0; left: 0; width: 6px; height: 968px;
+  position: absolute; left: 0; top: 0; width: 1920px; height: 4px;
   background: var(--gold); display: none;
 }
 

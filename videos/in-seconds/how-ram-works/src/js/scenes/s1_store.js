@@ -1,8 +1,8 @@
-// 第 02 场（20.25–44.00 s）：怎么存 —— 芯片内部行列网格、1T1C（电容+晶体管）、'A' = 01000001、漏电补电与断电即失（DRAM）
+// 第 02 场（20.25–44.00 s）：怎么存 —— 放大硅芯片行列网格 → 1T1C（电容+晶体管）→ 1/0 与 'A' 占 8 格 → 精确锯齿漏电补电 → 整行断电清空（DRAM）
 scene('store', ({ root, s }) => {
   const world = h('div', 'world', root);
   const hold = s.end - s.start - 0.3;
-  const dx = 20;
+  const dx = 18;
   const cam = makeCamera(world, 1920, VH);
   cam.track(s.start, { x: 960 - dx / 2, y: 484, z: 1 }, [
     [s.start + 0.1, { x: 960 + dx / 2 }, hold, { ease: 'none', sfx: false }],
@@ -13,14 +13,14 @@ scene('store', ({ root, s }) => {
   const bitsA = [0, 1, 0, 0, 0, 0, 0, 1];
 
   // 顶部标题（常驻本场）
-  const head = txt(world, 't-3 silk', '芯片内部如何存下字母 <span class="mono gold">A</span>（01000001）', 82, 112);
+  const head = txt(world, 't-3 silk', '芯片内部如何存下字母 <span class="mono gold">A</span>（01000001）', 84, 112);
   wipe(head, s.start + 0.12, { dir: 'l', d: 0.4 });
-  svg('line', { x1: 82, y1: 176, x2: 1838, y2: 176, stroke: C.line, 'stroke-width': 2 }, ov);
+  svg('line', { x1: 84, y1: 176, x2: 1836, y2: 176, stroke: C.line, 'stroke-width': 2 }, ov);
 
   // ════════════════════════════════════════════════════════════════
-  // 左侧常驻主角（F29）：8×8 DRAM 行列存储网格（直接承接开场剖开的芯片）
+  // 左侧常驻主角：8×8 DRAM 行列存储网格（承接开场锁定放大的第 3 颗硅芯片）
   // ════════════════════════════════════════════════════════════════
-  svg('rect', { x: 82, y: 202, width: 140, height: 500, fill: C.deep, stroke: C.line, 'stroke-width': 2 }, ov);
+  svg('rect', { x: 84, y: 202, width: 138, height: 500, fill: C.deep, stroke: C.line, 'stroke-width': 2 }, ov);
   svg('rect', { x: 246, y: 202, width: 730, height: 500, fill: C.deep, stroke: C.bdr, 'stroke-width': 2.5 }, ov);
 
   const rowRects = [];
@@ -28,10 +28,10 @@ scene('store', ({ root, s }) => {
   const wlLines = [];
   for (let r = 0; r < 8; r++) {
     const y = 216 + r * 60;
-    rowRects.push(svg('rect', { x: 92, y, width: 120, height: 46, fill: C.board }, ov));
+    rowRects.push(svg('rect', { x: 94, y, width: 118, height: 46, fill: C.board }, ov));
     wlLines.push(svg('line', { x1: 222, y1: y + 23, x2: 976, y2: y + 23, stroke: C.line, 'stroke-width': 1.5 }, ov));
-    const rl = txt(world, 'mono muted', `ROW 0${r}`, 92, y + 8);
-    rl.style.cssText += ';width:120px;text-align:center;font-size:26px;font-weight:700;';
+    const rl = txt(world, 'mono muted', `ROW 0${r}`, 94, y + 8);
+    rl.style.cssText += ';width:118px;text-align:center;font-size:25px;font-weight:700;';
     rowLabels.push(rl);
   }
 
@@ -60,45 +60,71 @@ scene('store', ({ root, s }) => {
     }
   }
 
-  // 左下：字母 'A' 的 8 比特对照条（常驻底部 y=732..888，与网格对齐）
-  const byteBox = blk(world, 'box-bdr', 82, 732, 894, 156);
-  const byteHdr = txt(world, 'mono gold', "实测字符 'A'  =  ASCII 65  =  0x41  =  01000001", 110, 754);
-  byteHdr.style.cssText += ';font-size:28px;font-weight:800;';
-  const byteSub = txt(world, 'sans muted', '2 个带电单元（1） + 6 个空单元（0），紧挨着排在同一行内', 110, 808);
-  byteSub.style.fontSize = '27px';
+  // 左下：s1–s2 网格导引条 → s3 切换为 'A' 8 比特对照条（提前埋下「整行首字节」伏笔！）
+  const gridNoteBox = blk(world, 'box-deep', 84, 732, 892, 156);
+  const gridNote1 = txt(world, 'mono gold', '局部 8×8 剖面 · 真实单颗芯片含数十亿个同样格子', 112, 756);
+  gridNote1.style.cssText += ';font-size:27px;font-weight:800;';
+  const gridNote2 = txt(world, 'sans muted', '横向铜线（字线）一次选通整行，纵向铜线（位线）负责读写电荷', 112, 810);
+  gridNote2.style.fontSize = '26px';
+  hide([gridNoteBox, gridNote1, gridNote2], T('s3', '字') - 0.15, { d: 0.22 });
 
-  // s1：网格逐行通电扫亮（避免静止）
+  const byteBox = blk(world, 'box-bdr', 84, 732, 892, 156);
+  const byteHdr = txt(world, 'mono gold', "字母 'A' = ASCII 65 = 0x41 = 01000001", 112, 754);
+  byteHdr.style.cssText += ';font-size:28px;font-weight:800;';
+  const byteSub = txt(world, 'sans muted', '2 个带电格（1）+ 6 个空格（0）· 位于整行（1–2 KB）首段', 112, 808);
+  byteSub.style.fontSize = '26px';
+
+  // s1：右侧芯片放大解说卡（彻底消除前 4 秒右半屏空白！）
+  const s1Card = h('div', 'abs', world); px(s1Card, 1076, 202, 760, 500);
+  const s1Svg = svg('svg', { width: 760, height: 500, viewBox: '0 0 760 500' }, s1Card);
+  svg('rect', { x: 0, y: 0, width: 760, height: 500, fill: C.deep, stroke: C.gold, 'stroke-width': 2.5 }, s1Svg);
+  svg('rect', { x: 0, y: 0, width: 760, height: 62, fill: C.board }, s1Svg);
+  txt(s1Card, 'mono gold', '放大一颗硅芯片 · 内部阵列结构', 30, 16).style.cssText += ';font-size:26px;font-weight:800;';
+  txt(s1Card, 'inter gold', '数十亿个格子', 30, 102).style.cssText += ';font-size:66px;font-weight:900;';
+  txt(s1Card, 'sans silk wrap', '16 Gb 硅芯片内，纵横铜线织成二维阵列。', 30, 202).style.cssText += ';width:700px;font-size:32px;line-height:1.5;';
+  svg('line', { x1: 30, y1: 332, x2: 730, y2: 332, stroke: C.line, 'stroke-width': 2 }, s1Svg);
+  txt(s1Card, 'mono silk', '横线（字线 Wordline） →  控制一整行开关', 30, 362).style.cssText += ';font-size:26px;font-weight:700;';
+  txt(s1Card, 'mono muted', '纵线（位线 Bitline）  →  传递每一位电荷', 30, 418).style.fontSize = '26px';
+
+  show(s1Card, s.start + 0.08, { d: 0.3, x: 16 });
+  hide(s1Card, tS2 - 0.18, { d: 0.22, y: -10 });
+
   const tGrid = T('s1', '网');
   sfx('blip', tS1 + 0.15, { g: 0.55, p: -0.35 });
   sfx('tick', tGrid, { g: 0.5, p: -0.2 });
 
   // ════════════════════════════════════════════════════════════════
-  // 右上：1T1C 单个存储单元实物结构剖面（1968 Dennard US 3,387,286）
+  // 右上（s2 起）：1T1C 单个存储单元实物结构剖面（1968 Dennard US 3,387,286）
   // ════════════════════════════════════════════════════════════════
-  const cell1T = build1T1C(ov, 1078, 202);
-  const callTo1T = svg('path', { d: 'M 942,479 L 1030,479 L 1030,274 L 1078,274', fill: 'none', stroke: C.gold, 'stroke-width': 3 }, ov);
+  const cell1T = build1T1C(ov, 1076, 202);
+  // 精准指向 ROW 04, COL 07（右侧边缘格）并连到 1T1C 剖面左侧中段
+  const callTo1T = svg('path', { d: 'M 942,479 L 1028,479 L 1028,388 L 1076,388', fill: 'none', stroke: C.gold, 'stroke-width': 3 }, ov);
   const callDot = svg('circle', { cx: 942, cy: 479, r: 7, fill: C.silk }, ov);
 
-  const c1Title = txt(world, 'mono gold', '1T1C 单元剖面 · R. Dennard (1968) · US 3,387,286', 1104, 218);
+  const c1Title = txt(world, 'mono gold', '1T1C 单元剖面 · R. Dennard (1968) · US 3,387,286', 1102, 218);
   c1Title.style.cssText += ';font-size:25px;font-weight:700;';
-  const c1Wl = txt(world, 'sans silk', '字线（整行控制）', 1126, 266); c1Wl.style.cssText += ';font-size:26px;font-weight:700;';
-  const c1Sw = txt(world, 'sans muted', '晶体管开关', 1126, 398); c1Sw.style.cssText += ';font-size:26px;font-weight:700;';
-  const c1Cap = txt(world, 'sans gold', '微型电容 = 1', 1548, 386); c1Cap.style.cssText += ';font-size:30px;font-weight:900;';
-  const c1CapSub = txt(world, 'sans silk wrap', '容量仅飞法级（数万电子）<br>DDR4 64 ms · DDR5 32 ms 补电', 1548, 434);
-  c1CapSub.style.cssText += ';width:278px;font-size:25px;line-height:1.45;';
+  const c1Wl = txt(world, 'sans silk', '字线（整行控制）', 1124, 266); c1Wl.style.cssText += ';font-size:26px;font-weight:700;';
+  const c1Sw = txt(world, 'sans muted', '晶体管开关', 1124, 398); c1Sw.style.cssText += ';font-size:26px;font-weight:700;';
+  // 电容右侧清晰标注 + 大号 1/0 实时状态（彻底杜绝孤字断行！）
+  const c1Cap = txt(world, 'sans gold', '微型电容（1 / 0）', 1546, 376); c1Cap.style.cssText += ';font-size:30px;font-weight:900;';
+  const c1CapSub = txt(world, 'sans silk', '仅数万电子（飞法级）', 1546, 430); c1CapSub.style.fontSize = '25px';
+  const c1CapSub2 = txt(world, 'mono muted', 'DDR4 64ms · DDR5 32ms', 1546, 470); c1CapSub2.style.fontSize = '24px';
+  // 电容罐内大号 1 / 0 状态字（让观众一眼看清「有电是 1，没电是 0」）
+  const capDigit = txt(world, 'mono deep', '1', 1418, 424);
+  capDigit.style.cssText += ';width:98px;text-align:center;font-size:48px;font-weight:900;';
 
-  // s2：引出 1T1C 剖面与 F31 电容/晶体管定义注解
-  show(cell1T.g, tS2, { d: 0.35 });
+  // 纯透明度显现 1T1C（不加 y 位移，保护 SVG 原有 translate(1076,202)！）
+  fromTo(cell1T.g, tS2, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'power2.out' });
   revealDraw(callTo1T, tS2, 0.42);
   show(callDot, tS2, { d: 0.2 });
-  show([c1Title, c1Wl, c1Sw, c1Cap, c1CapSub], tS2 + 0.1, { d: 0.35, y: 10 });
+  show([c1Title, c1Wl, c1Sw, c1Cap, c1CapSub, c1CapSub2, capDigit], tS2 + 0.08, { d: 0.35, y: 10 });
   sfx('pop', T('s2', '电'), { g: 0.62, p: 0.35 });
   sfx('tick', T('s2', '晶'), { g: 0.58, p: 0.2 });
 
   const gloss1T = makeGloss(
-    world, 1078, 604, 760, '电容||晶体管',
+    world, 1076, 604, 760, '电容||晶体管',
     '电容与晶体管（1T1C）',
-    '电容：暂存电荷（有电为 1，空为 0）。晶体管：字线控制的电子开关，导通读写、断开锁电。'
+    '电容存电荷（1 / 0），晶体管按字线通断开关。'
   );
   show(gloss1T, T('s2', '电'), { d: 0.38, y: 14 });
 
@@ -107,75 +133,106 @@ scene('store', ({ root, s }) => {
   row4Texts.forEach((bt, c) => {
     show(bt, tBitA + c * 0.11, { d: 0.22 });
   });
-  show([byteBox, byteHdr, byteSub], tBitA + 0.25, { d: 0.38, y: 12 });
+  show([byteBox, byteHdr, byteSub], tBitA + 0.18, { d: 0.35, y: 10 });
   sfx('blip', T('s3', '1'), { g: 0.55, p: 0.3 });
+  sfx('tick', T('s3', '0'), { g: 0.5, p: 0.3 });
   sfx('pop', tBitA + 0.15, { g: 0.65, p: -0.2 });
   sfx('chime', tBitA + 0.85, { g: 0.55, p: 0 });
 
-  // s4：在右下切换为实时漏电锯齿刷新波形（收起旧 gloss1T 腾位，绝不叠字！）
+  // s4：在右下切换为实时漏电锯齿刷新波形（精确顶点插值，零脱轨，文字与红线彻底分离！）
   hide(gloss1T, tS4 - 0.15, { d: 0.25, y: 8 });
-  const leakWrap = h('div', 'abs', world); px(leakWrap, 1078, 604, 760, 284);
+  const leakWrap = h('div', 'abs', world); px(leakWrap, 1076, 604, 760, 284);
   const lkSvg = svg('svg', { width: 760, height: 284, viewBox: '0 0 760 284' }, leakWrap);
   svg('rect', { x: 0, y: 0, width: 760, height: 284, fill: C.deep, stroke: C.bdr, 'stroke-width': 2 }, lkSvg);
   svg('line', { x1: 28, y1: 196, x2: 732, y2: 196, stroke: C.warn, 'stroke-width': 2, 'stroke-dasharray': '6 6' }, lkSvg);
-  // 锯齿刷新曲线（实线绘制，由扫描光点沿 t 前进）
-  const sawPath = svg('polyline', {
-    points: '28,92 198,176 202,92 372,176 376,92 546,176 550,92 652,146 732,256',
-    fill: 'none', stroke: C.gold, 'stroke-width': 4,
-  }, lkSvg);
+
+  const SAW_PTS = [
+    [28, 92], [198, 176], [202, 92], [372, 176], [376, 92], [546, 176], [550, 92], [652, 146],
+  ];
+  const sawPtsStr = SAW_PTS.map((p) => p.join(',')).join(' ') + ' 732,256';
+  svg('polyline', { points: sawPtsStr, fill: 'none', stroke: C.gold, 'stroke-width': 4 }, lkSvg);
   const dropSeg = svg('line', { x1: 652, y1: 146, x2: 732, y2: 256, stroke: C.warn, 'stroke-width': 5 }, lkSvg);
   const sawDot = svg('circle', { cx: 28, cy: 92, r: 9, fill: C.silk }, lkSvg);
 
   txt(leakWrap, 'mono gold', '漏电衰减与周期补电（DDR4 64 ms · DDR5 32 ms）', 28, 18).style.cssText += ';font-size:25px;font-weight:700;';
-  txt(leakWrap, 'sans muted', '最低判别阈值（跌破此线 1 变 0）', 28, 206).style.fontSize = '25px';
-  const dropLbl = txt(leakWrap, 'sans silk', '断电泄空 → 0', 558, 224); dropLbl.style.cssText += ';font-size:26px;font-weight:800;';
+  txt(leakWrap, 'sans muted', '最低判别阈值（跌破即 1 变 0）', 28, 214).style.fontSize = '24px';
+  // 放在红斜线（x=652..732）左侧干净位置，彻底避免斜线压字！
+  const dropLbl = txt(leakWrap, 'sans silk', '断电泄空 → 0', 442, 224);
+  dropLbl.style.cssText += ';font-size:26px;font-weight:900;border-left:4px solid #D95B38;padding-left:10px;';
 
   show(leakWrap, tS4 + 0.1, { d: 0.35, y: 12 });
   show(dropLbl, tS5 + 0.15, { d: 0.25 });
   sfx('tick', tS4 + 0.5, { g: 0.55, p: 0.3 });
   sfx('tick', T('s4', '补'), { g: 0.65, p: 0.35 });
 
-  // s5：断电清空 + F31 DRAM 定义注解立即接棒左下（零空窗、充足阅读停留）
+  // s5：断电清空 + F31 DRAM 定义注解立即接棒左下
   hide([byteBox, byteHdr, byteSub], tS5 - 0.05, { d: 0.22 });
   const glossDRAM = makeGloss(
-    world, 82, 732, 894, 'DRAM',
+    world, 84, 732, 892, 'DRAM',
     'DRAM（动态随机存取存储器）',
-    '1T1C 动态主内存：每隔几十毫秒必须周期补电，一旦断电电荷泄空、数据清零。',
+    '动态主内存：周期补电刷新，断电即数据清零。',
     true
   );
   show(glossDRAM, tS5 + 0.22, { d: 0.35, y: 12 });
   sfx('error', T('s5', '断'), { g: 0.68, p: 0 });
   sfx('thud', T('s5', 'D'), { g: 0.62, p: -0.25 });
 
-  // ── 连续纯函数驱动：网格扫亮、ROW 04 写入、电容充放/漏电周期与断电泄空 ──
+  // 精确沿折线顶点计算锯齿 y 坐标（0 误差贴合折线与竖直补电段！）
+  function evalSawY(sx) {
+    for (let i = 0; i < SAW_PTS.length - 1; i++) {
+      const [x0, y0] = SAW_PTS[i], [x1, y1] = SAW_PTS[i + 1];
+      if (sx >= x0 && sx <= x1) {
+        const k = (sx - x0) / Math.max(0.001, x1 - x0);
+        return y0 + k * (y1 - y0);
+      }
+    }
+    return 146;
+  }
+
+  // ── 连续纯函数驱动：扫行 → 1T1C 1/0 演练 → ROW 04 写入 → 精准锯齿刷新 → 整行断电黑屏 ──
   const tS3Zero = T('s3', '没');
   const tPowerOff = T('s5', '断');
   F((t) => {
-    // 1. 左侧矩阵逐行状态
     const scanRow = t < tS2 ? Math.floor(clamp((t - tS1) / 0.38, 0, 7.99)) : 4;
     const isOff = t >= tPowerOff;
-    const offK = clamp((t - tPowerOff) / 0.95, 0, 1);
+    const offK = clamp((t - tPowerOff) / 0.85, 0, 1);
 
     for (let r = 0; r < 8; r++) {
       const on = r === scanRow && t >= tS1 + 0.1;
-      rowRects[r].setAttribute('fill', on ? (isOff ? C.warn : C.gold) : C.board);
-      wlLines[r].setAttribute('stroke', on ? (isOff ? C.warn : C.gold) : C.line);
-      wlLines[r].setAttribute('stroke-width', on ? '3.5' : '1.5');
-      rowLabels[r].style.color = on ? C.deep : C.muted;
+      if (on && isOff) {
+        rowRects[r].setAttribute('fill', offK > 0.55 ? C.deep : C.warn);
+        wlLines[r].setAttribute('stroke', offK > 0.55 ? C.line : C.warn);
+        wlLines[r].setAttribute('stroke-width', '2');
+        rowLabels[r].style.color = offK > 0.55 ? C.muted : C.deep;
+      } else {
+        rowRects[r].setAttribute('fill', on ? C.gold : C.board);
+        wlLines[r].setAttribute('stroke', on ? C.gold : C.line);
+        wlLines[r].setAttribute('stroke-width', on ? '3.5' : '1.5');
+        rowLabels[r].style.color = on ? C.deep : C.muted;
+      }
     }
 
+    // 整行 8 个格子在断电时统一失电熄灭（不再出现 2 格暗红 + 6 格亮绿的割裂感！）
     for (let i = 0; i < gridRects.length; i++) {
       const g = gridRects[i];
       if (g.r === 4 && t >= tBitA) {
         const cellVis = t >= tBitA + g.c * 0.11;
         const isOne = bitsA[g.c] === 1;
-        if (cellVis && isOne) {
-          g.el.setAttribute('fill', isOff ? (offK > 0.55 ? C.deep : C.warn) : C.gold);
-          g.el.setAttribute('stroke', isOff ? C.warn : C.silk);
+        if (isOff) {
+          g.el.setAttribute('fill', offK > 0.45 ? C.deep : (isOne ? C.warn : C.board));
+          g.el.setAttribute('stroke', offK > 0.45 ? C.line : C.warn);
+        } else if (cellVis && isOne) {
+          g.el.setAttribute('fill', C.gold);
+          g.el.setAttribute('stroke', C.silk);
         } else {
           g.el.setAttribute('fill', cellVis ? C.row : C.board);
-          g.el.setAttribute('stroke', cellVis ? (isOff ? C.warn : C.gold) : C.bdr);
+          g.el.setAttribute('stroke', cellVis ? C.gold : C.bdr);
         }
+      } else if (g.r === 4 && g.c === 7 && t >= tS2 && t < tBitA) {
+        // s2–s3 开头：被剖面指针选中的那 1 格高亮呼吸
+        const showZero = t >= tS3Zero;
+        g.el.setAttribute('fill', showZero ? C.deep : C.gold);
+        g.el.setAttribute('stroke', C.silk);
       } else {
         const hiRow = g.r === scanRow && t >= tS1 + 0.1 && t < tS2;
         g.el.setAttribute('fill', hiRow ? C.row : C.board);
@@ -184,47 +241,51 @@ scene('store', ({ root, s }) => {
     }
     row4Texts.forEach((bt, c) => {
       const isOne = bitsA[c] === 1;
-      if (isOff && offK > 0.55) {
+      if (isOff && offK > 0.45) {
         bt.textContent = '0';
-        bt.style.color = C.warn;
+        bt.style.color = C.muted;
       } else {
         bt.textContent = String(bitsA[c]);
         bt.style.color = isOne ? C.deep : C.silk;
       }
     });
 
-    // 2. 右上 1T1C 电容电荷液位动画（文案稳定可读，液位连续起伏）
+    // 右上 1T1C 电容电荷液位 + 罐内 1 / 0 数字同步翻转
     let capLvl = 0.92;
     let capCol = C.gold;
-    let capTxt = '微型电容 = 1';
+    let capTxt = '微型电容（1 / 0）';
+    let bitChar = '1';
     if (t >= tS3Zero && t < tBitA) {
-      capLvl = 0.04;
-      capTxt = '电容：1 有电 / 0 没电';
+      capLvl = 0.02;
+      bitChar = '0';
     } else if (t >= tS4 && t < tPowerOff) {
       const cyc = ((t - tS4) % 1.35) / 1.35;
       capLvl = 1.0 - cyc * 0.48;
-      capTxt = '周期漏电 · 自动补电';
+      capTxt = '周期漏电 · 补电';
+      bitChar = '1';
     } else if (t >= tPowerOff) {
       capLvl = clamp(1.0 - offK * 1.15, 0, 1);
       capCol = C.warn;
-      capTxt = '断电清空 = 0';
+      capTxt = '断电清空 · 0';
+      bitChar = capLvl < 0.25 ? '0' : '1';
     }
     setCapLevel(cell1T.capFill, capLvl, capCol);
     cell1T.capBox.setAttribute('stroke', capCol);
     cell1T.wl.setAttribute('stroke', isOff ? C.warn : C.gold);
     c1Cap.textContent = capTxt;
     c1Cap.style.color = isOff ? C.silk : C.gold;
+    capDigit.textContent = bitChar;
+    capDigit.style.color = capLvl > 0.35 ? C.deep : C.silk;
 
-    // 3. 右下锯齿刷新波形追踪点（完整三分支，确保倒向 seek 确定性）
+    // 右下锯齿刷新波形追踪点（严格沿 SAW_PTS 折线行进，全分支确定性复位）
     if (t >= tS4 && t < tPowerOff) {
       const p = clamp((t - tS4) / Math.max(0.5, tPowerOff - tS4), 0, 1);
-      const sx = 28 + p * 620;
-      const segPos = ((sx - 28) % 174) / 174;
-      const sy = 92 + segPos * 84;
+      const sx = 28 + p * 624;
+      const sy = evalSawY(sx);
       sawDot.setAttribute('cx', sx.toFixed(1));
       sawDot.setAttribute('cy', sy.toFixed(1));
       sawDot.setAttribute('fill', C.gold);
-      dropSeg.setAttribute('opacity', '0.28');
+      dropSeg.setAttribute('opacity', '0.25');
     } else if (t >= tPowerOff) {
       const sx = 652 + offK * 80;
       const sy = 146 + offK * 110;
@@ -236,7 +297,7 @@ scene('store', ({ root, s }) => {
       sawDot.setAttribute('cx', '28');
       sawDot.setAttribute('cy', '92');
       sawDot.setAttribute('fill', C.silk);
-      dropSeg.setAttribute('opacity', '0.28');
+      dropSeg.setAttribute('opacity', '0.25');
     }
   });
 });

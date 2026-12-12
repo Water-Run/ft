@@ -85,8 +85,8 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "build",
-  "next": "全片配音与回听、视觉系统与 6 场场景实现、128 秒硅晶脉动配乐与混音、自对抗审查与 r1 预览",
+  "stage": "preview",
+  "next": "等策划者审阅第二轮自优化预览 out/zh/preview-r2.mp4；反馈进一步调整或确认后进入 1080p 60fps 正式片与双封面渲染及 --final 验收",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -109,12 +109,6 @@
         "roles": [
           "配音 · Chinese (Mandarin)_Gentle_Senior",
           "配音试听（5 个候选音色）"
-        ]
-      },
-      {
-        "name": "Whisper small",
-        "roles": [
-          "读音回听"
         ]
       }
     ],

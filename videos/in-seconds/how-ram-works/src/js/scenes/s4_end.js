@@ -40,8 +40,8 @@ scene('end', ({ root, s }) => {
   p1.style.cssText += ';font-size:30px;font-weight:800;';
   const p2 = txt(world, 'sans gold', '② 行列直达 + 64 位 DDR → 换来纳秒速度', 672, 466);
   p2.style.cssText += ';font-size:30px;font-weight:800;';
-  const p3 = txt(world, 'sans warn', '③ 代价：每 32 ms 补电，断电即失', 672, 536);
-  p3.style.cssText += ';font-size:30px;font-weight:800;';
+  const p3 = txt(world, 'sans silk', '③ 代价：每 32 ms 补电，断电即失', 672, 536);
+  p3.style.cssText += ';font-size:30px;font-weight:800;border-left:4px solid #D95B38;padding-left:12px;';
   const pCap = txt(world, 'mono muted', '本机实测 · DDR5-5600 · 16–64 GB 主力层', 672, 622);
   pCap.style.fontSize = '25px';
 
@@ -50,7 +50,8 @@ scene('end', ({ root, s }) => {
   svg('rect', { x: 1392, y: 242, width: 444, height: 62, fill: C.board }, ov);
   const rHdr = txt(world, 'mono silk', '永久仓库 · SSD / 硬盘', 1392, 256);
   rHdr.style.cssText += ';width:444px;text-align:center;font-size:28px;font-weight:800;';
-  const rNum = txt(world, 'inter warn', '112 µs+', 1424, 336); rNum.style.cssText += ';font-size:60px;font-weight:900;';
+  const rNum = txt(world, 'inter silk', '112 µs+', 1424, 336); rNum.style.cssText += ';font-size:60px;font-weight:900;';
+  svg('rect', { x: 1424, y: 406, width: 224, height: 5, fill: C.warn }, ov);
   txt(world, 'sans muted', '断电不丢数据 · 成本最低', 1424, 434).style.fontSize = '26px';
   txt(world, 'sans silk', '慢近千倍至数万倍', 1424, 488).style.cssText += ';font-size:28px;font-weight:700;';
   txt(world, 'mono muted', '容量：TB 级', 1424, 566).style.cssText += ';font-size:28px;font-weight:700;';
@@ -66,12 +67,12 @@ scene('end', ({ root, s }) => {
   const pulseR1 = svg('rect', { x: 1294, y: 412, width: 24, height: 16, fill: C.warn }, ov);
   const pulseR2 = svg('rect', { x: 1362, y: 464, width: 24, height: 16, fill: C.muted }, ov);
 
-  // 底部工程总结横幅（y=734..898）
+  // 底部工程总结横幅（y=734..898，随 e1 尾段提早入场，充足停留）
   const foot = blk(world, 'box-deep', 84, 734, 1752, 164);
   foot.style.borderLeft = `6px solid ${C.gold}`;
-  const f1 = txt(world, 'sans gold', '1T1C 微型电容  ×  行列随机直达  ×  64 位 DDR 并行', 120, 756);
+  const f1 = txt(world, 'sans gold', '1T1C 小单元  ×  行列直达  ×  64 位 DDR 并行', 120, 756);
   f1.style.cssText += ';font-size:38px;font-weight:900;';
-  const f2 = txt(world, 'sans silk', '在「纳秒级速度、GB 级容量、可控成本」之间取得的硬件工程平衡', 120, 824);
+  const f2 = txt(world, 'sans silk', '速度、容量与成本之间的硬件工程最优解', 120, 824);
   f2.style.cssText += ';font-size:30px;font-weight:600;';
 
   // 节拍编排
@@ -85,7 +86,7 @@ scene('end', ({ root, s }) => {
   show(p3, T('e2', '断') - 0.1, { d: 0.32, x: -18 });
   sfx('error', T('e2', '断'), { g: 0.5, p: 0 });
 
-  show([foot, f1, f2], T('e2', '撑') - 0.1, { d: 0.4, y: 16 });
+  show([foot, f1, f2], T('e1', '纳') - 0.15, { d: 0.4, y: 16 });
   sfx('thud', T('e2', '高'), { g: 0.72, p: 0 });
 
   // 连续双向脉冲：左侧 CPU⇄DRAM 飞快，右侧 DRAM⇄硬盘 慢得多（直觉化速度落差）

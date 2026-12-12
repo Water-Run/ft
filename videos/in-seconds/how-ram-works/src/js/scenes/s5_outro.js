@@ -69,10 +69,10 @@ scene('outro', ({ root, s }) => {
   });
 
   // 4. 底部核验与出处注记
-  svg('line', { x1: 822, y1: 744, x2: 1800, y2: 744, stroke: C.line, 'stroke-width': 1.5 }, ov);
-  txt(world, 'mono muted', '一手出处：US 3,387,286 (Dennard 1968) · JEDEC JESD79-4/5 · Drepper (2007)', 822, 766).style.fontSize = '24px';
-  txt(world, 'mono muted', '本机实测：01_mem_layout.c · 02_latency_hierarchy.c · 03_ram_vs_ssd.c', 822, 810).style.fontSize = '24px';
-  txt(world, 'mono silk', `全部源码见 ${repoShort}  ·  ${license}`, 822, 850).style.fontSize = '24px';
+  svg('line', { x1: 822, y1: 726, x2: 1800, y2: 726, stroke: C.line, 'stroke-width': 1.5 }, ov);
+  txt(world, 'mono muted', '一手出处：US 3,387,286 (Dennard 1968) · JEDEC JESD79-4/5 · Drepper (2007)', 822, 748).style.fontSize = '24px';
+  txt(world, 'mono muted', '本机实测：01_mem_layout.c · 02_latency_hierarchy.c · 03_ram_vs_ssd.c', 822, 790).style.fontSize = '24px';
+  txt(world, 'mono silk', `全部源码见 ${repoShort}  ·  ${license}`, 822, 832).style.fontSize = '24px';
 
   // 随金线扫幕整体显现，左侧片名轻推入场（早于 z1 的 30% 检测点 123.17s 完成）
   show([hero, t1, t2], s.start + 0.12, { d: 0.42, y: 12 });
