@@ -507,49 +507,40 @@ scene('capi', ({ root, s, c0 }) => {
     cmono(LX + 24, PY + 106, '标准库与宿主走同一条通道', { size: 28, color: DIM }),
   ], t21);
 
-  const c21 = pushCell('19', 0, t21 + 0.3, { fromRight: true, wins: [[t21 + 0.3, T('a25') - 0.2]] });
-  const c21c = pushCell('23', 1, t21 + 1.0, { fromRight: true, wins: [[t21 + 1.0, T('a25') - 0.2]] });
+  // P22、P44。从具体的 c_add 切回通用的传参过程，不把 19、23 误当作 print 的参数。
+  const exitAPI = T('a25') - 0.2;
+  const c21 = pushCell('参数', 0, t21 + 0.47, { wins: [[t21 + 0.47, T('a24') + 2.4]] });
   const c21b = setCode([
     [644, 'l_sinline int precallC (lua_State *L, StkId func, unsigned status,'],
     [645, '                                              lua_CFunction f) {'],
     [657, '  n = (*f)(L);  /* do the actual call */'],
     [659, '  api_checknelems(L, n);'],
-  ], t21 + 0.2, { tag: 'ldo.c', stagger: 0.4 });
+  ], t21 + 0.2, { tag: 'ldo.c', stagger: 0.16 });
   focus(c21b.rows, [2], t21 + 1.6);
-  markRow(c21b.rows[2], t21 + 1.6, T('a22') - 0.1);
+  markRow(c21b.rows[2], t21 + 1.6, T('a22') + 0.49);
 
-  // ═══ a22：标准库也是这样写成的 ═══
-  const t22 = T('a22');
-  const c22 = setCode([
-    [28, 'static const luaL_Reg stdlibs[] = {'],
-    [29, '  {LUA_GNAME, luaopen_base},'],
-    [30, '  {LUA_LOADLIBNAME, luaopen_package},'],
-    [39, '  {NULL, NULL}'],
-    [40, '};'],
-  ], t22 + 0.2, { tag: 'linit.c', stagger: 0.25 });
-  focus(c22.rows, [0], t22 + 1.4);
-  markRow(c22.rows[0], t22 + 1.4, T('a23') - 0.1);
-  setLua([
-    plate(RX + 20, PY + 40, 550, 46, '_G  package  coroutine', NAVY, [[t22 + 0.2, T('a23') - 0.4]], { size: 30, mono: true }),
-    plate(RX + 20, PY + 92, 550, 46, 'debug  io  math  os', NAVY, [[t22 + 0.5, T('a23') - 0.4]], { size: 30, mono: true }),
-    plate(RX + 20, PY + 144, 550, 46, 'string  table  utf8', NAVY, [[t22 + 0.8, T('a23') - 0.4]], { size: 30, mono: true }),
-  ], t22);
-
-  // ═══ a23：print、pcall 和 coroutine.resume ═══
-  const t23 = T('a23');
-  setLua([plate(RX + 20, PY + 40, 550, 46, 'print  pcall  coroutine.resume', NAVY, [[t23, T('a24') - 0.3]], { size: 30, mono: true })], t23);
-  const fns = [
-    ['lbaselib.c', 25, 'static int luaB_print (lua_State *L) {'],
-    ['lbaselib.c', 475, 'static int luaB_pcall (lua_State *L) {'],
-    ['lcorolib.c', 57, 'static int luaB_coresume (lua_State *L) {'],
+  // 同一个函数指针调用能接上三个库函数。让 Lua 名字和 C 入口同时留在各自一侧。
+  const t22 = T('a22'), t23 = T('a23');
+  const callbacks = [
+    ['print', 'luaB_print', 'lbaselib.c', 25],
+    ['pcall', 'luaB_pcall', 'lbaselib.c', 475],
+    ['coroutine.resume', 'luaB_coresume', 'lcorolib.c', 57],
   ];
-  fns.forEach((f, i) => {
-    const t = t23 + i * 1.45;
-    const c = setCode([[f[1], f[2]]], t, { tag: f[0] });
-    focus(c.rows, [0], t + 0.28);
-    markRow(c.rows[0], t + 0.28, Math.min(t + 1.35, T('a24') - 0.15));
+  const hostNames = [], luaNames = [];
+  callbacks.forEach(([name, entry, file, no], i) => {
+    const y = PY + 37 + 72 * i;
+    const start = t23 + i * 1.46, end = i === 2 ? T('a24') : start + 1.46;
+    const times = [[start, end]];
+    const hostName = plate(LX + 18, y, 544, 58, entry.padEnd(15) + file + ':' + no, INK, times, {size: 28, mono: true});
+    hostName.style.whiteSpace = 'pre';
+    const luaName = plate(RX + 20, y, 548, 58, name, NAVY, times, {size: 31, mono: true});
+    hostName.dataset.callback = luaName.dataset.callback = name;
+    hostNames.push(hostName); luaNames.push(luaName);
   });
-  const c23 = pushCell('print', 2, t23 + 0.6, { wins: [[t23 + 0.6, T('a25') - 0.2]] });
+  setHost(hostNames, t22);
+  setLua(luaNames, t22);
+  const c23 = pushCell('返回值', 1, T('a24') + 1.74, { wins: [[T('a24') + 2.4, exitAPI]] });
+  markRow(c21b.rows[2], t23 + 0.45, T('a24') - 0.35);
 
   // ═══ a24：用同一套 API 读写，从不碰内部结构 ═══
   const t24 = T('a24');
@@ -557,12 +548,10 @@ scene('capi', ({ root, s, c0 }) => {
     [174, 'LUA_API int lua_gettop (lua_State *L) {'],
     [399, 'LUA_API lua_Integer lua_tointegerx (lua_State *L, int idx, int *pisnum) {'],
     [530, 'LUA_API void lua_pushinteger (lua_State *L, lua_Integer n) {'],
-  ], t24 + 0.2, { tag: 'lapi.c', stagger: 0.75 });
+  ], t24 + 0.2, { tag: 'lapi.c', stagger: 0.1 });
   focus(c24.rows, [0, 1, 2], t24 + 2.2);
-  markRow(c24.rows[0], t24 + 0.35, t24 + 1.1);
-  markRow(c24.rows[1], t24 + 1.1, t24 + 1.85);
-  markRow(c24.rows[2], t24 + 1.85, t24 + 2.7);
-  markRow(c24.rows[0], t24 + 3.2, T('a25') - 0.15);
+  markRow(c24.rows[0], t24 + 0.56, t24 + 2.35);
+  markRow(c24.rows[2], t24 + 2.35, T('a25') - 0.15);
 
   // ═══ a25：加载哪些库，由宿主决定 ═══
   const t25 = T('a25');
@@ -570,7 +559,7 @@ scene('capi', ({ root, s, c0 }) => {
     plate(LX + 20, PY + 40, 520, 48, 'luaL_openselectedlibs(L, ...)', INK, [[t25, T('a29') - 0.2]], { size: 28, mono: true }),
     cmono(LX + 24, PY + 106, '宿主按需开启标准库与模块', { size: 28, color: DIM }),
   ], t25);
-  [c21, c21c, c23].forEach((c) => out(c, t25 - 0.2, 0.3));
+  [c21, c23].forEach((c) => out(c, t25 - 0.2, 0.3));
   const c25 = setCode([
     [59, 'LUALIB_API void (luaL_openselectedlibs) (lua_State *L, int load, int preload);'],
     [62, '#define luaL_openlibs(L)\tluaL_openselectedlibs(L, ~0, 0)'],

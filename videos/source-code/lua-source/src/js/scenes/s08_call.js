@@ -221,11 +221,27 @@ scene('call', ({ root, s, c0 }) => {
   const pcRing = path(ov, 'M706,' + (rowY(1) - 6) + ' L904,' + (rowY(1) - 6) + ' L904,' + (rowY(1) + LH + 6) + ' L706,' + (rowY(1) + LH + 6) + ' Z', 'navy', { w: 3, arrow: false });
   HIDE(pcRing);
 
-  // 头部：栈名、递归到第几层、这一边能用多少（两行）
-  const luaHdr = txt(world, LX, 156, '', 'mono navy');
-  luaHdr.style.fontSize = '28px'; luaHdr.style.lineHeight = '33px';
-  const cHdr = txt(world, CX, 156, '', 'mono ink');
-  cHdr.style.fontSize = '28px'; cHdr.style.lineHeight = '33px';
+  // Q05、Q20。标签、读数和单位各占固定位置，增长时只更新数字。
+  // 递归深度和尾调用次数是两个量，尾调用时始终只有一个活动帧。
+  const luaHdr = txt(world, LX, 153, '', 'mono navy');
+  const cHdr = txt(world, CX, 153, '', 'mono ink');
+  const meter = (parent, y, columns, cls) => {
+    const line = txt(parent, 0, y, '', cls);
+    css(line, { display: 'grid', gridTemplateColumns: columns, alignItems: 'baseline',
+      fontSize: '28px', lineHeight: '34px', whiteSpace: 'nowrap' });
+    const label = h('span', '', line), value = h('b', 'meter-value', line), unit = h('span', '', line);
+    css(value, { textAlign: 'right', fontSize: '30px', fontVariantNumeric: 'tabular-nums' });
+    unit.style.paddingLeft = '10px';
+    return (name, number = '', suffix = '') => {
+      if (label.textContent !== name) label.textContent = name;
+      if (value.textContent !== number) value.textContent = number;
+      if (unit.textContent !== suffix) unit.textContent = suffix;
+    };
+  };
+  const depth = meter(luaHdr, 0, '160px 182px auto', 'lua-depth');
+  const size = meter(luaHdr, 34, '160px 182px auto', 'lua-usage');
+  const cDepth = meter(cHdr, 0, '68px 60px auto', 'c-depth');
+  txt(cHdr, 0, 34, '上限 200 层', 'mono ink').style.fontSize = '28px';
 
   // 两个用量条：Lua 的栈上限一百万格，C 的调用上限 200 层（底 666，距下方代码块 684 留 18px）
   const BARH = 22;
@@ -392,20 +408,19 @@ scene('call', ({ root, s, c0 }) => {
   const gl3 = gloss(world, { x: 940, y: 528, w: 700, term: '尾调用', text: '函数在返回前最后一步调用的另一个函数；被调用的函数直接占用当前这一帧，栈不再增长' });
   [gl1, gl2, gl3].forEach(HIDE);
 
-  // ── 源码摘录（底部整条）：reveal 给出每一行出现的时刻；
-  //    深蓝带（此刻正在讲）跟着旁白落在那一行 —— 一行一条带，带子移动本身就是一次大变化 ──
+  // ── 源码摘录。阅读与逐行指认分开计时。 ──
   const codeAt = (t0, t1, lines, reveal, kind, lh) => {
     const b = code(world, { x: 120, y: 684, w: 1680, lines, kind: kind || 'c', size: 30 });
     if (lh) { b.el.style.lineHeight = lh + 'px'; b.el.style.padding = '10px 0'; }
     HIDE(b.el); op(b.el, t0 - 0.02, 1, 0.30);
     if (t1 != null) op(b.el, t1 - 0.36, 0, 0.30);
-    // 每一行提前 0.30 秒淡入：行变实（累计不透明度 ≥ BARGATE）的那一刻，正好是深蓝带该亮起的那一刻。
-    // 否则行还在半透明时条就亮（白字压半透明的行），条亮起后又立刻被闸门掐断 —— 一下就灭，是闪。
-    // 第一行不早于代码块自己的淡入（t0 + 0.01），免得那一行在代码块出现之前先冒出来。
+    // 先给出可通读的片段，词级锚点只负责移交阅读焦点。
+    // 较长的演示保留原有渐进揭示，同时给每一行预留通读时间。
     if (reveal) b.rows.forEach((row, i) => {
-      const rv = reveal[i] != null ? reveal[i] : t0;
+      const first = t0 + 0.07 * i;
+      const showAt = Math.min(reveal[i] ?? t0, t1 == null ? Infinity : t1 - 5.4 + 0.07 * i);
       op(row, 0, 0, 0.3);
-      op(row, Math.max(rv - 0.30, t0 + 0.01), 1, 0.3);
+      op(row, Math.max(first, showAt - 0.3), 1, 0.3);
     });
     return b;
   };
@@ -521,22 +536,16 @@ scene('call', ({ root, s, c0 }) => {
     [1740, '}'],
   ], tC7);
   bandRows(C7, [[0, tC7[0], tC7[1]], [1, tC7[1], tC7[2]], [2, tC7[2], tC7[3]], [3, tC7[3], T('k30') - 0.05]]);
-  const tC8 = [T('k30'), T('k30') + 0.90, T('k30') + 1.80, T('k30') + 2.70];
-  const C8 = codeAt(T('k30'), T('k31'), [
+  // P23。把结果写到原函数所在的格，再恢复上一层。行号保留省略处。
+  const returning = codeAt(T('k30'), T('k32'), [
     [1822, '  StkId ra = RA(i);'],
-    [1823, '  setobjs2s(L, base - 1, ra);  /* at least this result */'],
+    [1823, '  setobjs2s(L, base - 1, ra);'],
     [1824, '  L->top.p = base;'],
-    [1825, '  for (; l_unlikely(nres > 1); nres--)'],
-  ], tC8);
-  bandRows(C8, [[0, tC8[0], tC8[1]], [1, tC8[1], tC8[2]], [2, tC8[2], tC8[3]], [3, tC8[3], T('k31') - 0.05]]);
-  const tC9 = [T('k31'), T('k31') + 0.85, T('k31') + 1.70, T('k31') + 2.55];
-  const C9 = codeAt(T('k31'), T('k32'), [
-    [1829, 'ret:  /* return from a Lua function */'],
     [1830, '  if (ci->callstatus & CIST_FRESH)'],
     [1831, '    return;  /* end this frame */'],
     [1832, '    ci = ci->previous;'],
-  ], tC9);
-  bandRows(C9, [[0, tC9[0], tC9[1]], [1, tC9[1], tC9[2]], [2, tC9[2], tC9[3]], [3, tC9[3], T('k32') - 0.05]]);
+  ], null, 'c', 40);
+  bandRows(returning, [[1, T('k30') + 0.35, T('k31')], [5, T('k31'), T('k32') - 0.45]]);
 
   // k32–k38：Lua 的栈最多一百万格（ldo.c）
   const tCA = [T('k32'), T('k32') + 1.40, T('k32') + 2.56, T('k32') + 3.76, T('k32') + 4.96, T('k32') + 6.16];
@@ -562,21 +571,13 @@ scene('call', ({ root, s, c0 }) => {
   ], tCB);
   bandRows(CB, [[0, tCB[0], tCB[1]], [1, tCB[1], tCB[2]], [2, tCB[2], tCB[3]], [3, tCB[3], T('k41') - 0.05]]);
 
-  // k41–k42：C 调用层数的上限（ldo.h）—— 5 行配齐 5 个时刻，第 5 行（200）在退场（T('k42')-0.36）前清晰亮起
-  const tCC = [T('k41'), T('k41') + 0.58, T('k41') + 1.16, T('k41') + 1.74, T('k41', '上限')];
+  // P25。由调用处的上限检查转向定义，只看本次构建采用的宏。
   const CC = codeAt(T('k41'), T('k42'), [
-    [59, '** fit in a 16-bit unsigned integer. It must also be compatible'],
-    [60, '** with the size of the C stack.)'],
-    [61, '*/'],
     [62, '#if !defined(LUAI_MAXCCALLS)'],
     [63, '#define LUAI_MAXCCALLS    200'],
-  ], tCC);
-  bandRows(CC, [[0, tCC[0], tCC[1]], [1, tCC[1], tCC[2]], [2, tCC[2], tCC[3]], [3, tCC[3], tCC[4]],
-                [4, tCC[4], T('k42') - 0.38]]);
+  ], null, 'c', 48);
+  bandRows(CC, [[1, T('k41') + 0.51, T('k42') - 0.38]]);
 
-  // k42–k44：每一层都在 C 的栈上占一层（ldo.c）
-  // 六行按旁白的词序出现（每一层都要 / 在 C 的栈上 / 就报 C stack overflow）：
-  // 行与行之间不留超过 2.2 秒的空档，否则那一段画面会被判为「基本不动」
   const tCD = [T('k42'), T('k42') + 1.10, T('k42') + 1.95, T('k42') + 3.10, T('k43') - 0.30, T('k43') + 0.80];
   const CD = codeAt(T('k42'), T('k44'), [
     [759, 'l_sinline void ccall (lua_State *L, StkId func, int nResults, l_uint32 inc) {'],
@@ -818,18 +819,22 @@ scene('call', ({ root, s, c0 }) => {
   occ(flFn, tK52, T('k52') + 5.20);   // 「函数」整块换成实心深蓝底白字：同帧硬切，深蓝字压深蓝底看不见
 
   // ── 每一帧都算出来的三样：递归层数、两条用量条、头部的两行字 ──
-  let lh = '', ch = '', lf = -1, cf = -1;
+  let lf = -1, cf = -1;
   F((t) => {
     const s = stateAt(t);
     const teaching = t >= T('k12') && t < tD0;
     const viaC = (t >= tB0 && t < tC0) || (t >= tE0 && t < tF0);
-    const a = teaching ? 'Lua 栈 · deep<br>函数与参数'
-      : !s.grow ? '尾递归 · ' + fmtN(s.lv) + ' 次<br>复用同一帧'
-      : viaC ? 'Lua 栈 · 经 pcall<br>递归 ' + fmtN(s.lv) + ' 层'
-      : 'Lua 栈 · 递归 ' + fmtN(s.lv) + ' 层<br>约 ' + fmtN(s.slots) + ' / 1 000 000 格';
-    if (a !== lh) { lh = a; luaHdr.innerHTML = a; }
-    const b = 'C 栈 ' + fmtN(s.cc) + ' 层<br>上限 200 层';
-    if (b !== ch) { ch = b; cHdr.innerHTML = b; }
+    const n = fmtN(s.lv);
+    if (teaching) {
+      depth('Lua 栈 · deep'); size('函数与参数');
+    } else if (!s.grow) {
+      depth('尾调用次数', n, '次'); size('复用同一帧');
+    } else {
+      depth('递归深度', n, '层');
+      if (viaC) size('经 pcall 调用');
+      else size('Lua 栈约占', fmtN(2 * Math.round(s.lv)), '/ 100 万格');
+    }
+    cDepth('C 栈', fmtN(s.cc), '层');
     luaBar.track.style.display = teaching || viaC || !s.grow ? 'none' : '';
     const f = (Math.min(1, s.slots / 1000000) * luaBar.w).toFixed(1);
     const g = (Math.min(1, s.cc / 200) * cBar.w).toFixed(1);

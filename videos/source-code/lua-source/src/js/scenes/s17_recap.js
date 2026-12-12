@@ -447,20 +447,38 @@ scene('recap', ({ root, s, c0 }) => {
     lst.el.insertBefore(b, lst.el.firstChild);
     return b;
   });
-  P[5].push(lst.el);
+  // 指令只跟到第二次返回。接下来留下两个返回值，让它们进入 print 的参数区。
+  const passToPrint = T('w43');
+  to(lst.el, passToPrint - 0.1, { autoAlpha: 0, duration: 0.5 });
   fadeIn(lst.el, T('w38') + 0.2, { d: 0.4 });
   const valCells = [40, 42, 45].map((v, i) => mk(world, 1200 + i * 142, 454, 132, 88, String(v), {}));
-  P[5].push(...valCells.map((c) => c.e));
+  P[5].push(valCells[1].e, valCells[2].e);
   fadeIn(valCells[0].e, T('w39') + 0.4, { d: 0.35 });
   fadeIn(valCells[1].e, T('w40') + 0.6, { d: 0.35 });
   show(valCells[2].e, T('w42') + 1.06, { y: -19, d: 0.73 });
   const skipArc = path(ov, 'M1784,264 Q1798,294 1784,322', 'red', { w: 3 });   /* 紧贴清单右侧净空，绝不压过 "value" */
-  P[5].push(skipArc);
   fromTo(skipArc, T('w40', 'M M bin') - 0.15, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, immediateRender: true });
-  const printBox = mk(world, 1656, 454, 144, 88, 'print', { border: INK, color: INK, size: 28 });
-  P[5].push(printBox.e);
-  fadeIn(printBox.e, T('w43') + 0.3, { d: 0.4 });
-  P[5].push(link(1616, 498, 1656, 498, 'ink', T('w43') + 0.8, { d: 0.45 }));
+  to(skipArc, passToPrint - 0.1, { autoAlpha: 0, duration: 0.42 });
+  to(valCells[0].e, passToPrint - 0.1, { autoAlpha: 0, duration: 0.42 });
+  const args = [mk(world, 1200, 298, 238, 88, '"counter"', {size: 35}), ...valCells.slice(1)];
+  const origins = ['state.label', '+ 2', '+ 3'];
+  const printBox = mk(world, 1402, 469, 194, 78, 'print', { border: INK, color: INK, size: 36 });
+  P[5].push(printBox.e, args[0].e);
+  args.forEach(({e}, i) => {
+    const target = [1200, 1468, 1630][i], start = passToPrint + 0.32 + i * 0.27;
+    e.dataset.argument = i;
+    if (!i) show(e, start, {y: 36, d: 0.69});
+    else fromTo(e, start, { x: 0, y: 0 }, { x: target - (1200 + i * 142), y: -156, duration: 0.92,
+      ease: 'power2.inOut', immediateRender: false });
+    const source = mono(world, target, 235, origins[i], {size: 30, color: NAVY});
+    css(source, { width: i ? '132px' : '238px', textAlign: 'center' });
+    fadeIn(source, start + 0.28);
+    P[5].push(source);
+  });
+  const gather = path(ov, 'M1319,397 V426 H1696 V397 M1534,397 V426 M1499,426 V459', 'navy', {w: 3});
+  wireIn(gather, passToPrint + 1.94, 1.03);
+  show(printBox.e, passToPrint + 2.72, {y:-21, d:0.6});
+  P[5].push(gather);
   // T05、F33。两次整数加法都跨过 MMBIN，从 RETURN1 返回。末尾的 RETURN0 不执行。
   const executed = [
     [T('w39', 'get tab up'), 0], [T('w40', 'add'), 1],
@@ -488,7 +506,7 @@ scene('recap', ({ root, s, c0 }) => {
   solid(V0.e, V0.p, [[T('w39') + 0.7, T('w39') + 1.4], [T('w39', '40'), T('w40') - 0.1]]);  /* 第二段原来只有 0.32 秒：亮不满 0.45 秒的窗，条只亮两三帧，看着像闪 */
   solid(V1.e, V1.p, [[T('w40') + 0.8, T('w40', 'M M bin') - 0.3], [T('w40', '42'), T('w40', '42') + 0.6], [T('w41', '42') - 0.4, T('w42') - 0.4]]);
   solid(V2.e, V2.p, [[T('w42') + 1.79, T('w43') - 0.3]]);
-  solid(PR.e, PR.p, [[T('w43') + 0.8, T('w44') + 0.2]]);
+  solid(PR.e, PR.p, [[passToPrint + 3.32, T('w44') + 1.35]]);
   evaluation('w41','w43', [
     [0.48, 'state.value','sheet',296], [1.33,'←',null,108], [1.8,'42','navy',200],
     [3.2,'返回',null,140], [3.75,'42','cobalt',196],
@@ -496,11 +514,6 @@ scene('recap', ({ root, s, c0 }) => {
   evaluation('w47','w49', [
     [0.24,'resume','sheet',230], [1.18,'→',null,98], [1.85,'协程','cobalt',210],
     [3.32,'→',null,102], [4.54,'yield','navy',230],
-  ]);
-  evaluation('w43', 'w45', [
-    [0.2,'print','sheet',180], [0.72,'(',null,62], [1.38,'"counter"','cobalt',236],
-    [1.79,',',null,56], [2.07,'42','navy',144], [2.45,',',null,56],
-    [2.86,'45','navy',144], [3.05,')',null,62],
   ]);
   fadePhase(5, T('w45') - 0.4);
 

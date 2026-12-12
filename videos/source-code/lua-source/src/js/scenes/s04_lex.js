@@ -265,6 +265,20 @@ scene('lex', ({ root, s, c0 }) => {
   h('span', 'lx-hx', hdr2, '记号');
   const hdr2Ctr = h('span', 'lx-hx', hdr2, '');
   hdr2Ctr.style.fontFamily = '"Mono", "Sans SC"';
+  // 字符与记号不一一对应。两处都固定单位和读数的位置，归零时也能看出二者的区别。
+  const readout = (host, label, unit) => {
+    css(host, { display: 'flex', gap: '14px', alignItems: 'baseline' });
+    h('span', '', host, label);
+    const value = h('b', '', host);
+    css(value, { minWidth: '2ch', textAlign: 'right' });
+    const suffix = h('span', '', host, unit);
+    return (n, total) => {
+      value.textContent = String(n);
+      if (total != null) suffix.textContent = '/ ' + total + ' ' + unit;
+    };
+  };
+  const readChars = readout(hdrCtr, '已读', '字符');
+  const tokenCount = readout(hdr2Ctr, '切出', '个');
   const chipEls = [];
   for (let i = 0; i < 5; i++) {
     const e = h('div', 'abs lx-chip', world);
@@ -324,12 +338,11 @@ scene('lex', ({ root, s, c0 }) => {
     if (needle.style.left !== nl) needle.style.left = nl;
     const tl2 = (BX + head * CWD - 8) + 'px';
     if (ntip.style.left !== tl2) ntip.style.left = tl2;
-    const ct = live ? '已读 ' + String(n).padStart(2, '0') + ' / ' + String(s.length).padStart(2, '0') + ' 字符' : '';
-    if (hdrCtr.textContent !== ct) hdrCtr.textContent = ct;
+    hdrCtr.style.visibility = live ? 'visible' : 'hidden';
+    if (live) readChars(n, s.length);
     let tc = 0;
     for (const e of tokCount) if (t >= e[0]) tc = e[1];
-    const ct2 = tc > 0 ? '切出 ' + tc + ' 个' : '';
-    if (hdr2Ctr.textContent !== ct2) hdr2Ctr.textContent = ct2;
+    tokenCount(tc);
     // 指针：走到正在讲的那一行
     const segs = getPtrSegs();
     let seg = null;

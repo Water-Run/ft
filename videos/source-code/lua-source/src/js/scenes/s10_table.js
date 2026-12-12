@@ -507,7 +507,11 @@ scene('table', ({ root, s, c0 }) => {
 
   // ═══ t28 起：8 个节点的哈希部分 ════════════════════════
   const nodes = [];
-  for (let i = 0; i < 8; i++) nodes.push(nodeOf(NX + i * (NW + NG), NY, i));
+  for (let i = 0; i < 8; i++) {
+    const node = nodeOf(NX + i * (NW + NG), NY, i);
+    node.el.dataset.hashNode = i;
+    nodes.push(node);
+  }
   nodes.forEach((n, i) => nodeIn(n, T('t28') + i * 0.18));
   fadeOut(nameNode.el, T('t28') - 0.1, { d: 0.3 });
   to(nameNode.ix, T('t28') - 0.1, { opacity: 0, duration: 0.3 });
@@ -520,6 +524,7 @@ scene('table', ({ root, s, c0 }) => {
   const calc = h('div', 'abs tb-calc', world); px(calc, 380, 364, 820, 42);
   const calcSp = h('span', '', calc, '');
   const calcEv = [];
+  const lift = T('t57'), lower = T('t58');
   const setCalc = (t, s) => calcEv.push([t, s]);
   F((t) => {
     let i = -1, t0 = 0;
@@ -531,7 +536,9 @@ scene('table', ({ root, s, c0 }) => {
     // 算式一次就给全。换算式时只在原位交替文字，整块底板不会反复熄灭。
     const cur = calcEv[i][1];
     const showText = Math.min(1, age / 0.2, (next - t) / 0.18);
-    calc.style.opacity = String(clamp((t - calcEv[0][0]) / 0.35));
+    // 迁移前后换位置时在原位淡出、在新位置淡入，算式不能穿过已经落位的数组。
+    calc.style.top = t >= lift && t < lower ? '192px' : '364px';
+    calc.style.opacity = String(clamp(Math.min((t - calcEv[0][0]) / 0.35, Math.abs(t - lift) / 0.27, Math.abs(t - lower) / 0.27)));
     calcSp.style.opacity = showText.toFixed(3);
     if (calcSp.textContent !== cur) calcSp.textContent = cur;
   });
@@ -750,7 +757,7 @@ scene('table', ({ root, s, c0 }) => {
   hotAll(nodes.map((n) => n.el), t51 + 1.3, t51 + 2.1, { keep: true });
   // 这个键谁也没住下：它单独待着，数键的时候算它一份
   const x5 = h('div', 'abs tb-cell solid', world);
-  px(x5, NX + 5 * (NW + NG), 618, 92, 54);
+  px(x5, NX + 5 * (NW + NG), 618, CW, CH);
   h('span', '', x5, '5');
   fadeIn(x5, t51 + 1.0, { d: 0.3 });
   const x5l = txt(world, NX + 5 * (NW + NG) + 112, 632, '待插入的键', 'lab navy');
@@ -759,10 +766,9 @@ scene('table', ({ root, s, c0 }) => {
   // t52：整张表要重新散列
   const t52 = T('t52');
   setCalc(t52, '重新散列');
-  const gRe = define({ x: 140, y: 724, w: 1240, term: '重新散列', text: '重分数组和哈希空间' }, t52 - 1.46);
+  const gRe = define({ x: 140, y: 724, w: 1240, term: '重新散列', text: '调整两区容量' }, t52 - 1.46);
   sfx('whoosh', t52, { g: 0.5 });
-  // 重新散列：八个键依次退淡；0 号键留到哈希部分，在 t59 恢复全不透明以便清晰高亮
-  nodes.forEach((n, i) => dim(n.k, t52 + 0.3 + i * 0.13, i === 0 ? T('t59') : Infinity, DIMT));
+  // 计数时保留键的字色，搬走时再清空原节点。
   fadeOut(gRe, T('t53') - 0.35, { d: 0.3 });
   nodes[0].set(t52, { next: '' });
   nodes[3].set(t52, { next: '' });
@@ -788,7 +794,7 @@ scene('table', ({ root, s, c0 }) => {
 
   // t54：数组的大小在 2 的幂里挑
   const t54 = T('t54');
-  setCalc(t54, '候选：1 · 2 · 4 · 8 · 16 · 32');
+  setCalc(t54, '容量取 2 的幂');
   // 旧的三个值格退场：数组部分要重新挑大小
   to(arrLbl, t54 - 0.35, { opacity: 1, duration: 0.3 });
   const cand = [1, 2, 4, 8, 16, 32].map((v, i) => {
@@ -818,20 +824,16 @@ scene('table', ({ root, s, c0 }) => {
   // t56：落在范围里的整数键至少要占三分之一
   const t56 = T('t56');
   setCalc(t56, '16 ≤ 3 × 8 = 24');
-  hot(cand[4], t56 + 0.2, t56 + 1.8);
-  setCalc(t56 + 2.0, '保留 16 格');
+  hot(cand[4], t56 + 0.2, T('t57') - 0.37);
   // 超出 24 的下一个候选是 32，比较后收起，留住合适的容量 16。
   const rejected = slab3d(world, { x: 1240, y: 255, w: 351, h: 78, d: 10, text: '32 > 24', size: 34, theme: 'ink' });
-  show(rejected.el, t56 + 1.65, { y: 22, d: 0.58 });
+  show(rejected.el, t56 + 1.08, { y: 22, d: 0.58 });
   fadeOut(rejected.el, T('t57') - 0.56, { d: 0.43 });
   dim(cand[5], t56 + 2.0, Infinity, DIMT);
 
   // t57：数组部分 16 格，1 到 7 和 10 搬了进去
   const t57 = T('t57');
   setCalc(t57, '数组部分 16 格');
-  // 把算式放到数组格上方，给哈希节点和数组之间的迁移让路。
-  to(calc, t57 - 0.3, { y: -172, duration: 0.3 });
-  to(calc, T('t58') - 0.3, { y: 0, duration: 0.3 });
   cand.forEach((c) => fadeOut(c, t57 - 0.35, { d: 0.3 }));
   const arr16 = [], idx16 = [];
   for (let i = 0; i < 16; i++) {
@@ -841,41 +843,41 @@ scene('table', ({ root, s, c0 }) => {
     fadeIn(c, t57, { d: 0.35 });
     arr16.push(c); idx16.push(ix);
   }
-  // 键从节点飞进数组：t0 起飞，t0+0.8 落地后才写入格子并收走芯片
-  const MOVE = [[1, 1], [2, 2], [3, 3], [4, 4], [6, 6], [5, 7], [7, 10]];
+  // P30。先抬出键，再横移到下标上方。移动途中只有一个键字，原格不再整块变蓝。
+  const MOVE = [[1, 1], [2, 2], [3, 3], [4, 4], [5, 7], [6, 6], [7, 10]];
   const landT = {};
+  const travel = (chip, key, x, y, begin, duration, visibleFrom = begin) => {
+    const end = begin + duration, dest = CX + (key - 1) * (CW + CG);
+    chip.dataset.movingKey = String(key);
+    const cell = arr16[key - 1];
+    cell.dataset.arrayIndex = String(key);
+    // x 和 y 的插值使用同一个绝对时钟。先离开旧格，再从下方进入目标。
+    F(t => {
+      const p = clamp((t - begin) / duration);
+      const u = clamp((p - 0.11) / 0.77);
+      const k = u * u * (3 - 2 * u);
+      chip.style.transform = 'translate(' + ((dest - x) * k).toFixed(2) + 'px,' + ((CY - y) * p).toFixed(2) + 'px)';
+      chip.style.visibility = t >= visibleFrom && t < end ? 'visible' : 'hidden';
+    });
+    keyed(cell.querySelector('.v')).at(end, { html: String(key) });
+    landT[key] = end;
+    sfx('tick', end, { g: 0.29 });
+  };
   MOVE.forEach(([ni, key], i) => {
-    const sx = NX + ni * (NW + NG) + 44, sy = NY + 36;
-    const dx = 160 + (key - 1) * 100, dy = CY;
+    const sx = NX + ni * (NW + NG) + 30, sy = NY + 35;
     const chip = h('div', 'abs tb-cell solid', world);
-    px(chip, sx, sy, 92, CH);
+    px(chip, sx, sy, CW, CH);
     h('span', '', chip, String(key));
-    const t0 = t57 + 0.36 + i * 0.22;
-    to(nodes[ni].ix, t0 - 0.22, { opacity: 0, duration: 0.2 });
-    nodes[ni].set(t0, { key: '' });
-    hot(nodes[ni].el, t0, t0 + 0.8);
-    // 入场只管透明度。若同时把 x/y 锁在原点，倒放时会覆盖下面的飞行位置。
-    fromTo(chip, t0, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12 });
-    fromTo(chip, t0, { x: 0, y: 0 }, { x: dx - sx, y: dy - sy, duration: 0.8, ease: 'power2.inOut', immediateRender: false });
-    fadeOnly(chip, t0 + 0.8, 0.12);
-    keyed(arr16[key - 1].querySelector('.v')).at(t0 + 0.8, { html: String(key) });
-    landT[key] = t0 + 0.82;
-    sfx('tick', t0 + 0.8, { g: 0.4 });
+    const start = t57 + 0.36 + i * 0.34;
+    to(nodes[ni].ix, start - 0.26, { opacity: 0, duration: 0.23 });
+    nodes[ni].set(start, { key: '' });
+    travel(chip, key, sx, sy, start, 0.84);
   });
-  // 新键 5：重新散列以后落进数组部分（单段确定性起飞 → 落地）
-  {
-    // 从插入失败时就存在的键要在新数组上方飞行，落格时才交还给数组。
-    world.appendChild(x5);
-    const t0 = t57 + 2.55;
-    fromTo(x5, t0 - 0.5, { x: 0, y: 0 }, { x: 560 - (NX + 5 * (NW + NG)), y: CY - 618, duration: 0.75, ease: 'power2.inOut', immediateRender: false });
-    fadeOnly(x5, t0 + 0.25, 0.14);
-    keyed(arr16[4].querySelector('.v')).at(t0 + 0.25, { html: '5' });
-    landT[5] = t0 + 0.28;
-    fadeOut(x5l, t0 - 0.6, { d: 0.3 });
-    sfx('tick', t0 + 0.25, { g: 0.4 });
-  }
-  // 搬进来的 8 个键所在的格子一起亮起来：1 到 7 与 10
-  hotAll([1, 2, 3, 4, 5, 6, 7, 10].map((k) => arr16[k - 1]), t57 + 3, t57 + 4.1);
+  // 最后添上原来等在表外的 5。保留标签，直到这个键确实起飞。
+  const insertAt = t57 + 3.23;
+  fadeOut(x5l, insertAt - 0.31, { d: 0.3 });
+  world.appendChild(x5);
+  travel(x5, 5, NX + 5 * (NW + NG), 618, insertAt, 0.95, t51 + 1);
 
   // t58：16 格里有 8 个键
   const t58 = T('t58');
@@ -893,7 +895,7 @@ scene('table', ({ root, s, c0 }) => {
 
   // t59：剩 1 个节点
   const t59 = T('t59');
-  setCalc(t59, '哈希部分只剩 1 个节点');
+  setCalc(t59, '剩 1 个节点');
   nodes.forEach((n, i) => {
     if (i === 0) return;
     fadeOut(n.el, t59 + 0.2 + i * 0.08, { d: 0.3 });
@@ -988,7 +990,7 @@ scene('table', ({ root, s, c0 }) => {
 
   // ═══ t64-t72：数组布局（斜二测 3D 字节体块 + 无重叠对照布局） ═════
   const t64 = T('t64');
-  setCalc(t64, '5.5 改了数组部分的存法');
+  setCalc(t64, '数组布局');
   [...row1, ...row2, seedLbl.el].forEach((e) => fadeOut(e, t64, { d: 0.3 }));
   arr16.forEach((c) => fadeOut(c, t64, { d: 0.4 }));
   idx16.forEach((ix) => to(ix, t64, { opacity: 0, duration: 0.4 }));

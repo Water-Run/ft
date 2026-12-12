@@ -287,10 +287,15 @@ scene('coro', ({ root, s, c0 }) => {
     jp: { f: 'ldo.c', k: 'c', rows: [[162, '  lua_longjmp lj;'], [163, '  lj.status = LUA_OK;'], [164, '  lj.previous = L->errorJmp;  /* chain new error handler */'], [165, '  L->errorJmp = &lj;'], [166, "  LUAI_TRY(L, &lj, f, ud);  /* call 'f' catching errors */"]] },
     yk: { f: 'ldo.c', k: 'c', rows: [[1021, '  L->status = LUA_YIELD;'], [1022, '  ci->u2.nyield = nresults;  /* save number of results */'], [1023, '  if (isLua(ci)) {  /* inside a hook? */']] },
     thr2: { f: 'ldo.c', k: 'c', rows: [[1028, '  else {'], [1029, '    if ((ci->u.c.k = k) != NULL)  /* is there a continuation? */'], [1030, '      ci->u.c.ctx = ctx;  /* save context */'], [1031, '    luaD_throw(L, LUA_YIELD);'], [1032, '  }']] },
-    unr: { f: 'ldo.c', k: 'c', rows: [[871, '  while ((ci = L->ci) != &L->base_ci) {  /* something in the stack */'], [872, '    if (!isLua(ci))  /* C function? */'], [873, '      finishCcall(L, ci);  /* complete its execution */'], [874, '    else {  /* Lua function */'], [875, '      luaV_finishOp(L);  /* finish interrupted instruction */']] },
-    rs3: { f: 'ldo.c', k: 'c', rows: [[922, '  if (L->status == LUA_OK)  /* starting a coroutine? */'], [923, '    ccall(L, firstArg - 1, LUA_MULTRET, 0);  /* just call its body */'], [924, '  else {  /* resuming from previous yield */'], [925, '    lua_assert(L->status == LUA_YIELD);'], [926, '    L->status = LUA_OK;  /* mark that it is running (again) */']] },
+    // P36。沿相同行号跨过三个原来分开换页的时刻，保留识别、收尾、继续三步。
+    resumePath: { f: 'ldo.c', k: 'c', rows: [
+      [925, '    lua_assert(L->status == LUA_YIELD);'],
+      [926, '    L->status = LUA_OK;'],
+      [942, '      luaD_poscall(L, ci, n);'],
+      [944, '    unroll(L, NULL);'],
+      [871, '  while ((ci = L->ci) != &L->base_ci) {'],
+    ] },
     cont: { f: 'ldo.c', k: 'c', rows: [[936, '      if (ci->u.c.k != NULL) {  /* does it have a continuation function? */'], [937, '        lua_unlock(L);'], [938, '        n = (*ci->u.c.k)(L, LUA_YIELD, ci->u.c.ctx); /* call continuation */'], [939, '        lua_lock(L);'], [940, '        api_checknelems(L, n);']] },
-    fin: { f: 'ldo.c', k: 'c', rows: [[942, "      luaD_poscall(L, ci, n);  /* finish 'luaD_call' */"], [943, '    }'], [944, '    unroll(L, NULL);  /* run continuation */']] },
     ncc: { f: 'lstate.h', k: 'c', rows: [[95, "** About 'nCcalls':  This count has two parts: the lower 16 bits counts"], [96, '** the number of recursive invocations in the C stack; the higher'], [97, "** 16 bits counts the number of non-yieldable calls in the stack."], [98, '** (They are together so that we can change and save both with one'], [99, '** instruction.)']] },
     yb: { f: 'ldo.c', k: 'c', rows: [[1015, '  if (l_unlikely(!yieldable(L))) {'], [1016, '    if (L != mainthread(G(L)))'], [1017, '      luaG_runerror(L, "attempt to yield across a C-call boundary");']] },
   };
@@ -444,10 +449,8 @@ scene('coro', ({ root, s, c0 }) => {
   op(pause, t10 + 1.25, 1, 0.3);
   // y11：过后从停下的地方接着走 —— 控制再交给协程；走完一段，又交还
   op(pause, t11 + 0.2, 0, 0.3);
-  // 「把控制交还调用方」—— 亮到消费者那一行循环上
-  band('csrc', t10 + 2.2, t11 + 0.2);
-  walk('csrc', [[1, t10 + 2.2, t11 + 0.05]]);
-  band('src', t11 + 0.2, t12 - 0.05);
+  // 让出后仍能看到暂停点，消费者和生产者的交接由下方两条栈上的控制点表示。
+  walk('src', [[2, t10 + 2.2, t11 + 0.05]]);
   walk('src', [[1, t11 + 0.2, t12 - 0.05]]);
 
   // ═══════════════════════════════════════════════════════
@@ -674,15 +677,28 @@ scene('coro', ({ root, s, c0 }) => {
   // y46：协程自己的栈与 CallInfo 原封不动
   ciLite([Rci[0], Rci[1], Lci[0], Lci[1]], T('y46'), T('y48'));
   fillR(0, T('y46'), T('y48')); fillL(0, T('y46'), T('y48'));
-  // y48：下一次 resume（恢复执行时关掉 suspended 暂停徽标）
-  band('rs3', T('y48'), T('y49') + 0.4);
-  walkBand('rs3', T('y48') + 0.25, 0.6, [3, 1, 0, 4]);
-  op(pause, T('y48') + 0.3, 0, 0.25);
-  // y49–y51：先替上次那个 yield 收尾，再沿 CallInfo 链接着走
-  band('fin', T('y49') + 0.4, T('y50') + 1.6);
-  walkBand('fin', T('y49') + 0.65, 1.3, [0, 2]);
-  band('unr', T('y50') + 1.6, T('y52') - 0.05);
-  walkBand('unr', T('y50') + 1.85, 0.7, [0, 2, 3, 4, 1]);
+  // y48–y51：源码不换页，先标明保存的状态，传入的值交给 yield，再沿旧的帧继续。
+  const resumeAt = T('y48'), finishAt = T('y49'), transferAt = T('y50'), unrollAt = T('y51');
+  band('resumePath', resumeAt);
+  BAND.resumePath.el.classList.add('resume-path');
+  walk('resumePath', [
+    [0, resumeAt + 0.22, resumeAt + 1.43], [1, resumeAt + 1.43, finishAt],
+    [2, finishAt, unrollAt], [3, unrollAt, unrollAt + 1.54], [4, unrollAt + 1.54, T('y52') - 0.35],
+  ]);
+  op(pause, resumeAt + 0.3, 0, 0.25);
+  const pass = h('div', 'abs yield-argument', world); px(pass, 1320, 195, 474, 219);
+  const take = txt(pass, 0, 0, '传给 resume', 'lab navy');
+  const give = txt(pass, 240, 164, '从 yield 返回', 'lab navy');
+  const packet = slab3d(pass, { x: 12, y: 70, w: 176, h: 69, theme: 'navy', text: '参数', size: 35 });
+  show(take, finishAt + 0.3, { y: 12, d: 0.54 });
+  fadeIn(packet.el, finishAt + 0.98, { d: 0.46 });
+  fromTo(packet.el, transferAt - 0.21, { x: 0 }, { x: 243, duration: 1.52, ease: 'power2.inOut', immediateRender: false });
+  show(give, transferAt + 0.88, { y: -14, d: 0.57 });
+  fadeOut(pass, T('y52') - 0.61, { d: 0.5 });
+  setR(0, '', resumeAt + 0.34);
+  setR(0, '参数', transferAt + 1.36);
+  fillR(0, transferAt + 1.36, unrollAt + 0.33);
+  setR(0, '', T('y52') - 0.15);
   pcAt(Rci[0], 0, T('y51')); pcAt(Rci[1], 2, T('y51'));
   sfx('chime', T('y51'), { g: 0.45 });
 

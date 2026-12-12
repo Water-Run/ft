@@ -100,6 +100,7 @@ scene('versions', ({ root, s, c0 }) => {
   // 一次追加一条变化，已出现的版本和文字一直留在原处。
   const record = (at, version, text) => {
     const row = version ? h('div', '', ledger) : ledger.lastElementChild;
+    if (version) F(t => { row.style.display = t < at ? 'none' : ''; });
     const entry = h('span', '', row, esc(version ? version + '  ' + text : '・' + text));
     fadeIn(entry, at, { d: 0.32 });
   };
@@ -218,14 +219,18 @@ scene('versions', ({ root, s, c0 }) => {
 
   // ═══ h6：5.0 那一代，换上了寄存器式虚拟机 ═════════════════
   const t6 = T('h6'), t6b = T('h6', '寄存器式虚拟机');
-  const h401 = mono(150, 158, '4.0.1', { pre: true, size: 30 });
-  fadeIn(h401, t6 - 0.1, { d: 0.3 });
-  const l401 = listing(150, 198, DATA.add.listings['4.0.1'][0].code, t6, 0.12, [5], 380, 38);
+  // H01、P17。把相同的 Lua 输入留在中间，两个版本的 ADD 同时在场。
+  const h401 = mono(150, 158, '4.0.1　栈式', { pre: true, size: 30 });
+  fadeIn(h401, t5 + 0.46, { d: 0.42 });
+  const l401 = listing(150, 206, DATA.add.listings['4.0.1'][0].code, t5 + 0.58, 0.1, [5], 380, 38);
   record(t6, '4.0.1', '栈式 PUSH／POP');
-  const h503 = mono(150, 158, '5.0.3', { pre: true, size: 30 });
-  fadeIn(h503, t6b + 0.25, { d: 0.3 });
-  const l503 = listing(150, 198, DATA.add.listings['5.0.3'][0].code, t6b + 0.35, 0.12, [3], 380, 38);
-  l401.forEach(e => fadeOut(e, t6b, { d: 0.25 })); fadeOut(h401, t6b, { d: 0.25 });
+  const h503 = mono(1320, 158, '5.0.3　寄存器式', { pre: true, size: 30 });
+  fadeIn(h503, t5 + 1.65, { d: 0.42 });
+  const l503 = listing(1320, 206, DATA.add.listings['5.0.3'][0].code, t5 + 1.77, 0.1, [3], 430, 38);
+  const comparison = mono(750, 376, 'ADD 0 1 2', { size: 40, weight: 600 });
+  const operands = note(750, 442, '1 号 + 2 号 → 0 号', { w: 426, size: 32 });
+  show(comparison, t6, { y: 18, d: 0.49 });
+  fadeIn(operands, t6 + 0.43);
   ptrTo(t6b, '5.0.3', 0.8); light('5.0.3', t6b); only(['5.0.3'], t6b);
   chipTo(t6b, '5.0.3');
   record(t6b + 0.3, '5.0.3', '寄存器');
@@ -233,7 +238,7 @@ scene('versions', ({ root, s, c0 }) => {
 
   // ═══ h7：协程、元表和完整的词法作用域 ═════════════════════
   const t7 = T('h7'), t7m = T('h7', '元表'), t7s = T('h7', '词法作用域');
-  l503.forEach(e => fadeOut(e, t7, { d: 0.25 })); fadeOut(h503, t7, { d: 0.25 });
+  [...l401, ...l503, h401, h503, comparison, operands].forEach(e => fadeOut(e, t7 - 0.25, { d: 0.3 }));
   [srcName, ...srcRows].forEach(e => fadeOut(e, t7, { d: 0.3 }));
   // 协程：一个堆对象
   const co = disc(world, { x: 170, y: 200, d: 140, text: 'co' });

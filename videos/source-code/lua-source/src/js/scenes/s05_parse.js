@@ -636,7 +636,7 @@ scene('parse', ({ root }) => {
   target.style.width = locations[0].el.style.width;
   target.style.textAlign = 'center';
   fadeIn(target, T('p53') + 0.5, { d: 0.3 });
-  const priority = txt(positions, 269, 235, '加法 10　&lt;　乘法 11', 't-note navy');
+  const priority = txt(positions, 269, 235, '乘法的优先级更高', 't-note navy');
   fadeIn(priority, T('p57') + 1.3, { d: 0.35 });
   fadeOut(priority, T('p61'), { d: 0.35 });
   const result = (y, expr, dest, start, assigned) => {
@@ -736,15 +736,31 @@ scene('parse', ({ root }) => {
   focus(regs.cells[1], T('p55') + 0.103, T('p55') + 1.503, mkReg, regPtrX(1), regPtrY);
   ledger.at(T('p55') + 1.603, 'b · VLOCAL · 1 号寄存器');
   focus(ledger.box, T('p55') + 1.703, T('p55') + 3.403);
-  // 记号走到哪儿，账本就跟到哪儿：各段留足 >=0.7s 呼吸间隙，避免 normWin 合并成连续长条
-  ledger.at(T('p56') + 0.193, 'b  +  …');
-  focus(ledger.box, T('p56') + 0.243, T('p56') + 1.35);
-  ledger.at(T('p56') + 1.98, 'b  +  c  …');
-  focus(ledger.box, T('p56') + 2.05, T('p56') + 3.05);
-  ledger.at(T('p56') + 3.68, 'b  +  c  *  …');
-  focus(ledger.box, T('p56') + 3.75, T('p56') + 4.75);
-  ledger.at(T('p57') + 0.224, 'expdesc  b + c * … : 查 lparser.c 的优先级表');
-  focus(ledger.box, T('p57') + 0.274, T('p57') + 1.05);
+  // 先读完整式。用记号下面的两层括号标出结合范围，两个运算在原位等到结果分配好。
+  ledger.at(T('p56') + 0.193, 'b + c * 2　  哪个运算先完成？');
+  const grouping = h('div', 'abs parse-groups', world);
+  px(grouping, TOKX, TOKY + TCH + 14, 770, 173);
+  const braces = svg('svg', { width: 770, height: 173, class: 'abs' }, grouping);
+  const termGroup = (i, y, label, at) => {
+    const l = i * TOKD + 3, r = 6 * TOKD + TCW - 3, mid = (l + r) / 2;
+    const p = svg('path', { d: 'M'+l+' 1 V'+y+' H'+(mid-9)+' l9 9 9 -9 H'+r+' v-19',
+      fill: 'none', stroke: NAVY, 'stroke-width': 4, 'stroke-linejoin': 'round' }, braces);
+    draw(p, at, 1.05);
+    const lab = txt(grouping, mid - 144, y + 16, label, 'mono navy');
+    css(lab, { fontSize: '32px', textAlign: 'center', width: '288px' });
+    show(lab, at + 0.5, { y: -12, d: 0.48 });
+  };
+  termGroup(4, 22, '先乘　c × 2', T('p59') + 0.15);
+  termGroup(2, 112, '再加　b + 积', T('p67'));
+  fadeOut(grouping, T('p75') - 0.69, { d: 0.47 });
+  const operand = (i, text, at) => {
+    const tag = slab3d(world, { x: TOKX + TOKD * i - 8, y: 526, w: 116, h: 70, d: 8,
+      theme: 'navy', text, size: 34 });
+    show(tag.el, at, { y: -20, d: 0.48 });
+    fadeOut(tag.el, T('p59') - 0.52, { d: 0.42 });
+  };
+  operand(3, '10', T('p57') + 0.93);
+  operand(5, '11', T('p57') + 2.81);
   // 接着是加号，加号后面是 c，c 后面是乘号
   tokFocus(3, T('p56') + 0.143, T('p56') + 1.443);
   tokFocus(4, T('p56') + 1.643, T('p56') + 2.943);
@@ -767,11 +783,12 @@ scene('parse', ({ root }) => {
   // 处理加号时，分析器带着加法的优先级，递归去读右边
   focus(prioCode.rows[0], T('p58') + 0.088, T('p58') + 1.488);
   tokFocus(3, T('p58') + 1.688, T('p58') + 2.988);
-  ledger.at(T('p58') + 2.48, 'b + …　以 10 为界读右侧');
+  ledger.at(T('p57') + 0.224, 'lparser.c　运算符的优先级');
+  ledger.at(T('p58') + 0.68, 'b + …　以 10 为界读右侧');
   focus(ledger.box, T('p58') + 2.55, T('p58') + 4.45);
   // 里面那一层看见乘号的优先级更高
   focus(prioCode.rows[1], T('p59') + 0.133, T('p59') + 1.533);
-  ledger.at(T('p59') + 1.633, 'expdesc  里面那层：* 的优先级 11 更高，先读 c * 2');
+  ledger.at(T('p59') + 1.633, '11 > 10　先读完 c * 2');
   focus(ledger.box, T('p59') + 1.733, T('p59') + 2.433);
   // 就先把 c 乘 2 读完
   tokFocus(6, T('p60') + 0.119, T('p60') + 1.519);
