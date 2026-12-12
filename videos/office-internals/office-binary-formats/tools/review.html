@@ -101,6 +101,15 @@ dialog::backdrop{background:#0e192ace}
 #stages em{font-style:normal;color:var(--blue);white-space:nowrap}
 #all{margin-top:12px}
 @media(max-width:580px){#stages img{display:none}#stages em{font-size:12px}.top button{font-size:13px;padding:6px}h1{font-size:16px}.top .row{gap:5px}#brand{width:26px}}
+#tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#tiles button{white-space:nowrap;padding:9px 0}
+#prose.edges section:not(.edge){display:none}
+#prose .changed sup{font-weight:720;color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+#prose.edges .edge{border-bottom:1px solid var(--line);padding-bottom:19px}
+#prose.edges .edge+section{margin-top:0}
+.authoring{font-size:12px;color:#52637b;display:block;margin-top:4px}
+@media(max-width:1200px){#tiles{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:550px){#mode button{padding:6px 7px}#reader .options{padding:13px}}
 </style>
 <body>
 <div class="top"><div class="wrap row"><img id="brand" alt="Office" src="../../../office-binary-formats/research/_src/Office.svg"><h1>Office 底层原理</h1><span class="status" id="total"></span><button class="push" id="sequence">五集主线</button><button class="primary" id="collect">汇总意见</button></div></div>
@@ -121,16 +130,16 @@ dialog::backdrop{background:#0e192ace}
 <h3 style="margin-top:23px">配乐小样</h3><p class="quote">各听约一分钟，比较引子、推进和收束。</p><div id="music"></div><button id="all">用本集选择填入其余空项</button><div id="applied" class="explain" role="status"></div></div>
 </div>
 <div class="panel" id="reader">
-<div class="options"><h3>中文初稿</h3><div class="tabs" id="mode"><button data-mode="flow" class="active">连贯阅读</button><button data-mode="list">逐句校对</button></div></div>
+<div class="options"><h3>中文二稿</h3><div class="tabs" id="mode"><button data-mode="flow" class="active">连贯阅读</button><button data-mode="edges">只看首尾</button><button data-mode="list">逐句校对</button></div></div>
 <div id="opinion"></div>
 <div id="prose" tabindex="0"></div>
-<div class="foot"><span id="version" class="status"></span><a id="export" target="_blank">校对稿与多音字表 ↗</a></div>
+<div class="foot"><span id="version" class="status"></span><a id="previous" target="_blank">对照首稿 ↗</a><a id="export" target="_blank">逐句稿 ↗</a></div>
 <div style="padding:0 20px 14px"><textarea id="comments" rows="2" placeholder="点选正文带入句号，写下本集意见" aria-label="本集意见"></textarea></div>
 </div></div>
 <p class="end">本地联审 · 时长按文案估算，含静默片尾。意见只在本页汇总，不会提交或确认稿本。应用图标归微软所有。</p>
 </div>
 <dialog id="outline"><div class="row"><h2>从报名表到读书会汇报</h2><button class="push" id="back">关闭</button></div>
-<p class="quote">眼前这一项，究竟是在哪里写下来的？</p><div id="stages"></div></dialog>
+<p class="quote">按下保存，Office 把这些字写到哪儿了？</p><div id="stages"></div></dialog>
 <dialog id="zoom"><img id="large" alt="关键帧大图"><button id="shrink">关闭</button></dialog>
 <dialog id="report"><div class="row"><h2>五集联审意见</h2><button class="push" id="hide">关闭</button></div>
 <p class="quote">可把下方意见复制到会话里。只有明确确认的稿本才会进入正式配音。</p>
@@ -153,13 +162,17 @@ const films = /*RECORDS*/, initial = /*INITIAL*/;
     const f=films[current],item=f.frames[k];
     $('hero').src=media(f)+item.key+'.png';
     $('large').src=$('hero').src;
-    $('hero').alt=`${f.name} ${item.key} ${item.cue?'图解':'开场'}`;
-    $('tiles').innerHTML=f.frames.map(({key,cue},i)=>`<button class="${i===k?'active':''}" data-k="${i}">${key}　${cue?'图解':'开场'}</button>`).join('');
+    const labels=[ 'A1 开场','A2 图解','B1 开场','B2 图解',
+      current===0?'系列引子':'本集引子',current===films.length-1?'系列收场':'本集收场' ];
+    $('hero').alt=`${f.name} ${labels[k]}`;
+    $('tiles').innerHTML=[4,0,1,2,3,5].map(i=>`<button class="${i===k?'active':''}" data-k="${i}">${labels[i]}</button>`).join('');
     for(const b of $('styles').children)b.classList.toggle('active',b.dataset.style===item.key[0]);
-    $('frameNote').innerHTML=enc(f.design)+(item.cue?`<a id="jump" href="#${item.cue}">定位 ${item.cue}</a>`:'');
+    const note=item.key==='IN'?f.intro:item.key==='OUT'?f.transition:f.design;
+    $('frameNote').innerHTML=enc(note)+(item.cue?`<a id="jump" href="#${item.cue}">定位 ${item.cue}</a>`:'');
     if(item.cue)$('jump').onclick=e=>{
       e.preventDefault();
       const target=$('cue-'+item.cue);
+      if(mode==='edges'&&!target.closest('.edge')) $('mode').querySelector('[data-mode=flow]').click();
       target.scrollIntoView({block:'center'});
       document.querySelectorAll('.focus').forEach(el=>el.classList.remove('focus'));
       target.classList.add('focus');
@@ -199,12 +212,13 @@ const films = /*RECORDS*/, initial = /*INITIAL*/;
     $('film').textContent=f.title;
     $('intro').textContent=f.intro;
     $('links').innerHTML=`<a href="#sound">试听 ↓</a><a target="_blank" href="${path(f)}research/FACTS.md">实验依据 ↗</a><a target="_blank" href="${path(f)}research/MATERIALS.md">图标来源 ↗</a>`;
-    $('opinion').textContent=f.focus;
-    $('prose').innerHTML=f.chapters.map(ch=>`<section><h3><time>${time(ch.start)}</time>${enc(ch.name)}</h3>
-      <p>${ch.lines.map(c=>`<span title="给 ${c.id} 写意见" class="line" id="cue-${c.id}" data-line="${c.id}"><sup>${c.id}</sup><span>${enc(c.text).replace(/\*([^*]+)\*/g,'<strong>$1</strong>')}</span></span>`).join('')}</p></section>`).join('')+
-      `<footer><strong>${current===films.length-1?'全系列收束':'接到下一集'}</strong>　${enc(f.transition)}</footer>`;
+    $('opinion').innerHTML=enc(f.focus)+'<span class="authoring">下划线句号标出新增或改写的台词。点击台词可写意见。</span>';
+    $('prose').innerHTML=f.chapters.map(ch=>`<section class="${ch.edge?'edge':''}"><h3><time>${time(ch.start)}</time>${enc(ch.name)}</h3>
+      <p>${ch.lines.map(c=>`<span title="给 ${c.id} 写意见" class="line${c.changed?' changed':''}" id="cue-${c.id}" data-line="${c.id}"><sup>${c.id}</sup><span>${enc(c.text).replace(/\*([^*]+)\*/g,'<strong>$1</strong>')}</span></span>`).join('')}</p></section>`).join('')+
+      `<footer><strong>${current===films.length-1?'系列收场':'画面衔接'}</strong>　${enc(f.transition)}</footer>`;
     $('prose').scrollTop=0;
-    $('version').textContent=`首稿 ${f.hash.slice(0,8)}　·　约 ${time(f.duration)}　·　待确认`;
+    $('version').textContent=`二稿 ${f.hash.slice(0,8)}　·　约 ${time(f.duration)}　·　待确认`;
+    $('previous').href=path(f)+'review/'+f.previous;
     $('export').href=path(f)+'review/'+f.script;
     $('comments').value=notes[i].text;
     $('pick').value=notes[i].picture;
@@ -217,7 +231,7 @@ const films = /*RECORDS*/, initial = /*INITIAL*/;
     const b=e.target.closest('button');if(!b)return;
     openFilm(+b.dataset.id);b.scrollIntoView({inline:'nearest',block:'nearest'});
   };
-  $('styles').onclick=e=>{if(e.target.dataset.style)frame((e.target.dataset.style==='A'?0:2)+shot%2)};
+  $('styles').onclick=e=>{if(e.target.dataset.style)frame((e.target.dataset.style==='A'?0:2)+(shot<4?shot%2:0))};
   $('tiles').onclick=e=>{if(e.target.dataset.k!=null)frame(+e.target.dataset.k)};
   $('screen').onclick=()=>$('zoom').showModal();
   $('shrink').onclick=()=>$('zoom').close();
@@ -225,6 +239,7 @@ const films = /*RECORDS*/, initial = /*INITIAL*/;
     if(!e.target.dataset.mode)return;
     mode=e.target.dataset.mode;
     $('prose').className=mode;
+    $('prose').scrollTop=0;
     for(const b of $('mode').children)b.classList.toggle('active',b.dataset.mode===mode);
   };
   $('prose').onclick=e=>{

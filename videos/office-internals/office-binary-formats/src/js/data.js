@@ -19,6 +19,7 @@ globalThis.OFFICE = {
       "length": 10,
       "row": 0,
       "col": 0,
+      "style": 17,
       "index": 0,
       "hex": "FD 00 0A 00 00 00 00 00 11 00 00 00 00 00"
     },
@@ -28,6 +29,7 @@ globalThis.OFFICE = {
       "length": 10,
       "row": 1,
       "col": 0,
+      "style": 17,
       "index": 0,
       "hex": "FD 00 0A 00 01 00 00 00 11 00 00 00 00 00"
     }
@@ -40,5 +42,12 @@ globalThis.OFFICE = {
     "hex": "02 00 00 00 01 00 00 00 02 00 01 DD 84 85 53"
   },
   "stream": "Workbook",
-  "count": 2
+  "count": 2,
+  "signature": "D0 CF 11 E0 A1 B1 1A E1",
+  "newBook": "报名.xlsx",
+  "parts": [
+    "xl/worksheets/sheet1.xml",
+    "xl/workbook.xml"
+  ],
+  "encoded": "DD 84 85 53"
 };

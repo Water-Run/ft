@@ -43,13 +43,20 @@ const films=load().videos.filter(v=>v.series===path.basename(series));
       assert.equal(await p.$$eval('#prose .line',els=>els.length),cues.length);
       const links=await p.$$eval('a[target]',els=>els.map(el=>el.href));
       for(const url of links) assert(fs.existsSync(fileURLToPath(url)),url);
-      for(let k=0;k<4;k++) {
+      assert.equal(await p.$$eval('#tiles button',els=>els.length),6);
+      assert(await p.$('#prose .changed'));
+      assert.equal(await p.$eval('#prose .edge:last-of-type .line:last-child',el=>el.textContent.endsWith('。')),true);
+      assert.equal(await p.$eval('#version',el=>el.textContent.includes('二稿')),true);
+      await click('[data-mode=edges]');
+      assert.equal(await p.$$eval('#prose section',nodes=>nodes.filter(n=>n.offsetHeight>0).length),i===4?3:2);
+      for(const k of [4,5,0,1,2,3]) {
         await click('#tiles button[data-k="'+k+'"]');
         await click('#screen');
         assert.equal(await p.$eval('#large',async el=>{await el.decode();return el.naturalWidth}),1920);
         await click('#shrink');
-        if(k%2){await click('#jump');assert(await p.$('#prose .focus'))}
+        if(k>=4||k%2){await click('#jump');assert(await p.$eval('#prose .focus',el=>!!el.getClientRects().length))}
       }
+      assert(await p.$('#prose.flow'));
       await click('[data-mode=list]');
       await click('#cue-o1');
       assert((await p.$eval('#comments',el=>el.value)).startsWith('o1'));
@@ -78,7 +85,7 @@ const films=load().videos.filter(v=>v.series===path.basename(series));
         await p.setViewport({width,height:850});
         assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),slug+' '+width);
       }
-      console.log(slug,hash.slice(0,8),cues.length,'句，4 张图，8 段音频，5 种视口');
+      console.log(slug,hash.slice(0,8),cues.length,'句，6 张图，8 段音频，5 种视口');
     }
     await click('#collect');
     const copy=await p.$eval('#result',el=>el.value);

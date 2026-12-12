@@ -26,7 +26,7 @@ with xlsxwriter.Workbook(new) as modern:
         for c, value in enumerate(row):
             sheet.write(r, c, value)
 book.save(str(old))
-reader = xlrd.open_workbook(old)
+reader = xlrd.open_workbook(old, formatting_info=True)
 assert reader.biff_version == 80
 assert [reader.sheet_by_index(0).row_values(i) for i in range(2)] == rows
 with olefile.OleFileIO(old) as ole:
@@ -45,7 +45,8 @@ while pos + 4 <= len(data):
         sst = dict(offset=pos, count=count, distinct=distinct, text=text, hex=body.hex(" ").upper())
     if tag == 0x00fd:
         r, c, style, index = unpack_from("<HHHI", body)
-        labels.append(dict(cell=xlrd.cellname(r, c), offset=pos, length=size, row=r, col=c,
+        assert reader.sheet_by_index(0).cell_xf_index(r, c) == style
+        labels.append(dict(cell=xlrd.cellname(r, c), offset=pos, length=size, row=r, col=c, style=style,
                            index=index, hex=data[pos:pos+4+size].hex(" ").upper()))
     pos += 4 + size
 assert [x["cell"] for x in labels] == ["A1", "A2"] and all(x["index"] == 0 for x in labels)
