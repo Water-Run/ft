@@ -60,6 +60,10 @@ const archRows = () => [
   { label: '支持工具', kind: 'core', files: ['ldebug.c', 'ldump.c', 'lundump.c', 'lctype.c', 'lopcodes.c'] },
 ];
 
+let OPEN_DOCK = 0;
+let OPEN_UNDOCK = 0;
+let OPEN_MAP = 0;
+
 window.HUD_FILES = [];
 window.hudFile = (t, name) => { window.HUD_FILES.push({ t, name }); };
 
@@ -97,11 +101,14 @@ window.ENGINE = {
       const root = document.getElementById('sc-' + s.id);
       const idx = L.scenes.indexOf(s), nx = L.scenes[idx + 1];
       const a = idx === 0 ? -1 : s.start + cut, b = nx ? nx.start + cut : Infinity;
+      if (s.chap) readingGuide(root, s);
       F((t) => { root.style.display = (t >= a && t < b) ? '' : 'none'; });
     }
+    F(() => dimPass());
   },
   chrome() {
     const rows = archRows();
+    OPEN_DOCK = Tend('o3') + 1.0; OPEN_UNDOCK = T('oT15') + 0.1; OPEN_MAP = T('o12') - 0.3;
     const hud = document.getElementById('hud');
     // 左上：官方标志 + 章号徽标 + 章名 + 当前源文件
     const tl = h('div', 'hud-tl', hud);
@@ -129,9 +136,9 @@ window.ENGINE = {
       const sc = L.scenes.find((x) => t >= x.start && t < x.end) || L.scenes[L.scenes.length - 1];
       let cur = '';
       for (const f of window.HUD_FILES) { if (f.t > t) break; if (f.t >= sc.start) cur = f.name; }
-      const bare = !sc.chap;
-      const logoVis = bare ? 'hidden' : 'visible';
-      const mapDisp = bare ? 'none' : '';
+      const bare = !sc.chap, inOpen = sc.id === 'open';
+      const logoVis = sc.id === 'credits' || (inOpen && (t < OPEN_DOCK || t >= OPEN_UNDOCK)) ? 'hidden' : 'visible';
+      const mapDisp = sc.id === 'credits' || (inOpen && t < OPEN_MAP) ? 'none' : '';
       const key = sc.id + '|' + cur + '|' + logoVis + '|' + mapDisp;
       if (key === lastKey) return;
       lastKey = key;

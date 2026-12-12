@@ -1,81 +1,927 @@
-// F13、P12–P15、P48、Q03、Q13。贯穿的三行程序、寄存器位置、生成顺序只使用同一份实验。
-scene('parse', ({root, s}) => {
-  const world = h('div', 'world', root); makeCamera(world);
-  const { paper, source, lua, math, cells, bank, route, teach } = Read;
-  const prog = lua('parse',2,3,4), expr = lua('parse',3);
-  const listing = DATA.chapters.parse.runs[0].listing[0].code;
-  const ops = (...ids) => paper('luac -l  ·  指令摘录', ids.map(n => {
-    const x = listing[n-1]; return x.op.padEnd(11) + x.args;
-  }), 'c', ids);
-  const inputs = cells(['0 号','1 号','2 号','3 号'],['a','b','c','空'],[0,1,2,3]);
-  const regs = bank(['0 号 · a','1 号 · b','2 号 · c','3 号'],['1','2','3','空'],[
-    ['p70',3,'积'],['p74',0,'和'],['p77',3,'空'],['p80',3,'d']
-  ]);
-  const tokens = cells(['','','','','','',''],['a','=','b','+','c','*','2'],[0,1,2,[3,4,5],6]);
-  const proto = source('lobject.h','TValue *k;','Instruction *code;','struct Proto **p;');
-  teach(world, s, 'p', [
-    ['c06_compile.lua','从三行程序里找出两次乘法','一处要读变量 c，另一处是两个常量。它们会编成不同的指令。',prog,'编译前后',[
-      [1,'先定义三个变量','a = 1，b = 2，c = 3',1],[2,'两处乘法','c * 2 和 2 * 3',[2,3]],[3,'luac 列出','共 10 条指令'],
-    ],inputs],
-    ['luac.c','常量能提前算到哪一步？','LOADI 把整数直接写进目标格。这里的 3 是 d 的位置，6 是已经算好的值。',ops(5,7,9),'对照两条赋值语句',[
-      [4,'d 那一行','LOADI 3 6',3],[5,'两个常量相乘','编译时就得到 6',3],[6,'a 那一行','先 MULK，后 ADD',[1,2]],[7,'ADD 的目标','直接写回 a',2],
-    ],cells(['先乘','再加','装入常量'],['MULK','ADD','LOADI'],[2,2,0,1])],
-    ['lparser.c','读完以后才生成代码吗？','语法分析器每读懂一部分，就让代码生成器把指令写下来。',prog,'两条编译路径',[
-      [8,'Lua','边读边生成'],[9,'中间产物','无需完整语法树'],[10,'另一种常见路线','先建整棵树'],[11,'沿树走一遍','再生成代码'],[12,'Lua 读完源码时','指令已经写完'],
-    ],route(['记号','语法分析','指令'])],
-    ['lparser.c','一条赋值语句里还有什么？','等号右边是一整个表达式。其中的乘法又是更小的表达式。',expr,'从外往里读',[
-      [13,'赋值语句','a = b + c * 2'],[14,'右侧的表达式','b + c * 2'],[15,'更小的表达式','c * 2'],[16,'语法结构嵌套','分析函数也逐层调用'],
-    ],route(['语句','加法','乘法'])],
-    ['lparser.c','函数沿着语法往下走','递归下降用函数调用分析嵌套结构。expr 负责读表达式。',expr,'分析一条赋值语句',[
-      [17,'读语句','进入语句处理函数'],[18,'读右侧','调用 expr'],[19,'逐层深入','递归下降'],
-    ],route(['语句','expr','子表达式']),'递归下降'],
-    ['lcode.c','读到哪里，指令就写到哪里','分析器认出语法，代码生成器决定写哪条指令。',ops(5,6,7,8),'从乘法到加法',[
-      [20,'先识别 c * 2','得到乘法',[1,2]],[21,'交给 lcode.c','再写出加法',[3,4]],[22,'读完一次源码','指令也写完了'],
-    ],route(['lparser','lcode','指令'])],
-    ['lobject.h','编译好的指令放在哪里？','函数原型是编译时生成的函数描述。Proto 把代码和它需要的材料收在一起。',proto,'Proto 的内容',[
-      [23,'存储单位','每个函数一份'],[24,'编译结果','函数原型'],[25,'C 类型名','Proto'],[26,'k 与 code','常量和指令',[1,2]],[27,'p','内部函数的原型',3],
-    ],cells(['k','code','p'],['常量','指令','子原型']),'函数原型'],
-    ['lparser.c','一个文件也有自己的函数','这三行是整个主函数。即使没有写 function，也要给它编译出一个原型。',prog,'主函数',[
-      [28,'把整个文件编译为','一个主函数'],[29,'这份代码没有嵌套函数','只有一个原型'],[30,'下一步','安排值的位置'],[31,'局部变量与中间结果','需要存放空间'],
-    ],inputs],
-    ['lstate.h','Lua 在自己的栈上分位置','寄存器就是 Lua 栈上带编号的格子。每次函数调用分到连续的一段。',lua('parse',2),'同一段栈',[
-      [32,'值放在哪里','Lua 管理的栈'],[33,'与 C 调用栈','分开管理'],[34,'一次函数调用','一段连续的格子'],[35,'每个值放哪格','编译时定下'],
-    ],inputs],
-    ['lcode.c','从 0 号开始安放变量','Lua 的寄存器是栈上的值格。LOADI 后面的两个数分别指位置和整数值。',ops(2,3,4),'读三条装入指令',[
-      [36,'寄存器','编号的值格'],[37,'CPU 寄存器','与这里的编号无关'],[38,'按声明顺序','先 a，再 b、c'],[39,'位置','0、1、2 号'],[40,'装入数值','1、2、3',[1,2,3]],
-    ],bank(['0 · a','1 · b','2 · c','3'],['空','空','空','空'],[['p40',0,1],[T('p40')+1.2,1,2],[T('p40')+2.4,2,3]]),'寄存器'],
-    ['lparser.h','下一个空格子是几号？','FuncState 跟踪当前函数的编译进度。freereg 指向第一个空闲位置。',source('lparser.h','int pc;','lu_byte freereg;'),'编译器的记录',[
-      [41,'每个函数','各有一份 FuncState'],[42,'pc','下一条指令的位置',1],[43,'freereg','现在是 3',2],[44,'下一句','可以借用 3 号'],
-    ],inputs],
-    ['lparser.c','这一次，只读赋值语句','先记住 a 是谁。读到等号之前，还无法断定这里要取值还是写值。',expr,'从左到右',[
-      [45,'第一步','读一个记号'],[46,'整句','a = b + c * 2'],[47,'找到 a','当前函数的 0 号'],[48,'读还是写','暂时未知'],[49,'此时','不生成指令'],
-    ],tokens],
-    ['lparser.h','expdesc 先记下已知的事','expdesc 是表达式的临时记录。ridx 表示局部变量所在的寄存器编号。',source('lparser.h','lu_byte ridx;','short vidx;'),'读到变量 a',[
-      [50,'ridx = 0','a 在 0 号',1],[51,'这份记录保存','表达式的位置与状态'],[52,'等用途明确','再定指令和目标格'],
-    ],cells(['名字','类别','ridx'],['a','局部变量','0'])],
-    ['lparser.c','读到等号，目标才确定','a 在等号左边，等着接收结果。右边的 b 已经在寄存器里。',expr,'把左右两侧分开',[
-      [53,'等号左边','a 是写入目标'],[54,'右边先读 b','记录它在 1 号'],[55,'b 已经就位','无须搬运'],[56,'继续往后看','+  c  *'],
-    ],cells(['写入','读出','读出'],['a · 0 号','b · 1 号','c · 2 号'],[0,1,1,2])],
-    ['lparser.c','为什么乘法排到加法前面？','分析器带着加号的优先级 10 去读右边。乘号更高，先把乘法读完。',expr,'优先级比较',[
-      [57,'加法与乘法','10 和 11'],[58,'读加号的右边','以 10 为界'],[59,'遇到乘号','11 大于 10'],[60,'先读完','c * 2'],
-    ],cells(['左侧','运算','右侧'],['b','+','c * 2'],[1,2,2,2])],
-    ['lcode.c','写下乘法，暂时不填目标','MULK 的 K 表示使用常量。问号是画面里待定的位置，后面再填。',math('生成过程 · 示意','MULK   ?   2   0'),'读这条指令',[
-      [61,'两个操作数','c 和常量 2'],[62,'MULK','一个操作数来自常量表'],[63,'乘积放哪格','尚未决定'],[64,'expdesc','记住指令的位置'],
-    ],cells(['目标','寄存器 2','常量编号 0'],['?','c','2'],[[1,2],2,0,0])],
-    ['lcode.c','乘完以后，还要回到加法','MMBINK 是乘法的后备指令。数字乘法走通时，会跳过它。',math('生成过程 · 示意','MULK    ?  2  0','MMBINK  2  0  8  0'),'还差一个位置',[
-      [65,'紧跟乘法','MMBINK'],[66,'非数字的乘法','才进入后备指令'],[67,'回到加法','b + 乘积'],[68,'左操作数 b','在 1 号'],
-    ],regs],
-    ['lcode.c','给乘积借一个临时位置','先把积写入 3 号。ADD 就能读取 1 号里的 b 和 3 号里的积。',ops(5,6),'乘积先落地',[
-      [69,'加法需要两个值','给乘积借一格'],[70,'MULK 的第一个数','填入 3',1],[71,'随后生成','ADD 和 MMBIN'],[72,'加法写到哪格','还要看赋值目标'],
-    ],regs],
-    ['lcode.c','让 ADD 直接写回 a','ADD 后面先写目标，再写两个输入。结果直接覆盖 0 号里的旧值。',ops(7,8),'只用一个临时格',[
-      [73,'目标是 a','回到 0 号',1],[74,'填入 0','ADD 0 1 3',1],[75,'1 号 + 3 号','写回 0 号',1],[76,'语句结束','释放临时位置'],[77,'3 号','重新空闲'],
-    ],regs],
-    ['lcode.c','同样是乘法，这次不生成 MULK','两个操作数都是常量。编译时直接算好 6，这叫常量折叠。',lua('parse',4),'新变量 d',[
-      [78,'表达式','2 * 3'],[79,'提前求值','6'],[80,'d 占用','空出来的 3 号'],[81,'最终指令','LOADI 3 6'],
-    ],regs],
-    ['lparser.c','算上首尾，一共十条指令','主函数能接收可变数量的参数，第一条指令为它做准备。RETURN 标明结束。',ops(1,9,10),'回到完整主函数',[
-      [82,'第 1 条','VARARGPREP',1],[83,'主函数','参数个数可变'],[84,'lua.c','传入命令行参数'],[85,'第 10 条','RETURN',3],[86,'三行源码','十条指令'],
-    ],route(['准备参数','执行','返回'])],
-  ]);
+// parse：边读边生成。主画面是「编译台」——左边三行源码，右边 luac -l 列出的十条指令；
+// 讲到寄存器时下面长出一排栈格，讲到生成过程时右下角出现编译器此刻记着的账和写下的指令。
+// 「此刻正在讲」：代码行用 lua.org 淡紫选区 + 10px 深蓝左轨 + 深蓝反白行号；非代码格用实心深蓝底 + 白字。
+// 画面只由 t 决定：明暗、出现、消失、高亮、指针位置一律按 t 直接算，不用补间，
+// 倒着播与顺着播一样。
+scene('parse', ({ root }) => {
+  const world = h('div', 'world', root);
+  makeCamera(world);
+  const ov = overlay(world);
+  const SRC = DATA.chapters.parse;
+  const LIST = SRC.runs[0].listing[0].code;
+
+  // ── 版面 ──
+  const PY = 200, PRH = 44.4, LRH = 42;               // 代码块顶 / 源码行高 / 列表行高（紧凑 1.4）
+  const srcRowY = (i) => PY + 14 + i * PRH + PRH / 2; // 左栏第 i 行中线
+  const listRowY = (i) => PY + 12 + i * LRH + LRH / 2;// 右栏第 i 行中线
+  const LX = 120, RX = 980, PX = 680;                 // 左栏 / 右栏 / 下方说明区
+
+  // 给值格加纯平涂斜二测 3D 顶面与右侧面（正面留给 .cell 自身底色与高亮条，零阴影零渐变）
+  const add3d = (el, w, hh, d = 10, theme = 'sheet', sw = 1.6) => {
+    const sv = svg('svg', { width: w, height: hh, viewBox: `0 0 ${w} ${hh}`, style: 'position:absolute;left:-2px;top:-2px;overflow:visible;pointer-events:none' }, el);
+    el.insertBefore(sv, el.firstChild);
+    const bx = obox(sv, 0, 0, w, hh, d, theme, { sw });
+    bx.frontEl.style.display = 'none';
+    el._box3d = bx;
+    return bx;
+  };
+
+  // ── 外观按 t 直接算 ──
+  // 补间的起点取元素当时的值，倒着播会不一致；这里一律自己算。
+  const LOOK = new Map();
+  const look = (el, t0, v1, d = 0.3, v0) => {
+    let s = LOOK.get(el);
+    if (!s) { s = { segs: [], v: null }; LOOK.set(el, s); }
+    s.segs.push({ t0, v1, d, v0 });
+    s.segs.sort((a, b) => a.t0 - b.t0);
+  };
+  // 累计不透明度（自己与祖先相乘）：宿主还没实起来时不能亮带
+  const effOp = (el) => {
+    let o = 1;
+    for (let n = el; n && n.id !== 'stage'; n = n.parentElement) {
+      const v = parseFloat(n.style.opacity);
+      if (!isNaN(v)) o *= v;
+    }
+    return o;
+  };
+  // 高亮条：自己按 t 算不透明度，同一个元素可以反复点亮；
+  // .code .row 走与 parts.js hl() 一致的 <i class="bar"> + .hlon（淡紫选区 + 10px 深蓝左轨 + 深蓝行号徽标）
+  const BARS = new Map();
+  const hot = (el, t0, t1 = Infinity) => {
+    let s = BARS.get(el);
+    if (!s) {
+      const isRow = el.classList.contains('row');
+      let bar = null;
+      if (isRow) {
+        bar = el._bar || h('i', 'bar', el);
+        if (!el._bar) { el._bar = bar; el.insertBefore(bar, el.firstChild); }
+
+      }
+      s = { win: [], v: -1, on: null, isRow, bar };
+      BARS.set(el, s);
+    }
+    s.win.push([t0, t1]);
+    return el;
+  };
+  // 高亮窗规范化（条与指针共用）：同一目标上的窗口，短于 HL_MIN 的拉到 HL_MIN，
+  // 间隔小于 HL_GAP 的并成一段 —— 短窗会让条闪一两帧，小缝会让条或指针掉一两帧。
+  // 状态仍只由 t 决定：规范化只依赖登记下来的窗口表，窗口数变了就重算。
+  const HL_MIN = 0.45, HL_GAP = 0.6;
+  const NORM = new Map();
+  const normWin = (win) => {
+    const hit = NORM.get(win);
+    if (hit && hit.n === win.length) return hit.out;
+    const s = win.map(([a, b]) => [a, b]).sort((x, y) => x[0] - y[0]);
+    for (const w of s) if (w[1] !== Infinity && w[1] - w[0] < HL_MIN) w[1] = w[0] + HL_MIN;
+    const out = [];
+    for (const w of s) {
+      const last = out[out.length - 1];
+      if (last && w[0] - last[1] < HL_GAP) { if (w[1] > last[1]) last[1] = w[1]; }
+      else out.push(w);
+    }
+    NORM.set(win, { n: win.length, out });
+    return out;
+  };
+  F((t) => {
+    for (const [el, s] of LOOK) {
+      let prev = s.segs.length && s.segs[0].v0 != null ? s.segs[0].v0 : 1, v = prev;
+      for (const g of s.segs) {
+        if (t < g.t0) break;
+        const from = g.v0 != null ? g.v0 : prev;
+        const k = g.d > 0 ? Math.min(1, (t - g.t0) / g.d) : 1;
+        v = from + (g.v1 - from) * (k * k * (3 - 2 * k));
+        prev = g.v1;
+        if (k < 1) break;
+      }
+      if (v !== s.v) { s.v = v; el.style.opacity = v.toFixed(3); }
+    }
+    for (const [el, s] of BARS) {
+      // 带与文字同帧切换；宿主累计不透明度不到 BARGATE 时先不亮带。
+      let w = false, wa = 0, wb = 0;
+      for (const [a, b] of normWin(s.win)) if (t >= a && t < b) { w = true; wa = a; wb = b; break; }
+      const v = w && effOp(el) >= BARGATE ? 1 : 0;
+      const on = v > 0;
+      if (s.isRow) {
+        if (on !== s.on) { s.on = on; el._hlon = on; el.classList.toggle('hlon', on); }
+        const ovs = on ? '1' : '0';
+        if (s.bar.style.opacity !== ovs) s.bar.style.opacity = ovs;
+        if (on) softenCode(s.bar, t, wa, wb);
+      } else {
+        if (v !== s.v) {
+          s.v = v;
+          el.style.backgroundColor = on ? 'rgba(0,0,128,1)' : '';
+        }
+        if (on !== s.on) { s.on = on; el._hlon = on; el.classList.toggle('hlon', on); }
+        if (on) softenCode(el, t, wa, wb);
+      }
+    }
+  });
+
+  // 一行固定宽度的字：外层垫高亮条，内层 span 换字（换字不会把条冲掉）
+  const line = (parent, x, y, w, cls, fs) => {
+    const box = h('div', 'abs ' + cls, parent);
+    px(box, x, y, w, 44);
+    box.style.lineHeight = '44px';
+    if (fs) box.style.fontSize = fs + 'px';
+    const sp = h('span', '', box, '');
+    return { box, sp, at(t, html) { keyed(sp).at(t, { html }); } };
+  };
+
+  // 指针：此刻讲的是哪一处。位置与显隐都按 t 算：从上一个关键帧平滑滑入当前目标后稳稳停在当前目标上。
+  const mkPtr = (fill, d = 'M0,-15 L19,0 L0,15 Z') => {
+    const e = svg('path', { d, fill }, ov);
+    const kf = [], win = [];
+    F((t) => {
+      let x = 0, y = 0, i = -1;
+      for (let k = 0; k < kf.length; k++) if (kf[k][0] <= t) i = k;
+      if (i >= 0) {
+        x = kf[i][1]; y = kf[i][2];
+        if (i > 0) {
+          const pv = kf[i - 1];
+          const k = Math.min(1, (t - kf[i][0]) / 0.28), q = k * k * (3 - 2 * k);
+          x = pv[1] + (x - pv[1]) * q;
+          y = pv[2] + (y - pv[2]) * q;
+        }
+      }
+      let o = 0;
+      for (const [a, b] of normWin(win)) if (t >= a && t < b) o = 1;
+      e.setAttribute('transform', 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')');
+      e.style.opacity = o;
+    });
+    return { el: e, at(t, x, y) { kf.push([t, x, y]); kf.sort((a, b) => a[0] - b[0]); }, on(t0, t1) { win.push([t0, t1]); } };
+  };
+  const mkSrc = mkPtr('#000080'), mkList = mkPtr('#000000');
+  const mkReg = mkPtr('#000080', 'M-13,-16 L13,-16 L0,2 Z');
+  // 讲到哪里：这一处垫上深蓝底，指针挪过去，敲一声
+  const focus = (el, t0, t1, ptr, ax, ay) => {
+    hot(el, t0, t1);
+    if (ptr) { ptr.at(t0, ax, ay); ptr.on(t0, t1); }
+    sfx('tick', t0, { g: 0.22 });
+  };
+
+  // 带墨色标题栏的框 + 一句注解：出现与消失各算一次大变化
+  const card = (parent, x, y, w, hh, title, term) => {
+    const f = frame(parent, { x, y, w, h: hh, cls: '' });
+    h('div', 'head', f, title);
+    const bd = h('div', 'abs', f, '<span></span>');
+    px(bd, 24, 90, w - 48);
+    bd.style.whiteSpace = 'normal';
+    bd.style.font = '400 28px/1.4 "Inter", "Sans SC"';
+    bd.style.color = '#000000';
+    if (term) bd.dataset.gloss = term;
+    const sp = bd.firstChild;
+    return { f, bd, sp, at(t, html) { keyed(sp).at(t, { html }); } };
+  };
+
+  // ── 左：源码（三行）──
+  const srcLab = txt(world, LX, 160, '源码 ' + SRC.file, 'lab navy');
+  const prog = code(world, {
+    x: LX, y: PY, w: 560, kind: 'lua', size: 30, ln: false,
+    lines: [SRC.src[1], SRC.src[2], SRC.src[3]].map((t) => [null, t]),
+  });
+  const srcRows = prog.rows;
+
+  // 讲到哪里，哪一行源码才亮起淡紫选区 + 10px 深蓝左轨
+  const srcFocus = (i, t0, t1, keep) => {
+    look(srcRows[i], t0, 1, 0.25);
+    if (!keep) look(srcRows[i], t1, DIMT, 0.25);
+    hot(srcRows[i], t0, t1);
+    mkSrc.at(t0, 92, srcRowY(i));
+    mkSrc.on(t0, t1);
+    sfx('tick', t0, { g: 0.22 });
+  };
+
+  // ── 右：luac 列出的十条指令 ──
+  const listLab = txt(world, RX, 160, 'luac -l -p ' + SRC.file, 'lab ink');
+  const lst = code(world, {
+    x: RX, y: PY, w: 820, kind: 'c', size: 30, ln: true,
+    lines: LIST.map((c) => [c.pc, '[' + c.line + ']  ' + c.op.padEnd(10) + c.args + (c.cmt ? '  ; ' + c.cmt : '')]),
+  });
+  lst.el.style.lineHeight = LRH + 'px';
+  lst.el.style.padding = '12px 0';
+  const listRows = lst.rows;
+
+  // ═══ 一、三行程序（p1–p2）═══
+  wipe(prog.el, T('p1') - 0.142, { dir: 'l', d: 0.6 });
+  look(srcLab, T('p1') - 0.042, 1, 0.3, 0);
+  look(srcRows[0], T('p1') + 0.158, 1, 0.3, 0);
+  sfx('whoosh', T('p1') - 0.142, { g: 0.4 });
+  // a、b、c 分别是 1、2、3：三个值格一个一个亮起来
+  const vals = ['a = 1', 'b = 2', 'c = 3'].map((s, i) => {
+    const c = cell(world, { x: PX + i * 230, y: 700, w: 210, h: 70, text: s, cls: 'nav' });
+    add3d(c, 210, 70, 10, 'sheet');
+    look(c, (T('p1') + 1.158) + i * 1.2, 1, 0.3, 0);
+    return c;
+  });
+  F(() => {
+    for (const c of vals) {
+      const th = c._hlon ? 'navy' : 'sheet';
+      if (c._th3d !== th) { c._th3d = th; c._box3d.setTheme(th); }
+    }
+  });
+  focus(vals[0], T('p1') + 1.258, T('p1') + 2.358);
+  focus(vals[1], T('p1') + 2.458, T('p1') + 3.558);
+  focus(vals[2], T('p1') + 3.658, T('p1') + 4.958);
+  // 然后 a 等于 b 加 c 乘 2，d 等于 2 乘 3：后两行接着出来，同时点亮参与运算的 b、c 值格与最终的 a
+  look(srcRows[1], T('p2') + 0.058, 1, 0.3, 0);
+  focus(srcRows[1], T('p2') + 0.158, T('p2') + 1.858);
+  focus(vals[1], T('p2') + 0.35, T('p2') + 1.35);
+  focus(vals[2], T('p2') + 1.35, T('p2') + 2.15);
+  look(srcRows[2], T('p2') + 2.258, 1, 0.3, 0);
+  focus(srcRows[2], T('p2') + 2.358, T('p2') + 3.958);
+  focus(vals[0], T('p2') + 2.35, T('p2') + 3.65);
+  vals.forEach((c) => look(c, T('p3') - 0.469, 0, 0.3));
+
+  // ═══ 二、luac 的输出：十条指令（p3–p7）═══
+  hudFile(T('p3') - 0.2, 'luac.c');
+  wipe(lst.el, T('p3') - 0.369, { dir: 't', d: 0.5 });
+  look(listLab, T('p3') - 0.369, 1, 0.3, 0);
+  listRows.forEach((r, i) => look(r, (T('p3') + 0.131) + i * 0.13, 1, 0.25, 0));
+  sfx('tick', T('p3') + 0.131, { g: 0.5 });
+  srcRows.forEach((r) => look(r, T('p3') + 0.131, DIMT, 0.4));
+  // 一共 10 条：从第一条看到最后一条
+  focus(listRows[0], T('p3') + 0.831, T('p3') + 2.231, mkList, 950, listRowY(0));
+  focus(listRows[9], T('p3') + 2.431, T('p4') - 0.214, mkList, 950, listRowY(9));
+  // d 那一行只剩一条，直接把 6 装进 d
+  focus(listRows[8], T('p4') + 0.086, T('p4') + 1.486, mkList, 950, listRowY(8));
+  srcFocus(2, T('p4') + 1.686, T('p4') + 3.086);
+  const fold = line(world, PX, 700, 560, 'mono ink', 30);
+  look(fold.box, T('p4') + 1.686, 1, 0.3, 0);
+  fold.at(T('p4') + 1.686, 'd = 2 * 3');
+  focus(fold.box, T('p4') + 1.786, T('p5') + 0.381);
+  fold.at(T('p5') + 0.581, '2 * 3');
+  focus(fold.box, T('p5') + 0.681, T('p5') + 2.581);
+  fold.at(T('p5') + 0.781, '= 6');
+  // 「2 乘 3，在编译时就已经算完」：编译结果里写的是 6，源码里写的还是 2 * 3。
+  // 两处轮流点亮（都是整行高亮条），这一句上画面才不会停住。
+  focus(listRows[8], T('p5') - 0.18, T('p5') + 1.07, mkList, 950, listRowY(8));
+  srcFocus(2, T('p5') + 1.17, T('p5') + 2.37);
+  // a 那一行，乘法排在加法前面（避免 p6/p7 在 listRows[6] 上无缝合并导致长静止）
+  focus(listRows[4], T('p6') + 0.126, T('p6') + 1.45, mkList, 950, listRowY(4));
+  focus(listRows[5], T('p6') + 1.45, T('p6') + 2.15, mkList, 950, listRowY(5));
+  focus(listRows[6], T('p6') + 2.15, T('p7') - 0.35, mkList, 950, listRowY(6));
+  look(fold.box, T('p7') + 0.637, 0, 0.3);
+  // 加法的结果直接落进 a，中间没有多余的搬运
+  focus(listRows[6], T('p7') + 0.35, T('p7') + 1.85, mkList, 950, listRowY(6));
+  // 「加法的结果直接落进 a」：加法那一行亮着的同时，把赋值的源码那一行也点亮（整行高亮条）
+  srcFocus(1, T('p7') - 0.153, T('p7') + 2.15);
+  focus(listRows[7], T('p7') + 2.15, T('p7') + 3.15, mkList, 950, listRowY(7));
+  focus(listRows[6], T('p7') + 3.45, T('p7') + 4.55, mkList, 950, listRowY(6));
+
+  // ═══ 三、没有语法树（p8–p12）═══
+  // 指令还没写出来，右栏先退到后面
+  listRows.forEach((r) => look(r, T('p8') + 0.318, DIMT, 0.4));
+  // 标签清晰落在 lst（底 644）下方并左对齐流程框，上下均留 ≥26px 呼吸间距
+  const dgLab1 = txt(world, 880, 672, '别的编译器', 'lab ink');
+  const dgLab2 = txt(world, 880, 816, 'Lua', 'lab navy');
+  const dgBox = (x, y, label) => {
+    const f = frame(world, { x, y, w: 250, h: 74, cls: 'soft' });
+    const t = h('div', 'abs lab ink', f, '<span>' + label + '</span>');
+    px(t, 0, 22, 250);
+    t.style.textAlign = 'center';
+    t.style.lineHeight = '30px';
+    return { f, t };
+  };
+  const dgA = dgBox(880, 716, '记号'), dgB = dgBox(1160, 716, '语法树'), dgC = dgBox(1440, 716, '指令');
+  const dgD = dgBox(880, 860, '记号'), dgE = dgBox(1440, 860, '指令');
+  const dgW1 = wire(ov, [1130, 753], [1160, 753], { color: 'ink', w: 3 });
+  const dgW2 = wire(ov, [1410, 753], [1440, 753], { color: 'ink', w: 3 });
+  const dgW3 = wire(ov, [1130, 897], [1440, 897], { color: 'ink', w: 3 });
+  [dgLab1, dgLab2, dgA.f, dgA.t, dgB.f, dgB.t, dgC.f, dgC.t, dgD.f, dgD.t, dgE.f, dgE.t, dgW1, dgW2, dgW3]
+    .forEach((e) => look(e, 0, 0, 0.01, 0));
+  look(dgLab1, T('p8') + 0.218, 1, 0.3, 0);
+  look(dgA.f, T('p8') + 0.218, 1, 0.3, 0);
+  look(dgA.t, T('p8') + 0.218, 1, 0.3, 0);
+  focus(dgA.f, T('p8') + 0.918, T('p8') + 2.518);
+  look(dgB.f, T('p8') + 2.718, 1, 0.3, 0);
+  look(dgB.t, T('p8') + 2.718, 1, 0.3, 0);
+  focus(dgB.f, T('p9') + 0.073, T('p9') + 1.673);
+  look(dgC.f, T('p9') + 1.873, 1, 0.3, 0);
+  look(dgC.t, T('p9') + 1.873, 1, 0.3, 0);
+  focus(dgC.f, T('p9') + 2.273, T('p10') - 0.416);
+  // 许多编译器拿到记号，先建一棵完整的语法树
+  focus(dgA.f, T('p10') + 0.084, T('p10') + 1.284);
+  focus(dgB.f, T('p10') + 1.484, T('p10') + 2.684);
+  focus(dgC.f, T('p10') + 2.884, T('p11') + 0.531);
+  // Lua 的编译器读到哪里，指令就写到哪里：底下那一行没有语法树
+  look(dgLab2, T('p11') + 0.731, 1, 0.3, 0);
+  look(dgD.f, T('p11') + 0.931, 1, 0.3, 0);
+  look(dgD.t, T('p11') + 0.931, 1, 0.3, 0);
+  focus(dgD.f, T('p11') + 1.131, T('p12') + 0.236);
+  look(dgE.f, T('p12') + 0.436, 1, 0.3, 0);
+  look(dgE.t, T('p12') + 0.436, 1, 0.3, 0);
+  focus(dgE.f, T('p12') + 0.436, T('p12') + 1.636);
+  focus(dgD.f, T('p12') + 1.836, T('p12') + 3.036);
+  focus(dgE.f, T('p12') + 3.236, T('p13') - 0.52);
+  [dgLab1, dgLab2, dgA.f, dgA.t, dgB.f, dgB.t, dgC.f, dgC.t, dgD.f, dgD.t, dgE.f, dgE.t, dgW1, dgW2, dgW3]
+    .forEach((e) => look(e, T('p13') - 0.32, 0, 0.4));
+
+  // ═══ 四、递归下降（p13–p22）═══
+  hudFile(T('p13'), 'lparser.c');
+  const CHW = 240, PITCH = 270;                   // 调用链：格宽 240、格距 270，末格右缘 1790（不整体左移，左移会压到「递归下降」卡片）
+  const chain = [0, 1, 2, 3].map((i) => {
+    const x = 740 + i * PITCH, y = 700;
+    const f = frame(world, { x, y, w: CHW, h: 76, cls: 'soft' });
+    const t = h('div', 'abs lab ink', f, '<span></span>');
+    px(t, 0, 22, CHW);
+    t.style.textAlign = 'center';
+    t.style.lineHeight = '32px';
+    look(f, 0, 0, 0.01, 0);
+    look(t, 0, 0, 0.01, 0);
+    return { f, t, x, y, sp: t.firstChild };
+  });
+  const chW = [0, 1, 2].map((i) => wire(ov, [chain[i].x + CHW, 738], [chain[i + 1].x, 738], { color: 'red', w: 3 }));
+  const chBack = wire(ov, [chain[3].x + CHW / 2, 790], [chain[2].x + CHW / 2, 790], { color: 'red', w: 3, bend: -60 });
+  [chW, chBack].flat().forEach((e) => look(e, 0, 0, 0.01, 0));
+  const gDesc = card(world, 120, 470, 580, 196, '递归下降', '递归下降');
+  look(gDesc.f, 0, 0, 0.01, 0);
+  gDesc.at(0, '用函数逐层分析嵌套的语法结构');
+  // 语法本身一层套着一层
+  look(chain[0].f, T('p13') + 0.48, 1, 0.3, 0);
+  look(chain[0].t, T('p13') + 0.48, 1, 0.3, 0);
+  keyed(chain[0].sp).at(T('p13') + 0.48, { html: '语句' });
+  focus(chain[0].f, T('p13') + 0.48, T('p13') + 1.88);
+  look(chain[1].f, T('p13') + 2.28, 1, 0.3, 0);
+  look(chain[1].t, T('p13') + 2.28, 1, 0.3, 0);
+  keyed(chain[1].sp).at(T('p13') + 2.28, { html: '表达式' });
+  focus(chain[1].f, T('p13') + 2.28, T('p14') + 1.377);
+  look(chain[2].f, T('p14') + 1.577, 1, 0.3, 0);
+  look(chain[2].t, T('p14') + 1.577, 1, 0.3, 0);
+  keyed(chain[2].sp).at(T('p14') + 1.577, { html: '更小的表达式' });
+  focus(chain[2].f, T('p14') + 1.577, T('p14') + 3.377);
+  // 差不多为每一种语法结构，都写了一个函数
+  look(chain[3].f, T('p15') - 0.365, 1, 0.3, 0);
+  look(chain[3].t, T('p15') - 0.365, 1, 0.3, 0);
+  keyed(chain[3].sp).at(T('p15') - 0.365, { html: 'subexpr()' });
+  focus(chain[3].f, T('p15') - 0.365, T('p15') + 1.435);
+  keyed(chain[0].sp).at(T('p15') - 0.365, { html: 'statement()' });
+  keyed(chain[1].sp).at(T('p15') - 0.365, { html: 'expr()' });
+  keyed(chain[2].sp).at(T('p15') - 0.365, { html: 'subexpr()' });
+  focus(chain[0].f, T('p15') + 1.635, T('p15') + 3.035);
+  // 这些函数就怎样互相调用
+  look(chW[0], T('p16') + 0.177, 1, 0.4, 0);
+  focus(chain[1].f, T('p16') + 0.177, T('p16') + 1.277);
+  look(chW[1], T('p16') + 1.377, 1, 0.4, 0);
+  focus(chain[2].f, T('p16') + 1.477, T('p16') + 2.677);
+  look(chW[2], T('p16') + 2.577, 1, 0.4, 0);
+  focus(chain[3].f, T('p16') + 2.877, T('p17') - 0.042);
+  // 读一条赋值语句，先进入处理语句的函数
+  focus(chain[0].f, T('p17') + 0.058, T('p17') + 1.558);
+  srcFocus(1, T('p17') + 1.758, T('p17') + 3.158);
+  // 「它再调用 expr，去读等号右边」：等号右边就在源码的这一行里 —— 把它整行点亮
+  srcFocus(1, T('p18') + 1.76, T('p18') + 2.56);
+  // 它再调用 expr，去读等号右边
+  focus(chain[1].f, T('p18') + 0.079, T('p18') + 1.579);
+  // 这样顺着语法一层层调用下去，叫递归下降
+  look(gDesc.f, T('p19') + 0.161, 1, 0.3, 0);
+  focus(chain[2].f, T('p19') + 0.261, T('p19') + 1.661);
+  look(chBack, T('p19') + 1.861, 1, 0.5, 0);
+  focus(chain[3].f, T('p19') + 1.861, T('p19') + 3.061);
+  focus(chain[0].f, T('p19') + 3.261, T('p20') - 0.563);
+  // 每认出一部分，就当场写下对应的指令：十行一条条亮起来
+  chain.forEach((c) => { look(c.f, T('p20') - 0.363, 0, 0.4); look(c.t, T('p20') - 0.363, 0, 0.4); });
+  chW.forEach((e) => look(e, T('p20') - 0.363, 0, 0.4));
+  look(chBack, T('p20') - 0.363, 0, 0.4);
+  look(gDesc.f, T('p20') - 0.363, 0, 0.4);
+  listRows.forEach((r, i) => {
+    look(r, (T('p20') + 0.137) + i * 0.8, 1, 0.3);
+    focus(r, (T('p20') + 0.137) + i * 0.8, T('p22') + 2.314, mkList, 950, listRowY(i));
+  });
+  // 指令也就全部写好了
+  listRows.forEach((r) => look(r, T('p22') + 2.414, DIMT, 0.4));
+  // 「源码读完一遍，指令也就全部写好了」：把三行源码从上一行读到最后一行
+  srcFocus(0, T('p22') + 2.6, T('p22') + 3.15);
+  srcFocus(1, T('p22') + 3.3, T('p22') + 3.85);
+  srcFocus(2, T('p22') + 4.0, T('p22') + 4.55);
+
+  // ═══ 五、函数原型（p23–p29）═══
+  hudFile(T('p24'), 'lobject.h');
+  const protoL1 = line(world, LX, 674, 1160, 'mono ink', 28);
+  protoL1.at(0, 'main &lt;chapters/c06_compile.lua:0,0&gt; (10 instructions at &lt;address&gt;)');
+  const protoL2 = line(world, LX, 724, 1160, 'mono ink', 28);
+  protoL2.at(0, '0+ params, 4 slots, 1 upvalue, 4 locals, 1 constant, 0 functions');
+  const protoCode = code(world, {
+    x: LX, y: 780, w: 1160, kind: 'c', size: 28, ln: false,
+    lines: [
+      [null, '  TValue *k;  /* constants used by the function */'],
+      [null, '  Instruction *code;  /* opcodes */'],
+      [null, '  struct Proto **p;  /* functions defined inside the function */'],
+    ],
+  });
+  const gProto = card(world, 1318, 724, 482, 208, '函数原型', '函数原型');
+  look(protoL1.box, 0, 0, 0.01, 0);
+  look(protoL2.box, 0, 0, 0.01, 0);
+  look(protoCode.el, 0, 0, 0.01, 0);
+  protoCode.rows.forEach((r) => look(r, 0, 0, 0.01, 0));
+  look(gProto.f, 0, 0, 0.01, 0);
+  // 指令按函数存放
+  look(protoL1.box, T('p23') + 0.104, 1, 0.3, 0);
+  focus(protoL1.box, T('p23') + 0.204, T('p23') + 1.404);
+  // 源码里的每一个函数，编译后成为一个函数原型
+  look(protoL2.box, T('p24') + 0.054, 1, 0.3, 0);
+  focus(protoL2.box, T('p24') + 0.154, T('p24') + 1.354);
+  look(gProto.f, T('p24') + 0.454, 1, 0.3, 0);
+  gProto.at(T('p24') + 0.454, '编译期写下的函数说明书：指令、常量与上值；类型名 Proto');
+  look(protoCode.el, T('p24') + 1.654, 1, 0.3, 0);
+  protoCode.rows.forEach((r, i) => look(r, (T('p24') + 1.654) + i * 0.12, 1, 0.25, 0));
+  focus(protoCode.rows[0], T('p24') + 1.754, T('p24') + 2.954);
+  focus(protoCode.rows[1], T('p24') + 3.154, T('p25') + 0.738);
+  focus(protoCode.rows[2], T('p25') - 0.062, T('p25') + 1.138);
+  // 里面有它的指令、它的常量
+  focus(protoCode.rows[0], T('p26') + 0, T('p26') + 1);
+  focus(protoCode.rows[1], T('p26') + 1.2, T('p27') - 0.043);
+  // 还有嵌在它里面的那些函数的原型
+  focus(protoCode.rows[2], T('p27') + 0.057, T('p27') + 1.257);
+  // 「还有嵌在它里面的那些函数的原型」：函数原型这一块牌子亮起来
+  focus(gProto.f, T('p27') + 1.45, T('p27') + 2.25);
+  // 整个文件也当作一个函数来编译，叫主函数
+  focus(protoL1.box, T('p28') + 0.088, T('p28') + 1.488);
+  focus(gProto.bd, T('p28') + 1.688, T('p28') + 2.988);
+  // 这三行没有定义别的函数，只有这一个主函数
+  focus(protoL2.box, T('p29') + 0.127, T('p29') + 1.527);
+  focus(protoCode.rows[0], T('p29') + 1.727, T('p29') + 2.927);
+  [protoL1.box, protoL2.box, protoCode.el, gProto.f].forEach((e) => look(e, T('p29') + 3.327, 0, 0.4));
+  protoCode.rows.forEach((r) => look(r, T('p29') + 3.327, 0, 0.4));
+
+  // ═══ 六、寄存器（p30–p43）═══
+  const RGX = 140, RGY = 790, CW = 122, CH = 112, GAP = 12;
+  const regPtrX = (i) => RGX + i * (CW + GAP) + CW / 2;
+  const regPtrY = RGY - 10;                           // 居中倒三角指针：底尖在 RGY-8，顶边在 RGY-26，与上方标签隔开
+  const regLab = line(world, RGX, 720, 524, 'lab navy', 28);
+  regLab.at(0, '解释器自己管理的栈');
+  const regs = slots(world, { x: RGX, y: RGY, n: 4, w: CW, h: CH, gap: GAP, from: 0, cls: 'empty', idx: false });
+  regs.cells.forEach((c) => {
+    add3d(c, CW, CH, 10, 'soft');
+    look(c, 0, 0, 0.01, 0);
+  });
+  // LOADI 填入后，寄存器格由空灰切为清晰的 Lua 深蓝边框与斜二测冷白体块（按 t 决定，正放倒放一致）
+  const regFillT = [T('p40') + 0.117, T('p40') + 1.317, T('p40') + 2.517, T('p80') + 0.082];
+  F((t) => {
+    for (let i = 0; i < 4; i++) {
+      const c = regs.cells[i];
+      const filled = t >= regFillT[i];
+      const isHl = c.classList.contains('hlon');
+      const nextCls = 'abs cell ' + (filled ? 'nav' : 'empty') + (isHl ? ' hlon' : '');
+      if (c.className !== nextCls) c.className = nextCls;
+      const th = isHl ? 'navy' : (filled ? 'sheet' : 'soft');
+      if (c._th3d !== th) { c._th3d = th; c._box3d.setTheme(th); }
+    }
+  });
+  const regIdxs = [0, 1, 2, 3].map((i) => {
+    const e = txt(world, RGX + i * (CW + GAP), RGY + CH + 12, String(i), 'slotno mono');
+    e.style.width = CW + 'px';
+    e.style.textAlign = 'center';
+    e.style.fontSize = '30px';
+    look(e, 0, 0, 0.01, 0);
+    return e;
+  });
+  const cStackLab = line(world, 710, 674, 280, 'lab ink', 28);
+  cStackLab.at(0, 'C 的调用栈');
+  const cStack = [0, 1, 2].map((i) => {
+    const c = cell(world, { x: 710, y: 728 + i * 58, w: 220, h: 50, text: '', cls: 'c' });
+    add3d(c, 220, 50, 8, 'white');
+    look(c, 0, 0, 0.01, 0);
+    return c;
+  });
+  F(() => {
+    for (const c of cStack) {
+      const th = c._hlon ? 'navy' : 'white';
+      if (c._th3d !== th) { c._th3d = th; c._box3d.setTheme(th); }
+    }
+  });
+  const segBar = wire(ov, [RGX, RGY + CH + 4], [RGX + 4 * CW + 3 * GAP, RGY + CH + 4], { color: 'navy', w: 4, arrow: false });
+  look(regLab.box, 0, 0, 0.01, 0);
+  look(cStackLab.box, 0, 0, 0.01, 0);
+  look(segBar, 0, 0, 0.01, 0);
+  const note2 = line(world, 710, 858, 1000, 'mono ink', 30);
+  look(note2.box, 0, 0, 0.01, 0);
+  // 写指令之前，还有一件事要定：局部变量和算到一半的结果放在哪里
+  look(regLab.box, T('p30') + 0.142, 1, 0.3, 0);
+  regs.cells.forEach((c, i) => look(c, (T('p30') + 0.942) + i * 0.16, 1, 0.3, 0));
+  focus(regs.cells[0], T('p30') + 1.042, T('p30') + 1.942, mkReg, regPtrX(0), regPtrY);
+  focus(regs.cells[1], T('p30') + 2.042, T('p31') + 0.365, mkReg, regPtrX(1), regPtrY);
+  focus(regs.cells[2], T('p31') + 0.465, T('p31') + 1.365, mkReg, regPtrX(2), regPtrY);
+  focus(regs.cells[3], T('p31') + 1.465, T('p31') + 2.365, mkReg, regPtrX(3), regPtrY);
+  // Lua 把它们放在解释器自己管理的一块栈上
+  regLab.at(T('p32') + 0.023, 'Lua 解释器自己管理的一块栈');
+  focus(regs.cells[2], T('p32') + 0.223, T('p32') + 1.423, mkReg, regPtrX(2), regPtrY);
+  focus(regs.cells[3], T('p32') + 1.623, T('p32') + 2.923, mkReg, regPtrX(3), regPtrY);
+  // 它和 C 程序的调用栈，是两回事
+  look(cStackLab.box, T('p33') + 0.178, 1, 0.3, 0);
+  cStack.forEach((c, i) => look(c, (T('p33') + 0.178) + i * 0.3, 1, 0.3, 0));
+  focus(cStack[0], T('p33') + 0.378, T('p33') + 1.678);
+  focus(cStack[1], T('p33') + 1.878, T('p34') - 0.277);
+  // 每调用一次函数，就在这块栈上分到连着的一段格子
+  look(segBar, T('p34') + 0.023, 1, 0.4, 0);
+  focus(regs.cells[0], T('p34') + 0.123, T('p34') + 1.023, mkReg, regPtrX(0), regPtrY);
+  focus(regs.cells[1], T('p34') + 1.123, T('p34') + 2.023, mkReg, regPtrX(1), regPtrY);
+  focus(regs.cells[2], T('p34') + 2.123, T('p34') + 3.023, mkReg, regPtrX(2), regPtrY);
+  focus(regs.cells[3], T('p34') + 3.123, T('p34') + 4.023, mkReg, regPtrX(3), regPtrY);
+  // 每个值放在第几格，编译时就要定好
+  regIdxs.forEach((e) => look(e, T('p35') + 0.028, 1, 0.3, 0));
+  focus(regs.cells[0], T('p35') + 0.128, T('p35') + 1.528, mkReg, regPtrX(0), regPtrY);
+  // Lua 把这些格子叫作寄存器
+  const gReg = card(world, 140, 474, 520, 200, '寄存器', '寄存器');
+  look(gReg.f, 0, 0, 0.01, 0);
+  gReg.at(0, 'Lua 栈上有编号的值格，和 CPU 寄存器无关');
+  look(gReg.f, T('p35') + 2.228, 1, 0.3, 0);
+  focus(regs.cells[1], T('p36') + 0.065, T('p36') + 1.265, mkReg, regPtrX(1), regPtrY);
+  // 它们只是栈上的编号，和 CPU 里的寄存器无关
+  look(cStackLab.box, T('p37') + 0.125, 0, 0.4);
+  cStack.forEach((c) => look(c, T('p37') + 0.125, 0, 0.4));
+  focus(regs.cells[1], T('p37') + 0.225, T('p37') + 1.425);
+  focus(regs.cells[2], T('p37') + 1.625, T('p37') + 2.825);
+  focus(regs.cells[3], T('p37') + 3.025, T('p38') - 0.628);
+  look(gReg.f, T('p37') + 2.525, 0, 0.4);
+  // 局部变量按出场的顺序占格子
+  srcFocus(0, T('p38') + 0.072, T('p38') + 1.472);
+  focus(regs.cells[0], T('p38') + 1.672, T('p38') + 2.872, mkReg, regPtrX(0), regPtrY);
+  // 「局部变量按出场的顺序占格子」：a、b、c 就是源码里这一行 —— 把它再点亮一次
+  srcFocus(0, T('p38') + 2.17, T('p38') + 2.87);
+  // a、b、c 是 0、1、2 号
+  focus(regs.cells[0], T('p39') + 0.112, T('p39') + 1.112, mkReg, regPtrX(0), regPtrY);
+  focus(regs.cells[1], T('p39') + 1.312, T('p39') + 2.312, mkReg, regPtrX(1), regPtrY);
+  focus(regs.cells[2], T('p39') + 2.512, T('p39') + 3.512, mkReg, regPtrX(2), regPtrY);
+  // 「a、b、c 是 0、1、2 号」：三条 LOADI 就是把它们放进 0、1、2 号 —— 一条一条点亮
+  // 那三行这时是压暗态（0.71），先把它们提亮，条才点得起来
+  [1, 2, 3].forEach((i) => look(listRows[i], T('p39') + 0.0, 1, 0.2));
+  focus(listRows[1], T('p39') + 0.23, T('p39') + 0.93, mkList, 950, listRowY(1));
+  focus(listRows[2], T('p39') + 1.13, T('p39') + 1.83, mkList, 950, listRowY(2));
+  focus(listRows[3], T('p39') + 2.03, T('p39') + 3.23, mkList, 950, listRowY(3));
+  // 三条 LOADI，把 1、2、3 依次放进去
+  look(listRows[1], T('p40') + 0.017, 1, 0.3);
+  focus(listRows[1], T('p40') + 0.117, T('p40') + 1.217, mkList, 950, listRowY(1));
+  look(listRows[2], T('p40') + 1.217, 1, 0.3);
+  focus(listRows[2], T('p40') + 1.317, T('p40') + 2.417, mkList, 950, listRowY(2));
+  look(listRows[3], T('p40') + 2.417, 1, 0.3);
+  focus(listRows[3], T('p40') + 2.517, T('p40') + 3.617, mkList, 950, listRowY(3));
+  [1, 2, 3].forEach((i) => look(listRows[i], T('p40') + 4.217, DIMT, 0.3));
+  keyed(regs.cells[0].querySelector('.v')).at(T('p40') + 0.117, { html: '1' });
+  keyed(regs.cells[1].querySelector('.v')).at(T('p40') + 1.317, { html: '2' });
+  keyed(regs.cells[2].querySelector('.v')).at(T('p40') + 2.517, { html: '3' });
+  keyed(regs.cells[3].querySelector('.v')).at(T('p80') + 0.082, { html: '6' });
+  // 编译器替这个函数记着进度
+  look(note2.box, T('p41') - 0.504, 1, 0.3, 0);
+  note2.at(T('p41') - 0.504, '已写指令 4 条');
+  focus(note2.box, T('p41') - 0.404, T('p41') + 0.996);
+  // 写了几条指令、用了哪些常量
+  note2.at(T('p42') + 0.019, '已写指令 4 条 · 常量 0 个');
+  focus(note2.box, T('p42') + 0.119, T('p42') + 1.0);
+  // 「写了几条指令、用了哪些常量」：这条账本要亮够久，画面才停不下来
+  // 两段之间隔 0.75 秒：小于 0.6 秒会被并成一段连续亮，就少了一个变化点
+  focus(note2.box, T('p42') + 1.75, T('p42') + 2.6);
+  // 下一个空着的寄存器是几号，此刻是 3 号
+  focus(regs.cells[3], T('p43') + 0.074, T('p43') + 1.374, mkReg, regPtrX(3), regPtrY);
+  note2.at(T('p43') + 0.174, '指令 4 条 · 空位 3 号');
+  focus(note2.box, T('p43') + 0.274, T('p43') + 1.774);
+  // 「下一个空着的寄存器是几号，此刻是 3 号」：0、1、2 已经被占，把这三个满格一起亮出来
+  // 指针不挪（旁白指的是 3 号），只把三个满格换成实心深蓝
+  hot(regs.cells[0], T('p43') + 2.11, T('p43') + 2.91);
+  hot(regs.cells[1], T('p43') + 2.11, T('p43') + 2.91);
+  hot(regs.cells[2], T('p43') + 2.11, T('p43') + 2.91);
+  // 账本再亮一段（与上一段隔 0.73 秒），然后才淡出
+  focus(note2.box, T('p43') + 2.5, T('p43') + 3.1);
+  look(note2.box, T('p43') + 3.2, 0, 0.4);
+
+  // ═══ 七、一个记号一个记号地走（p44–p86）═══
+  // 记号格收高到 104（底 492），与源码块（底 361）隔 27px，与下方 expdesc 卡片（顶 518）隔 26px
+  const TOKX = 210, TOKY = 388, TOKD = 108, TCW = 102, TCH = 104;
+  const tokLab = txt(world, LX, TOKY + 34, '记号', 'lab navy');
+  const tokEls = ['a', '=', 'b', '+', 'c', '*', '2'].map((t, i) => {
+    const e = cell(world, { x: TOKX + i * TOKD, y: TOKY, w: TCW, h: TCH, text: t });
+    e.style.fontSize = '42px';
+    look(e, 0, 0, 0.01, 0);
+    return e;
+  });
+  // 只点亮正在读的那一个记号。
+  // 只动高亮条，不压淡文字：这条字幕按词对齐，相邻两次调用只隔 0.22 秒（p46 念「a 等于 b 加 c 乘 2」），
+  // 早先每次调用都把所有记号的文字重设一遍，同一个记号的文字就在 0.2 秒里升到 1 又被压回去，平台期为零 ——
+  // 实测（probe.js 逐帧）0.71→0.95→1→0.94→0.80→0.71，画面上是一下脉冲。
+  // 条是阶跃、窗口经 normWin 规范化（≥0.45 秒），相邻记号的窗口首尾相叠，扫过去是一道连贯的带子。
+  const tokFocus = (i, t0, t1) => {
+    hot(tokEls[i], t0, t1);
+  };
+  // 原型、栈和寄存器都备齐了
+  // 从寄存器分配回到赋值表达式。完整的反汇编会提前给出两个目的寄存器，
+  // 暂时把右栏让给变量和结果的位置，最后再把填好的指令放回原来的行（P13、P48、Q03）。
+  hudFile(T('p41'), 'lparser.h');
+  hudFile(T('p57'), 'lparser.c');
+  hudFile(T('p62'), 'lcode.c');
+  for (const e of [lst.el, listLab]) {
+    look(e, T('p45') - 0.44, 0, 0.4);
+    look(e, T('p75') - 0.36, 1, 0.36);
+  }
+  const positions = h('div', 'abs', world);
+  px(positions, RX + 12, 164, 798, 482);
+  fadeIn(positions, T('p45'), { d: 0.35 });
+  fadeOut(positions, T('p75') - 0.77, { d: 0.38 });
+  txt(positions, 0, 0, '第 2 行 · 变量与寄存器', 'lab navy');
+  rule(positions, 0, 52, 792, { color: 'gray', h: 2 });
+  const locations = ['a', 'b', 'c'].map((name, i) => {
+    const e = slab3d(positions, { x: 4 + 270 * i, y: 94, w: 235, h: 100, theme: 'sheet', size: 38, text: name + '  ' + i + ' 号' });
+    const start = [T('p47'), T('p54'), T('p56') + 1.64][i];
+    const finish = [T('p53'), T('p56'), T('p62')][i];
+    let prior;
+    F((t) => {
+      const theme = t >= start && t < finish ? 'navy' : i === 0 && t >= T('p53') ? 'lav' : 'sheet';
+      if (theme !== prior) { e.setTheme(theme); prior = theme; }
+    });
+    return e;
+  });
+  const hint = txt(positions, 4, 238, '读还是写？', 't-body navy');
+  css(hint, { width: '235px', textAlign: 'center' });
+  fadeIn(hint, T('p48') + 0.25, { d: 0.35 });
+  fadeOut(hint, T('p53') - 0.4, { d: 0.35 });
+  const target = txt(positions, 4, 235, '赋值目标', 't-note navy');
+  target.style.width = locations[0].el.style.width;
+  target.style.textAlign = 'center';
+  fadeIn(target, T('p53') + 0.5, { d: 0.3 });
+  const priority = txt(positions, 269, 235, '加法 10　&lt;　乘法 11', 't-note navy');
+  fadeIn(priority, T('p57') + 1.3, { d: 0.35 });
+  fadeOut(priority, T('p61'), { d: 0.35 });
+  const result = (y, expr, dest, start, assigned) => {
+    const group = h('div', 'abs', positions); px(group, 6, y, 780, 84);
+    const lhs = txt(group, 0, 12, expr, 'mono navy');
+    css(lhs, { fontSize: '42px', lineHeight: '60px' });
+    const arrow = txt(group, 388, 10, '→', 't-body navy');
+    arrow.style.fontSize = '44px';
+    const slot = cell(group, { x: 522, y: 0, w: 246, h: 84, text: '位置待定' });
+    slot.style.borderStyle = 'dashed';
+    fadeIn(group, start, { d: 0.35 });
+    const value = slot.querySelector('.v');
+    keyed(value).at(assigned, { html: dest });
+    fromTo(value, assigned - 0.18, { opacity: 1 }, { opacity: 0, duration: 0.18 });
+    to(value, assigned, { opacity: 1, duration: 0.24 });
+    F((t) => {
+      slot.style.borderStyle = t < assigned ? 'dashed' : 'solid';
+      slot.style.background = t < assigned ? PAGE : HL;
+    });
+  };
+  result(295, 'c × 2', '3 号', T('p62') + 0.88, T('p70') - 0.034);
+  result(397, 'b + (c × 2)', '0 号 · a', T('p71') + 0.66, T('p74') + 0.044);
+  focus(regs.cells[0], T('p44') - 0.582, T('p44') + 0.418, mkReg, regPtrX(0), regPtrY);
+  focus(regs.cells[1], T('p44') + 0.518, T('p44') + 1.518, mkReg, regPtrX(1), regPtrY);
+  focus(regs.cells[2], T('p44') + 1.618, T('p44') + 2.618, mkReg, regPtrX(2), regPtrY);
+  look(srcRows[1], T('p44') - 0.082, 1, 0.3);
+  // a 那一行，可以一个记号一个记号地走了
+  look(tokLab, T('p45') + 0.233, 1, 0.3, 0);
+  tokEls.forEach((e, i) => look(e, (T('p45') + 0.233) + i * 0.06, 1, 0.3, 0));
+  for (let i = 0; i < 7; i++) tokFocus(i, (T('p45') + 0.333) + i * 0.4, (T('p45') + 0.713) + i * 0.4);
+  // a 等于 b 加 c 乘 2：再一个记号一个记号地念一遍
+  [['a', 0], ['等于', 1], ['b', 2], ['加', 3], ['c', 4], ['乘', 5], ['2', 6]].forEach(([w, i]) => {
+    tokFocus(i, T('p46', w), T('p46', w) + 0.5);
+  });
+  // 读到 a，在当前函数里找到这个局部变量，住在 0 号
+  tokFocus(0, T('p47') + 0.141, T('p47') + 1.341);
+  focus(regs.cells[0], T('p47') + 1.541, T('p47') + 2.741, mkReg, regPtrX(0), regPtrY);
+  hot(srcRows[1], T('p47') + 2.941, T('p47') + 3.941);
+  // 这时还不知道 a 要被读还是被写：expdesc 的结构摊开
+  const expCode = code(world, {
+    x: PX, y: 750, w: 1100, kind: 'c', size: 30, ln: false,
+    lines: [
+      [null, '      struct {  /* for local variables */'],
+      [null, '        lu_byte ridx;  /* register holding the variable */'],
+      [null, "        short vidx;  /* index in 'actvar.arr' */"],
+    ],
+  });
+  const gExp = card(world, 140, 518, 520, 188, 'expdesc', 'expdesc');
+  look(expCode.el, 0, 0, 0.01, 0);
+  expCode.rows.forEach((r) => look(r, 0, 0, 0.01, 0));
+  look(gExp.f, 0, 0, 0.01, 0);
+  gExp.at(0, '编译器描述一个表达式此刻在哪、算完了没有的结构');
+  const ledger = line(world, PX, 692, 1080, 'mono ink sheet', 28);
+  css(ledger.box, { border: '2px solid var(--navy)', padding: '0 16px', boxSizing: 'border-box', lineHeight: '40px' });
+  look(ledger.box, 0, 0, 0.01, 0);
+  look(expCode.el, T('p48') + 0.068, 1, 0.3, 0);
+  expCode.rows.forEach((r, i) => look(r, (T('p48') + 0.068) + i * 0.25, 1, 0.25, 0));
+  focus(expCode.rows[0], T('p48') + 0.168, T('p48') + 1.268);
+  focus(expCode.rows[1], T('p48') + 1.468, T('p48') + 2.568);
+  focus(expCode.rows[2], T('p48') + 2.768, T('p49') + 0.586);
+  // 所以先不写指令
+  look(ledger.box, T('p49') + 0.186, 1, 0.3, 0);
+  ledger.at(T('p49') + 0.186, 'expdesc  a : 指令还没落地');
+  focus(ledger.box, T('p49') + 0.286, T('p49') + 1.386);
+  // 只在一个 expdesc 结构里记下，它是 0 号里的局部变量
+  look(gExp.f, T('p50') + 0.073, 1, 0.3, 0);
+  focus(regs.cells[0], T('p50') + 0.173, T('p50') + 1.473, mkReg, regPtrX(0), regPtrY);
+  focus(expCode.rows[1], T('p50') + 1.673, T('p50') + 3.073);
+  ledger.at(T('p50') + 3.273, 'expdesc  a     k = VLOCAL     ridx = 0');
+  focus(ledger.box, T('p50') + 3.373, T('p50') + 4.973);
+  // expdesc 记着一个表达式此刻在哪、算完了没有
+  focus(expCode.rows[0], T('p51') + 0.118, T('p51') + 1.518);
+  focus(expCode.rows[2], T('p51') + 1.718, T('p51') + 3.118);
+  focus(ledger.box, T('p51') + 3.318, T('p51') + 4.2);
+  // 「记着一个表达式此刻在哪」：此刻在哪就是 ridx —— 把 ridx 那一行整行点亮
+  focus(expCode.rows[1], T('p51') + 3.55, T('p51') + 4.25);
+  // 等用途明白了，再决定写什么指令、写到哪一格
+  ledger.at(T('p52') - 0.037, 'expdesc  a : 用途未定 → 写什么指令、写到哪一格都待定');
+  focus(ledger.box, T('p52') + 0.45, T('p52') + 1.463);
+  focus(expCode.rows[2], T('p52') + 1.663, T('p52') + 3.063);
+  look(gExp.f, T('p52') + 3.263, 0, 0.4);
+  look(expCode.el, T('p52') + 3.263, 0, 0.4);
+  expCode.rows.forEach((r) => look(r, T('p52') + 3.263, 0, 0.4));
+  // 读到等号，a 是赋值的目标，先放在一旁
+  tokFocus(1, T('p53') + 0.081, T('p53') + 1.381);
+  ledger.at(T('p53') + 1.481, 'expdesc  = : 目标 a（0 号），先放在一旁');
+  focus(ledger.box, T('p53') + 1.581, T('p53') + 2.881);
+  focus(regs.cells[0], T('p53') + 3.081, T('p53') + 3.581, mkReg, regPtrX(0), regPtrY);
+  // 右边先是 b，在 1 号，同样记成 expdesc
+  tokFocus(2, T('p54') + 0.116, T('p54') + 1.516);
+  ledger.at(T('p54') + 1.616, 'expdesc  b : VLOCAL  ridx=1');
+  focus(ledger.box, T('p54') + 1.716, T('p54') + 3.016);
+  focus(regs.cells[1], T('p54') + 3.216, T('p54') + 3.716, mkReg, regPtrX(1), regPtrY);
+  // 「右边先是 b，在 1 号」：等号右边就在源码这一行里 —— 把它整行点亮
+  focus(srcRows[1], T('p54') + 3.45, T('p54') + 4.15, mkSrc, 92, srcRowY(1));
+  // 它本来就在寄存器里，用不着任何指令
+  focus(regs.cells[1], T('p55') + 0.103, T('p55') + 1.503, mkReg, regPtrX(1), regPtrY);
+  ledger.at(T('p55') + 1.603, 'b · VLOCAL · 1 号寄存器');
+  focus(ledger.box, T('p55') + 1.703, T('p55') + 3.403);
+  // 记号走到哪儿，账本就跟到哪儿：各段留足 >=0.7s 呼吸间隙，避免 normWin 合并成连续长条
+  ledger.at(T('p56') + 0.193, 'b  +  …');
+  focus(ledger.box, T('p56') + 0.243, T('p56') + 1.35);
+  ledger.at(T('p56') + 1.98, 'b  +  c  …');
+  focus(ledger.box, T('p56') + 2.05, T('p56') + 3.05);
+  ledger.at(T('p56') + 3.68, 'b  +  c  *  …');
+  focus(ledger.box, T('p56') + 3.75, T('p56') + 4.75);
+  ledger.at(T('p57') + 0.224, 'expdesc  b + c * … : 查 lparser.c 的优先级表');
+  focus(ledger.box, T('p57') + 0.274, T('p57') + 1.05);
+  // 接着是加号，加号后面是 c，c 后面是乘号
+  tokFocus(3, T('p56') + 0.143, T('p56') + 1.443);
+  tokFocus(4, T('p56') + 1.643, T('p56') + 2.943);
+  tokFocus(5, T('p56') + 3.143, T('p56') + 4.443);
+  focus(srcRows[1], T('p56') + 4.443, T('p57') + 0.074, mkSrc, 92, srcRowY(1));
+  // lparser.c 里有一张优先级表，加法 10，乘法 11
+  const prioCode = code(world, {
+    x: PX, y: 750, w: 960, kind: 'c', size: 30, ln: false,
+    lines: [
+      [null, "   {10, 10}, {10, 10},           /* '+' '-' */"],
+      [null, "   {11, 11}, {11, 11},           /* '*' '%' */"],
+    ],
+  });
+  look(prioCode.el, 0, 0, 0.01, 0);
+  prioCode.rows.forEach((r) => look(r, 0, 0, 0.01, 0));
+  look(prioCode.el, T('p57') + 0.174, 1, 0.3, 0);
+  prioCode.rows.forEach((r, i) => look(r, (T('p57') + 0.174) + i * 0.2, 1, 0.3, 0));
+  focus(prioCode.rows[0], T('p57') + 0.974, T('p57') + 2.574);
+  focus(prioCode.rows[1], T('p57') + 2.974, T('p57') + 4.774);
+  // 处理加号时，分析器带着加法的优先级，递归去读右边
+  focus(prioCode.rows[0], T('p58') + 0.088, T('p58') + 1.488);
+  tokFocus(3, T('p58') + 1.688, T('p58') + 2.988);
+  ledger.at(T('p58') + 2.48, 'b + …　以 10 为界读右侧');
+  focus(ledger.box, T('p58') + 2.55, T('p58') + 4.45);
+  // 里面那一层看见乘号的优先级更高
+  focus(prioCode.rows[1], T('p59') + 0.133, T('p59') + 1.533);
+  ledger.at(T('p59') + 1.633, 'expdesc  里面那层：* 的优先级 11 更高，先读 c * 2');
+  focus(ledger.box, T('p59') + 1.733, T('p59') + 2.433);
+  // 就先把 c 乘 2 读完
+  tokFocus(6, T('p60') + 0.119, T('p60') + 1.519);
+  look(prioCode.el, T('p60') + 0.819, 0, 0.4);
+  prioCode.rows.forEach((r) => look(r, T('p60') + 0.819, 0, 0.4));
+  // c 在 2 号，2 是常量
+  focus(regs.cells[2], T('p61') + 0.114, T('p61') + 1.914, mkReg, regPtrX(2), regPtrY);
+  // 于是写下 MULK（行高 44 + 6px 间距 = 50px 行距）
+  const genLines = [0, 1, 2, 3].map((i) => {
+    const e = line(world, PX, 750 + i * 50, 700, 'mono ink', 30);
+    look(e.box, 0, 0, 0.01, 0);
+    return e;
+  });
+  look(genLines[0].box, T('p62') + 0.882, 1, 0.3, 0);
+  genLines[0].at(T('p62') + 0.882, 'MULK');
+  focus(genLines[0].box, T('p62') + 0.982, T('p62') + 2.382);
+  ledger.at(T('p62') + 2.482, 'expdesc  c*2 · 记下 MULK 的指令位置');
+  focus(ledger.box, T('p62') + 2.582, T('p62') + 4.282);
+  // 积放在哪一格，此时还空着
+  focus(regs.cells[3], T('p63') + 0.075, T('p63') + 1.475, mkReg, regPtrX(3), regPtrY);
+  genLines[0].at(T('p63') + 1.575, 'MULK  ?  2  0');
+  focus(genLines[0].box, T('p63') + 1.675, T('p63') + 2.675);
+  // expdesc 只记下，结果在这条指令里，位置待定
+  ledger.at(T('p64') - 0.099, 'expdesc  c*2 · 结果寄存器待定');
+  focus(ledger.box, T('p64') + 0.001, T('p64') + 1.601);
+  focus(genLines[0].box, T('p64') + 1.801, T('p64') + 3.201);
+  focus(regs.cells[3], T('p64') + 3.401, T('p64') + 4.601, mkReg, regPtrX(3), regPtrY);
+  // MULK 后面紧跟一条 MMBINK
+  look(genLines[1].box, T('p65') + 0.38, 1, 0.3, 0);
+  genLines[1].at(T('p65') + 0.38, 'MMBINK  2 0 8 0');
+  // 「MULK 后面紧跟一条 MMBINK」：先点亮 MULK 那一行，再点亮它下面那条 MMBINK —— 谁在前谁在后，看得见
+  focus(genLines[0].box, T('p65') + 0.37, T('p65') + 1.22);
+  focus(genLines[1].box, T('p65') + 1.22, T('p65') + 2.32);
+  // 只有乘法碰上不是数字的值，它才会执行
+  focus(genLines[1].box, T('p66') + 0.103, T('p66') + 1.603);
+  ledger.at(T('p66') - 0.137, 'expdesc  c*2 : 结果在这条指令里 · 后面跟着 MMBINK');
+  focus(ledger.box, T('p66') + 0.013, T('p66') + 3.403);
+  // 退回加法那一层
+  tokFocus(3, T('p67') + 0.106, T('p67') + 1.206);
+  // 左边的 b 在 1 号
+  focus(regs.cells[1], T('p68') + 0.079, T('p68') + 1.179, mkReg, regPtrX(1), regPtrY);
+  // 右边的积得先有个格子，才能参与加法
+  focus(regs.cells[3], T('p69') + 0.126, T('p69') + 1.526, mkReg, regPtrX(3), regPtrY);
+  ledger.at(T('p69') + 1.626, 'c * 2　积写入 3 号，参与加法');
+  focus(ledger.box, T('p69') + 1.726, T('p69') + 2.826);
+  // 编译器这才把空着的 3 号，填进 MULK
+  genLines[0].at(T('p70') - 0.034, 'MULK  3  2  0');
+  focus(genLines[0].box, T('p70') + 0.066, T('p70') + 1.966);
+  focus(regs.cells[3], T('p70') + 2.166, T('p70') + 3.066, mkReg, regPtrX(3), regPtrY);
+  // 接着写下 ADD，后面同样跟着一条 MMBIN
+  look(genLines[2].box, T('p71') + 0.666, 1, 0.3, 0);
+  genLines[2].at(T('p71') + 0.666, 'ADD');
+  focus(genLines[2].box, T('p71') + 0.766, T('p71') + 2.066);
+  look(genLines[3].box, T('p71') + 1.466, 1, 0.3, 0);
+  genLines[3].at(T('p71') + 1.466, 'MMBIN  1 3 6');
+  focus(genLines[3].box, T('p71') + 1.666, T('p71') + 3.666);
+  // ADD 的结果放在哪里，也先空着
+  focus(regs.cells[3], T('p72') + 0.127, T('p72') + 1.427, mkReg, regPtrX(3), regPtrY);
+  ledger.at(T('p72') + 1.527, 'expdesc  b + c*2 : ADD 的结果也先待定');
+  focus(ledger.box, T('p72') + 1.627, T('p72') + 2.427);
+  // 等号左边的目标，是 0 号里的 a
+  focus(regs.cells[0], T('p73') + 0.058, T('p73') + 1.358, mkReg, regPtrX(0), regPtrY);
+  tokFocus(1, T('p73') + 1.558, T('p73') + 2.358);
+  // 编译器把 0 填进 ADD
+  genLines[2].at(T('p74') + 0.044, 'ADD  0  1  3');
+  ledger.at(T('p74') + 0.044, 'b + c * 2　和写入 0 号，赋给 a');
+  focus(genLines[2].box, T('p74') + 0.144, T('p74') + 1.844);
+  // 最后成了 ADD 0 1 3，1 号加 3 号，写进 0 号
+  look(listRows[6], T('p75') + 0.086, 1, 0.3);
+  focus(listRows[6], T('p75') + 0.186, T('p75') + 1.686, mkList, 950, listRowY(6));
+  look(listRows[6], T('p75') + 1.986, DIMT, 0.3);
+  focus(regs.cells[1], T('p75') + 1.886, T('p75') + 2.886, mkReg, regPtrX(1), regPtrY);
+  focus(regs.cells[3], T('p75') + 3.086, T('p75') + 4.086, mkReg, regPtrX(3), regPtrY);
+  ledger.at(T('p75') + 4.186, 'expdesc  b + c*2 : 1 号 + 3 号 → 0 号');
+  focus(ledger.box, T('p75') + 4.286, T('p76') - 0.561);
+  // 一条语句结束，临时用过的寄存器全部释放
+  focus(regs.cells[3], T('p76') + 0.139, T('p76') + 1.539, mkReg, regPtrX(3), regPtrY);
+  ledger.at(T('p76') + 1.639, 'freereg = 3 · 临时寄存器全部释放');
+  focus(ledger.box, T('p76') + 1.739, T('p76') + 3.539);
+  // 3 号又空了出来
+  focus(regs.cells[3], T('p77') + 0.137, T('p77') + 1.237, mkReg, regPtrX(3), regPtrY);
+  focus(genLines[0].box, T('p77') + 0.437, T('p77') + 1.437);
+  genLines.forEach((e) => look(e.box, T('p77') + 1.437, 0, 0.4));
+  look(regs.cells[3], T('p77') + 1.537, DIMT, 0.3);
+  // 下一行，local d 等于 2 乘 3
+  keyed(tokEls[0].querySelector('.v')).at(T('p78') + 0.095, { html: 'd' });
+  keyed(tokEls[1].querySelector('.v')).at(T('p78') + 0.095, { html: '=' });
+  keyed(tokEls[2].querySelector('.v')).at(T('p78') + 0.095, { html: '2' });
+  keyed(tokEls[3].querySelector('.v')).at(T('p78') + 0.095, { html: '*' });
+  keyed(tokEls[4].querySelector('.v')).at(T('p78') + 0.095, { html: '3' });
+  keyed(tokEls[5].querySelector('.v')).at(T('p78') + 0.095, { html: '' });
+  keyed(tokEls[6].querySelector('.v')).at(T('p78') + 0.095, { html: '' });
+  srcFocus(2, T('p78') + 0.195, T('p78') + 1.495);
+  tokFocus(0, T('p78') + 1.695, T('p78') + 3.195);
+  // 两边都是常量，编译器直接算出 6
+  tokFocus(2, T('p79') + 0.064, T('p79') + 1.464);
+  tokFocus(4, T('p79') + 1.664, T('p79') + 3.064);
+  // 「两边都是常量，编译器直接算出 6」：两个常量就在源码这一行里 —— 把它整行点亮
+  srcFocus(2, T('p79') + 2.5, T('p79') + 3.7);
+  // d 是第四个局部变量，住进 3 号：先把 3 号恢复到 1 再点亮，避免被 BARGATE 拦住
+  look(regs.cells[3], T('p80') - 0.25, 1, 0.25);
+  focus(regs.cells[3], T('p80') + 0.082, T('p80') + 1.582, mkReg, regPtrX(3), regPtrY);
+  ledger.at(T('p80') + 1.682, 'expdesc  d : VLOCAL  ridx=3');
+  focus(ledger.box, T('p80') + 1.782, T('p80') + 2.682);
+  // 于是只有一条 LOADI 3 6
+  look(genLines[0].box, T('p81') + 0.171, 1, 0.3, 0);
+  genLines[0].at(T('p81') + 0.171, 'LOADI  3  6');
+  focus(genLines[0].box, T('p81') + 0.271, T('p81') + 1.471);
+  look(listRows[8], T('p81') + 1.571, 1, 0.3);
+  focus(listRows[8], T('p81') + 1.671, T('p82') - 0.1, mkList, 950, listRowY(8));
+  look(listRows[8], T('p82') + 0.2, DIMT, 0.3);
+  // 最前面还有一条 VARARGPREP
+  look(listRows[0], T('p82') + 0.1, 1, 0.3);
+  focus(listRows[0], T('p82') + 0.2, T('p82') + 2, mkList, 950, listRowY(0));
+  look(listRows[0], T('p83') + 0.057, DIMT, 0.3);
+  hudFile(T('p82'), 'lparser.c');
+  // 主函数总是接受可变个数的参数
+  const varargCode = code(world, {
+    x: PX, y: 750, w: 1100, kind: 'c', size: 30, ln: false,
+    lines: [[null, '  setvararg(fs);  /* main function is always vararg */']],
+  });
+  look(varargCode.el, 0, 0, 0.01, 0);
+  look(varargCode.rows[0], 0, 0, 0.01, 0);
+  genLines.forEach((e) => look(e.box, T('p83') + 0.057, 0, 0.3));
+  look(varargCode.el, T('p83') + 0.157, 1, 0.3, 0);
+  look(varargCode.rows[0], T('p83') + 0.157, 1, 0.3, 0);
+  focus(varargCode.rows[0], T('p83') + 0.257, T('p83') + 1.657);
+  ledger.at(T('p83') + 1.757, '主函数可变参');
+  focus(ledger.box, T('p83') + 1.857, T('p83') + 2.757);
+  // lua.c 就是这样把命令行参数递进来的
+  keyed(varargCode.rows[0].querySelector('.tx')).at(T('p84') - 0.028, { html: codeText('    int n = pushargs(L);  /* push arguments to script */', 'c') });
+  focus(varargCode.rows[0], T('p84') + 0.072, T('p84') + 1.672);
+  ledger.at(T('p84') + 1.772, 'lua.c　传入命令行参数');
+  focus(ledger.box, T('p84') + 1.872, T('p84') + 2.472);
+  // 「lua.c 就是这样把命令行参数递进来的」：递参数的就是这一行 —— 再点亮一次
+  focus(varargCode.rows[0], T('p84') + 2.8, T('p84') + 3.6);
+  // 最后一条 RETURN，是主函数的结尾
+  look(listRows[9], T('p85') + 0.067, 1, 0.3);
+  focus(listRows[9], T('p85') + 0.167, T('p85') + 2.267, mkList, 950, listRowY(9));
+  // 三行源码，十条指令
+  [tokLab, ledger.box, ...regIdxs, segBar, regLab.box].forEach((e) => look(e, T('p85') + 0.667, 0, 0.4));
+  tokEls.forEach((e) => look(e, T('p85') + 0.667, 0, 0.4));
+  regs.cells.forEach((c) => look(c, T('p85') + 0.667, 0, 0.4));
+  look(varargCode.el, T('p85') + 0.667, 0, 0.4);
+  look(varargCode.rows[0], T('p85') + 0.667, 0, 0.4);
+  srcRows.forEach((r) => look(r, T('p86') + 0.29, 1, 0.6));
+  listRows.forEach((r) => look(r, T('p86') + 0.29, 1, 0.6));
+  focus(listRows[9], T('p86') + 0.39, T('p86') + 1.59, mkList, 950, listRowY(9));
+  // 「三行源码，十条指令」：三行源码从上一行读到最后一行，画面才不会停在静止里
+  srcFocus(0, T('p86') + 1.76, T('p86') + 2.26, true);
+  srcFocus(1, T('p86') + 2.36, T('p86') + 2.86, true);
+  srcFocus(2, T('p86') + 2.96, T('p86') + 3.56, true);
 });
