@@ -94,6 +94,9 @@ def trial(control=False):
         assert status.startswith("M") and actual == b.replace("下载", "免费下载")
         return
     assert status.startswith("C") and a in actual and b in actual and "<<<<<<<" in actual
+    sidecars = sorted(p.name for p in lin.iterdir() if p.name.startswith(NAME + "."))
+    log.append("[lin conflict files]\n" + "\n".join(sidecars) + "\n")
+    assert sidecars == ["index.html.mine", "index.html.r1", "index.html.r2"]
     record("resolve")
     merged = edit(lin, button("免费下载原图"))
     run(lin, "svn", "resolve", "--accept", "working", NAME)
@@ -123,6 +126,35 @@ def trial(control=False):
     assert run(root, "svnlook", "youngest", "repo") == "3"
 
 
+def trial_extra():
+    """实测单子目录签出与二进制文件加锁拦截（svn lock）。"""
+    root = base / "extra"
+    root.mkdir()
+    origin = root / "repo"
+    url = origin.as_uri()
+    record("subdir-and-lock")
+    run(root, "svnadmin", "create", "repo")
+    seed = root / "seed"
+    (seed / "art").mkdir(parents=True)
+    (seed / "code").mkdir(parents=True)
+    (seed / "art" / "hero.bin").write_bytes(b"\x89PNG\r\n\x1a\nV1")
+    (seed / "code" / "app.js").write_text("console.log(1);\n", encoding="utf-8", newline="\n")
+    run(root, "svn", "import", "seed", url, "-m", "Add art and code", author="team")
+    # 仅签出 art 子目录，不拉取 code 目录
+    run(root, "svn", "checkout", url + "/art", "art_zhang")
+    run(root, "svn", "checkout", url + "/art", "art_lin")
+    art_z, art_l = root / "art_zhang", root / "art_lin"
+    only_files = sorted(p.name for p in art_z.iterdir() if p.name != ".svn")
+    log.append("[art_zhang files]\n" + "\n".join(only_files) + "\n")
+    assert only_files == ["hero.bin"]
+    # 小张对不可合并的二进制资源加锁，小林尝试提交被拒
+    locked_out = run(art_z, "svn", "lock", "hero.bin", "-m", "Editing hero art", author="zhang")
+    assert "locked by user 'zhang'" in locked_out
+    (art_l / "hero.bin").write_bytes(b"\x89PNG\r\n\x1a\nV2_LIN")
+    lock_err = run(art_l, "svn", "commit", "-m", "Overwrite art", author="lin", fail=True)
+    assert "lock" in lock_err.lower()
+
+
 if __name__ == "__main__":
     with TemporaryDirectory(dir=LAB.parent / "_src" if BIN.exists() else LAB) as temp:
         base = Path(temp).resolve()
@@ -131,6 +163,7 @@ if __name__ == "__main__":
             run(base, name, "--version", "--quiet")
         trial()
         trial(control=True)
+        trial_extra()
         transcript = "".join(log).lstrip()
         assert base.name not in transcript and str(LAB) not in transcript
         OUT.write_text(transcript, encoding="utf-8", newline="\n")

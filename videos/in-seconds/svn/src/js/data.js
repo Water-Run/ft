@@ -28,6 +28,11 @@ const SVN = {
     "<button>免费下载</button>",
     ">>>>>>> .r2"
   ],
+  "sidecars": [
+    "index.html.mine",
+    "index.html.r1",
+    "index.html.r2"
+  ],
   "stale": "svn: E160028: File '/index.html' is out of date",
   "conflict": "C    index.html",
   "resolved": "M       index.html",
@@ -52,6 +57,12 @@ const SVN = {
     "del_line": "-<button>免费下载原图</button>",
     "add_line": "+<button>下载</button>",
     "err": "svn: E170013: Unable to connect to a repository"
+  },
+  "extra": {
+    "subdir": "art/",
+    "subdir_file": "hero.bin",
+    "lock_ok": "'hero.bin' locked by user 'zhang'.",
+    "lock_err": "svn: E160039: User 'lin' does not own lock on path '/art/hero.bin' (currently locked by 'zhang')"
   }
 };
 if (typeof module !== 'undefined') module.exports = SVN;

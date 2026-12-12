@@ -18,18 +18,18 @@ const Qf = (t, g = 0.25) => Math.floor(t / g + 1e-6) * g;
 const WIPE = 0.5;
 
 // 仓库版本里程碑：由时间线推算，不写死秒数。
-// 右上角仪表在 stale / update / resolve 期间都保持「第 2 版」，直到 c5 说出「第 3 版」才跳至第 3 版。
+// 右上角仪表在 stale / update / resolve 期间都保持「第 2 版」，直到 c7 说出「第 3 版」才跳至第 3 版。
 function repoStateAt(t) {
   const tR1 = T('a2', '第 1 版');
   const tR2 = T('b2', '第 2 版');
-  const tR3 = T('c5', '第 3 版');
-  const tOff0 = T('d3', '连不上');
-  const tOff1 = T('d4', '大家');
+  const tR3 = T('c7', '第 3 版');
+  const tOff0 = T('d2', '断网');
+  const tOff1 = T('d3', 'Git');
   const offline = t >= tOff0 && t < tOff1;
   if (t < tR1) return { rev: 0, label: '仓库 / 等待导入', offline: false };
   if (t < tR2) return { rev: 1, label: '仓库 / 第 1 版', offline: false };
   if (t < tR3) return { rev: 2, label: '仓库 / 第 2 版', offline: false };
-  if (offline) return { rev: 3, label: '仓库 / 不可达 · 第 3 版', offline: true };
+  if (offline) return { rev: 3, label: '仓库 / 断网 · 第 3 版', offline: true };
   return { rev: 3, label: '仓库 / 第 3 版', offline: false };
 }
 
@@ -64,7 +64,7 @@ window.ENGINE = {
     }
 
     // ── 左上：剩余秒数 + SVN 常驻身份标识（片名卡之后亮起） ──
-    const left = h('div', 'hud-l', hud, '<span class="n">100</span><span class="u">秒</span><span class="badge">SVN</span>');
+    const left = h('div', 'hud-l', hud, '<span class="n">128</span><span class="u">秒</span><span class="badge">SVN</span>');
     const numEl = left.children[0];
     const badgeEl = left.children[2];
     const badgeStart = T('a1') - 0.5;

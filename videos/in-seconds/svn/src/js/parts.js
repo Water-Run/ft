@@ -33,7 +33,7 @@ function makeBlueprintGrid(world, opts = {}) {
   }, world);
   const step = opts.step || 120;
   for (let x = 120; x < w; x += step) {
-    svg('line', { x1: x, y1: 108, x2: x, y2: hh - 28, stroke: C.tint, 'stroke-width': 1.5 }, gSvg);
+    svg('line', { x1: x, y1: 140, x2: x, y2: hh - 28, stroke: C.tint, 'stroke-width': 1.5 }, gSvg);
   }
   for (let y = 140; y < hh - 20; y += step) {
     svg('line', { x1: 64, y1: y, x2: w - 64, y2: y, stroke: C.tint, 'stroke-width': 1.5 }, gSvg);
