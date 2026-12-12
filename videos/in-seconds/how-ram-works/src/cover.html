@@ -6,8 +6,9 @@
 <link rel="stylesheet" href="css/base.css">
 <style>
   /* 本集投稿封面：方向 1 · 阻焊绿板与铜线剖面（PCB Architectural Blueprint）
-     支持 ?r=169（1920×1080）与 ?r=43（1600×1200）；底部约 15% 留空避开平台角标。
-     严格平涂、零圆角、零投影、零渐变，仅使用本片调色板与字体。 */
+     严格契合 RAM 物理结构（JEDEC DDR5 288 针 UDIMM 内存条 + 剖切硅颗粒 + N-MOSFET/深槽电容 1T1C 单元）与全片视觉体系。
+     支持 ?r=169（1920×1080）与 ?r=43（1600×1200）；底部留出平台角标安全区；
+     平涂、零圆角（圆形除外）、零投影、零渐变，仅使用本片 11 色调色板与字体。 */
   :root {
     --pcb: #0F291E;
     --deep: #091B13;
@@ -21,122 +22,307 @@
     --muted: #A7BCB0;
     --warn: #D95B38;
   }
-  html, body, #stage { width: var(--W); height: var(--H); }
+  html, body, #stage { width: var(--W); height: var(--H); margin: 0; padding: 0; }
   .r169 { --W: 1920px; --H: 1080px; }
   .r43 { --W: 1600px; --H: 1200px; }
-  #stage { background: var(--pcb); color: var(--silk); font-family: "Inter", "Sans SC"; overflow: hidden; }
+  #stage { position: relative; background: var(--pcb); color: var(--silk); font-family: "Inter", "Sans SC"; overflow: hidden; }
   .abs { position: absolute; white-space: nowrap; }
-  .panel { background: var(--deep); border-left: 6px solid var(--gold); }
-  .r43 .panel { border-left: none; border-top: 6px solid var(--gold); }
+  svg { position: absolute; left: 0; top: 0; overflow: visible; }
 
-  .big { font-family: "Sans SC"; font-weight: 900; font-size: 320px; line-height: 0.96; color: var(--silk); letter-spacing: -0.02em; }
-  .tag { background: var(--gold); color: var(--deep); display: flex; align-items: baseline; padding: 10px 36px 16px; }
-  .tag b { font-family: "Inter"; font-weight: 900; font-size: 168px; letter-spacing: -0.04em; line-height: 0.95; }
-  .tag i { font-family: "Sans SC"; font-weight: 900; font-size: 86px; font-style: normal; margin-left: 16px; line-height: 1; }
-  .ttl { font-family: "Sans SC"; font-weight: 900; font-size: 74px; line-height: 1.18; color: var(--silk); }
+  .big { font-family: "Sans SC"; font-weight: 900; line-height: 0.94; color: var(--silk); letter-spacing: -0.02em; }
+  .tag { background: var(--gold); color: var(--deep); display: flex; align-items: baseline; padding: 12px 30px 16px; }
+  .tag b { font-family: "Inter"; font-weight: 900; letter-spacing: -0.04em; line-height: 0.92; }
+  .tag i { font-family: "Sans SC"; font-weight: 900; font-style: normal; margin-left: 12px; line-height: 1; }
+  .ttl { font-family: "Sans SC"; font-weight: 900; line-height: 1.18; color: var(--silk); }
   .ttl span { color: var(--gold); }
 
-  .kick { font-family: "Mono", "Sans SC"; font-weight: 800; font-size: 34px; color: var(--gold); }
-  .metric { font-family: "Inter"; font-weight: 900; font-size: 152px; line-height: 0.95; color: var(--gold); letter-spacing: -0.03em; }
-  .sub { font-family: "Mono", "Sans SC"; font-weight: 700; font-size: 34px; color: var(--muted); }
-  svg { position: absolute; overflow: visible; }
+  .kicker { font-family: "Mono", "Sans SC"; font-weight: 800; color: var(--gold); }
+  .sub { font-family: "Sans SC"; font-weight: 700; color: var(--muted); }
+  .metric-num { font-family: "Inter"; font-weight: 900; line-height: 0.92; color: var(--gold); letter-spacing: -0.03em; }
+  .metric-u { font-family: "Inter", "Sans SC"; font-weight: 900; color: var(--silk); }
+  .metric-cmp { font-family: "Sans SC"; font-weight: 800; color: var(--silk); }
+  .metric-cmp b { color: var(--gold); font-family: "Inter", "Sans SC"; font-weight: 900; }
 
-  /* 16:9 布局：左阻焊绿主标题，右深凹芯片阵列与 129 ns 实测读数 */
-  .r169 .panel { left: 1080px; top: 0; width: 840px; height: 1080px; }
-  .r169 .big { left: 88px; top: 74px; }
-  .r169 .tag { left: 96px; top: 432px; }
-  .r169 .ttl { left: 96px; top: 668px; }
-  .r169 .kick { left: 1142px; top: 74px; }
-  .r169 .metric { left: 1142px; top: 650px; }
-  .r169 .sub { left: 1142px; top: 820px; }
+  /* ── 16:9 布局（1920×1080）── */
+  .r169 .big { left: 80px; top: 64px; font-size: 252px; }
+  .r169 .tag { left: 616px; top: 96px; }
+  .r169 .tag b { font-size: 132px; }
+  .r169 .tag i { font-size: 66px; }
+  .r169 .ttl { left: 86px; top: 342px; font-size: 72px; }
 
-  /* 4:3 布局：上主标题与 128 秒徽章，下深凹芯片阵列与 129 ns */
-  .r43 .panel { left: 0; top: 660px; width: 1600px; height: 540px; }
-  .r43 .big { left: 76px; top: 62px; font-size: 300px; }
-  .r43 .tag { left: 930px; top: 104px; }
-  .r43 .tag b { font-size: 156px; }
-  .r43 .tag i { font-size: 78px; }
-  .r43 .ttl { left: 82px; top: 410px; font-size: 74px; }
-  .r43 .kick { left: 84px; top: 704px; }
-  .r43 .metric { left: 84px; top: 768px; font-size: 148px; }
-  .r43 .sub { left: 84px; top: 938px; }
+  /* ── 4:3 布局（1600×1200）── */
+  .r43 .big { left: 72px; top: 54px; font-size: 244px; }
+  .r43 .tag { left: 1074px; top: 78px; }
+  .r43 .tag b { font-size: 136px; }
+  .r43 .tag i { font-size: 68px; }
+  .r43 .ttl { left: 76px; top: 318px; font-size: 68px; }
 </style>
 </head>
 <body>
-<div id="stage">
-  <div class="abs panel"></div>
-  <div class="abs big">内存</div>
-  <div class="abs tag"><b>128</b><i>秒</i></div>
-  <div class="abs ttl">它怎么工作，<br>以及<span>为什么这么快</span></div>
-  <div class="abs kick">DDR5 · 1T1C · 'A' = 01000001</div>
-  <div class="abs metric">129 ns</div>
-  <div class="abs sub">本机实测随机读 · 比 SSD 快 873 倍</div>
-</div>
+<div id="stage"></div>
 <script>
-  const q = new URLSearchParams(location.search), wide = q.get('r') !== '43';
+  const q = new URLSearchParams(location.search);
+  const wide = q.get('r') !== '43';
   document.documentElement.className = wide ? 'r169' : 'r43';
 
-  const NS = 'http://www.w3.org/2000/svg';
+  const W = wide ? 1920 : 1600;
+  const H = wide ? 1080 : 1200;
   const C = {
-    deep: '#091B13', board: '#153B2B', line: '#1E4634',
-    row: '#2A6B4F', bdr: '#355B49', gold: '#E5A93B', silk: '#F5F6F2',
+    pcb: '#0F291E', deep: '#091B13', board: '#153B2B', line: '#1E4634',
+    chip: '#161A18', row: '#2A6B4F', bdr: '#355B49', gold: '#E5A93B',
+    silk: '#F5F6F2', muted: '#A7BCB0', warn: '#D95B38',
   };
-  const svgEl = document.createElementNS(NS, 'svg');
-  const gx = wide ? 1142 : 880, gy = wide ? 156 : 706;
-  const cw = wide ? 78 : 70, ch = wide ? 56 : 44, gapX = wide ? 12 : 10, gapY = wide ? 12 : 10;
-  const rows = wide ? 6 : 5, cols = 8;
-  const bitsA = [0, 1, 0, 0, 0, 0, 0, 1];
-  const hiRow = wide ? 3 : 2;
-  const W = cols * cw + (cols - 1) * gapX + 36;
-  const H = rows * ch + (rows - 1) * gapY + 36;
+  const NS = 'http://www.w3.org/2000/svg';
+  const stage = document.getElementById('stage');
 
-  svgEl.setAttribute('width', W);
-  svgEl.setAttribute('height', H);
-  svgEl.style.left = gx + 'px';
-  svgEl.style.top = gy + 'px';
-
-  const mk = (tag, attrs) => {
+  const mkSvg = (tag, attrs, parent) => {
     const e = document.createElementNS(NS, tag);
-    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-    svgEl.appendChild(e);
+    for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, String(v));
+    if (parent) parent.appendChild(e);
     return e;
   };
-  mk('rect', { x: 0, y: 0, width: W, height: H, fill: C.deep, stroke: C.bdr, 'stroke-width': 3 });
-  // 选中行金线
-  const rowY = 18 + hiRow * (ch + gapY) + ch / 2;
-  mk('line', { x1: 0, y1: rowY, x2: W, y2: rowY, stroke: C.gold, 'stroke-width': 4 });
+  const mkDiv = (cls, html, style) => {
+    const e = document.createElement('div');
+    e.className = ('abs ' + (cls || '')).trim();
+    if (html != null) e.innerHTML = html;
+    if (style) e.style.cssText = style;
+    stage.appendChild(e);
+    return e;
+  };
 
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const x = 18 + c * (cw + gapX);
-      const y = 18 + r * (ch + gapY);
-      const onRow = r === hiRow;
-      const isOne = onRow && bitsA[c] === 1;
-      mk('rect', {
-        x, y, width: cw, height: ch,
-        fill: isOne ? C.gold : (onRow ? C.row : C.board),
-        stroke: isOne ? C.silk : (onRow ? C.gold : C.line),
-        'stroke-width': onRow ? 2.5 : 1.5,
+  // 全画幅 SVG 蓝图层（底层 PCB 网格、走线、DDR5 内存条实物、1T1C 剖面结构、连线）
+  const rootSvg = mkSvg('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, stage);
+
+  // 1. 阻焊绿板 PCB 建筑蓝图细网格 + 四角丝印十字标靶
+  const step = 64;
+  for (let x = step; x < W; x += step) {
+    mkSvg('line', { x1: x, y1: 0, x2: x, y2: H, stroke: C.line, 'stroke-width': 1, opacity: 0.55 }, rootSvg);
+  }
+  for (let y = step; y < H; y += step) {
+    mkSvg('line', { x1: 0, y1: y, x2: W, y2: y, stroke: C.line, 'stroke-width': 1, opacity: 0.55 }, rootSvg);
+  }
+  // 顶部与底部建筑蓝图铜箔边线
+  mkSvg('line', { x1: 48, y1: 32, x2: W - 48, y2: 32, stroke: C.bdr, 'stroke-width': 2 }, rootSvg);
+  // 底部安全区外沿细刻度尺（呼应片内 128 秒标尺，留足角标安全区）
+  const rulerY = H - 34;
+  mkSvg('line', { x1: 48, y1: rulerY, x2: W - 48, y2: rulerY, stroke: C.line, 'stroke-width': 2 }, rootSvg);
+  for (let i = 0; i <= 32; i++) {
+    const rx = 48 + i * ((W - 96) / 32);
+    const big = i % 8 === 0;
+    mkSvg('line', { x1: rx.toFixed(1), y1: rulerY, x2: rx.toFixed(1), y2: rulerY - (big ? 14 : 7), stroke: big ? C.gold : C.bdr, 'stroke-width': big ? 2.5 : 1.5 }, rootSvg);
+  }
+
+  // 2. 实物比例 JEDEC DDR5 288 针 UDIMM 内存条绘制函数（与正片 parts.js 同源）
+  function drawDimm(tx, ty, scale, cutIdx) {
+    const g = mkSvg('g', { transform: `translate(${tx},${ty}) scale(${scale})` }, rootSvg);
+    // 阻焊绿 PCB 外框（两侧卡扣槽 + 底部偏置防呆缺口）
+    mkSvg('path', {
+      d: 'M 0,0 L 1660,0 L 1660,115 L 1646,115 L 1646,145 L 1660,145 L 1660,296 L 916,296 L 916,262 L 884,262 L 884,296 L 0,296 L 0,145 L 14,145 L 14,115 L 0,115 Z',
+      fill: C.board, stroke: C.gold, 'stroke-width': 3,
+    }, g);
+    // 顶边与两侧 PCB 细铜箔走线纹理
+    mkSvg('line', { x1: 24, y1: 20, x2: 750, y2: 20, stroke: C.bdr, 'stroke-width': 2 }, g);
+    mkSvg('line', { x1: 910, y1: 20, x2: 1636, y2: 20, stroke: C.bdr, 'stroke-width': 2 }, g);
+    // 蛇形等长走线（每颗颗粒 3 组镀金铜线连向金手指）
+    for (let k = 0; k < 8; k++) {
+      const cx = 62 + k * 196;
+      [28, 68, 108].forEach((dx, j) => {
+        const m = j === 1 ? 16 : 14;
+        mkSvg('path', {
+          d: `M ${cx + dx},218 L ${cx + dx},234 L ${cx + dx + m},234 L ${cx + dx + m},246 L ${cx + dx},246 L ${cx + dx},262`,
+          fill: 'none', stroke: C.gold, 'stroke-width': 2.2, opacity: k === cutIdx ? 0.95 : 0.55,
+        }, g);
       });
-      if (onRow) {
-        const t = mk('text', {
-          x: x + cw / 2, y: y + ch / 2 + 12,
-          'text-anchor': 'middle',
-          fill: isOne ? C.deep : C.silk,
-          'font-family': 'Mono', 'font-size': wide ? 34 : 28, 'font-weight': 900,
-        });
-        t.textContent = String(bitsA[c]);
+    }
+    // 顶部中央 PMIC / SPD 芯片
+    mkSvg('rect', { x: 786, y: 10, width: 88, height: 22, fill: C.chip, stroke: C.gold, 'stroke-width': 1.8 }, g);
+
+    // 8 颗 FBGA 黑色硅芯片，其中第 cutIdx 颗透视剖切露出 8×8 行列矩阵 + 高亮 'A' (01000001)
+    const bitsA = [0, 1, 0, 0, 0, 0, 0, 1];
+    for (let k = 0; k < 8; k++) {
+      const x = 62 + k * 196;
+      mkSvg('rect', {
+        x, y: 42, width: 152, height: 176,
+        fill: k === cutIdx ? C.deep : C.chip,
+        stroke: k === cutIdx ? C.gold : C.bdr,
+        'stroke-width': k === cutIdx ? 3.5 : 2,
+      }, g);
+      if (k === cutIdx) {
+        // 高亮目标行横字线
+        mkSvg('line', { x1: x + 6, y1: 58 + 3 * 18 + 7, x2: x + 146, y2: 58 + 3 * 18 + 7, stroke: C.gold, 'stroke-width': 2.5 }, g);
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const lit = r === 3 && bitsA[c] === 1;
+            const rowOn = r === 3;
+            mkSvg('rect', {
+              x: x + 14 + c * 16, y: 58 + r * 18, width: 12, height: 14,
+              fill: lit ? C.gold : (rowOn ? C.row : C.line),
+            }, g);
+          }
+        }
+        // 外圈金色透视剖切定位框
+        mkSvg('rect', { x: x - 8, y: 34, width: 168, height: 192, fill: 'none', stroke: C.silk, 'stroke-width': 2.5, 'stroke-dasharray': '10 6' }, g);
+      } else {
+        mkSvg('rect', { x: x + 16, y: 58, width: 48, height: 6, fill: C.bdr }, g);
+        mkSvg('rect', { x: x + 16, y: 74, width: 98, height: 4, fill: C.line }, g);
+        mkSvg('rect', { x: x + 16, y: 86, width: 70, height: 4, fill: C.line }, g);
+        mkSvg('rect', { x: x + 16, y: 186, width: 32, height: 4, fill: C.line }, g);
+        mkSvg('circle', { cx: x + 132, cy: 196, r: 5.5, fill: C.bdr }, g);
       }
     }
+    // 288 针底部镀金金手指（避开偏置防呆缺口）
+    for (let p = 0; p < 92; p++) {
+      const px0 = 22 + p * 17.6;
+      if (px0 > 872 && px0 < 928) continue;
+      const hi = px0 > 62 + cutIdx * 196 - 10 && px0 < 62 + cutIdx * 196 + 162;
+      mkSvg('rect', { x: px0.toFixed(1), y: 264, width: 10.5, height: 32, fill: hi ? C.silk : C.gold }, g);
+    }
+    return {
+      cutCenterX: tx + (62 + cutIdx * 196 + 76) * scale,
+      cutTopY: ty + 34 * scale,
+    };
   }
-  document.getElementById('stage').appendChild(svgEl);
 
-  const sample = document.getElementById('stage').textContent;
+  // 3. 标准 N-MOSFET + U 型深槽电容 1T1C 电路结构绘制函数（与正片 parts.js 同源）
+  function draw1T1C(tx, ty, scale) {
+    const g = mkSvg('g', { transform: `translate(${tx},${ty}) scale(${scale})` }, rootSvg);
+    // 横向字线 Wordline
+    mkSvg('line', { x1: 16, y1: 58, x2: 266, y2: 58, stroke: C.gold, 'stroke-width': 5 }, g);
+    // N-MOSFET 栅极 → 金属栅极板 → 氧化绝缘层虚线 → 源/漏极与沟道
+    mkSvg('line', { x1: 140, y1: 58, x2: 140, y2: 104, stroke: C.gold, 'stroke-width': 4.5 }, g);
+    mkSvg('line', { x1: 98, y1: 104, x2: 182, y2: 104, stroke: C.silk, 'stroke-width': 5.5 }, g);
+    mkSvg('line', { x1: 100, y1: 115, x2: 180, y2: 115, stroke: C.muted, 'stroke-width': 2, 'stroke-dasharray': '5 4' }, g);
+    mkSvg('rect', { x: 100, y: 124, width: 20, height: 15, fill: C.row, stroke: C.gold, 'stroke-width': 2 }, g);
+    mkSvg('rect', { x: 160, y: 124, width: 20, height: 15, fill: C.row, stroke: C.gold, 'stroke-width': 2 }, g);
+    mkSvg('line', { x1: 120, y1: 131, x2: 160, y2: 131, stroke: C.silk, 'stroke-width': 4 }, g);
+    // 左侧纵向位线 Bitline（干净收在标注上方，绝不穿字）+ 右侧连线入电容
+    mkSvg('line', { x1: 110, y1: 139, x2: 110, y2: 248, stroke: C.gold, 'stroke-width': 4.5 }, g);
+    mkSvg('polyline', { points: '170,139 170,188 250,188', fill: 'none', stroke: C.gold, 'stroke-width': 4.5 }, g);
+    // 深槽双极板电容（U 形硅槽外电极 + 金色储能液位 + 三横接地 ⏚）
+    mkSvg('path', { d: 'M 244,146 L 244,292 L 380,292 L 380,146', fill: C.board, stroke: C.gold, 'stroke-width': 4.5 }, g);
+    mkSvg('line', { x1: 234, y1: 146, x2: 254, y2: 146, stroke: C.silk, 'stroke-width': 4.5 }, g);
+    mkSvg('line', { x1: 370, y1: 146, x2: 390, y2: 146, stroke: C.silk, 'stroke-width': 4.5 }, g);
+    mkSvg('line', { x1: 254, y1: 156, x2: 254, y2: 282, stroke: C.bdr, 'stroke-width': 2 }, g);
+    mkSvg('line', { x1: 370, y1: 156, x2: 370, y2: 282, stroke: C.bdr, 'stroke-width': 2 }, g);
+    // 满电金色电荷柱 + 醒目数字 1
+    mkSvg('rect', { x: 262, y: 174, width: 100, height: 104, fill: C.gold }, g);
+    const num1 = mkSvg('text', {
+      x: 312, y: 244, 'text-anchor': 'middle',
+      fill: C.deep, 'font-family': 'Mono', 'font-size': 56, 'font-weight': 900,
+    }, g);
+    num1.textContent = '1';
+    // 接地符号 ⏚
+    mkSvg('line', { x1: 312, y1: 292, x2: 312, y2: 314, stroke: C.muted, 'stroke-width': 3.5 }, g);
+    mkSvg('line', { x1: 282, y1: 314, x2: 342, y2: 314, stroke: C.muted, 'stroke-width': 3.5 }, g);
+    mkSvg('line', { x1: 293, y1: 324, x2: 331, y2: 324, stroke: C.muted, 'stroke-width': 3 }, g);
+    mkSvg('line', { x1: 304, y1: 334, x2: 320, y2: 334, stroke: C.muted, 'stroke-width': 2.5 }, g);
+  }
+
+  // 4. 按版式装配构图
+  if (wide) {
+    // ── 16:9（1920×1080）：左上强标题 + 右上 1T1C 剖面与 129 ns 实测 + 下半部全宽 DDR5 内存条实物 ──
+    mkDiv('big', '内存');
+    mkDiv('tag', '<b>128</b><i>秒</i>');
+    mkDiv('ttl', '它怎么工作，<br>以及<span>为什么这么快</span>');
+
+    // 下半部全宽 DDR5 288 针内存条（y=612..918，底部留 162px = 15% 角标安全区；透视第 5 号颗粒直指右上剖切面板！）
+    const dimm = drawDimm(84, 612, 1.055, 5);
+
+    // 右上深度剖切蓝图框（x=1004..1836, y=68..546, 832×478）
+    mkSvg('rect', { x: 1004, y: 68, width: 832, height: 478, fill: C.deep, stroke: C.gold, 'stroke-width': 3 }, rootSvg);
+    mkSvg('rect', { x: 1004, y: 68, width: 8, height: 478, fill: C.gold }, rootSvg);
+    mkSvg('line', { x1: 1456, y1: 104, x2: 1456, y2: 512, stroke: C.line, 'stroke-width': 2 }, rootSvg);
+
+    // 从第 5 号透视颗粒向上引出的金色正交剖切连线，接入右上 1T1C 蓝图面板
+    const lx = dimm.cutCenterX;
+    mkSvg('path', { d: `M ${lx.toFixed(1)},${dimm.cutTopY.toFixed(1)} L ${lx.toFixed(1)},546`, fill: 'none', stroke: C.gold, 'stroke-width': 4 }, rootSvg);
+    mkSvg('circle', { cx: lx.toFixed(1), cy: dimm.cutTopY.toFixed(1), r: 7, fill: C.silk, stroke: C.gold, 'stroke-width': 3 }, rootSvg);
+    mkSvg('circle', { cx: lx.toFixed(1), cy: 546, r: 7, fill: C.gold }, rootSvg);
+
+    // 剖切框左半：1T1C 电路结构（N-MOSFET + 深槽电容）
+    mkDiv('kicker', '1T1C 存储单元剖面', 'left:1036px;top:94px;font-size:28px;');
+    draw1T1C(1032, 134, 1.0);
+    mkDiv('sub', '晶体管开关', 'left:1058px;top:404px;font-size:24px;color:#F5F6F2;');
+    mkDiv('sub', '微型电容存 1/0', 'left:1260px;top:492px;font-size:24px;color:#E5A93B;');
+
+    // 剖切框右半：129 ns 实测读数 + 873× 对比 + 'A' = 01000001 8 格缩影
+    mkDiv('kicker', 'DDR5 本机实测', 'left:1490px;top:94px;font-size:28px;');
+    mkDiv('metric-num', '129', 'left:1486px;top:148px;font-size:132px;');
+    mkDiv('metric-u', 'ns', 'left:1726px;top:214px;font-size:52px;');
+    mkSvg('rect', { x: 1490, y: 294, width: 310, height: 4, fill: C.gold }, rootSvg);
+    mkDiv('metric-cmp', '比 SSD 快 <b>873 倍</b>', 'left:1490px;top:318px;font-size:38px;');
+    mkDiv('sub', '字母 A = 01000001', 'left:1490px;top:396px;font-size:25px;');
+    // 8 格迷你位条
+    const bitsA = [0, 1, 0, 0, 0, 0, 0, 1];
+    bitsA.forEach((b, i) => {
+      const bx = 1490 + i * 39;
+      mkSvg('rect', { x: bx, y: 444, width: 33, height: 46, fill: b ? C.gold : C.board, stroke: b ? C.silk : C.bdr, 'stroke-width': 2 }, rootSvg);
+      const t = mkSvg('text', { x: bx + 16.5, y: 477, 'text-anchor': 'middle', fill: b ? C.deep : C.silk, 'font-family': 'Mono', 'font-size': 26, 'font-weight': 900 }, rootSvg);
+      t.textContent = String(b);
+    });
+  } else {
+    // ── 4:3（1600×1200）：顶部大标题 + 128 秒 + 中段 1T1C/阵列/129ns 剖切板 + 下部全宽 DDR5 内存条 ──
+    mkDiv('big', '内存');
+    mkDiv('tag', '<b>128</b><i>秒</i>');
+    mkDiv('ttl', '它怎么工作，以及<span>为什么这么快</span>');
+
+    // 下部全宽 DDR5 288 针内存条（y=784..1044，底部留 156px 安全区；透视第 3 号颗粒向上直连剖切板！）
+    const dimm = drawDimm(72, 784, 0.877, 3);
+
+    // 中段剖切蓝图框（x=72..1528, y=428..728, 1456×300）
+    mkSvg('rect', { x: 72, y: 428, width: 1456, height: 300, fill: C.deep, stroke: C.gold, 'stroke-width': 3 }, rootSvg);
+    mkSvg('rect', { x: 72, y: 428, width: 8, height: 300, fill: C.gold }, rootSvg);
+    mkSvg('line', { x1: 500, y1: 460, x2: 500, y2: 696, stroke: C.line, 'stroke-width': 2 }, rootSvg);
+    mkSvg('line', { x1: 1030, y1: 460, x2: 1030, y2: 696, stroke: C.line, 'stroke-width': 2 }, rootSvg);
+
+    // 第 3 号透视颗粒向上连至剖切板
+    const lx = dimm.cutCenterX;
+    mkSvg('path', { d: `M ${lx.toFixed(1)},${dimm.cutTopY.toFixed(1)} L ${lx.toFixed(1)},728`, fill: 'none', stroke: C.gold, 'stroke-width': 4 }, rootSvg);
+    mkSvg('circle', { cx: lx.toFixed(1), cy: dimm.cutTopY.toFixed(1), r: 7, fill: C.silk, stroke: C.gold, 'stroke-width': 3 }, rootSvg);
+    mkSvg('circle', { cx: lx.toFixed(1), cy: 728, r: 7, fill: C.gold }, rootSvg);
+
+    // 左段：1T1C 电路结构
+    mkDiv('kicker', '1T1C 单元剖面', 'left:104px;top:448px;font-size:26px;');
+    draw1T1C(104, 476, 0.72);
+    mkDiv('sub', '开关 + 微型电容', 'left:104px;top:674px;font-size:24px;color:#E5A93B;');
+
+    // 中段：行列阵列与高亮字母 'A' = 01000001
+    mkDiv('kicker', "行列网格 · 字母 'A' = 01000001", 'left:532px;top:448px;font-size:26px;');
+    const bitsA = [0, 1, 0, 0, 0, 0, 0, 1];
+    mkSvg('line', { x1: 532, y1: 598, x2: 998, y2: 598, stroke: C.gold, 'stroke-width': 3 }, rootSvg);
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 8; c++) {
+        const bx = 532 + c * 59;
+        const by = 496 + r * 52;
+        const onRow = r === 2;
+        const isOne = onRow && bitsA[c] === 1;
+        mkSvg('rect', {
+          x: bx, y: by, width: 50, height: 40,
+          fill: isOne ? C.gold : (onRow ? C.row : C.board),
+          stroke: isOne ? C.silk : (onRow ? C.gold : C.line),
+          'stroke-width': onRow ? 2.2 : 1.4,
+        }, rootSvg);
+        if (onRow) {
+          const t = mkSvg('text', { x: bx + 25, y: by + 29, 'text-anchor': 'middle', fill: isOne ? C.deep : C.silk, 'font-family': 'Mono', 'font-size': 26, 'font-weight': 900 }, rootSvg);
+          t.textContent = String(bitsA[c]);
+        }
+      }
+    }
+
+    // 右段：129 ns 实测英雄数
+    mkDiv('kicker', 'DDR5 本机实测', 'left:1066px;top:448px;font-size:26px;');
+    mkDiv('metric-num', '129', 'left:1062px;top:498px;font-size:124px;');
+    mkDiv('metric-u', 'ns', 'left:1292px;top:560px;font-size:50px;');
+    mkSvg('rect', { x: 1066, y: 632, width: 422, height: 4, fill: C.gold }, rootSvg);
+    mkDiv('metric-cmp', '比 SSD 快 <b>873 倍</b>', 'left:1066px;top:654px;font-size:38px;');
+  }
+
+  const sample = stage.textContent + '128秒内存它怎么工作以及为什么这么快01';
   Promise.all([
     document.fonts.load('900 40px "Sans SC"', sample),
     document.fonts.load('700 40px "Sans SC"', sample),
     document.fonts.load('900 40px "Inter"', sample),
-    document.fonts.load('800 40px "Mono"', sample),
+    document.fonts.load('900 40px "Mono"', sample),
   ]).then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });
 </script>
 </body>
