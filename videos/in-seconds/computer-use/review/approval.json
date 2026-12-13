@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "4aac4b6caf6c2f95f4662b2fda6b0e037d75e581a4fc77182cd4e3fc7752d76e",
+      "content_sha256": "fc1a797b769412e70ab7ce45bb1ccf7feaecfd904244a8d4729a636579477a13",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-12-13T00:08:27+08:00",
-      "evidence": "review/NOTES.md 重写稿明确确认，WaterRun 确认中文稿 4aac4b6c，沿用 V4、M1、B 制作新版有声预览"
+      "confirmed_at": "2026-12-13T10:36:05+08:00",
+      "evidence": "review/NOTES.md 金属灰版明确确认，WaterRun 回复「确认 fc1a797b，用截图里的金属灰直接出成片」"
     }
   }
 }

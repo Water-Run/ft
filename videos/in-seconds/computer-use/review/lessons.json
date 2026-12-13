@@ -6,223 +6,223 @@
       "rev": 3,
       "result": "pass",
       "note": "",
-      "evidence": "中文 R10。通读 4aac4b6c，回听与 R10 音轨相同的 R9 混音并抽查 R10 画面。0–19 秒从教你点到替你点，19–46.25 秒在画板撤销，46.25–94.25 秒换算坐标后补翼，94.25–112.5 秒用新截图对比两次结果并回答谁动手。改前跳步、删除的支线和各段的因果见 review/NOTES.md。"
+      "evidence": "中文 0–19 秒从教你点到替你点，19–46.25 秒程序撤销，46.25–70.25 秒换算坐标，70.25–94.25 秒在翼面拖动，94.25–112.5 秒用同一任务核对结果。全文、逐句音轨与画面总览交叉复核。"
     },
     "F02": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 0–112.5 秒只讲同一张画板。点击和拖动共用缩小一半的截图，通过上一步的结果解释下一步。新词见 review/NOTES.md 的术语说明，输入和回显可由研究脚本复现。"
     },
     "F03": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 o1–u5 以图形界面示范 Computer Use，模型、程序和浏览器分工在第一次点击时说明。a1–a7 的缩放只针对这张图。无译稿。"
     },
     "F04": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文按每秒总览、逐句末帧与重点中间帧核对。readable.js 以 0.1 秒间隔检查 22 段文字，无短读提示。把收笔结果提示延长到约 5 秒。右上角不承担运动轨迹，起点另有坐标尺。"
     },
     "F05": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 19–46.25 秒截图和指令分别向两个方向传递，46.25–70.25 秒大小变化解释坐标，70.25–94.25 秒描线后收起。核对换场帧、扫描结果与近期两集的成片抽帧，详见 NOTES。"
     },
     "F06": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文主混音全长分段听，无配乐及仅旁白版听 0–11、40–50、78–94、110–120 秒。触发音与点击、撤销、拖动及收笔对应。三版分别核对响度与峰值。"
     },
     "F07": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文画面用本地自制画板和匿名情境。逐秒总览、SRT、封面和片尾复核，保留公开仓库网址，用户截图与本机路径未写入影片。"
     },
     "F08": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文各版 ffprobe 读出 1920 × 1080、60 fps、7,200 帧、120.000 秒。核对 finish.js 的主混音 −15.6 LUFS 和另两版 −15.3 LUFS，三版画面流 SHA-256 相同。"
     },
     "F09": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "本片 README 简报和 review/NOTES.md 按 WaterRun 原话保留对叙事、透视、配色、描线与分缝的意见。对照三维投影、画板像素和成片抽帧核查。"
     },
     "F10": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 0–19 秒自足地提出画板任务，结尾回到谁实际操作。通读 33 句，无跨集依赖。"
     },
     "F11": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 28–46 秒 click 跟随点击指令，70–94 秒 drag、mousedown、mousemove、lineTo 和 mouseup 随操作及中文解释出现。其余英文为名称、代码与署名。"
     },
     "F12": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文分段回听主音轨，并以对照稿查 737、AI、Computer Use、重新、撤销、翼面、320、180、乘二、十二次与得你动手。识别同音误写对照原声复核，详见 NOTES。"
     },
     "F13": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 0–19 秒从用户给 737 上色误涂塔台引出操作工具。现代网页例子无需另设年代说明，取证日期见 FACTS。"
     },
     "F14": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 112.5–120 秒为署名。看实际片尾并核对项目记录，三个音轨版本的画面流相同。声轨抽听且旁白轨该段峰值为负无穷。字幕最后一句结束于 111.835 秒。"
     },
     "F15": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文逐屏阅读画板按钮、动作显示、术语及字幕。保留操作示意以区分实验和真实产品，画面没有制作指令或模板标签。"
     },
     "F16": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 0–6、37–44、70–94 秒结合实测画板、飞机模型与接管界面。品蓝界线和白边深灰指针对照实机参考，机身无字，标志来源与视觉取舍见 MATERIALS。"
     },
     "F17": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "V4 和语速 1.06 来自首轮联审选择。上色版重听改句和混音，中文 0–19、39–47、70–94、104–120 秒的语气、停顿和收束可辨。"
     },
     "F18": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文主对象依次为起飞机翼、撤销按钮、对齐的两幅图、沿翼面出现的线和同画对照。抽检每段的动作前、中、后及 3 秒总览。"
     },
     "F19": {
       "rev": 4,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 overlap.js 按 0.25 秒检查为 0 处，补看起飞过渡、按钮特写、89.25 秒抬键前后连续帧与时间分界。17 个点正向、逆向跳转均像素一致。"
     },
     "F20": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 0–112.5 秒由同一机场画面展示错笔、复原、落点与填色。青色表示坐标与操作进度，红色标注定位和按键，金属灰一直是笔刷颜色。"
     },
     "F21": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "对照《内存》《正则表达式》公开成片的开头、解释段抽帧与开头声音。本片以机场模型和鼠标操作为主视觉，木音编曲与按键事件均为本片编排。"
     },
     "F22": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文按完整机制段复核。点击的动作名、坐标、按键与结果分别可见，缩放量和起点用实际界面定位，拖动点保留到收笔。"
     },
     "F23": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 19–112.5 秒的截图飞出、点击、原点重合、沿翼拖动和前后对照均由时间确定。静音核查操作总览，未用幻灯片换页替代过程。"
     },
     "F24": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文逐句末帧、尺标、按键和高亮位置与字幕区隔开。70–94 秒局部取景突出翼面，收笔后还原整幅机场。结合 scan 和中间帧复核。"
     },
     "F25": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文按秒总览核查，标尺量坐标、事件轨道计数、画板显示实测状态。片头、动作与片尾持续有讲解对象，说明文字补充字幕。"
     },
     "F26": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "通读完整中文稿，重写转场并把补翼改成上色。正式中文稿 fc1a797b 重新核对 33 句、12 次移动、计时和涂色结果，已取得明确确认。"
     },
     "F27": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文主混音分段完整回听，画面以每秒一帧总览、33 个句末及关键处连续帧核查，另查全部 7,200 帧的底图。未声称全片正常速度连续观看。修正位置见 README 交付段。"
     },
     "F28": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 o1–o5 先给网页任务再点名 Computer Use，u4–u7 由点哪里引出坐标，a2–a7 实测为什么要换算，b3–b6 先拖动再观察移动事件。"
     },
     "F29": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文从 737 起飞停格开始，画板贯穿点击与上色，核对结果时只移动同画分界。112.5 秒续接同一机位，未换去无关操作。"
     },
     "F30": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文查看各段交接、89.25 秒实际按键及前后 9 帧。回放过程指示随线条推进，回放结束后不再闪回。松键即时填色，下一完整帧无指针、辅助点或描线。"
     },
     "F31": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文依次用画板建议、模拟点击、截图坐标与逐点连线解释模型工具、坐标和事件，未在新词前嵌入无关参数或产品史。核对字幕与动作标记。"
     },
     "F32": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文把演示限定为网页画板的截图做法，半宽半高和十二次移动分别来自当前画板和实验，未外推为所有工具的固定数值。FACTS 按句分列。"
     },
     "F33": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "核对速通片单与本片全文。本片不假设前集知识。截图、点击与撤销是直接操作，仅解释本次用到的界面动作和位置换算。"
     },
     "F34": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文重点核对工具栏、点击指令、轨迹、秒尺及片尾文字。按秒总览和重叠扫描复核左右余量，标题另按两版封面取图检查。"
     },
     "F35": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文围绕一次上色任务讲模型工具的用途。程序与浏览器的分工直接解释鼠标为何会动，不逐项罗列软件说明或产品版本。"
     },
     "F36": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文逐句朗读核对，始终借熟悉的撤销和拖动讲解坐标与事件。开头提问由结尾的程序执行回答，不额外引入比喻。"
     },
     "F37": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文 0–6、70–94、112.5–120 秒及两版封面使用实际投影的机体、翼面和机坪。抽看轮廓、发动机、涂色范围、控制指针与停机位前后关系，未以文字替代对象。"
     }
   },
   "history": [

@@ -7,10 +7,9 @@
 @font-face{font-family:"Sans SC";src:url("../../../../../assets/fonts/NotoSansSC.ttf");font-weight:100 900}
 *{box-sizing:border-box}
 body{margin:0;background:#102d38;color:#102d38;width:1600px;height:1000px;font:500 44px/1.4 "Sans SC"}
-canvas,#surface{position:absolute;left:66px;top:56px;width:960px;height:900px}
+canvas{position:absolute;left:124px;top:52px;width:960px;height:900px}
 canvas{cursor:crosshair;background:url(../../src/design/airfield.png) center / cover}
-#surface{pointer-events:none}
-aside{position:absolute;right:0;width:512px;height:1000px;padding:66px 54px;background:#fff9e9}
+aside{position:absolute;right:0;width:494px;height:1000px;padding:66px 54px 66px 36px;background:#fff9e9}
 header,div,label,button{display:flex;gap:24px;align-items:center}
 header{font-size:52px;font-weight:800}
 h1{font-size:80px;line-height:1;margin:48px 0 54px;letter-spacing:-2px}
@@ -21,10 +20,10 @@ div button{background:var(--c);border:3px solid #102d38;width:76px;height:76px}
 div button[aria-pressed="true"]{outline:6px solid #102d38;outline-offset:6px}
 label{font-size:42px;margin-top:40px}
 input{width:42px;height:42px;accent-color:#102d38}
-#undo{position:absolute;bottom:60px;left:54px;right:54px;background:#102d38;color:#fff9e9;height:106px;font-weight:700}
+#undo{position:absolute;bottom:60px;left:36px;right:54px;background:#102d38;color:#fff9e9;height:106px;font-weight:700}
 </style>
 <canvas width="960" height="900" aria-label="画布"></canvas>
-<img id="surface" alt="" src="../../src/design/surface.png">
+<script src="../../src/design/coat.js"></script>
 <aside>
   <header>
     <svg width="58" height="58" viewBox="0 0 58 58" fill="none" stroke="currentColor" stroke-width="6">
@@ -34,7 +33,7 @@ input{width:42px;height:42px;accent-color:#102d38}
   <h1>起飞</h1><hr>
   画笔颜色
   <div>
-    <button aria-label="白色" style="--c:#f9faf7" aria-pressed="true"></button>
+    <button aria-label="金属灰" style="--c:#596b81" aria-pressed="true"></button>
     <button aria-label="朱红" style="--c:#e95232" aria-pressed="false"></button>
     <button aria-label="海蓝" style="--c:#166073" aria-pressed="false"></button>
     <button aria-label="墨色" style="--c:#102d38" aria-pressed="false"></button>
@@ -54,7 +53,18 @@ input{width:42px;height:42px;accent-color:#102d38}
   };
   const base = new Image();
   base.src = '../../src/design/airfield.png';
-  window.ready = Promise.all([base.decode(),document.getElementById('surface').decode()]);
+  // 金属灰笔刷有一张翼面选区，保留原有面板线、发动机和翼下支架。
+  // 未上色时原画的浅灰机翼完整存在。笔刷闭合时只写入圈选区内的色漆。
+  const enamel = document.createElement('canvas');
+  enamel.width=960; enamel.height=900;
+  const coat = enamel.getContext('2d');
+  const skin = new Image();
+  skin.src=COAT_URL;
+  window.ready = Promise.all([base.decode(),skin.decode()]).then(()=>{
+    coat.fillStyle='#596b81';coat.fillRect(0,0,960,900);
+    coat.clearRect(190,248,378,151);
+    coat.drawImage(skin,0,0,960,900);
+  });
 
   const undo = [];
   const put = () => ctx.putImageData(undo.at(-1),0,0);
@@ -68,7 +78,7 @@ input{width:42px;height:42px;accent-color:#102d38}
     if (undo.length === 12) undo.shift();
     undo.push(ctx.getImageData(0,0,canvas.width,canvas.height));
     ctx.strokeStyle = ctx.fillStyle = getComputedStyle(swatches.find(b=>b.ariaPressed==='true')).backgroundColor;
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 3.8;
     ctx.lineJoin = ctx.lineCap = 'round';
     start = point(e);
     ctx.beginPath();
@@ -85,6 +95,12 @@ input{width:42px;height:42px;accent-color:#102d38}
     const [x,y] = point(e);
     if (document.querySelector('input').checked && Math.hypot(x-start[0],y-start[1]) < 12) {
       ctx.closePath();
+      if(swatches[0].ariaPressed==='true'){
+        put();
+        ctx.fillStyle=ctx.strokeStyle=ctx.createPattern(enamel,'no-repeat');
+        ctx.lineWidth=10;
+        ctx.stroke();
+      }
       ctx.fill();
     }
     start = null;

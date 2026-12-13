@@ -39,10 +39,14 @@ window.ENGINE = {
     const left = h('div', 'hud-l', hud, `<span class="n"></span><span class="u">${tr('秒', 's')}</span>`), num = left.firstChild;
     let lastN = null;
     F((t) => { const v = String(Math.max(0, Math.ceil(TOTAL - t - 1e-6))).padStart(3, '0'); if (v !== lastN) { num.textContent = v; lastN = v; } });
-    for (let sec = TOTAL - 5; sec < TOTAL; sec++) {
-      fromTo(left, sec, { scale: 1 }, { keyframes: [{ scale: 1.28, duration: 0.1, ease: 'power2.out' }, { scale: 1, duration: 0.3, ease: 'power2.inOut' }], transformOrigin: '0% 50%', immediateRender: false });
-      sfx('tick', sec, { g: 0.8, p: -0.6 });
-    }
+    // 倒计时只弹动数字，单位固定；正放和倒放均由 t 直接求缩放。
+    num.style.transformOrigin='50% 58%';
+    F(t=>{
+      const f=t-Math.floor(t);
+      const pop=t<TOTAL-5||f>=.43?0:f<.1?ease.out3(f/.1):1-ease.io3((f-.1)/.33);
+      num.style.transform='scale('+(1+.19*pop).toFixed(4)+')';
+    });
+    for(let sec=TOTAL-5;sec<TOTAL;sec++)sfx('tick',sec,{g:.8,p:-.6});
     // ── 右上：浏览器目标位置或事件坐标 ──
     const right = h('div', 'hud-r', hud);
     window.HUD = { left, right, label:h('span','',right), value:h('b','',right) };
@@ -57,17 +61,10 @@ window.ENGINE = {
     });
   },
   after() {
-    // 场景的显隐与换场：缺省是新场景由左向右直刷，一拍刷完。本集有自己的换场母题时改这里。
-    const roots = L.scenes.map((s) => document.getElementById('sc-' + s.id)), lastClip = roots.map(() => null);
-    F((t) => {
-      L.scenes.forEach((s, i) => {
-        const nx = L.scenes[i + 1], root = roots[i];
-        const vis = t >= s.start - 1e-6 && (!nx || t < nx.start + WIPE);
-        root.style.display = vis ? '' : 'none';
-        const clip = vis && i > 0 && t < s.start + WIPE ? `inset(0px ${(1920 * (1 - ease.io3(clamp((t - s.start) / WIPE)))).toFixed(1)}px 0px 0px)` : 'none';
-        if (clip !== lastClip[i]) { root.style.clipPath = clip; lastClip[i] = clip; }
-      });
-    });
-    for (const s of L.scenes.slice(1)) sfx('whoosh', s.start - 0.3, { g: 0.7 });
+    // 内部时标只切换渲染责任。同一个对象在前后两场用相同的变换衔接。
+    const roots=L.scenes.map(s=>document.getElementById('sc-'+s.id));
+    F(t=>L.scenes.forEach((s,i)=>{
+      roots[i].style.display=t>=s.start&&(t<s.end||s.end===TOTAL)?'':'none';
+    }));
   },
 };

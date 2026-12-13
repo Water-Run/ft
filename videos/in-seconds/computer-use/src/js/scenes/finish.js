@@ -1,81 +1,83 @@
-// 收尾只核对开头两处。把同一笔的动作次数和不同的结果并排留下。
+// 用同一块画布上的移动分界比较结果。右侧是刚返回的画面，塔台和翼根都没有换位置。
 scene('close',({root,s})=>{
-  const {B,correct,wrong,ink,sea,paper,mist,red,rect,text,txt,group,number,stroke,corners,arrowHead,fade,
-    span,spanIn,interval,layer,state,board,paint,ticket,wingBox,detail,sound,label,column,bridge}=CU;
+  const {B,correct,wrong,ink,deep,red,paper,mist,cyan,metal,fade,span,spanIn,interval,stroke,rect,
+    text,number,group,dot,layer,state,sound,agent,crop,board,paint,wingBox,lerpPt,fly}=CU;
+  const {desk,rig,place,at,surface,mistake,done,field,guide,model,scan,frameToDesk,pad}=Studio;
   const world=h('div','world',root);makeCamera(world,1920,VH);
   const start=Q(T('d1')),ask=Q(T('d2')),send=Q(T('d3')),check=Q(T('d4')),
-    clean=Q(T('d4','塔台旁')),old=Q(T('d5')),now=Q(T('d6')),operate=Q(T('d6','程序'));
-  function answer(t){
-    const switchAt=spanIn(t,now,.5);
-    const before=spanIn(t,old+.2,.46),after=spanIn(t,operate,.56);
-    const hero=detail(paint(correct),1.23-.23*span(t,old+.3,s.end-.23),[242,158],450,480);
-    const rule=rect(986,173,837,4,mist)+rect(986,521,837,4,mist);
-    const line=(top,who,where,how,color,k)=>{
-      const p=span(k,.15,.83);
-      return fade(k,text(985,top+85,46,how,mist,550)+
-        text(985,top+239,78,who,paper,730)+stroke('M1280 '+(top+210)+'h'+204*p,color,7)+
-        fade(p,arrowHead(1486,top+210,0,color)+text(1543,top+239,78,where,color,720)));
-    };
-    const one=line(173,'AI','你','告诉你点哪里',paper,before);
-    const two=line(521,'模型','程序','发出操作指令',mist,switchAt*.32+.68*after);
-    const run=span(t,operate+.18,s.end-.46);
-    return group(80,126,1.765,hero)+rule+one+two+rect(986,885,837*run,6,red);
+    clear=Q(T('d4','塔台旁')),old=Q(T('d5')),now=Q(T('d6')),doIt=Q(T('d6','程序'));
+  const display=[-247,-42,4],previous=()=>mistake();
+  function compare(t){
+    const big=span(t,s.start+.06,ask-.68);
+    const f=rig([480-2*CU.dx,78-2*CU.dy,2],display,big);
+    const before=span(t,s.start+.85,ask-.33);
+    const after=span(t,send-.25,check+.52);
+    const split=480-480*before+480*after;
+    const blank=spanIn(t,ask-.44,.4),doneMark=spanIn(t,check-.13,.54);
+    const highlight=fade(blank,wingBox(wrong,1,red))+
+      Studio.shade(480,450,3,11,151,77,interval(t,ask+.08,send-.17,.41));
+    // 成画保持净图。对照提示放在底部，完成态上不叠角标和描线。
+    const finished=done();
+    const painted=previous()+highlight+crop(0,0,split,450,finished);
+    const img=big<1?group(CU.dx,CU.dy,1,Studio.platePanorama()+painted):board(painted);
+    const edge=at(f,[split+CU.dx,0])[0];
+    const show=fade(interval(t,s.start+.79,ask-.31)+interval(t,send-.33,check+.45),rect(edge-3,96,6,864,paper)+
+      rect(edge-38,493,76,80,ink)+rect(edge-3,499,6,68,cyan)+
+      stroke('M'+(edge-14)+' 523l-10 10 10 10m28 0 10-10-10-10',paper,4));
+    const word=after>.45?'新截图':'原来的错笔';
+    const banner=fade(spanIn(t,start+.52,.43),rect(0,827,1920,133,deep)+text(75,914,47,word,paper)+
+      fade(1-doneMark,number(431,916,45,'12  ×  mousemove',cyan)+
+        Array.from({length:12},(_,i)=>rect(1084+61*i,873,49,43,after>i/12?cyan:red)).join(''))+
+      fade(doneMark,stroke('M590 896l18 19 36-48',cyan,9)+text(673,911,44,'机翼已上色',paper))+
+      fade(spanIn(t,clear-.21),stroke('M1256 896l18 19 36-48',cyan,9)+text(1337,911,44,'塔台旁干净了',paper)));
+    const pull=span(t,old-.68,old+.32);
+    const current=place(rig(f,desk,pull),img);
+    return current+show+fade(1-pull,banner);
   }
   layer(world,s,t=>{
-    const sent=spanIn(t,send-.08,.52),k=span(t,send+.14,check-.42);
-    const reveal=spanIn(t,check-.32,.46);
-    const inspect=spanIn(t,clean-.24,.57);
-    const art=[wrong,correct].map((rows,j)=>{
-      const hot=span(t,start+.05,ask-.37);
-      const marked=fade(hot*(1-sent),wingBox(rows,hot,j?ink:red));
-      const highlighted=fade(j?reveal:inspect,wingBox(rows,1,j?ink:sea));
-      const scan=fade(interval(t,send,check-.58,.23),rect(0,448*k,480,3.5,mist));
-      const drawn=paint(t>=send&&j===0?correct:rows)+marked+highlighted+scan;
-      const z=1+.32*span(t,ask-.33,ask+.47)+.37*span(t,check-.51,check+.49);
-      const w=480/z,h=300/z;
-      const photo=CU.crop(0,0,800,500,drawn,w,h,j?Math.max(0,193-w/2):0,j?Math.max(0,142-h/2):0);
-      const total=label('按住左键移动',B.moveCount+' 次');
-      const item=j?'机翼接上机身':'塔台旁已清空';
-      const foot=fade(1-sent,total)+fade(j?reveal:inspect,ticket('新截图',item,j?mist:paper));
-      return column(j,t<send?(j?'这一次':'开头那一笔'):(j?'检查机翼':'检查塔台'),photo,foot);
-    }).join('');
-    const flow=fade(interval(t,send+.16,check-.73),bridge(k,true));
-    const result=CU.replaceFrame(art+flow,answer(t),spanIn(t,old-.36,.43));
-    return state(result,t<send?'12 次':t<old?'新截图':'Computer Use',t<send?'每笔移动':t<old?'核对结果':'');
+    if(t<old+.32)return state(field(compare(t)),t<send?'12 次':'新截图',t<send?'每次拖动':'核对结果');
+    const next=spanIn(t,now-.2,.51),flow=span(t,now+.02,doIt+.08);
+    const end=span(t,doIt+.46,s.end);
+    const action=CU.swap(next,text(83,617,56,'告诉你点哪儿',paper,720),text(83,617,56,'程序替你动手',paper,720));
+    const tip=fly([731,340],[590,251],flow,-16);
+    const you=interval(t,old+1.05,now-.26,.36);
+    const human=fly([498,288],B.undo.undoAt,span(t,old+.83,now-.71),-36);
+    const response=Studio.shade(800,500,560,405,222,76,you*.78)+
+      fade(you,CU.undoBox()+CU.cursor(human,.69))+fade(next,agent(tip,.86));
+    const before=field(surface(desk,done(),response,next*(1-end),0,t)+
+      fade(spanIn(t,old+.22),model(193,366,106,.42,next*2+3*flow)+
+         guide([319,365],[516,365],span(t,old+.45,now-.4),cyan,4)+
+         fade(spanIn(t,old+1.33),group(546,358,1,CU.swap(next,CU.cursor([0,0],1.14),agent([0,0],1.35))))+action));
+    const endShot=field(frameToDesk(1-end,desk,done()));
+    return state(end>0?endShot:before,'Computer Use','');
   });
-  sound('tick',start+.43,.48,-.32);sound('pop',start+1.37,.47,.3);
-  sound('blip',ask,.48);sound('whoosh',send-.16,.43,-.29);sound('tick',send+1.42,.42,-.38);
-  sound('chime',check,.55,.34);sound('pop',clean,.44,-.33);
-  sound('whoosh',old-.33,.54);sound('tick',old+.54,.41);sound('blip',old+1.73,.41);
-  sound('tick',now,.4);sound('chime',operate+.14,.61,.35);
+  sound('whoosh',start,.39);sound('tick',start+1.26,.43,-.3);sound('pop',ask-.22,.47,-.3);
+  sound('blip',send-.2,.49);sound('tick',send+1.33,.42);sound('chime',check,.59,.36);
+  sound('pop',clear,.5,-.39);sound('whoosh',old-.44,.43);sound('tick',old+.62,.41);
+  sound('blip',old+1.55,.4);sound('tick',now,.51);sound('chime',doIt+.21,.65,.32);
 });
 
-// 只有这场名单用 HTML 排字，让验收工具直接核对每条署名。
+// 机翼上色完成，画板边界退出，同一枚镜头继续向前。左侧留给署名，右侧保持机坪的空间参照。
 scene('outro',({root,s})=>{
-  const {B,red,ink,mist,paper,correct,span,spanIn,text,number,paint,cursor,trail,group,
-    rect,stroke,layer,state,sound,pos}=CU;
+  const {ink,red,mist,paper,deep,cyan,fade,span,spanIn,group,rect,layer,state,sound,flypast,crop}=CU;
   const world=h('div','world',root);makeCamera(world,1920,VH);
   const c=PROJECT.credits;
   const rows=[['策划',c.planner],...[...c.models,...c.services].map(m=>[m.roles.join(' · '),m.name]),
     ['开源视频 · '+PROJECT.license,c.repository]];
   layer(world,s,t=>{
-    const u=t-s.start;
-    const pull=span(u,0,5.53);
-    // 片尾留完整的无字成画，不再让程序重新画一笔。
-    const art=CU.detail(paint(correct),1.76-.76*pull,[264,139],450,480);
-    const bars=rows.map((_,i)=>rect(969,142+i*186,868*spanIn(u,.29+i*.91,.69),
-      i===rows.length-1?6:3,i===rows.length-1?red:mist)).join('');
-    return state(group(84,136,1.76,art)+bars,'起飞','画板');
+    const u=t-s.start,k=span(u,0,1.27),fly=clamp((u-3.16)*30/95);
+    const screen=crop(0,96,1920,864,flypast(fly),1920,864,-480-480*k,18);
+    const bars=rows.map((_,i)=>rect(75,151+i*189,805*spanIn(u,.42+i*1.06,.58),i===rows.length-1?6:3,i===rows.length-1?red:mist)).join('');
+    return state(screen+rect(0,96,960*k,864,deep)+bars,'起飞','画板');
   });
   for(const [i,[role,name]] of rows.entries()){
-    const y=142+186*i,at=s.start+0.32+i*0.91;
-    for(const [line,str,z,color] of [[0,role,34,mist],[1,name,i===rows.length-1?39:49,paper]]){
+    const y=151+189*i,at=s.start+1.06+i*1.09;
+    for(const [line,str,z,color] of [[0,role,32,mist],[1,name,i===rows.length-1?38:49,paper]]){
       const el=h('div','credit',world);el.textContent=str;
-      css(el,{fontSize:z+'px',fontWeight:line?730:560,color});
-      px(el,969,y+(line?80:22));
-      show(el,at+0.13*line,{x:16,y:0,d:0.38});
+      css(el,{fontSize:z+'px',fontWeight:line?730:560,color});px(el,76,y+(line?80:22));
+      show(el,at+.14*line,{x:16,y:0,d:.38});
     }
-    sound('tick',at,0.41,0.4);
+    sound('tick',at,.42,-.41);
   }
-  sound('chime',s.start+4.6,0.56,-0.34);
+  sound('chime',s.start+5.24,.54,.36);
 });

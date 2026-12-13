@@ -1,4 +1,4 @@
-/* B 方案。并排保留两种执行结果，朱红指向当前动作。 */
+/* B 方案。模型和画板共用工作区。需要对照时才展开分界。 */
 :root {
   --ink:#102d38;
   --paper:#fff9e9;
@@ -7,7 +7,7 @@
 }
 body,.scene text { font-family:"Inter","Sans SC";color:var(--paper); }
 #bg { background: var(--ink); }
-.scene { overflow:hidden;background:var(--ink); }
+.scene { overflow:hidden;background:#0a202a; }
 .world { position:absolute;left:0;top:0;width:1920px;height:968px; }
 .world > svg { display:block; }
 .scene .mono,.hud-l .n,.hud-r b { font-family:"Mono","Sans SC"; }

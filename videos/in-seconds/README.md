@@ -83,6 +83,6 @@
 | 30 | 100秒搞明白SVN: 中心化的代码管理 | zh | 制作中 | [`svn`](svn/) |
 | 31 | 100秒了解Windows沙盒: 系统自带的便携VM | zh | 已成片 | [`windows-sandbox`](windows-sandbox/) |
 | 32 | 200 秒了解正则表达式 | zh | 已成片 | [`regex`](regex/) |
-| 33 | 120 秒速通｜Computer Use 是怎么控制你的电脑的？ | zh | 制作中 | [`computer-use`](computer-use/) |
+| 33 | 120 秒速通｜Computer Use 是怎么控制你的电脑的？ | zh | 已成片 | [`computer-use`](computer-use/) |
 | 34 | 96秒了解UAC | zh | 计划中 | `uac` |
 <!-- catalog:end -->

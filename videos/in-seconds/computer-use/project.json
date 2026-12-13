@@ -53,6 +53,11 @@
       "no_emoji": true,
       "palette": [
         "102D38",
+        "0A202A",
+        "496874",
+        "60E2EC",
+        "596B81",
+        "FEC65C",
         "FFF9E9",
         "F9FAF7",
         "39393B",
@@ -84,8 +89,20 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "preview",
-  "next": "重写稿 4aac4b6c 与接管动画已做成 120 秒有声预览 R10，待 WaterRun 看片反馈。",
+  "stage": "released",
+  "delivery": {
+    "date": "2026-12-13",
+    "duration": { "zh": 120 }
+  },
+  "release": [
+    {
+      "platform": "哔哩哔哩",
+      "url": "https://www.bilibili.com/video/BV1AbCCzsEDH/",
+      "date": "2026-12-13",
+      "title": "120 秒速通｜Computer Use 是怎么控制你的电脑的？",
+      "lang": "zh"
+    }
+  ],
   "credits": {
     "planner": "WaterRun",
     "models": [

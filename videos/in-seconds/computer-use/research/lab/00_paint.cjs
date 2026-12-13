@@ -24,6 +24,7 @@ async function run() {
         }));
       }
     });
+    assert.equal(await page.evaluate(()=>COAT_URL.split(',')[1]),fs.readFileSync(path.join(__dirname,'../../src/design/surface.png')).toString('base64'));
     const session = await page.createCDPSession();
     const {width,height,deviceScaleFactor} = page.viewport();
     const scale = 0.5;
@@ -36,13 +37,22 @@ async function run() {
       return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
     };
     const screen = await shot('board');
+    // 直接取画板的实际工具栏。用于影片特写，避免把笔刷、按钮和文字再排一次。
+    const toolbar=await session.send('Page.captureScreenshot',{
+      format:'png',clip:{x:1106,y:0,width:494,height:1000,scale:2}
+    });
+    const png=Buffer.from(toolbar.data,'base64');
+    assert.equal(png.readUInt32BE(16),988);
+    assert.equal(png.readUInt32BE(20),2000);
+    fs.writeFileSync(path.join(out,'toolbar.png'),png);
+    if(process.argv.includes('--art'))fs.writeFileSync(path.resolve(__dirname,'../../src/design/toolbar.png'),png);
     if (process.argv.includes('--inspect')) return;
     const drag = require('./wing.json');
     const points = drag.map(([x,y])=>[x*width/screen[0],y*height/screen[1]]);
     // 对照组省略缩放换算。撤销后验证回复到相同的初态，再做正向实验。
     await page.mouse.move(...drag[0]);
     await page.mouse.down();
-    for (const point of drag.slice(1)) await page.mouse.move(...point, {steps:3});
+    for (const point of drag.slice(1)) await page.mouse.move(...point, {steps:1});
     await page.mouse.up();
     await shot('unscaled');
     const unscaled = await page.evaluate(() => trace.splice(0));
@@ -61,11 +71,25 @@ async function run() {
     await page.mouse.move(...points[0]);
     await page.mouse.down();
     for (const [i,pt] of points.slice(1).entries()) {
-      await page.mouse.move(...pt, {steps:3});
+      await page.mouse.move(...pt, {steps:1});
       await shot('edge'+(i+1));
     }
     await page.mouse.up();
     await shot('filled');
+    const coverage=await page.evaluate(()=>{
+      const actual=ctx.getImageData(0,0,960,900).data;
+      const expected=coat.getImageData(0,0,960,900).data;
+      let wing=0,selected=0,spill=0,missed=0;
+      for(let y=0;y<900;y++)for(let x=0;x<960;x++){
+        const p=4*(960*y+x)+3,should=x>190&&x<568&&y>248&&y<399&&expected[p]>0;
+        if(should){wing++;if(!actual[p])missed++;}
+        if(actual[p]){selected++;if(!should)spill++;}
+      }
+      return {wing,selected,spill,missed};
+    });
+    assert.ok(coverage.wing>5000);
+    assert.equal(coverage.spill,0);
+    assert.equal(coverage.missed,0);
     const {events,offset} = await page.evaluate(() => ({
       events:trace, offset:[canvas.offsetLeft,canvas.offsetTop]
     }));
@@ -76,7 +100,7 @@ async function run() {
     await (await page.$('canvas')).screenshot({path:path.join(out,'finished.png')});
     const env = {node:process.version, chrome:await browser.version(),
       puppeteer:require('puppeteer-core/package.json').version,width,height,deviceScaleFactor};
-    process.stdout.write(JSON.stringify({env,screen,offset,drag,points,events,unscaled,undo},null,2)+'\n');
+    process.stdout.write(JSON.stringify({env,screen,offset,drag,points,events,unscaled,undo,coverage},null,2)+'\n');
   } finally {await browser.close();}
 }
 run().catch(e=>{console.error(e);process.exitCode=1;});

@@ -19,6 +19,9 @@ function checkNumbers(){
   assert.deepEqual(BOARD.undo.point,BOARD.undo.undoAt.map((v,i)=>v*BOARD.factor[i]));
   assert.deepEqual(BOARD.undo.clicked.map(e=>e.event),['mousedown','mouseup','click']);
   assert.ok(BOARD.undo.restored&&BOARD.undo.changed);
+  assert.equal(BOARD.drag.length,BOARD.moveCount+1);
+  assert.equal(BOARD.coverage.wing,BOARD.coverage.selected);
+  assert.ok(BOARD.coverage.wing>5000&&!BOARD.coverage.spill&&!BOARD.coverage.missed);
   assert.equal(GALLERY.retry.y-GALLERY.miss.y,GALLERY.dy);
   assert.deepEqual(check.estimate.problems,[]);
   assert.equal(check.estimate.total,120);

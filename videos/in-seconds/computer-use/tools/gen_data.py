@@ -25,11 +25,14 @@ viewport = [paint["env"]["width"], paint["env"]["height"]]
 factor = [v / s for v, s in zip(viewport, paint["screen"])]
 assert factor == [2, 2] and paint["env"]["deviceScaleFactor"] == 1
 assert paint["points"] == [[x * factor[0], y * factor[1]] for x, y in paint["drag"]]
+assert paint["coverage"]["spill"] == paint["coverage"]["missed"] == 0
+assert paint["coverage"]["wing"] == paint["coverage"]["selected"] > 5000
+assert len(paint["drag"]) == 13 and paint["drag"][0] == paint["drag"][-1]
 for key, route in [("events", paint["points"]), ("unscaled", paint["drag"])]:
     events = paint[key]
     assert [e["event"] for e in events] == ["mousemove", "mousedown"] + ["mousemove"]*12 + ["mouseup"]
     assert [e["buttons"] for e in events] == [0] + [1]*13 + [0]
-    assert [[e["x"], e["y"]] for e in events[1:-1:3]] == route
+    assert [[e["x"], e["y"]] for e in events[1:-1]] == route
     for e in events:
         assert e["local"] == [e["x"]-paint["offset"][0], e["y"]-paint["offset"][1]]
 undo = paint["undo"]
@@ -37,7 +40,7 @@ assert undo["point"] == [v * f for v, f in zip(undo["undoAt"], factor)]
 assert undo["changed"] and undo["restored"]
 assert undo["clicked"] == [dict(event=e, x=undo["point"][0], y=undo["point"][1], button=0, target="undo")
                            for e in ("mousedown", "mouseup", "click")]
-board = {k: paint[k] for k in ["screen", "offset", "drag", "points", "events", "unscaled", "undo"]}
+board = {k: paint[k] for k in ["screen", "offset", "drag", "points", "events", "unscaled", "undo", "coverage"]}
 board.update(viewport=viewport, factor=factor, moveCount=len(paint["events"])-3)
 target = root / "src/js/data.js"
 target.write_text("// 由 tools/gen_data.py 从实验回显生成，不要手改。\n"

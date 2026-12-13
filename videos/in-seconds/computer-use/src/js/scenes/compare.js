@@ -1,194 +1,242 @@
-// 同一块画板，同一笔错画。左栏是模型看到的截图，只有右栏接收输入。
-scene('open',({root,s})=>{
-  const {B,wrong,ink,red,sea,mist,paper,txt,text,rect,fade,group,number,span,spanIn,interval,
-    column,paint,board,layer,state,control,agent,undoBox,sound,fly,wingBox,ticket,label,detail}=CU;
-  const world=h('div','world',root);
-  makeCamera(world,1920,VH);
-  const depart=Q(T('o2')),tower=Q(T('o2','机翼')),ask=Q(T('o3')),
-    answer=Q(T('o3','右下角')),auto=Q(T('o4')),question=Q(T('o5'));
+// 从三维起飞镜头停进画板。画板不换页，提示指针把注意力带到撤销键。
+scene('open',({s,root})=>{
+  const {B,wrong,ink,deep,red,paper,mist,cyan,metal,txt,text,number,rect,group,dot,stroke,fade,span,
+    spanIn,interval,layer,state,sound,agent,fly,paint,trail,clickAt,undoBox,swap}=CU;
+  const {field,desk,at,place,rig,surface,guide,frameToDesk,panorama,lift,mistake,model,mark}=Studio;
+  const world=h('div','world',root);makeCamera(world,1920,VH);
+  const enter=Q(T('o2')),issue=Q(T('o2','上色')),send=Q(T('o3')),say=Q(T('o3','它说')),
+    undo=Q(T('o3','右下角')),auto=Q(T('o4')),question=Q(T('o5')),more=Q(T('o5','中间'));
   function title(t){
-    const read=spanIn(t,.12,.65),low=spanIn(t,.55,.57);
-    const inked=span(t,depart-.32,tower);
-    const view=paint(wrong,B.moveCount*inked,spanIn(t,tower-.15,.18))+
-      fade(spanIn(t,tower,.28),wingBox(wrong,spanIn(t,tower,.48)));
-    const zoom=1+.53*span(t,tower,tower+1.35);
-    const photo=group(80,126,1.765,detail(view,zoom,[158,111],450,480));
-    const badge=rect(999,127,292,71,mist)+txt(1022,177,41,'120 秒速通',ink,760);
-    return photo+fade(read,badge)+
-      group(42*(1-read),0,1,text(989,351,113,'Computer Use',paper,800),read)+
-      fade(low,text(998,449,68,'是怎么控制你的电脑的？',mist,680))+
-      rect(999,511,830*span(t,.9,2.12),5,red)+
-      fade(spanIn(t,depart-.98,.48),group(998,567,1.73,CU.plate('apron-front')));
+    const a=spanIn(t,auto-.13,.6),b=spanIn(t,auto+.13,.6),c=spanIn(t,auto+1.48,.47);
+    const d=spanIn(t,question+.28,.63),e=spanIn(t,more,.46);
+    const x=78;
+    return group(x,215,1,fade(a,rect(2,0,242,62,red)+txt(19,46,39,'120 秒速通',paper,740))+
+      group(-85*(1-a),0,1,text(-3,217,109,'Computer',paper,800),a)+
+      group(-100*(1-b),0,1,text(-6,373,161,'Use',cyan,820),b)+
+      fade(c,rect(1,427,486,3,metal)+text(1,512,54,'怎么控制电脑？',paper,660))+
+      fade(d,text(3,610,45,'教你点',mist)+stroke('M165 592H'+(165+111*d),mist,5))+
+      fade(e,rect(300,534,188,106,cyan)+txt(325,607,45,'替你点',ink,760)));
   }
   layer(world,s,t=>{
-    if(t<ask-.3)return state(title(t),'737','起飞');
-    const k=spanIn(t,ask-.3,.4),p=B.undo.undoAt;
-    const framing=span(t,ask+.36,answer+.3)*(1-spanIn(t,auto-.4,.65));
-    const hint=spanIn(t,answer-.38,.45);
-    const seen=detail(board(paint(wrong),fade(hint,undoBox())),1+.53*framing,p);
-    const progress=span(t,auto+.4,question+.24);
-    const active=spanIn(t,auto+.2,.48)*(1-spanIn(t,question+3.27,.42));
-    const pointer=fly([121,245],p,progress,-84);
-    const right=board(paint(wrong),fade(active,agent(pointer,1,0,-7*(1-progress))))+control(t,active);
-    const askWho=spanIn(t,question+3.03,.53);
-    const user=spanIn(t,question+.5,.59),ready=spanIn(t,auto+1.7,.49);
-    const art=column(0,'把截图发给 AI',seen,fade(hint,ticket(user>.5?'你来操作':'AI 的建议','点右下角的撤销'))+
-        rect(0,927,844*user,9,red))+
-      column(1,'用上 Computer Use',right,fade(spanIn(t,auto),CU.swap(ready,label('鼠标','移向撤销'),
-        CU.swap(askWho,ticket('鼠标','对准按钮',mist),ticket('同一张截图','谁来点？',mist)))),.48+.52*spanIn(t,auto-.35));
-    return state(CU.replaceFrame(title(t),art,k),p,'截图中的撤销');
+    if(t<enter+.17){
+      const u=clamp(t/(enter+.17));
+      return state(panorama(u,true),'737','起飞');
+    }
+    const k=span(t,enter+.17,issue+.54);
+    const action=span(t,issue+.26,send-.88)*B.moveCount;
+    const fill=spanIn(t,send-.91,.22),p=trail(wrong,action).tip;
+    const inBoard=spanIn(t,issue+.52,.36);
+    const pencil=fade(inBoard*(1-spanIn(t,send-.69)),CU.cursor([CU.dx+p[0],CU.dy+p[1]],.57,1));
+    const drawn=paint(wrong,action,fill);
+    const active=interval(t,auto+.36,more+.7,.43);
+    const tip=fly([217,127],B.undo.undoAt,span(t,auto+.64,question+.27),-97);
+    const glow=spanIn(t,undo-.7,.53)*(1-spanIn(t,auto-.27,.46));
+    const wrongSpot=interval(t,issue+1.13,send-.28,.36);
+    const over=pencil+fade(glow,undoBox())+Studio.shade(800,500,71,50,113,71,wrongSpot*.83)+
+      Studio.shade(800,500,560,405,222,76,interval(t,question-.14,more+.59,.39))+
+      fade(active,agent(tip,.86,0,-7*(1-spanIn(t,auto+1.8,.9))));
+    const app=k<1?frameToDesk(k,desk,drawn):surface(desk,drawn,over,active,0,t);
+    const intro=spanIn(t,issue+.38,.46)*(1-spanIn(t,send-.19,.45));
+    const target=[CU.dx+CU.home(wrong[0])[0],CU.dy+CU.home(wrong[0])[1]];
+    const pt=at(desk,target);
+    const wrongFlag=fade(intro,text(80,315,46,'最后一笔',mist,600)+
+      text(77,446,79,'涂偏了',paper,770)+guide([450,304],[pt[0]-41,pt[1]],span(t,issue+.92,send-.73),red,4));
+    const deliver=span(t,send-.12,say-.34),answer=spanIn(t,say-.28,.4);
+    const enlarge=span(t,say+.11,undo+.72);
+    const photo=lift(t,desk,[80,220,.628],deliver,CU.detail(CU.board(mistake(),fade(enlarge,undoBox())),1+1.29*enlarge,B.undo.undoAt));
+    const reply=fade(interval(t,send-.22,auto-.36,.36),
+      photo+fade(answer,group(80,622,1,model(39,0,35,.64,2*(t-say))+text(97,13,37,'ChatGPT',mist)))+
+      fade(spanIn(t,say+.11),text(78,754,46,'点右下角的「撤销」。',paper,650))+
+      guide([545,754],[655,754],span(t,say+.26,undo+.5),cyan));
+    const read=fade(1-spanIn(t,more+1.72,.51),title(t));
+    const waiting=fade(spanIn(t,more+2.04,.62),model(313,507,156,.14,0));
+    return state(field(app+wrongFlag+reply+read+waiting),t<send?'737':B.undo.undoAt,t<send?'起飞':'撤销键');
   });
-  sound('thud',.25,.57);sound('tick',2.1,.44);sound('pop',depart,.42,-.3);
-  sound('error',tower,.51,-.3);sound('whoosh',ask-.31,.45);sound('tick',ask+1.4,.44);
-  sound('blip',answer,.65,-.35);sound('pop',auto+.28,.54,.32);
-  sound('tick',auto+1.85,.41,.24);sound('blip',question,.5);sound('tick',question+3.13,.41);
+  sound('thud',.45,.46,-.35);sound('tick',2.3,.37,.29);
+  sound('whoosh',enter,.43);sound('pop',issue+.72,.45,.34);sound('error',send-.87,.43,.23);
+  sound('blip',send,.41,-.31);sound('tick',say,.51,-.42);sound('pop',undo,.47,.44);
+  sound('thud',auto,.42);sound('tick',auto+.72,.47);sound('blip',question,.43,.24);
+  sound('pop',question+.56,.47);sound('tick',more+.18,.56);sound('whoosh',more+1.8,.41);
 });
 
+// 模型接收一份图像，原窗口留在原处。坐标从缩略图的按钮出发，随指令走回画板。
 scene('undo',({root,s})=>{
-  const {B,correct,wrong,ink,red,mist,paper,sea,txt,text,rect,fade,group,number,span,spanIn,interval,
-    column,paint,board,layer,state,control,agent,undoBox,bridge,clickAt,sound,fly,ticket,label,detail,
-    fmt,marker,stroke,arrowHead,wingBox,slideIn}=CU;
-  const world=h('div','world',root);
-  makeCamera(world,1920,VH);
-  const start=Q(T('u1')),task=Q(T('u2')),send=Q(T('u3')),find=Q(T('u4')),
-    call=Q(T('u4','发回')),xy=Q(T('u5')),map=Q(T('u6')),run=Q(T('u7')),
-    down=Q(T('u7','按下')),up=Q(T('u7','松开')),received=Q(T('u8')),check=Q(T('u8','撤掉'));
+  const {B,paper,ink,mist,red,sea,cyan,metal,deep,gold,correct,wrong,spanIn,span,interval,fade,
+    text,number,rect,stroke,arrowHead,dot,group,layer,state,sound,hull,agent,fly,fmt,board,clickAt,swap}=CU;
+  const {field,desk,at,place,rig,guide,scan,surface,link,model,mark,lift,mistake,clean,pad}=Studio;
+  const world=h('div','world',root);makeCamera(world,1920,VH);
+  const start=Q(T('u1')),task=Q(T('u2')),send=Q(T('u3')),find=Q(T('u4')),call=Q(T('u4','发回')),
+    xy=Q(T('u5')),map=Q(T('u6')),run=Q(T('u7')),down=Q(T('u7','按下')),up=Q(T('u7','松开')),
+    click=Q(T('u8')),check=Q(T('u8','撤掉'));
   const p=B.undo.undoAt,q=B.undo.point;
-  function instruction(t){
-    const convert=spanIn(t,map,.54);
-    const pressed=spanIn(t,down-.12,.18),lift=spanIn(t,up-.05,.19);
-    const done=spanIn(t,received,.3);
-    const progress=span(t,call+.24,run-.18);
-    let body=rect(0,0,800,500,paper)+txt(52,91,42,'点击',sea,740)+number(743,96,58,'click',ink,true)+
-      rect(52,135,690,3,sea)+rect(52,133,690*progress,7,red);
-    for(let i=0;i<2;i++){
-      const v=spanIn(t,xy-.54+i*1.54,.45),a=53+i*358;
-      body+=fade(v,rect(a-9,181,337,261,mist)+txt(a+18,262,43,i?'向下':'向右',sea,650)+number(a+18,404,101,String(p[i]),ink));
-    }
-    const browser=rect(0,0,800,500,paper)+txt(50,87,42,'截图坐标',sea)+number(749,90,54,fmt(p),ink,true)+
-      rect(49,136,699,3,sea)+txt(52,227,42,'网页坐标',sea)+number(751,233,54,fmt(q),ink,true)+
-      rect(0,304,800,196,sea)+fade(spanIn(t,map+.9),number(45,421,44,'page.mouse.click'+fmt(q)));
-    const names=['按下','松开','点击'],signals=['mousedown','mouseup','click'];
-    let feed=rect(0,0,800,500,paper);
-    for(let i=0;i<3;i++){
-      const y=23+i*155,lit=[pressed,lift,done][i];
-      feed+=rect(23,y,754,143,i===2?red:sea,.07+lit*.93)+
-        txt(54,y+91,42,names[i],lit>.45?paper:ink)+number(732,y+94,46,signals[i],lit>.45?paper:sea,true);
-    }
-    const event=spanIn(t,run+1.11,.42);
-    return column(0,t<map?'模型的指令':'程序执行点击',
-      CU.replaceFrame(CU.replaceFrame(body,browser,convert),feed,event),
-      CU.swap(event,label('目标','撤销'),label('浏览器',fmt(q))));
+  function signal(t){
+    const k=span(t,start+.42,task-.48);
+    const ask=spanIn(t,task-.12,.42)*(1-spanIn(t,send+.16,.38));
+    const issue=span(t,task+.18,send-.38);
+    const r=span(t,task-.5,task+.21);
+    const c=spanIn(t,start+.26,.45)* (1-r);
+    const directed=fade(c,text(125,272,39,'AI 模型',mist,680)+
+      guide([313,684],[313,799],span(t,start+.41,start+1.21),cyan,5)+
+      guide([313,799],[664,799],span(t,start+1.58,task-.56),cyan,5)+
+      fade(spanIn(t,start+1.13,.45),rect(151,734,324,129,cyan)+
+        stroke('M211 778l-22 21 22 21m42-42 22 21-22 21m-14-54-17 66',ink,7)+
+        text(296,813,37,'执行程序',ink,780)));
+    const prompt=fade(ask,rect(82,428,5,160,red)+text(115,470,32,'你的要求',mist,550)+
+      text(113,551,45,'帮我给机翼上色。'.slice(0,Math.ceil(8*issue)),paper,680));
+    return group(313-164*r,507-234*r,1,model(0,0,156-93*r,.14+.82*(1-r)*Math.sin(k*Math.PI)+.51*span(t,send,find),4*k+span(t,send,find)*5))+
+      fade(r,text(242,286,45,'AI 模型',paper,650))+directed+prompt;
+  }
+  function payload(t){
+    const k=span(t,send+.36,find-.74),focus=span(t,find-.1,call+.35);
+    const tiny=[81,386,.64],zoom=1+1.29*focus;
+    const pin=at(tiny,[800-(800-p[0])*zoom,500-(500-p[1])*zoom]);
+    const taking=spanIn(t,send+.25,.3);
+    const deliver=fade(taking,lift(t,desk,tiny,k,CU.detail(board(mistake(),fade(focus,CU.undoBox())),zoom,p)));
+    const locate=fade(focus,mark(pin,8)+stroke('M'+pin[0]+' '+(pin[1]+10)+'V789H91',red,4));
+    const out=fade(spanIn(t,call-.15),number(80,875,49,'click',cyan)+
+      fade(spanIn(t,call+.38),number(252,875,49,fmt(p))));
+    return deliver+locate+out;
+  }
+  function convert(t){
+    const x=spanIn(t,xy-.15,.51),y=spanIn(t,xy+1.23,.55);
+    const k=span(t,map-.05,map+1.34);
+    const reveal=spanIn(t,map-.18,.53);
+    const change=fade(reveal,text(80,604,34,'网页坐标',mist)+
+      guide([264,426],[264,558],k,cyan,4)+guide([496,426],[496,558],k,cyan,4)+
+      fade(spanIn(t,map+.65),number(79,704,62,fmt(q),paper)));
+    return text(78,217,54,'点击',paper,720)+number(244,217,50,'click',cyan)+
+      stroke('M80 259H601',metal,2)+
+      group(80,398,1,fade(x,number(0,0,42,'x',mist)+number(65,1,77,String(p[0]),paper))+
+        fade(y,number(280,0,42,'y',mist)+number(350,1,77,String(p[1]),paper)))+change+
+      fade(spanIn(t,map+1.27),number(80,847,40,'page.mouse.click',cyan));
+  }
+  function actuate(t){
+    const press=interval(t,down-.08,up-.04,.12),pending=span(t,run+.06,down-.31);
+    const mouse=group(161+41*pending,199+37*pending,1.12,hull(0,0,1,press));
+    const a=spanIn(t,down-.12,.19),b=spanIn(t,up,.21),c=spanIn(t,click,.25);
+    const move=span(t,run,down);
+    const path=stroke('M81 687h505',metal,4)+rect(81,681,102*move,11,cyan)+
+      rect(183,676,121*a,21,red)+rect(304,676,126*b,21,mist)+rect(430,676,156*c,21,cyan);
+    return mouse+path+fade(1-spanIn(t,down-.31,.19),number(79,831,48,'page.mouse.click',mist))+
+      fade(a,number(80,800,32,'down',paper))+fade(b,number(266,800,32,'up',paper))+
+      fade(c,number(430,800,32,'click',cyan))+fade(press,CU.corners(172,209,159,178,1.88,red));
   }
   layer(world,s,t=>{
-    const active=interval(t,run-.35,received+.7,.38),press=interval(t,down-.06,up-.04,.11);
-    const take=spanIn(t,send-.28,.52),read=span(t,send-.28,find-.68);
-    const arrive=span(t,run+.04,down-.31),where=fly([286,171],p,arrive,-49);
-    const highlight=spanIn(t,find,.5);
-    const pic=board(paint(wrong),fade(highlight,undoBox()+marker(...p,7)));
-    const transfer=spanIn(t,task-.18,.46);
-    const appear=span(t,start+.18,task-.35);
-    const taskText=rect(0,0,800,500,sea)+
-      CU.swap(transfer,text(52,110,51,'发出指令',paper,680)+
-        stroke('M54 198h'+669*appear,mist,6)+arrowHead(54+669*appear,198,0,mist)+
-        fade(appear,text(52,362,66,'交给程序执行',paper,720)),
-        text(52,94,39,'你的要求',mist)+rect(52,137,696,4,mist)+
-        text(50,296,64,'帮我把机翼画回去。',paper,720));
-    const ask=column(0,'AI 模型',CU.swap(take,taskText,fade(.42+.58*read,detail(pic,1+.53*span(t,find-.51,call),p))),
-      fade(take,label('要求','把机翼画回去')));
-    const t0=spanIn(t,call-.17,.36),t1=spanIn(t,check+.08,.53);
-    const compare=span(t,check+1.0,check+1.75);
-    const beside=content=>detail(content,1+.7*compare,[188,135]);
-    const stage=CU.swap(t1,CU.swap(t0,ask,instruction(t)),
-      column(0,'撤销前',beside(board(paint(wrong)+wingBox(wrong))),label('上一次截图','机翼在塔台旁')));
-    const executed=t>=up, isRestored=spanIn(t,check-.1,.52);
-    const pen=fade(active,agent(where,.9,press,-8*(1-arrive)));
-    const taken=interval(t,send-.17,send+.61,.32);
-    const windowArt=board(executed?paint(correct,0):paint(wrong),
-      fade(taken,CU.corners(14,14,772,472,1.4,red))+clickAt(t,down,p)+pen,press)+control(t,active);
-    const right=column(1, t1>.5?'撤销后':'浏览器里的画板',beside(windowArt),
-      fade(1-span(isRestored,0,.45),label('执行程序',t<run?'等待指令':'模拟点击'))+
-      slideIn(ticket('画板','已撤销',mist),span(isRestored,.45,1),-90));
-    const flow=fade(interval(t,send-.08,find-.44),bridge(read,true))+
-      fade(interval(t,call+.18,xy+.2),bridge(span(t,call+.25,xy)));
-    const focus=span(t,check+.19,s.end-.19);
-    const mark=fade(t1,group(996,280,CU.zoom,beside(group(CU.dx,CU.dy,1,wingBox(wrong,focus,sea)))));
-    return state(stage+right+flow+mark,t<map?p:q,t<map?'截图坐标':'网页目标');
+    const k=span(t,run+.1,down-.32),active=interval(t,run-.32,click+.47,.31);
+    const press=interval(t,down-.07,up-.05,.13),pen=fly([490,358],p,k,-46);
+    const drawing=t<click-.07?mistake():clean();
+    const scanned=scan(span(t,send-.28,send+.65));
+    const result=spanIn(t,check-.19,.45),j=span(t,call+.4,xy-.28);
+    const ret=fade(interval(t,call+.31,xy-.28),link(551,666,854,j));
+    const bright=fade(interval(t,map+.46,run-.1,.34),CU.undoBox());
+    const glow=fade(result,group(CU.dx,CU.dy,1,CU.wingBox(wrong,spanIn(t,check,.52),sea)));
+    const close=interval(t,run+.2,up+.02,.84),z=1+1.29*close;
+    const hx=span(t,xy-.06,xy+1.11),hy=span(t,xy+1.15,map-.51);
+    const shades=fade(interval(t,xy-.4,map-.35),
+      rect(p[0]*hx,0,800-p[0]*hx,500,deep,.24)+rect(0,p[1]*hy,p[0]*hx,500-p[1]*hy,deep,.22)+
+      guide([0,3],[p[0],3],hx,cyan,4)+guide([p[0],3],p,hy,red,4)+
+      fade(hy,mark([p[0],p[1]*hy],7)));
+    const focus=CU.detail(board(drawing,scanned+bright+glow+shades+clickAt(t,down,p)+
+      fade(active,agent(pen,.85/Math.sqrt(z),press,-8*(1-k))),press),z,p);
+    const ui=rect(desk[0]-4,desk[1]-4,800*desk[2]+8,500*desk[2]+8,metal)+
+      place(desk,focus+CU.control(t,active));
+    const past=fade(result,lift(t,[81,274,.63],[81,250,.63],spanIn(t,check,.45),
+      CU.detail(board(mistake()+CU.wingBox(wrong)),1+1.79*span(t,check+.08,check+1.16),[126,76]))+text(80,694,41,'撤销前',mist)+
+      guide([81,756],[618,756],span(t,check+.05,s.end-.59),red,4)+
+      fade(spanIn(t,check+1.2),text(80,850,52,'已撤销一笔',paper,740)));
+    const first=signal(t)+payload(t)+ret;
+    const art=ui+swap(spanIn(t,xy-.55,.47),first,
+      swap(spanIn(t,run-.5,.47),convert(t),swap(result,actuate(t),past)));
+    return state(field(art),t<map?p:q,t<map?'撤销 · 截图坐标':'撤销 · 网页坐标');
   });
-  sound('pop',start+1.09,.53);sound('tick',task,.4);sound('blip',task+1.08,.5);
-  sound('whoosh',send-.24,.42,-.33);sound('tick',send+.62,.46);sound('pop',find,.5,-.3);
-  sound('blip',call,.56);sound('tick',xy-.34,.49);sound('tick',xy+1.14,.46);sound('pop',map,.49);
-  sound('tick',map+1.14,.45);sound('blip',run,.5,.29);sound('tick',run+1.17,.37);
-  sound('key',down,.89,.35);sound('key',up,.8,.35);sound('pop',received,.47,-.17);
-  sound('chime',check,.6,.31);sound('tick',check+1.51,.38);
+  sound('tick',start+.38,.48);sound('pop',start+1.73,.44);sound('blip',task,.47,-.37);
+  sound('tick',task+.92,.36,-.3);sound('whoosh',send+.21,.38,-.28);sound('pop',find-.64,.56,-.25);
+  sound('blip',find+.61,.49);sound('tick',call,.49);sound('pop',call+.56,.47);
+  sound('tick',xy+.12,.48);sound('tick',xy+1.5,.48);sound('blip',map,.57);sound('pop',map+1.2,.43);
+  sound('tick',run,.46);sound('blip',run+1.23,.33,.3);
+  sound('key',down,.85,.34);sound('key',up,.84,.34);sound('pop',click,.41);
+  sound('chime',check,.52,.24);sound('tick',check+1.35,.39);
 });
 
-// 左上角统一作为原点。同一个数值放进不同尺寸的窗口，落点就不同。
+// 从网页中提取图像，让两个原点重合。缩小一半时，翼根落到塔台旁，恢复比例时再接回机身。
 scene('scale',({root,s})=>{
-  const {B,W,H,x,y,u,v,correct,wrong,ink,red,sea,mist,paper,span,spanIn,interval,board,paint,
-    detail,marker,control,agent,group,fly,label,ticket,column,rect,number,text,txt,fmt,layer,
-    sound,corners,state,stroke,dash,fade,bridge,blend}=CU;
-  const world=h('div','world',root);
-  makeCamera(world,1920,VH);
-  const send=Q(T('a1')),find=Q(T('a1','起笔')),ruler=Q(T('a2')),
-    right=Q(T('a2','往右')),down=Q(T('a2','往下')),rootAt=Q(T('a3')),
-    test=Q(T('a4')),tower=Q(T('a5')),half=Q(T('a6')),fix=Q(T('a7')),double=Q(T('a7','乘'));
-  const a=[x,y],b=[u,v],miss=[x/2,y/2],clean=()=>paint(correct,0);
-  function boardAt(t){
-    const scale=spanIn(t,half+.34,1.44)*(1-spanIn(t,fix+.65,.72));
-    const shrink=1-.5*scale;
-    const hor=span(t,right-.32,down-.34),ver=span(t,down-.14,rootAt+.1);
-    const px=x*hor,py=y*ver;
-    const box=spanIn(t,find-1.52,.72)*(1-spanIn(t,ruler+.32));
-    const focus=span(t,rootAt,rootAt+.85)*(1-spanIn(t,test-.52));
-    const dims=spanIn(t,ruler+.28,.36);
-    const overlay=fade(box,corners(106,137,241,93,.94,red))+
-      fade(dims,stroke('M0 5H'+px,red,6)+dash('M'+px+' 5V'+(py+5),ink,3)+
-        marker(px,Math.max(5,py),8))+
-      fade(focus,group(CU.dx,CU.dy,1,dash(CU.line(correct.map(CU.home)),ink,2.3)));
-    const art=detail(board(clean(),overlay),1+.68*focus,[273,190]);
-    const base=rect(0,0,W,H,sea)+fade(scale,stroke('M0 2H798V498H2V2',mist,3)+
-      text(542,406,44,'宽高减半',mist));
-    return base+group(0,0,shrink,art);
+  const {B,ink,red,cyan,mist,paper,deep,metal,sea,correct,wrong,group,stroke,dash,text,number,
+    fade,spanIn,span,interval,rect,board,agent,layer,state,sound,fmt,marker,control,lerpPt,dot}=CU;
+  const {at,place,field,center,desk,rig,scan,pad,clean,mistake,surface,guide,mark}=Studio;
+  const world=h('div','world',root);makeCamera(world,1920,VH);
+  const send=Q(T('a1')),find=Q(T('a1','起笔')),ruler=Q(T('a2')),right=Q(T('a2','往右')),
+    down=Q(T('a2','往下')),joint=Q(T('a3')),test=Q(T('a4')),tower=Q(T('a5')),
+    half=Q(T('a6')),restore=Q(T('a7')),double=Q(T('a7','乘'));
+  const start=B.drag[0],end=B.points[0],miss=start.map(n=>n/2);
+  const frame=[370,179,1.422];
+  function measure(t,f){
+    const q=span(t,right-.46,down-.23),r=span(t,down-.17,joint-.14);
+    const x=start[0]*q,y=start[1]*r;
+    const [a,b,z]=f,pt=at(f,[x,y]);
+    let rulerX='',rulerY='';
+    for(let i=0;i<=800;i+=20){
+      const n=i%100?8:19;
+      rulerX+=rect(a+i*z,b-n-6,2,n,i<=x?cyan:metal);
+      if(i<=500)rulerY+=rect(a-n-6,b+i*z,n,2,i<=y?cyan:metal);
+    }
+    const reach=spanIn(t,joint-.22,.6);
+    const show=span(t,joint+.22,test-.63);
+    const outline=fade(reach,place(f,group(CU.dx,CU.dy,1,CU.dash(CU.line(correct.map(CU.home)),ink,2.1)+
+      fade(show,CU.wingBox(correct,show,red)))));
+    const h=fade(spanIn(t,right-.55),guide([a,b-3],[a+start[0]*z,b-3],q,cyan,5)+
+      number(a+108,141,40,Math.round(x)+' px',cyan));
+    const v=fade(spanIn(t,down-.36),guide([a-5,b],[a-5,b+start[1]*z],r,cyan,5)+
+      number(a-36,b+155,40,Math.round(y)+' px',cyan,true));
+    const light=fade(1-spanIn(t,joint-.14,.52),
+      rect(a+x*z,b,(800-x)*z,500*z,deep,.32)+rect(a,b+y*z,x*z,(500-y)*z,deep,.27)+
+      rect(a,b,x*z,y*z,cyan,.12)+rect(a+x*z-5,b,10,500*z,paper,.36)+
+      fade(r,rect(a,b+y*z-5,800*z,10,paper,.5)));
+    const wires=fade(q,stroke('M'+pt[0]+' '+b+'V'+pt[1],ink,2.7)+
+      fade(r,dash('M'+a+' '+pt[1]+'H'+pt[0],ink,3.6))+mark(pt,10));
+    return light+rulerX+rulerY+outline+h+v+wires+fade(reach,
+      guide(pt,[pt[0]-90,pt[1]-91],reach,red,4)+
+      fade(spanIn(t,joint+.75,.46),text(1560,403,56,'翼根',paper)+text(1561,481,38,'在这里起笔',mist)));
   }
-  function rulerArt(t){
-    const a=spanIn(t,ruler-.24,.48),hor=span(t,right-.32,down-.34),ver=span(t,down-.14,rootAt+.1);
-    const table=rect(0,0,W,H,paper)+txt(55,89,42,'从左上角量起',sea,680)+
-      rect(55,130,683,3,sea)+rect(29,147,742,124,mist,spanIn(t,right-.24))+
-      rect(29,298,742,124,mist,spanIn(t,down-.13))+rect(55,262,680*hor,9,red)+rect(55,410,680*ver,9,red)+
-      txt(55,232,46,'向右',ink)+number(739,232,65,String(Math.round(x*hor))+' px',ink,true)+
-      txt(55,383,46,'向下',ink)+number(739,383,65,String(Math.round(y*ver))+' px',ink,true);
-    return CU.replaceFrame(board(clean()),table,a);
+  function align(t){
+    const wrongMove=span(t,test+.19,tower+.33),focus=spanIn(t,tower+.13,.36);
+    const take=spanIn(t,half-.29,.61),expand=span(t,restore+.16,double+.28);
+    const active=interval(t,test-.19,tower+.59,.31)+interval(t,restore+.08,double+.75,.42);
+    const under=board(clean(),fade(focus*(1-expand),group(CU.dx,CU.dy,1,CU.wingBox(wrong,.81,red))));
+    const pt=lerpPt(lerpPt(start,miss,wrongMove),start,expand);
+    const nav=agent(pt,.87,0,-6*(1-expand));
+    const halfSize=1-.5*span(t,half+.03,half+1.88)+.5*expand;
+    const chip=group(0,0,halfSize,board(clean())+marker(...start,10)+pad(0,0,800,500,cyan));
+    const both=take*(1-spanIn(t,double+.24,.28));
+    return place(frame,under+fade(both,rect(0,0,800,500,deep,.42)+chip)+
+      fade(1-both,mark(pt,7))+fade(active,nav)+control(t,active))+
+      fade(spanIn(t,tower-.54,.56)*(1-take),
+        text(92,367,43,'照抄',mist)+number(90,438,36,fmt(start),paper)+
+        guide([289,367],at(frame,miss),focus,red,5))+
+      fade(spanIn(t,half+1.22,.51),text(78,436,37,'截图',mist)+number(76,494,39,'800×500',paper)+
+        text(1560,436,37,'网页',mist)+number(1556,494,39,'1600×1000',paper))+
+      fade(spanIn(t,restore-.33),number(79,657,72,'× 2',cyan))+
+      fade(spanIn(t,double+.12),number(1557,661,42,fmt(end),cyan));
   }
   layer(world,s,t=>{
-    const ready=span(t,send+.3,find-1.32);
-    const testIn=spanIn(t,test-.32,.45),bad=span(t,test+.1,tower+.36);
-    const thumb=spanIn(t,half+.2,.45);
-    const fixIn=spanIn(t,fix,.49),hit=span(t,fix+.44,double+.31);
-    const mark=spanIn(t,tower+.09,.45)*(1-spanIn(t,half));
-    const zoom=span(t,tower+.1,tower+1.39)*(1-spanIn(t,half-.13,.57));
-    const active=interval(t,test-.25,tower+.41,.34)+interval(t,fix+.13,double+.7,.32);
-    const pen=fly(fly([468,330],miss,bad,-52),a,hit,-20);
-    const worked=spanIn(t,double+.29,.33);
-    const app=board(clean(),fade(mark,corners(44,64,132,59,.68,red))+
-      fade(worked,marker(...a,10))+fade(active,agent(pen,.86,0,8*(bad-1))));
-    const target=detail(app,1+.89*zoom,miss)+control(t,active);
-    const view=CU.replaceFrame(rulerArt(t),target,testIn);
-    const content=fade(1-ready,board(paint(wrong)))+fade(ready,boardAt(t));
-    const correctHint=fade(worked,group(996,280,CU.zoom,corners(113,142,228,84,.75*worked,ink)));
-    const hint=fade(interval(t,send,find-1.46,.32),bridge(ready,true));
-    const overview=t<ruler?'浏览器里的画板':t<test?'起笔的位置':t<fix?'直接照抄坐标':'还原到网页坐标';
-    const sizes=thumb*(1-fixIn);
-    const leftFoot=CU.swap(sizes,label('截图坐标',fmt(a)),ticket('截图尺寸',B.screen.join(' × ')));
-    const rightFoot=t<test?label('起笔处','机翼与机身相接'):
-      CU.swap(fixIn,CU.swap(thumb,label('网页坐标',fmt(a)),ticket('网页尺寸',B.viewport.join(' × '),mist)),
-        ticket('两轴都乘 2',fmt(b),mist));
-    return state(column(0,'模型看到的截图',content,leftFoot)+column(1,overview,view,rightFoot)+
-      hint+correctHint,t<fix?a:b,t<test?'截图坐标':'网页目标');
+    const move=span(t,send+.36,find-.56),f=rig(desk,frame,move);
+    const pre=fade(1-spanIn(t,send+.04,.44),group(81,250,.63,CU.detail(board(mistake()+CU.wingBox(wrong)),2.79,[126,76]))+
+      text(80,694,41,'撤销前',mist)+rect(81,754,537,4,red)+text(80,850,52,'已撤销一笔'));
+    const active=spanIn(t,test-.29,.47);
+    const cut=spanIn(t,find-.38,.69);
+    const spot=Studio.shade(800,500,159,139,183,83,interval(t,find-.85,ruler-.37,.45));
+    const overlay=spot+scan(span(t,send,send+1.1))+fade(interval(t,find-.72,ruler+.12,.51),
+      group(CU.dx,CU.dy,1,CU.wingBox(correct,cut,red)));
+    const take=surface(f,clean(),overlay)+pre+
+      fade(spanIn(t,ruler-.45,.51),measure(t,f))+
+      fade(spanIn(t,send+.92,.35),text(375,945,37,'画板截图',mist,560)+
+        number(1508,945,37,'800 × 500',paper,true));
+    const after=align(t)+text(373,945,37,'网页可视区',mist,560)+number(1508,945,37,'1600 × 1000',paper,true);
+    return state(field(CU.swap(active,take,after)),t<double?start:end,t<test?'起笔 · 截图坐标':'起笔 · 网页坐标');
   });
-  sound('blip',send+.34);sound('tick',send+1.15,.53);sound('pop',find-.69,.43,-.3);
-  sound('tick',ruler+.25);sound('blip',right,.45);sound('tick',down,.52);sound('pop',rootAt,.52);
-  sound('whoosh',test-.34,.48);sound('error',tower+.4,.56,.34);
-  sound('tick',half+.27,.49,-.34);sound('pop',half+1.64,.47,-.3);
-  sound('blip',fix,.55,.34);sound('chime',double+.32,.59,.33);
+  sound('whoosh',send+.33,.45);sound('blip',send+1.67,.53);
+  sound('pop',find-.36,.57);sound('tick',ruler,.52);sound('blip',right,.42,-.24);
+  sound('tick',right+.71,.34);sound('tick',down,.56);sound('pop',joint,.44);
+  sound('tick',joint+.88,.33);sound('blip',test-.13,.5);
+  sound('error',tower+.28,.47,-.43);sound('tick',half-.25,.42);
+  sound('pop',half+.61,.49);sound('blip',restore-.16,.55);sound('chime',double+.26,.57);
 });

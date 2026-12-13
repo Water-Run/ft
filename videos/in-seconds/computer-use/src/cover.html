@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>120 秒速通 · Computer Use</title>
+<link rel="stylesheet" href="css/base.css">
+<style>
+body{position:relative;background:#0a202a;overflow:hidden;font-family:Inter,"Sans SC";color:#fff9e9}
+svg{display:block}
+</style>
+</head>
+<body id="stage">
+<svg id="art" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const wide=new URLSearchParams(location.search).get('r')!=='43';
+const W=wide?1920:1600,H=wide?1080:1200,svg=document.getElementById('art');
+document.documentElement.style.width=W+'px';document.documentElement.style.height=H+'px';
+document.body.style.width=W+'px';document.body.style.height=H+'px';
+svg.setAttribute('width',W);svg.setAttribute('height',H);
+const ink='#0a202a',white='#ffffff',mist='#adddda',aqua='#60e2ec',red='#e95232';
+const text=(x,y,z,s,c=white,w=850,space=-2)=>
+  '<text x="'+x+'" y="'+y+'" font-weight="'+w+'" font-size="'+z+'" letter-spacing="'+space+'" fill="'+c+'">'+s+'</text>';
+const line=(d,c,w)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>';
+const image=(name,x,y,w,h)=>'<image href="design/'+name+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';
+const sky=(x,y,w)=>image('airfield.png',x,y,w,w*900/960)+image('surface.png',x,y,w,w*900/960);
+const cursor=(x,y,z)=>'<g transform="translate('+x+' '+y+') scale('+z+')">'+
+  '<circle r="43" fill="none" stroke="'+white+'" stroke-width="5"/><circle r="23" fill="none" stroke="'+aqua+'" stroke-width="8"/>'+
+  '<path d="M0 0 Q4 -4 19 0 L124 43 Q146 54 122 64 L86 78 Q81 81 78 86 L64 123 Q54 144 44 124 L0 18 Q-4 4 0 0Z" fill="#39393b" stroke="'+white+'" stroke-width="9"/></g>';
+const clock=(x,y)=>'<g transform="translate('+x+' '+y+')"><rect width="362" height="93" fill="'+red+'"/>'+
+  text(22,69,63,'120 秒速通',white,830,0)+'</g>';
+const ticks=(x,y,w)=>Array.from({length:37},(_,i)=>line('M'+(x+w*i/36)+' '+y+'v'+(i%9?10:25),i<=18?red:mist,4)).join('');
+let content='';
+if(wide){
+  const x=727,b=1193;
+  content=sky(x,-18,b)+'<path d="M0 0H781L734 1080H0Z" fill="'+ink+'"/>'+
+    line('M781 0L734 1080',aqua,9)+image('chatgpt.svg',65,52,151,151)+clock(249,84)+
+    text(68,357,141,'Computer',white,830,-7)+text(62,570,244,'Use',aqua,840,-11)+
+    text(72,739,112,'怎么控制',white,860,0)+text(72,881,123,'你的电脑？',white,860,-3)+ticks(78,964,532)+
+    cursor(x+401*b/960,-18+314*b/960,1.18);
+}else{
+  const x=0,y=-24,b=1600;
+  content=sky(x,y,b)+'<path d="M0 717L1600 591V1200H0Z" fill="'+ink+'"/>'+
+    line('M0 717L1600 591',aqua,10)+clock(220,74)+
+    image('chatgpt.svg',64,752,218,218)+text(320,837,158,'Computer\u2004Use',aqua,850,-5)+
+    text(322,995,124,'怎么控制你的电脑？',white,840,0)+ticks(333,1074,1015)+
+    cursor(401*b/960,y+314*b/960,.99);
+}
+svg.innerHTML=content;
+Promise.all([document.fonts.load('850 150px Inter','Use'),document.fonts.load('850 130px "Sans SC"','电脑'),
+  ...Array.from(document.querySelectorAll('image')).map(async item=>{const im=new Image();im.src=item.getAttribute('href');await im.decode();})])
+  .then(async()=>{await document.fonts.ready;document.body.dataset.ready='1';});
+</script>
+</body></html>
