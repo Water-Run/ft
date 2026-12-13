@@ -13,6 +13,8 @@
   --M: 120px;
 }
 body { font-family: "Inter", "Sans SC"; color: var(--ink); }
+/* 源码照原样显示：font 简写会把连字设置复位，JetBrains Mono 就把 != == -> 画成 ≠ ═ →。逐元素强制关掉。 */
+*, *::before, *::after { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "calt" 0 !important; }
 #bg { background: var(--page); }
 /* world 是镜头拍摄的那块「大画布」，内容可以排到 1920×1080 之外。里面的文字默认不自动换行：
    要换行就显式写 <br>，或给块定宽并设 white-space: normal */

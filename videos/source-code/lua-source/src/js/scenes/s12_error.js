@@ -207,7 +207,7 @@ scene('error', ({ root, s, c0 }) => {
   const alt = [cell(world, { x: 352, y: 644, w: 150, h: 64, text: '"oops"', cls: 'solid' }), cell(world, { x: 352, y: 718, w: 150, h: 64, text: '42', cls: 'solid' })];
   alt.forEach((e) => { e.style.fontSize = '30px'; });
   const altL = sans(world, 352, 794, '也可以是', { color: DIM });
-  pop(alt[0], t2a, { from: 1.2, g: 0.3 }); pop(alt[1], t2b, { from: 1.2, g: 0.3 }); fadeIn(altL, t2b + 0.3, { d: 0.3 });
+  pop(alt[0], t2a, { from: 1.2, g: 0.3 }); pop(alt[1], t2b, { from: 1.2, g: 0.3 }); fadeIn(altL, t2a + 0.3, { d: 0.3 });
   pulse(D, t2c, 1.12, 0.5);
   const t3 = T('f3');
   [alt[0], alt[1], altL].forEach((e) => fade(e, t3 - 0.25, 0.3));
@@ -253,7 +253,8 @@ scene('error', ({ root, s, c0 }) => {
     const rs = rows.map((text, i) => {
       const bar = h('i', 'bar', f); px(bar, 4, 22 + i * 45, w - 8, 45);
       const r = h('div', 'abs', f); px(r, 4, 22 + i * 45, w - 8, 45);
-      const sp = h('span', '', r, esc(text)); sp.style.cssText = 'position:relative;display:inline-block;padding-left:16px;font:400 30px/45px ' + MONO + ';color:' + (lua ? NAVY : INK);
+      /* white-space:pre：保留缩进（「    f()」在 try 与 pcall 里面），否则前导空格被吞掉，f() 看着和 try 同级 */
+      const sp = h('span', '', r, esc(text)); sp.style.cssText = 'position:relative;display:inline-block;white-space:pre;padding-left:16px;font:400 30px/45px ' + MONO + ';color:' + (lua ? NAVY : INK);
       return { bar, r };
     });
     return { el: f, rs };
@@ -324,9 +325,11 @@ scene('error', ({ root, s, c0 }) => {
   /* ── 第三段（f14–f19）：控制直接回到 pcall；ldo.c 用的是 setjmp / longjmp ── */
   const t14 = T('f14') - 0.3, t14a = t14 + 0.65;
   [pillC, v54, gl11].forEach((e) => fade(e, t14 - 0.2, 0.25));
-  [codeC.el, DC.el, PC, failC, thrC, callC, catC, Fpr.el, tmC.el].forEach((e) => fade(e, t14, 0.3));
+  [codeC.el, DC.el, PC, failC, thrC, callC, catC, Fpr.el].forEach((e) => fade(e, t14, 0.3));
+  fade(tmC.el, t14 + 1.2, 0.3);                                       /* 回显「false fail」在 f13 末尾才出来：多留 1.2 秒读完，镜头推近时它仍在右侧空处 */
   go(Fpc, t14, 1); go(Fan, t14, 2); go(Fer, t14, 3);
-  cam.to(t14, { x: 430, y: 468, z: 1.4 }, { d: 1.2 });
+  /* 镜头中心 y=452：放大后栈顶「主程序」离导读句 30px 以上（y=468 时只差 9px），栈底 error 仍在 870 以内 */
+  cam.to(t14, { x: 430, y: 452, z: 1.4 }, { d: 1.2 });
   [Ff, Fg, Fc, Fh].forEach((fr, k) => fadeIn(fr.el, t14a + [0.35, 0.55, 0.65, 0.9][k], { d: 0.3 }));
   go(Fer, t14a, 7, 0.95);
   hlF(Ff, t14a + 1.3, t14a + 2.1); hlF(Fg, t14a + 2.1, T('f15') - 0.2);
@@ -415,7 +418,7 @@ scene('error', ({ root, s, c0 }) => {
   dimTo(codeE1.rows[2], t22b - 0.3, 1); hlC(codeE1.rows[2], t22b, T('f23') - 0.3);
   fadeIn(pvB, t22b, { d: 0.3 }); wireIn(wP, t22b + 0.15, 0.45); fadeIn(lPv, t22b + 0.3, { d: 0.3 });
   const t23 = T('f23') - 0.3, t23c = T('f23', '调用') - 0.2;
-  [DL, ljB, pvB, wL, wP, lEj, lPv].forEach((e) => fade(e, t23, 0.3));
+  [DL, ljB, pvB, wL, wP, lEj, lPv].forEach((e) => fade(e, Tend('f23') - 0.3, 0.3));   /* 「上一个跳转点」在 f22 句末才出来：留到 f23 讲完 */
   [2, 3].forEach((i) => dimTo(codeE1.rows[i], t23, DIMT));
   dimTo(codeE1.rows[4], t23, 1); hlC(codeE1.rows[4], t23 + 0.35, T('f24') - 0.4);
   [Fan, Ff, Fg, Fh].forEach((fr, k) => dimTo(fr.el, t23c + k * 0.08, 1, 0.3));
@@ -440,10 +443,12 @@ scene('error', ({ root, s, c0 }) => {
   dimTo(codeE2.rows[2], t25a + 0.6, 1); hlC(codeE2.rows[2], t25a + 0.9, t25b - 0.1);
   dimTo(codeE2.rows[3], t25b - 0.3, 1); hlC(codeE2.rows[3], t25b, T('f26') - 0.3);
   hlF(Fd2, t25a, t25b - 0.1); pulse(Fd2.el, t25a, 1.05, 0.5);
+  /* 「最近的那个跳转点」就是 f21 放下的那枚黑色书签：取出时它跳一下，落回时再跳一下，把红弧的终点和它连起来 */
+  pulse(tab, T('f25', '跳转点') - 0.1, 1.6, 0.5);
   /* 宽阔走廊内的剧烈红色长跳转贝塞尔弧：从 luaD_throw（槽 11）一步飞回 luaD_rawrunprotected（槽 3） */
   const L25 = path(ov, 'M510,' + (fy(11) + 28) + ' C586,' + fy(9) + ' 586,' + fy(5) + ' 512,' + (fy(3) + 28), 'red', { w: 4 });
   wireIn(L25, t25b, 0.8); run(L25, t25b + 0.05, 0.8); sfx('whoosh', t25b, { g: 0.4 });
-  const t26 = T('f26') - 0.2, t26a = T('f26', '落回') - 0.1, t26e = T('f26', '带着') - 0.25, t26x = T('f26', '错误') - 0.1;
+  const t26 = T('f26') - 0.2, t26a = T('f26', '落回') - 0.1, t26e = T('f26', '这一回') - 0.15, t26x = T('f26', '错误') - 0.1;
   fade(codeE2.el, t26, 0.3);
   const codeE3 = cb(RX, 190, 1210, 'c', [
     [166, '  LUAI_TRY(L, &lj, f, ud);  /* call \'f\' catching errors */'],
@@ -456,7 +461,7 @@ scene('error', ({ root, s, c0 }) => {
   /* 被 longjmp 跨过的 C 帧（luaV_execute、C 函数、luaD_throw）：改成虚线幽灵轮廓「已越过」，避免栈列中出现突兀白洞 */
   [Fd3, Fc, Fd4].forEach((fr) => { ghostF(fr, t26a + 0.25, T('f35') - 0.5); dimTo(fr.el, t26a + 0.25, DIMT, 0.35); });
   [Ff, Fg, Fh].forEach((fr) => dimTo(fr.el, t26a + 0.25, 1));
-  pulse(Fd2.el, t26a + 0.3, 1.05, 0.5); hlF(Fd2, t26a + 0.3, T('f27') - 0.3);
+  pulse(Fd2.el, t26a + 0.3, 1.05, 0.5); hlF(Fd2, t26a + 0.3, T('f27') - 0.3); pulse(tab, t26a + 0.3, 1.6, 0.5);
   const stL = mono(world, RX, 432, 'lj.status', { size: 28, color: INK });
   const stC = cell(world, { x: 750, y: 420, w: 230, h: 56, text: 'LUA_ERRRUN', cls: 'c' }); stC.style.fontSize = '28px';
   fadeIn(stL, t26e, { d: 0.3 }); pop(stC, t26e + 0.2, { from: 1.2, g: 0.4 });
@@ -484,21 +489,24 @@ scene('error', ({ root, s, c0 }) => {
   dimTo(codeF.rows[1], t28 - 0.25, 1); hlC(codeF.rows[1], t28 - 0.05, T('f29') - 0.4);
   to(ci, t28a, { top: (fy(1) + 4) + 'px', duration: 0.6, ease: 'power2.inOut' });
   [Fd3, Fan, Ff, Fg, Fc, Fh, Fer, Fd4].forEach((fr) => fade(fr.el, t28a + 0.6, 0.4));
+  /* 帧退掉以后，错误对象不能悬在原来 error 帧的空位上：它跟着栈顶上移，停在 luaD_rawrunprotected 下面一格（槽 4），
+     等 f30 被交给 __close、f31 放回栈上原来的位置 */
+  to(chip, t28a + 1.0, { top: (fy(4) + 6) + 'px', duration: 0.55, ease: 'power2.inOut' });
   fade(L25, t28a + 0.6, 0.4);
   const t29 = T('f29') - 0.3, t29c = T('f29', '关闭') - 0.25;
   dimTo(codeF.rows[3], t29 - 0.1, 1); hlC(codeF.rows[3], t29 + 0.1, t29c);
   hlF(Fd1, t29c, T('f30') - 0.1);
-  const stLbl = sans(world, 172, 500, '已退出的帧', { color: DIM });
-  const strip3 = [0, 1, 2].map((i) => { const c = cell(world, { x: 172 + i * 100, y: 556, w: 92, h: 58, text: i === 1 ? 'n' : '' }); c.style.borderColor = NAVY; return c; });
-  const DClo = disc(world, { x: 195, y: 700, d: 158, text: '<span class="v">闭包</span>' });
+  const stLbl = sans(world, 172, 524, '已退出的帧', { color: DIM });   /* 比原来下移 24px：上面槽 4 停着错误对象 */
+  const strip3 = [0, 1, 2].map((i) => { const c = cell(world, { x: 172 + i * 100, y: 580, w: 92, h: 58, text: i === 1 ? 'n' : '' }); c.style.borderColor = NAVY; return c; });
+  const DClo = disc(world, { x: 195, y: 724, d: 158, text: '<span class="v">闭包</span>' });
   DClo.style.flexDirection = 'column'; DClo.style.gap = '6px';
   const uvC = h('span', '', DClo);
   css(uvC, { display: 'inline-block', width: 64, height: 40, border: '2px solid ' + PAGE, color: PAGE, font: '500 28px/36px ' + MONO, textAlign: 'center', boxSizing: 'border-box' });
   /* 开放上值连线：从 DClo 顶部圆缘出发，DClo 右缘 353 与右侧 chip(x=380) 保持 27px 净空 */
-  const wUV = path(ov, 'M274,698 L304,620', 'navy', { w: 3 });
-  const uvL = sans(world, 314, 646, '开放上值', { color: DIM });
+  const wUV = path(ov, 'M274,722 L304,644', 'navy', { w: 3 });
+  const uvL = sans(world, 314, 670, '开放上值', { color: DIM });
   [stLbl, ...strip3, DClo, wUV, uvL].forEach((e, i) => fadeIn(e, t29 + i * 0.05, { d: 0.3 }));
-  fade(wUV, t29c, 0.3); fade(uvL, t29c + 0.1, 0.3);
+  fade(wUV, t29c + 0.25, 0.3); fade(uvL, t29c + 0.3, 0.3);   /* 上值在 t29c+0.35 关进闭包：连线与「开放上值」在那一刻才退（也够 2.3 秒读完） */
   keyed(uvC).at(t29c + 0.35, { html: 'n' });
   pulse(DClo, t29c + 0.35, 1.1, 0.45); sfx('tick', t29c + 0.35, { g: 0.4 });
   [stLbl, ...strip3].forEach((e) => dimTo(e, t29c + 0.3, DIMT));
@@ -540,7 +548,8 @@ scene('error', ({ root, s, c0 }) => {
   /* ── 第六段（f33–f36）：C++ 分支、正常离开作用域、longjmp 跨过的只有 C 栈 ── */
   const t33 = T('f33') - 0.35, t33a = T('f33', '同样') - 0.2, t33b = T('f33', '换成') - 0.3, t33c = T('f33', 'try') - 0.2;
   /* tmF / oF 随 f32 结束干净退场，绝不泄漏到 f33–f36 */
-  [codeF.el, codeB.el, tmF.el, oF].forEach((e) => fade(e, t33, 0.3));
+  [codeF.el, codeB.el].forEach((e) => fade(e, t33, 0.3));
+  [tmF.el, oF].forEach((e) => fade(e, t33 + 0.6, 0.3));            /* 回显在下方，与 f33 的代码不同位：多留 0.6 秒读完 */
   HUD.push([t33, 'ldo.c']);
   const capG = mono(world, RX, 170, 'ldo.c 103–105', { size: 28, color: KEY });
   const codeG1 = cb(RX, 216, 1210, 'c', [[103, '/* ISO C handling with long jumps */'], [104, '#define LUAI_THROW(L,c)\t\tlongjmp((c)->b, 1)'], [105, '#define LUAI_TRY(L,c,f,ud)\tif (setjmp((c)->b) == 0) ((f)(L, ud))']], { ln: false, tab: 4, size: 28 });

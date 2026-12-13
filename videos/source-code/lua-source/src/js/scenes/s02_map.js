@@ -371,7 +371,8 @@ scene('map', ({ root, s, c0 }) => {
     const msg = t < t12 ? '已加载，未执行' : t < t12a ? '准备调用主函数'
       : t < t12b ? 'lua.c　调用主函数' : t < t14d ? 'lvm.c　逐条执行指令' : 'ldo.c　处理调用、返回与跳转';
     if (msg !== lastSt) { lastSt = msg; stLabel.textContent = msg; }
-    const callHot = (t >= t12 && t < t12b) || (t >= t14d && t < t15 - 0.25);
+    // 状态卡在念到「调用」时才变深蓝（原先 m12 一开口就变，到「真正开始」之间画面停了约 3 秒）
+    const callHot = (t >= t12a && t < t12b) || (t >= t14d && t < t15 - 0.25);
     const scBg = callHot ? NAVY : '#F6F7FC';
     if (statusCard.style.backgroundColor !== scBg) {
       statusCard.style.backgroundColor = scBg;
@@ -400,6 +401,8 @@ scene('map', ({ root, s, c0 }) => {
   const t14a = T('m14', '调用');
   const arc = path(ov, 'M' + (cx(1) + CW + 8) + ',' + (ry(1) + 26) + ' Q' + (cx(1) + CW + 23) + ',' + (ry(1) + 18) + ' ' + (cx(2) - 3) + ',' + (ry(1) + 26), 'red', { w: 3 });
   const arcRet = path(ov, 'M' + (cx(2) - 3) + ',' + (ry(1) + 52) + ' Q' + (cx(1) + CW + 23) + ',' + (ry(1) + 60) + ' ' + (cx(1) + CW + 8) + ',' + (ry(1) + 52), 'red', { w: 2.5, dashed: '5 4' });
+  // 描线前虚线偏移等于全长，圆头线帽会在起点留下一个红点（从本章开头一直挂在 lvm.c 右边）：描线的路径都改平头
+  arc.setAttribute('stroke-linecap', 'butt');
   arrowLater(arc, t14a);
   draw(arc, t14a, 0.6);
   arrowLater(arcRet, T('m14', '返回'));
@@ -439,7 +442,8 @@ scene('map', ({ root, s, c0 }) => {
   [1, 2, 3].forEach((i) => rowSet(outs[i], t16a, false));
   // 「表」与「闭包」顺序复用同一 y=824 注解槽，前者在后者进场前干净退出，零重叠
   const t17a = T('m17', '函数'), t17b = T('m17', '接着走'), t17c = T('m17', 'L func');
-  const tTabHide = Math.min(t17b - 0.5, t17a + 0.25);
+  // 「表」的注解留到「闭包」进场前 0.45 秒再退（原来 m17 一开口就退，只稳定 2.8 秒，不够读）
+  const tTabHide = t17b - 0.45;
   glossAt(824, '表', '按键存取值的结构', t16t, Math.max(1.2, tTabHide - t16t));
   setState('ltable.c', t16t, 'cur');
   sfx('tick', t16c, { g: 0.4 });
@@ -488,12 +492,17 @@ scene('map', ({ root, s, c0 }) => {
   // m21：lua.c 和标准库都不直接碰这些内部结构 —— 程序、标准库、内部结构，三块先后亮成实心深蓝
   const t21a = T('m21', 'lua 点 c'), t21b = T('m21', '标准库'), t21c = T('m21', '内部结构');
   chipOn(t21a, Infinity);
+  // 数据片回到 lua.c 时就写「请求」：它此刻等着进核心，m22 才沿 lapi 走进去（原先先写着 m16 留下的「脚本」，到 m22 才改字）
+  chipKey.at(t21a - 0.35, { html: '请求' });
   chipAt('lua.c', t21a - 0.3, 0.3);
   setState('lua.c', t21a, 'cur');
   sfx('blip', t21b, { g: 0.4 });
   DATA.files.lib.forEach((n, k) => setState(n, t21b + k * 0.03, 'cur'));
   settle(['lmem.c', 'lgc.c'], t21b + 0.8);
-  DATA.files.core.forEach((n, k) => setState(n, t21c + k * 0.03, 'cur'));
+  // 「这些内部结构」：重新描出核心那一圈粗框，不再把 20 个核心文件也染成深蓝（原来整张图 33 格同时实心深蓝，看不出谁碰不到谁）
+  fromTo(rectCore, t21c, { opacity: 0 }, { opacity: 1, duration: 0.35, immediateRender: false });
+  to(rectCore, T('m22', 'L API') - 0.1, { opacity: 0, duration: 0.35 });
+  sfx('blip', t21c, { g: 0.35 });
   hudFile(t21a, 'lua.c');
 
   // m22：它们只通过 lapi 留出的接口，和核心打交道 —— 只剩 lapi.c 与目标 lvm.c 是实心深蓝，其余归回轻盈已访/白瓷态
@@ -504,7 +513,6 @@ scene('map', ({ root, s, c0 }) => {
   sfx('blip', t22a, { g: 0.45 });
   hudFile(t22a, 'lapi.c');
   DATA.files.core.forEach((n) => { if (n !== 'lapi.c') setState(n, t22a, 'lit'); });
-  chipKey.at(t22, { html: '请求' });
   chipAt('lapi.c', t22a, 0.6);
   chipAt('lvm.c', t22c, 0.9);
   setState('lvm.c', t22c, 'cur');
@@ -521,4 +529,5 @@ scene('map', ({ root, s, c0 }) => {
   arrowLater(w3, t22c);
   draw(w3, t22c, 0.7);
   sfx('whoosh', t22b, { g: 0.4 });
+  [rectCore, rectLib, w1, w2, w3].forEach((p) => p.setAttribute('stroke-linecap', 'butt'));
 });

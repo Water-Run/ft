@@ -108,10 +108,11 @@ scene('code', ({ root, s, c0 }) => {
   const tAVal = T('c12', 'A');
   const tKVal = T('c13', 'k'), tBVal = T('c13', 'B'), tCVal = T('c13', 'C');
   const tRowC = T('c3') + 2.9, tRow = T('c13') + 4.0;
-  const tABx = T('c14', 'I A B X'), tMerge = T('c14', 'k'), tBx17 = T('c14', '17');
+  const tABx = T('c14', 'I A B X'), tMerge = T('c14', 'k'), tJoin = T('c14', '并成'), tBx17 = T('c14', '17');
   const tKx = T('c15', '常量'), tISJ = T('c16', 'I S J'), tS25 = T('c16', '25'), tSJ = tISJ + 1.8;
   const t85a = T('c17', '五点五点一') + 0.1, t85 = T('c17', '85');
   const tRegA = T('c18', '寄存器') - 2.1, tReg = T('c18', '寄存器'), tFlow = T('c19', '写');
+  const tABCback = T('c18') + 0.05;        // 念到「A、B、C」时位条回到 iABC 的分法（r9 要到「寄存器」才换，sJ 的标签多留了 2 秒）
   const tFlow12 = tFlow + 1.2, tFlow23 = tFlow + 2.3;
   const tRvm = T('c20', '寄存器式虚拟机'), tC20 = T('c20');
   const t40 = T('c21', '4点0'), tSrc = T('c22'), tArrow = tSrc + 2.0, tOther = T('c23', '得到');
@@ -122,7 +123,7 @@ scene('code', ({ root, s, c0 }) => {
   const t50 = T('c29', '5点0'), tAdd2 = T('c29', 'ADD') - 2.8, tEq2 = T('c29', 'ADD') - 1.0, tFew = T('c30', '指令');
   const t31 = T('c31'), tMMBIN = T('c31', 'MMBIN'), tAdd4 = T('c31', 'add') + 1.6;
   const tDim55 = T('c32', '数字'), tSkip = T('c32', '跳过');
-  const tFall = T('c33', 'MMBIN'), tMm = T('c33', '不是数字') + 0.7, tRule = T('c34', '规定'), tNote = T('c34', '加法');
+  const tBack = T('c33') + 0.05, tFall = T('c33', '落到'), tExec = T('c33', '执行'), tRule = T('c34', '规定'), tNote = T('c34', '加法');
 
   hudFile(tC1, 'lobject.h');
   hudFile(tOp, 'lopcodes.h');
@@ -201,16 +202,16 @@ scene('code', ({ root, s, c0 }) => {
   const center = { op: 1572, A: 1196, k: 964, B: 732, C: 332, Bx: 564, sJ: 764 };
   const TEXT = { op: '操作码 Op · 7 位', A: 'A · 8 位', k: 'k · 1 位', B: 'B · 8 位', C: 'C · 8 位', Bx: 'Bx', sJ: 'sJ' };
   Object.keys(TEXT).forEach((k) => { L[k].sp.textContent = TEXT[k]; });
-  keyed(L.Bx.sp).at(tMerge, { html: 'Bx = k + B + C' }).at(tBx17, { html: 'Bx · 17 位' });
+  keyed(L.Bx.sp).at(T('c14', '把'), { html: 'Bx = k + B + C' }).at(tBx17, { html: 'Bx · 17 位' });
   keyed(L.sJ.sp).at(tSJ, { html: 'sJ · 25 位' });
   const SPAN = {
     op: [[tOp, t40]],
-    A: [[tABC, tISJ], [tReg, t40]],
-    k: [[tABC, tABx], [tReg, t40]],
-    B: [[tABC, tABx], [tReg, t40]],
-    C: [[tABC, tABx], [tReg, t40]],
+    A: [[tABC, tISJ], [tABCback, t40]],
+    k: [[tABC, tABx], [tABCback, t40]],
+    B: [[tABC, tABx], [tABCback, t40]],
+    C: [[tABC, tABx], [tABCback, t40]],
     Bx: [[tABx, tISJ]],
-    sJ: [[tISJ, tReg]],
+    sJ: [[tISJ, tABCback]],
   };
   const ramp = (t, a, b) => {
     if (t < a - 0.3 || (b != null && t > b + 0.3)) return 0;
@@ -224,15 +225,17 @@ scene('code', ({ root, s, c0 }) => {
     return o;
   };
   const barDim = (t) => (t < t40 ? 1 : Math.max(0, 1 - (t - t40) / 0.35));   // t40 起随位条一起淡出到 0
-  const segAt = (t) => (t < tABx ? 'iABC' : (t < tISJ ? 'iABx' : (t < tReg ? 'isJ' : 'iABC')));
+  const segAt = (t) => (t < tABx ? 'iABC' : (t < tISJ ? 'iABx' : (t < tABCback ? 'isJ' : 'iABC')));
   const SEGPOS = { iABC: ['op', 'A', 'k', 'B', 'C'], iABx: ['op', 'A', 'Bx'], isJ: ['op', 'sJ'] };
   const REP = { op: 28, A: 20, k: 16, B: 12, C: 4, Bx: 8, sJ: 8 };   // 每个字段取一格代表
   F((t) => {
     for (let i = 0; i < 32; i++) {
       const st = stateAt(i, t);
-      if (bstate[i] !== st) {
-        bstate[i] = st;
-        const thName = bitTheme(i, st);
+      let thName = bitTheme(i, st);
+      // 字段合并之后整段同色：k、B、C 并成 Bx（讲到「并成」起），A 与 Bx 并成 sJ（讲到「25 位」起）
+      if (st === 'cur' && ((t >= tJoin && t < tISJ && bitOf(i) >= 15) || (t >= tS25 && t < t85a && bitOf(i) >= 7))) thName = 'slate';
+      if (bstate[i] !== thName + st) {
+        bstate[i] = thName + st;
         bits[i].setTheme(thName);
         bin[i].setAttribute('fill', st === 'none' ? INK : (OBOX_THEMES[thName].text || PAGE));
       }
@@ -292,13 +295,29 @@ scene('code', ({ root, s, c0 }) => {
   const rest = mono(704, 300, '25 位', { size: 30, color: DIM, w: 120, center: true });
   fadeIn(rest, t25, { d: 0.3 });
   fadeOut(rest, tABC - 0.65, { d: 0.3 });
-  // Bx 与 sJ 各是什么
-  const bxNote = note(424, 358, '常量表下标', { w: 280, size: 28 });
+  // Bx 与 sJ 各是什么（Bx 的说明放在合并值牌下面一行）
+  const bxNote = note(424, 420, '常量表下标', { w: 280, size: 28 });
   fadeIn(bxNote, tKx, { d: 0.35 });
   fadeOut(bxNote, tISJ, { d: 0.3 });
   const sjNote = note(624, 358, '跳转偏移量', { w: 280, size: 28 });
   fadeIn(sjNote, tSJ, { d: 0.35 });
-  fadeOut(sjNote, tReg, { d: 0.3 });
+  fadeOut(sjNote, tABCback - 0.1, { d: 0.3 });
+
+  // ═══ 第 7 句：「k 的意思随指令而定」—— 从 k 字段引一根箭头下来，摆两条实例（FACTS Q29）═══
+  // 念到「意思」出第一条，念到「随指令」出第二条；拆 03010022 之前退走（左中这块原来整句空着）
+  const tKm = T('c7', '意思'), tKr = T('c7', '随指令'), tKout = T('c9') - 0.3;
+  // 箭头从 k 的标签往下、再折向左边的两条实例（实例整体放在列表左侧 120px 以外，不贴着列表）
+  const kArrow = path(ov, 'M964,342 L964,392 L540,392 L540,434', 'navy', { w: 2.5 });
+  arrowIn(kArrow, tKm - 0.25, 0.3);
+  to(kArrow, tKout, { opacity: 0, duration: 0.3 });
+  const kEx = [['MMBINK', '里，k 表示两个操作数换过位置', tKm], ['RETURN', '里，k 表示要关闭上值', tKr]].map(([op, tx, t], i) => {
+    const tag = chip(450, 446 + i * 72, 180, 48, op, t, 28);
+    const nt = note(646, 449 + i * 72, tx, { w: 400, size: 28, color: INK });
+    fadeIn(nt, t, { d: 0.3 });
+    fadeOut(tag, tKout, { d: 0.3 }); fadeOut(nt, tKout, { d: 0.3 });
+    sfx('tick', t, { g: 0.3 });
+    return [tag, nt];
+  });
 
   // ═══ 值牌：字段解出来的值（y=358 距上方 L.* 底 336 留 22px；底 406 距下方 luac 表头 430 留 24px；横向间距 ≥20px）═══
   const cOp1 = chip(1356, 358, 196, 48, '0x22', tOpHex);
@@ -312,18 +331,27 @@ scene('code', ({ root, s, c0 }) => {
   past(cOp1, tAVal); past(cOp2, tAVal);
   past(cA, tKVal); past(cK, tBVal); past(cB, tCVal);
   [cOp1, cOp2, cA, cK, cB, cC].forEach((e) => fadeOut(e, tABx, { d: 0.3 }));
-  // iABx：k、B、C 三块并成一个
-  const subC = chip(234, 358, 196, 48, 'C · 8 位', tABx + 1.2);
-  const subB = chip(634, 358, 196, 48, 'B · 8 位', tABx + 1.2);
-  const subK = chip(866, 358, 196, 48, 'k · 1 位', tABx + 1.2);
-  [subC, subB, subK].forEach((e) => fadeOut(e, tMerge, { d: 0.3 }));
+  // iABx：k、B、C 三块并成一个。三块值牌先在各自字段下摆出来，念到「并成」时朝 Bx 的中线收拢，
+  // 挨上就退，换成一块合起来的值牌 8 + 8 + 1 = 17 位（对应下面 SIZE_Bx = SIZE_C + SIZE_B + 1）。
+  // r9：三块只亮 1 秒就消失，看着像闪了一下
+  const subC = chip(234, 358, 196, 48, 'C · 8 位', tABx + 0.35);
+  const subB = chip(634, 358, 196, 48, 'B · 8 位', tABx + 0.35);
+  const subK = chip(866, 358, 196, 48, 'k · 1 位', tABx + 0.35);
+  const BXL = 564 - 98;
+  [[subC, 234], [subB, 634], [subK, 866]].forEach(([e, x0]) => {
+    to(e, tJoin, { x: BXL - x0, duration: 0.45, ease: 'power2.in' });
+    fadeOnly(e, tJoin + 0.25, 0.2);
+  });
+  const subBx = chip(564 - 170, 358, 340, 48, '8 + 8 + 1 = 17 位', tJoin + 0.38);
+  fadeOut(subBx, tISJ - 0.1, { d: 0.3 });
+  sfx('pop', tJoin + 0.38, { g: 0.4 });
 
   // ═══ 指令列表（右边一列）════════════════════════════════
   const LX = 1150, LY = 466, RH = 36;
-  const listing = (code, t0, head, rh = RH) => {
-    const hd = mono(LX, LY - 36, head, { size: 28, color: DIM, w: 640 });
+  const listing = (code, t0, head, rh = RH, y0 = LY) => {
+    const hd = mono(LX, y0 - 36, head, { size: 28, color: DIM, w: 640 });
     fadeIn(hd, t0, { d: 0.3 });
-    const rows = code.map((it, i) => row(LX, LY + i * rh, it, rh, rh <= 32 ? 28 : 30));
+    const rows = code.map((it, i) => row(LX, y0 + i * rh, it, rh, rh <= 32 ? 28 : 30));
     rows.forEach((e, i) => fadeIn(e, t0 + 0.1 + i * 0.1, { d: 0.25 }));
     return { hd, rows };
   };
@@ -353,48 +381,47 @@ scene('code', ({ root, s, c0 }) => {
     return c;
   };
   const dropSrc = (c, t) => to(c.el, t, { autoAlpha: 0, duration: 0.45 });
+  // 源码摘录按讲解段合并（r8 每句换一块：有一块只亮 1 秒就换走，相邻两块大半行相同却退场重排一次）。
+  // 同一组宏一起摆出来，深蓝带在行间原地移动；一段里后讲到的行用 rowT 推迟出现。并排两栏的段各自写明 drop。
   const SRC = [
     { t: tC1, lines: ['typedef l_uint32 Instruction;'] },
-    { t: tOp, lines: ['#define SIZE_OP  7', '#define POS_OP   0'], bands: { 0: [[tOp + 1.5, tABC - 0.45]] } },
-    { t: tABC, lines: ['enum OpMode {iABC, ivABC, iABx, iAsBx, iAx, isJ};'] },
-    // 讲到 k 时把取 k 的那行也摆出来：k 就是 POS_k 处的 1 位
-    { t: tA, rowT: [tA + 0.12, tA + 0.18, tA + 0.24, tK + 0.4],
+    // 操作码的宽度与位置；讲到「格式」时补上 OpMode 一行
+    { t: tOp, rowT: [tOp + 0.12, tOp + 0.18, tABC], bands: { 0: [[tOp + 1.5, tABC - 0.45]], 2: [[tIABC, tA - 0.45]] },
+      lines: ['#define SIZE_OP  7', '#define POS_OP   0', 'enum OpMode {iABC, ivABC, iABx, iAsBx, iAx, isJ};'] },
+    // A、k 与 B、C 两栏并排：左栏讲 A 和 k（讲到 k 时把取 k 的那行也摆出来），讲到 B、C 时右栏出现
+    { t: tA, w: 780, drop: tOpen - 0.45, rowT: [tA + 0.12, tA + 0.18, tA + 0.24, tK + 0.4],
       lines: ['#define SIZE_A       8', '#define POS_A        (POS_OP + SIZE_OP)', '#define POS_k        (POS_A + SIZE_A)', '#define GETARG_k(i)  getarg(i, POS_k, 1)'],
-      bands: { 0: [[tA + 0.3, tA + 1.5]], 1: [[tA + 1.5, tK]], 3: [[tK + 0.4, tB - 0.45]] } },
-    { t: tB, lines: ['#define SIZE_B  8', '#define SIZE_C  8', '#define POS_B   (POS_k + 1)', '#define POS_C   (POS_B + SIZE_B)'] },
-    { t: tOpen, bands: { 0: [[tOpHex, tOpDec]], 1: [[tOpDec, tOpAdd - 0.45]] },
+      bands: { 0: [[tA + 0.3, tA + 1.5]], 1: [[tA + 1.5, tK]], 3: [[tK + 0.4, tB - 0.2]] } },
+    { t: T('c8') - 0.4, x: 930, w: 820, drop: tOpen - 0.45, bands: { 0: [[tB + 0.1, tB + 1.0]], 1: [[tB + 1.0, tOpen - 0.45]] },
+      lines: ['#define SIZE_B  8', '#define SIZE_C  8', '#define POS_B   (POS_k + 1)', '#define POS_C   (POS_B + SIZE_B)'] },
+    // 拆开 03010022：取操作码、取字段的宏；讲到 ADD 时补上 OP_ADD 的注释行，讲到 A 时带子回到 GETARG_A
+    { t: tOpen, rowT: [tOpen + 0.12, tOpen + 0.18, tOpen + 0.24, tOpAdd],
+      bands: { 0: [[tOpHex, tOpDec]], 1: [[tOpDec, tOpAdd - 0.45]], 3: [[tOpAdd + 0.2, tAVal - 0.1]], 2: [[tAVal, tKVal - 0.45]] },
       lines: [
         '#define GET_OPCODE(i)       (cast(OpCode, ((i)>>POS_OP) & MASK1(SIZE_OP,0)))',
         '#define getarg(i,pos,size)  (cast_int(((i)>>(pos)) & MASK1(size,0)))',
         '#define GETARG_A(i)         getarg(i, POS_A, SIZE_A)',
-        '#define GETARG_k(i)         getarg(i, POS_k, 1)',
-      ] },
-    { t: tOpAdd, bands: { 3: [[tOpAdd + 1.2, tKVal - 0.45]] },
-      lines: [
-        '#define GET_OPCODE(i)  (cast(OpCode, ((i)>>POS_OP) & MASK1(SIZE_OP,0)))',
-        '#define GETARG_A(i)    getarg(i, POS_A, SIZE_A)',
-        '#define GETARG_k(i)    getarg(i, POS_k, 1)',
         'OP_ADD,  /* A B C   R[A] := R[B] + R[C] */',
       ] },
-    { t: tKVal, y: 782, w: 1000, lh: '1.08', bands: { 1: [[tBVal, tCVal]], 3: [[tCVal, tRow - 0.45]] },
+    { t: tKVal, y: 782, w: 1000, lh: '1.08', bands: { 0: [[tKVal, tBVal]], 2: [[tBVal, tCVal]], 4: [[tCVal, tABx - 0.45]] },
       lines: [
-        '#define GETARG_A(i)  getarg(i, POS_A, SIZE_A)',
+        '#define GETARG_k(i)  getarg(i, POS_k, 1)',
         '#define GETARG_B(i)  \\',
         '  check_exp(checkopm(i, iABC), getarg(i, POS_B, SIZE_B))',
         '#define GETARG_C(i)  \\',
         '  check_exp(checkopm(i, iABC), getarg(i, POS_C, SIZE_C))',
       ] },
-    { t: tRow, bands: { 0: [[tRow, tABx - 0.45]] }, lines: ['OP_ADD,  /* A B C   R[A] := R[B] + R[C] */'] },
-    { t: tABx, bands: { 0: [[tMerge, tBx17]], 1: [[tBx17, tKx - 0.45]] },
-      lines: ['#define SIZE_Bx  (SIZE_C + SIZE_B + 1)', '#define POS_Bx   POS_k'] },
-    { t: tKx, bands: { 2: [[tKx + 1.0, tISJ - 0.45]] },
-      lines: ['#define SIZE_Bx   (SIZE_C + SIZE_B + 1)', '#define POS_Bx    POS_k', 'OP_LOADK,  /* A Bx   R[A] := K[Bx] */'] },
+    // iABx：Bx 的宽度与位置；讲到「常量」时补上 LOADK
+    { t: tABx, rowT: [tABx + 0.12, tABx + 0.18, T('c15')], bands: { 0: [[tMerge, tBx17]], 1: [[tBx17, tKx - 0.45]], 2: [[tKx + 0.3, tISJ - 0.45]] },
+      lines: ['#define SIZE_Bx  (SIZE_C + SIZE_B + 1)', '#define POS_Bx   POS_k', 'OP_LOADK,  /* A Bx   R[A] := K[Bx] */'] },
     { t: tISJ, bands: { 0: [[tS25 + 1.4, tS25 + 2.5]], 2: [[tS25 + 2.5, t85a - 0.45]] },
       lines: ['#define SIZE_sJ  (SIZE_Bx + SIZE_A)', '#define POS_sJ   POS_A', 'OP_JMP,  /* sJ     pc += sJ */'] },
     { t: t85a, drop: tRegA - 0.45, bands: { 0: [[t85 + 0.9, tRegA - 0.45]] },
       lines: ['#define NUM_OPCODES  ((int)(OP_EXTRAARG) + 1)'] },
     { t: tFlow + 2.6, drop: t50 - 0.85, lines: ['OP_ADD,  /* A B C   R[A] := R[B] + R[C] */'] },
-    { t: tSkip, y: 778, lh: '1.08', bands: { 1: [[tSkip + 0.9, tFall - 0.45]] },
+    // 5.4 起 ADD 的整数快路：句子一开口就摆出来（原先到「跳过」才出现，3 秒就换走）；先亮判断，再亮跳过 MMBIN 的 pc++
+    // c33 开头这次判断不成立：if 那一行再亮一次，之后才换成 MMBIN 的代码（随列表一起上移 130px，字号 30）
+    { t: T('c32') + 0.2, y: 648, lh: '1.08', fs: 30, bands: { 1: [[T('c32') + 0.6, tSkip - 0.2], [tBack + 0.2, tExec - 0.45]], 4: [[tSkip, tBack - 0.05]] },
       lines: [
         '#define op_arith_aux(L,v1,v2,iop,fop) {  \\',
         '  if (ttisinteger(v1) && ttisinteger(v2)) {  \\',
@@ -402,16 +429,15 @@ scene('code', ({ root, s, c0 }) => {
         '    lua_Integer i1 = ivalue(v1); lua_Integer i2 = ivalue(v2);  \\',
         '    pc++; setivalue(s2v(ra), iop(L, i1, i2));  \\',
       ] },
-    { t: tFall, y: 778, lh: '1.08', drop: tNote - 0.1, bands: { 0: [[tFall + 1.0, tNote - 0.1]] },
+    // MMBIN 只留三行，2.5 秒读得完：入口、取回前一条算术指令、取事件号（C = 6 → TM_ADD 接着在上面讲）
+    { t: tExec + 0.05, y: 656, fs: 30, drop: tNote - 0.1, bands: { 0: [[tFall, tNote - 0.1]] },
       lines: [
-        '      vmcase(OP_MMBIN) {',
-        '        StkId ra = RA(i);',
-        '        Instruction pi = *(pc - 2);  /* original arith. expression */',
-        '        TValue *rb = vRB(i);',
-        '        TMS tm = (TMS)GETARG_C(i);',
+        'vmcase(OP_MMBIN) {',
+        '  Instruction pi = *(pc - 2);  /* original arith. expression */',
+        '  TMS tm = (TMS)GETARG_C(i);',
       ] },
   ];
-  const srcs = SRC.map((o) => srcBlock(SX, o.y != null ? o.y : SY, o.w || 1620, o.lines, o.t, o.lh, o.rowT));
+  const srcs = SRC.map((o) => srcBlock(o.x != null ? o.x : SX, o.y != null ? o.y : SY, o.w || 1620, o.lines, o.t, o.lh, o.rowT, o.fs));
   SRC.forEach((o, i) => {
     const d = o.drop != null ? o.drop : (i + 1 < SRC.length ? SRC[i + 1].t - 0.45 : null);
     if (d != null) dropSrc(srcs[i], d);
@@ -457,7 +483,8 @@ scene('code', ({ root, s, c0 }) => {
     add3d(c, RCW, RCH, 10, 'navy');
     return c;
   });
-  regCells.forEach((e, i) => fadeIn(e, tRegA + i * 0.08, { d: 0.3 }));
+  // 85 格的方阵在 tRegA−0.1 起退 0.35 秒：寄存器格等它退完再进（r9 两者叠了 0.25 秒，「ADD」压在 R0 上）
+  regCells.forEach((e, i) => fadeIn(e, tRegA + 0.3 + i * 0.08, { d: 0.3 }));
   const regEq = chip(RX, 414, 420, 54, 'R[0] = R[1] + R[3]', tFlow, 34);
   past(regCells[2], tFlow);
   F((t) => {
@@ -472,7 +499,7 @@ scene('code', ({ root, s, c0 }) => {
   swapAt(regCells[0].querySelector('.v'), 'R0 = 1', 'R0 = 8', tFlow + 0.45);
   past(regCells[1], tFlow23); past(regCells[3], tFlow23);
   past(regEq, tRvm + 1.2);
-  const gRvm = titled(130, 596, 1000, 150, '寄存器式虚拟机', tRvm - 0.3, '寄存器式虚拟机', '按编号读写', 950);
+  const gRvm = titled(130, 614, 1000, 150, '寄存器式虚拟机', tRvm - 0.3, '寄存器式虚拟机', '按编号读写', 950);
   regCells.forEach((e) => fadeOut(e, t40 - 0.6, { d: 0.3 }));
   fadeOut(regEq, t40 - 0.6, { d: 0.3 });
   to(w1, t40 - 0.6, { opacity: 0, duration: 0.3 }); to(w2, t40 - 0.6, { opacity: 0, duration: 0.3 });
@@ -521,7 +548,8 @@ scene('code', ({ root, s, c0 }) => {
   const STX = 200, STW = 200, STH = 68;
   const cellB = cell(world, { x: STX, y: 606, w: STW, h: STH, text: 'b = 2', cls: 'solid' });
   const cellC = cell(world, { x: STX, y: 538, w: STW, h: STH, text: 'c = 3', cls: 'solid' });
-  const cellR = cell(world, { x: STX, y: 470, w: STW, h: STH, text: '5', cls: 'solid' });
+  // 弹出两个之后栈是空的：和压回栈底那一格（r9 压在第三格，下面空着两格，不像栈）
+  const cellR = cell(world, { x: STX, y: 606, w: STW, h: STH, text: '5', cls: 'solid' });
   add3d(cellB, STW, STH, 10, 'navy');
   add3d(cellC, STW, STH, 10, 'navy');
   add3d(cellR, STW, STH, 10, 'navy');
@@ -583,42 +611,52 @@ scene('code', ({ root, s, c0 }) => {
   dropListing(l50, t31 - 0.2);
   reg2.forEach((e) => fadeOut(e, t31 - 1.0, { d: 0.3 }));
   fadeOut(eq2, t31 - 1.0, { d: 0.3 });
-  const l55 = listing(V55, t31, '5.5.1 · add.lua');
+  // 这一段整体上移 130px（r9 上方 y150–430 空着、内容挤在下半屏）：源码、编译箭头、5.5.1 列表、下面的 C 源码都往上提；
+  // 先等「同一条加法」那块框退完再进，免得 add.lua 叠在退场中的框上
+  const UP = 130, LY55 = LY - UP, rowTop = (i) => (LY55 + i * RH + 7) + 'px';
+  const l55 = listing(V55, t31, '5.5.1 · add.lua', RH, LY55);
   // 还是同一个 add.lua：5.5 编出来就是右边这几条
-  const luaName3 = mono(140, 366, 'add.lua', { size: 28, color: NAVY });
-  fadeIn(luaName3, t31 - 0.2, { d: 0.3 });
-  const luaSrc3 = code(world, { x: 140, y: 396, w: 560, lines: DATA.add.src.map((t) => [null, t]), kind: 'lua', size: 30, ln: false });
+  const luaName3 = mono(140, 366 - UP, 'add.lua', { size: 28, color: NAVY });
+  fadeIn(luaName3, t31 + 0.3, { d: 0.3 });
+  const luaSrc3 = code(world, { x: 140, y: 396 - UP, w: 560, lines: DATA.add.src.map((t) => [null, t]), kind: 'lua', size: 30, ln: false });
   luaSrc3.el.style.lineHeight = '1.3';
   luaSrc3.el.style.padding = '10px 0';
-  fromTo(luaSrc3.el, t31, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' });
-  luaSrc3.rows.forEach((r, i) => fadeIn(r, t31 + 0.12 + i * 0.12, { d: 0.3 }));
-  const compW3 = path(ov, 'M720,506 L1100,506', 'navy', { w: 2.5 });
-  arrowIn(compW3, t31 - 0.1, 0.6);
-  const compLab3 = mono(790, 468, 'luac -l', { size: 28, color: DIM });
-  fadeIn(compLab3, t31 - 0.4, { d: 0.3 });
-  const pcMark = h('div', 'abs', world); px(pcMark, 1104, LY + 4 * RH + 7, 26, 22);
+  fromTo(luaSrc3.el, t31 + 0.36, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' });
+  luaSrc3.rows.forEach((r, i) => fadeIn(r, t31 + 0.48 + i * 0.12, { d: 0.3 }));
+  const compW3 = path(ov, 'M720,' + (506 - UP) + ' L1100,' + (506 - UP), 'navy', { w: 2.5 });
+  arrowIn(compW3, t31 + 0.4, 0.6);
+  const compLab3 = mono(790, 468 - UP, 'luac -l', { size: 28, color: DIM });
+  fadeIn(compLab3, t31 + 0.4, { d: 0.3 });
+  const pcMark = h('div', 'abs', world); px(pcMark, 1104, LY55 + 4 * RH + 7, 26, 22);
   const pcSvg = svg('svg', { width: 26, height: 22, viewBox: '0 0 26 22' }, pcMark);
   svg('path', { d: 'M0,0 L26,11 L0,22 Z', fill: RED }, pcSvg);
   fadeIn(pcMark, tMMBIN, { d: 0.3 });
   to(l55.rows[4], tAdd4, { color: NAVY, duration: 0.3 });
-  barWin(l55.rows[4], [[t31 + 0.9, tMMBIN], [tDim55, tSkip]]);
-  barWin(l55.rows[5], [[tMMBIN, tDim55], [tMm, Infinity]]);
-  barWin(l55.rows[6], [[tSkip, tMm]]);
+  // 执行顺序：数字 → ADD 做完，pc 跳过 MMBIN 到 RETURN；不是数字 → pc 回到 ADD 再走一遍，这次判断不成立，落到 MMBIN。
+  // 指针与深蓝带始终在同一行（r9：落到 MMBIN 之前 2 秒，带已在 MMBIN、指针还停在 RETURN）
+  barWin(l55.rows[4], [[t31 + 0.9, tMMBIN], [tDim55, tSkip], [tBack, tFall]]);
+  barWin(l55.rows[5], [[tMMBIN, tDim55], [tFall, Infinity]]);
+  barWin(l55.rows[6], [[tSkip, tBack]]);
   l55.rows.forEach((e, i) => { if (i < 4) to(e, tDim55, { opacity: DIMT, duration: 0.3 }); });
   // 两个数字相加：ADD 做完就跳过 MMBIN
-  to(pcMark, tSkip, { top: (LY + 6 * RH + 7) + 'px', duration: 0.5, ease: 'power2.inOut' });
+  to(pcMark, tSkip, { top: rowTop(6), duration: 0.5, ease: 'power2.inOut' });
   sfx('blip', tSkip, { g: 0.45 });
-  // 不是数字：执行才落到 MMBIN
-  to(l55.rows[5], tMm, { color: NAVY, duration: 0.3 });
-  to(pcMark, tFall, { top: (LY + 5 * RH + 7) + 'px', duration: 0.5, ease: 'power2.inOut' });
+  // 碰上不是数字的操作数：从 ADD 再来一遍
+  to(pcMark, tBack, { top: rowTop(4), duration: 0.45, ease: 'power2.inOut' });
+  sfx('tick', tBack, { g: 0.35 });
+  // 执行才落到 MMBIN
+  to(l55.rows[5], tFall, { color: NAVY, duration: 0.3 });
+  to(pcMark, tFall, { top: rowTop(5), duration: 0.4, ease: 'power2.inOut' });
+  sfx('blip', tFall, { g: 0.4 });
 
-  fadeOut(luaSrc3.el, tFall, { d: 0.3 }); fadeOut(luaName3, tFall, { d: 0.3 });
-  fadeOut(compW3, tFall, { d: 0.3 }); fadeOut(compLab3, tFall, { d: 0.3 });
+  // add.lua 与编译箭头留到元方法框进场前才退（原先在 tFall 就退，左半屏空 2.7 秒）
+  fadeOut(luaSrc3.el, tNote - 0.35, { d: 0.3 }); fadeOut(luaName3, tNote - 0.35, { d: 0.3 });
+  fadeOut(compW3, tNote - 0.35, { d: 0.3 }); fadeOut(compLab3, tNote - 0.35, { d: 0.3 });
   // 由 MMBIN 去查元方法
-  const tmF = frame(world, { x: 130, y: 396, w: 940, h: 342 });
+  const tmF = frame(world, { x: 130, y: 396 - UP, w: 940, h: 356 });
   h('div', 'head', tmF, '元方法标记 · ltm.h');
   fadeIn(tmF, tNote, { d: 0.3 });
-  const tmCode = code(world, { x: 154, y: 468, w: 900, lines: [
+  const tmCode = code(world, { x: 154, y: 468 - UP, w: 900, lines: [
     'typedef enum {',
     '  TM_INDEX,',
     '  TM_NEWINDEX,',
@@ -632,7 +670,7 @@ scene('code', ({ root, s, c0 }) => {
   tmCode.el.style.padding = '6px 0';
   fromTo(tmCode.el, tNote, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' });
   barWin(tmCode.rows[7], [[tRule, Infinity]]);
-  const tmNote = chip(130, 758, 520, 56, 'MMBIN：C = 6 → TM_ADD', tRule, 30);
+  const tmNote = chip(130, 396 - UP + 356 + 22, 520, 56, 'MMBIN：C = 6 → TM_ADD', tRule, 30);
 
   // ── 声音 ────────────────────────────────────────────────
   sfx('whoosh', tC1, { g: 0.45 });

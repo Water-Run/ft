@@ -222,24 +222,27 @@ scene('vm', ({ root, s, c0 }) => {
   band(src.rows[3], T('r4'), T('r4') + 1.7);
   band(cellC.el, T('r4') + 1.7, T('r4') + 3.4);
   band(src.rows[4], T('r4') + 3.4, T('r5') + 1.9);
-  band(errTxt, T('r5') + 1.9, T('r5') + 3.4);
-  band(errCn, T('r5') + 3.4, T('r5') + 5.0);
+  band(errTxt, T('r5') + 1.9, T('r5') + 3.7);
+  band(errCn, T('r5') + 3.7, T('r5') + 5.0);       // 「表不能做算术」说出来时带子才移过去（原先与这行字同时出现，之后 2.7 秒不动）
   lite(cellA.el, T('r2') + 1.7); lite(cellB.el, T('r4')); lite(cellC.el, T('r5')); lite(cellD.el, T('r5'));
 
-  // r6：引子退场，工作台接管
-  const tOut = T('r6') - 0.15;
-  IN.forEach((e) => op(e, tOut, 0, 0.4));
+  // r6「分歧，」：先把分歧本身指出来 —— 同一个 s + n 的两个结果 11 与 11.0 一起亮；
+  // 「出在执行指令的那段代码里」时引子才退场，指令列随之出现（原先一开口就退场，之后 3.5 秒只有几行小字在淡入）
+  const tOut = T('r6') + 0.9;
+  band(cellA.el, T('r6') - 0.15, tOut);
+  band(cellB.el, T('r6') - 0.15, tOut);
+  IN.forEach((e) => { if (e !== cellS.el && e !== cellN.el) op(e, tOut, 0, 0.4); });
   op(errArrow, tOut, 0, 0.3);
 
   // ═══ 主画面：一条指令的工作台（r6 起常驻到结尾）═══
   // 左侧 fIns 留出专属 pc 轨道（x=126..186），指令列从 IPX=192 起，右侧留出 skipArc 通道（x=720..744）
   const IPX = 192, IY = 248, IRH = 50;                    // 指令列
   const CBX = 774, CBW = 1018;                            // 右侧代码块（28px 宽容 4 位行号徽标 + 51 字符行，不碰右框）
-  const tW = T('r6') + 0.15;
+  const tW = tOut + 0.3;
   const fIns = frame(world, { x: 120, y: 190, w: 632, h: 480, cls: 'soft' });
   const fRight = frame(world, { x: 764, y: 190, w: 1036, h: 480, cls: 'soft' });
   op(fIns, 0, 0); op(fIns, tW, 1, 0.4);
-  op(fRight, 0, 0); op(fRight, tW, 1, 0.4);
+  op(fRight, 0, 0); op(fRight, T('r7') - 0.35, 1, 0.35);     // 右栏的框和 luaV_execute 一起出现，不先摆一个空框
 
   // ── 左：真实的指令列表（取自 luac -l 的 listing）──
   const insRows = [];
@@ -250,7 +253,7 @@ scene('vm', ({ root, s, c0 }) => {
     e.style.width = '526px';                                   // 右缘 718，给右侧 skipArc 留足净空
     const sp = h('span', '', e, c.pc + ' ' + c.op.padEnd(9) + c.args + (c.cmt ? ' ; ' + c.cmt : ''));
     sp.style.position = 'relative';
-    op(e, 0, 0); op(e, tW + i * 0.3, 1, 0.3);            // 指令一条条列出来
+    op(e, 0, 0); op(e, tW + i * 0.24, 1, 0.3);           // 指令一条条列出来
     insRows.push(e);
   });
   const IN_ADD = 2, IN_MMBIN = 3, IN_PC6 = 4, IN_GF = 7;
@@ -261,15 +264,20 @@ scene('vm', ({ root, s, c0 }) => {
   op(pcLab, 0, 0); op(pcLab, T('r10'), 1, 0.3);
   const pcTri = svg('path', { d: 'M170,257 L185,266 L170,275 Z', fill: RED }, ov);
   op(pcTri, 0, 0); op(pcTri, T('r10'), 1, 0.3);
+  // P18：vmfetch 取出 pc 处的指令并让 pc 前移。所以红色的 pc 永远指着「下一条」，
+  // 指令列里的淡紫带标的是「已经取出、正在执行」的那一条（i）。
+  //   r11「pc 往前一格」：LOADK 取出，pc → LOADI；r13「取下一条」：LOADI 取出，pc → ADD；
+  //   r14 之前 ADD 取出，pc → MMBIN（之后讲的分派、寄存器、快路都是在执行这条 ADD）；
+  //   r27「pc 再往前一格」：快路的 pc++，pc 从 MMBIN 再走一格到 6 —— 真的只走一格。
+  //   r31 字符串走不通、执行落进 MMBIN：取出 MMBIN 之后 pc 同样停在 6，所以 pc 不动，带子移到 MMBIN。
+  //   r41 换成另一条指令 GETFIELD 作例子（它的下一条不在这张表里），pc 退场。
+  const tFetchLoadI = T('r13') + 1.85, tFetchAdd = T('r14') - 0.15;
   const PCKEY = [
     [T('r10'), 0],
-    [T('r11'), 1],
-    [T('r13'), 2],
-    [T('r23'), IN_ADD],
-    [T('r27'), IN_PC6],
-    [T('r31') + 2.8, IN_MMBIN],
-    [T('r36'), IN_ADD],
-    [T('r41'), IN_GF],
+    [T('r11') + 1.2, 1],
+    [tFetchLoadI + 0.05, 2],
+    [tFetchAdd + 0.05, IN_MMBIN],
+    [T('r27') + 0.45, IN_PC6],
   ];
   F((t) => {
     let i = 0;
@@ -279,13 +287,12 @@ scene('vm', ({ root, s, c0 }) => {
     pcLab.style.top = rowTop + 'px';
     pcTri.setAttribute('d', 'M170,' + (cy - 9) + ' L185,' + cy + ' L170,' + (cy + 9) + ' Z');
   });
-  // 指令列里的深蓝带：pc 指着哪一条，哪一条就是此刻在讲的
-  band(insRows[0], T('r10') + 2.0, T('r11'));
-  band(insRows[1], T('r11') + 1.6, T('r13'));
-  band(insRows[IN_ADD], T('r13'), T('r27'));
-  // F33。整数快路跳过 MMBIN，pc 只停在实际要执行的下一条上。
-  band(insRows[IN_PC6], T('r27'), T('r28'));
-  band(insRows[IN_PC6], T('r29') + 2.0, T('r31'));
+  op(pcLab, T('r41'), 0, 0.3); op(pcTri, T('r41'), 0, 0.3);
+  // 指令列里的带子：r10 先指出 pc 指着的 LOADK；取出以后它就是正在执行的那一条，带子留在它身上
+  band(insRows[0], T('r10') + 2.0, tFetchLoadI);
+  band(insRows[1], tFetchLoadI, tFetchAdd);
+  // F33。ADD 从 r14 前取出，一直执行到 r31 快路走不通，再落进 MMBIN
+  band(insRows[IN_ADD], tFetchAdd, T('r31') + 2.8);
   band(insRows[IN_MMBIN], T('r31') + 2.8, T('r36'));
   band(insRows[IN_ADD], T('r36'), T('r41'));
   band(insRows[IN_GF], T('r41'), T('r44'));
@@ -293,13 +300,28 @@ scene('vm', ({ root, s, c0 }) => {
 
   // ── 下：当前函数的寄存器段 ──
   const fReg = frame(world, { x: 250, y: 740, w: 596, h: 152, cls: 'soft' });
-  op(fReg, 0, 0); op(fReg, tW, 1, 0.4);
-  const regR0 = vcell(272, 762, 170, 120, '"10"', 'string', '0  s');
-  const regR1 = vcell(462, 762, 170, 120, '1', 'integer', '1  n');
+  op(fReg, 0, 0); op(fReg, tOut + 0.55, 1, 0.35);     // 值格落过框的上边以后框才出现：不让框线横穿正在下落的值格
+  // 程序还没开始执行：寄存器里先只有编号和变量名，值等 LOADK、LOADI 执行完才写进来（r13）
+  const regR0 = vcell(272, 762, 170, 120, '', '', '0  s');
+  const regR1 = vcell(462, 762, 170, 120, '', '', '1  n');
   const regR2 = vcell(652, 762, 170, 120, '', '', '2  r');
-  op(regR0.el, 0, 0); op(regR0.el, tW + 1.0, 1, 0.3); op(regR0.txt, 0, 0); op(regR0.txt, tW + 1.0, 1, 0.25);
-  op(regR1.el, 0, 0); op(regR1.el, tW + 2.2, 1, 0.3); op(regR1.txt, 0, 0); op(regR1.txt, tW + 2.2, 1, 0.25);
+  // F29：引子里的 s、n 两个值格不退场，缩小落进下面的寄存器段，就是 0 号、1 号寄存器（到位时与寄存器格交叉淡变）
+  const tLand = tOut + 0.55;                         // 落位前 0.1 秒开始交叉淡变，0.22 秒换完
+  fromTo(cellS.el, tOut, { x: 0, y: 0, scale: 1 }, { x: 357 - 255, y: 822 - 605, scale: 0.68, duration: 0.65, ease: 'power2.inOut' });
+  fromTo(cellN.el, tOut, { x: 0, y: 0, scale: 1 }, { x: 547 - 555, y: 822 - 605, scale: 0.68, duration: 0.65, ease: 'power2.inOut' });
+  op(cellS.el, tLand, 0, 0.22); op(cellN.el, tLand, 0, 0.22);
+  op(regR0.el, 0, 0); op(regR0.el, tLand, 1, 0.22); op(regR0.txt, 0, 0); op(regR0.txt, tLand, 1, 0.22);
+  op(regR1.el, 0, 0); op(regR1.el, tLand, 1, 0.22); op(regR1.txt, 0, 0); op(regR1.txt, tLand, 1, 0.22);
+  sfx('whoosh', tOut, { g: 0.3 });
   op(regR2.el, 0, 0); op(regR2.el, T('r22'), 1, 0.3);
+  // r13「处理完」：LOADK 执行完，常量 "10" 写进 0 号寄存器；循环再取出 LOADI，它执行完，整数 1 写进 1 号。
+  // 写进去的那一格当场亮一下：值是这一刻由那条指令放进去的
+  const tLoadK = T('r13') + 0.05, tLoadI = T('r13') + 2.6;
+  regR0.set(tLoadK, '"10"', 'string');
+  regR1.set(tLoadI, '1', 'integer');
+  band(regR0.el, tLoadK, tLoadK + 1.2);
+  band(regR1.el, tLoadI, tLoadI + 0.9);
+  sfx('pop', tLoadK, { g: 0.32 }); sfx('pop', tLoadI, { g: 0.28 });
   const baseLab = mono(272, 694, 'base', 30, 'ink');
   const baseArrow = wire(ov, [307, 730], [307, 754], { color: 'navy', w: 3 });
   op(baseLab, 0, 0); op(baseLab, T('r21'), 1, 0.3); op(baseLab, T('r23'), DIMT, 0.3);
@@ -344,13 +366,23 @@ scene('vm', ({ root, s, c0 }) => {
     loopHead.style.opacity = String(clamp(Math.min(p, 1 - p) * 5));
   });
   op(loopArc, 0, 0); op(loopArc, T('r9'), 1, 0.35);
-  // r8：lua.c 的调用链
-  const chain = monoS(796, 556, 'lua.c  main  \u2192  pmain  \u2192  luaV_execute', 30, 'ink');
-  op(chain, 0, 0); op(chain, T('r8'), 1, 0.3);
-  op(chain, T('r14'), 0, 0.3);
+  // r8：lua.c 的调用链画成三个 C 函数框（黑框 = C 一侧），沿 main → pmain → luaV_execute 一框接一框出现，
+  // 深蓝带跟着走，最后落到右栏 luaV_execute 的函数头上。原先是一行 30px 小字上换带，画面几乎看不出在动（r9 静止 3.2 秒）。
+  // 框在 y 570..632：上面是 pc 读数牌（r10 起，入场时最低到 548），下面是右栏的底边 670
+  const CHY = 570, CHH = 62;
+  const chainDef = [['lua.c · main', 796, 270], ['pmain', 1126, 190], ['luaV_execute', 1376, 290]];
+  const chainBox = chainDef.map(([s, x, w]) => { const e = cell(world, { x, y: CHY, w, h: CHH, text: s, cls: 'c' }); e.style.fontSize = '30px'; return e; });
+  const chainAr = [0, 1].map((k) => wire(ov, [chainDef[k][1] + chainDef[k][2] + 8, CHY + CHH / 2], [chainDef[k + 1][1] - 8, CHY + CHH / 2], { color: 'ink', w: 2.5 }));
+  const tCh1 = T('r8') + 1.1, tCh2 = T('r8') + 2.1;
+  // r14 的两个分派框也落在这一带：调用链先退干净，两组字不交叉淡变
+  [[chainBox[0], T('r8') - 0.05], [chainAr[0], tCh1 - 0.3], [chainBox[1], tCh1 - 0.3], [chainAr[1], tCh2 - 0.3], [chainBox[2], tCh2 - 0.3]]
+    .forEach(([e, t]) => { op(e, 0, 0); op(e, t, 1, 0.3); op(e, T('r14') - 0.4, 0, 0.3); });
   sfx('blip', T('r7'), { g: 0.4 }); sfx('blip', T('r8'), { g: 0.4 });
-  band(chain, T('r8'), T('r8') + 2.0);
-  band(B1.rows[0], T('r8') + 2.0, T('r9'));
+  band(chainBox[0], T('r8') + 0.3, tCh1);
+  band(chainBox[1], tCh1, tCh2);
+  band(chainBox[2], tCh2, T('r8') + 3.0);
+  band(B1.rows[0], T('r8') + 3.0, T('r9'));
+  sfx('tick', T('r8') + 1.1, { g: 0.25 }); sfx('tick', T('r8') + 2.1, { g: 0.25 });
   band(B1.rows[2], T('r9'), T('r10'));
   band(B1.rows[1], T('r10'), T('r10') + 2.0);
   band(B1.rows[3], T('r11'), T('r11') + 1.6);
@@ -375,14 +407,16 @@ scene('vm', ({ root, s, c0 }) => {
   ]);
   blockIn(B2.el, T('r15'));
   op(B2.rows[1], 0, 0); op(B2.rows[1], T('r15'), 1, 0.3);
-  op(B2.rows[2], 0, 0); op(B2.rows[2], T('r17'), 1, 0.3);
+  // 第 12 行（goto *disptab[x]）与表一起在 r16 出现：r17 只有 1.6 秒，等它开口才出现就读不完
+  op(B2.rows[2], 0, 0); op(B2.rows[2], T('r16'), 1, 0.3);
   op(B2.rows[3], 0, 0); op(B2.rows[3], T('r16'), 1, 0.3);
   const B3 = cblk(CBX, 216, CBW, [
     [1199, '#define vmdispatch(o)  switch(o)'],
     [1200, '#define vmcase(l)      case l:'],
   ]);
   blockIn(B3.el, T('r18'));
-  op(B3.rows[1], 0, 0); op(B3.rows[1], T('r18') + 1.6, 1, 0.3);
+  // 两行宏一起出现（原先第二行只在画面上留 1.3 秒）
+  op(B3.rows[1], 0, 0); op(B3.rows[1], T('r18'), 1, 0.3);
   // 跳转表里的两项 cleanly 放进 boxJT 内部（表项取自 ljumptab.h）
   const tabCell = cell(world, { x: 804, y: 514, w: 212, h: 52, text: '&&L_OP_MOVE', cls: 'solid' });
   tabCell.style.fontSize = '28px';
@@ -449,10 +483,20 @@ scene('vm', ({ root, s, c0 }) => {
   band(B5.rows[1], T('r23') + 1.7, T('r24'));
   band(B5.rows[2], T('r24'), T('r25'));
   band(B5.rows[3], T('r25'), T('r26'));
-  band(B5.rows[4], T('r26'), T('r26') + 2.0);
-  band(regR2.el, T('r26') + 2.0, T('r27'));
+  // r26「结果写进 A 号寄存器，标签设成整数」：A 号寄存器里真的写进 1002 行的结果 iop(i1, i2)，类型行是 integer。
+  // 这是「假如两个都是整数」的走法（导读已说明），所以写的是代码里的名字 i1 + i2，不是一个编出来的数；
+  // r29 浮点快路同样写进 n1 + n2 / float；r31 回到真实的 "10"，这一格清空，等 r35 的 11。
+  band(B5.rows[4], T('r26'), T('r26') + 1.0);
+  band(regR2.el, T('r26') + 1.0, T('r27'));
+  regR2.set(T('r26') + 1.0, 'i1+i2', 'integer');
+  band(B5.rows[4], T('r27'), T('r28'));            // 「pc 再往前一格」= 这一行开头的 pc++
   band(B5.rows[5], T('r28'), T('r29'));
-  band(B5.rows[6], T('r29'), T('r29') + 2.0);
+  band(B5.rows[6], T('r29'), T('r29') + 1.2);
+  band(regR2.el, T('r29') + 1.2, T('r29') + 2.6);
+  regR2.set(T('r29') + 1.2, 'n1+n2', 'float');
+  op(regR2.txt, T('r31', '走不通') - 0.3, 0, 0.25);
+  regR2.set(T('r31', '走不通') - 0.02, '', '');
+  op(regR2.txt, T('r31', '走不通'), 1, 0.25);
   band(B5.rows[5], T('r30'), T('r30') + 1.9);
   band(B5.rows[3], T('r30') + 1.9, T('r30') + 3.2);
   band(regR0.el, T('r30') + 3.2, T('r31'));
@@ -487,8 +531,8 @@ scene('vm', ({ root, s, c0 }) => {
     [140, 'const TValue *tm = luaT_gettmbyobj(L, p1, event);'],
     [141, 'if (notm(tm))'],
   ]);
-  blockIn(B7.el, T('r33'));
-  op(B7.rows[1], 0, 0); op(B7.rows[1], T('r33') + 1.4, 1, 0.3);
+  // callbinTM 是 luaT_trybinTM 调到的函数：r32 一说完就接在 MMBIN 下面出现，三行同时在场（原先第 140 行只留 1.7 秒）
+  blockIn(B7.el, T('r33') - 0.3);
   const tmNote = mono(CBX + 20, 608, '先查左边，再查右边', 28, 'ink');
   op(tmNote, 0, 0); op(tmNote, T('r33'), 1, 0.3);
   const B8 = cblk(CBX, 216, CBW, [
@@ -498,22 +542,22 @@ scene('vm', ({ root, s, c0 }) => {
     [300, 'return arith(L, LUA_OPADD, "__add");'],
   ]);
   blockIn(B8.el, T('r34'));
-  op(B8.rows[1], 0, 0); op(B8.rows[1], T('r34') + 1.3, 1, 0.3);
-  op(B8.rows[3], 0, 0); op(B8.rows[3], T('r34') + 1.3, 1, 0.3);
   const B9 = cblk(CBX, 216, CBW, [
     [291, 'if (tonum(L, 1) && tonum(L, 2))'],
     [292, 'lua_arith(L, op);  /* result will be on the top */'],
   ]);
   blockIn(B9.el, T('r35'));
-  op(B9.rows[1], 0, 0); op(B9.rows[1], T('r35') + 1.7, 1, 0.3);
+  op(B9.rows[1], 0, 0); op(B9.rows[1], T('r35') + 0.6, 1, 0.3);
   // "10" 被转成整数 10，再加 1，结果 11 写进 2 号寄存器
   const convNote = mono(CBX + 20, 392, 's : string  →  10 : integer', 28, 'ink');
   op(convNote, 0, 0); op(convNote, T('r35'), 1, 0.3);
   sfx('pop', T('r32'), { g: 0.45 }); sfx('chime', T('r35', '11'), { g: 0.5 });
   band(B6.rows[0], T('r32'), T('r32') + 1.6);
   band(B6.rows[2], T('r32') + 1.6, T('r33'));
-  band(B7.rows[0], T('r33'), T('r33') + 1.4);
-  band(B7.rows[1], T('r33') + 1.4, T('r34'));
+  // r33「它先问第一个操作数 s，s 是字符串」：callbinTM → 第 140 行按 p1（第一个操作数）查 → 寄存器里的 s 就是那个字符串
+  band(B7.rows[0], T('r33'), T('r33') + 0.6);
+  band(B7.rows[1], T('r33') + 0.6, T('r33') + 1.6);
+  band(regR0.el, T('r33') + 1.6, T('r34') - 0.05);
   band(B8.rows[1], T('r34'), T('r34') + 1.3);
   band(B8.rows[3], T('r34') + 1.3, T('r35'));
   band(B9.rows[0], T('r35'), T('r35') + 1.7);
@@ -554,15 +598,15 @@ scene('vm', ({ root, s, c0 }) => {
   const errDisc2 = disc(world, { x: CBX + 30, y: 280, d: 100, text: '{}', cls: 'hollow' });
   const errTxt2 = monoS(CBX + 170, 300, esc(R55[2].slice(R55[2].indexOf('attempt to'))), 30, 'ink');
   const errCn40 = monoS(CBX + 170, 360, '表不能做算术', 28, 'ink');
-  errCn40.style.width = '500px';                              // 短句给足宽度，带子才够大
   op(errDisc2, 0, 0); op(errDisc2, T('r40'), 1, 0.3);
   op(errTxt2, 0, 0); op(errTxt2, T('r40'), 1, 0.3);
-  op(errCn40, 0, 0); op(errCn40, T('r40') + 3.2, 1, 0.3);
+  op(errCn40, 0, 0); op(errCn40, T('r40') + 2.6, 1, 0.3);
   // 这条线不是控制流，用墨色；红线只留给控制流
   const errArrow2 = wire(ov, [CBX + 132, 330], [CBX + 164, 330], { color: 'ink', w: 3 });
   op(errArrow2, 0, 0); op(errArrow2, T('r40'), 1, 0.3);
   sfx('error', T('r40'), { g: 0.55 });
-  band(errTxt2, T('r40') + 1.7, T('r40') + 3.2);
+  // 中文释义先出现（多留读的时间），带子在「只能报错」时才从英文报错移到它上面；带子贴字，和上一行一样
+  band(errTxt2, T('r40') + 1.2, T('r40') + 3.2);
   band(errCn40, T('r40') + 3.2, T('r41'));
 
   // r41–r45：GETFIELD 的快路与通用处理
@@ -578,7 +622,8 @@ scene('vm', ({ root, s, c0 }) => {
   op(B11.rows[3], 0, 0); op(B11.rows[3], T('r43'), 1, 0.3);
   const fastGet = monoS(CBX + 20, 468, 'luaV_fastget(rb, key, s2v(ra), luaH_getshortstr, tag);', 28, 'ink');
   op(fastGet, 0, 0); op(fastGet, T('r42'), 1, 0.3);
-  const fastNote2 = mono(CBX + 20, 534, 'GETFIELD → T["type"]', 28, 'ink');
+  // 第 9 条 GETFIELD 5 5 3 读的是第 8 条取来的 math 表里的键 "type"（源码 math.type(r)），不写一个没交代过的 T
+  const fastNote2 = mono(CBX + 20, 534, 'GETFIELD → math["type"]', 28, 'ink');
   op(fastNote2, 0, 0); op(fastNote2, T('r42'), 1, 0.3);
   const genNote = mono(CBX + 20, 596, '找不到 \u2192 luaV_finishget', 28, 'ink');
   op(genNote, 0, 0); op(genNote, T('r43'), 1, 0.3);
@@ -609,8 +654,8 @@ scene('vm', ({ root, s, c0 }) => {
   };
   gl(T('r12') + 1.6, '操作码', '低 7 位的操作编号');
   gl(T('r14') + 1.0, '分派', '按操作码选择执行代码');
-  gl(T('r20', '寄存器'), '寄存器', '栈上存一个值的格子');
-  gl(T('r21') + 2.0, 'base', '本函数的 0 号寄存器位置');
+  gl(T('r20', '寄存器') - 0.2, '寄存器', '栈上存一个值的格子');
+  gl(T('r21') + 2.3, 'base', '本函数的 0 号寄存器位置');
   gl(T('r23', 'MMBIN'), 'MMBIN', '查找元方法的后备指令');
   gl(T('r30', '快路'), '快路', '指令直接算出结果的路径');
   gl(T('r32') + 2.2, '元方法', '元表里定义操作的字段，如 __add');
@@ -652,7 +697,7 @@ scene('vm', ({ root, s, c0 }) => {
   // pc 往前一格，跳过后面的 MMBIN：沿 insRows 右侧净空（x=722..744）绕过，不横切任何指令文字
   const skipY1 = IY + IN_ADD * IRH + 18, skipY2 = IY + IN_PC6 * IRH + 18;
   const skipArc = path(ov, 'M722,' + skipY1 + ' C746,' + skipY1 + ' 746,' + skipY2 + ' 724,' + skipY2, 'red', { w: 3 });
-  op(skipArc, 0, 0); op(skipArc, T('r27'), 1, 0.3);
+  op(skipArc, 0, 0); op(skipArc, T('r27', '跳过') - 0.1, 1, 0.3);      // pc 先走一格，说到「跳过」才画出绕开 MMBIN 的弧
   // 两个例子都把下一条指令写在 pc 边上。取指后换成第二个位置。
   const pcReadout = (y, value, a, b) => {
     const row = slab3d(world, { x: 1160, y, w: 522, h: 64, d: 9, theme: 'navy', text: value, size: 32 });
@@ -661,9 +706,9 @@ scene('vm', ({ root, s, c0 }) => {
     return row;
   };
   const firstOp = pcReadout(460, 'pc → 2  LOADK', T('r10') + 1.06, T('r13') - 0.6);
-  keyed(firstOp.v).at(T('r11') + 0.2, { html: 'pc → 3  LOADI' });
+  keyed(firstOp.v).at(T('r11') + 1.2, { html: 'pc → 3  LOADI' });     // 与红色 pc 同一刻前移（「pc 往前一格」）
   pcReadout(536, 'pc++　跳过 5，读第 6 条', T('r27') + 1.14, T('r29') - 0.55);
-  op(skipArc, T('r32'), 0, 0.3);
+  op(skipArc, T('r31', '走不通') - 0.2, 0, 0.3);     // 字符串走不通快路：不再跳过，弧先退，带子随后落到 MMBIN
 
   // 当前源文件
   hudFile(T('r7'), 'lvm.c');

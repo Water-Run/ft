@@ -105,8 +105,8 @@ async function check(page) {
       ix.left < cellRect.left + cellRect.width / 2 && ix.right > cellRect.left + cellRect.width / 2, '实参和新编号错位');
     // F34、P36。暂停和恢复都查，包含跨段求值与倒放。
     const dot = document.querySelector('#sc-coro [data-name="控制权"]');
-    for (const [id, offset, x] of [['y14',1.4,1620],['y21',1.4,300],['y44',1.8,300],['y48',1.6,1620],
-      ['y51',1,1620],['y65',1,300],['y63',1.6,1620],['y46',1.2,300],['y18',1.6,1620]]) {
+    for (const [id, offset, x] of [['y14',1.4,1620],['y21',1.4,300],['y44',1.8,300],
+      ['y51',1,1620],['y48',0.8,300],['y49',0.5,1620],['y65',1,300],['y63',1.6,1620],['y46',1.2,300],['y18',1.6,1620]]) {
       window.seek(T(id) + offset);
       check(+dot.getAttribute('cx') === x, id + ' 控制权位置错误');
     }
@@ -132,7 +132,9 @@ async function check(page) {
     const table = document.getElementById('sc-table');
     for (let i = 0; i <= 77; i++) {
       window.seek(T('t57') + i / 15);
-      const flying = [...table.querySelectorAll('[data-moving-key]')].filter(e => e.style.visibility === 'visible');
+      // r9 起，键 5 从「要放入的键」队列里一直悬在 5 号上方，重散列时直接滑进数组第 5 格，也算飞行中的键。
+      const flying = [...table.querySelectorAll('[data-moving-key]')].filter(e => e.style.visibility === 'visible')
+        .concat([...table.querySelectorAll('[data-queue-key]')].filter(e => effOp(e) > 0.5));
       const keys = [...table.querySelectorAll('[data-hash-node] .tb-k, [data-array-index] .v'), ...flying]
         .map(e => e.textContent.trim()).filter(Boolean).map(Number).sort((a,b) => a - b);
       check(keys.join() === '0,1,2,3,4,5,6,7,10', '重散列时重影或缺键，第 ' + i + ' 帧 ' + keys);

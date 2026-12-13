@@ -93,7 +93,8 @@ scene('versions', ({ root, s, c0 }) => {
   const chipTo = (t, v) => { chipSeq.push([t, v]); };
 
   // ── 逐代记下的账（轨下方，等宽列对齐，留足与版本轨之间的间距）───────────
-  const ledger = h('div', 'abs vs16led', world); px(ledger, 120, 656, 920);
+  // 宽度按最长的一条（5.5.1 那条，字宽 610px）加左右内距定，右边留 28px、左边 22px：r9 的 920px 右边三分之一一直是空的淡紫底（F34）
+  const ledger = h('div', 'abs vs16led', world); px(ledger, 120, 656, 660);
   // 先展示对比实验。版本记录从第一条出现才占位，后续各条按讲解顺序追加。
   const ledgerStart = T('h6');
   F(t => { ledger.style.display = t < ledgerStart ? 'none' : ''; });
@@ -202,10 +203,12 @@ scene('versions', ({ root, s, c0 }) => {
 
   // ═══ h5：解释器的内部，变化更大 ═══════════════════════════
   const t5 = T('h5'), t5b = T('h5', '变化更大');
-  fadeOut(src4, t5, { d: 0.3 });
-  fadeOut(arr4, t5, { d: 0.3 });
-  fadeOut(holeNote, t5, { d: 0.3 }); hideWire(holeW, t5);
-  res4.forEach(c => fadeOut(c, t5, { d: 0.3 }));
+  // h4 的东西在句间（h4 说完 0.85 秒后）就退干净：r9 与「add.lua」同刻退场，第一行源码淡入时压在还没退完的数组条上
+  const t4x = t5 - 0.3;
+  fadeOut(src4, t4x, { d: 0.3 });
+  fadeOut(arr4, t4x, { d: 0.3 });
+  fadeOut(holeNote, t4x, { d: 0.3 }); hideWire(holeW, t4x);
+  res4.forEach(c => fadeOut(c, t4x, { d: 0.3 }));
   ptrTo(t5, '4.0.1', 1.0); light('4.0.1', t5); only(['4.0.1'], t5);
   chipTo(t5, '4.0.1');
   const srcName = mono(750, 196, 'add.lua', { pre: true, size: 30 });
@@ -261,14 +264,15 @@ scene('versions', ({ root, s, c0 }) => {
   const scHead = h('div', 'head', scope, '外层函数'); scHead.style.height = '42px'; scHead.style.lineHeight = '42px'; scHead.style.fontSize = '28px';
   const inner = frame(world, { x: 1310, y: 250, w: 248, h: 130, cls: 'navy' });
   const innerHead = h('div', 'head', inner, '内层函数'); innerHead.style.height = '42px'; innerHead.style.lineHeight = '42px'; innerHead.style.fontSize = '28px';
-  fadeIn(scope, t7s - 0.1, { d: 0.3 }); fadeIn(inner, t7s + 0.15, { d: 0.3 });
+  // 作用域一组随「完整的词法作用域」的「完整」就出来（早 0.3 秒）：h8 一开始就要让位，晚出就读不完（readable 2.1 s < 2.5 s）
+  fadeIn(scope, t7s - 0.4, { d: 0.3 }); fadeIn(inner, t7s - 0.15, { d: 0.3 });
   const upOuter = cell(world, { x: 1126, y: 274, w: 96, h: 52, text: 'x' });
   const upInner = cell(world, { x: 1370, y: 312, w: 110, h: 48, text: 'up → x' }); upInner.style.fontSize = '28px';
-  fadeIn(upOuter, t7s + 0.3, { d: 0.3 }); fadeIn(upInner, t7s + 0.4, { d: 0.3 });
+  fadeIn(upOuter, t7s, { d: 0.3 }); fadeIn(upInner, t7s + 0.1, { d: 0.3 });
   const upW = wire(ov, [1370, 336], [1224, 300], { color: 'navy', w: 3, bend: -18 });
-  wireIn(upW, t7s + 0.6, 0.5);
+  wireIn(upW, t7s + 0.3, 0.5);
   const scopeT = note(1080, 412, '词法作用域', { w: 300 });
-  fadeIn(scopeT, t7s + 0.3, { d: 0.3 });
+  fadeIn(scopeT, t7s - 0.15, { d: 0.3 });
   record(t7 + 0.3, '', '协程・元表・作用域');
   sfx('pop', t7 + 0.2, { g: 0.45 });
   sfx('blip', t7s + 0.6, { g: 0.35 });
@@ -326,15 +330,19 @@ scene('versions', ({ root, s, c0 }) => {
   wireIn(envW, t9e + 0.3, 0.5);
   const gEnv = gloss(world, { x: 1080, y: 820, w: 720, term: '_ENV', text: '查找全局名字的环境' });
   fadeIn(gEnv, t9e + 0.1, { d: 0.4 });
+  fadeOut(gEnv, T('h10') + 0.7, { d: 0.3 });           // 注解在右下角，下一段不占这里：多留 0.7 秒读完
   const coDisc = disc(world, { x: 700, y: 245, d: 90, text: 'co' });
-  fadeIn(coDisc, t9 + 3.3, { d: 0.35 });
+  // 协程随「让 pcall 里也能 yield」的「让」、pcall 框随「pcall」、框里的 yield 随「里也能」出来：
+  // r9 三样都挤在句尾（t9 + 3.3 起），h10 一开始就退，只停 1.0–1.5 秒，读不完；pcall 框也不空等
+  const t9p = T('h9', '让'), t9c = T('h9', 'pcall');
+  fadeIn(coDisc, t9p, { d: 0.35 });
   const pcBox = frame(world, { x: 850, y: 196, w: 300, h: 158, cls: 'soft' });
   const pcHead = h('div', 'head', pcBox, 'pcall'); pcHead.style.height = '44px'; pcHead.style.lineHeight = '44px'; pcHead.style.fontSize = '28px';
-  fadeIn(pcBox, t9 + 3.4, { d: 0.35 });
+  fadeIn(pcBox, t9c - 0.15, { d: 0.35 });
   const pcW = wire(ov, [792, 290], [848, 290], { color: 'navy', w: 3 });
-  wireIn(pcW, t9 + 3.7, 0.5);
+  wireIn(pcW, t9c + 0.15, 0.5);
   const yCell = cell(world, { x: 900, y: 268, w: 200, h: 64, text: 'yield', cls: 'solid' });
-  fadeIn(yCell, t9y, { d: 0.3 });
+  fadeIn(yCell, t9c + 0.25, { d: 0.3 });
   // 红线从 yield 右侧绕出向上，不再穿破 pcall 黑色标题栏
   const yW = wire(ov, [1102, 300], [1182, 210], { color: 'red', w: 3, bend: -32 });
   wireIn(yW, t9y + 0.25, 0.5);
@@ -343,7 +351,7 @@ scene('versions', ({ root, s, c0 }) => {
 
   // ═══ h10：5.3 把数字分成了整数和浮点数 ════════════════════
   const t10 = T('h10'), t10i = T('h10', '整数'), t10f = T('h10', '浮点');
-  [fnBox, envCell, pcBox, coDisc, yCell, globT, gEnv].forEach(e => fadeOut(e, t10, { d: 0.3 }));
+  [fnBox, envCell, pcBox, coDisc, yCell, globT].forEach(e => fadeOut(e, t10, { d: 0.3 }));
   globCells.forEach(e => fadeOut(e, t10, { d: 0.3 }));
   // yW 画完再收：它的描线（0.5 秒）还没走完淡出就开始了，两条补间会抢同一个不透明度（倒着渲染时线会闪回来）
   hideWire(envW, t10); hideWire(pcW, t10); hideWire(yW, Math.max(t10, t9y + 0.75));
@@ -352,7 +360,7 @@ scene('versions', ({ root, s, c0 }) => {
   // 修复 45 字符溢出：改用带 Lua 词法着色的代码块（宽 880px 完整容纳）
   const typeSrc = code(world, { x: 140, y: 194, w: 870, kind: 'lua', size: 28, ln: false, lines: [[null, DATA.chapters.value.src[7]]] }).el;
   const typeOut = row(140, 278, DATA.chapters.value.runs[0].out[3].replace(/\t/g, '    '), 520, { sm: true });
-  fadeIn(typeSrc, t10 + 0.35, { d: 0.3 }); fadeIn(typeOut, t10 + 0.55, { d: 0.3 });
+  fadeIn(typeSrc, t10 + 0.1, { d: 0.3 }); fadeIn(typeOut, t10 + 0.3, { d: 0.3 });
   const intCell = cell(world, { x: 1080, y: 205, w: 150, h: 90, text: '3', cls: 'solid' });
   const fltCell = cell(world, { x: 1300, y: 205, w: 150, h: 90, text: '3.0', cls: 'solid' });
   pop(intCell, t10i, { from: 1.15, g: 0.45 });
@@ -364,7 +372,10 @@ scene('versions', ({ root, s, c0 }) => {
 
   // ═══ h11：5.4 请回了分代回收，加入待关闭变量 ═══════════════
   const t11 = T('h11'), t11g = T('h11', '分代回收'), t11c = T('h11', '待关闭变量');
-  [typeSrc, typeOut, intCell, fltCell, intT, fltT].forEach(e => fadeOut(e, t11, { d: 0.3 }));
+  // 代码与输出在 h11 的新生代框（x 380–712）进场前退；右边的 3 / 3.0 两格不挡路，多留 1.5 秒读完「浮点」
+  // （「浮点」是 h10 的最后一个词；两格在 <close>（h11 的「待关闭变量」，再晚 2.6 秒）出来之前退干净）
+  [typeSrc, typeOut].forEach(e => fadeOut(e, t11 - 0.3, { d: 0.3 }));
+  [intCell, fltCell, intT, fltT].forEach(e => fadeOut(e, t11 + 1.2, { d: 0.3 }));
   ptrTo(t11, '5.4.9', 0.8); light('5.4.9', t11); only(['5.4.9'], t11);
   chipTo(t11, '5.4.9');
   const young = frame(world, { x: 380, y: 192, w: 332, h: 136, cls: 'soft' });
@@ -382,7 +393,8 @@ scene('versions', ({ root, s, c0 }) => {
   wireIn(promo, t11g, 0.5);
   const closeCell = cell(world, { x: 900, y: 245, w: 200, h: 72, text: '<close>', cls: 'solid' });
   fadeIn(closeCell, t11c, { d: 0.3 });
-  const closeDisc = disc(world, { x: 1190, y: 235, d: 100, text: '__close' }); closeDisc.style.fontSize = '24px';
+  // 圆盘 120px、字 28px（全片注解下限；r9 是 100px 圆盘里 24px 的字），圆心仍与 <close> 格同高（y 281）
+  const closeDisc = disc(world, { x: 1190, y: 221, d: 120, text: '__close' }); closeDisc.style.fontSize = '28px';
   fadeIn(closeDisc, t11c + 0.15, { d: 0.3 });
   const closeW = wire(ov, [1102, 281], [1186, 281], { color: 'navy', w: 3 });
   wireIn(closeW, t11c + 0.3, 0.5);
@@ -391,21 +403,24 @@ scene('versions', ({ root, s, c0 }) => {
 
   // ═══ h12：还有 MMBIN 这样的后备指令 ════════════════════════
   const t12 = T('h12'), t12m = T('h12', 'M M bin');
-  [young, old, ...youngCells, ...oldCells, closeCell, closeDisc].forEach(e => fadeOut(e, t12, { d: 0.3 }));
-  hideWire(promo, t12); hideWire(closeW, t12);
-  ptrTo(t12, '5.5.1', 0.8); light('5.5.1', t12); only(['5.5.1'], t12);
-  chipTo(t12, '5.5.1');
-  const h551 = mono(150, 164, '5.5.1', { pre: true, size: 30 });
-  fadeIn(h551, t12 + 0.05, { d: 0.3 });
-  const l551 = listing(150, 206, DATA.add.listings['5.5.1'][0].code, t12 + 0.15, 0.07, [5], 440);
+  [young, old, ...youngCells, ...oldCells].forEach(e => fadeOut(e, t12, { d: 0.3 }));
+  hideWire(promo, t12);
+  // 待关闭变量在右边，不挡 h12 左边的指令列表：「还有 MMBIN」仍在讲 5.4，多留 1 秒读完
+  [closeCell, closeDisc].forEach(e => fadeOut(e, t12 + 1.0, { d: 0.3 })); hideWire(closeW, t12 + 1.0);
+  // 旁白「还有 MMBIN」接着讲 5.4：指针不动。5.4.9 的列表与 5.5.1 逐条相同（lab/out_12 的 add.lua 两段），这里用同一份数据
+  const h551 = mono(150, 164, '5.4.9', { pre: true, size: 30 });
+  fadeIn(h551, t12 + 0.3, { d: 0.3 });            // 等新生代、老生代两框退干净（t12 起 0.3 秒）再出
+  const l551 = listing(150, 206, DATA.add.listings['5.5.1'][0].code, t12 + 0.32, 0.07, [5], 440);
   const gMm = gloss(world, { x: 1080, y: 820, w: 720, term: 'MMBIN', text: '二元运算的后备指令' });
-  fadeIn(gMm, t12 + 0.4, { d: 0.4 });
+  fadeIn(gMm, t12, { d: 0.4 });
   sfx('pop', t12m, { g: 0.5 });
-  record(t12 + 0.3, '5.5.1', 'MMBIN');
+  record(t12 + 0.3, '', 'MMBIN');
 
   // ═══ h13：5.5 有了 global 声明、更紧凑的数组 ═══════════════
   const t13 = T('h13'), t13g = T('h13', 'global'), t13a = T('h13', '紧凑的数组');
-  l551.forEach(e => fadeOut(e, t13, { d: 0.3 })); fadeOut(h551, t13, { d: 0.3 }); fadeOut(gMm, t13, { d: 0.3 });
+  l551.forEach(e => fadeOut(e, t13 + 0.4, { d: 0.3 })); fadeOut(h551, t13 + 0.4, { d: 0.3 }); fadeOut(gMm, T('h13', 'global') - 0.3, { d: 0.3 });
+  ptrTo(t13, '5.5.1', 0.8); light('5.5.1', t13); only(['5.5.1'], t13);
+  chipTo(t13, '5.5.1');
   const gDecl = row(150, 196, 'global x', 300, { sm: true });
   fadeIn(gDecl, t13g, { d: 0.3 });
   const gCells = [cell(world, { x: 520, y: 190, w: 110, h: 60, text: 'x', cls: 'solid' }), cell(world, { x: 640, y: 190, w: 110, h: 60, text: '', cls: 'solid' })];
@@ -436,30 +451,33 @@ scene('versions', ({ root, s, c0 }) => {
   const noteNew = note(1080, 460, '1024 槽：数组只要 9220 字节', { w: 480, color: NAVY });
   fadeIn(noteOld, tArrOld + 0.15, { d: 0.25 }); fadeIn(noteNew, tArrNew + 0.18, { d: 0.22 });
   sfx('blip', t13g, { g: 0.4 });
-  record(t13 + 0.2, '', 'global 声明・紧凑数组');
+  record(t13 + 0.2, '5.5.1', 'global 声明・紧凑数组');
 
   // ═══ h14：和能分步完成的大回收 ═════════════════════════════
   const t14 = T('h14');
   // global x 与新的一段在同一处，先把它退干净，别让两行字叠着
   fadeOut(gDecl, t14 - 0.3, { d: 0.3 });
-  [...gCells, gT, ...arrOld, ...arrNew, arrOldT, arrNewT, noteOld, noteNew, gGlo].forEach(e => fadeOut(e, t14, { d: 0.3 }));
+  [...gCells, gT].forEach(e => fadeOut(e, t14, { d: 0.3 }));
+  fadeOut(gGlo, T('h15') - 0.25, { d: 0.3 });
+  // 两种数组布局字多，留到 h15 之前再退，读得完
+  [...arrOld, ...arrNew, arrOldT, arrNewT, noteOld, noteNew].forEach(e => fadeOut(e, T('h15') - 0.25, { d: 0.3 }));
   hideWire(gW, t14);
-  const majorT = row(150, 196, '增量 major GC', 400, { sm: true });
+  const majorT = row(150, 196, '大回收分步进行', 400, { sm: true });
   fadeIn(majorT, t14, { d: 0.3 });
   const segs = [];
-  for (let i = 0; i < 6; i++) segs.push(cell(world, { x: 430 + i * 130, y: 250, w: 120, h: 76, text: '' }));
+  for (let i = 0; i < 6; i++) segs.push(cell(world, { x: 150 + i * 130, y: 266, w: 120, h: 76, text: '' }));   // 150–920，右边的数组布局还在
   segs.forEach((e, i) => fadeIn(e, t14 + 0.1 + i * 0.06, { d: 0.25 }));
   F((t) => {
     const k = Math.max(0, Math.min(6, Math.floor((t - t14) / 0.35)));
     segs.forEach((c, i) => { c.style.background = i < k ? NAVY : PAGE; c.style.borderColor = i < k ? NAVY : INK; });
   });
   sfx('drive', t14 + 0.2, { g: 0.4 });
-  record(t14 + 0.2, '', '增量 major GC');
+  record(t14 + 0.2, '', '大回收可分步');
 
   // ═══ h15：名字相近，里面的东西却一再换过 ═══════════════════
   const t15 = T('h15'), t15b = T('h15', '名字相近'), t15c = T('h15', '里面'), t15d = T('h15', '一再换过');
-  fadeOut(majorT, t15 - 0.25, { d: 0.3 });
-  segs.forEach(e => fadeOut(e, t15 - 0.25, { d: 0.3 }));
+  fadeOut(majorT, t15 - 0.15, { d: 0.25 });
+  segs.forEach(e => fadeOut(e, t15 - 0.15, { d: 0.25 }));
   chipTo(t15 + 0.1, '4.0.1'); chipTo(t15b, '5.0.3'); chipTo(t15c, '5.5.1');
   const addOf = (v, op) => DATA.add.listings[v][0].code.filter(c => c.op === op);
   const cols = [
@@ -475,7 +493,7 @@ scene('versions', ({ root, s, c0 }) => {
     c.code.forEach((it, i) => {
       const s = it.pc + '  ' + it.op + (it.args ? ' ' + it.args : '') + (it.cmt ? '  ' + it.cmt : '');
       const e = codeRow(c.x, 240 + i * 44, s, c.w);
-      fadeIn(e, k < 2 || i === 0 ? c.t + 0.15 : t15d, { d: 0.25 });
+      fadeIn(e, k < 2 || i === 0 ? c.t + 0.15 : c.t + 0.25, { d: 0.25 });   // MMBIN 跟着 5.5.1 的 ADD 出来，「一再换过」时再点亮
       if (k === 2 && i === 1) {
         let on2 = null;
         F((t) => {
@@ -524,6 +542,7 @@ scene('versions', ({ root, s, c0 }) => {
   chipTo(t17b, '5.5.1');
   const errRow = tm.out('counter.luac: bad binary format (version mismatch)', t17e);
   errRow.style.background = INK; errRow.style.color = PAGE;
+  errRow.style.fontSize = '30px';                      // 50 个字符：34px 会伸出终端宽度 1010，30px 收在 900 以内
   past(luac, t17e + 0.9);
   sfx('error', t17e + 0.1, { g: 0.6 });
 

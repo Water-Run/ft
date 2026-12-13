@@ -2,17 +2,22 @@
 //      左边是根（主线程的栈、注册表），中间与右边是堆上的对象，蓝线是引用。
 //      开头是互相引用的两张表 a、b（a 挂着十万个整数的数组块）与弱表 watch；
 //      讲根时从根出发沿引用走；讲三色时在同一张图上把对象逐个涂成灰、黑；
-//      讲写屏障时重演「黑 A 写入白 B」；讲两种白色时用两种浅色区分新旧；
+//      讲写屏障时重演「黑 A 写入白 B」；讲两种白色时用白 0 / 白 1 两个编号区分新旧；
 //      讲分代时在对象上标年龄，并画出小回收与大回收的范围。下方常驻一块源码板。
 // 事实：FACTS F43、F45–F47、P38–P43、P54、Q11、Q25、Q26、H08；lgc.c / lgc.h / lstate.c / lua.c 原文；
 //       DATA.chapters.gc 的程序与真实回显。
 scene('gc', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
   makeCamera(world);
+  // 对象图整体放进一个左移的容器：图里的坐标照旧（600–1790），画面上居中到 365–1555，
+  // 左右各留约 240px，不再一边空出三分之一。源码板、注解与开头的终端仍按画面坐标放在 world 里。
+  const GX = 235;
+  const gw = h('div', 'abs', world); px(gw, -GX, 0);
+  const GLY = 690;                                  // 注解在源码板左侧，对象链表（y 618–650）之下
   const V = DATA.chapters.gc, OUT = V.runs[0].out;
   const PAGE = '#FFFFFF', HL = '#D0D0FF';
-  const ov = overlay(world);                       // 连线：蓝线 = 指针（画在卡片后面）
-  const ovF = overlay(world);                      // 描边：指认正在讲的那一处（画在最上层）
+  const ov = overlay(gw);                       // 连线：蓝线 = 指针（画在卡片后面）
+  const ovF = overlay(gw);                      // 描边：指认正在讲的那一处（画在最上层）
   const sty = h('style', '', document.head);
   sty.textContent = [
     '.gc-card{position:absolute;box-sizing:border-box;border:2px solid #000080;background:#FFFFFF;}',
@@ -151,8 +156,8 @@ scene('gc', ({ root, s, c0 }) => {
   // 边：连同箭头尖一起随描线淡入，否则箭头会先于线露出来
   const edge = (d, t, o = {}) => { const p = path(ov, d, o.color || 'navy', { w: o.w || 3, arrow: o.arrow !== false }); draw(p, t, o.d || 0.7); op([p], t, Infinity, 1, o.d || 0.7); return p; };
   const src = (x, y, w, lines, kind) => {
-    // 28px 宽幅 1220px 源码板，完整容纳 62 字符 C 源码行并自然启用 style.css 淡紫选区 + 10px 深蓝左轨
-    const cb = code(world, { x, y, w, lines, kind, size: 28, ln: false });
+    // 30px 宽幅 1220px 源码板：最长的 63 字符 C 源码行到 x≈1740，仍在板内；淡紫选区 + 10px 深蓝左轨来自 style.css
+    const cb = code(world, { x, y, w, lines, kind, size: 30, ln: false });
     cb.el.style.tabSize = '4';
     return cb;
   };
@@ -222,39 +227,53 @@ scene('gc', ({ root, s, c0 }) => {
 
   // ── 三种标记色与两种白（用于图例、对象链表圆点、圆盘与小方格） ──
   const WHITE = { fill: '#FFFFFF', stroke: RULE, color: NAVY };
-  const CHAIN_W = { fill: '#FFFFFF', stroke: NAVY, color: NAVY };
   const OBJ = { fill: '#FFFFFF', stroke: NAVY, color: NAVY };
   const GRAY = { fill: HL, stroke: NAVY, color: NAVY };
   const BLACK = { fill: NAVY, stroke: NAVY, color: PAGE };
 
   // ── 主画面：对象图（白底建筑三色顶栏卡，彻底杜绝 gtab 隐没进 registry） ──
-  const thread = triCard(world, 600, 185, 220, 210, '主线程');
-  const stack = [0, 1, 2].map(i => card(thread, 24, 58 + i * 48, 168, 40, { border: RULE }));
-  const registry = triCard(world, 600, 430, 220, 180, '注册表');
-  const gtab = triCard(world, 622, 484, 176, 110, '全局表', { sm: true });
-  const watch = triCard(world, 870, 185, 280, 210, 'watch');
+  const thread = triCard(gw, 600, 185, 220, 210, '主线程');
+  // 主线程栈上的三格：主块的局部变量 kb、watch、make_cycle（c15_gc.lua 第 2、3、5 行）。watch 这一格指向弱表 watch
+  const stack = ['kb', 'watch', 'make_cycle'].map((s, i) => {
+    const e = card(thread, 12, 58 + i * 48, 192, 40, { border: RULE });
+    css(e, { display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' });
+    const sp = h('span', '', e, esc(s));
+    sp.style.cssText = 'position:relative;font:400 28px/1 "Mono","Sans SC";color:' + NAVY;
+    return e;
+  });
+  const registry = triCard(gw, 600, 430, 220, 180, '注册表');
+  const gtab = triCard(gw, 622, 484, 176, 110, '全局表', { sm: true });
+  const watch = triCard(gw, 870, 185, 280, 210, 'watch');
   const cycleC = cell(watch, { x: 16, y: 80, w: 124, h: 46, text: 'cycle' });
   const valC = cell(watch, { x: 154, y: 80, w: 60, h: 46, text: 'a' });
-  const mathT = triCard(world, 870, 430, 280, 180, '表 math');
-  const tblA = triCard(world, 1210, 430, 280, 180, '表 a');
+  const mathT = triCard(gw, 870, 430, 280, 180, '表 math');
+  const tblA = triCard(gw, 1210, 430, 280, 180, '表 a');
   /* 用斜二测 3D 内存块替代 11 个空小方格 */
   const arrSlab = slab3d(tblA, { x: 18, y: 68, w: 232, h: 86, d: 10, theme: 'lav', text: '100,000 个整数', size: 28, color: NAVY });
-  const tblB = triCard(world, 1530, 430, 180, 160, '表 b');
-  const chainLbl = name(world, 570, 626, '对象链表', { size: 28, color: DIM });
-  const chain = [0, 1, 2, 3, 4].map(i => {
-    const e = card(world, 700 + i * 78, 620, 30, 30, { border: NAVY }); e.style.borderRadius = '50%'; return e;
+  const tblB = triCard(gw, 1530, 430, 180, 160, '表 b');
+  // 对象链表：回收器把可回收的对象串成一条链，新对象挂在链头，所以刚建的表 b、表 a 排在最前。
+  // 七个点对应画面上的七个对象，讲到「走不到的」时才出现（g28），清扫时沿链逐个处理（g29）。
+  // 点的颜色、去留、位置与链线都由后面的一个 F() 按 t 算出（唯一写入者）。
+  const CH_X0 = 704, CH_STEP = 62, CH_Y = 624, CH_D = 30;   // 卡片底 610 与源码板顶 668 之间居中
+  const chainLbl = name(gw, 570, 621, '对象链表', { size: 28, color: DIM });
+  const chain = [0, 1, 2, 3, 4, 5, 6].map(i => {
+    const e = card(gw, CH_X0 + i * CH_STEP, CH_Y, CH_D, CH_D, { border: NAVY });
+    css(e, { borderRadius: '50%', boxSizing: 'border-box' });
+    return e;
   });
-  edge('M684,640 L698,636', G(28) + 0.2, { w: 2, arrow: false });
+  const chainLine = path(ov, 'M688,639 L688,639', 'navy', { w: 2.5, arrow: false });
 
   // ── ① 互相对着的两张表（g1–g4）──
   const t1 = G(1), t2 = G(2), t3 = G(3), t4 = G(4), t5 = G(5);
-  op([watch, cycleC, valC, tblB, ...chain], c0, Infinity, 1, 0.4);
+  // watch 等到 g11 讲主线程的栈时才出现（栈上 watch 那一格连过去）：原来开场就摆着，近 40 秒没人提它
+  op([cycleC, valC, tblB], c0, Infinity, 1, 0.4);
+  op([watch], G(11) + 0.45, Infinity, 1, 0.4);
   op([tblA], t1, Infinity, 1, 0.4);
   op([arrSlab.el], t1 + 0.8, Infinity, 1, 0.4);
   // 右上：内存条（函数返回后多出约 1152 KB，一次完整回收后归零）
-  const memLbl = name(world, 1240, 250, '内存', { size: 28, color: DIM });
-  const memVal = name(world, 1340, 246, '', { size: 32, mono: true, color: NAVY });
-  const memBar = card(world, 1240, 290, 500, 44, { border: RULE });
+  const memLbl = name(gw, 1240, 250, '内存', { size: 28, color: DIM });
+  const memVal = name(gw, 1340, 246, '', { size: 32, mono: true, color: NAVY });
+  const memBar = card(gw, 1240, 290, 500, 44, { border: RULE });
   const memFill = card(memBar, 0, 0, 0, 44, { border: NAVY, bg: NAVY });
   op([memLbl, memVal, memBar], t1 + 0.2, t9() + 1.7, 1, 0.4);
   const MEMKB = 1152, MEMMAX = 1200;
@@ -270,6 +289,7 @@ scene('gc', ({ root, s, c0 }) => {
   const out1 = tm.out(OUT[0].replace(/\t/g, '    '), t2 + 0.5);
   const out2 = tm.out(OUT[1].replace(/\t/g, '    '), t3 + 0.5);
   out2.style.whiteSpace = 'pre-wrap';
+  out1.style.fontSize = out2.style.fontSize = '28px';     // 回显最长 26 字符：28px 到 x≈557，不碰右边的 watch（635）
   op(tm.el, t1 + 0.2, t5, 1, 0.4);
   sfx('blip', t2 + 0.5, { g: 0.35 }); sfx('blip', t3 + 0.5, { g: 0.35 });
   // 两条互相引用的边 + 完整包住 tblA 与 tblB 的循环虚线椭圆
@@ -280,22 +300,36 @@ scene('gc', ({ root, s, c0 }) => {
   draw(cyc, t1 + 2.4, 0.8); op([cyc], t1 + 2.4, Infinity, 1, 0.1);
   foc(out2, t4, 1.8);
 
-  // ── 源码板（下方常驻，w=1220 适配 28px 62 字符 C 源码行，与左栏 gloss 保持 36px 净空） ──
+  // ── 源码板（下方常驻，w=1220，与左栏注解保持 36px 净空）。板高随当前摘录的行数伸缩，不留一大截空白 ──
   const srcBox = card(world, 576, 668, 1224, 282, { border: RULE, bg: '#F6F7FC' });
   const fileLbl = name(world, 596, 672, 'c15_gc.lua', { size: 28, mono: true, color: DIM });
   op([srcBox, fileLbl], c0, Infinity, 1, 0.4);
   let srcRows = [], prevBlock = null;
+  const BOXH = [];                                 // [时刻, 板高]：换摘录时板高在 0.3 秒里平滑地伸缩
+  F((t) => {
+    if (!BOXH.length) return;
+    if (!BOXH.sorted) { BOXH.sort((a, b) => a[0] - b[0]); BOXH.sorted = true; }
+    let hh = BOXH[0][1];
+    for (let i = 1; i < BOXH.length; i++) {
+      if (t < BOXH[i][0]) break;
+      const k = clamp((t - BOXH[i][0]) / 0.3);
+      hh = BOXH[i - 1][1] + (BOXH[i][1] - BOXH[i - 1][1]) * k * k * (3 - 2 * k);
+    }
+    const v = hh.toFixed(1) + 'px';
+    if (srcBox.style.height !== v) srcBox.style.height = v;
+  });
   const setSrc = (t, file, lines, kind, label, reveal) => {
     if (prevBlock) dimTo(prevBlock, t, Infinity, 0, 0.35);
     const cb = src(580, 716, 1220, lines, kind || 'c');
     op(cb.el, t + 0.3, Infinity, 1, 0.35);
     prevBlock = cb.el;
     srcRows = cb.rows;
+    BOXH.push([t + 0.2, 716 - 668 + cb.el.offsetHeight + 22]);
     if (reveal) cb.rows.forEach((r, i) => { if (reveal[i] != null) op(r, reveal[i], Infinity, 1, 0.3); });
     cb.rows.forEach((r, i) => { r._ready = reveal && reveal[i] != null ? Math.max(t + 0.56, reveal[i] + 0.2) : t + 0.56; });
     const nos = lines.map((l) => l[0]).filter((n) => n != null);
     const tag = nos.length ? ' ' + nos[0] + (nos.length > 1 ? '–' + nos[nos.length - 1] : '') : '';
-    keyed(fileLbl).at(t, { html: label || file + tag });
+    keyed(fileLbl).at(t + 0.2, { html: label || file + tag });   // 文件名随新摘录一起换（旧摘录 t 起退场，新摘录 t+0.3 起显出）
     hudFile(t, file);
     return cb.rows;
   };
@@ -305,19 +339,19 @@ scene('gc', ({ root, s, c0 }) => {
     [null, '  local a, b = {}, {}'],
     [null, '  a.other, b.other = b, a'],
     [null, '  for i = 1, 100000 do a[i] = i end'],
-  ], 'lua', null, [t1, t1 + 0.9, t1 + 1.8, t1 + 2.7]);
-  foc(rowsA[0], t1 + 0.2, 0.8);
-  foc(rowsA[1], t1 + 1.1, 0.8);
-  foc(rowsA[2], t1 + 2.0, 0.9);
-  foc(rowsA[3], t1 + 3.0, t2 - t1 - 3.0);
+  ], 'lua', null, [t1, t1 + 0.7, t1 + 1.4, t1 + 2.1]);   // 第 4 行（十万个整数）要读得完：早出、晚换
+  foc(rowsA[0], t1 + 0.2, 0.7);
+  foc(rowsA[1], t1 + 0.9, 0.7);
+  foc(rowsA[2], t1 + 1.6, 0.8);
+  foc(rowsA[3], t1 + 2.4, t2 + 0.6 - t1 - 2.4);
   // g2–g4：测内存、做一次完整回收、结果
-  const rowsB = setSrc(t2, 'c15_gc.lua', [
+  const rowsB = setSrc(t2 + 0.6, 'c15_gc.lua', [
     [null, 'local base = kb()'],
     [null, 'print("cycle made", kb() - base, watch.cycle ~= nil)'],
     [null, 'collectgarbage("collect")'],
     [null, 'print("after collect", kb() - base, watch.cycle == nil)'],
   ], 'lua');
-  foc(rowsB[1], t2 + 0.2, 1.7);
+  foc(rowsB[1], t2 + 0.95, 1.5);
   foc(rowsB[2], t3, 1.7);
   foc(rowsB[3], t4, 2.2);
   foc(tblA, t2 + 1.5, 1.8);
@@ -328,27 +362,28 @@ scene('gc', ({ root, s, c0 }) => {
     [234, '  { if (G(L)->GCdebt <= 0) { pre; luaC_step(L); pos;}; \\'],
     [235, '    condchangemem(L,pre,pos,0); }'],
   ], 'c');
-  foc(memBar, t5, 1.5);
+  markBox(1240, 290, 500, 44, t5, 1.5);          // 只描边：深蓝条盖住内存条，0 KB 看着像满了
   foc(rowsC[1], t6(), 1.9);
   foc(rowsC[1], t7(), 1.7);
   foc(rowsC[0], t8(), 1.6);
-  foc(memBar, t9(), 1.6);
+  // g9「程序再也不会碰到它」：「它」就是这两张表 —— 两张卡一起亮起（原来在已经归零的内存条上再描一圈，画面 4 秒不动）
+  lit([tblA, tblB], t9() + 0.1, G(10) - 0.3);
   function t6() { return G(6); } function t7() { return G(7); } function t8() { return G(8); } function t9() { return G(9); }
 
   // ── ② Lua 不亲手释放内存（g5–g9）──
-  const deadG = gloss(world, { x: 120, y: 620, w: 420, term: '死去', text: '回收器确认程序不会再访问的对象' });
+  const deadG = gloss(world, { x: 120, y: GLY, w: 420, term: '死去', text: '回收器确认程序不会再访问的对象' });
   op(deadG, G(8) + 0.2, G(10) - 0.6, 1, 0.35);
   sfx('tick', G(8) + 0.2, { g: 0.3 });
   foc(tblA, G(7), 1.4); foc(tblB, G(7) + 1.6, 1.4);
 
   // ── ③ 根：主线程与注册表（g10–g14）──
   const t10 = G(10), t11 = G(11), t13 = G(13), t14 = G(14), t15 = G(15), t16 = G(16), t17 = G(17);
-  const rootG = gloss(world, { x: 120, y: 620, w: 420, term: '根', text: '回收器判断「还活着」的起点：只有从它们出发能走到的对象才留着' });
+  const rootG = gloss(world, { x: 120, y: GLY, w: 420, term: '根', text: '回收器判断「还活着」的起点：只有从它们出发能走到的对象才留着' });
   op(rootG, t10 + 0.15, t14 + 0.3, 1, 0.35);
   op([thread, registry, gtab], t10, Infinity, 1, 0.4);
   op(stack, t11 + 0.2, Infinity, 1, 0.4);
   op(mathT, t13, Infinity, 1, 0.4);
-  edge('M820,290 L870,290', t11 + 0.7);
+  edge('M806,313 L870,313', t11 + 0.7);      // 从栈上 watch 那一格指向 watch 表
   edge('M792,528 L845,528 L870,528', t13 + 0.4);
   const rowsD = setSrc(t10 + 0.3, 'lgc.c', [
     [440, 'static void restartcollection (global_State *g) {'],
@@ -411,42 +446,60 @@ scene('gc', ({ root, s, c0 }) => {
   ], 'c');
   foc(rowsF[2], t20, 1.6);
   foc(rowsF[1], t20 + 1.4, 1.0);
-  const weakG = gloss(world, { x: 120, y: 620, w: 420, term: '弱表', text: '元表里写着 __mode 的表；它里面的引用挡不住回收' });
+  const weakG = gloss(world, { x: 120, y: GLY, w: 420, term: '弱表', text: '元表里写着 __mode 的表；它里面的引用挡不住回收' });
   op(weakG, t19 + 0.15, t21 - 0.4, 1, 0.35);
   keyed(valC.firstChild).at(t20 + 0.4, { html: '' });     // 回收之后，watch 里那一项空了
+  dimTo([eWA], t20 + 0.4, Infinity, 0, 0.35);               // 那一项空了，弱引用的箭头也跟着撤掉
   sfx('blip', t20 + 0.4, { g: 0.35 });
   foc(cycleC, t18 + 1.6, 1.5);
   foc(cycleC, t19 + 1.3, 1.5);
 
   // ── ⑥ 三色标记（g21–g29）──
   const t25 = G(25), t26 = G(26), t27 = G(27), t28 = G(28), t29 = G(29);
-  const legend = card(world, 1560, 200, 210, 170, { border: RULE });
+  const legend = card(gw, 1560, 200, 210, 170, { border: RULE });
   const sw = ['白', '灰', '黑'].map((s, i) => {
     const e = card(legend, 26, 16 + i * 50, 40, 40, { border: NAVY });
     const l = name(legend, 84, 24 + i * 50, s, { size: 30 });
     return { e, l };
   });
-  op([legend, ...sw.map((x) => x.e), ...sw.map((x) => x.l)], t21, t28 + 0.2, 1, 0.4);
+  // 图例留到 g28「还是白色的，就是走不到的」讲完：涂色要到 g28 开头才收完，原来图例在收尾那几步里就退场了
+  op([legend, ...sw.map((x) => x.e), ...sw.map((x) => x.l)], t21, t29 - 0.2, 1, 0.4);
   paint(sw[0].e, [{ t: 0, ...WHITE }]); paint(sw[1].e, [{ t: 0, ...GRAY }]); paint(sw[2].e, [{ t: 0, ...BLACK }]);
   markBox(1560, 200, 210, 170, t21 + 0.3, 1.4);
-  const triG = gloss(world, { x: 120, y: 620, w: 420, term: '三色标记', text: '用白、灰、黑三色记录每个对象被访问到哪一步' });
+  const triG = gloss(world, { x: 120, y: GLY, w: 420, term: '三色标记', text: '用白、灰、黑三色记录每个对象被访问到哪一步' });
   op(triG, t21 + 0.15, t25 + 0.3, 1, 0.35);
   dimTo([arrSlab.el], t21, Infinity, DIMT);
-  op(chainLbl, t28 + 0.2, Infinity, 1, 0.3);
   /* 唯一一套无冲突三色日程（顶部状态带 + 角标表达白/灰/黑，g30 回收完成后恢复清爽 obj 态，不再全屏深蓝 173 秒） */
   const t30Reset = G(30);
-  triPaint(watch,    [{ t: 0, st: 'obj' }, { t: t21, st: 'white' }, { t: t23(), st: 'gray' }, { t: t24(), st: 'black' }, { t: t25, st: 'white' }, { t: t25 + 0.3, st: 'gray' }, { t: t25 + 2.2, st: 'black' }, { t: t30Reset, st: 'obj' }]);
-  triPaint(mathT,    [{ t: 0, st: 'obj' }, { t: t21, st: 'white' }, { t: t23(), st: 'gray' }, { t: t24(), st: 'black' }, { t: t25, st: 'white' }, { t: t25 + 0.3, st: 'gray' }, { t: t26 + 0.3, st: 'black' }, { t: t30Reset, st: 'obj' }]);
-  triPaint(thread,   [{ t: 0, st: 'obj' }, { t: t21, st: 'white' }, { t: t23() + 1.7, st: 'gray' }, { t: t24() + 1.0, st: 'black' }, { t: t25, st: 'white' }, { t: t25 + 0.3, st: 'gray' }, { t: t25 + 1.6, st: 'black' }, { t: t30Reset, st: 'obj' }]);
-  triPaint(registry, [{ t: 0, st: 'obj' }, { t: t21, st: 'white' }, { t: t23() + 1.7, st: 'gray' }, { t: t24() + 1.0, st: 'black' }, { t: t25, st: 'white' }, { t: t25 + 0.3, st: 'gray' }, { t: t25 + 4.0, st: 'black' }, { t: t30Reset, st: 'obj' }]);
-  triPaint(gtab,     [{ t: 0, st: 'obj' }, { t: t21, st: 'white' }, { t: t23() + 1.7, st: 'gray' }, { t: t24() + 1.0, st: 'black' }, { t: t25, st: 'white' }, { t: t25 + 0.3, st: 'gray' }, { t: t25 + 3.2, st: 'black' }, { t: t30Reset, st: 'obj' }]);
+  /* g25–g28 按算法一步一步来，时刻跟着旁白：
+     g25「根被涂成灰色」：只有根（主线程、注册表）变灰 —— 原来 watch、表 math 也同一帧变灰，它们不是根；
+     g26「取出一个灰色对象」：描边框住主线程；g27「把它引用的白色对象涂灰」：主线程栈上指着的 watch 变灰，「再把它自己涂黑」：主线程变黑；
+     之后剩下的灰色对象按同样的规矩每 0.55 秒处理一个（注册表 → 全局表 → watch → 表 math），在「灰色对象处理完」前后收完。
+     watch 是弱表（__mode = "v"），它的值不涂灰，所以表 a 一直是白的。原来五个对象在 g25 里就全部涂完，g26、g27 讲步骤时画面已经不动了 */
+  const tRG = T('g25', '灰色') - 0.15, tTake = T('g26', '取出') - 0.1, tW = T('g27', '涂灰') - 0.1, tB = T('g27', '涂黑') - 0.15;
+  const CASC = [0, 1, 2, 3].map((i) => tB + 0.55 * (i + 1));
+  // 「所有对象都是白的」：一轮开始时逐个复位成白色，跟着这几个字走（不再同一帧全部翻白，之后 3 秒画面不动）
+  const tWh = (i) => T('g25', '所有') - 0.1 + 0.32 * i;
+  // g27「把它引用的」：主线程栈上的三格就是它引用的东西，讲到「引用」时一起反白，直到它自己涂黑
+  //（r10 预演这里只有 watch 换成淡紫，画面停住 3.2 秒）
+  const refOn = T('g27', '引用') - 0.1;
+  const stackBg = stack.map((e) => e.style.background);
+  let stackLit = null;
+  F((t) => {
+    const on = t >= refOn && t < tB;
+    if (on === stackLit) return;
+    stackLit = on;
+    stack.forEach((e, i) => { e.style.background = on ? NAVY : stackBg[i]; e.querySelector('span').style.color = on ? PAGE : NAVY; });
+  });
+  sfx('tick', refOn, { g: 0.24 });
+  triPaint(watch,    [{ t: 0, st: 'obj' }, { t: t21, st: 'white' }, { t: t23(), st: 'gray' }, { t: t24(), st: 'black' }, { t: tWh(3), st: 'white' }, { t: tW, st: 'gray' }, { t: CASC[2], st: 'black' }, { t: t30Reset, st: 'obj' }]);
+  triPaint(mathT,    [{ t: 0, st: 'obj' }, { t: t21, st: 'white' }, { t: t23(), st: 'gray' }, { t: t24(), st: 'black' }, { t: tWh(4), st: 'white' }, { t: CASC[1], st: 'gray' }, { t: CASC[3], st: 'black' }, { t: t30Reset, st: 'obj' }]);
+  triPaint(thread,   [{ t: 0, st: 'obj' }, { t: t21, st: 'white' }, { t: t23() + 1.7, st: 'gray' }, { t: t24() + 1.0, st: 'black' }, { t: tWh(0), st: 'white' }, { t: tRG, st: 'gray' }, { t: tB, st: 'black' }, { t: t30Reset, st: 'obj' }]);
+  triPaint(registry, [{ t: 0, st: 'obj' }, { t: t21, st: 'white' }, { t: t23() + 1.7, st: 'gray' }, { t: t24() + 1.0, st: 'black' }, { t: tWh(1), st: 'white' }, { t: tRG, st: 'gray' }, { t: CASC[0], st: 'black' }, { t: t30Reset, st: 'obj' }]);
+  triPaint(gtab,     [{ t: 0, st: 'obj' }, { t: t21, st: 'white' }, { t: t23() + 1.7, st: 'gray' }, { t: t24() + 1.0, st: 'black' }, { t: tWh(2), st: 'white' }, { t: CASC[0], st: 'gray' }, { t: CASC[1], st: 'black' }, { t: t30Reset, st: 'obj' }]);
   /* 走不到的两张表 tblA / tblB 全程保持 WHITE（绝不在清扫前误涂成 BLACK！） */
   triPaint(tblA, [{ t: 0, st: 'obj' }, { t: t21, st: 'white' }]);
   triPaint(tblB, [{ t: 0, st: 'obj' }, { t: t21, st: 'white' }]);
-  for (const c of chain) paint(c, [{ t: 0, ...CHAIN_W }]);
-  paint(chain[2], [{ t: 0, ...CHAIN_W }, { t: t25 + 1.2, ...GRAY }, { t: t25 + 2.0, ...BLACK }]);
-  paint(chain[3], [{ t: 0, ...CHAIN_W }, { t: t25 + 3.2, ...GRAY }, { t: t25 + 4.0, ...BLACK }]);
-  paint(chain[4], [{ t: 0, ...CHAIN_W }, { t: t26 + 0.3, ...GRAY }, { t: t26 + 0.9, ...BLACK }]);
   const rowsG = setSrc(t21 + 0.3, 'lgc.c', [
     [727, 'static l_mem propagatemark (global_State *g) {'],
     [728, '  GCObject *o = g->gray;'],
@@ -460,38 +513,72 @@ scene('gc', ({ root, s, c0 }) => {
   foc(rowsG[0], t24(), 0.9);
   foc(rowsG[1], t24() + 1.0, 0.9);
   foc(rowsG[2], t24() + 2.0, 1.0);
-  foc(rowsG[1], t25 + 0.4, 1.2);
-  foc(rowsG[2], t25 + 1.7, 1.2);
-  foc(rowsG[3], t25 + 3.0, 1.3);
-  foc(rowsG[0], t26, 1.2);
-  foc(rowsG[1], t26 + 1.3, 1.3);
-  foc(rowsG[2], t27, 1.2);
-  foc(rowsG[3], t27 + 1.3, 1.4);
-  foc(rowsG[0], t28, 1.4);
-  foc(rowsG[1], t28 + 1.5, 1.4);
-  foc(rowsG[2], t28 + 3.0, 1.1);
+  // g25 的根由 restartcollection 涂灰（不在这段摘录里），这段源码从「取出一个灰色对象」开始对上
+  foc(rowsG[0], t26, tTake - t26 - 0.05);
+  foc(rowsG[1], tTake, 1.8);                         // o = g->gray：取出一个灰色对象
+  foc(rowsG[2], tB, 0.5);                            // nw2black(o)：把它涂黑
+  foc(rowsG[1], CASC[0] - 0.05, CASC[3] - CASC[0] + 0.45);   // 剩下的灰色对象，一个一个取出来
+  foc(rowsG[3], t28 + 1.6, 1.4);                     // 灰色链表空了
   sfx('tick', t21, { g: 0.35 });
+  // 涂色的每一步都有一声轻响：根涂灰、逐个涂黑、链表的点出现（r9 补：此前 21 秒没有任何音效）
+  // （g24 的那一声已在章首登记，这里不再叠第二声）
+  sfx('tick', tRG, { g: 0.26, p: -0.2 });
+  sfx('tick', tW, { g: 0.24, p: 0.1 });
+  sfx('tick', tB, { g: 0.24, p: 0.2 });
+  CASC.forEach((c, i) => sfx('tick', c, { g: 0.15, p: -0.1 + i * 0.1 }));
   markBox(1588, 218, 40, 40, G(22));
   markBox(1588, 268, 40, 40, G(23));
   markBox(1588, 318, 40, 40, G(24));
   markBox(870, 185, 280, 210, G(24) + 3.2, 1.4);
-  markBox(600, 185, 220, 210, t25 + 2.0, 1.4);
-  markBox(870, 430, 280, 180, t26 + 1.4, 1.4);
-  foc(chain[4], t27 + 0.3, 1.4);
+  markBox(600, 185, 220, 210, tTake, tB - tTake + 0.25);   // 被取出来处理的灰色对象：主线程
+  // g28「还是白色的」：走不到的两张表各描一圈
+  markBox(1210, 430, 280, 180, T('g28', '还是白') - 0.1, 1.7);
+  markBox(1530, 430, 180, 160, T('g28', '还是白') - 0.1, 1.7);
   // 走不到的：还是白的
-  const junk = name(world, 1210, 630, '', { size: 30, color: NAVY });
-  op(junk, t28 + 0.2, t29 + 0.6, 1, 0.3);
-  keyed(junk).at(t28 + 0.2, { html: '走不到的两张表' });
-  // 清扫：沿对象链表释放白色对象（精确对齐 chain[0..4] 圆心 x: 717..1029, cy: 637）
-  const sweep = svg('circle', { cx: 717, cy: 637, r: 10, fill: NAVY }, ov);
-  const SW0 = t28 + 1.4, SW1 = t29 + 2.2;
+  const junk = name(gw, 1210, 621, '', { size: 30, color: NAVY });
+  const tJunk = T('g28', '走不到') - 0.2;
+  keyed(junk).at(tJunk, { html: '走不到的两张表' });
+  // ── 清扫：沿对象链表逐个处理（g28 链表出现，g29 清扫）──
+  // 链头是最新的两张表 b、a（白色，释放）；其余五个是活着的对象（黑色，改回白色留给下一轮）。
+  // 光标走到哪个点，哪个点就当场处理，画面上对应的卡片同一刻退场或换色；最后活着的点向前收拢，链重新接上。
+  // 链表的点随 g29「沿着对象链表」一起出现（原来 g28 就先冒出来，比「对象链表」四个字早三秒多）
+  const DOT_IN = t29 + 0.05, SW0 = t29 + 1.4, STEP = 0.42, CH_OUT = G(34);
+  const tDot = (i) => SW0 + i * STEP;
+  const DEAD = [true, true, false, false, false, false, false];
+  const CL0 = tDot(6) + 0.5, CLD = 0.5;
+  const sstep = (k) => k * k * (3 - 2 * k);
+  const cx0 = CH_X0 + CH_D / 2;
+  const cursor = svg('circle', { cx: cx0, cy: CH_Y + CH_D / 2, r: 20, fill: 'none', stroke: NAVY, 'stroke-width': 3.5, opacity: 0 }, ovF);
+  op(chainLbl, t29, CH_OUT, 1, 0.35);
   F((t) => {
-    const k = t < SW0 ? 0 : t > SW1 ? 1 : (t - SW0) / (SW1 - SW0);
-    sweep.setAttribute('cx', (717 + k * 312).toFixed(1));
-    sweep.setAttribute('opacity', t >= SW0 && t <= SW1 + 0.4 ? '1' : '0');
+    const out = 1 - clamp((t - CH_OUT) / 0.35);
+    const shift = -2 * CH_STEP * sstep(clamp((t - CL0) / CLD));
+    chain.forEach((e, i) => {
+      let a = clamp((t - DOT_IN - i * 0.06) / 0.3) * out, sc = 1;
+      const ti = tDot(i);
+      let fill = DEAD[i] ? PAGE : NAVY;
+      if (DEAD[i] && t >= ti) { const k = clamp((t - ti) / 0.3); a *= 1 - k; sc = 1 - 0.5 * k; }
+      if (!DEAD[i] && t >= ti) fill = PAGE;            // else 分支：活着的对象改回白色
+      const dx = DEAD[i] ? 0 : shift;
+      const op_ = a.toFixed(3), tf = 'translateX(' + dx.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+      if (e.style.opacity !== op_) e.style.opacity = op_;
+      if (e.style.transform !== tf) e.style.transform = tf;
+      if (e._fill !== fill) { e._fill = fill; e.style.backgroundColor = fill; e.style.borderColor = NAVY; }
+    });
+    // 链线：从「对象链表」标签接到最后一个点；收拢时跟着缩短
+    const endX = 688 + (CH_X0 + 6 * CH_STEP + CH_D / 2 + shift - 688) * sstep(clamp((t - t29) / 0.5));
+    chainLine.setAttribute('d', 'M688,' + (CH_Y + CH_D / 2) + ' L' + endX.toFixed(1) + ',' + (CH_Y + CH_D / 2));
+    chainLine.setAttribute('opacity', (t >= t29 ? out : 0).toFixed(3));
+    // 光标：在 tDot(i) 前 0.22 秒从上一个点移到第 i 个点
+    let pos = 0;
+    for (let i = 1; i < 7; i++) if (t >= tDot(i) - 0.22) pos = (i - 1) + sstep(clamp((t - (tDot(i) - 0.22)) / 0.22));
+    cursor.setAttribute('cx', (cx0 + pos * CH_STEP).toFixed(1));
+    const ca = Math.min(clamp((t - (SW0 - 0.3)) / 0.25), 1 - clamp((t - (tDot(6) + 0.3)) / 0.25));
+    cursor.setAttribute('opacity', ca.toFixed(3));
   });
   sfx('drive', SW0, { g: 0.3 });
-  const chainG = gloss(world, { x: 120, y: 620, w: 420, term: '对象链表', text: '回收器把所有可回收对象挂成的一条链表' });
+  sfx('pop', DOT_IN + 0.1, { g: 0.26 });
+  const chainG = gloss(world, { x: 120, y: GLY, w: 420, term: '对象链表', text: '回收器把所有可回收对象挂成的一条链表' });
   op(chainG, t29 + 0.15, G(31) + 0.3, 1, 0.35);
   const rowsH = setSrc(t29 + 0.3, 'lgc.c', [
     [899, "    if (isdeadm(ow, marked)) {  /* is 'curr' dead? */"],
@@ -499,24 +586,23 @@ scene('gc', ({ root, s, c0 }) => {
     [901, "      freeobj(L, curr);  /* erase 'curr' */"],
     [903, "    else {  /* change mark to 'white' and age to 'new' */"],
   ], 'c');
-  foc(rowsH[0], t29 + 0.4, 0.8);
-  foc(rowsH[1], t29 + 1.3, 0.8);
-  foc(rowsH[2], t29 + 2.2, 0.7);
-  foc(rowsH[3], t29 + 3.0, 0.6);
-  // 走到这一步：两张死去的白表被指认并直接释放（全程保持白色，绝不误涂黑）
-  markBox(1210, 430, 280, 180, t29 + 0.25, 0.65);
-  markBox(1530, 430, 180, 160, t29 + 0.25, 0.65);
-  dimTo([tblA, tblB, arrSlab.el], t29 + 0.9, Infinity, 0, 0.4);
-  dimTo([eAB, eBA, cyc, eWA], t29 + 0.9, Infinity, 0, 0.4);
-  dimTo([chain[0], chain[1]], t29 + 0.9, Infinity, 0, 0.4);
-  sfx('thud', t29 + 0.9, { g: 0.45 });
+  foc(rowsH[0], t29 + 0.6, SW0 - t29 - 0.6);            // 先看判定：这个对象死了吗
+  lit([rowsH[1], rowsH[2]], SW0, tDot(2) - 0.05);        // 表 b、表 a：从链上摘下、释放
+  foc(rowsH[3], tDot(2), tDot(6) + 0.6 - tDot(2));       // 其余的：改回白色
+  // 光标到哪张死表，哪张表当场退场（表 a 带着它的数组、它发出的边和那圈循环）
+  op(junk, tJunk, tDot(1), 1, 0.3);
+  dimTo([tblB, eBA], tDot(0), Infinity, 0, 0.35);
+  dimTo([tblA, arrSlab.el, eAB, cyc], tDot(1), Infinity, 0, 0.35);
+  sfx('thud', tDot(0), { g: 0.35 }); sfx('thud', tDot(1), { g: 0.4 });
+  // 活着的对象：光标经过时改回白色（下一轮的起点），讲 __gc 时再恢复普通样式
+  [mathT, watch, gtab, registry, thread].forEach((c, k) => triPaint(c, [{ t: tDot(k + 2), st: 'white' }]));
 
   // ── ⑦ 设了 __gc 的对象是个例外（g30–g33）──
   const t30 = G(30), t32 = G(32), t34 = G(34);
-  const gcObj = card(world, 1240, 204, 200, 104);
+  const gcObj = card(gw, 1240, 204, 200, 104);
   name(gcObj, 18, 10, '设了 __gc');
-  const gcTag = name(world, 1240, 322, '先调用 __gc', { size: 28, color: DIM });
-  const aliveTag = name(world, 1240, 368, '暂时复活', { size: 28, color: DIM });
+  const gcTag = name(gw, 1240, 322, '先调用 __gc', { size: 28, color: DIM });
+  const aliveTag = name(gw, 1240, 368, '暂时复活', { size: 28, color: DIM });
   op([gcObj, gcTag], t30 + 0.2, t34, 1, 0.4);
   op(aliveTag, t32 + 0.2, t34, 1, 0.3);
   sfx('blip', t30 + 0.2, { g: 0.3 }); sfx('chime', t32 + 0.2, { g: 0.3 });
@@ -547,14 +633,28 @@ scene('gc', ({ root, s, c0 }) => {
     [365, 'g->gcstate = GCSpause;'],
     [366, 'g->gckind = KGC_INC;'],
   ], 'c');
-  const incG = gloss(world, { x: 120, y: 620, w: 420, term: '增量', text: '把一轮回收切成小步，与程序的执行交替进行' });
+  /* g34–g35「一口气走完，程序就得停下来等」：在 g38 交替时间轴的同一位置、同一套积木，先摆出不切分的样子 ——
+     程序跑一段（Lua），回收器一口气走完一整轮（一块拉长的 GC，从左往右慢慢刷出来），程序那一行只能空等。
+     g38 换成切碎的交替积木，两种做法前后对照。原来 g34–g36 右半边空着 7 秒，只有源码在亮 */
+  const stw = h('div', 'abs', gw); px(stw, 1200, 217, 590, 305);
+  ['程序', '回收'].forEach((label, i) => name(stw, 0, 19 + i * 112, label, { size: 30, color: NAVY }));
+  fadeIn(stw, t34 + 0.45, { d: 0.42 });
+  const stwLua = slab3d(stw, { x: 154, y: 0, w: 119, h: 78, d: 10, theme: 'navy', text: 'Lua', size: 32 });
+  show(stwLua.el, t34 + 0.75, { y: 25, d: 0.65 });
+  const stwGC = slab3d(stw, { x: 297, y: 112, w: 262, h: 78, d: 10, theme: 'ink', text: 'GC', size: 32 });
+  wipe(stwGC.el, T('g34', '大量') - 0.45, { dir: 'l', d: 1.6, ease: 'none' });
+  const stwWait = slab3d(stw, { x: 297, y: 0, w: 262, h: 78, d: 10, theme: 'soft', text: '等', size: 32 });
+  show(stwWait.el, T('g35', '程序') - 0.1, { y: 25, d: 0.65 });
+  fadeOut(stw, t36 - 0.45, { d: 0.42 });
+  sfx('tick', t34 + 0.75, { g: 0.22 }); sfx('thud', T('g35', '程序') - 0.1, { g: 0.3 });
+  const incG = gloss(world, { x: 120, y: GLY, w: 420, term: '增量', text: '把一轮回收切成小步，与程序的执行交替进行' });
   op(incG, t37 + 0.15, t40 - 0.4, 1, 0.35);
-  const mode = slab3d(world, { x: 1236, y: 272, w: 444, h: 94, d: 14, theme: 'navy', size: 34, text: 'KGC_INC　增量' });
+  const mode = slab3d(gw, { x: 1236, y: 272, w: 444, h: 94, d: 14, theme: 'navy', size: 34, text: 'KGC_INC　增量' });
   show(mode.el, t36 + 1.48, { y: 35, d: 0.67 });
   fadeOut(mode.el, t38 - 0.55, { d: 0.45 });
   // 交替：程序跑一段，回收器走一小步
   // 每次分配之后追加一小段回收工作。两个轨道上下对齐，已完成的步骤留在时间轴上。
-  const timeline = h('div', 'abs', world); px(timeline, 1200, 217, 590, 305);
+  const timeline = h('div', 'abs', gw); px(timeline, 1200, 217, 590, 305);
   const phases = ['程序分配', '回收一步'];
   phases.forEach((label, i) => name(timeline, 0, 19 + i * 112, label, { size: 30, color: NAVY }));
   fadeIn(timeline, t38, { d: 0.42 });
@@ -583,39 +683,47 @@ scene('gc', ({ root, s, c0 }) => {
 
   // ── ⑨ 交替的问题与写屏障（g40–g48）──
   const t41 = G(41), t42 = G(42), t43 = G(43), t44 = G(44), t45 = G(45), t46 = G(46), t47 = G(47), t48 = G(48);
-  const objA = triCard(world, 1240, 240, 170, 110, '表 A');
-  const objB = triCard(world, 1500, 240, 170, 110, '表 B');
-  const abLbl = name(world, 1240, 200, 'A.x = B', { size: 30, mono: true, color: INK });
+  const t44f = T('g44', '释放') - 0.1;              // 「会被当成垃圾释放」：B 在这个词上被收走
+  /* A、B 两张卡放大到 260×170 / 240×170，占满右半边（原来 170×110，缩在一角，右侧大片空白）。
+     g42 程序执行 A.x = B：A 的卡里先长出一格字段 x，引用的箭头从这一格出发指向 B（原来只有一根细线和一行字） */
+  const AX = 1250, AY = 200, AW = 260, AH = 170, BX = 1700, BY = 200, BW = 240, BH = 170, ROWY = 292;
+  const objA = triCard(gw, AX, AY, AW, AH, '表 A');
+  const objB = triCard(gw, BX, BY, BW, BH, '表 B');
+  const fieldX = cell(objA, { x: 20, y: 64, w: 220, h: 56, text: 'x' });   // 写进 A 的新字段：占满一行，A 涂黑后也看得清
+  fieldX.firstChild.style.fontSize = '30px';
+  const abLbl = name(gw, 1528, 236, 'A.x = B', { size: 30, mono: true, color: INK });   // 写在这条引用的箭头上方
+  // 程序执行的这一句做成墨黑底白字的一块（C 一侧的颜色是程序在跑，不是回收器）：「执行」时出现，r10 预演这里停住 4.7 秒
+  css(abLbl, { background: INK, color: PAGE, padding: '6px 14px' });
+  const tWrite = T('g42', '执行') - 0.1, tField = T('g42', 'x') - 0.25, tPtr = T('g42', 'B') - 0.35;
   op([objA, objB], t40 + 0.3, t48, 1, 0.4);
-  op(abLbl, t42 - 0.1, t48, 1, 0.4);
-  triPaint(objA, [{ t: 0, st: 'gray' }, { t: t41 + 1.52, st: 'black' }, { t: t47, st: 'gray' }]);
-  const checked = slab3d(world, { x: 1226, y: 408, w: 210, h: 73, d: 10, theme: 'navy', size: 30, text: 'A 已检查' });
-  const missed = slab3d(world, { x: 1472, y: 408, w: 238, h: 73, d: 10, theme: 'ink', size: 30, text: 'B 仍为白色' });
-  show(checked.el, t41 + 1.62, { y: -26, d: 0.65 });
+  op(abLbl, tWrite, t48, 1, 0.4);
+  op(fieldX, tField, Infinity, 1, 0.3);
+  sfx('pop', tField, { g: 0.3 });
+  triPaint(objA, [{ t: 0, st: 'gray' }, { t: T('g41', '涂黑') - 0.1, st: 'black' }, { t: t47, st: 'gray' }]);
+  const checked = slab3d(gw, { x: AX, y: 402, w: 230, h: 73, d: 10, theme: 'navy', size: 30, text: 'A 已检查' });
+  const missed = slab3d(gw, { x: BX, y: 402, w: 240, h: 73, d: 10, theme: 'ink', size: 30, text: 'B 仍为白色' });
+  show(checked.el, T('g41', '查完') - 0.25, { y: -26, d: 0.65 });
   show(missed.el, t43 + 2.03, { y: -26, d: 0.65 });
   fadeOut(checked.el, t45 - 0.62);
-  fadeOut(missed.el, t44 + 0.32);
+  fadeOut(missed.el, t44f);
   triPaint(objB, [{ t: 0, st: 'white' }]);
-  const eA2B = edge('M1410,295 L1500,295', t42);
+  const eA2B = edge(`M1490,${ROWY} L${BX},${ROWY}`, tPtr);
   sfx('blip', t40 + 0.3, { g: 0.3 });
   // g40–g44：问题出在交替上（程序还在写，回收器已经往前走了）
-  foc(rowsL[1], t40, 1.6);
-  foc(rowsL[2], t41, 1.8);
-  foc(rowsL[1], t42, 1.8);
-  foc(rowsL[2], t43, 1.8);
-  foc(rowsL[1], t44, 1.7);
-  foc(rowsL[0], t44 + 2.4, 1.1);
+  // 源码只在「回收器走了一步、把 A 涂黑」时指认 luaC_step；A.x = B 这次写入不在这段宏里，之后不再亮行
+  foc(rowsL[1], t41 + 0.2, 2.0);
+  foc(rowsL[1], t44 + 0.2, 1.8);                    // 「到最后」：回收器照常一步步走完，A 不会再被查
   foc(abLbl, t43, t44 + 0.3 - t43);
-  markBox(1500, 240, 170, 110, t43, 1.8);
-  markBox(1240, 240, 170, 110, t43 + 2.34, t44 - t43 - 2.34);
+  markBox(BX, BY, BW, BH, t43, 1.8);
+  markBox(AX, AY, AW, AH, t43 + 2.34, t44 - t43 - 2.34);
   // 白色对象被当成垃圾释放：整张卡退场，原地留一个叉号（箭头还指着这里：A.x 仍指向已被释放的 B）
-  dimTo([objB], t44 + 0.1, t46 - 0.2, 0, 0.35);
-  sfx('thud', t44 + 0.1, { g: 0.4 });
-  const xMark = svg('path', { d: 'M1512,252 L1658,338 M1658,252 L1512,338', fill: 'none', stroke: NAVY, 'stroke-width': 4, opacity: 0 }, ov);
-  tl.fromTo(xMark, { opacity: 0 }, { opacity: 1, duration: 0.25, immediateRender: true }, t44 + 0.5);
+  dimTo([objB], t44f, t46 - 0.2, 0, 0.35);
+  sfx('thud', t44f, { g: 0.4 });
+  const xMark = svg('path', { d: `M${BX + 16},${BY + 16} L${BX + BW - 16},${BY + BH - 16} M${BX + BW - 16},${BY + 16} L${BX + 16},${BY + BH - 16}`, fill: 'none', stroke: NAVY, 'stroke-width': 4, opacity: 0 }, ov);
+  tl.fromTo(xMark, { opacity: 0 }, { opacity: 1, duration: 0.25, immediateRender: true }, t44f + 0.35);
   // 讲到写屏障（g46「黑色对象一旦指向白色对象」）：叉号退场，B 回到画面里
   tl.to(xMark, { opacity: 0, duration: 0.3, ease: 'power1.in' }, t46 - 0.6);
-  const barG = gloss(world, { x: 120, y: 620, w: 420, term: '写屏障', text: '往对象里写入引用时当场做的事：黑色对象一旦指向白色对象，就在这里补救' });
+  const barG = gloss(world, { x: 120, y: GLY, w: 420, term: '写屏障', text: '往对象里写入引用时当场做的事：黑色对象一旦指向白色对象，就在这里补救' });
   op(barG, t45 + 0.15, G(49) - 0.4, 1, 0.35);
   const rowsM = setSrc(t45 + 0.3, 'lgc.c', [
     [268, 'void luaC_barrierback_ (lua_State *L, GCObject *o) {'],
@@ -631,32 +739,33 @@ scene('gc', ({ root, s, c0 }) => {
   foc(rowsM[1], t48 + 1.3, 1.3);
   foc(rowsM[0], t48 + 2.7, 1.2);
   foc(rowsM[1], t48 + 3.9, 0.8);
-  markBox(1240, 240, 170, 110, t47, t48 - t47);
+  markBox(AX, AY, AW, AH, t47, t48 - t47);
   sfx('blip', t47, { g: 0.35 });
   dimTo([objA, abLbl], t48, Infinity, 0, 0.4);
-  const clObj = disc(world, { x: 1270, y: 250, d: 96, text: '闭包' });
-  const uvObj = disc(world, { x: 1490, y: 250, d: 96, text: '上值' });
+  // 闭包、上值也放大一档，接在 A、B 原来的位置上；等 A、B 退干净（0.4 秒）再进来，两组不在同一处叠着
+  const clObj = disc(gw, { x: 1290, y: 215, d: 130, text: '闭包' });
+  const uvObj = disc(gw, { x: 1640, y: 215, d: 130, text: '上值' });
   uvObj.style.border = '3px solid ' + NAVY;
-  clObj.firstChild.style.fontSize = '28px'; uvObj.firstChild.style.fontSize = '28px';
-  const uvLbl = name(world, 1240, 360, '直接把它指向的对象涂灰', { size: 28, color: DIM });
-  op([clObj, uvObj, uvLbl], t48, G(49), 1, 0.4);
+  clObj.firstChild.style.fontSize = '30px'; uvObj.firstChild.style.fontSize = '30px';
+  const uvLbl = name(gw, 1290, 372, '直接把它指向的对象涂灰', { size: 28, color: DIM });
+  op([clObj, uvObj, uvLbl], t48 + 0.4, G(49), 1, 0.4);
   // 闭包是黑的；上值起初是白的，讲到「涂灰」时被写屏障直接涂灰（外圈指认，绝不用深蓝 .bar 盖住刚涂上的灰色！）
   paint(clObj, [{ t: 0, ...BLACK }]); paint(uvObj, [{ t: 0, ...OBJ }, { t: T('g48', '涂灰'), ...GRAY }]);
-  const uvRing = svg('circle', { cx: 1538, cy: 298, r: 58, fill: 'none', stroke: NAVY, 'stroke-width': 4, opacity: 0 }, ovF);
+  const uvRing = svg('circle', { cx: 1705, cy: 280, r: 76, fill: 'none', stroke: NAVY, 'stroke-width': 4, opacity: 0 }, ovF);
   op(uvRing, T('g48', '涂灰'), G(49) - 0.1, 1, 0.25);
-  const eB2A = edge('M1366,298 L1490,298', t48 + 0.2);
+  const eB2A = edge('M1420,280 L1640,280', t48 + 0.6);
   dimTo([eA2B], t48, Infinity, 0, 0.4);
   dimTo([eB2A], G(49) + 0.1, Infinity, 0, 0.4);
-  markBox(1240, 240, 170, 110, t41, 1.6);
-  markBox(1500, 240, 170, 110, t42 + 0.8, 1.4);
+  markBox(AX, AY, AW, AH, t41, 1.6);
+  markBox(BX, BY, BW, BH, T('g42', '还是') - 0.1, 1.3);   // 「而 B 还是白的」
 
   // ── ⑩ 原子阶段（g49–g52）：精准对齐旁白词点，52px 高卡片垂直居中 ──
   const t49 = G(49), t50 = G(50), t51 = G(51), t52 = G(52), t53 = G(53);
-  const atG = gloss(world, { x: 120, y: 620, w: 420, term: '原子阶段', text: '标记的最后一段，不能拆开：这些事必须一口气做完' });
+  const atG = gloss(world, { x: 120, y: GLY, w: 420, term: '原子阶段', text: '标记的最后一段，不能拆开：这些事必须一口气做完' });
   op(atG, t49 + 0.15, t53 - 0.4, 1, 0.35);
   const atItems = ['被写屏障涂灰的，再查一遍', '弱表在这里清理', '挑出要执行 __gc 的'];
   const atCards = atItems.map((s, i) => {
-    const c = card(world, 1240, 202 + i * 62, 520, 52, { border: NAVY });
+    const c = card(gw, 1240, 202 + i * 62, 520, 52, { border: NAVY });
     css(c, { display: 'flex', alignItems: 'center', paddingLeft: '18px', boxSizing: 'border-box' });
     const sp = h('span', '', c, esc(s));
     sp.style.cssText = 'position:relative;font:500 28px/1.2 "Inter","Sans SC";color:' + NAVY;
@@ -688,27 +797,35 @@ scene('gc', ({ root, s, c0 }) => {
   // ── ⑪ 两种白色（g53–g57）──
   const t54 = G(54), t55 = G(55), t56 = G(56), t57 = G(57), t58 = G(58);
   const OLDW = { fill: '#FFFFFF', stroke: RULE, color: NAVY };
-  const NEWW = { fill: '#E4E4FF', stroke: '#7B7BD0', color: NAVY };
-  // g53：清扫期间程序还在不停地造新对象（左栏空地上一个接一个冒出来的白圆盘）
-  const babies = [0, 1, 2, 3, 4].map((i) => disc(world, { x: 130 + i * 86, y: 240, d: 76 }));
-  const babyLbl = name(world, 130, 330, '新对象', { size: 28, color: DIM });
+  /* 两种白都是白底，用 lgc.h 里的编号 0 / 1 区分（WHITE0BIT、WHITE1BIT，源码板此刻正亮着这两行）。
+     原来新白用淡紫底，和两分钟前三色标记里的「灰」几乎同色，新对象看着像被涂灰了 */
+  const NEWW = { fill: '#FFFFFF', stroke: NAVY, color: NAVY };
+  // g53：清扫期间程序还在不停地造新对象（表 a、b 退场后空出的位置上一个接一个冒出来的白圆盘）
+  const babies = [0, 1, 2, 3, 4].map((i) => disc(gw, { x: 1240 + i * 86, y: 470, d: 76 }));   // 两张表退场后空出的位置
+  const babyLbl = name(gw, 1240, 560, '新对象', { size: 28, color: DIM });
   const babyT = [t53 + 0.4, t53 + 1.1, t53 + 1.8, t54 + 0.2, t54 + 1.1];
   // g57：新对象一个接一个涂上新的当前白色
   const babyWhite = [t57 + 0.3, t57 + 1.7, t57 + 2.6, t57 + 3.5, t57 + 4.4];
   babies.forEach((d, i) => {
     d.style.border = '3px solid ' + NAVY;
     paint(d, [{ t: 0, ...OBJ }, { t: babyWhite[i], ...NEWW }]);
+    d.firstChild.style.font = '500 34px/1 "Mono","Sans SC"';
+    keyed(d.firstChild).at(babyWhite[i], { html: '1' });       // 涂上新的当前白色：白 1
     op(d, babyT[i], Infinity, 1, 0.4);
   });
   op(babyLbl, t53 + 0.3, t58, 1, 0.3);
-  const wOld = card(world, 1240, 230, 130, 130, { border: NAVY });
-  const wNew = card(world, 1420, 230, 130, 130, { border: NAVY });
-  const wOldT = name(world, 1240, 372, '旧白', { size: 28, color: DIM });
-  const wNewT = name(world, 1420, 372, '新白', { size: 28, color: DIM });
-  const curLbl = name(world, 1580, 262, '', { size: 28, color: NAVY });
+  const wOld = card(gw, 1240, 230, 130, 130, { border: NAVY });
+  const wNew = card(gw, 1420, 230, 130, 130, { border: NAVY });
+  const wOldT = name(gw, 1240, 372, '旧白', { size: 28, color: DIM });
+  const wNewT = name(gw, 1420, 372, '新白', { size: 28, color: DIM });
+  const curLbl = name(gw, 1580, 262, '', { size: 28, color: NAVY });
   op([wOld, wNew, wOldT, wNewT, curLbl], t55, t58, 1, 0.4);
   paint(wOld, [{ t: 0, ...OLDW }]); paint(wNew, [{ t: 0, ...NEWW }]);
-  keyed(curLbl).at(t55, { html: '当前白色：旧白' }).at(t56 + 0.4, { html: '当前白色：新白' });
+  [[wOld, '0'], [wNew, '1']].forEach(([c, n]) => {
+    css(c, { display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' });
+    const sp = h('span', '', c, n); sp.style.cssText = 'position:relative;font:500 56px/1 "Mono","Sans SC";color:' + NAVY;
+  });
+  keyed(curLbl).at(t55, { html: '当前白色：白 0' }).at(t56 + 0.4, { html: '当前白色：白 1' });
   sfx('blip', t56 + 0.4, { g: 0.35 });
   const rowsO = setSrc(t53, 'lgc.c', [
     [899, "    if (isdeadm(ow, marked)) {  /* is 'curr' dead? */"],
@@ -749,15 +866,15 @@ scene('gc', ({ root, s, c0 }) => {
   // 增量：每一轮都把活着的对象全部标记一遍（t60 讲分代时干净退场）
   const loop = svg('ellipse', { cx: 1010, cy: 396, rx: 162, ry: 218, fill: 'none', stroke: ORBIT, 'stroke-width': 3, 'stroke-dasharray': '9 8' }, ov);
   draw(loop, t58 + 0.2, 0.9); op([loop], t58 + 0.2, t60, 1, 0.1);
-  const roundLbl = name(world, 1240, 205, '', { size: 30, color: DIM });
+  const roundLbl = name(gw, 1240, 205, '', { size: 30, color: DIM });
   op(roundLbl, t58 + 0.2, t60, 1, 0.3);
   keyed(roundLbl).at(t58 + 0.2, { html: '第 1 轮' }).at(t58 + 1.6, { html: '第 2 轮' }).at(t59 + 0.3, { html: '第 3 轮' }).at(t59 + 1.7, { html: '第 4 轮' }).at(t59 + 3.1, { html: '第 5 轮' });
   // 每一轮都把活着的对象重新标记一遍：五个方格先清空，再一个一个涂黑；一轮一轮重来
   // 第 4、5 轮各往后挪一点：原来第 4 轮只有 1 秒，装不下「涂黑留 0.45 秒 + 清空后隔 0.45 秒再涂」
   const ROUND = [t58 + 0.2, t58 + 1.6, t59 + 0.3, t59 + 1.7, t59 + 3.1];
   const ROUND_END = [ROUND[1], ROUND[2], ROUND[3], ROUND[4], t60];
-  const roundSq = [0, 1, 2, 3, 4].map((i) => card(world, 1240 + i * 86, 250, 72, 72, { border: NAVY }));
-  const roundNote = name(world, 1240, 334, '活着的对象', { size: 28, color: DIM });
+  const roundSq = [0, 1, 2, 3, 4].map((i) => card(gw, 1240 + i * 86, 250, 72, 72, { border: NAVY }));
+  const roundNote = name(gw, 1240, 334, '活着的对象', { size: 28, color: DIM });
   op([...roundSq, roundNote], t58 + 0.2, t60, 1, 0.4);
   roundSq.forEach((sq, i) => {
     const fr = [{ t: 0, ...WHITE }];
@@ -772,15 +889,15 @@ scene('gc', ({ root, s, c0 }) => {
     });
     paint(sq, fr);
   });
-  const genG = gloss(world, { x: 120, y: 620, w: 380, term: '分代', text: '按对象的年龄分开回收：平时只查新近出生的对象' });
+  const genG = gloss(world, { x: 120, y: GLY, w: 420, term: '分代', text: '按对象的年龄分开回收：平时只查新近出生的对象' });
   op(genG, t62 + 0.15, t65 + 0.3, 1, 0.35);
   // 版本：5.2 实验特性 → 5.3 拿掉 → 5.4 请回
   const vers = ['5.2', '5.3', '5.4'].map((v, i) => {
-    const c = card(world, 1250 + i * 160, 230, 140, 90, { border: NAVY });
+    const c = card(gw, 1250 + i * 160, 230, 140, 90, { border: NAVY });
     name(c, 44, 26, v, { size: 30, mono: true });
     return c;
   });
-  const verLbl = name(world, 1250, 334, '深色 = 这一版有分代模式', { size: 28, color: DIM });
+  const verLbl = name(gw, 1250, 334, '深色 = 这一版有分代模式', { size: 28, color: DIM });
   op([...vers, verLbl], t63, t65, 1, 0.4);
   paint(vers[0], [{ t: 0, ...WHITE }, { t: t63 + 0.3, ...BLACK }]);
   paint(vers[1], [{ t: 0, ...WHITE }]);
@@ -824,9 +941,9 @@ scene('gc', ({ root, s, c0 }) => {
   css(ageMath, { background: '#E8E9FF', color: NAVY });
   const ageGtab = h('div', 'abs gc-age', gtab, '老'); px(ageGtab, 100, 52);
   css(ageGtab, { background: NAVY, color: PAGE });
-  const newObj = disc(world, { x: 1250, y: 214, d: 112 });
+  const newObj = disc(gw, { x: 1250, y: 214, d: 112 });
   newObj.style.border = '3px solid ' + NAVY;
-  const ageNew = name(world, 1276, 336, '新生', { size: 28, color: NAVY });
+  const ageNew = name(gw, 1276, 336, '新生', { size: 28, color: NAVY });
   op([newObj, ageNew], t66, Infinity, 1, 0.4);
   op(ageMath, t66 + 1.0, Infinity, 1, 0.3);
   op(ageGtab, t66 + 2.0, Infinity, 1, 0.3);
@@ -834,19 +951,22 @@ scene('gc', ({ root, s, c0 }) => {
   // 小回收：完整包住 newObj 与 ageNew；大回收：大回收徽标挂在 major 右上角（y=184），彻底远离底部源码板（y=668）
   const minor = svg('rect', { x: 1215, y: 195, width: 182, height: 192, fill: 'none', stroke: NAVY, 'stroke-width': 2.5, 'stroke-dasharray': '12 9' }, ov);
   const major = svg('rect', { x: 600, y: 175, width: 1190, height: 445, fill: 'none', stroke: NAVY, 'stroke-width': 2.5, 'stroke-dasharray': '12 9' }, ov);
-  const minorLbl = name(world, 1215, 396, '小回收', { size: 30, color: NAVY });
-  const majorLbl = name(world, 1656, 184, '大回收', { size: 28, color: NAVY });
+  const minorLbl = name(gw, 1215, 396, '小回收', { size: 30, color: NAVY });
+  const majorLbl = name(gw, 1656, 184, '大回收', { size: 28, color: NAVY });
   css(majorLbl, { background: '#E8E9FF', border: '2px solid ' + NAVY, padding: '2px 14px', boxSizing: 'border-box' });
   op([minor, minorLbl], t67, Infinity, 1, 0.4);
   op([major, majorLbl], t69, Infinity, 1, 0.4);
   draw(minor, t67, 0.7); draw(major, t69, 0.7);
   sfx('blip', t67, { g: 0.3 }); sfx('thud', t69, { g: 0.4 });
   // 老对象占的内存涨到一定程度（带清晰标签）
-  const oldLbl = name(world, 1420, 224, '老对象占用内存', { size: 28, color: DIM });
+  const oldLbl = name(gw, 1420, 224, '老对象占用内存', { size: 28, color: DIM });
   op(oldLbl, t68 + 0.1, Infinity, 1, 0.3);
   const oldCells = [];
-  for (let i = 0; i < 6; i++) oldCells.push(card(world, 1420 + i * 62, 266, 52, 52, { border: NAVY, bg: '#E8E9FF' }));
+  for (let i = 0; i < 6; i++) oldCells.push(card(gw, 1420 + i * 62, 266, 52, 52, { border: NAVY, bg: '#E8E9FF' }));
   oldCells.forEach((c, i) => op(c, t68 + 0.2 + i * 0.45, Infinity, 1, 0.3));
+  // g71「大回收也能分步完成」：大回收的虚线框每 0.5 秒往前挪一步，老对象跟着一步标记一个（涂黑），不再一口气做完
+  const OLDC = { fill: '#E8E9FF', stroke: NAVY, color: NAVY };
+  oldCells.forEach((c, i) => paint(c, [{ t: 0, ...OLDC }, { t: t71 + 0.5 * (i + 1), ...BLACK }]));
   // 官方命令行程序一启动就切到分代
   const rowsU = setSrc(t70 + 0.3, 'lua.c', [
     [753, 'lua_gc(L, LUA_GCRESTART);  /* start GC... */'],
@@ -855,8 +975,17 @@ scene('gc', ({ root, s, c0 }) => {
   foc(rowsT[0], t67, 1.6);
   foc(rowsT[1], t68, 1.6);
   foc(rowsT[2], t69, 1.6);
-  foc(rowsU[0], t70 + 0.5, 1.4);
-  foc(rowsU[1], t70 + 2.0, 1.3);
+  // g70：lua 一启动就切到分代模式。原来表 a、b 的位置上摆一块模式牌：先是 lua_newstate 给的增量，
+  // 念到「分代模式」时随第 754 行 lua_gc(L, LUA_GCGEN) 翻成分代（深蓝）
+  const tGen = T('g70', '分代') - 0.1;
+  const modeLbl = name(gw, 1240, 466, 'lua 启动时的回收模式', { size: 28, color: DIM });
+  const modeS = slab3d(gw, { x: 1240, y: 510, w: 300, h: 72, d: 12, theme: 'white', size: 32, text: '增量模式' });
+  op([modeLbl, modeS.el], t70 + 0.3, Infinity, 1, 0.35);
+  keyed(modeS.v).at(tGen, { html: '分代模式' });
+  F((t) => { const on = t >= tGen; if (modeS._on !== on) { modeS._on = on; modeS.setTheme(on ? 'navy' : 'white'); } });
+  sfx('pop', tGen, { g: 0.35 });
+  foc(rowsU[0], t70 + 0.5, tGen - t70 - 0.9);
+  foc(rowsU[1], tGen, 1.6);
   foc(rowsU[0], t71 + 0.3, 1.4);
   foc(rowsU[1], t71 + 1.8, 1.4);
   sfx('blip', t70, { g: 0.35 });
@@ -864,7 +993,7 @@ scene('gc', ({ root, s, c0 }) => {
   markBox(622, 484, 176, 110, t61, 1.6);
   /* 精准框住 vers[2]（5.4，x: 1570..1710, y: 230..320），不再框在空白间隙上 */
   ring(1570, 230, 140, 90, t64 + 0.4, 1.4);
-  foc(vers[1], t63 + 1.6, 1.4);
+  markBox(1410, 230, 140, 90, t63 + 1.6, 1.4);      // 指认 5.3 只描边：深蓝底会让它看着像「有分代模式」
   foc(rowsT[0], t66 + 0.6, 1.4);
   foc(minorLbl, t67 + 1.2, 1.4);
   foc(majorLbl, t69 + 1.0, 1.4);
@@ -882,5 +1011,5 @@ scene('gc', ({ root, s, c0 }) => {
   });
   sfx('drive', t71, { g: 0.3 });
   function t22() { return G(22); } function t23() { return G(23); } function t24() { return G(24); }
-  world.appendChild(ovF);              // 描边层放到最上面
+  gw.appendChild(ovF);              // 描边层放到最上面
 });

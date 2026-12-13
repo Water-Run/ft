@@ -226,21 +226,32 @@ scene('lex', ({ root, s, c0 }) => {
   };
   const BUF = [
     { t: T('x11') + 0.3, k: 'A' },
-    { t: T('x24') + 0.4, k: 'B' },
+    { t: T('x24') + 0.2, k: 'B' },
     { t: T('x28') + 0.2, k: 'C' },
     { t: T('x31') + 0.3, k: 'D' },
     { t: T('x46') + 0.3, k: 'E' },
   ];
+  // x12 念「l、o、c、a、l、空格、w」：每念一个字符，读入头就读进一格（时刻取自词边界），
+  // 念到空格和 w 时也读进去——原先停在第 5 格，后两个字符念了却没读。
+  // x15 切记号时读入头接着往后走：local 在它后面的空格读进来时就已经切出
+  const tL2 = T('x12', 'a') + 0.74;   // 第二个 l（T 只认第一次出现的词）
   const READ = [
-    ['A', T('x12') + 0.25, 1], ['A', T('x12') + 0.85, 2], ['A', T('x12') + 1.45, 3], ['A', T('x12') + 2.05, 4],
-    ['A', T('x12') + 2.65, 5],
-    ['A', T('x15') + 0.25, 5], ['A', T('x15') + 1.35, 11], ['A', T('x15') + 2.45, 13], ['A', T('x15') + 3.55, 15],
-    ['B', T('x26') + 0.2, 1], ['B', T('x26') + 1.46, 12], ['B', T('x26') + 2.54, 13],
+    ['A', T('x12', 'l') + 0.05, 1], ['A', T('x12', 'o') + 0.05, 2], ['A', T('x12', 'c') + 0.05, 3], ['A', T('x12', 'a') + 0.05, 4],
+    ['A', tL2 + 0.05, 5], ['A', T('x12', '空格') + 0.05, 6], ['A', T('x12', 'w') + 0.05, 7],
+    ['A', T('x15', '名字') - 0.1, 11], ['A', T('x15', '等号') - 0.1, 13], ['A', T('x15', '数字') - 0.1, 15],
+    // 先读 1；两个减号开始注释；[[ 之后整段长注释一格一格扫过去，不切出记号；再读 + 和 2
+    ['B', T('x24') + 0.6, 1], ['B', T('x24') + 1.3, 2], ['B', T('x24') + 1.9, 3],
+    ['B', T('x25') + 0.4, 4], ['B', T('x25') + 0.8, 5],
+    ['B', T('x25') + 1.3, 6], ['B', T('x25') + 1.65, 7], ['B', T('x25') + 2.0, 8],
+    ['B', T('x25') + 2.35, 9], ['B', T('x25') + 2.7, 10], ['B', T('x25') + 3.05, 11],
+    ['B', T('x26') + 0.9, 12], ['B', T('x26') + 1.9, 13],
     ['C', T('x29') + 0.2, 4], ['C', T('x29') + 1.5, 5], ['C', T('x29') + 2.4, 6], ['C', T('x29') + 3.4, 7], ['C', T('x29') + 4.3, 8],
     ['C', T('x30') + 0.2, 10], ['C', T('x30') + 0.8, 12], ['C', T('x30') + 1.4, 14],
     ['D', T('x31') + 1.4, 3], ['D', T('x32') + 0.9, 5], ['D', T('x32') + 1.4, 11],
+    // 读入头读到 global 后面就停：记号行此时只切出 local、global 两块，缓冲却已读完 16 格，两处对不上（原先 x47 就读到底）。
+    // 「=」和「5」等 x55 两块牌子切出来时才读进来
     ['E', T('x46') + 0.9, 5], ['E', T('x46') + 1.5, 12],
-    ['E', T('x47') - 0.6, 14], ['E', T('x47') + 0.55, 16],
+    ['E', T('x55') + 0.2, 14], ['E', T('x55') + 0.7, 16],
   ];
   const hdr = h('div', 'abs lx-hrow flex', world); px(hdr, BX, HY, N * CWD);
   const hdrLab = h('span', 'lx-hx', hdr, '读入缓冲');
@@ -301,7 +312,8 @@ scene('lex', ({ root, s, c0 }) => {
   };
   const clearToks = (t) => {
     chipEls.forEach((e, i) => {
-      keyed(e).at(t, { html: '' });
+      // 牌子淡出（0.25 秒）之后才清空牌面：否则先变成空框再消失
+      keyed(e).at(t + 0.27, { html: '' });
       if (chipLive[i]) { chipLive[i] = false; chipOut(e, t); clsState(e, t, 'done'); }
     });
     tokCount.push([t, 0]);
@@ -323,13 +335,20 @@ scene('lex', ({ root, s, c0 }) => {
       const op = ch ? '1' : '0';
       if (c.c.style.opacity !== op) c.c.style.opacity = op;
       // 刚刚读到的当前字符实心深蓝反白，之前已读的字符退为柔和淡紫，未读保持冷白
-      const isCur = live && n > 0 && i === n - 1;
-      const isPast = live && i < n - 1;
+      // 「空白直接跳过」：讲到时，第一行里的三个空格一起实心深蓝（它们不切出记号）
+      const gapWin = k === 'A' && t >= T('x23') + 0.15 && t < T('x24') + 0.1;
+      const isGap = gapWin && s[i] === ' ';
+      // 长注释读完之后，被跳过的 --[[ 注释 ]] 退成虚线框灰字：读过了，但没有留下记号
+      const isSkip = k === 'B' && i >= 1 && i <= 10 && t >= T('x25') + 3.35;
+      const isCur = (live && n > 0 && i === n - 1 && !isSkip && !gapWin) || isGap;
+      const isPast = live && i < (gapWin ? n : n - 1) && !isGap && !isSkip;
       const bg = isCur ? NAVY : isPast ? '#C8CCFF' : '#FFFFFF';
       if (c.c.style.background !== bg) c.c.style.background = bg;
       const bc = isCur ? NAVY : isPast ? '#7B80C0' : '#B8BCD0';
       if (c.c.style.borderColor !== bc) c.c.style.borderColor = bc;
-      const co = isCur ? '#FFFFFF' : (ch ? NAVY : '#A8A8A8');
+      const bs = isSkip ? 'dashed' : 'solid';
+      if (c.c.style.borderStyle !== bs) c.c.style.borderStyle = bs;
+      const co = isCur ? '#FFFFFF' : isSkip ? '#5A5A5A' : (ch ? NAVY : '#A8A8A8');
       if (c.c.style.color !== co) c.c.style.color = co;
     }
     // 读入头停在「下一个要读的字符」前面（两个记号各自按时刻定位，互不影响）
@@ -467,7 +486,7 @@ scene('lex', ({ root, s, c0 }) => {
   fin(sigCell, T('x6') + 2.2, 0.4);
   fin(undBox, T('x6') + 2.6, 0.35); fin(parBox, T('x6') + 2.7, 0.35);
   fin(brEq, T('x8') + 0.3, 0.3); fin(brNe, T('x10') + 0.5, 0.3);
-  fin(undLab, T('x8') + 0.4, 0.35); fin(parLab, T('x10') + 0.9, 0.35);
+  fin(undLab, T('x8') + 0.4, 0.35); fin(parLab, T('x10') + 0.5, 0.35);
   wireIn(wU, T('x6') + 2.8, 0.5); wireIn(wP, T('x6') + 2.9, 0.5);
   sfx('pop', T('x6') + 2.2, { g: 0.45 });
   // 两条去路：用 3D 斜二测体块切换主题（正在讲 = navy，讲过 = lav）
@@ -485,7 +504,8 @@ scene('lex', ({ root, s, c0 }) => {
   const escSpec = slab3d(world, { x: 1200, y: 492, w: 460, h: 96, d: 10, theme: 'lav', text: 'ESC (27) · 二进制签名', size: 32 });
   fin(escSpec.el, T('x7', '第'), 0.35);
   slabLight(escSpec, T('x7', '第') + 0.15, T('x7', '节') + 0.45);
-  fout(escSpec.el, T('x7', '节') + 0.55, 0.35);
+  // ESC 的注解留到「二进制块」说完：原先 1.2 秒就撤，读不完
+  fout(escSpec.el, T('x8') + 1.6, 0.35);
   pulse(sigCell, T('x8') + 2.2, 1.05);
   // 「是 0x1B」：这个字节的值写在 lua.h 的 LUA_SIGNATURE 里 —— 指针与高亮条移到那一行，
   // 说完「二进制块」再回到 ldo.c。
@@ -531,24 +551,24 @@ scene('lex', ({ root, s, c0 }) => {
   pulse(hdrLab, T('x11') + 2.0, 1.06);
 
   // x15：切出四个单位
-  const tA = T('x15');
-  putTok(0, tA + 0.25, '', 'local');
-  putTok(1, tA + 1.35, '', 'while');
-  putTok(2, tA + 2.45, '', '=');
-  putTok(3, tA + 3.55, '', '1');
+  // 念到哪一样就切出哪一块（原先每块都比旁白早 0.5–1 秒，切完「1」后画面静止近 3 秒才轮到下一句）
+  putTok(0, T('x15', 'local'), '', 'local');
+  putTok(1, T('x15', '名字') - 0.1, '', 'while');
+  putTok(2, T('x15', '等号') - 0.1, '', '=');
+  putTok(3, T('x15', '数字') - 0.1, '', '1');
 
   // ══ D：词法分析与记号（x16–x17）══
   const titled = (x, y, w, hh, title, term, text) => {
     const f = frame(world, { x, y, w, h: hh, cls: 'navy' });
     f.style.background = '#F6F7FC';
-    const hd = h('div', 'head', f, title);
-    hd.style.height = '44px'; hd.style.lineHeight = '44px'; hd.style.fontSize = '28px';
-    const g = gloss(f, { x: 20, y: 70, w: w - 40, term, text });
+    // 不再加标题栏：注解本身以加粗的术语开头，标题栏只是把同一个词再写一遍，还把注解挤到离它 12px
+    const g = gloss(f, { x: 20, y: 16, w: w - 40, term, text });
     g.style.background = '#FFFFFF';
     return { f, g };
   };
-  const gLex = titled(BX, 810, 830, 140, '词法分析', '词法分析', '把字符流切成记号的工作。');
-  const gTok = titled(980, 810, 800, 140, '记号', '记号', '词法单元');
+  // 注解框顶边 838：与记号牌底边（814）、托架底边（812）隔开 ≥24px，底边 950 压在内容下界上
+  const gLex = titled(BX, 846, 830, 80, '词法分析', '词法分析', '把字符流切成记号的工作。');
+  const gTok = titled(980, 846, 800, 80, '记号', '记号', '切出来的每一个有意义的单位。');
   fin(gLex.f, T('x16') + 0.2, 0.4);
   fin(gLex.g, T('x16') + 0.3, 0.4);
   fin(gTok.f, T('x17') + 0.2, 0.4);
@@ -559,14 +579,17 @@ scene('lex', ({ root, s, c0 }) => {
   draw(tokFrame, T('x16') + 0.4, 2.4);
   // x16：旁白说「把字符流切成这些单位」——这几个单位一个一个被点出来。
   // 整块换色才是画面上看得见的变化：只换字，静止检测看不出来。
-  [[0, 1.05, 'now'], [0, 1.80, 'done'], [1, 1.80, 'now'], [1, 2.55, 'done'], [2, 2.55, 'now'], [2, 3.30, 'done']]
+  // 同一时刻只有一块牌子是实心深蓝：最后一块（1）先退回，轮到它时再亮
+  [[3, 1.05, 'done'], [0, 1.05, 'now'], [0, 1.80, 'done'], [1, 1.80, 'now'], [1, 2.55, 'done'], [2, 2.55, 'now'], [2, 3.30, 'done'], [3, 3.30, 'now']]
     .forEach(([i, d, st]) => clsState(chipEls[i], T('x16') + d, st));
+  clsState(chipEls[3], T('x17') + 0.3, 'done');
   [['TK_LOCAL', 'local'], ['TK_WHILE', 'while'], ['TK_EQ', '='], ['TK_INT', '1']].forEach(([k, v], i) => {
     keyed(chipEls[i]).at(T('x17') + 0.5 + i * 0.12, { html: '<span class="t">' + k + '</span><br><span class="v">' + v + '</span>' });
   });
-  fout(gLex.f, T('x18') - 0.2, 0.3); fout(gLex.g, T('x18') - 0.2, 0.3);
-  fout(gTok.f, T('x18') - 0.2, 0.3); fout(gTok.g, T('x18') - 0.2, 0.3);
-  tf(tokFrame, T('x18') - 0.25, { opacity: 1 }, { opacity: 0, duration: 0.3 });
+  // 两条注解留到下一段的「种类 / 内容」两格出现之前（x19），让「记号」的定义读得完
+  fout(gLex.f, T('x18') + 2.6, 0.3); fout(gLex.g, T('x18') + 2.6, 0.3);
+  fout(gTok.f, T('x18') + 2.6, 0.3); fout(gTok.g, T('x18') + 2.6, 0.3);
+  tf(tokFrame, T('x18') + 2.55, { opacity: 1 }, { opacity: 0, duration: 0.3 });
 
   // ══ E：一个记号的两部分（x18–x21）══
   hudFile(T('x18'), 'llex.h');
@@ -585,12 +608,19 @@ scene('lex', ({ root, s, c0 }) => {
   ], 960, AY, 840);
   showCode(exToken, T('x18') + 0.2, 1);
   showCode(exSem, T('x18') + 1.9, 0);
+  // x18「两部分」先把两行各点一下；x19 逐句再走一遍：说到「种类」回到 int token，
+  // 说到「附带的内容」落到右边内容的那个联合体 SemInfo（下面的「内容」格同时出现）
+  // 内容格在「和它附带的内容」一开口就出：到 x20 换成 ts 之前，「i = 1」要稳定 2 秒以上才读得完（readable F04）
+  const tK19 = T('x19', '种类') - 0.3, tV19 = T('x19', '和') - 0.1;
+  const tCarry20 = T('x20', '带着') - 0.1, tTo20 = T('x20', '指向'), tObj20 = T('x20', '字符串对象') - 0.05, tPtr20 = T('x20', '的指针');
   focus(exToken, 1, T('x18') + 0.9, T('x18') + 2.85);
-  focus(exToken, 2, T('x18') + 2.85, T('x19') + 1.1);
-  focus(exSem, 0, T('x19') + 1.1, T('x20') + 0.2);
-  focus(exSem, 1, T('x20') + 0.2, T('x20') + 0.9);
-  focus(exSem, 3, T('x20') + 0.9, T('x21') + 0.2);
-  focus(exSem, 1, T('x21') + 0.2, T('x22') - 0.3);
+  focus(exToken, 2, T('x18') + 2.85, tK19);
+  focus(exToken, 1, tK19, tV19);
+  focus(exSem, 0, tV19, tCarry20);
+  // x20 讲名字和字符串（ts），x21 讲数字（i）：源码行跟着下面的内容格走——说到「带着」ts 亮时，源码也落到 TString *ts
+  // （句首只换种类格，不和源码高亮、牌子退色挤在同一刻）
+  focus(exSem, 3, tCarry20, T('x21') + 0.1);
+  focus(exSem, 2, T('x21') + 0.1, T('x22') - 0.3);
   hideCode(exZgetc, T('x18') - 0.25);
   hideCode(exZio, T('x18') - 0.25);
 
@@ -598,28 +628,45 @@ scene('lex', ({ root, s, c0 }) => {
   const lVal = txt(world, BX + 330, CY, '内容', 'lx-note');
   const cKind = cell(world, { x: BX, y: ITY, w: 300, h: 84, text: 'TK_INT' });
   const cVal = cell(world, { x: BX + 330, y: ITY, w: 300, h: 84, text: 'i = 1' });
-  fin(lKind, T('x19') + 0.2, 0.3); fin(cKind, T('x19') + 0.35, 0.3);
-  fin(lVal, T('x19') + 0.5, 0.3); fin(cVal, T('x19') + 0.65, 0.3);
-  lit(cKind, T('x19') + 0.35, T('x21') + 0.2);
-  lit(cVal, T('x19') + 0.65, T('x21') + 0.2);
-  sfx('pop', T('x19') + 0.35, { g: 0.28, p: 0.32 });
-  sfx('pop', T('x19') + 0.65, { g: 0.22, p: 0.38 });
+  // x19：说到「种类」出种类格，说到「附带的内容」再出内容格（原先两格在句首 0.5 秒内一起出，之后画面停 2.5 秒）
+  fin(lKind, tK19 - 0.1, 0.3); fin(cKind, tK19 + 0.05, 0.3);
+  fin(lVal, tV19 - 0.1, 0.3); fin(cVal, tV19 + 0.05, 0.3);
+  // x20 一步一步跟着旁白走：「名字和字符串」种类格换成 TK_NAME；「带着」内容格 ts 亮；
+  // 「指向」箭头从 ts 画出去；「字符串对象」对象亮；「指针」回到 ts。不在原地停 3 秒（原先 578.5 起静止 3.4 秒）
+  lit(cKind, tK19 + 0.05, tV19);
+  lit(cKind, T('x20') + 0.15, tCarry20);
+  lit(cVal, tV19 + 0.05, T('x20') + 0.15);
+  lit(cVal, tCarry20, tObj20);
+  lit(cVal, tPtr20, T('x21') + 0.2);
+  sfx('pop', tK19 + 0.05, { g: 0.28, p: 0.32 });
+  sfx('pop', tV19 + 0.05, { g: 0.22, p: 0.38 });
   // 圆盘右移到 x=816，指针箭头从 cVal 右沿(750) 干净指向圆盘左沿(814)，绝不穿框
   const strDisc = disc(world, { x: 816, y: 828, d: 120, text: '字符串', cls: 'hollow' });
   strDisc.style.fontSize = '30px';
   const wPtr = wire(ov, [750, ITY + 42], [814, 888], { color: 'navy', w: 2.5 });
-  fin(strDisc, T('x20') + 0.35, 0.3);
-  wireIn(wPtr, T('x20') + 0.5, 0.4);
-  keyed(cKind.querySelector('.v')).at(T('x20') + 2.8, { html: 'TK_NAME' });
-  keyed(cVal.querySelector('.v')).at(T('x20') + 2.8, { html: 'TString *' });
-  keyed(cKind.querySelector('.v')).at(T('x21') + 0.2, { html: 'TK_FLT' });
-  keyed(cVal.querySelector('.v')).at(T('x21') + 0.2, { html: 'r = 100.0' });
-  lit(strDisc, T('x20') + 2.8, T('x21') + 2.5);
-  lit(cKind, T('x21') + 0.2, T('x22') - 0.2);
-  lit(cVal, T('x21') + 0.2, T('x22') - 0.2);
-  [lKind, lVal, strDisc].forEach((e) => fout(e, T('x22') - 0.2, 0.35));
+  // 名字和字符串：两格换成 TK_NAME 与指针 ts，指针箭头连到字符串对象；
+  // 讲到数字时两格换回 TK_INT 与它的数值，字符串对象和箭头一起退场（数字不带指针）
+  keyed(cKind.querySelector('.v')).at(T('x20') + 0.15, { html: 'TK_NAME' });
+  keyed(cVal.querySelector('.v')).at(T('x20') + 0.15, { html: 'TString *ts' });
+  pulse(cKind, T('x20') + 0.15, 1.04);
+  wireIn(wPtr, tTo20, 0.4);
+  fin(strDisc, tTo20 + 0.25, 0.3);
+  lit(strDisc, tObj20, tPtr20);
+  sfx('pop', tObj20, { g: 0.24, p: 0.3 });
+  fout(strDisc, T('x21') - 0.05, 0.3);
+  tf(wPtr, T('x21') - 0.05, { opacity: 1 }, { opacity: 0, duration: 0.3 });
+  keyed(cKind.querySelector('.v')).at(T('x21') + 0.1, { html: 'TK_INT' });
+  keyed(cVal.querySelector('.v')).at(T('x21') + 0.1, { html: 'i = 1' });
+  pulse(cVal, T('x21') + 0.1, 1.04);
+  lit(cKind, T('x21') + 0.2, T('x22') - 0.3);
+  lit(cVal, T('x21') + 0.2, T('x22') - 0.3);
+  // 下面两格讲的是哪一个记号：TK_INT 1 那块牌子同时亮起（讲名字时它退回去）
+  clsState(chipEls[3], tK19 + 0.05, 'now');
+  clsState(chipEls[3], T('x20') + 0.15, 'done');
+  clsState(chipEls[3], T('x21') + 0.1, 'now');
+  clsState(chipEls[3], T('x22') - 0.3, 'done');
+  [lKind, lVal].forEach((e) => fout(e, T('x22') - 0.2, 0.35));
   [cKind, cVal].forEach((e) => fout(e, T('x22') - 0.2, 0.35, 1));
-  tf(wPtr, T('x22') - 0.3, { opacity: 1 }, { opacity: 0, duration: 0.3 });
 
   // ══ F：一个大的 switch（x22–x27）══
   hudFile(T('x22'), 'llex.c');
@@ -633,7 +680,7 @@ scene('lex', ({ root, s, c0 }) => {
   showCode(exSwitch, T('x22') + 0.2, 0);
   focus(exSwitch, 0, T('x22') + 0.35, T('x22') + 1.45);
   focus(exSwitch, 2, T('x22') + 1.45, T('x22') + 2.35);
-  focus(exSwitch, 3, T('x22') + 2.35, T('x23') - 0.3);
+  focus(exSwitch, 3, T('x22') + 2.35, T('x23') - 0.6);
   hideCode(exToken, T('x22') - 0.25);
   hideCode(exSem, T('x22') - 0.25);
   const exSkip = mkCode([
@@ -643,10 +690,10 @@ scene('lex', ({ root, s, c0 }) => {
     [474, '      }'],
     [475, "      case ' ': case '\\f': case '\\t': case '\\v': {  /* spaces */"],
   ], 120, AY, 1680);
-  showCode(exSkip, T('x23') + 0.1, 0);
-  hideCode(exSwitch, T('x23') - 0.3);
+  showCode(exSkip, T('x23') - 0.2, 0);
+  hideCode(exSwitch, T('x23') - 0.6);
   focus(exSkip, 0, T('x23') + 0.3, T('x23') + 0.75);
-  focus(exSkip, 4, T('x23') + 0.9, T('x24') - 0.1);
+  focus(exSkip, 4, T('x23') + 0.9, T('x24') - 0.15);
   const exComment = mkCode([
     [479, "      case '-': {  /* '-' or '--' (comment) */"],
     [480, '        next(ls);'],
@@ -655,10 +702,10 @@ scene('lex', ({ root, s, c0 }) => {
     [483, '        next(ls);'],
     [484, "        if (ls->current == '[') {  /* long comment? */"],
   ], 120, AY, 1680);
-  showCode(exComment, T('x24') + 0.1, 0);
-  hideCode(exSkip, T('x24') - 0.3);
+  showCode(exComment, T('x24') + 0.25, 0);
+  hideCode(exSkip, T('x24') - 0.15);
   focus(exComment, 0, T('x24') + 0.4, T('x24') + 0.85);
-  focus(exComment, 3, T('x24') + 0.85, T('x25') - 0.1);
+  focus(exComment, 3, T('x24') + 0.85, T('x25') - 0.15);
   const exLong = mkCode([
     [485, '          size_t sep = skip_sep(ls);'],
     [486, "          luaZ_resetbuffer(ls->buff);  /* 'skip_sep' may dirty the buffer */"],
@@ -666,8 +713,8 @@ scene('lex', ({ root, s, c0 }) => {
     [488, '            read_long_string(ls, NULL, sep);  /* skip long comment */'],
     [489, "            luaZ_resetbuffer(ls->buff);  /* previous call may dirty the buff. */"],
   ], 120, AY, 1680);
-  showCode(exLong, T('x25') + 0.1, 0);
-  hideCode(exComment, T('x25') - 0.3);
+  showCode(exLong, T('x25') + 0.25, 0);
+  hideCode(exComment, T('x25') - 0.15);
   focus(exLong, 0, T('x25') + 0.3, T('x25') + 1.5);
   focus(exLong, 2, T('x25') + 1.5, T('x25') + 2.6);
   focus(exLong, 3, T('x25') + 2.6, T('x26') + 0.8);
@@ -676,11 +723,19 @@ scene('lex', ({ root, s, c0 }) => {
   pulse(exLong.rows[3], T('x25') + 1.8, 1.03);
 
   // x26–x27：那一行切完只剩三个记号
+  // 读完 1、碰到减号时切出 TK_INT 1；注释整段跳过，不留记号；之后才切出 + 和 2
   const tB = T('x26');
-  clearToks(T('x24') + 0.4);
-  putTok(0, tB + 0.2, 'TK_INT', '1');
-  putTok(1, tB + 1.46, '', '+');
-  putTok(2, tB + 2.54, 'TK_INT', '2');
+  clearToks(T('x24') + 0.2);
+  putTok(0, T('x24') + 1.0, 'TK_INT', '1');
+  putTok(1, tB + 0.95, '', '+');
+  putTok(2, tB + 1.95, 'TK_INT', '2');
+  // 「1、加号、2」：三块牌子按念到的顺序轮流亮
+  const w27 = [T('x27', '1'), T('x27', '加号'), T('x27', '2')];
+  clsState(chipEls[2], w27[0], 'done');
+  w27.forEach((w, i) => {
+    clsState(chipEls[i], w, 'now');
+    if (i > 0) clsState(chipEls[i - 1], w, 'done');
+  });
 
   // ══ G：引号、数字与字母（x28–x30）══
   const exNumA = mkCode([
@@ -763,7 +818,7 @@ scene('lex', ({ root, s, c0 }) => {
   const namWord = cell(world, { x: BX + 900, y: ITY, w: 240, h: 84, text: 'x' });
   fin(resLab, T('x32') + 0.2, 0.3);
   resWords.forEach((e, i) => fin(e, T('x32') + 0.35 + i * 0.14, 0.3));
-  fin(namLab, T('x33') + 0.15, 0.3); fin(namWord, T('x33') + 0.3, 0.3);
+  fin(namLab, T('x33') - 0.1, 0.3); fin(namWord, T('x33') + 0.05, 0.3);
   clearToks(T('x31') + 0.3);
   putTok(0, T('x32') + 0.9, 'TK_LOCAL', 'local');
   putTok(1, T('x32') + 1.4, 'TK_WHILE', 'while');
@@ -797,13 +852,7 @@ scene('lex', ({ root, s, c0 }) => {
   fout(qAns, T('x36') - 0.2, 0.3, DIMA);
 
   // ══ I：extra 字节与 23 个保留字（x36–x43）══
-  const exNumRes = mkCode([
-    [45, '/* number of reserved words */'],
-    [46, '#define NUM_RESERVED   (cast_int(TK_WHILE-FIRST_RESERVED + 1))'],
-  ], 120, AY, 1480);
-  showCode(exNumRes, T('x37') + 0.2, 1);
-  focus(exNumRes, 1, T('x37') + 0.7, T('x37') + 1.7);
-  hideCode(exNumRes, T('x37') + 1.7);
+  // 只留一段源码：for 循环的上界 NUM_RESERVED 就是保留字的个数（原先先闪 1.5 秒 llex.h 的宏，读不完就换走了）
   const exInit = mkCode([
     [79, '  for (i=0; i<NUM_RESERVED; i++) {'],
     [80, '    TString *ts = luaS_new(L, luaX_tokens[i]);'],
@@ -811,10 +860,12 @@ scene('lex', ({ root, s, c0 }) => {
     [82, '    ts->extra = cast_byte(i+1);  /* reserved word */'],
     [83, '  }'],
   ], 120, AY, 1680);
-  showCode(exInit, T('x37') + 1.9, 1);
-  focus(exInit, 1, T('x37') + 2.6, T('x38') + 0.3);
-  focus(exInit, 3, T('x38') + 0.4, T('x39') - 0.2);
-  hideCode(exInit, T('x39') - 0.2);
+  showCode(exInit, T('x37') + 0.2, 0);
+  focus(exInit, 0, T('x37') + 0.5, T('x37') + 2.0);
+  focus(exInit, 1, T('x37') + 2.0, T('x38') + 0.3);
+  focus(exInit, 3, T('x38') + 0.4, T('x39') + 2.0);
+  // 普通名字的 extra 是 0：源码留在原处，等下一段换上 llex.c 再退（不留一段没有源码的空档）
+  hideCode(exInit, T('x40') - 0.3);
   hideCode(exName, T('x37') - 0.2);
 
   const objLab = txt(world, BX, CY, '一个字符串对象', 'lx-note');
@@ -865,7 +916,7 @@ scene('lex', ({ root, s, c0 }) => {
   fin(mkBack, T('x42') + 0.2, 0.3);
   wireIn(wMk2, T('x42') + 0.35, 0.4);
   lit(mkBack, T('x42') + 0.2, T('x43') + 1.2);
-  showCode(exName2, T('x40') + 0.1, 2);
+  showCode(exName2, T('x40') + 0.15, 2);
   focus(exName2, 2, T('x40') + 0.5, T('x41') + 0.3);
   focus(exName2, 4, T('x41') + 0.3, T('x42') + 1.0);
   focus(exName2, 5, T('x42') + 1.0, T('x43') + 1.0);
@@ -913,8 +964,11 @@ scene('lex', ({ root, s, c0 }) => {
   const manRes = cell(world, { x: BX, y: ITY, w: 320, h: 84, text: 'global 保留字' });
   const manNote = cell(world, { x: BX + 390, y: ITY, w: 420, h: 84, text: 'Lua 5.5 声明关键字' });
   const wMan = wire(ov, [BX + 320, ITY + 42], [BX + 390, ITY + 42], { color: 'navy', w: 2.5 });
-  fin(manLab, T('x47') - 1.2, 0.3); fin(manRes, T('x47') - 0.85, 0.3);
-  fin(manNote, T('x47') - 0.55, 0.3); wireIn(wMan, T('x47') - 0.65, 0.35);
+  // x46 念到「声明全局变量」先出右边「Lua 5.5 声明关键字」并点亮；x47「手册也把它列为保留字」再出左边的手册格。
+  // （原先两格都在 x46 末尾、手册还没提到时一起出，之后 676–679 秒画面静止 3 秒）
+  const tDecl = T('x46', '声明') - 0.15;
+  fin(manNote, tDecl, 0.3); lit(manNote, tDecl + 0.05, T('x47') + 0.3); sfx('pop', tDecl + 0.05, { g: 0.28, p: 0.3 });
+  fin(manLab, T('x47'), 0.3); fin(manRes, T('x47') + 0.15, 0.3); wireIn(wMan, T('x47') + 0.3, 0.35);
   lit(manRes, T('x47') + 0.75, T('x48') + 0.25);
   fout(manLab, T('x48') - 0.15, 0.3, 1);
   fout(manRes, T('x48') + 0.25, 0.3, 1);
@@ -942,9 +996,11 @@ scene('lex', ({ root, s, c0 }) => {
   lit(gBox, T('x49') + 0.6, T('x50') + 0.3);
   sfx('pop', T('x49') + 0.6, { g: 0.28, p: 0.36 });
   sfx('tick', T('x53') + 0.3, { g: 0.24, p: -0.28 });
-  fin(globBox, T('x50') + 0.3, 0.3); wireIn(wCompat2, T('x50') + 0.15, 0.35);
+  fin(globBox, T('x50') - 0.2, 0.3); wireIn(wCompat2, T('x50') - 0.35, 0.35);
   lit(globBox, T('x50') + 0.3, T('x51') - 0.3);
-  [compBox, gBox, globBox, wCompat1, wCompat2].forEach((e) => fout(e, T('x51') - 0.35, 0.3, 1));
+  [compBox, gBox, wCompat1, wCompat2].forEach((e) => fout(e, T('x51') - 0.35, 0.3, 1));
+  // TK_NAME 那一格在右边，不挡下一组的头两格：多留一会儿，读得完
+  fout(globBox, T('x51') + 0.6, 0.3, 1);
   const condA = cell(world, { x: BX, y: ITY, w: 280, h: 84, text: '语句开头' });
   const condPlus = txt(world, BX + 296, ITY + 20, '+', 'lx-mid');
   const condB = cell(world, { x: BX + 340, y: ITY, w: 340, h: 84, text: '后面是名字或 *' });

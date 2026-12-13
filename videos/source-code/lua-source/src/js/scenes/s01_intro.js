@@ -161,7 +161,7 @@ scene('intro', ({ root, s, c0 }) => {
   // 年份卡与版本卡：白底深蓝字；正在讲时整块填成实心深蓝、字反白。
   const cardY = plate(860, 230, 640, 170, { html: '1993', font: '500 150px "Mono", "Sans SC"', pad: '0 30px' });
   const cardV = plate(860, 445, 560, 92, { html: 'Lua 1.0', font: '500 46px "Mono", "Sans SC"' });
-  const tY1 = T('i1'), tY2 = T('i1') + 1.6, tV = T('i1') + 4.1, tY3 = T('i2') + 0.9, tY4 = T('i2') + 2.4;
+  const tY1 = T('i1'), tY2 = T('i1') + 1.6, tV = T('i1') + 4.1, tY3 = T('i2') + 0.3, tY4 = T('i2') + 1.5;
   fadeIn(cardY.e, tY1, { d: 0.4 }); sfx('blip', tY1, { g: 0.5 });
   keyed(cardY.tx).at(tY3, { html: '<span style="font-size:96px">1993-07-28</span>' });
   keyed(cardV.tx).at(tY4, { html: 'Lua 1.0 · 未公开发布' });
@@ -169,8 +169,9 @@ scene('intro', ({ root, s, c0 }) => {
   light(cardY, [[tY1, tY2], [tY3, tY4]]);
   light(cardV, [[tY4, tY4 + 1.2]]);
   fadeIn(cardV.e, tV, { d: 0.4 }); sfx('pop', tV, { g: 0.45 });
-  fadeOut(cardY.e, tY4 + 1.25, { d: 0.4 });
-  fadeOut(cardV.e, tY4 + 1.25, { d: 0.4 });
+  // 版本卡留到 i3 开头之后再退（「未公开发布」原来只稳定 1.6 秒）；「Lua」板 T('i3') + 0.85 才进场，不叠
+  fadeOut(cardY.e, T('i3') + 0.4, { d: 0.4 });
+  fadeOut(cardV.e, T('i3') + 0.4, { d: 0.4 });
 
   // 「Lua」这个词：名字本身做成一块板
   const cardH = plate(860, 230, 470, 200, { html: 'Lua', font: '400 160px "Inter", "Sans SC"', pad: '0 34px' });
@@ -182,8 +183,9 @@ scene('intro', ({ root, s, c0 }) => {
   // 先亮「Lua」这个词，等旁白说到意思时再换到下面那块
   light(cardH, [[tH, tL2]]);
   light(cardL, [[tL2, tL3 + 0.1]]);
-  fadeOut(cardH.e, tL3 + 0.15, { d: 0.4 });
-  fadeOut(cardL.e, tL3 + 0.15, { d: 0.4 });
+  // 两块板留到 i4 说完（原来 i4 还剩一秒就退，右半屏空着等 i5，「葡语「月亮」」也不够读）
+  fadeOut(cardH.e, Tend('i4') + 0.05, { d: 0.4 });
+  fadeOut(cardL.e, Tend('i4') + 0.05, { d: 0.4 });
 
   // 标志：讲到「Tecgraf 组」时它才擦出来；聚光跟着旁白走——讲月亮时只亮月亮，讲轨道时整枚标志亮起来
   const tLogo = T('i1', 'Tec graf') - 0.4;
@@ -233,20 +235,27 @@ scene('intro', ({ root, s, c0 }) => {
     { t: '%%Title: Lua logo' },
     { t: '%%Creator: lua@tecgraf.puc-rio.br' },
   ]);
-  const secs = psBlock([
+  // planet / moon 段与 orbit 段分成上下两块，接缝处不画边：orbit 段要到 i9 才进场，
+  // 原来三段同在一块里，框先按九行的高度整块出现，下半截空着等了三秒多（F25）
+  const secsA = psBlock([
     { t: '%-------------------------------------------------------------------- planet --', wrap: true, html: '%-------------------------------------------------------------------- ' + KW('planet') + ' --' },
     { t: 'PLANETCOLOR' },
     { t: '0 0 1 D' },
     { t: '%---------------------------------------------------------------------- moon --', wrap: true, html: '%---------------------------------------------------------------------- ' + KW('moon') + ' --' },
     { t: 'MOONCOLOR' },
     { t: '1 1 r D' },
+  ]);
+  const secsB = psBlock([
     { t: '%--------------------------------------------------------------------- orbit --', wrap: true, html: '%--------------------------------------------------------------------- ' + KW('orbit') + ' --' },
     { t: 'ORBITCOLOR' },
     { t: '0.03 setlinewidth' },
   ]);
+  css(secsA.el, { paddingBottom: '0px', borderBottom: 'none' });
+  css(secsB.el, { paddingTop: '0px', borderTop: 'none', top: (230 + secsA.el.offsetHeight) + 'px' });
+  const secs = { el: [secsA.el, secsB.el], rows: [...secsA.rows, ...secsB.rows] };
   const showBlock = (b, t, gap) => { show(b.el, t, { y: 0, d: 0.3 }); show(b.rows, t + 0.2, { y: 0, d: 0.3, stagger: gap }); };
   const hideBlock = (b, t) => { b.rows.forEach((r) => fadeOut(r, t, { d: 0.3 })); fadeOut(b.el, t, { d: 0.3 }); };
-  showBlock(head0, T('i7'), 0.5); sfx('whoosh', T('i7'), { g: 0.45 });
+  showBlock(head0, T('i7'), 0.3); sfx('whoosh', T('i7'), { g: 0.45 });
 
   // 标志的三个零件，各自一个名字
   const tPlanet = T('i8', 'planet'), tMoon = T('i8', 'moon'), tOrbit = T('i9', 'orbit'), tDash = T('i9', '虚线');
@@ -261,9 +270,11 @@ scene('intro', ({ root, s, c0 }) => {
   bandStep(head0.rows[0], T('i7'), T('i7') + 0.85);
   bandStep(head0.rows[1], T('i7') + 0.9, T('i7') + 1.8);
   // 头部先退干净，零件代码再进场：planet/moon 先出，orbit 留到 i9 讲虚线时再进场
-  hideBlock(head0, tPlanet - 1.25);
-  show(secs.el, tPlanet - 0.95, { y: 0, d: 0.3 }); sfx('whoosh', tPlanet - 0.95, { g: 0.4 });
-  show(secs.rows.slice(0, 6), tPlanet - 0.75, { y: 0, d: 0.28, stagger: 0.14 });
+  hideBlock(head0, tPlanet - 1.0);
+  // 框与第一行同时进场，不留一瞬只有左边竖线的空框
+  show(secsA.el, tPlanet - 0.65, { y: 0, d: 0.3 }); sfx('whoosh', tPlanet - 0.65, { g: 0.4 });
+  show(secs.rows.slice(0, 6), tPlanet - 0.65, { y: 0, d: 0.28, stagger: 0.12 });
+  show(secsB.el, tDash - 0.35, { y: 0, d: 0.3 });
   show(secs.rows.slice(6), tDash - 0.35, { y: 0, d: 0.28, stagger: 0.14 });
   bandStep(secs.rows[0], tPlanet, tMoon);
   bandStep(secs.rows[3], tMoon, tDash);
@@ -284,6 +295,11 @@ scene('intro', ({ root, s, c0 }) => {
   const capA = h('div', 'head', hostA, '命令行程序 lua');
   wipe(hostA, T('i10'), { dir: 'l', d: 0.7 }); sfx('whoosh', T('i10'), { g: 0.45 });
   const tm = term(world, { x: 988, y: 734, w: 764, size: 36 });
+  // i10–i11 只讲命令行程序：终端先放在画面中央，i12 讲 lua.c 之前再让到右下角，给库与宿主的关系图腾地方
+  // （原来一开始就停在右下角，上方与中间大片空白十秒）
+  const tSlide = T('i12') - 0.3;
+  fromTo([hostA, tm.el], tSlide, { x: -410, y: -265 }, { x: 0, y: 0, duration: 0.8, ease: 'power3.inOut' });
+  sfx('whoosh', tSlide, { g: 0.35 });
   // 命令行程序一露面就把命令敲上去
   const tType = T('i10') + 0.3;
   const cmdRow = tm.cmd('lua counter.lua', tType, { cps: 22, cursorUntil: T('i11', '脚本的名字') + 0.4 });
@@ -347,11 +363,20 @@ scene('intro', ({ root, s, c0 }) => {
   const arrowHostLink = lead([1230, 663], [1230, 589], tLink, { color: 'ink', w: 3, d: 0.6 });
   const arrowBack = lead([1440, 587], [1440, 661], T('i17', '取回去'), { color: 'ink', w: 3, d: 0.6 });
   keyed(chipBack.tx).at(T('i21', '宿主') + 0.1, { html: '回到宿主' });
+  // 「主程序」牌：原先 i20 句首亮起、142.7 就退场，旁白念到「没有自己的『主程序』」（142.7–143.8）时它已经不在了。
+  // 现在句首亮起，念到「没有」时退回白底、虚线框、一道横线划掉；下一句「它总在某个宿主里运行」开口时才退场
+  const tNoMain = T('i20', '没有');
   fadeIn(chipMain.e, T('i20') + 0.1, { d: 0.35 }); sfx('pop', T('i20') + 0.1, { g: 0.45 });
   wireIn(linkMain, T('i20') + 0.1, 0.4);
-  light(chipMain, [[T('i20') + 0.1, T('i20') + 1.7]]);
-  fadeOut(chipMain.e, T('i20') + 2.2, { d: 0.4 });
-  to(linkMain, T('i20') + 2.2, { opacity: 0, duration: 0.4 });
+  light(chipMain, [[T('i20') + 0.1, tNoMain - 0.05]]);
+  const strike = h('div', 'abs', chipMain.e);
+  px(strike, 22, 36, 156, 4);
+  css(strike, { background: INK, transformOrigin: '0 50%' });
+  fromTo(strike, tNoMain, { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: 'power2.out' });
+  sfx('tick', tNoMain, { g: 0.35 });
+  F((t) => { const bs = t >= tNoMain ? 'dashed' : 'solid'; if (chipMain.e.style.borderStyle !== bs) chipMain.e.style.borderStyle = bs; });
+  fadeOut(chipMain.e, T('i21') + 0.1, { d: 0.4 });
+  to(linkMain, T('i21') + 0.1, { opacity: 0, duration: 0.4 });
   light(chipLoad, [[tLoad - 0.2, tLoad + 1.1], [T('i16') + 1.2, T('i17') - 0.1]]);
   light(chipLink, [[tLink + 0.15, tLink + 1.1], [T('i16') + 2.6, T('i17') - 0.1]]);
   light(chipBack, [[T('i17', '取回去') + 0.15, T('i18') - 0.2], [T('i21', '宿主') + 0.1, T('i21', '宿主') + 1.0]]);

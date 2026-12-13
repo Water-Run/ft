@@ -17,7 +17,8 @@ scene('recap', ({ root, s, c0 }) => {
   for (const t of [T('w6') + 0.5, T('w9', 'local'), T('w16', '上值'), T('w19', 'env'),
     T('w24', 'call'), T('w30', 'up val'), T('w32', 'set metatable'), T('w36', 'index'),
     T('w39', 'get tab up'), T('w41', 'set tab up')]) sfx('tick', t, { g: 0.26, p: 0.36 });
-  for (const t of [T('w25') + 0.2, T('w27') + 0.3]) sfx('pop', t, { g: 0.3, p: 0.38 });
+  // 弹出声落在对象真正出现的那一刻：state 表（w25 + 0.7）、计数函数圆盘（w27 + 0.9）
+  for (const t of [T('w25') + 0.7, T('w27') + 0.9]) sfx('pop', t, { g: 0.3, p: 0.38 });
 
   /* ── 小工具 ── */
   const mono = (parent, x, y, html, o = {}) => {
@@ -100,16 +101,21 @@ scene('recap', ({ root, s, c0 }) => {
 
   // 读入、执行计数器、运行协程各自占一个连续的行段。
   // 右边逐个展开的原型树和调用帧负责演示跳转，左窗不再追每个函数往回滚。
+  // w12「各只有一份」：value、label、counter 依次亮起，左窗同时亮出这个串出现的各行
+  const W12S = [T('w12'), T('w12') + 1.15, T('w12') + 2.3];
   const wrap = counterSource(world, {
     x: 120, y: 175, pitch: 39, count: 15,
     moves: [[T('w11') - 0.56, 1.18, 2], [T('w45') - 0.48, 2.1, 28]],
     focus: [
       [T('w1'), [2, 3, 4, 5]], [T('w3'), []], [T('w7'), [1, 2]],
-      [T('w9'), [2, 4, 6]], [T('w11'), [3, 13]], [T('w13'), [2, 4, 12]],
+      [T('w9'), [2, 4, 6]], [T('w11'), [3, 13]],
+      [W12S[0], [3, 5, 6]], [W12S[1], [13, 16]], [W12S[2], [13]], [T('w13'), [2, 4, 12]],
       [T('w16'), [3, 4, 5]], [T('w17'), []], [T('w21'), [10]],
       [T('w23'), [2, 10]], [T('w25'), [3]], [T('w27'), [3, 4, 5, 6, 7]],
       [T('w29'), [7, 10]], [T('w32'), [11, 12, 13, 14, 15]],
       [T('w34'), [12, 13, 16]], [T('w38'), [4, 5, 6, 16]],
+      // 跟着指令走：GETTABUP、ADD、SETTABUP 都在第 5 行；再读一遍、RETURN1 在第 6 行；第二次调用回到第 16 行的调用处
+      [T('w39'), [5]], [T('w41'), [5, 6]], [T('w42'), [5, 6, 16]],
       [T('w43'), [16]], [T('w45') + 1.48, [18, 19, 20, 21]],
       [T('w47'), [19, 22]], [T('w49'), [19, 22, 23]],
       [T('w52'), [20, 24]], [T('w55'), [20, 25]],
@@ -133,19 +139,23 @@ scene('recap', ({ root, s, c0 }) => {
   const evaluation = (first, next, operands) => {
     const line = h('div', 'abs', world); px(line, 120, 856, 1040, 80);
     let x = 0;
-    operands.forEach(([dt, text, theme, width]) => {
+    const items = operands.map(([dt, text, theme, width]) => {
       const at = T(first) + dt;
+      let item;
       if (!theme) {
         const sign = mono(line, x, 11, text, { size: 36, color: NAVY });
         css(sign, { width: width + 'px', textAlign: 'center' });
         fadeIn(sign, at, { d: 0.4 });
+        item = { el: sign, v: sign };
       } else {
-        const slab = slab3d(line, { x, y: 0, w: width, h: 74, theme, d: 10, size: 35, text });
-        show(slab.el, at, { y: -28, d: 0.72 });
+        item = slab3d(line, { x, y: 0, w: width, h: 74, theme, d: 10, size: 35, text });
+        show(item.el, at, { y: -28, d: 0.72 });
       }
       x += width;
+      return item;
     });
     fadeOut(line, T(next) - 0.59, { d: 0.45 });
+    return items;
   };
   evaluation('w16','w19', [
     [0.3,'计数函数','sheet',216], [1.52,'→',null,88], [2.02,'上值','cobalt',180],
@@ -181,6 +191,9 @@ scene('recap', ({ root, s, c0 }) => {
   const cmdRow = tm.cmd('lua 02_counter.lua', T('w3') - 0.4, { cps: 24, cursorUntil: T('w4'), sfxGain: 0.35 });
   // $ 提示符等到开始敲命令才出现：章节卡还在屏上时，它会压住卡上的文件名
   fromTo(cmdRow.row, T('w3') - 0.4, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, immediateRender: true });
+  // 命令敲下后程序在跑、还没有输出：终端退淡成背景，等 print 把值交出去时再回到满色（w43）
+  to(tm.el, T('w4') + 0.8, { opacity: DIMT, duration: 0.4 });
+  to(tm.el, T('w43') + 0.4, { opacity: 1, duration: 0.4 });
   // 输出的真实分隔符是制表符，按列宽排版，第四行的 counter-error 保持完整。
   const OUTS = DATA.counter.out.map((s) => s.split('\t'));
   // 只有后面还有字段的行才需要为这一列留空，末列错误字符串不挤占状态列。
@@ -234,17 +247,20 @@ scene('recap', ({ root, s, c0 }) => {
   fadePhase(0, T('w7') - 0.5);
 
   /* ② 词法与字符串表（w7–w12） */
-  const B0 = mk(world, 1200, 190, 108, 118, '0x1B', { border: RULE, color: DIM });
-  // 语义叉不再压在「0x1B」上：缩成小角标，挪到代码窗与机制图之间的空档（x 1160–1200），
+  // 字节行整体右移 24px（最右一格到 1796）：语义叉在代码窗右沿（1160）与「0x1B」之间各留 20px，
+  // r9 只隔 7px 与 9px，叉像贴在代码窗的边框上
+  const B0 = mk(world, 1224, 190, 108, 118, '0x1B', { border: RULE, color: DIM });
+  // 语义叉不再压在「0x1B」上：缩成小角标，挪到代码窗与机制图之间的空档（x 1160–1224），
   // 与方框、与字都留出净空；角标整个在白底上，方框亮起（深蓝底）时也看得见
-  const sigX = path(ov, 'M1167,236 L1191,260 M1191,236 L1167,260', 'dim', { w: 3.5, arrow: false });
+  const sigX = path(ov, 'M1180,237 L1204,261 M1204,237 L1180,261', 'dim', { w: 3.5, arrow: false });
   const BYTES = [...DATA.counter.src[0]].slice(0, 4).map((c) => c.codePointAt(0).toString(16).toUpperCase().padStart(2, '0'));
-  const byteCells = BYTES.map((b, i) => mk(world, 1316 + i * 116, 190, 108, 118, b, { border: INK, color: INK }));
+  const byteCells = BYTES.map((b, i) => mk(world, 1340 + i * 116, 190, 108, 118, b, { border: INK, color: INK }));
   P[1].push(B0.e, sigX, ...byteCells.map((b) => b.e));
   fadeIn(B0.e, T('w7') + 0.1, { d: 0.35 });
   fromTo(sigX, T('w7') + 0.3, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, immediateRender: true });
   byteCells.forEach((c, i) => fadeIn(c.e, T('w7') + 0.5 + i * 0.2, { d: 0.35 }));
-  const TOKS = [['local', 150], ['function', 160], ['return', 140]];
+  // 第三项是 extra 编号：llex.c 的 luaX_tokens 里 function、local、return 排第 9、14、19（下标 +1，FACTS P10）
+  const TOKS = [['local', 150, 14], ['function', 160, 9], ['return', 140, 19]];
   const tokCells = TOKS.map(([t, w], i) => mk(world, [1250, 1430, 1610][i], 345, w, 96, t, { border: RULE }));
   P[1].push(...tokCells.map((c) => c.e));
   const tokArrow = link(1440, 308, 1440, 345, 'ink', T('w8') + 0.2, { d: 0.5 });
@@ -252,17 +268,23 @@ scene('recap', ({ root, s, c0 }) => {
   tokCells.forEach((c, i) => fadeIn(c.e, T('w8') + 0.5 + i * 0.3, { d: 0.35 }));
   byteCells.forEach((c, i) => to(c.e, T('w9') - 0.5 - i * 0.05, { autoAlpha: 0, duration: 0.35 }));
   to(B0.e, T('w9') - 0.5, { autoAlpha: 0, duration: 0.35 }); to(sigX, T('w9') - 0.5, { autoAlpha: 0, duration: 0.35 });
+  // 字节格退场时，从字节流指向记号的箭头一起退：不留一根从空白处伸下来的箭头
+  to(tokArrow, T('w9') - 0.5, { autoAlpha: 0, duration: 0.35 });
+  // 第二行的数字是什么，写在记号下面
+  const extraNote = lab(world, 1250, 465, 'extra 里的编号', { size: 28, color: DIM });
+  P[1].push(extraNote);
+  fadeIn(extraNote, T('w10') + 0.3, { d: 0.35 });   // 与第一个编号同时出现
+  to(extraNote, T('w11') - 0.4, { autoAlpha: 0, duration: 0.3 });
   // 讲到 w9 才把这三个保留字点亮：颜色要改在字自己那一层，改框上的 color 不算数
   tokCells.forEach((c, i) => {
     const t = T('w9') + 0.3 + i * 0.4;
     to(c.e, t, { borderColor: NAVY, duration: 0.3 });
   });
-  tokCells.forEach((c, i) => { keyed(c.e.querySelector('span')).at(T('w10') + 0.2 + i * 0.35, { html: esc(TOKS[i][0]) + '<br>' + TOKS[i][1] }); });
+  tokCells.forEach((c, i) => { keyed(c.e.querySelector('span')).at(T('w10') + 0.2 + i * 0.35, { html: esc(TOKS[i][0]) + '<br>' + TOKS[i][2] }); });
   const strTitle = lab(world, 1200, 318, '字符串表', { size: 28, color: NAVY });
   const strCells = [['value', 1250], ['label', 1410], ['counter', 1570]].map(([n, x]) => mk(world, x, 395, 135, 95, n, {}));
   P[1].push(strTitle, ...strCells.map((c) => c.e));
   tokCells.forEach((c, i) => to(c.e, T('w11') - 0.4, { autoAlpha: 0, duration: 0.3 }));
-  to(tokArrow, T('w11') - 0.4, { autoAlpha: 0, duration: 0.3 });
   fadeIn(strTitle, T('w11') + 0.2, { d: 0.35 });
   strCells.forEach((c, i) => fadeIn(c.e, T('w11') + 0.3 + i * 0.25, { d: 0.35 }));
   seq([B0, byteCells[0], byteCells[1], byteCells[2], byteCells[3]],
@@ -273,11 +295,11 @@ scene('recap', ({ root, s, c0 }) => {
   seq([tokCells[0], tokCells[1], tokCells[2]],
     [T('w10'), T('w10') + 0.9, T('w10') + 1.8], T('w11') - 0.6);
   seq([strCells[0], strCells[1], strCells[2]],
-    [T('w11') + 0.5, T('w11') + 1.4, T('w11') + 2.3], T('w12') + 0.6);
-  // 留下三份不同的内容，分别归入同一个字符串表。
-  strCells.forEach(({e}, i) => to(e, T('w12') + 0.18 + i * 0.37, { y: -87, duration: 0.84, ease: 'power2.inOut' }));
-  strCells.forEach(({e, p}, i) => solid(e, p, [[T('w12') + 0.92 + i * 0.37, T('w13') - 0.72]]));
-  to(strTitle, T('w12'), { y: -80, duration: 0.68 });
+    [T('w11') + 0.5, T('w11') + 1.4, T('w11') + 2.3], T('w12'));
+  // 「各只有一份」：再点一遍三个串，这次左边源码里同时亮起它出现的每一行（value 在 3、5、6 行，label 在 13、16 行，
+  // counter 在 13 行）—— 几处用法对着表里同一个对象。r9 这里是三格连同标题整体上移 80px，移动不表达任何关系。
+  // 左窗的亮行写在上面 counterSource 的 focus 里（W12S），与这里的实心块同一组时刻。
+  strCells.forEach(({e, p}, i) => solid(e, p, [[W12S[i], W12S[i + 1] ?? T('w13') - 0.72]]));
   fadePhase(1, T('w13') - 0.5);
 
   /* ③ 编译：原型树（w13–w20） */
@@ -299,9 +321,16 @@ scene('recap', ({ root, s, c0 }) => {
   fadeIn(E6.e, T('w14') + 1.4, { d: 0.35 });
   fadeIn(E7.e, T('w15') + 0.2, { d: 0.35 });
   fadeIn(E8.e, T('w16') + 0.3, { d: 0.35 });
-  const treeLine = path(ov, 'M1455,272 L1455,300 L1315,300 L1315,330 M1455,300 L1485,300 L1485,330 M1455,300 L1655,300 L1655,330 M1655,300 L1758,300 L1758,465 L1745,465 M1297,412 L1297,425', 'navy', { w: 2.5, arrow: false });
-  P[2].push(treeLine);
-  fromTo(treeLine, T('w13') + 1.4, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, immediateRender: true });
+  // 树枝跟着各自的子原型一根一根长出来：不先画一副空架子等着框来填（F22），也不留一截悬空的短线
+  [['M1455,272 L1455,300 L1315,300 L1315,330', T('w14') - 0.05, 0.3],
+   ['M1455,300 L1485,300 L1485,330', T('w14') + 0.4, 0.25],
+   ['M1485,300 L1655,300 L1655,330', T('w14') + 0.8, 0.25],
+   ['M1655,300 L1758,300 L1758,465 L1745,465', T('w14') + 1.1, 0.35],
+   ['M1297,412 L1297,425', T('w15') + 0.05, 0.2]].forEach(([d, t, dd]) => {
+    const branch = path(ov, d, 'navy', { w: 2.5, arrow: false });
+    P[2].push(branch);
+    draw(branch, t, dd);
+  });
   sfx('pop', T('w13') + 0.9, { g: 0.5 });            // 编译产物（原型树）出现
   P[2].push(link(1380, 465, 1400, 465, 'navy', T('w16') + 0.8, { d: 0.45 }));
   const E9 = mk(world, 1620, 190, 180, 82, '全局表', {});
@@ -312,10 +341,11 @@ scene('recap', ({ root, s, c0 }) => {
   to(E1.e, T('w19') - 0.2, { autoAlpha: 0, duration: 0.35 });   // 源文件这个框讲完就让位给全局表
   fadeIn(envLab, T('w19') + 0.7, { d: 0.35 });
   P[2].push(link(1620, 231, 1580, 231, 'navy', T('w19') + 1.0, { d: 0.5 }));
-  const E10 = obj(world, 1180, 185, 140, '闭包', { size: 28 });
+  // 闭包圆盘收小、上移：与「主函数」框隔出 24px，中间一根看得见的横箭头；与下排「2–8」留 36px
+  const E10 = obj(world, 1180, 169, 124, '闭包', { size: 28 });
   P[2].push(E10);
   fadeIn(E10, T('w18') + 0.2, { d: 0.4 });
-  P[2].push(link(1320, 255, 1330, 231, 'navy', T('w18') + 0.6, { d: 0.4 }));
+  P[2].push(link(1305, 231, 1329, 231, 'navy', T('w18') + 0.6, { d: 0.4 }));
   seq([E1, E2, E3, E4, E5, E6, E7, E8, E8, E2, E8, E9, { e: envLab, p: [{ el: envTx, base: NAVY }] }],
     [T('w13') + 1.1, T('w13') + 2.7, T('w14') + 0.3, T('w14') + 1.0, T('w14') + 1.7, T('w14') + 2.7,
      T('w15') + 0.5, T('w16') + 0.4, T('w16') + 2.4, T('w17') + 0.2, T('w18') + 0.2,
@@ -326,9 +356,11 @@ scene('recap', ({ root, s, c0 }) => {
   /* ④ 执行：调用帧与指令（w21–w31）——指令按 data.js 里真实的 luac -l 列表读出 */
   const MAIN = DATA.counter.listing.find((f) => f.where === '02_counter.lua:0,0');
   const MKC = DATA.counter.listing.find((f) => f.where === '02_counter.lua:2,8');
-  const ins = (c) => c.pc + '  ' + c.op + ' ' + c.args + (c.cmt ? '  ' + c.cmt : '');
+  // CLOSURE 的注释是 luac 打印的原型地址，数据里只留了占位符「<address>」：画面上不写这个占位符
+  const ins = (c) => c.pc + '  ' + c.op + ' ' + c.args + (c.cmt && c.cmt !== '<address>' ? '  ' + c.cmt : '');
   const instrBox = box(world, 1220, 185, 560, 56, '', { border: RULE });
   const instrTx = mono(instrBox, 18, 12, '', { size: 30, color: INK });
+  instrTx.style.whiteSpace = 'pre';   // 与上面清单的行一样保留双空格：CALL 行落进框里交接时，字一个都不挪
   const instrTag = box(world, 1220, 250, 240, 44, '主函数', { border: RULE, color: DIM, size: 28 });
   const frameMain = frameBox(world, 1220, 400, 330, 66, '主函数', {});
   const frameMc = frameBox(world, 1220, 310, 330, 66, 'make_counter', {});
@@ -345,32 +377,76 @@ scene('recap', ({ root, s, c0 }) => {
   // 两个局部变量分两行写：字尾离 UpVal 框（左边框 x=1574）还隔 50px 以上
   const handsTx = h('span', '', hands, 'next_value<br>state'); handsTx.style.position = 'relative';
   P[3].push(instrBox, instrTx, instrTag, frameMain, frameMc, regCell, stateTbl, stateVal, hashTag, cloObj, upvalBox, hands);
-  fadeIn(instrBox, T('w21') + 0.4, { d: 0.4 });
-  fadeIn(instrTag, T('w21') + 0.4, { d: 0.4 });
+  /* 主函数的前五条指令（w21–w23）：整份清单一直在屏上，深蓝条逐行往下走 —— 这就是「一条一条地取指令」。
+     r9 只在一个指令框里换字（四次换字都只动框里的一行字），4.8 秒被判静止，也看不出「逐条」。
+     取到 CALL 后其余四行退场，CALL 那一行升进指令框的位置，由指令框接着显示 make_counter 的指令；
+     升到位时行条撑到与指令框的实心条同样大，两者同一帧交接，看不出换了元素。
+     行距 39px 与指令框里的字同高（30px/1.3），CALL 行落位时字与框里的字逐像素重合。全部由 F() 按 t 计算。 */
+  const ML_Y = 178, ML_P = 39;
+  const mlist = h('div', 'abs', world); px(mlist, 1220, ML_Y, 560, 5 * ML_P);
+  const mrows = MAIN.code.slice(0, 5).map((c, i) => {
+    const r = h('div', 'abs', mlist); px(r, 0, i * ML_P, 560, ML_P);
+    const bar = h('i', 'bar', r);
+    const tx = h('span', 'v', r, esc(ins(c)));
+    tx.style.cssText = 'position:relative;display:block;padding-left:20px;font:500 30px/' + ML_P + 'px ' + MONO + ';color:' + INK + ';white-space:pre';
+    return { r, bar, tx };
+  });
+  const tL0 = T('w21') + 0.4;
+  const tS0 = T('w22') + 0.2, tCall = T('w23') + 0.05, dS = (tCall - tS0) / 4;
+  const tSteps = [0, 1, 2, 3].map((k) => tS0 + k * dS).concat(tCall);
+  // 取到 CALL 0.35 秒后收拢：上面四行先退干净（0.3 秒），CALL 行再升（0.45 秒），一路不压过别的行
+  const tCol = T('w23') + 0.4, tMove = tCol + 0.3, tArr = tMove + 0.45;   // 收拢开始；起升；CALL 行落进指令框
+  const CALL_DY = 199 - (ML_Y + 4 * ML_P);                    // 指令框里那行字的行顶 = 185 + 2（框线）+ 12
+  const sm = (k) => { k = clamp(k); return k * k * (3 - 2 * k); };
+  F((t) => {
+    let cur = -1;
+    for (let i = 0; i < 5; i++) if (t >= tSteps[i]) cur = i;
+    mrows.forEach(({ r, bar, tx }, i) => {
+      let op = sm((t - (tL0 + i * 0.08)) / 0.3);
+      if (i < 4) op *= 1 - sm((t - tCol) / 0.3);
+      else if (t >= tArr) op = 0;
+      const on = i === cur && op > 0;
+      const o = (on ? 1 : op * DIMT).toFixed(3);
+      if (r.style.opacity !== o) r.style.opacity = o;
+      bar.style.opacity = on ? '1' : '0';
+      const col = on ? PAGE : INK;
+      if (tx.style.color !== col) tx.style.color = col;
+      if (i === 4) {
+        const k = sm((t - tMove) / (tArr - tMove));
+        r.style.transform = 'translateY(' + (CALL_DY * k).toFixed(2) + 'px)';
+        // 落位前 0.25 秒，行条撑到指令框实心条的大小（框内 556×52，比行条上多 12px、下多 1px、左右各收 2px）
+        const g = sm((t - (tArr - 0.25)) / 0.25);
+        bar.style.left = (2 * g).toFixed(2) + 'px'; bar.style.right = (2 * g).toFixed(2) + 'px';
+        bar.style.top = (-12 * g).toFixed(2) + 'px'; bar.style.bottom = (-1 * g).toFixed(2) + 'px';
+      }
+    });
+  });
+  tSteps.forEach((t) => sfx('tick', t, { g: 0.2, p: 0.3 }));
+  // 指令框先把框线淡出来、框里的字等 CALL 行落位那一帧才出：否则框里那行 CALL 先出来，屏上同时有两行 CALL（框里一行、正在升的一行）
+  fadeIn(instrBox, tArr - 0.2, { d: 0.2 });
+  appear(instrTx, tArr - 0.04);                   // 此刻 CALL 行的条已撑满框，盖住框里的字；落位那一帧字已在
+  fadeIn(instrTag, tArr, { d: 0.3 });
   sfx('blip', T('w21') + 0.4, { g: 0.45 });          // 开始逐条读指令
-  // 主函数的指令：一条一条取
-  keyed(instrTx)
-    .at(T('w21') + 0.4, { html: esc(ins(MAIN.code[0])) })
-    .at(T('w22') + 0.2, { html: esc(ins(MAIN.code[1])) })
-    .at(T('w22') + 1.0, { html: esc(ins(MAIN.code[2])) })
-    .at(T('w22') + 1.8, { html: esc(ins(MAIN.code[3])) })
-    .at(T('w22') + 2.6, { html: esc(ins(MAIN.code[4])) });
+  keyed(instrTx).at(T('w21'), { html: esc(ins(MAIN.code[4])) });
   fadeIn(frameMain, T('w21') + 1.4, { d: 0.4 });
-  fadeIn(frameMc, T('w23') - 0.3, { d: 0.4 });      // CALL 一取到，新的一层就压上来
-  fadeIn(regCell, T('w23') + 0.5, { d: 0.35 });
+  fadeIn(frameMc, tMove + 0.25, { d: 0.4 });        // 四行退完、CALL 行升过 y=310 以后，新的一层才压上来
+  fadeIn(regCell, T('w23', '40') - 0.25, { d: 0.35 });
   pulse(frameMc, T('w23') + 2.0, 1.06, 0.6);
   P[3].push(link(1350, 400, 1350, 376, 'red', T('w24') + 0.9, { d: 0.4 }));
   pulse(regCell, T('w24') + 2.2, 1.12, 0.6);
   // w25 起换到 make_counter：框上的名字跟着换，指令也从它的第一条开始
-  keyed(instrTag.firstChild).at(T('w25') + 0.2, { html: 'make_counter' });
+  // CALL 换好帧，VM 就从 make_counter 的第一条取起：NEWTABLE 在 w24 句尾取到，SETFIELD 对上旁白里的「SETFIELD」，两条都停 2 秒以上
+  keyed(instrTag.firstChild).at(T('w24') + 3.35, { html: 'make_counter' });
   keyed(instrTx)
-    .at(T('w25') + 0.2, { html: esc(ins(MKC.code[0])) })
-    .at(T('w25') + 1.0, { html: esc(ins(MKC.code[2])) })
+    .at(T('w24') + 3.35, { html: esc(ins(MKC.code[0])) })
+    .at(T('w25') + 1.45, { html: esc(ins(MKC.code[2])) })
     .at(T('w27') + 0.3, { html: esc(ins(MKC.code[3])) })
-    .at(T('w28') + 0.3, { html: esc(ins(MKC.code[4])) })
+    .at(T('w28') + 0.6, { html: esc(ins(MKC.code[4])) })
     .at(T('w29') + 0.3, { html: esc(ins(MKC.code[5])) });
-  fadeIn(stateTbl, T('w25') + 1.6, { d: 0.4 });
-  fadeIn(stateVal, T('w25') + 2.0, { d: 0.35 });
+  // 表随「造出一张表」出来（NEWTABLE），value = 40 随「把 40 写进 value」写进去（SETFIELD）；
+  // NEWTABLE 提前到「0 号寄存器」的「寄存器」时取到，在指令框里停 2.5 秒（r9 2.2 秒，读不完）
+  fadeIn(stateTbl, T('w25') + 0.7, { d: 0.4 });
+  fadeIn(stateVal, T('w25') + 2.75, { d: 0.35 });
   fadeIn(hashTag, T('w26') + 0.3, { d: 0.35 });
   pulse(stateTbl, T('w26') + 1.6, 1.06, 0.6);
   fadeIn(cloObj, T('w27') + 0.9, { d: 0.4 });
@@ -389,23 +465,30 @@ scene('recap', ({ root, s, c0 }) => {
   const G5 = { e: stateTbl, p: [{ el: stateTbl.firstChild, base: NAVY }, { el: stateVal, base: NAVY }] };
   const G6 = { e: upvalBox, p: [{ el: upvalBox.querySelector('span'), base: INK }] };
   const G7 = { e: hands, p: [{ el: handsTx, base: NAVY }] };
-  // 指令行、调用帧、寄存器、那张 state 表、上值：谁正在被讲，谁就实心（21 项与 21 个时刻严格对齐）
-  seq([G1, G2, G1, G3, G1, G4, G3, G4, G3, G5, G1, G5, G1, G6, G5, G6, G1, G5, G6, G5, G7],
-    [T('w21') + 0.9, T('w21') + 2.6, T('w22') + 0.3, T('w22') + 2.0, T('w22') + 3.4, T('w23') + 0.9, T('w24') + 0.1,
-     T('w24') + 1.8, T('w24') + 3.5, T('w25') + 1.4, T('w25') + 2.6, T('w25') + 3.7, T('w27') + 0.6, T('w28') + 0.4,
+  // 指令行、调用帧、寄存器、那张 state 表、上值：谁正在被讲，谁就实心（18 项与 18 个时刻严格对齐）。
+  // 「调用它」时主函数这一帧实心；w22 整句由清单上的深蓝条逐行走，CALL 行落进指令框后由指令框接着实心；
+  // make_counter 这一层等它真的压上来才亮
+  solid(G2.e, G2.p, [[T('w21') + 2.4, tS0 - 0.05]]);
+  seq([G1, G3, G4, G3, G4, G3, G5, G1, G5, G1, G6, G5, G6, G1, G5, G6, G5, G7],
+    [tArr, tArr + 0.3, T('w23', '40') + 0.15, T('w24') + 0.1,
+     T('w24') + 1.8, T('w24') + 3.5, T('w25') + 1.15, T('w25') + 2.6, T('w25') + 3.7, T('w27') + 0.6, T('w28') + 0.4,
      T('w28') + 2.4, T('w29') + 1.0, T('w29') + 2.4, T('w30') + 0.8, T('w30') + 2.5, T('w31') + 0.3, T('w31') + 2.0],
     T('w32') - 0.8);
   fadePhase(3, T('w32') - 0.5);
 
   /* ⑤ 元表与 __index（w32–w37） */
-  const H1 = card(world, 1404, 230, 264, 120, '元表');
+  // 元表收窄到 232，给「__index → 函数」留出一根看得见的箭头（原来卡片与圆盘只隔 16px、没有连线，
+  // 看不出 __index 的值就是这个函数）
+  const H1 = card(world, 1404, 230, 232, 120, '元表');
   const mtIdx = mono(H1, 24, 56, '__index', { size: 30, color: NAVY });
-  const mtFn = obj(world, 1684, 234, 112, '函数', { size: 28 });
-  const labelCell = mk(world, 1200, 230, 168, 90, 'label', { border: RULE, color: INK });
-  const mtState = mk(world, 1200, 345, 168, 90, 'state', {});
+  const mtFn = obj(world, 1690, 238, 104, '函数', { size: 28 });
+  P[4].push(link(1638, 292, 1688, 292, 'navy', T('w33') + 1.1, { d: 0.35 }));
+  // 两格左沿右移到 1224（右沿仍在 1368，箭头不动）：缺键的小叉与代码窗、与「label」格各隔 20px
+  const labelCell = mk(world, 1224, 230, 144, 90, 'label', { border: RULE, color: INK });
+  const mtState = mk(world, 1224, 345, 144, 90, 'state', {});
   const resCell = mk(world, 1404, 405, 250, 90, 'counter', {});
   // 同上：缩成小角标，挪到空档里，「label」与角标之间留出净空
-  const missX = path(ov, 'M1167,262 L1191,286 M1191,262 L1167,286', 'dim', { w: 3.5, arrow: false });
+  const missX = path(ov, 'M1180,263 L1204,287 M1204,263 L1180,287', 'dim', { w: 3.5, arrow: false });
   P[4].push(H1, mtIdx, mtFn, labelCell.e, mtState.e, resCell.e, missX);
   fadeIn(H1, T('w32') + 0.3, { d: 0.4 });
   P[4].push(link(1368, 376, 1404, 326, 'navy', T('w32') + 0.8, { d: 0.5 }));
@@ -451,24 +534,31 @@ scene('recap', ({ root, s, c0 }) => {
   const passToPrint = T('w43');
   to(lst.el, passToPrint - 0.1, { autoAlpha: 0, duration: 0.5 });
   fadeIn(lst.el, T('w38') + 0.2, { d: 0.4 });
-  const valCells = [40, 42, 45].map((v, i) => mk(world, 1200 + i * 142, 454, 132, 88, String(v), {}));
-  P[5].push(valCells[1].e, valCells[2].e);
-  fadeIn(valCells[0].e, T('w39') + 0.4, { d: 0.35 });
-  fadeIn(valCells[1].e, T('w40') + 0.6, { d: 0.35 });
-  show(valCells[2].e, T('w42') + 1.06, { y: -19, d: 0.73 });
-  const skipArc = path(ov, 'M1784,264 Q1798,294 1784,322', 'red', { w: 3 });   /* 紧贴清单右侧净空，绝不压过 "value" */
-  fromTo(skipArc, T('w40', 'M M bin') - 0.15, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, immediateRender: true });
-  to(skipArc, passToPrint - 0.1, { autoAlpha: 0, duration: 0.42 });
-  to(valCells[0].e, passToPrint - 0.1, { autoAlpha: 0, duration: 0.42 });
-  const args = [mk(world, 1200, 298, 238, 88, '"counter"', {size: 35}), ...valCells.slice(1)];
+  // 右边只留两次调用的返回值：RETURN1 一交出，返回值就落在清单下面它将来当 print 实参的那一列。
+  // 算式（40 + 2 → 42）只在左下那一行演，不再在右边重复摆一份 40、42（r8 在 53:55 同屏 49 段字）。
+  const RET_X = [1468, 1630];
+  const valCells = [42, 45].map((v, i) => mk(world, RET_X[i], 454, 132, 88, String(v), {}));
+  P[5].push(valCells[0].e, valCells[1].e);
+  show(valCells[0].e, T('w41', 'return') + 0.3, { y: -19, d: 0.6 });
+  show(valCells[1].e, T('w42') + 1.9, { y: -19, d: 0.6 });
+  // 跳过 MMBIN：红色弧线从 ADD 那一行的右端越过 MMBIN，落到 SETTABUP 那一行；旁边写明「跳过」。
+  // 行心 y：ADD 242、MMBIN 276、SETTABUP 309（清单 y 185 + 内距 6 + 行高 33.75）
+  const skipArc = path(ov, 'M1786,246 C1808,256 1808,298 1790,306', 'red', { w: 3 });
+  const skipLab = lab(world, 1700, 258, '跳过', { size: 28, color: INK });   // 字用墨色：纯红字在白底上对比度只有 4:1
+  const tSkip = T('w40', '跳过') - 0.1, tSkipEnd = T('w41', 'set tab up') + 0.6;
+  wireIn(skipArc, tSkip, 0.4);
+  fadeIn(skipLab, tSkip + 0.15, { d: 0.3 });
+  [skipArc, skipLab].forEach((e) => to(e, tSkipEnd, { autoAlpha: 0, duration: 0.35 }));
+  const args = [mk(world, 1200, 298, 238, 88, '"counter"', {size: 35}), ...valCells];
   const origins = ['state.label', '+ 2', '+ 3'];
   const printBox = mk(world, 1402, 469, 194, 78, 'print', { border: INK, color: INK, size: 36 });
   P[5].push(printBox.e, args[0].e);
   args.forEach(({e}, i) => {
     const target = [1200, 1468, 1630][i], start = passToPrint + 0.32 + i * 0.27;
     e.dataset.argument = i;
+    // 返回值本来就摆在自己那一列：直直往上升进实参区，路上不横穿「"counter"」
     if (!i) show(e, start, {y: 36, d: 0.69});
-    else fromTo(e, start, { x: 0, y: 0 }, { x: target - (1200 + i * 142), y: -156, duration: 0.92,
+    else fromTo(e, start, { y: 0 }, { y: -156, duration: 0.92,
       ease: 'power2.inOut', immediateRender: false });
     const source = mono(world, target, 235, origins[i], {size: 30, color: NAVY});
     css(source, { width: i ? '132px' : '238px', textAlign: 'center' });
@@ -480,11 +570,12 @@ scene('recap', ({ root, s, c0 }) => {
   show(printBox.e, passToPrint + 2.72, {y:-21, d:0.6});
   P[5].push(gather);
   // T05、F33。两次整数加法都跨过 MMBIN，从 RETURN1 返回。末尾的 RETURN0 不执行。
+  // 第二次调用是「再走一遍」：同样五条快速走过，RETURN1 正好落在旁白说「45」的时候
   const executed = [
     [T('w39', 'get tab up'), 0], [T('w40', 'add'), 1],
     [T('w41', 'set tab up'), 3], [T('w41') + 1.2, 4], [T('w41', 'return'), 5],
-    [T('w42'), 0], [T('w42') + 0.76, 1], [T('w42') + 1.52, 3],
-    [T('w42') + 2.23, 4], [T('w42') + 2.91, 5], [T('w43'), -1],
+    [T('w42') + 0.1, 0], [T('w42') + 0.55, 1], [T('w42') + 1.0, 3],
+    [T('w42') + 1.45, 4], [T('w42') + 1.9, 5], [T('w43'), -1],
   ];
   F((t) => {
     const k = executed.findLastIndex(([at]) => at <= t);
@@ -498,19 +589,20 @@ scene('recap', ({ root, s, c0 }) => {
       if (on !== lst.rows[i]._hlon) { lst.rows[i]._hlon = on; lst.rows[i].classList.toggle('hlon', on); }
     }
   });
-  const V0 = { e: valCells[0].e, p: [{ el: valCells[0].e.querySelector('span'), base: NAVY }] };
-  const V1 = { e: valCells[1].e, p: [{ el: valCells[1].e.querySelector('span'), base: NAVY }] };
-  const V2 = { e: valCells[2].e, p: [{ el: valCells[2].e.querySelector('span'), base: NAVY }] };
+  const V1 = { e: valCells[0].e, p: [{ el: valCells[0].e.querySelector('span'), base: NAVY }] };
+  const V2 = { e: valCells[1].e, p: [{ el: valCells[1].e.querySelector('span'), base: NAVY }] };
   const PR = { e: printBox.e, p: [{ el: printBox.e.querySelector('span'), base: INK }] };
   // 40 是初值。传给 print 的三个参数是 counter、42、45。
-  solid(V0.e, V0.p, [[T('w39') + 0.7, T('w39') + 1.4], [T('w39', '40'), T('w40') - 0.1]]);  /* 第二段原来只有 0.32 秒：亮不满 0.45 秒的窗，条只亮两三帧，看着像闪 */
-  solid(V1.e, V1.p, [[T('w40') + 0.8, T('w40', 'M M bin') - 0.3], [T('w40', '42'), T('w40', '42') + 0.6], [T('w41', '42') - 0.4, T('w42') - 0.4]]);
-  solid(V2.e, V2.p, [[T('w42') + 1.79, T('w43') - 0.3]]);
+  solid(V1.e, V1.p, [[T('w41', 'return') + 0.75, T('w42') + 0.2]]);
+  solid(V2.e, V2.p, [[T('w42') + 2.35, T('w43') - 0.3]]);
   solid(PR.e, PR.p, [[passToPrint + 3.32, T('w44') + 1.35]]);
-  evaluation('w41','w43', [
+  // 写回：state.value ← 42。第二次调用写回时，同一块里的 42 原地变成 45（同一张表连着更新两次）；
+  // 原来这一行到 w42 结束还写着 42，旁白已经在说 45
+  const wb = evaluation('w41','w43', [
     [0.48, 'state.value','sheet',296], [1.33,'←',null,108], [1.8,'42','navy',200],
-    [3.2,'返回',null,140], [3.75,'42','cobalt',196],
   ]);
+  keyed(wb[2].v).at(T('w42') + 1.0, { html: '45' });
+  pulse(wb[2].el, T('w42') + 1.0, 1.1, 0.5);
   evaluation('w47','w49', [
     [0.24,'resume','sheet',230], [1.18,'→',null,98], [1.85,'协程','cobalt',210],
     [3.32,'→',null,102], [4.54,'yield','navy',230],
@@ -628,14 +720,17 @@ scene('recap', ({ root, s, c0 }) => {
   fadePhase(7, T('w60') - 0.4);
 
   /* ⑨ 回收器的链表与 lua_close（w60–w63） */
-  const chainLine = path(ov, 'M1360,292 H1370 M1505,292 H1515 M1650,292 H1655', 'ink', { w: 3, arrow: false });
-  P[8].push(chainLine);
-  fromTo(chainLine, T('w60') + 0.2, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, immediateRender: true });
   // 先看到各个对象，接入回收链时才由空心变为实心。
-  const chainObjs = [['表', 1225], ['闭包', 1370], ['字符串', 1515], ['协程', 1655]].map(([n, x]) => obj(world, x, 225, 135, n, { cls: 'hollow', size: 28 }));
+  // 圆盘 120px、间隔 30px：链上的每一节等它右边那个对象落位后才描出来。r9 三截短线在 w60 开头就先出现，
+  // 悬在还没有对象的空白里，像三个杂点；圆盘也只隔 5–10px，几乎贴在一起。
+  const CHX = [1210, 1360, 1510, 1660], CHD = 120, CHY = 225;
+  const chainObjs = [['表', CHX[0]], ['闭包', CHX[1]], ['字符串', CHX[2]], ['协程', CHX[3]]].map(([n, x]) => obj(world, x, CHY, CHD, n, { cls: 'hollow', size: 28 }));
   P[8].push(...chainObjs);
+  const chainLinks = [0, 1, 2].map((i) => path(ov, 'M' + (CHX[i] + CHD) + ',' + (CHY + CHD / 2) + ' H' + CHX[i + 1], 'ink', { w: 3, arrow: false }));
+  P[8].push(...chainLinks);
   chainObjs.forEach((o, i) => {
     show(o, T('w60') + 0.4 + i * 0.78, { y: 36, d: 0.68 });
+    if (i) draw(chainLinks[i - 1], T('w60') + 0.4 + i * 0.78 + 0.45, 0.25);
     solid(o, [{ el: o.firstChild, base: NAVY }], [[T('w60') + 1.54 + i * 0.96, T('w62') + 0.95 + i * 0.55]]);
   });
   const closeLab = mono(world, 1380, 400, 'lua_close', { size: 30, color: INK });
@@ -644,7 +739,8 @@ scene('recap', ({ root, s, c0 }) => {
   fadeIn(closeLab, T('w62') + 0.3, { d: 0.35 });
   fadeIn(closeNote, T('w62') + 0.6, { d: 0.35 });
   chainObjs.forEach((o, i) => to(o, T('w62') + 1.1 + i * 0.55, { autoAlpha: 0, duration: 0.35 }));
-  to(chainLine, T('w62') + 1.1, { autoAlpha: 0, duration: 0.5 });
+  // 链从左往右拆：一个对象释放时，接在它右边的那一节一起退
+  chainLinks.forEach((l, i) => to(l, T('w62') + 1.1 + i * 0.55, { autoAlpha: 0, duration: 0.35 }));
   to(closeLab, T('w63') - 0.6, { autoAlpha: 0, duration: 0.4 });
   to(closeNote, T('w63') - 0.6, { autoAlpha: 0, duration: 0.4 });
 
@@ -677,17 +773,19 @@ scene('recap', ({ root, s, c0 }) => {
   pathArrows.forEach((a, i) => fromTo(a, T('w63') + 0.5 + i * 0.42, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, immediateRender: true }));
 
   /* ── 术语注解（第一次出现的地方）── */
-  const glossAt = (id, term, text) => {
+  const glossAt = (id, term, text, from = T(id) + 0.1, until = Tend(id) - 0.15) => {
     // 注解放在右栏底下的空带（终端之下）：右栏中段被机制图与终端占满，
     // 固定在 y=508 会同时贴住「$」「value」「26」「全局表」等字与框
     const g = gloss(world, { x: 1200, y: 840, w: 600, term, text });
-    fadeIn(g, T(id) + 0.1, { d: 0.35 });
-    to(g, Tend(id) - 0.15, { autoAlpha: 0, duration: 0.45, ease: 'power1.in' });
+    fadeIn(g, from, { d: 0.35 });
+    to(g, until, { autoAlpha: 0, duration: 0.45, ease: 'power1.in' });
     return g;
   };
   glossAt('w5', '分代回收', '侧重回收新对象');
-  glossAt('w12', '字符串表', '复用短串');
-  glossAt('w15', '原型', '函数的编译结果');
+  // 「字符串表」这个标题在 w11 就上了屏：注解跟着标题出现，原来只留 2.2 秒，读不完（F04、F31）
+  glossAt('w12', '字符串表', '复用短串', T('w11') + 0.6, Tend('w12') + 0.4);
+  // 「原型」一句只有 1.9 秒：注解延到下一句开头，留够 3 秒
+  glossAt('w15', '原型', '函数的编译结果', T('w15') + 0.1, Tend('w15') + 1.3);
   glossAt('w24', '调用帧', '栈上的调用记录');
   glossAt('w47', '跳转点', 'longjmp 跳回的 C 栈位置');
 

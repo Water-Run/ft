@@ -184,22 +184,22 @@ scene('capi', ({ root, s, c0 }) => {
   const t2 = T('a2');
   const w1 = wire(ov, [LX + LW + 16, 318], [RX - 16, 318], { color: 'ink', w: 3 });
   wireIn(w1, t2, 0.8);
-  const l1 = plate(755, 262, 400, 56, '宿主调用 Lua 的函数', INK, [[t2 + 0.45, T('a3') - 0.1]], { size: 30 });
-  fadeIn(l1, t2 + 0.45, { d: 0.3 });
+  const l1 = plate(755, 262, 400, 56, '宿主调用 Lua 的函数', INK, [[t2 + 0.35, T('a3') - 0.1]], { size: 30 });
+  fadeIn(l1, t2 + 0.35, { d: 0.3 });
   hudFile(t2, 'lapi.c');
 
   // ═══ a3：Lua 调用宿主用 C 写的函数 ═══
   const t3 = T('a3');
   const w2 = wire(ov, [RX - 16, 442], [LX + LW + 16, 442], { color: 'navy', w: 3 });
   wireIn(w2, t3, 0.8);
-  const l2 = plate(765, 380, 380, 56, 'Lua 调用 C 写的函数', NAVY, [[t3 + 0.45, T('a4') - 0.2]], { size: 30 });
-  fadeIn(l2, t3 + 0.45, { d: 0.3 });
+  const l2 = plate(765, 380, 380, 56, 'Lua 调用 C 写的函数', NAVY, [[t3 + 0.35, T('a4')]], { size: 30 });
+  fadeIn(l2, t3 + 0.35, { d: 0.3 });
   const c3 = setCode([[106, 'typedef int (*lua_CFunction) (lua_State *L);']], t3 + 0.2, { tag: 'lua.h' });
   markRow(c3.rows[0], t3 + 1.4, T('a4') - 0.2);
 
   // ═══ a4：值来回传递 ═══
   const t4 = T('a4');
-  out(l1, t4 - 0.2); out(l2, t4 - 0.2);
+  out(l1, t4); out(l2, t4);                 // 「Lua 值」t4+0.5 才横穿过来，那时两块牌已经退干净
   libFiles.forEach((o) => out(o.e, t4 - 0.4));
   to(w1, t4 - 0.2, { opacity: 0, duration: 0.3 }); to(w2, t4 - 0.2, { opacity: 0, duration: 0.3 });
   const v1 = cell(world, { x: 384, y: 280, w: 240, h: 60, text: 'Lua 值', cls: 'solid' });
@@ -215,11 +215,11 @@ scene('capi', ({ root, s, c0 }) => {
   const t5 = T('a5');
   out(hostName, t5 - 0.4);
   setHost([
-    plate(LX + 20, PY + 40, 520, 48, 'lua_Integer a  /  int isnum', INK, [[t5, T('a6') - 0.1]], { size: 28, mono: true }),
+    plate(LX + 20, PY + 40, 520, 48, 'lua_Integer a  /  int isnum', INK, [[t5, T('a6') - 0.1], [T('a7', '两边') - 0.1, T('a7', '虚拟栈') - 0.85]], { size: 28, mono: true }),
     cmono(LX + 24, PY + 106, 'C 侧：变量类型在编译期固定', { size: 28, color: DIM }),
   ], t5);
   setLua([
-    plate(RX + 20, PY + 40, 550, 52, 'return c_add(19, 23)', NAVY, [[t5, T('a6') - 0.1]], { size: 30, mono: true }),
+    plate(RX + 20, PY + 40, 550, 52, 'return c_add(19, 23)', NAVY, [[t5, T('a6') - 0.1], [T('a7', '两边') - 0.1, T('a7', '虚拟栈') - 0.85]], { size: 30, mono: true }),
     cmono(RX + 24, PY + 108, 'Lua 侧：变量无类型，值带标签', { size: 28, color: DIM }),
   ], t5);
   const c5 = setCode([
@@ -252,12 +252,12 @@ scene('capi', ({ root, s, c0 }) => {
   const tvTag = cmono(SX + 24, 538, 'lobject.h  67–69', { size: 28, color: DIM });
   const tvWall = rule(world, SX - 18, 250, 3, { color: 'rule', h: 270 });
   // 「不交给宿主」挪进框内下方：框外的这一行留给文件名标签（lobject.h 67–69），两者不再压在一起
-  const tvNote = plate(SX + 190, 450, 250, 56, '不交给宿主', INK, [[t6 + 2.4, T('a7') - 0.05]], { size: 28 });
+  const tvNote = plate(SX + 190, 450, 250, 56, '不交给宿主', INK, [[t6 + 1.8, T('a7') - 0.05]], { size: 28 });
   wipe(tvBox, t6, { dir: 'l', d: 0.5 });
   wipe(tvCode.el, t6 + 0.1, { dir: 'l', d: 0.45 });
   fadeIn(tvTag, t6 + 0.3, { d: 0.3 });
   fadeIn(tvWall, t6 + 1.4, { d: 0.4 });
-  fadeIn(tvNote, t6 + 2.4, { d: 0.3 });
+  fadeIn(tvNote, t6 + 1.8, { d: 0.3 });
 
   // ═══ a7：虚拟栈 ═══
   const t7 = T('a7');
@@ -269,14 +269,15 @@ scene('capi', ({ root, s, c0 }) => {
   stackFrame.style.background = PAGE;
   wipe(stackFrame, t7 + 0.4, { dir: 'l', d: 0.6 });        /* 旧的 TValue 代码块 t7+0.30 才退干净：标题等它退完再出，否则两者相交 */
   // 定义退场后由独立标题接替，给栈框里的下标说明留出整行。
-  const glF = gloss(world, { x: SX, y: 202, w: SW, term: '虚拟栈', text: '传值栈区' });
+  // 注解先给定义（F40：C API 通过栈交换参数和结果），一行放得下，不压到下面的标题位置
+  const glF = gloss(world, { x: SX, y: 202, w: SW, term: '虚拟栈', text: '交换参数和结果的栈' });
   fadeIn(glF, t7 + 0.35, { d: 0.5 });
   sfx('whoosh', t7 + 0.1, { g: 0.4 });
 
   // 栈里的值格：斜二测 3D 块（slab3d），从栈底往上长，窗口内切深蓝立体、窗外回清白立体
   const SLAB_WINS = [];
   const pushCell = (text, i, t, o = {}) => {
-    const baseTheme = o.cls === 'solid' ? 'navy' : 'white';
+    const baseTheme = o.theme || (o.cls === 'solid' ? 'navy' : 'white');
     const sb = slab3d(world, { x: CELLX, y: o.y != null ? o.y : slotY(i), w: CELLW, h: CELLH, d: 10, theme: baseTheme, text, size: 30 });
     if (o.wins) SLAB_WINS.push({ sb, wins: o.wins, baseTheme, activeTheme: o.col === INK ? 'ink' : 'navy' });
     if (o.fromRight) fromTo(sb.el, t, { x: 280, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.55, ease: 'power2.out' });
@@ -298,15 +299,23 @@ scene('capi', ({ root, s, c0 }) => {
     fadeIn(e, t, { d: 0.25 });
     return e;
   };
-  // 空着的栈底：先占住位置，等会儿往里压值
-  const slot0 = pushCell('空', 0, t7 + 2.2, { cls: 'solid' });
+  /* 栈框里从下往上排出四个空格子（浅灰，不带字），念到「虚拟栈」时排齐：这就是两边之间那一列栈。
+     a8 的 19、23 正好落进最下面两格，取走以后空格子还在原处；a9 换成最小宿主时一起收走。
+     原来只有一个虚线「空」格在 a7 末尾出现，画面 4 秒几乎不动 */
+  // a7「两边」：宿主那一行与 Lua 那一行先一起亮起，C API 就放在它们之间；念到「虚拟栈」时两边退回描边，空格子在中间排起来
+  const tHoles = T('a7', '虚拟栈') - 0.85;
+  const holes = [0, 1, 2, 3].map((i) => {
+    const sb = slab3d(world, { x: CELLX, y: slotY(i), w: CELLW, h: CELLH, d: 10, theme: 'soft', text: '', size: 30 });
+    show(sb.el, tHoles + i * 0.22, { y: 16, d: 0.4 });
+    return sb.el;
+  });
+  sfx('tick', tHoles, { g: 0.22 });
 
   // ═══ a8：压进栈，再按位置取出来 ═══
   const t8 = T('a8'), t8p = T('a8', '压进栈'), t8g = T('a8', '取出来');
-  // 定义讲完了，注解框先退场，栈本身留着
-  out(glF, t8p - 0.6, 0.45);
-  fadeIn(stackTitle, t8p - 0.15, { d: 0.35 });
-  out(slot0, t8p - 0.45);
+  // 注解（定义）留到「取出来」，读得完（F04：一行 12 字要 3.9 秒）；它退场后标题「虚拟栈」才在同一位置出现
+  out(glF, t8g - 0.2, 0.45);
+  fadeIn(stackTitle, t8g + 0.3, { d: 0.35 });
   const c8a = pushCell('19', 0, t8p, { fromLeft: true, wins: [[t8p, t8g + 0.35]] });
   const c8b = pushCell('23', 1, t8p + 0.85, { fromLeft: true, wins: [[t8p + 0.85, T('a9')]] });
   const i8 = idxLabel('1', slotY(0), 'p', t8g);
@@ -319,6 +328,7 @@ scene('capi', ({ root, s, c0 }) => {
   const t9 = T('a9');
   setHost([], t9);
   to(c8b, t9, { x: -430, autoAlpha: 0, duration: 0.5, ease: 'power2.in' });
+  holes.forEach((e) => out(e, t9 + 0.1, 0.35));
   const c9 = setCode([
     [36, '  lua_State *L = luaL_newstate();'],
     [44, '  luaL_openlibs(L);'],
@@ -343,8 +353,9 @@ scene('capi', ({ root, s, c0 }) => {
   focus(c9.rows, [3, 4], t10);
   markRow(c9.rows[3], t10 + 0.35, t10 + 2.2);
   markRow(c9.rows[4], t10 + 0.35, t10 + 2.2);
-  const c10 = pushCell('c_add', 0, t10 + 0.3, { wins: [[t10 + 0.3, t10 + 1.6]] });
-  out(c10, t10 + 1.6);
+  // lua_setglobal 把栈顶的 c_add 取走、登记成全局变量：值格跟着第 47 行的高亮一起离开
+  const c10 = pushCell('c_add', 0, t10 + 0.3, { wins: [[t10 + 0.3, t10 + 2.2]] });
+  out(c10, t10 + 2.2);
 
   // ═══ a11：再加载 return c_add(19, 23)，栈上多了一个函数 ═══
   const t11 = T('a11');
@@ -421,17 +432,18 @@ scene('capi', ({ root, s, c0 }) => {
   // 栈顶在上：下标大的在上面（23 是下标 2，在 19（下标 1）的上面）
   const s17a = pushCell('19', 0, t17 + 0.3, { y: 432, wins: [[t17 + 0.3, T('a21') - 0.1]] });
   const s17b = pushCell('23', 0, t17 + 0.6, { y: 378, wins: [[t17 + 0.6, T('a21') - 0.1]] });
-  const s17c = pushCell('42', 0, t17 + 0.9, { y: 538, wins: [[t17 + 0.9, T('a21') - 0.1]] });
-  const seg1 = plate(SX + 14, 326, 310, 40, 'C 函数的栈段', NAVY, [[t17 + 1.6, T('a18') - 0.35]], { size: 28 });
-  const seg2 = plate(SX + 14, 492, 310, 38, '宿主的那段', INK, [[t17 + 2.4, T('a19')]], { size: 28 });
-  fadeIn(seg1, t17 + 1.6, { d: 0.3 });
-  fadeIn(seg2, t17 + 2.4, { d: 0.3 });
+  // 分界线下面是 c_add 这个函数本身占的那一格（ci->func.p 指着它），属于调用它的那一层；它上面才是 c_add 的栈段
+  const s17c = pushCell('c_add 本身', 0, t17 + 0.9, { y: 538, wins: [[t17 + 0.9, T('a19')]], col: INK });
+  const seg1 = plate(SX + 14, 326, 310, 40, 'C 函数的栈段', NAVY, [[t17 + 0.75, T('a18') - 0.35]], { size: 28 });
+  const seg2 = plate(SX + 14, 492, 310, 38, '调用者的那段', INK, [[t17 + 1.8, T('a18') - 0.35]], { size: 28 });
+  fadeIn(seg1, t17 + 0.75, { d: 0.3 });
+  fadeIn(seg2, t17 + 1.8, { d: 0.3 });
   const divider = rule(world, SX + 10, 486, SW - 20, { color: 'gray', h: 3 });
   fadeIn(divider, t17 + 0.9, { d: 0.3 });
 
   // ═══ a18：正数下标从 1 数起 ═══
   const t18 = T('a18');
-  const l18 = plate(SX + 14, 326, 400, 40, '正数下标：从 1 数起', NAVY, [[t18, T('a19') - 0.35]], { size: 28 });
+  const l18 = plate(SX + 14, 326, 400, 40, '正数下标：从 1 数起', NAVY, [[t18, T('a20') - 0.35]], { size: 28 });
   fadeIn(l18, t18, { d: 0.3 });
   out(seg1, t18 - 0.35, 0.3);
   const c18 = setCode([
@@ -450,9 +462,6 @@ scene('capi', ({ root, s, c0 }) => {
   // ═══ a19：和寄存器从 0 数起不同 ═══
   const t19 = T('a19');
   setHost([], t19);
-  out(l18, t19 - 0.35, 0.3);
-  const l19 = plate(SX + 14, 326, 400, 40, '栈下标：从 1 数起', NAVY, [[t19, T('a20') - 0.35]], { size: 28 });
-  fadeIn(l19, t19, { d: 0.3 });
   // 寄存器：清晰标出 R[0]、R[1] 槽位与 0 起编号（不再画空黑块）
   const regs = strip(world, { x: 156, y: 368, n: 2, w: 146, h: 68, gap: 18, from: 0, texts: ['R[0]', 'R[1]'], cls: 'nav' });
   const l19b = plate(LX + 24, 304, 380, 44, '寄存器：从 0 数起', NAVY, [[t19, T('a20') - 0.45]], { size: 28 });
@@ -462,19 +471,10 @@ scene('capi', ({ root, s, c0 }) => {
     fadeIn(c, at, { d: 0.25 });
   });
   regs.idxs.forEach((e, i) => fadeIn(e, t19 + 0.3 + i * 0.14, { d: 0.25 }));
-  // 宿主那一段换回正常的栈位：下标 1 在底、2 居中、3 在顶（压进去的顺序）
-  to(s17a, t19, { y: slotY(0) - 432, duration: 0.5, ease: 'power2.inOut' });
-  to(s17b, t19, { y: slotY(1) - 378, duration: 0.5, ease: 'power2.inOut' });
-  to(s17c, t19, { y: slotY(2) - 538, duration: 0.5, ease: 'power2.inOut' });
-  to(p18a, t19, { y: slotY(0) - 432, duration: 0.5, ease: 'power2.inOut' });
-  to(p18b, t19, { y: slotY(1) - 378, duration: 0.5, ease: 'power2.inOut' });
-  const p18c = idxLabel('3', slotY(2), 'p', t19 + 0.55);
-  to(divider, t19 - 0.4, { opacity: 0, duration: 0.3 });
-  out(seg2, t19 - 0.4, 0.3);
 
   // ═══ a20：负数下标从栈顶倒着数 ═══
   const t20 = T('a20');
-  out(l19, t20 - 0.35, 0.3);
+  out(l18, t20 - 0.35, 0.3);
   regs.cells.forEach((e) => out(e, t20 - 0.45, 0.3));
   regs.idxs.forEach((e) => out(e, t20 - 0.45, 0.3));
   out(l19b, t20 - 0.45, 0.3);
@@ -494,14 +494,15 @@ scene('capi', ({ root, s, c0 }) => {
   focus(c20.rows, [3, 4], t20 + 2.0);
   markRow(c20.rows[3], t20 + 2.0, t20 + 3.0);
   markRow(c20.rows[4], t20 + 3.0, T('a21') - 0.1);
-  const n20a = idxLabel('-1', slotY(2), 'n', t20 + 2.2);
-  const n20b = idxLabel('-2', slotY(1), 'n', t20 + 2.6);
-  const n20c = idxLabel('-3', slotY(0), 'n', t20 + 3.0);
+  // 同一帧里倒着数：栈顶的 23 是 -1，19 是 -2（函数那一格不在 c_add 的栈段里，不编号）
+  const n20a = idxLabel('-1', 378, 'n', t20 + 2.2);
+  const n20b = idxLabel('-2', 432, 'n', t20 + 2.6);
   sfx('tick', t20 + 2.2, { g: 0.3 });
 
   // ═══ a21：Lua 调用 C 写的函数，走的就是这条路 ═══
   const t21 = T('a21');
-  [s17a, s17b, s17c, l20, p18a, p18b, p18c, n20a, n20b, n20c].forEach((e) => out(e, t21 - 0.1, 0.3));
+  [s17a, s17b, s17c, l20, p18a, p18b, n20a, n20b, seg2].forEach((e) => out(e, t21 - 0.1, 0.3));
+  to(divider, t21 - 0.1, { opacity: 0, duration: 0.3 });
   setHost([
     plate(LX + 20, PY + 40, 520, 48, '(*f)(L)  →  C 函数执行', INK, [[t21, T('a25') - 0.2]], { size: 28, mono: true }),
     cmono(LX + 24, PY + 106, '标准库与宿主走同一条通道', { size: 28, color: DIM }),
@@ -566,7 +567,9 @@ scene('capi', ({ root, s, c0 }) => {
   ], t25 + 0.2, { tag: 'lualib.h', stagger: 0.5 });
   focus(c25.rows, [1], t25 + 1.2);
   markRow(c25.rows[1], t25 + 1.2, T('a26') - 0.1);
-  const c25b = pushCell('base', 0, t25 + 0.5, { wins: [[t25 + 0.5, T('a29') - 0.2]] });
+  // 开一个库：库表压栈、登记好以后弹出（luaL_requiref 之后 lua_pop），栈上不留东西
+  const c25b = pushCell('base 库', 0, t25 + 0.5, { wins: [[t25 + 0.5, t25 + 1.45]] });
+  to(c25b, t25 + 1.5, { x: 430, autoAlpha: 0, duration: 0.45, ease: 'power2.in' });
 
   // ═══ a26：用 require 加载的模块 ═══
   const t26 = T('a26');
@@ -582,11 +585,11 @@ scene('capi', ({ root, s, c0 }) => {
   ], t26 + 0.2, { tag: 'loadlib.c', stagger: 0.14 });
   focus(c26.rows, [0], t26 + 1.2);
   markRow(c26.rows[0], t26 + 1.2, T('a27') - 0.1);
-  const c26b = pushCell('mymod', 1, t26 + 0.8, { wins: [[t26 + 0.8, T('a28') + 0.6]] });
+  const c26b = pushCell('"mymod"', 0, t26 + 0.8, { fromRight: true, wins: [[t26 + 0.8, T('a27') + 0.2]] });   // 1 号：模块名
 
   // ═══ a27：缓存在 package.loaded 里 ═══
   const t27 = T('a27');
-  curLua.forEach((e) => out(e, t27 - 0.3, 0.3));
+  curLua.forEach((e) => out(e, t27 - 0.15, 0.3));
   const loadedBox = frame(world, { x: RX + 20, y: PY + 62, w: RW - 40, h: 150, cls: 'navy' });
   const loadedHead = h('div', 'head', loadedBox, 'package.loaded');
   loadedHead.style.height = '44px'; loadedHead.style.lineHeight = '44px'; loadedHead.style.fontSize = '28px';
@@ -599,14 +602,16 @@ scene('capi', ({ root, s, c0 }) => {
   fadeIn(loadedVal, t27 + 0.8, { d: 0.3 });
   focus(c26.rows, [3, 4], t27);
   markRow(c26.rows[3], t27 + 0.3, T('a28') - 0.1);
+  const c27s = pushCell('package.loaded', 1, t27 + 0.35, { wins: [[t27 + 0.35, T('a28') + 0.2]] });   // 2 号：LOADED 表
 
   // ═══ a28：再次 require，直接取出缓存 ═══
   const t28 = T('a28');
   focus(c26.rows, [3, 4, 5, 6], t28);
-  markRow(c26.rows[5], t28 + 0.35, t28 + 1.3);
-  markRow(c26.rows[6], t28 + 1.3, t28 + 2.25);
-  markRow(c26.rows[3], t28 + 2.25, T('a29') - 0.1);
-  out(c26b, t28 + 0.6, 0.3);
+  markRow(c26.rows[4], t28 + 0.2, t28 + 1.2);
+  markRow(c26.rows[5], t28 + 1.2, t28 + 2.1);
+  markRow(c26.rows[6], t28 + 2.1, T('a29') - 0.1);
+  const c28s = pushCell('模块', 2, t28 + 0.35, { wins: [[t28 + 0.35, T('a29') - 0.2]] });             // 3 号：LOADED[name]，命中就把它返回
+  [c26b, c27s, c28s].forEach((c) => out(c, T('a29') - 0.2, 0.3));
 
   // ═══ a29：lua.c 的 main，也只是这套 API 的一个使用者 ═══
   const t29 = T('a29');
@@ -615,7 +620,6 @@ scene('capi', ({ root, s, c0 }) => {
     plate(LX + 20, PY + 40, 520, 48, 'lua.c : main → pmain', INK, [[t29, T('a33') + 0.5]], { size: 28, mono: true }),
     cmono(LX + 24, PY + 106, '命令行宿主也只用公开 C API', { size: 28, color: DIM }),
   ], t29);
-  out(c25b, t29 - 0.2, 0.3);
   [loadedBox, loadedName, loadedArrow, loadedVal].forEach((e) => out(e, t29 - 0.2, 0.3));
   const c29 = setCode([
     [777, 'int main (int argc, char **argv) {'],
@@ -645,7 +649,7 @@ scene('capi', ({ root, s, c0 }) => {
     [752, '  createargtable(L, argv, argc, script);  /* create table \'arg\' */'],
     [753, '  lua_gc(L, LUA_GCRESTART);  /* start GC... */'],
     [754, '  lua_gc(L, LUA_GCGEN);  /* ...in generational mode */'],
-  ], t31 + 0.2, { tag: 'lua.c', stagger: 0.45 });
+  ], t31 + 0.2, { tag: 'lua.c', stagger: 0.2 });
   focus(c31.rows, [0, 2, 3], t31 + 1.8);
   markRow(c31.rows[0], t31 + 1.8, t31 + 2.4);
   markRow(c31.rows[2], t31 + 2.4, t31 + 3.0);
@@ -654,28 +658,31 @@ scene('capi', ({ root, s, c0 }) => {
 
   // ═══ a32：然后加载、运行脚本 ═══
   const t32 = T('a32');
+  // 这一句只有 2 秒：只留「加载」「运行」两行和函数头
   const c32 = setCode([
     [264, 'static int handle_script (lua_State *L, char **argv) {'],
     [269, '  status = luaL_loadfilex(L, fname, "bt");'],
-    [271, '    int n = pushargs(L);  /* push arguments to script */'],
     [272, '    status = docall(L, n, LUA_MULTRET);'],
-    [273, '  }'],
-  ], t32 + 0.2, { tag: 'lua.c', stagger: 0.2 });
-  focus(c32.rows, [1, 3], t32 + 1.2);
-  markRow(c32.rows[1], t32 + 1.2, t32 + 1.9);
-  markRow(c32.rows[3], t32 + 1.9, T('a33') - 0.1);
+  ], t32 + 0.2, { tag: 'lua.c', stagger: 0.12 });
+  focus(c32.rows, [1, 2], t32 + 0.9);
+  markRow(c32.rows[1], t32 + 0.9, t32 + 1.6);
+  markRow(c32.rows[2], t32 + 1.6, T('a33') - 0.1);
   setLua([plate(RX + 20, PY + 40, 550, 46, 'lua script.lua', NAVY, [[t32, T('a33') + 0.5]], { size: 30, mono: true })], t32);
   const c32cell = pushCell('脚本', 0, t32 + 0.5, { wins: [[t32 + 0.5, T('a33') + 0.5]] });
 
   // ═══ a33：最后，lua_close 释放所有的对象 ═══
   const t33 = T('a33');
+  // 回到 main：还是 a29 那几行，这次亮第 791 行 lua_close
   const c33 = setCode([
+    [777, 'int main (int argc, char **argv) {'],
+    [779, '  lua_State *L = luaL_newstate();  /* create state */'],
+    [785, '  lua_pushcfunction(L, &pmain);  /* to call \'pmain\' in protected mode */'],
+    [788, '  status = lua_pcall(L, 2, 1, 0);  /* do the call */'],
     [791, '  lua_close(L);'],
-    [792, '  return (result && status == LUA_OK) ? EXIT_SUCCESS : EXIT_FAILURE;'],
     [793, '}'],
-  ], t33 + 0.2, { tag: 'lua.c', stagger: 0.26 });
-  focus(c33.rows, [0], t33 + 0.9);
-  markRow(c33.rows[0], t33 + 0.9, Tend('a33') + 0.35);
+  ], t33 + 0.2, { tag: 'lua.c', stagger: 0.08 });
+  focus(c33.rows, [4], t33 + 0.9);
+  markRow(c33.rows[4], t33 + 0.9, Tend('a33') + 0.35);
   out(c32cell, t33 + 0.5, 0.5);
   curHost.forEach((e) => out(e, t33 + 1.2, 0.5));
   curLua.forEach((e) => out(e, t33 + 1.2, 0.5));
