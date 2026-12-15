@@ -65,14 +65,14 @@ body {
 
 .blk { position: absolute; }
 
-/* 字号阶梯（1080p，最小正文/注解 >= 26px） */
+/* 字号阶梯（1080p：正文 38px 起，注解不小于 28px） */
 .t-hero { font-family: "Inter", "Sans SC"; font-weight: 900; font-size: 330px; line-height: 0.96; letter-spacing: -0.04em; }
 .t-1 { font-weight: 900; font-size: 96px; line-height: 1.08; letter-spacing: -0.02em; }
 .t-2 { font-weight: 800; font-size: 64px; line-height: 1.15; letter-spacing: -0.015em; }
 .t-3 { font-weight: 800; font-size: 48px; line-height: 1.2; }
 .t-4 { font-weight: 700; font-size: 38px; line-height: 1.25; }
 .t-b { font-weight: 600; font-size: 32px; line-height: 1.35; }
-.t-n { font-weight: 600; font-size: 26px; line-height: 1.4; }
+.t-n { font-weight: 600; font-size: 28px; line-height: 1.4; }
 
 /* 术语定义注解卡（F22 / F31 / F34：对称内边距、左侧强标、白底清晰可读） */
 .gloss-card {
@@ -89,7 +89,7 @@ body {
 }
 .gloss-term {
   font-weight: 800;
-  font-size: 30px;
+  font-size: 32px;
   line-height: 1.25;
   color: var(--mark);
   margin-bottom: 6px;
@@ -99,12 +99,12 @@ body {
 }
 .gloss-body {
   font-weight: 600;
-  font-size: 27px;
+  font-size: 28px;
   line-height: 1.42;
   color: var(--ink);
 }
 
-/* 扁平命令/代码回显卡片（无窗框、对称留白） */
+/* 扁平命令/代码回显（无窗框、对称留白）；命令 40px，回显 32px */
 .cmd-card {
   position: absolute;
   background: var(--ink);
@@ -118,20 +118,44 @@ body {
   border-left-color: var(--mark);
 }
 .cmd-line {
-  font-size: 32px;
+  font-size: 40px;
   font-weight: 700;
-  line-height: 1.38;
+  line-height: 1.2;
   color: var(--white);
 }
 .cmd-out {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 600;
-  line-height: 1.38;
+  line-height: 1.2;
+  min-height: 1.2em;
+  margin-top: 4px;
   color: var(--tint);
-  margin-top: 6px;
 }
 .cmd-out.cmd-hot {
   color: var(--pale);
+}
+
+/* 终端条：深墨底、左侧色条；归属标签在右上角 */
+.term {
+  background: var(--ink);
+  border-left: 10px solid var(--bright);
+  padding: 12px 26px;
+  font-family: "Mono", "Sans SC";
+  white-space: pre;
+  color: var(--paper);
+}
+.term.term-err {
+  border-left-color: var(--mark);
+}
+.term-tag {
+  position: absolute;
+  right: 22px;
+  top: 14px;
+  font-family: "Sans SC", "Inter";
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--tint);
 }
 
 /* 扁平状态徽章（纯文字块，左右对称留白） */
@@ -148,10 +172,11 @@ body {
 .tag-ink { background: var(--ink); color: var(--paper); }
 .tag-bright { background: var(--bright); color: var(--white); }
 .tag-mark { background: var(--mark); color: var(--white); }
+.tag-mid { background: var(--mid); color: var(--white); }
 .tag-tint { background: var(--tint); color: var(--ink); }
 .tag-pale { background: var(--pale); color: var(--ink); border: 3px solid var(--mark); }
 
-/* 折角文档卡片（A3 合并页与历史版本卡片） */
+/* 折角文档卡片 */
 .doc-card {
   position: absolute;
   background: var(--white);
@@ -168,15 +193,248 @@ body {
   margin-bottom: 14px;
 }
 .doc-card-who {
-  font-size: 34px;
+  font-size: 38px;
   font-weight: 800;
   color: var(--mid);
 }
 .doc-card-meta {
   font-family: "Mono", "Sans SC";
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   color: var(--mid);
+}
+
+/* 文件柜标题行：名称 + 版本 */
+.cab-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.cab-head span { display: inline-block; }
+
+/* 工作副本电脑里的 HTML 文字 */
+.lap-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.6em;
+}
+.lap-file {
+  font-weight: 700;
+  color: var(--ink);
+}
+.lap-badge {
+  display: inline-block;
+  font-weight: 800;
+  padding: 0.06em 0.35em;
+  background: var(--tint);
+  color: var(--ink);
+}
+.lap-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lap-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--bright);
+  color: var(--white);
+  font-weight: 800;
+}
+.lap-hl { color: var(--pale); }
+.lap-hl2 { color: var(--pale); }
+.lap-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  border: 3px solid var(--tint);
+  font-weight: 700;
+  color: var(--ink);
+}
+.lap-status.tone-mid { color: var(--mid); }
+.lap-status.tone-bright { color: var(--bright); border-color: var(--bright); }
+.lap-status.tone-mark { color: var(--mark); border-color: var(--mark); }
+.lap-files {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+  border: 3px solid var(--tint);
+  padding: 0 0.4em;
+}
+.lap-row {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  font-family: "Mono", "Sans SC";
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.lap-row.lap-dir { color: var(--bright); }
+.lap-chip {
+  font-family: "Sans SC", "Inter";
+  font-weight: 800;
+  padding: 0 0.3em;
+  background: var(--tint);
+  color: var(--ink);
+}
+.lap-lock { display: none; }
+
+/* 说明标签（对象下方的注解） */
+.scope-label {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* 版本号标签行（o3 示意、d4 递增整数） */
+.ver-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Mono", "Sans SC";
+  font-size: 40px;
+  font-weight: 800;
+  border: 4px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+}
+.ver-plus {
+  display: inline-block;
+  font-family: "Mono", "Sans SC";
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--mark);
+}
+
+/* 开头两大问题卡 */
+.q-text {
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+/* 不等号标记（b3 小林基准落后于仓库） */
+.neq-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--white);
+  border: 3px solid var(--mid);
+  font-size: 34px;
+  font-weight: 900;
+  color: var(--mark);
+}
+
+/* index.html 纸页（s3 文件内容） */
+.paper-tag {
+  font-size: 28px;
+  font-weight: 800;
+  padding: 2px 14px;
+  background: var(--tint);
+  color: var(--ink);
+}
+.paper-code {
+  font-family: "Mono", "Sans SC";
+  font-size: 30px;
+  line-height: 44px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.pl {
+  display: inline-block;
+  width: 100%;
+  height: 44px;
+}
+.pn {
+  display: inline-block;
+  width: 44px;
+  margin-right: 16px;
+  text-align: right;
+  font-size: 28px;
+  color: var(--mid);
+}
+.pl-in .pc { background: var(--tint); }
+.pl-mk .pc { color: var(--mark); font-weight: 700; }
+.hl-pale { background: var(--pale); }
+.hl-tint { background: var(--tint); }
+.hl-white { background: var(--white); }
+.tr .tc { display: inline-block; }
+.tr .tc:nth-child(1) { width: 84px; font-weight: 800; color: var(--bright); }
+.tr .tc:nth-child(2) { width: 372px; }
+.tr .tc:nth-child(3) { width: 190px; }
+.tr-h { font-size: 28px; color: var(--mid); }
+.tr-h .tc:nth-child(1), .tr-h .tc:nth-child(3) { color: var(--mid); font-weight: 700; }
+.tr-hot { background: var(--pale); }
+.paper-note {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--mid);
+}
+
+/* 三份参考文件卡 */
+.ref-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  border-left: 10px solid var(--mark);
+  padding: 0 18px;
+}
+.ref-name {
+  font-family: "Mono", "Sans SC";
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ref-who {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--mid);
+}
+
+/* 解决冲突的两个选项牌 */
+.opt-plate {
+  background: var(--white);
+  border: 4px solid var(--ink);
+  border-top: 10px solid var(--bright);
+  padding: 14px 22px;
+}
+.opt-code {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--bright);
+}
+.opt-who {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 8px;
+  color: var(--ink);
+}
+
+/* 对照面板里的小图注 */
+.mini-label {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
 }
 
 /* ── 常驻 HUD ── */
@@ -256,42 +514,17 @@ body {
 .hud-slot {
   font-family: "Mono", "Sans SC";
   font-weight: 800;
-  font-size: 24px;
+  font-size: 28px;
   padding: 4px 10px;
   border: 3px solid var(--mid);
   color: var(--mid);
   background: var(--paper);
-}
-.hud-slot.done {
-  background: var(--bright);
-  border-color: var(--bright);
-  color: var(--white);
-}
-.hud-slot.now {
-  background: var(--mark);
-  border-color: var(--mark);
-  color: var(--white);
 }
 .hud-r.hud-off .hud-r-txt {
   color: var(--mark);
 }
 .hud-r.hud-dark {
   color: var(--paper);
-}
-.hud-r.hud-dark .hud-slot {
-  background: var(--ink);
-  border-color: var(--tint);
-  color: var(--tint);
-}
-.hud-r.hud-dark .hud-slot.done {
-  background: var(--bright);
-  border-color: var(--bright);
-  color: var(--white);
-}
-.hud-r.hud-dark .hud-slot.now {
-  background: var(--mark);
-  border-color: var(--mark);
-  color: var(--white);
 }
 
 /* 字幕：压在 968–1080 底部字幕带中 */

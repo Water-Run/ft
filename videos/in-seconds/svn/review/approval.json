@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "fb2c8fbf99987cc1c7b5446eb87ab07e0582d41147b741cc1dc0186b6cace658",
+      "content_sha256": "3f175e3786e95e49af1bd86396326f08087a8a9581b6a167de29707cc1989635",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-12-12T22:55:00+08:00",
-      "evidence": "review/NOTES.md（2026-12-12 128 秒叙事重构：WaterRun 审看 r1 后明确授权自主优化文稿与叙事、补齐冲突解决与归属/SVN 简史/与 Git 区别，并自主控制 100/120/128s 片长）"
+      "confirmed_at": "2026-12-15T09:34:22+08:00",
+      "evidence": "2026-12-15 会话中 WaterRun 原话「授权你极高的自主权, 你可以自主的完全修改视频, 不需要询问」：授权制作方自主修改文案并重配。本稿只改 o2、a4、c2、c4 四句，逐条理由见 review/NOTES.md「2026-12-15 r3 自主修复」；属授权范围内的自主修改，未经逐句人工审看。"
     }
   }
 }

@@ -134,3 +134,35 @@
   5. 拉开 `s4_history.js` `d1–d3` 上下卡片呼吸间距至 48px 消除 `TIGHT`，为 `d4–d5` 补齐三栏虚线占位框；将 `d4–d6` 改为 `r1 → r2 → r3` 逐步亮起、子目录高亮与平涂几何锁具落锁动画（同时保证暖桃底配墨蓝字对比度 9.7:1），彻底消除 `104.6s` 处 3.0 秒静止段；
   6. 提前多处说明标签进场时机并精炼文字，将 `readable.js` 偏短条目从 31 条压至 7 条（其余 6 条均为飞行传输纸页或递增跳号，1 条为 `d2` 聚焦 SVN 时右侧 Git 卡片短暂变暗）。
   7. 已从 `00:00` 至 `02:08` 完整通看最终封装的 `out/zh/preview-r2.mp4` 与双版封面（16:9 / 4:3）及片尾静帧，确认无叠影、无裁切、无静音异常。
+
+## 2026-12-15 r3 自主修复（未完成，MiniMax M4）
+
+策划者 WaterRun 在 2026-12-15 会话中授权：「自我对抗迭代深入修复SVN的视频」「授权你极高的自主权, 你可以自主的完全修改视频, 不需要询问」。本节记录到暂停时为止的进展；**r3 预览尚未产出**。
+
+### 已完成
+
+- 两位只读审查（叙事/事实/术语、画面/动态/声音）各交一份报告；随后改写 4 句旁白并用 MiniMax speech-2.8-hd（male-qn-jingying-jingpin，语速 1.06）重配，`timing.zh.js` 已更新，时间线 128.00 秒无问题。
+- `review/approval.json` 的 `content_sha256` 更新为 `3f175e3786e95e49af1bd86396326f08087a8a9581b6a167de29707cc1989635`，`script-review.js check` 通过。这属授权范围内的自主修改，未经逐句人工审看。
+
+| 句号 | 改动 | 理由（本次自主判断） |
+|---|---|---|
+| o2 | 删去「，专管多人协作」 | `FACTS.md` 里没有这句的出处（svnbook 1.7 只支持 2000 年为替代 CVS 发起） |
+| a4 | 「本机只存当前版本」改为「本机只存当前版本和改动」 | 工作副本还带着本机未提交的改动（实测 `svn status` 显示 `M       index.html`） |
+| c2 | 句首加「如果」 | 这句说的是对照组（改在不同行）的假设情形 |
+| c4 | 「并排列出三份」改为「依次列出三份」 | 冲突文件里三段自上而下依次排列（实测 `[lin/index.html]` 的七行标记） |
+
+- 重写 `src/js/parts.js`（新部件库：分层的文件柜、HTML 文字的笔记本、飞行纸页与滑入、终端条等）与 `src/css/style.css`（字号阶梯与新类）。`parts.js` 通过了 `node --check`，**还没有在页面里运行过**。
+
+### 未完成（接续时先读这里）
+
+- **`config.js` 与六个场景没有重写，当前源码不能渲染**：旧场景仍调用已删除的 `makePageCard` 和旧签名 `setContent(label, { base })`。
+- 未运行 `scan.js` / `overlap.js` / `readable.js` / `check.js`，未重混音，未出 r3 预览，未做语音识别回听。
+- `project.json`、`README.md`、`research/FACTS.md` 未更新（`check.min_font` 拟提到 28；署名拟加 MiniMax M4；FACTS 拟补 CVS「开源界的事实标准」的出处等）。
+
+### 已定下的做法
+
+- `expect.zh.json` 30 句一条不减，画面必须满足；工具只认 HTML 文字，EXPECT / GLOSS 要的词都放 HTML 文字里。
+- 每个元素最多一段 `fromTo`，其余用 `F()` 驱动的 `io` / `tints` / `pulse` / `fadeWindow` / `slideSheet`，不用 `tl.to()`。
+- 纸页进出文件柜：在场景里建全舞台透明层 `lane`，`world.insertBefore(lane, cab.front)`，纸页滑到 `(cab.inX, cab.inY)` 即被前页挡住。
+- 文字阅读时长按 `readable.js` 的下限（1.5 秒 + 字数 ÷ 5）排布；同一段文字不要拆成先后出现的两种写法（短的前缀会被判为过短）。
+

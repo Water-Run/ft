@@ -1,10 +1,67 @@
-// 本片参数化复用部件库（方向 A · 档案文件柜、工作副本电脑、折角代码纸页、定义注解卡、实时数据轨道）
-// 所有部件严格采用方向 A 8 色调色板与平涂几何；状态与动画全部由时间 t 决定。
+// 本片参数化复用部件库（方向 A · 档案文件柜、工作副本电脑、折角代码纸页、定义注解卡、终端条、流动点）
+// 所有部件严格采用方向 A 8 色调色板与平涂几何；状态与动画全部由时间 t 决定：
+// 只用 F() 帧函数与「单段 fromTo」，不用起点依赖播放历史的 to 补间，任意 seek 结果一致。
 
 // ── 通用辅助：无尾随空格类名、容器内定位文字/色块 ──
 const CL = (...xs) => xs.filter(Boolean).join(' ');
 const blk = (p, cls, x, y, w, hh) => px(h('div', CL('blk', cls), p), x, y, w, hh);
 const txt = (p, cls, html, x, y, w) => px(h('div', CL('abs', cls), p, html), x, y, w);
+
+// ── 颜色过渡：steps = [[时刻, 颜色], …]，每个时刻起 d 秒内过渡到新颜色。纯函数。 ──
+function mixHex(a, b, k) {
+  const ch = (s, i) => parseInt(s.slice(i, i + 2), 16);
+  let out = '#';
+  for (const i of [1, 3, 5]) out += Math.round(lerp(ch(a, i), ch(b, i), k)).toString(16).padStart(2, '0');
+  return out.toUpperCase();
+}
+function tints(el, prop, steps, d = 0.25) {
+  const isSvg = typeof SVGElement !== 'undefined' && el instanceof SVGElement;
+  let last = null;
+  F((t) => {
+    let col = steps[0][1];
+    for (let i = 1; i < steps.length; i++) if (t >= steps[i][0]) col = mixHex(steps[i - 1][1], steps[i][1], ease.io3(clamp((t - steps[i][0]) / d)));
+    if (col === last) return;
+    last = col;
+    if (isSvg) el.setAttribute(prop, col); else el.style[prop] = col;
+  });
+  return el;
+}
+
+// ── 缩放脉冲：times 里的每个时刻起，d 秒内放大到 s 倍再回落。纯函数；只用在没有其他变换的元素上。 ──
+function pulse(el, times, { d = 0.42, s = 1.14 } = {}) {
+  let last = '';
+  F((t) => {
+    let m = 0;
+    for (const t0 of times) if (t >= t0 && t <= t0 + d) m = Math.max(m, Math.sin(((t - t0) / d) * Math.PI));
+    const v = (1 + (s - 1) * m).toFixed(3);
+    if (v === last) return;
+    last = v;
+    el.style.transform = `scale(${v})`;
+  });
+  return el;
+}
+
+// ── 入场 / 退场位移：t0 起 d 秒内从 (x, y, s) 到位；给了 t1，则 t1 起 dOut 秒内退到 (outX, outY)。纯函数，只管 transform 与可见性。 ──
+function io(el, { t0, d = 0.36, x = 0, y = 0, s = 1, t1 = Infinity, dOut = 0.26, outX = 0, outY = 0, easeIn = ease.out3, easeOut = ease.io3 }) {
+  let last = '';
+  F((t) => {
+    let tf = 'none', vis = 'hidden';
+    if (t >= t0 && t < t1) {
+      const k = easeIn(clamp((t - t0) / d));
+      tf = `translate(${(x * (1 - k)).toFixed(1)}px, ${(y * (1 - k)).toFixed(1)}px) scale(${lerp(s, 1, k).toFixed(4)})`;
+      vis = 'visible';
+    } else if (t >= t1) {
+      const k = easeOut(clamp((t - t1) / dOut));
+      tf = `translate(${(outX * k).toFixed(1)}px, ${(outY * k).toFixed(1)}px)`;
+      vis = k < 1 ? 'visible' : 'hidden';
+    }
+    if (tf === last) return;
+    last = tf;
+    el.style.transform = tf;
+    el.style.visibility = vis;
+  });
+  return el;
+}
 
 // 在区间 [tIn, tOut] 内以平滑淡入淡出显示的确定性帧函数（避免多段补间冲突与闪回）
 function fadeWindow(el, tIn, tOut = Infinity, dIn = 0.28, dOut = 0.28) {
@@ -22,6 +79,23 @@ function fadeWindow(el, tIn, tOut = Infinity, dIn = 0.28, dOut = 0.28) {
     if (op !== lastOp) { el.style.opacity = op; lastOp = op; }
   });
   return el;
+}
+// 文件柜有背板、前页两个根节点：整体淡入淡出要同时作用在两者上
+function fadeCab(cab, tIn, tOut = Infinity, dIn = 0.28, dOut = 0.28) {
+  let lastOp = -1, lastVis = null;
+  F((t) => {
+    let a = 0;
+    if (t >= tIn && t < tOut) {
+      const aIn = dIn > 0 ? ease.out3(clamp((t - tIn) / dIn)) : 1;
+      const aOut = tOut < Infinity && dOut > 0 ? ease.out3(clamp((tOut - t) / dOut)) : 1;
+      a = Math.min(aIn, aOut);
+    }
+    const vis = a > 0.002 ? 'visible' : 'hidden';
+    const op = +a.toFixed(3);
+    if (vis !== lastVis) { for (const r of cab.roots) r.style.visibility = vis; lastVis = vis; }
+    if (op !== lastOp) { for (const r of cab.roots) r.style.opacity = op; lastOp = op; }
+  });
+  return cab;
 }
 
 // ── 工程底板层：极淡的档案蓝图网格刻度（F37 四层结构第 1 层） ──
@@ -46,94 +120,98 @@ function makeBlueprintGrid(world, opts = {}) {
   return gSvg;
 }
 
-// ── 1. 核心主角：剖开式中心仓库文件柜（完全延续方向 A 形态，纸页支持实时代换与升降） ──
-// 返回 { root, svgEl, setSheet(label, revTag, mode), setDrop(dy), setTabX(dx), setWall(on) }
-// 坐标盒子固定为 width=720*scale, height=790*scale，直接定位在 world 中。
+// ── 1. 核心主角：剖开式中心仓库文件柜 ──
+// 分「背板层」（柜体、顶面、开口）与「前页层」（档案纸、抽屉前板、铭牌）两个根节点：
+// 飞行纸页插在两层之间，滑进柜里时会被前页挡住，像真的进了抽屉，不会压在柜面上。
+// 返回 { root, back, front, roots, setState(label, revLabel, sheets), setSheetOffset(dy, which), setTabPos(i),
+//        setHistory(k), setFolders(list), setPlate(text), setLock(k), setTransform(str), inX, inY }
+// inX / inY：纸页完全藏进前页背后时的左上角（世界坐标，未计 setTransform）。
 function makeArchive(parent, x, y, opts = {}) {
   const scale = opts.scale || 0.72;
   const W = Math.round(720 * scale), H = Math.round(790 * scale);
-  const root = h('div', 'abs', parent);
-  root.dataset.name = opts.name || '中心仓库文件柜';
-  px(root, x, y, W, H);
-  css(root, { fontSize: Math.round(32 / Math.min(1, scale)) + 'px' });
+  const plain = !!opts.plain;                         // 迷你柜：不画任何文字
+  const name = opts.name || '中心仓库文件柜';
+  const mk = (suffix) => {
+    const r = h('div', 'abs', parent);
+    r.dataset.name = name + suffix;
+    px(r, x, y, W, H);
+    r.style.transformOrigin = '0 0';
+    return r;
+  };
+  const back = mk('（背板）'), front = mk('');
+  const sB = svg('svg', { width: W, height: H, viewBox: '-10 -20 730 810' }, back);
+  const sF = svg('svg', { width: W, height: H, viewBox: '-10 -20 730 810' }, front);
+  const gB = svg('g', { transform: 'matrix(1 0.112 0 1 6 10)' }, sB);
+  const gF = svg('g', { transform: 'matrix(1 0.112 0 1 6 10)' }, sF);
+  const path = (par, d, fill, stroke = C.ink, sw = 6) => svg('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, par);
+  const line = (par, d, stroke = C.ink, sw = 4) => svg('path', { d, fill: 'none', stroke, 'stroke-width': sw, 'stroke-linecap': 'round' }, par);
 
-  const s = svg('svg', { width: W, height: H, viewBox: '-10 -20 730 810' }, root);
-  const skew = svg('g', { transform: 'matrix(1 0.112 0 1 6 10)' }, s);
+  // 背板层：柜体背板、顶面与开口
+  path(gB, 'M0 340 L156 202 H700 V565 L544 703 H0Z', C.bright);
+  path(gB, 'M0 340 L156 202 H700 L544 340Z', C.tint);
+  path(gB, 'M24 340 L167 221 H655 L512 340Z', C.ink);
 
-  const p = (d, fill, stroke = C.ink, sw = 6, par = skew) =>
-    svg('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, par);
-  const ln = (d, stroke = C.ink, sw = 4, par = skew) =>
-    svg('path', { d, fill: 'none', stroke, 'stroke-width': sw, 'stroke-linecap': 'round' }, par);
-  const rc = (rx, ry, rw, rh, fill, par = skew) =>
-    svg('rect', { x: rx, y: ry, width: rw, height: rh, fill }, par);
+  // 前页层：虚线「历史占位」页（以后的版本也会留在这里）
+  const slots = svg('g', { opacity: 0, transform: 'translate(162 -34)' }, gF);
+  svg('path', { d: 'M0 0 H175 L202 26 H443 V354 H0Z', fill: 'none', stroke: C.mid, 'stroke-width': 5, 'stroke-dasharray': '14 10', 'stroke-linejoin': 'round' }, slots);
 
-  // 柜体背板与顶口
-  p('M0 340 L156 202 H700 V565 L544 703 H0Z', C.bright);
-  p('M0 340 L156 202 H700 L544 340Z', C.tint);
-  p('M24 340 L167 221 H655 L512 340Z', C.ink);
+  // 抽屉里的多层档案纸（可独立升降，演活 r1 → r2 → r3）
+  const backSheet2 = svg('g', { transform: 'translate(130 3)' }, gF);
+  path(backSheet2, 'M0 0 H175 L202 26 H443 V354 H0Z', C.tint, C.ink, 6);
+  line(backSheet2, 'M38 89 H388 M38 134 H288 M38 179 H357', C.mid, 7);
 
-  // 抽屉里的多层档案纸（可独立升降，演活 r0 → r1 → r2 → r3）
-  const backSheet2 = svg('g', { transform: 'translate(130 3)' }, skew);
-  p('M0 0 H175 L202 26 H443 V354 H0Z', C.tint, C.ink, 6, backSheet2);
-  ln('M38 89 H388 M38 134 H288 M38 179 H357', C.mid, 7, backSheet2);
-
-  const backSheet1 = svg('g', { transform: 'translate(96 51)' }, skew);
-  p('M0 0 H175 L202 26 H443 V354 H0Z', C.paper, C.ink, 6, backSheet1);
-  ln('M38 89 H388 M38 134 H288 M38 179 H357', C.mid, 7, backSheet1);
+  const backSheet1 = svg('g', { transform: 'translate(96 51)' }, gF);
+  path(backSheet1, 'M0 0 H175 L202 26 H443 V354 H0Z', C.paper, C.ink, 6);
+  line(backSheet1, 'M38 89 H388 M38 134 H288 M38 179 H357', C.mid, 7);
 
   // 朱红索引耳标（可横向移位，随版本递增推进）
-  const indexTab = rc(38, 67, 163, 88, C.mark);
+  const indexTab = svg('rect', { x: 38, y: 67, width: 163, height: 88, fill: C.mark }, gF);
 
-  // 主前页（承载当前版本按钮文字或 </> 图标）
-  const frontSheet = svg('g', { transform: 'translate(36 110)' }, skew);
-  p('M0 0 H395 L470 75 V382 H0Z', C.white, C.ink, 6, frontSheet);
-  p('M395 0 V75 H470Z', C.tint, C.ink, 5, frontSheet);
-
+  // 主前页（承载当前版本的内容）
+  const frontSheet = svg('g', { transform: 'translate(36 110)' }, gF);
+  path(frontSheet, 'M0 0 H395 L470 75 V382 H0Z', C.white, C.ink, 6);
+  path(frontSheet, 'M395 0 V75 H470Z', C.tint, C.ink, 5);
   // </> 代码符号（空库 / 片名态）
   const codeIcon = svg('path', {
     d: 'M169 82 L104 135 L169 188 M301 82 L366 135 L301 188 M257 55 L211 215',
     fill: 'none', stroke: C.bright, 'stroke-width': 25, 'stroke-linecap': 'square', 'stroke-linejoin': 'miter',
   }, frontSheet);
-
-  // 按钮文字组（有版本态；严格位于抽屉前板上沿 y=340 之上，避免被柜檐遮挡）
+  // 内容文字组（严格位于抽屉前板上沿 y=340 之上）
   const labelGroup = svg('g', {}, frontSheet);
   const labelText = svg('text', {
-    x: 235, y: 126, 'font-size': 74, fill: C.ink, 'font-weight': 900,
+    x: 235, y: 122, 'font-size': 74, fill: C.ink, 'font-weight': 900,
     'font-family': '"Sans SC", "Inter"', 'text-anchor': 'middle',
   }, labelGroup);
-  const labelRule = svg('path', { d: 'M60 154 H410', fill: 'none', stroke: C.mark, 'stroke-width': 9 }, labelGroup);
+  const labelRule = svg('path', { d: 'M60 150 H410', fill: 'none', stroke: C.mark, 'stroke-width': 9 }, labelGroup);
   const revSub = svg('text', {
-    x: 235, y: 200, 'font-size': 38, fill: C.mid, 'font-weight': 800,
+    x: 235, y: 208, 'font-size': 50, fill: C.mid, 'font-weight': 800,
     'font-family': '"Mono", "Sans SC"', 'text-anchor': 'middle',
   }, labelGroup);
-
-  ln('M61 258 H405 M61 294 H325', C.mid, 7, frontSheet);
+  line(frontSheet, 'M61 258 H405 M61 294 H325', C.mid, 7);
 
   // 抽屉前板、侧面散热格栅、铭牌与拉手
-  p('M0 340 H544 V703 H0Z', C.bright);
-  p('M0 340 H544 V369 H0Z', C.tint);
-  p('M544 340 L700 202 V565 L544 703Z', C.mid);
-  ln('M562 352 L682 247 V553 L562 659Z', C.ink, 5);
-  for (let i = 0; i < 15; i++) {
-    ln(`M582 ${409 + i * 13} l81 -72`, C.ink, 4);
-  }
-  // 铭牌槽（固定显示 index.html）
-  p('M78 418 H466 V565 H78Z', C.ink);
-  rc(94, 434, 356, 114, C.paper);
+  path(gF, 'M0 340 H544 V703 H0Z', C.bright);
+  path(gF, 'M0 340 H544 V369 H0Z', C.tint);
+  path(gF, 'M544 340 L700 202 V565 L544 703Z', C.mid);
+  line(gF, 'M562 352 L682 247 V553 L562 659Z', C.ink, 5);
+  for (let i = 0; i < 15; i++) line(gF, `M582 ${409 + i * 13} l81 -72`, C.ink, 4);
+  path(gF, 'M78 418 H466 V565 H78Z', C.ink);
+  svg('rect', { x: 94, y: 434, width: 356, height: 114, fill: C.paper }, gF);
   const plate = svg('text', {
-    x: 272, y: 508, 'font-size': 48, fill: C.ink, 'font-weight': 800,
+    x: 272, y: 510, 'font-size': 50, fill: C.ink, 'font-weight': 800,
     'font-family': '"Mono", "Sans SC"', 'text-anchor': 'middle',
-  }, skew);
-  plate.textContent = opts.plate || SVN.file;
+  }, gF);
+  plate.textContent = opts.plate != null ? opts.plate : SVN.file;
 
-  // 拉手与四颗铆钉
-  p('M141 611 H403 L378 657 H166Z', C.ink);
-  rc(162, 611, 220, 10, C.tint);
-  for (const rx of [35, 509]) {
-    for (const ry of [405, 665]) {
-      svg('circle', { cx: rx, cy: ry, r: 8, fill: C.paper }, skew);
-    }
-  }
+  // 柜面挂锁（文件锁）：平涂几何，锁上时锁梁落下
+  const lockG = svg('g', { opacity: 0 }, gF);
+  const shackle = svg('path', { d: 'M416 488 V472 a12 12 0 0 1 24 0 V488', fill: 'none', stroke: C.mark, 'stroke-width': 7, 'stroke-linecap': 'square' }, lockG);
+  svg('rect', { x: 410, y: 486, width: 36, height: 32, fill: C.mark, stroke: C.ink, 'stroke-width': 4 }, lockG);
+  svg('circle', { cx: 428, cy: 502, r: 5, fill: C.paper }, lockG);
+
+  path(gF, 'M141 611 H403 L378 657 H166Z', C.ink);
+  svg('rect', { x: 162, y: 611, width: 220, height: 10, fill: C.tint }, gF);
+  for (const rx of [35, 509]) for (const ry of [405, 665]) svg('circle', { cx: rx, cy: ry, r: 8, fill: C.paper }, gF);
 
   function setState(label, revLabel, sheetsVisible = 3) {
     const isCode = !label;
@@ -144,120 +222,155 @@ function makeArchive(parent, x, y, opts = {}) {
       revSub.textContent = '';
     } else {
       labelText.textContent = label;
-      labelText.setAttribute('font-size', label.length >= 6 ? 58 : label.length >= 4 ? 72 : 82);
-      revSub.textContent = revLabel || '';
+      labelText.setAttribute('font-size', label.length >= 6 ? 62 : label.length >= 4 ? 72 : 82);
+      revSub.textContent = plain ? '' : (revLabel || '');
     }
     backSheet1.style.display = sheetsVisible >= 2 ? '' : 'none';
     backSheet2.style.display = sheetsVisible >= 3 ? '' : 'none';
   }
-
-  function setSheetOffset(dy) {
-    frontSheet.setAttribute('transform', `translate(36 ${(110 + dy).toFixed(1)})`);
+  // which：2 = 主前页，1 = 中间一层旧版纸，0 = 最里一层旧版纸
+  function setSheetOffset(dy, which = 2) {
+    if (which === 2) frontSheet.setAttribute('transform', `translate(36 ${(110 + dy).toFixed(1)})`);
+    else if (which === 1) backSheet1.setAttribute('transform', `translate(96 ${(51 + dy).toFixed(1)})`);
+    else backSheet2.setAttribute('transform', `translate(130 ${(3 + dy).toFixed(1)})`);
   }
-
   function setTabPos(idx) {
     const xs = [38, 130, 224];
     indexTab.setAttribute('x', xs[clamp(idx, 0, 2)]);
   }
+  // 虚线历史占位页：k 从 0 到 1 时升起
+  function setHistory(k) {
+    slots.setAttribute('opacity', k.toFixed(3));
+    slots.setAttribute('transform', `translate(162 ${(-34 + (1 - k) * 26).toFixed(1)})`);
+  }
+  // 铭牌改成目录牌（靠左，给右侧挂锁留位）
+  function setFolders(list) {
+    plate.textContent = list.join(' ');
+    plate.setAttribute('x', 102);
+    plate.setAttribute('text-anchor', 'start');
+  }
+  function setPlate(text) {
+    plate.textContent = text;
+    plate.setAttribute('x', 272);
+    plate.setAttribute('text-anchor', 'middle');
+  }
+  function setLock(k) {
+    lockG.setAttribute('opacity', k.toFixed(3));
+    shackle.setAttribute('transform', `translate(0 ${(-10 * (1 - k)).toFixed(1)})`);
+  }
+  function setTransform(str) {
+    back.style.transform = str;
+    front.style.transform = str;
+  }
 
+  if (plain) { labelText.style.display = 'none'; revSub.style.display = 'none'; plate.style.display = 'none'; }
   setState(opts.label || null, opts.revLabel || '', opts.sheets != null ? opts.sheets : 3);
-  return { root, svgEl: s, frontSheet, backSheet1, backSheet2, indexTab, labelText, labelRule, setState, setSheetOffset, setTabPos };
+  return {
+    root: front, back, front, roots: [back, front], svgEl: sF, frontSheet, backSheet1, backSheet2, indexTab, labelText, labelRule, revSub, plate,
+    setState, setSheetOffset, setTabPos, setHistory, setFolders, setPlate, setLock, setTransform,
+    inX: x + 70 * scale, inY: y + 180 * scale, scale, x, y,
+  };
 }
 
-// ── 2. 工作副本电脑（小张 / 小林的本机屏幕，实时渲染网页按钮 + HTML 行 + 本机保存灯） ──
-// 坐标盒子固定为 width=Math.round(630*scale), height=Math.round(450*scale)。
+// ── 2. 工作副本电脑（小张 / 小林的本机屏幕） ──
+// 屏幕里的文字都是 HTML 文字（地址栏文件名、基准版本徽标、按钮文字、状态条、文件列表），
+// 字号 40 单位起：缩放 0.7 时正好 28px。mini: true 时只画一块按钮色块，不写字。
 function makeLaptop(parent, x, y, opts = {}) {
   const scale = opts.scale || 0.78;
   const W = Math.round(630 * scale), H = Math.round(450 * scale);
   const root = h('div', 'abs', parent);
   root.dataset.name = opts.name || '工作副本电脑';
   px(root, x, y, W, H);
-  css(root, { fontSize: Math.round(32 / Math.min(1, scale)) + 'px' });
-
+  const u = (v) => +(v * scale).toFixed(2);
   const s = svg('svg', { width: W, height: H, viewBox: '-6 -6 642 456' }, root);
-  const p = (d, fill, stroke = C.ink, sw = 5) =>
-    svg('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, s);
-  const ln = (d, stroke = C.ink, sw = 4) =>
-    svg('path', { d, fill: 'none', stroke, 'stroke-width': sw }, s);
+  const p = (d, fill, stroke = C.ink, sw = 5) => svg('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, s);
+  const ln = (d, stroke = C.ink, sw = 4) => svg('path', { d, fill: 'none', stroke, 'stroke-width': sw }, s);
 
   // 屏幕外壳与白底网页视口
   p('M50 0 H580 V372 H50Z', C.mid, C.ink, 6);
   p('M72 24 H558 V348 H72Z', C.white, C.ink, 4);
   ln('M72 96 H558', C.ink, 4);
-
-  // 地址栏文件名与基准版本小标
-  const fileTxt = svg('text', {
-    x: 96, y: 74, 'font-size': 38, fill: C.ink, 'font-weight': 700,
-    'font-family': '"Mono", "Sans SC"',
-  }, s);
-  fileTxt.textContent = SVN.file;
-
-  const baseBadge = svg('rect', { x: 382, y: 36, width: 158, height: 46, fill: C.tint }, s);
-  const baseTxt = svg('text', {
-    x: 461, y: 70, 'font-size': 32, fill: C.ink, 'font-weight': 800,
-    'font-family': '"Mono", "Sans SC"', 'text-anchor': 'middle',
-  }, s);
-  baseTxt.textContent = opts.base || 'r1';
-
-  // 屏幕中央网页按钮
-  const btnRect = svg('rect', { x: 112, y: 124, width: 406, height: 124, fill: C.bright }, s);
-  const btnText = svg('text', {
-    x: 315, y: 207, 'font-size': 62, fill: C.white, 'font-weight': 800,
-    'font-family': '"Sans SC", "Inter"', 'text-anchor': 'middle',
-  }, s);
-
-  // 按钮下方对应 HTML 代码行
-  const codeStrip = svg('rect', { x: 84, y: 270, width: 462, height: 58, fill: C.paper }, s);
-  const codeText = svg('text', {
-    x: 315, y: 310, 'font-size': 33, fill: C.mid, 'font-weight': 700,
-    'font-family': '"Mono", "Sans SC"', 'text-anchor': 'middle',
-  }, s);
-
   // 键盘底座、触控槽与散热孔
   p('M50 371 H580 L630 411 V440 H0 V411Z', C.tint, C.ink, 6);
   ln('M0 411 H630 M150 395 H480', C.ink, 5);
   p('M244 411 H386 L369 429 H261Z', C.ink, C.ink, 3);
-  for (let i = 0; i < 5; i++) {
-    ln(`M${412 + 25 * i} 419 h14`, C.ink, 6);
+  for (let i = 0; i < 5; i++) ln(`M${412 + 25 * i} 419 h14`, C.ink, 6);
+
+  if (opts.mini) {
+    const r = svg('rect', { x: 112, y: 124, width: 406, height: 124, fill: opts.btnFill || C.bright, stroke: C.ink, 'stroke-width': 4 }, s);
+    return { root, svgEl: s, mini: true, btnRect: r, setBtnFill(c) { r.setAttribute('fill', c); } };
   }
 
-  function setContent(label, { base = null, highlight = null, btnFill = C.bright, badgeFill = C.tint, badgeColor = C.ink } = {}) {
-    btnRect.setAttribute('fill', btnFill);
-    btnText.innerHTML = '';
-    const fs = label.length >= 6 ? 54 : 62;
-    btnText.setAttribute('font-size', fs);
-    if (highlight && label.includes(highlight)) {
-      const idx = label.indexOf(highlight);
-      const a = label.slice(0, idx), b = highlight, c = label.slice(idx + highlight.length);
-      if (a) { const sp = svg('tspan', { fill: C.white }, btnText); sp.textContent = a; }
-      const spH = svg('tspan', { fill: C.pale }, btnText); spH.textContent = b;
-      if (c) { const sp = svg('tspan', { fill: C.white }, btnText); sp.textContent = c; }
-    } else {
-      btnText.textContent = label;
-    }
-    codeText.setAttribute('font-size', label.length >= 6 ? 27 : 32);
-    codeText.textContent = `<button>${label}</button>`;
-    if (base != null) {
-      baseTxt.textContent = base;
-      baseBadge.setAttribute('fill', badgeFill);
-      baseTxt.setAttribute('fill', badgeColor);
-    }
-  }
+  // 地址栏：文件名 + 基准版本徽标
+  const bar = h('div', 'abs lap-bar', root);
+  px(bar, u(72), u(24), u(486), u(72));
+  const fileTxt = h('span', 'mono lap-file', bar, opts.file != null ? opts.file : SVN.file);
+  fileTxt.style.fontSize = u(40) + 'px';
+  if (opts.file === '') fileTxt.style.display = 'none';
+  const badge = h('span', 'lap-badge', bar, opts.base || '第 1 版');
+  badge.style.fontSize = u(40) + 'px';
+  if (opts.base === null) badge.style.display = 'none';
 
-  setContent(opts.label || SVN.revs[0].label, { base: opts.base || '第 1 版' });
-  return { root, svgEl: s, btnRect, btnText, codeText, baseBadge, baseTxt, setContent };
+  // 屏幕内容区：按钮视图 / 文件列表视图
+  const view = h('div', 'abs lap-view', root);
+  px(view, u(112), u(124), u(406), u(124));
+  const btn = h('div', 'lap-btn', view, opts.label || SVN.revs[0].label);
+  const files = h('div', 'lap-files', view);
+  files.style.fontSize = u(40) + 'px';
+  files.style.display = 'none';
+
+  // 状态条
+  const status = h('div', 'abs lap-status', root);
+  px(status, u(84), u(270), u(462), u(58));
+  status.style.fontSize = u(40) + 'px';
+  status.style.display = 'none';
+
+  function setContent(label, { highlight = null, btnFill = C.bright, html = null } = {}) {
+    btn.style.background = btnFill;
+    btn.style.fontSize = u(label.length >= 6 ? 52 : 62) + 'px';
+    if (html != null) btn.innerHTML = html;
+    else if (highlight && label.includes(highlight)) {
+      const i = label.indexOf(highlight);
+      btn.innerHTML = esc(label.slice(0, i)) + '<span class="lap-hl">' + esc(highlight) + '</span>' + esc(label.slice(i + highlight.length));
+    } else btn.textContent = label;
+  }
+  function setBase(text, { fill = C.tint, color = C.ink } = {}) {
+    if (text == null) { badge.style.display = 'none'; return; }
+    badge.style.display = '';
+    badge.textContent = text;
+    badge.style.background = fill;
+    badge.style.color = color;
+  }
+  // tone：ink / mid / bright / mark
+  function setStatus(text, tone = 'ink') {
+    if (text == null) { status.style.display = 'none'; return; }
+    status.style.display = '';
+    status.textContent = text;
+    status.className = 'abs lap-status tone-' + tone;
+  }
+  // 文件列表视图：list = ['art/', 'hero.bin']；null 回到按钮视图
+  function setFiles(list) {
+    if (list == null) { files.style.display = 'none'; btn.style.display = ''; return; }
+    btn.style.display = 'none';
+    files.style.display = '';
+    files.innerHTML = list.map((f, i) => `<div class="lap-row${i === 0 ? ' lap-dir' : ''}"><span>${esc(f)}</span>${i === 1 ? '<span class="lap-chip">二进制</span><svg class="lap-lock" viewBox="0 0 40 48" width="' + u(34) + '" height="' + u(41) + '"><path d="M10 22 V14 a10 10 0 0 1 20 0 V22" fill="none" stroke="' + C.mark + '" stroke-width="6"/><rect x="3" y="20" width="34" height="26" fill="' + C.mark + '"/></svg>' : ''}</div>`).join('');
+  }
+  function setRowChip(on) { const c = files.querySelector('.lap-chip'); if (c) c.style.display = on ? '' : 'none'; }
+  function setRowLock(on) { const c = files.querySelector('.lap-lock'); if (c) c.style.display = on ? '' : 'none'; }
+
+  setContent(opts.label || SVN.revs[0].label, { btnFill: opts.btnFill || C.bright });
+  return { root, svgEl: s, bar, fileTxt, badge, view, btn, files, status, setContent, setBase, setStatus, setFiles, setRowChip, setRowLock };
 }
 
-// ── 3. 可飞行的折角代码纸页（checkout / commit / update 传输包） ──
+// ── 3. 可飞行的折角代码纸页（提交 / 签出 / 更新的传输包；文字是 SVG 文字，属于转瞬即逝的移动标签） ──
 function makeFlyingSheet(parent, x, y, opts = {}) {
   const w = opts.w || 220, hh = opts.h || 110;
   const root = h('div', 'abs', parent);
   root.dataset.name = opts.name || '文件副本';
   px(root, x, y, w, hh);
-  css(root, { fontSize: '30px' });
   const s = svg('svg', { width: w, height: hh, viewBox: `0 0 ${w} ${hh}` }, root);
   const fold = 26;
-  svg('path', {
+  const outline = svg('path', {
     d: `M2 2 H${w - fold} L${w - 2} ${fold} V${hh - 2} H2Z`,
     fill: opts.fill || C.white, stroke: opts.stroke || C.ink, 'stroke-width': 4, 'stroke-linejoin': 'round',
   }, s);
@@ -266,16 +379,47 @@ function makeFlyingSheet(parent, x, y, opts = {}) {
     fill: opts.foldFill || C.tint, stroke: opts.stroke || C.ink, 'stroke-width': 3, 'stroke-linejoin': 'round',
   }, s);
   const sub = svg('text', {
-    x: 18, y: 36, 'font-size': 26, fill: opts.subColor || C.mid, 'font-weight': 700,
+    x: 18, y: 38, 'font-size': 28, fill: opts.subColor || C.mid, 'font-weight': 700,
     'font-family': '"Mono", "Sans SC"',
   }, s);
   sub.textContent = opts.sub || SVN.file;
   const main = svg('text', {
-    x: 18, y: hh - 24, 'font-size': opts.fontSize || 34, fill: opts.color || C.ink, 'font-weight': 900,
+    x: 18, y: hh - 22, 'font-size': opts.fontSize || 34, fill: opts.color || C.ink, 'font-weight': 900,
     'font-family': '"Sans SC", "Inter"',
   }, s);
   main.textContent = opts.label || '';
-  return { root, main, sub };
+  return { root, outline, main, sub, w, h: hh };
+}
+
+// 纸页在两个位置之间水平滑动（纯函数）。clipX：世界坐标里的一条竖线，纸页越过它的那一侧被裁掉，
+// 像滑进另一张纸的边（clipSide: 'r' 裁右半，'l' 裁左半）。
+function slideSheet(sheet, { t0, t1, x0, x1, y, arc = 0, clipX = null, clipSide = 'r', fadeIn = 0, fadeOut = 0 }) {
+  let last = '';
+  F((t) => {
+    if (t < t0 - 1e-6 || t > t1 + 1e-6) {
+      if (last !== 'off') { sheet.root.style.visibility = 'hidden'; last = 'off'; }
+      return;
+    }
+    const k = ease.io3(clamp((t - t0) / (t1 - t0)));
+    const x = lerp(x0, x1, k), yy = y - arc * Math.sin(k * Math.PI);
+    let op = 1;
+    if (fadeIn) op = Math.min(op, clamp((t - t0) / fadeIn));
+    if (fadeOut) op = Math.min(op, clamp((t1 - t) / fadeOut));
+    let clip = 'none';
+    if (clipX != null) {
+      const off = clipSide === 'r' ? Math.max(0, x + sheet.w - clipX) : Math.max(0, clipX - x);
+      if (off > 0.5) clip = clipSide === 'r' ? `inset(0px ${off.toFixed(1)}px 0px 0px)` : `inset(0px 0px 0px ${off.toFixed(1)}px)`;
+    }
+    const key = `${x.toFixed(1)}|${yy.toFixed(1)}|${op.toFixed(3)}|${clip}`;
+    if (key === last) return;
+    last = key;
+    sheet.root.style.visibility = 'visible';
+    sheet.root.style.left = x.toFixed(1) + 'px';
+    sheet.root.style.top = yy.toFixed(1) + 'px';
+    sheet.root.style.opacity = op.toFixed(3);
+    sheet.root.style.clipPath = clip;
+  });
+  return sheet;
 }
 
 // ── 4. 术语定义注解卡（F22 / F31 / F34：确保 data-gloss 准确、首句即定义、留白对称） ──
@@ -288,7 +432,58 @@ function makeGloss(parent, { term, heading, body, x, y, w, blue = false }) {
   return el;
 }
 
-// ── 5. 带平滑正弦淡入淡出包络的循环数据脉冲点（F23 & F30 无频闪） ──
+// ── 5. 终端条：实测命令与回显逐字照录（white-space: pre） ──
+// at(时刻, { tag, cmd, typed, cps, out, outT, hot, err, small }) 给出按时间切换的状态表；
+// 命令从该状态起按 cps 逐字打出，回显在 outT 整行出现。状态里没写的字段按空处理。
+function makeTerm(parent, x, y, w, opts = {}) {
+  const root = h('div', 'abs term', parent);
+  root.dataset.name = opts.name || '终端回显';
+  px(root, x, y, w);
+  const tag = h('div', 'term-tag', root, '');
+  const cmd = h('div', 'cmd-line', root, '');
+  const out = h('div', 'cmd-out', root, '');
+  const states = [];
+  let lastKey = '';
+  const api = {
+    root, tag, cmd, out,
+    at(t, st) {
+      states.push({ t, ...st });
+      states.sort((a, b) => a.t - b.t);
+      if (st.typed) {
+        const n = st.cmd.length, step = Math.max(1, Math.round((st.cps || 44) / 14));
+        for (let i = 0; i < n; i += step) sfx('key', t + i / (st.cps || 44), { g: 0.8, p: opts.pan || 0 });
+      }
+      return api;
+    },
+  };
+  F((t) => {
+    let cur = null;
+    for (const st of states) if (t >= st.t) cur = st;
+    if (!cur) {
+      if (lastKey !== 'off') { root.style.visibility = 'hidden'; lastKey = 'off'; }
+      return;
+    }
+    const a = clamp((t - cur.t) / 0.16);
+    const cps = cur.cps || 44;
+    const n = cur.typed ? Math.round(clamp(((t - cur.t) * cps) / Math.max(1, cur.cmd.length)) * cur.cmd.length) : cur.cmd.length;
+    const outOn = cur.out != null && t >= (cur.outT != null ? cur.outT : cur.t);
+    const key = [cur.tag || '', cur.cmd.slice(0, n), outOn ? cur.out : '', cur.hot ? 1 : 0, cur.err ? 1 : 0, cur.small ? 1 : 0, a.toFixed(2)].join('|');
+    if (key === lastKey) return;
+    lastKey = key;
+    root.style.visibility = 'visible';
+    root.style.opacity = a.toFixed(3);
+    root.className = 'abs term' + (cur.err ? ' term-err' : '');
+    tag.textContent = cur.tag || '';
+    tag.style.display = cur.tag ? '' : 'none';
+    cmd.textContent = cur.cmd.slice(0, n);
+    out.textContent = outOn ? cur.out : '';
+    out.className = 'cmd-out' + (cur.hot ? ' cmd-hot' : '');
+    out.style.fontSize = cur.small ? '30px' : '';
+  });
+  return api;
+}
+
+// ── 6. 带平滑正弦淡入淡出包络的循环数据脉冲点（F23 & F30 无频闪） ──
 function makeFlowDots(svgEl, pathEl, tStart, tEnd, { count = 3, speed = 0.65, color = C.bright, r = 7 } = {}) {
   const len = pathEl.getTotalLength();
   const dots = [];
@@ -313,34 +508,4 @@ function makeFlowDots(svgEl, pathEl, tStart, tEnd, { count = 3, speed = 0.65, co
     });
   });
   return dots;
-}
-
-// ── 6. A3 风格的折角对比大纸页（用于合并与历史回顾） ──
-function makePageCard(parent, x, y, w, hh, { who, meta, leftTxt, rightTxt, leftHot = false, rightHot = false, border = C.ink } = {}) {
-  const root = h('div', 'abs', parent);
-  px(root, x, y, w, hh);
-  const fold = 62;
-  const s = svg('svg', { width: w, height: hh, viewBox: `0 0 ${w} ${hh}` }, root);
-  svg('path', {
-    d: `M3 3 H${w - fold} L${w - 3} ${fold} V${hh - 3} H3Z`,
-    fill: C.white, stroke: border, 'stroke-width': 5, 'stroke-linejoin': 'round',
-  }, s);
-  svg('path', {
-    d: `M${w - fold} 3 V${fold} H${w - 3}Z`,
-    fill: C.tint, stroke: border, 'stroke-width': 4, 'stroke-linejoin': 'round',
-  }, s);
-  svg('line', { x1: 34, y1: 78, x2: w - fold - 18, y2: 78, stroke: C.tint, 'stroke-width': 4 }, s);
-
-  const head = txt(root, 't-4 c-mid', who, 34, 22);
-  if (meta) {
-    const mEl = txt(root, 'mono t-n c-mid', meta, 34, 28, w - fold - 54);
-    mEl.style.textAlign = 'right';
-  }
-
-  const wordRow = h('div', 'abs', root);
-  px(wordRow, 34, 96, w - 68, hh - 114);
-  css(wordRow, { display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '84px', fontWeight: '900', letterSpacing: '0.02em' });
-  const spL = h('span', leftHot ? 'c-mark' : 'c-ink', wordRow, leftTxt || '');
-  const spR = h('span', rightHot ? 'c-mark' : 'c-ink', wordRow, rightTxt || '');
-  return { root, head, spL, spR };
 }
