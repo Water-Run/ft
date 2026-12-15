@@ -4,7 +4,7 @@
 
 ## 状态
 
-2026-12-12。按策划者授权（「补全缺口, 自主的优化, 授权你自己修改文案等, 以实现更好的叙事和起承转合. 推进到制作Preview之前的卡点」）由制作方 Claude Opus 5.5 重写文案：按起承转合重排七章，改掉前后矛盾的四处与三处与原文不符的说法，同一件事只讲一遍，型号清单不进旁白；旁白 200 句 → 177 句，预估 953.8 秒 → 834.1 秒。FACTS §3 按新稿逐句重建，NOTES 记下全部改动与原待决事项的处理，试听句与审片页已按新稿重做。**停在第一道闸门前**：授权改稿不等于文案确认，`review/approval.json` 仍是 pending。
+2026-12-12。按策划者授权（「补全缺口, 自主的优化, 授权你自己修改文案等, 以实现更好的叙事和起承转合. 推进到制作Preview之前的卡点」）由制作方 Claude Opus 5.5 重写文案：按起承转合重排七章，改掉前后矛盾的四处与三处与原文不符的说法，同一件事只讲一遍，型号清单不进旁白；旁白 200 句 → 177 句，预估 953.8 秒 → 834.1 秒。FACTS §3 按新稿逐句重建，NOTES 记下全部改动与原待决事项的处理，试听句与审片页已按新稿重做。当时**停在第一道闸门前**：授权改稿不等于文案确认，`review/approval.json` 仍是 pending。
 
 | 交付物 | 位置 | 规模 |
 |---|---|---|
@@ -15,12 +15,18 @@
 | 交审稿 | `review/script.zh.<内容哈希>.md` | 当前稿 `fcd1526c…`；此前各稿保留 |
 | 交审说明 | [review/NOTES.md](review/NOTES.md) | 本轮改稿的结构表、逐章改动、错误更正、原待决事项的处理、术语表（16 个词）、读法 |
 | 三维实物与机理模型 | [src/js/props_ep.js](src/js/props_ep.js) | 9 件：开盘磁带盘、盒式磁带、软盘、3.5 英寸硬盘（打开盖板）、磁头、磁畴、走带机构、早期磁盘组、LTO 磁带盒 |
+| 配音 | `audio/zh/`（生成物，不入库） | 177 句，语速 1.2；时间线在 `src/js/timing.zh.js` |
+| 场景共用部件 | [src/js/parts.js](src/js/parts.js) · `src/js/scenes/s1_domain.js` … `s7_today.js` | 磁化方向箭头、「这一位」、带子、强调圈、数字牌、术语注解、照片署名；七章占位场景 |
 | 审片页 | `out/audition/index.html`（生成物，不入库） | 新稿全文、5 个配音候选（试听句按新稿换过）、3 个配乐方向小样、3 个视觉方向的关键帧、3 张比较图样张、待定问题 3 条 |
 
-**本次会话的角色**：制作方（Claude Opus 5.5）：文案重构与改稿、事实表同步、原待决事项处理、试听句更新、审片页重建、设计决定（视觉方向、交接画法）。此前的准备方与制作方工作见 project.json 的 credits。
+**本次会话的角色**：制作方（MiniMax M4，2026-12-15 起）：文案确认登记、音色与配乐代选、全片配音、场景实现、配乐与音效、预览与自查。此前的制作方（Claude Opus 5.5）做了文案重构与改稿、事实表同步、原待决事项处理、试听句更新、审片页重建、设计决定（视觉方向、交接画法）；更早的准备方与制作方工作见 project.json 的 credits。
 
-没有做：全片配音、场景实现、本集配乐与音效、预览与成片。
-下一步：策划者在审片页读新稿并明确确认（第一道闸门），同时选定音色与配乐方向（视觉方向制作方已定 a，可改选）；确认之后才配音、做有声代表段、铺开场景。
+2026-12-15：策划者确认当前交审稿 `fcd1526c…`（第一道闸门通过，`review/approval.json` 已登记，NOTES「确认记录」有依据），并授权制作方代选音色与配乐。音色定为 4 号「青年大学生」（`male-qn-daxuesheng-jingpin`，三集统一），配乐方向取 b「机械年代」，均可在预览后改。
+
+2026-12-15（制作方 MiniMax M4）：全片配音完成并定稿——语速 1.2，177 句全部合成成功，语音合计 710.5 秒，全片 838.5 秒，最长一句 5.845 秒，没有句子超过 6 秒；`d5`、`d9`、`g13b` 三句只改读法（`tts` 字段）压到 6 秒内，字幕文本未改。场景实现做到一半：共用部件 `src/js/parts.js`、部件样式、`config.js` 的场间硬切、引擎的场景构建容错已落盘，七章各有一个占位场景文件（`src/js/scenes/s1_domain.js` … `s7_today.js`）；第 02 章 writebit 的场景设计已定，代码未写。
+
+没有做：各章场景、配乐与音效、混音、预览与成片；配音的读音回听（本机 Whisper 环境不兼容，没有在远程跑）；总闸门没有跑。
+下一步：写 writebit 样板场景 → 其余各章铺开 → 配乐与音效 → 自对抗审查后交出预览 r1。计算负载放在 Mac Studio M4 上做（`tools/remote.ps1`，用法见「复现」）。
 
 ## 简报
 
@@ -53,6 +59,12 @@
 > 推进到制作Preview之前的卡点
 
 照录。制作方据此重排全稿并自主处理了原待决事项（结论见 [review/NOTES.md](review/NOTES.md)「本轮改稿」）。这是改稿授权，不是文案确认；新稿仍要策划者确认后才配音。
+
+### 策划者 2026-12-15 原话
+
+> 实现存储介质三期视频Preview.
+
+照录。在随后的问卷里，策划者答：范围「从第一集开始, 搞完再下一集」；文案闸门「确认当前交审稿，可以配音」；音色与配乐「制作方代选，Preview 后可改」。据此，本集当前交审稿 `fcd1526c…` 视为已确认（记录见 [review/NOTES.md](review/NOTES.md)「确认记录」），三集按第 1、2、3 集的顺序依次做预览，音色与配乐由制作方代选。
 
 ### 目标观众
 
@@ -152,11 +164,11 @@
 
 **什么没解决**：
 
-- 文案未经策划者确认：`review/approval.json` 仍是 `pending`，记录里的哈希还是首稿；确认时以当前交审稿 `fcd1526c…` 为准。
-- 待策划者决定只剩 3 条：文案确认、音色、配乐方向（视觉方向制作方已定 a，可改选）。其余待决事项 2026-12-12 由制作方按授权处理，结论在 `review/NOTES.md`。
+- 文案已确认：2026-12-15 `review/approval.json` 为 `approved`，依据见 `review/NOTES.md` 的「确认记录」。
+- 待策划者决定：无。文案已确认；音色与配乐由制作方代选，预览后可改；视觉方向制作方已定 a，可改选。其余待决事项 2026-12-12 由制作方按授权处理，结论在 `review/NOTES.md`。
 - 事实表里出处偏弱的几处：收尾数字（44 TB、单碟 10 TB、整机 100 TB）是厂商公布口径（旁白已点明）；P1 的英文原句没有落盘，0.84 Gbit/in² 没有回原文。
 - 读音：我听不到声音，试听只用音频理解工具回听过代表句，不等于人耳试听；多音字（含 13 处「得」读 děi）仍需配音后逐条听。
-- 没有做：全片配音、场景实现、本集配乐与音效、预览与成片。
+- 没有做：各章场景、配乐与音效、混音、预览与成片；配音的读音回听。
 
 ## 设计
 
@@ -187,6 +199,7 @@ node kit/tools/script-review.js videos/storage-media/magnetic export   # 导出�
 node kit/tools/script-review.js videos/storage-media/magnetic check    # 核对当前稿本的人工确认
 node kit/tools/check.js   videos/storage-media/magnetic --handoff      # 交接检查（文案确认之前会不通过）
 node kit/tools/tts.js     videos/storage-media/magnetic                # 合成旁白，更新时间线
+pwsh -File videos/storage-media/magnetic/tools/remote.ps1 sync -Audio   # 同步到 Mac Studio M4（经跳板 jump）；之后的截图、扫描、闸门、混音都在远程跑（shot / scan / check / audio / bg）
 node kit/tools/check.js   videos/storage-media/magnetic                # 制作期总闸门
 node kit/tools/audio.js   videos/storage-media/magnetic                # 混音
 node kit/tools/render.js  videos/storage-media/magnetic                # 渲染

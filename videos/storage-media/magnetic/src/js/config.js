@@ -30,5 +30,14 @@ window.ENGINE = {
     const bar = h('div', 'progress', hud), fill = h('div', 'fill', bar);
     F((t) => { fill.style.width = (clamp(t / L.total) * 1920).toFixed(1) + 'px'; });
   },
-  after() { W3.finish(ENGINE.sceneCut); },
+  // 场景根节点的显隐与三维世界一致：上一场留到下一场开头 sceneCut 秒（那一刻章节卡已盖满画面），再硬切过去。
+  after() {
+    const cut = ENGINE.sceneCut;
+    L.scenes.forEach((s, i) => {
+      const root = document.getElementById('sc-' + s.id), nx = L.scenes[i + 1];
+      const a = i === 0 ? -1 : s.start + cut, b = nx ? nx.start + cut : Infinity;
+      F((t) => { root.style.display = (t >= a && t < b) ? '' : 'none'; });
+    });
+    W3.finish(cut);
+  },
 };

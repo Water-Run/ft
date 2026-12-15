@@ -2,11 +2,11 @@
   "schema": 1,
   "languages": {
     "zh": {
-      "status": "pending",
-      "content_sha256": "74a510d7768c50d0ceccde87bc47e4ab0716ccf0316d949a5af370022b60ce37",
+      "status": "approved",
+      "content_sha256": "fcd1526c974a1731709de4160f7661f976a795145afe11c28aad6daab3657271",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2026-12-15T09:13:18+08:00",
+      "evidence": "2026-12-15 会话：策划者兼校对者 WaterRun 指示「实现存储介质三期视频Preview.」；在随后的问卷中，范围答「从第一集开始, 搞完再下一集」，文案闸门答「确认当前交审稿，可以配音」。确认对象是当前交审稿 review/script.zh.fcd1526c….md（177 句旁白，内容 SHA-256 fcd1526c…）。"
     }
   }
 }

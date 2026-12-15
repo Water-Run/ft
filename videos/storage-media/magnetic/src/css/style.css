@@ -60,3 +60,31 @@ body { font-family: "Sans SC", "Inter"; color: var(--ink); }
 .credit-row { break-inside: avoid; margin-bottom: 30px; }
 .credits .t-body { color: var(--credits-ink, var(--paper)); }
 .credits .t-note { color: var(--credits-dim, #a9a59c); }
+
+/* ── 本集自己的部件（js/parts.js）── */
+.num { white-space: nowrap; }
+.num-v { font-family: "Inter", "Sans SC"; font-weight: 700; font-size: 96px; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.num-u { font-size: 40px; font-weight: 700; margin-left: 12px; }
+.num-n { font-size: 26px; font-weight: 500; color: var(--dim); margin-top: 10px; line-height: 1.3; }
+.num.big .num-v { font-size: 150px; }
+.num.sm .num-v { font-size: 60px; }
+.num.sm .num-u { font-size: 32px; }
+.num.accent .num-v { color: var(--accent); }
+
+/* 术语注解：左边一道强调色，标题是术语名，下面是它是什么 */
+.gloss, .lab3-in.gloss { border-left: 6px solid var(--accent); padding-left: 18px; }
+.gloss b, .lab3-in.gloss b { font-weight: 800; font-size: 40px; }
+.gloss small, .lab3-in.gloss small { display: block; font-size: 28px; font-weight: 500; color: var(--dim); }
+
+/* 照片署名 */
+.lab3-in.credit { font-size: 26px; font-weight: 500; line-height: 1.35; color: var(--dim); text-align: center; }
+
+/* 压在三维画面上的文字底板、小标签、键值行 */
+.panel { background: rgba(243, 240, 232, .94); border-radius: 10px; padding: 22px 28px; box-shadow: 0 2px 14px rgba(27, 29, 33, .10); }
+.tag { display: inline-block; font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--paper); background: var(--ink); border-radius: 6px; padding: 6px 16px; white-space: nowrap; }
+.tag.accent { background: var(--accent); }
+.tag.paper { color: var(--ink); background: var(--paper); box-shadow: 0 0 0 2px rgba(27, 29, 33, .18); }
+.kv { font-size: 34px; line-height: 1.5; }
+.kv b { font-weight: 800; }
+.mono { font-family: "Mono", "Sans SC"; font-size: 34px; }
+.lab3-in.bitlab { font-family: "Inter", "Sans SC"; font-weight: 800; font-size: 64px; line-height: 1; color: var(--accent); }

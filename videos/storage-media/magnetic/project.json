@@ -12,6 +12,16 @@
   "rates": {
     "zh": "+0%"
   },
+  "tts": {
+    "engine": "minimax",
+    "model": "speech-2.8-hd",
+    "voice": {
+      "zh": "male-qn-daxuesheng-jingpin"
+    },
+    "speed": {
+      "zh": 1.2
+    }
+  },
   "asr_prompts": {
     "zh": "以下是普通话的讲解。"
   },
@@ -58,8 +68,8 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "review",
-  "next": "2026-12-12 按策划者授权重写文案（起承转合、去重复、改正前后矛盾，177 句旁白，预估 834.1 秒），当前交审稿 review/script.zh.fcd1526c974a1731709de4160f7661f976a795145afe11c28aad6daab3657271.md；审片页 out/audition/index.html 已按新稿重建；等策划者明确确认文案、选定音色与配乐方向（视觉方向制作方已定 a，可改选），确认后才配音（tts.js）、做有声代表段、铺开场景",
+  "stage": "voice",
+  "next": "2026-12-15 策划者确认当前交审稿 fcd1526c…（approval.json 已登记并通过 check），并授权制作方代选音色与配乐；音色定为 male-qn-daxuesheng-jingpin（青年大学生，三集统一），全片配音已定稿（语速 1.2，177 句，全片 838.5 秒）；场景实现进行中（共用部件与七章占位场景已落盘，第 02 章场景设计已定、代码未写）；之后铺开各章场景、配乐与音效，出预览 r1；2026-12-15 策划者因额度不足要求暂停，先推送半成品",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -101,19 +111,30 @@
           "审片页重建",
           "视觉方向与交接设计"
         ]
+      },
+      {
+        "name": "MiniMax M4",
+        "roles": [
+          "文案确认登记",
+          "场景共用部件",
+          "音色代选",
+          "全片配音"
+        ]
       }
     ],
     "services": [
       {
         "name": "MiniMax speech-2.8-hd",
         "roles": [
-          "配音试听（5 个候选音色）"
+          "配音试听（5 个候选音色）",
+          "配音 · male-qn-daxuesheng-jingpin（青年大学生）"
         ]
       },
       {
         "name": "音频理解工具（模型未披露）",
         "roles": [
-          "读音回听"
+          "读音回听",
+          "音色候选试听评价"
         ]
       }
     ],

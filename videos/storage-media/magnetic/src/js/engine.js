@@ -216,7 +216,8 @@ async function boot() {
     root.id = 'sc-' + s.id;
     const build = SCENE_BUILDERS[s.id];
     const c0 = s.start + (s.chap ? s.lead - 0.35 : 0.1);   // 场景内容可以开始出现的时刻（章节卡之后）
-    if (build) build({ root, s, c0 });
+    // 一场构建失败只影响它自己：其余场景照常，页面日志里留一行（并行铺开各章时用）
+    if (build) { try { build({ root, s, c0 }); } catch (e) { console.error('场景 ' + s.id + ' 构建失败：' + (e && e.message ? e.message : e)); } }
     if (E.sceneFade !== false) {
       // 默认：整场淡入淡出。想做场间的连续转场（匹配剪辑、镜头穿越）就设 ENGINE.sceneFade = false，自己编排
       tl.fromTo(root, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'power1.out', immediateRender: true }, c0);
