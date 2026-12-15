@@ -3,12 +3,14 @@ scene('edge', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
   const cam = makeCamera(world, 1920, VH);
 
-  // 顶排：index.php 的第 5 行；menu.db 里的一行菜
+  // 顶排：index.php 的第 5 行；shop.db 里的一件商品
   const fL = txt(world, 'c-mist', 'index.php', 150, 112); fL.style.font = '500 28px/1.2 "Mono"';
   blk(world, 'bg-ink', 150, 152, 840, 132);
-  const code = h('div', 'abs code on-ink', world, '<span class="no">5</span>&lt;h1&gt;今日菜单&lt;/h1&gt;<span class="ins"> · 午市</span>'); px(code, 166, 194);
+  // 第 5 行的原文与改后多出来的字都取自 DATA（请求 2 的标题 = 请求 1 的标题 + 插入的字）
+  const h1a = DATA.requests[0].h1, insT = DATA.requests[1].h1.slice(h1a.length);
+  const code = h('div', 'abs code on-ink', world, `<span class="no">5</span>&lt;h1&gt;${esc(h1a)}&lt;/h1&gt;<span class="ins">${esc(insT)}</span>`); px(code, 166, 194);
   const ins = code.querySelector('.ins');
-  const dL = txt(world, 'c-mist', 'menu.db', 1050, 112); dL.style.font = '500 28px/1.2 "Mono"';
+  const dL = txt(world, 'c-mist', DATA.db, 1050, 112); dL.style.font = '500 28px/1.2 "Mono"';
   blk(world, 'bg-deep', 1050, 152, 720, 132);
   const off = [20, 186, 380, 566];
   const dbC = DATA.requests[0].items.map(([n, p], k) => { const e = h('div', 'abs dbchip', world, `${n} ${p}`); px(e, 1050 + off[k], 192); return e; });
@@ -32,7 +34,7 @@ scene('edge', ({ root, s, c0 }) => {
   DATA.requests.forEach((req, i) => {
     const el = h('div', 'abs', world); px(el, CX[i], CY, CW, CH); el.dataset.name = '请求 ' + (i + 1);
     blk(el, 'bg-paper', 0, 0, CW, CH);
-    menuPage(el, 32, 26, req, 0.625, 0.75);
+    shopPage(el, 32, 26, req, 0.625, 0.75);
     const vd = h('div', 'abs verdict', el, `<span>请求 ${i + 1}</span>`); px(vd, 0, CH - 64, CW, 64);
     keyed(vd).at(t5 + i * 0.25, { html: `<span>请求 ${i + 1}</span><span class="z">&lt;?php 0 处</span>` });
     sfx('tick', t5 + i * 0.25, { g: 0.6, p: (i - 1) * 0.5 });   // 三条结论分三步出现：同一个轻音，跟着卡片的位置走
@@ -50,11 +52,12 @@ scene('edge', ({ root, s, c0 }) => {
   const tEdit = Q(T('e2', '改一行代码'));
   wipe(ins, tEdit, { dir: 'l', d: 0.4 }); sfx('key', tEdit, { g: 0.8 }); sfx('key', tEdit + 0.12, { g: 0.8 });
 
-  // e4：数据库里改一个价、加一道菜
-  const t4 = Q(T('e4')), tAdd = Q(T('e4', '加一道菜'));
-  const [n2, p2] = DATA.requests[2].items[1], [n4, p4] = DATA.requests[2].items[3];
-  keyed(dbC[1]).at(t4, { html: `${n2} ${p2}` }); classAt(dbC[1], 'hot', t4, t4 + 0.7); sfx('pop', t4, { g: 0.6, p: 0.2 });
-  const c4 = h('div', 'abs dbchip', world, `${n4} ${p4}`); px(c4, 1050 + off[3], 192);
+  // e4：数据库里改一个价、加一件商品（改价的是哪一件由 DATA 决定，不写死下标）
+  const t4 = Q(T('e4')), tAdd = Q(T('e4', '加一件商品'));
+  const kChg = DATA.requests[0].items.findIndex((it, k) => DATA.requests[2].items[k][1] !== it[1]);
+  const [nChg, pChg] = DATA.requests[2].items[kChg], [nNew, pNew] = DATA.requests[2].items[3];
+  keyed(dbC[kChg]).at(t4, { html: `${nChg} ${pChg}` }); classAt(dbC[kChg], 'hot', t4, t4 + 0.7); sfx('pop', t4, { g: 0.6, p: 0.2 });
+  const c4 = h('div', 'abs dbchip', world, `${nNew} ${pNew}`); px(c4, 1050 + off[3], 192);
   slide(c4, tAdd, { x: 220, d: 0.45 });   // 滑入距离留出过冲（back.out 约 7%），不碰到左边那张卡
   sfx('pop', tAdd, { g: 0.6, p: 0.4 });
 

@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $site = Join-Path $PSScriptRoot 'site'
 $file = Join-Path $site 'index.php'
 $orig = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
-$edited = $orig.Replace('<h1>今日菜单</h1>', '<h1>今日菜单 · 午市</h1>')
+$edited = $orig.Replace('<h1>商品列表</h1>', '<h1>商品列表 · 促销</h1>')
 if ($edited -eq $orig) { throw '没有找到要改的那一行' }
 $run = Join-Path $PSScriptRoot 'lib_run_php.ps1'
 & $run (Join-Path $PSScriptRoot '45_reset.php') 'out_70_reset.txt'

@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
-<title>今日菜单</title>
-<h1>今日菜单</h1>
+<title>商品列表</title>
+<h1>商品列表</h1>
 <ul>
 <?php
-$db = new PDO('sqlite:menu.db');
-$rows = $db->query('SELECT * FROM dishes');
-foreach ($rows as $d) {
-    echo "<li>$d[name] $d[price] 元</li>\n";
+$db = new PDO('sqlite:shop.db');
+$rows = $db->query('SELECT * FROM goods');
+foreach ($rows as $p) {
+    echo "<li>$p[name] $p[price] 元</li>\n";
 }
 ?>
 </ul>

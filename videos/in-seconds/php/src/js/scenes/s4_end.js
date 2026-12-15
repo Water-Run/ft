@@ -8,7 +8,7 @@ scene('end', ({ root, s, c0 }) => {
   txt(world, 't-n c-mist', '浏览器', 120, 196);
   const B = browser(world, 120, 250, 580, 550, 64);
   B.url.textContent = 'example.com/index'; classAt(B.ext, 'on', 0);
-  const page = menuPage(B.page, 36, 30, DATA.requests[0], 0.625, 0.75);
+  const page = shopPage(B.page, 36, 30, DATA.requests[0], 0.625, 0.75);
   blk(world, 'bg-deep', 900, 250, 900, 550);
   txt(world, 'lab c-paper', '服务器', 940, 276);
 

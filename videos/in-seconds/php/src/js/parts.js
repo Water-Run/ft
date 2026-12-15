@@ -29,7 +29,7 @@ function browser(parent, x, y, w, hh, barH = 80) {
 }
 
 // 页面：标题 + 列表项，一个文字元素。kh、ki 是标题与列表项的缩放
-function menuPage(parent, x, y, req, kh = 1, ki = 1) {
+function shopPage(parent, x, y, req, kh = 1, ki = 1) {
   const html = `<span class="h">${esc(req.h1)}</span>\n` + req.items.map(([n, p]) => `<span class="i"><i></i>${esc(n)} ${p} 元</span>`).join('\n');
   const e = h('div', 'abs pg', parent, html); px(e, x, y);
   e.style.setProperty('--kh', kh); e.style.setProperty('--ki', ki);

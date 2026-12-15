@@ -51,6 +51,7 @@
   <div class="abs kick"></div>
   <div class="abs code"></div>
 </div>
+<script src="js/data.js"></script>
 <script>
   const q = new URLSearchParams(location.search), lang = q.get('lang') || 'zh', wide = q.get('r') !== '43';
   document.documentElement.className = (wide ? 'r169' : 'r43') + ' ' + lang;
@@ -61,9 +62,10 @@
   document.querySelector('.tag i').textContent = TEXT.unit;
   document.querySelector('.ttl').innerHTML = TEXT.title;
   document.querySelector('.kick').textContent = TEXT.kick;
-  // 纸色一侧的图形：十条横条 = 浏览器收到的十行 HTML（research/lab/out_70_times.txt 的响应体；中文算两列），紫色横条 = 正片里扫过源代码的扫描线
+  // 纸色一侧的图形：十条横条 = 浏览器收到的十行 HTML（js/data.js 的 output，由实验回显生成；中文算两列），紫色横条 = 正片里扫过源代码的扫描线
   const NS = 'http://www.w3.org/2000/svg', INK = '#12132B', DEEP = '#484C89', PHP = '#777BB3';
-  const COLS = [15, 20, 22, 23, 17, 4, 21, 23, 23, 5], MAXC = 23;
+  if (!window.DATA || !Array.isArray(DATA.output) || DATA.output.length !== 10) throw new Error('封面需要 js/data.js 里的十行 HTML');
+  const COLS = DATA.output.map((s) => [...s].reduce((a, ch) => a + (ch.charCodeAt(0) < 0x2e80 ? 1 : 2), 0)), MAXC = Math.max(...COLS);
   const G = wide ? { x: 1245, y: 130, h: 26, p: 52, w: 460, g: 60 } : { x: 1162, y: 836, h: 20, p: 30, w: 300, g: 46 };
   const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 10); s.setAttribute('height', 10); s.style.left = G.x + 'px'; s.style.top = G.y + 'px';
   const rect = (x, y, w, h, fill) => { const e = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ x, y, width: w, height: h, fill })) e.setAttribute(k, v); s.appendChild(e); };

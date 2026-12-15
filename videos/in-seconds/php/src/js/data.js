@@ -4,98 +4,101 @@ window.DATA = {
     "<!doctype html>",
     "<html lang=\"zh-CN\">",
     "<meta charset=\"utf-8\">",
-    "<title>今日菜单</title>",
-    "<h1>今日菜单</h1>",
+    "<title>商品列表</title>",
+    "<h1>商品列表</h1>",
     "<ul>",
     "<?php",
-    "$db = new PDO('sqlite:menu.db');",
-    "$rows = $db->query('SELECT * FROM dishes');",
-    "foreach ($rows as $d) {",
-    "    echo \"<li>$d[name] $d[price] 元</li>\\n\";",
+    "$db = new PDO('sqlite:shop.db');",
+    "$rows = $db->query('SELECT * FROM goods');",
+    "foreach ($rows as $p) {",
+    "    echo \"<li>$p[name] $p[price] 元</li>\\n\";",
     "}",
     "?>",
     "</ul>"
   ],
   "phpFrom": 6,
   "phpTo": 12,
+  "db": "shop.db",
+  "table": "goods",
   "output": [
     "<!doctype html>",
     "<html lang=\"zh-CN\">",
     "<meta charset=\"utf-8\">",
-    "<title>今日菜单</title>",
-    "<h1>今日菜单</h1>",
+    "<title>商品列表</title>",
+    "<h1>商品列表</h1>",
     "<ul>",
-    "<li>红烧肉 38 元</li>",
-    "<li>番茄炒蛋 18 元</li>",
-    "<li>清炒时蔬 12 元</li>",
+    "<li>保温杯 59 元</li>",
+    "<li>帆布包 79 元</li>",
+    "<li>充电宝 99 元</li>",
     "</ul>"
   ],
   "requests": [
     {
-      "h1": "今日菜单",
+      "h1": "商品列表",
       "items": [
         [
-          "红烧肉",
-          38
+          "保温杯",
+          59
         ],
         [
-          "番茄炒蛋",
-          18
+          "帆布包",
+          79
         ],
         [
-          "清炒时蔬",
-          12
+          "充电宝",
+          99
         ]
       ]
     },
     {
-      "h1": "今日菜单 · 午市",
+      "h1": "商品列表 · 促销",
       "items": [
         [
-          "红烧肉",
-          38
+          "保温杯",
+          59
         ],
         [
-          "番茄炒蛋",
-          18
+          "帆布包",
+          79
         ],
         [
-          "清炒时蔬",
-          12
+          "充电宝",
+          99
         ]
       ]
     },
     {
-      "h1": "今日菜单 · 午市",
+      "h1": "商品列表 · 促销",
       "items": [
         [
-          "红烧肉",
-          38
+          "保温杯",
+          49
         ],
         [
-          "番茄炒蛋",
-          20
+          "帆布包",
+          79
         ],
         [
-          "清炒时蔬",
-          12
+          "充电宝",
+          99
         ],
         [
-          "酸辣汤",
-          15
+          "耳机",
+          199
         ]
       ]
     }
   ],
   "bytes": {
-    "source": 278,
-    "body": 204
+    "source": 277,
+    "body": 198
   },
   "static": {
-    "file": 143,
-    "body": 143
+    "name": "help.html",
+    "file": 133,
+    "body": 133
   },
-  "pid": 123528,
+  "pid": 207936,
   "php": "8.5.12",
   "revalidateFreq": 2
 };

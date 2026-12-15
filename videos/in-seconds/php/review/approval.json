@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "f269912f4b760b44e8c8cd29a15ffb21661bac41e97610d58f114b3f978eb256",
+      "content_sha256": "9539caed5a9bec51b87f1763118d9b4319dad4ce4ed9e2046f14909538d56bbe",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-12-08T09:45:33+08:00",
-      "evidence": "review/NOTES.md「明确确认」：策划者 2026-12-08 在会话里看过第二稿全文、变更摘要与待决问题后回复「可以, 制作Preview吧」"
+      "confirmed_at": "2026-12-15T10:12:00+08:00",
+      "evidence": "review/NOTES.md「明确确认」：校对者 WaterRun 2026-12-15 在会话里看过第三稿全文、变更摘要与待决问题，以及确认前的 3 句对照与远程抽帧后回复「确认第三稿，可以配音」"
     }
   }
 }

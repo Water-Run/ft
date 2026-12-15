@@ -6,7 +6,7 @@ function H1($f) { $s = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8); ($s.Sp
 $site = Join-Path $PSScriptRoot 'site'
 $file = Join-Path $site 'index.php'
 $orig = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
-$edited = $orig.Replace('<h1>今日菜单</h1>', '<h1>今日菜单 · 午市</h1>')
+$edited = $orig.Replace('<h1>商品列表</h1>', '<h1>商品列表 · 促销</h1>')
 if ($edited -eq $orig) { throw '没有找到要改的那一行' }
 $steps = Join-Path $PSScriptRoot "out_60_$($Label).txt"
 $phpArgs = @('-S', '127.0.0.1:8000', '-d', 'extension=pdo_sqlite') + $Extra

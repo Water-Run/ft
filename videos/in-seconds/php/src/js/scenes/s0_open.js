@@ -11,7 +11,7 @@ scene('open', ({ root, s, c0 }) => {
   classAt(B.ext, 'on', tExt); sfx('pop', tExt, { g: 0.7 });
 
   // 页面：请求 1 的结果。网址一读完就加载，停在左半边
-  const page = menuPage(B.page, 60, 52, DATA.requests[0], 0.75, 0.8);
+  const page = shopPage(B.page, 60, 52, DATA.requests[0], 0.75, 0.8);
   wipe(page, REQ_AT[0], { dir: 't', d: 0.45 }); sfx('blip', REQ_AT[0], { g: 0.6 });
 
   // 查看源代码：十行 HTML 出现在右半边，与页面并排

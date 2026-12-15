@@ -19,7 +19,7 @@ scene('how', ({ root, s, c0 }) => {
   const c1 = chip(world, 'GET /index', '.php', 830, 440);                     // 先建，藏在浏览器后面
   const B = browser(world, 120, 150, 1040, 700);
   B.url.textContent = 'example.com/index'; classAt(B.ext, 'on', 0);      // 与开场同一个网址
-  const page = menuPage(B.page, 70, 46, DATA.requests[0]);
+  const page = shopPage(B.page, 70, 46, DATA.requests[0]);
   const tReq = Q(T('h1', '浏览器'));                                         // 问句之后：「浏览器向服务器要这个文件」
   // 重放这次请求：页面先在（问「那它拿到的是什么？」时看到的就是它），发出请求前清空。
   // 后面的 wipe() 在构建时会把元素设成隐藏，所以这里要在本场开始时显式设成可见。
@@ -49,7 +49,7 @@ scene('how', ({ root, s, c0 }) => {
   fromTo(ip, tHand + 0.8, { scale: 1 }, { keyframes: [{ scale: 1.06, duration: 0.15, ease: 'power2.out' }, { scale: 1, duration: 0.3, ease: 'power2.inOut' }], transformOrigin: '50% 50%', immediateRender: false });
   sfx('blip', tHand + 0.8, { g: 0.7, p: 0.5 });
 
-  const c2 = chip(world, 'GET /about', '.html', 2246, 560);
+  const c2 = chip(world, `GET /${DATA.static.name.replace(/\.html$/, '')}`, '.html', 2246, 560);
   slide(c2.el, t2in, { x: -760, d: 0.6 }); sfx('pop', t2in, { g: 0.5, p: -0.4 });
   classAt(c2.ext, 'rev', tSuf2);
   wipe(readHtml, tSuf2, { dir: 'l', d: 0.3 }); sfx('pop', tSuf2, { g: 0.6 });
@@ -102,25 +102,25 @@ scene('how', ({ root, s, c0 }) => {
   ];
   frame.forEach((e) => wipe(e, tExec + 0.1, { dir: 'l', d: 0.4 }));
 
-  // h7：第一句连上数据库，取出三道菜
+  // h7：第一句连上数据库，取出三件商品
   const t7 = Q(T('h7')), tDB = Q(T('h7', '连上')), tFetch = Q(T('h7', '取出'));
   step(7, t7);
-  const dbL = txt(world, 'c-paper', 'menu.db · SQLite', IX + OUT.x, 716); dbL.style.font = '700 28px/1.2 "Inter", "Sans SC"'; dbL.dataset.gloss = '数据库';
+  const dbL = txt(world, 'c-paper', `${DATA.db} · SQLite`, IX + OUT.x, 716); dbL.style.font = '700 28px/1.2 "Inter", "Sans SC"'; dbL.dataset.gloss = '数据库';
   const off = [0, 166, 360];
   const dbC = DATA.requests[0].items.map(([n, p], k) => { const e = h('div', 'abs dbchip', world, `${n} ${p}`); px(e, IX + OUT.x + off[k], 776); return e; });
   wipe(dbL, tDB - 0.1, { dir: 'l', d: 0.3 });
   dbC.forEach((e, k) => slide(e, tDB + k * 0.1, { x: 260, d: 0.4 }));
   sfx('pop', tDB, { g: 0.6, p: 0.4 });
   const t8 = Q(T('h8'));
-  to(dbL, t8 - 0.2, { autoAlpha: 0, duration: 0.2 });                   // 菜名卡起飞前收掉标签，免得从它身上穿过去
+  to(dbL, t8 - 0.2, { autoAlpha: 0, duration: 0.2 });                   // 商品卡起飞前收掉标签，免得从它身上穿过去
   step(8, tFetch);
-  // 连线从「执行」标签的下缘（第 9 行：查询）接到数据库那一行；取完就收，不挡后面飞向输出的菜
+  // 连线从「执行」标签的下缘（第 9 行：查询）接到数据库那一行；取完就收，不挡后面飞向输出的商品
   const wire = svg('path', { d: `M${fx + FILE.w + 50} ${fy + lineY(8) + 44} V802 H${IX + OUT.x - 8}`, fill: 'none', stroke: C.paper, 'stroke-width': 4 }, ov2);
   draw(wire, tFetch + 0.1, 0.4); sfx('drive', tFetch + 0.1, { g: 0.3, p: 0.3 });
   to(wire, t8 - 0.1, { autoAlpha: 0, duration: 0.25 });
   dbC.forEach((e, k) => { classAt(e, 'hot', tFetch + 0.5 + k * 0.12, tFetch + 0.5 + k * 0.12 + 0.4); sfx('tick', tFetch + 0.5 + k * 0.12, { g: 0.6, p: 0.4 }); });
 
-  // h8：每道菜写成一个列表项——数据库里的那一条飞到输出里，变成 <li>
+  // h8：每件商品写成一个列表项——数据库里的那一条飞到输出里，变成 <li>
   const liT = [0, 1, 2].map((k) => Q(t8 + 0.3 + k * 0.9, 0.125));
   step(9, liT[0]); step(10, liT[1]); step(11, liT[2]);
   dbC.forEach((e, k) => {

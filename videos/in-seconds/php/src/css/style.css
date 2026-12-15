@@ -68,7 +68,7 @@ body { font-family: "Inter", "Sans SC"; color: var(--paper); }
 .mode.copy { background: var(--night); color: var(--paper); }
 .mode.exec { background: var(--php); color: var(--ink); }
 
-/* 数据库里的一行菜 */
+/* 数据库里的一件商品 */
 .dbchip { background: var(--night); color: var(--paper); font: 500 28px/52px "Inter", "Sans SC"; padding: 0 14px; white-space: nowrap; }
 .dbchip.hot { background: var(--php); color: var(--ink); font-weight: 700; }
 .dbchip.land { background: var(--paper); color: var(--ink); font: 500 34px/48px "Mono", "Sans SC"; padding: 0 14px; }

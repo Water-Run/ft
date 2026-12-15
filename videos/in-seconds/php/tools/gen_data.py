@@ -23,7 +23,7 @@ def lines(text):
 
 
 def page(text):
-    """从一份响应体里取出标题与列表项：<h1>…</h1> 与 <li>菜名 价格 元</li>。"""
+    """从一份响应体里取出标题与列表项：<h1>…</h1> 与 <li>商品名 价格 元</li>。"""
     return {
         'h1': re.search(r'<h1>(.*?)</h1>', text).group(1),
         'items': [[m.group(1), int(m.group(2))] for m in re.finditer(r'<li>(.+?) (\d+) 元</li>', text)],
@@ -40,11 +40,14 @@ data = {
     'source': source,
     'phpFrom': source.index('<?php'),
     'phpTo': source.index('?>'),
+    'db': re.search(r"sqlite:([^']+)", source[7]).group(1),          # 第 8 行 DSN 里的库文件名
+    'table': re.search(r'FROM (\w+)', source[8]).group(1),            # 第 9 行查询里的表名
     'output': output,
     'requests': requests,
     'bytes': {'source': (LAB / 'site' / 'index.php').stat().st_size, 'body': (LAB / 'out_30_body.html').stat().st_size},
     'static': {
-        'file': int(re.search(r'about\.html bytes: (\d+)', static_cmp).group(1)),
+        'name': re.search(r'(\S+\.html) bytes', static_cmp).group(1),
+        'file': int(re.search(r'\S+\.html bytes: (\d+)', static_cmp).group(1)),
         'body': int(re.search(r'response body bytes: (\d+)', static_cmp).group(1)),
     },
     'pid': int(re.search(r'server pid (\d+)', times).group(1)),
@@ -59,10 +62,12 @@ assert all('<?php' not in line and '?>' not in line for line in output)
 assert requests[0] == page(read('out_30_body.html'))
 assert requests[1]['h1'] != requests[0]['h1'] and requests[1]['items'] == requests[0]['items']
 assert len(requests[2]['items']) == len(requests[0]['items']) + 1
+# 旁白里说出的数字：三件商品、十行 HTML
+assert len(requests[0]['items']) == 3 and len(output) == 10, (requests[0]['items'], output)
 assert data['revalidateFreq'] == 2
-assert data['static']['file'] == data['static']['body'] == 143, static_cmp
+assert data['static']['file'] == data['static']['body'] > 0, static_cmp
 assert data['pid'] > 0, times
 
 out = ROOT / 'src' / 'js' / 'data.js'
 out.write_text('// 由 tools/gen_data.py 从 research/lab/ 生成，不要手改。\nwindow.DATA = ' + json.dumps(data, ensure_ascii=False, indent=2) + ';\n', encoding='utf-8', newline='\n')
-print('src/js/data.js: 源文件 %d 行, 输出 %d 行, 三次请求的列表项 %s, 静态文件 %d 字节, 进程号 %d' % (len(source), len(output), [len(r['items']) for r in requests], data['static']['file'], data['pid']))
+print('src/js/data.js: 源文件 %d 行, 输出 %d 行, 三次请求的列表项 %s, 静态文件 %s %d 字节, 进程号 %d' % (len(source), len(output), [len(r['items']) for r in requests], data['static']['name'], data['static']['file'], data['pid']))

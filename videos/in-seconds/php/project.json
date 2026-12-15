@@ -89,7 +89,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "preview",
-  "next": "预览 r1 已交（out/zh/preview-r1.mp4）：等策划者看片意见——画面与运镜、配音与配乐听感（制作方只有数值自检与音频理解模型的评价，没有连续听过）、配乐电平；逐条处理后出预览 r2 或正式片",
+  "next": "预览 r2 已交（out/zh/preview-r2.mp4，电商示例）：等策划者看片意见——画面与运镜、配音与配乐听感（制作方只有数值自检与音频理解模型的评价，没有连续听过；模型把 h2 的「Web」听成「外部」）、配乐电平；逐条处理后出预览 r3 或正式片",
   "credits": {
     "planner": "WaterRun",
     "models": [

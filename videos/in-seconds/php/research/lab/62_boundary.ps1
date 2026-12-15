@@ -5,7 +5,7 @@ function H1($f) { $s = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8); ($s.Sp
 $site = Join-Path $PSScriptRoot 'site'
 $file = Join-Path $site 'index.php'
 $orig = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
-$edited = $orig.Replace('<h1>今日菜单</h1>', '<h1>今日菜单 · 午市</h1>')
+$edited = $orig.Replace('<h1>商品列表</h1>', '<h1>商品列表 · 促销</h1>')
 $out = Join-Path $PSScriptRoot 'out_62_boundary.txt'
 '' | Out-File -Encoding utf8 $out
 foreach ($wait in $Waits) {
@@ -19,7 +19,7 @@ foreach ($wait in $Waits) {
         Start-Sleep -Milliseconds ([int]($wait * 1000))
         $t2 = Get-Date
         curl.exe -sS http://127.0.0.1:8000/index.php -o (Join-Path $PSScriptRoot 'out_62_b.html')
-        $new = (H1 (Join-Path $PSScriptRoot 'out_62_b.html')) -like '*午市*'
+        $new = (H1 (Join-Path $PSScriptRoot 'out_62_b.html')) -like '*促销*'
         "wait $wait s | req1 $($t1.ToString('HH:mm:ss.fff')) | edit $($te.ToString('HH:mm:ss.fff')) | req2 $($t2.ToString('HH:mm:ss.fff')) | req2-req1 $([math]::Round(($t2 - $t1).TotalSeconds, 2)) s | new: $new" | Out-File -Encoding utf8 -Append $out
     } finally {
         [IO.File]::WriteAllText($file, $orig, (New-Object Text.UTF8Encoding($false)))
