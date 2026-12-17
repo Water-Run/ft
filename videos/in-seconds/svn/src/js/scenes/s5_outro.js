@@ -1,5 +1,5 @@
 // 场景 5：outro（121.50–128.00s，6.5 秒无旁白片尾）
-// 深档案蓝底（方向 A 主墨色），左侧主题词 + 一句话总结 + 迷你版本回顾文件柜，右侧动态读取 project.json 的完整署名与开源信息。
+// 深档案蓝底：左侧主题词 + 一句话总结 + 迷你文件柜走完 r1 → r2 → r3；右侧动态读取 project.json 的完整署名与开源信息。
 scene('outro', ({ root, s }) => {
   root.classList.add('scene-dark');
   const world = h('div', 'world', root);
@@ -18,6 +18,7 @@ scene('outro', ({ root, s }) => {
   }
 
   const t0 = s.start + 0.24;
+  const tR2 = s.start + 1.9, tR3 = s.start + 4.1, tHop = s.start + 5.4;
 
   // ── 左侧：主题词、一句话总结、迷你文件柜版本回顾 ──
   const big = txt(world, 'inter c-paper', 'SVN', 96, 114);
@@ -31,33 +32,32 @@ scene('outro', ({ root, s }) => {
   fromTo(accentBar, t0 + 0.12, { scaleX: 0 }, { scaleX: 1, transformOrigin: '0 50%', duration: 0.32, ease: 'power3.out' });
   wipe(summary, t0 + 0.2, { dir: 'l', d: 0.38 });
 
-  // 左侧下方：迷你中心仓库文件柜，在 6.5 秒片尾里柔和回顾 r1 → r2 → r3
-  const miniCab = makeArchive(world, 104, 534, { scale: 0.48, label: '下载', revLabel: '', sheets: 1 });
-  fadeWindow(miniCab.root, t0 + 0.25, s.end + 0.5, 0.3, 0.01);
+  // 迷你中心仓库文件柜：r1 → r2 → r3 逐版推进，旁边的三行版本号同步点亮当前版
+  const miniCab = makeArchive(world, 104, 534, { scale: 0.48, plain: true, sheets: 1 });
+  fadeCab(miniCab, t0 + 0.25, s.end + 0.5, 0.3, 0.01);
+  const revEl = txt(world, 'mono t-b', '', 476, 640, 360);
+  fadeWindow(revEl, t0 + 0.28, s.end + 0.5, 0.25, 0.01);
+  const REV = (cur) => SVN.revs.map((r, i) => `<div class="${i === cur ? 'c-pale' : 'c-tint'}">r${r.n} · ${r.label}</div>`).join('');
+  steps(revEl, [[-1, REV(0)], [tR2, REV(1)], [tR3, REV(2)]]);
+  sfx('pop', tR2, { g: 0.5, p: -0.3 });
+  sfx('chime', tR3, { g: 0.55, p: -0.3 });
+  sfx('blip', tHop, { g: 0.45, p: -0.3 });
 
-  const miniStage = txt(world, 'mono t-b c-tint', 'r1 · 下载', 476, 686, 360);
-  fadeWindow(miniStage, t0 + 0.28, s.end + 0.5, 0.25, 0.01);
-
-  const revCycles = [
-    { t: s.start, label: '下载', sub: '', tab: 0, sheets: 1, tag: 'r1 · 下载' },
-    { t: s.start + 3.2, label: '免费下载原图', sub: '', tab: 2, sheets: 3, tag: 'r3 · 免费下载原图' },
-  ];
   let lastCyc = -1;
   F((t) => {
-    const idx = t >= revCycles[1].t ? 1 : 0;
-    const rc = revCycles[idx];
+    const idx = t >= tR3 ? 2 : t >= tR2 ? 1 : 0;
     if (idx !== lastCyc) {
-      miniCab.setState(rc.label, rc.sub, rc.sheets);
-      miniCab.setTabPos(rc.tab);
-      miniStage.textContent = rc.tag;
+      miniCab.setState(SVN.revs[idx].label, '', idx + 1);
+      miniCab.setTabPos(idx);
       lastCyc = idx;
     }
-    const localDt = t - rc.t;
-    const drop = -30 * (1 - ease.out3(clamp(localDt / 0.38)));
-    miniCab.setSheetOffset(drop);
+    const tIn = idx === 0 ? t0 + 0.25 : idx === 1 ? tR2 : tR3;
+    let dy = -30 * (1 - ease.out3(clamp((t - tIn) / 0.38)));
+    if (t >= tHop && t <= tHop + 0.4) dy -= 16 * Math.sin(((t - tHop) / 0.4) * Math.PI);
+    miniCab.setSheetOffset(dy);
   });
 
-  // ── 右侧：完整制作与开源署名（唯一来源：window.PROJECT.credits 与 license） ──
+  // ── 右侧：完整制作与开源署名（唯一来源：window.PROJECT.credits 与 license）──
   const P = window.PROJECT || {};
   const CR = P.credits || {};
   const roleLabel = (x) => (x && typeof x === 'object' ? x[LANG] || x.zh : x);
@@ -82,7 +82,6 @@ scene('outro', ({ root, s }) => {
     const isLast = i === rows.length - 1;
     const rule = blk(world, isLast ? 'bg-mark' : 'bg-mid', 880, y, 956, isLast ? 6 : 3);
     const kEl = txt(world, 't-n c-tint', role, 880, y + 14, 956);
-    kEl.style.fontSize = '26px';
     const vEl = txt(world, CL(isLast ? 'mono c-pale' : 'c-paper'), name, 880, y + 54, 956);
     css(vEl, { fontSize: name.length > 32 ? '34px' : '40px', fontWeight: '800', lineHeight: '1.18' });
 

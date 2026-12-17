@@ -19,7 +19,7 @@
 以下网页均于 2026-12-12 直接读取核对。命令输出、错误码、文件名与版本号以本次 1.15.0 运行结果为准。
 
 - [Apache Subversion FAQ](https://subversion.apache.org/faq.html#why-global-revision)：仓库共用递增版本号、changesets、2000 年启动与 1 年后自举历史。
-- 《Version Control with Subversion》[导论与历史](https://svnbook.red-bean.com/en/1.7/svn.intro.whatis.html)（1.7，Subversion's History：2000 年 CollabNet 启动替代 CVS、2004 年 1.0、2005 年 1.2 引入服务端文件锁、2010 年成为 Apache 顶级项目并定名 Apache Subversion）。
+- 《Version Control with Subversion》[导论与历史](https://svnbook.red-bean.com/en/1.7/svn.intro.whatis.html)（1.7，Subversion's History：2000 年 CollabNet 启动替代 CVS、2004 年 1.0、2005 年 1.2 引入服务端文件锁、2010 年成为 Apache 顶级项目并定名 Apache Subversion）。2026-12-15 再次读取该页核对 o2 画面注解「CVS：开源界的事实标准」，原句为 "CVS had become the de facto standard in the open source world largely because there wasn't anything better, at least not under a free license."
 - 同书[工作副本与版本](https://svnbook.red-bean.com/en/1.8/svn.basic.in-action.html)（1.8，Revisions、Subversion Working Copies、How the working copy works）。
 - 同书[工作循环与冲突解决](https://svnbook.red-bean.com/en/1.7/svn.tour.cycle.html)（1.7，Update Your Working Copy、Resolve Any Conflicts、`.mine / .rOLDREV / .rNEWREV` 侧文件、`mine-full / theirs-full / working` 选项、Merging conflicts by hand）、[本地差异](https://svnbook.red-bean.com/en/1.8/svn.tour.cycle.html)（1.8，Look Ma! No Network!）、[历史查询](https://svnbook.red-bean.com/en/1.7/svn.tour.history.html)（1.7，Examining History，svn cat）。
 - 同书[文件锁](https://svnbook.red-bean.com/en/1.7/svn.advanced.locking.html)（1.7，Locking：针对图片、音频等不可合并的二进制文件提供 lock-modify-unlock 机制）与[按路径授权](https://svnbook.red-bean.com/en/1.7/svn.serverconfig.pathbasedauthz.html)（1.7，Path-Based Authorization：按目录路径控制读写或隐藏权限）。
@@ -30,7 +30,7 @@
 
 | 位置 | 陈述 | 原始出处与定位 | 独立印证 | 核查日期与状态 |
 |---|---|---|---|---|
-| o1–o4 | 两人同时改同一文件直接覆盖会丢失改动。2000 年 CollabNet 启动 SVN 替代 CVS，2004 年发 1.0，2010 年成为 Apache 顶级项目；SVN 用唯一中心仓库按提交顺序统一编版本号。 | svnbook 1.7 `svn.intro.whatis.html`（Subversion's History）；Apache FAQ `why-global-revision` | 回显 seed / edit / resolve 依次生成 r1、r2、r3 | 2026-12-12 已核 |
+| o1–o4 | 两人同时改同一文件直接覆盖会丢失改动。2000 年 CollabNet 启动 SVN 替代 CVS，2004 年发 1.0，2010 年成为 Apache 顶级项目；SVN 用唯一中心仓库按提交顺序统一编版本号。o2 画面注解：CVS 是开源界的事实标准。 | svnbook 1.7 `svn.intro.whatis.html`（Subversion's History，含 "de facto standard in the open source world" 一句）；Apache FAQ `why-global-revision` | 回显 seed / edit / resolve 依次生成 r1、r2、r3 | 2026-12-12 已核；2026-12-15 复核 CVS 注解 |
 | a1–a4 | 网页按钮 `index.html` 首次导入空库生成第 1 版 `r1`。两人各自签出工作副本；工作副本只存当前签出版本及改动，完整历史保存在中心仓库。 | 回显 seed（导入前 youngest 为 0，两次 checkout 均为 r1）；svnbook 1.8 `svn.basic.in-action.html` | Pro Git v2 `Getting-Started-About-Version-Control`（CVCS vs DVCS 对比） | 2026-12-12 已核 |
 | a5–a6 | 小张改为“免费下载”，小林改为“下载原图”；两人在本机保存后，中心仓库中仍为 r1 的“下载”。 | 回显 edit 开头两个文件与 `svnlook cat` | svnbook 1.8 Working Copies，MDN | 2026-12-12 已核 |
 | b1–b5 | 小张先 commit 成功，全库升至第 2 版 r2。小林基于 r1 直接提交被拒（`E155011` / `E160028` 文件过期），仓库停在 r2。规则是先提交者已入库，后提交者负责更新并对齐。 | 回显 edit 后半与 stale（exit 1、E160028、youngest=2） | svnbook 1.7 `svn.tour.cycle.html` 提交一节 | 2026-12-12 已核 |

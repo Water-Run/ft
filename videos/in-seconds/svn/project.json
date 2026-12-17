@@ -50,7 +50,7 @@
       "en": 44
     },
     "max_cue_seconds": 6,
-    "min_font": 24,
+    "min_font": 28,
     "margin": 60,
     "still_seconds": 2.5,
     "camera": true,
@@ -89,7 +89,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "preview",
-  "next": "按策划者 2026-12-12 反馈重构 128 秒五段式叙事并重做全片配音、场景与 r2 预览",
+  "next": "r4 预览交出后请 WaterRun 确认文案与配音，再做正式片",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -109,6 +109,14 @@
           "实验与文案修订",
           "场景实现",
           "配乐与混音",
+          "自查与预览"
+        ]
+      },
+      {
+        "name": "MiniMax M4",
+        "roles": [
+          "文案修订与重配",
+          "场景重构",
           "自查与预览"
         ]
       }

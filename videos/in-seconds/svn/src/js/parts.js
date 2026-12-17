@@ -42,25 +42,73 @@ function pulse(el, times, { d = 0.42, s = 1.14 } = {}) {
 }
 
 // ── 入场 / 退场位移：t0 起 d 秒内从 (x, y, s) 到位；给了 t1，则 t1 起 dOut 秒内退到 (outX, outY)。纯函数，只管 transform 与可见性。 ──
-function io(el, { t0, d = 0.36, x = 0, y = 0, s = 1, t1 = Infinity, dOut = 0.26, outX = 0, outY = 0, easeIn = ease.out3, easeOut = ease.io3 }) {
+function io(el, { t0, d = 0.36, x = 0, y = 0, s = 1, t1 = Infinity, dOut = 0.26, outX = 0, outY = 0, fadeIn = 0, fadeOut = 0, easeIn = ease.out3, easeOut = ease.io3 }) {
   let last = '';
   F((t) => {
-    let tf = 'none', vis = 'hidden';
+    let tf = 'none', vis = 'hidden', op = 1;
     if (t >= t0 && t < t1) {
       const k = easeIn(clamp((t - t0) / d));
       tf = `translate(${(x * (1 - k)).toFixed(1)}px, ${(y * (1 - k)).toFixed(1)}px) scale(${lerp(s, 1, k).toFixed(4)})`;
       vis = 'visible';
+      if (fadeIn) op = clamp((t - t0) / fadeIn);
     } else if (t >= t1) {
       const k = easeOut(clamp((t - t1) / dOut));
       tf = `translate(${(outX * k).toFixed(1)}px, ${(outY * k).toFixed(1)}px)`;
       vis = k < 1 ? 'visible' : 'hidden';
+      if (fadeOut) op = 1 - clamp((t - t1) / fadeOut);
     }
-    if (tf === last) return;
-    last = tf;
+    const key = tf + '|' + op.toFixed(3) + '|' + vis;
+    if (key === last) return;
+    last = key;
     el.style.transform = tf;
     el.style.visibility = vis;
+    if (fadeIn || fadeOut) el.style.opacity = op.toFixed(3);
   });
   return el;
+}
+
+// 内容按时刻切换：states = [[时刻, html, 类名?], …]；任意 seek 都取「最近一次」的状态，只在状态变化时写 DOM。
+function steps(el, states) {
+  // 每个状态都把内容与类名写全（没写的字段回到注册时的原样）：只写「变化的部分」会让跳播跳过中间状态时留下上一次的值
+  const base = { html: el.innerHTML, cls: el.className };
+  let last = null;
+  F((t) => {
+    let k = -1;
+    for (let i = 0; i < states.length; i++) if (t >= states[i][0]) k = i;
+    if (k === last) return;
+    last = k;
+    const st = k < 0 ? base : states[k];
+    el.innerHTML = st[1] != null ? st[1] : base.html;
+    el.className = st[2] != null ? st[2] : base.cls;
+  });
+  return el;
+}
+
+// 某个词在句子里第 n 次出现（n 从 0 起，0 即第一次）的时刻。engine.js 的 T() 只找第一次。
+function Tn(id, word, n = 1) {
+  const c = L.cues[id];
+  if (!c) { console.warn('no cue', id); return 0; }
+  word = ttsNorm(word);
+  const txt = c.tts || '';
+  let idx = -1;
+  for (let i = 0; i <= n; i++) {
+    idx = txt.indexOf(word, idx + 1);
+    if (idx < 0) { console.warn('word not in cue', id, word); return c.start; }
+  }
+  if (!c.words) return c.start + c.d * (idx / Math.max(1, txt.length));
+  let cur = 0;
+  for (const [off, dur, wt] of c.words) {
+    const p = txt.indexOf(wt, cur);
+    if (p < 0) continue;
+    if (p + wt.length > idx) return c.start + off + (idx > p ? dur * ((idx - p) / wt.length) : 0);
+    cur = p + wt.length;
+  }
+  return c.end;
+}
+
+// 铺满舞台的 SVG 叠加层（连线、箭头）。要画在 HTML 文字下面，就先于那些文字建。
+function stageSvg(parent) {
+  return svg('svg', { width: 1920, height: VH, viewBox: `0 0 1920 ${VH}`, style: 'position:absolute;left:0;top:0;pointer-events:none;' }, parent);
 }
 
 // 在区间 [tIn, tOut] 内以平滑淡入淡出显示的确定性帧函数（避免多段补间冲突与闪回）
@@ -139,8 +187,9 @@ function makeArchive(parent, x, y, opts = {}) {
     return r;
   };
   const back = mk('（背板）'), front = mk('');
-  const sB = svg('svg', { width: W, height: H, viewBox: '-10 -20 730 810' }, back);
-  const sF = svg('svg', { width: W, height: H, viewBox: '-10 -20 730 810' }, front);
+  // display:block：根节点里只有这一个 <svg>，若按行内元素算，整只柜子会被文字检查当成「一段 16px 的字」
+  const sB = svg('svg', { width: W, height: H, viewBox: '-10 -20 730 810', style: 'display:block;' }, back);
+  const sF = svg('svg', { width: W, height: H, viewBox: '-10 -20 730 810', style: 'display:block;' }, front);
   const gB = svg('g', { transform: 'matrix(1 0.112 0 1 6 10)' }, sB);
   const gF = svg('g', { transform: 'matrix(1 0.112 0 1 6 10)' }, sF);
   const path = (par, d, fill, stroke = C.ink, sw = 6) => svg('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, par);
@@ -282,6 +331,7 @@ function makeLaptop(parent, x, y, opts = {}) {
   root.dataset.name = opts.name || '工作副本电脑';
   px(root, x, y, W, H);
   const u = (v) => +(v * scale).toFixed(2);
+  const ur = (v) => Math.round(v * scale);   // 盒子的位置与尺寸取整：offsetHeight 是整数，小数高度会让字号量出来差一点点
   const s = svg('svg', { width: W, height: H, viewBox: '-6 -6 642 456' }, root);
   const p = (d, fill, stroke = C.ink, sw = 5) => svg('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, s);
   const ln = (d, stroke = C.ink, sw = 4) => svg('path', { d, fill: 'none', stroke, 'stroke-width': sw }, s);
@@ -303,7 +353,7 @@ function makeLaptop(parent, x, y, opts = {}) {
 
   // 地址栏：文件名 + 基准版本徽标
   const bar = h('div', 'abs lap-bar', root);
-  px(bar, u(72), u(24), u(486), u(72));
+  px(bar, ur(72), ur(24), ur(486), ur(72));
   const fileTxt = h('span', 'mono lap-file', bar, opts.file != null ? opts.file : SVN.file);
   fileTxt.style.fontSize = u(40) + 'px';
   if (opts.file === '') fileTxt.style.display = 'none';
@@ -313,7 +363,7 @@ function makeLaptop(parent, x, y, opts = {}) {
 
   // 屏幕内容区：按钮视图 / 文件列表视图
   const view = h('div', 'abs lap-view', root);
-  px(view, u(112), u(124), u(406), u(124));
+  px(view, ur(112), ur(124), ur(406), ur(124));
   const btn = h('div', 'lap-btn', view, opts.label || SVN.revs[0].label);
   const files = h('div', 'lap-files', view);
   files.style.fontSize = u(40) + 'px';
@@ -321,7 +371,7 @@ function makeLaptop(parent, x, y, opts = {}) {
 
   // 状态条
   const status = h('div', 'abs lap-status', root);
-  px(status, u(84), u(270), u(462), u(58));
+  px(status, ur(84), ur(270), ur(462), ur(58));
   status.style.fontSize = u(40) + 'px';
   status.style.display = 'none';
 
@@ -353,13 +403,18 @@ function makeLaptop(parent, x, y, opts = {}) {
     if (list == null) { files.style.display = 'none'; btn.style.display = ''; return; }
     btn.style.display = 'none';
     files.style.display = '';
-    files.innerHTML = list.map((f, i) => `<div class="lap-row${i === 0 ? ' lap-dir' : ''}"><span>${esc(f)}</span>${i === 1 ? '<span class="lap-chip">二进制</span><svg class="lap-lock" viewBox="0 0 40 48" width="' + u(34) + '" height="' + u(41) + '"><path d="M10 22 V14 a10 10 0 0 1 20 0 V22" fill="none" stroke="' + C.mark + '" stroke-width="6"/><rect x="3" y="20" width="34" height="26" fill="' + C.mark + '"/></svg>' : ''}</div>`).join('');
+    files.innerHTML = list.map((f, i) => `<div class="lap-row${i === 0 ? ' lap-dir' : ' lap-row-file'}"><span>${esc(f)}</span>${i === 1 ? '<span class="lap-chip">二进制</span><svg class="lap-lock" viewBox="0 0 40 48" width="' + u(34) + '" height="' + u(41) + '"><path d="M10 22 V14 a10 10 0 0 1 20 0 V22" fill="none" stroke="' + C.mark + '" stroke-width="6"/><rect x="3" y="20" width="34" height="26" fill="' + C.mark + '"/></svg>' : ''}</div>`).join('');
+    applyRowHot();
   }
   function setRowChip(on) { const c = files.querySelector('.lap-chip'); if (c) c.style.display = on ? '' : 'none'; }
-  function setRowLock(on) { const c = files.querySelector('.lap-lock'); if (c) c.style.display = on ? '' : 'none'; }
+  function setRowLock(on) { const c = files.querySelector('.lap-lock'); if (c) c.style.display = on ? 'block' : 'none'; }
+  // 文件行高亮（讲解到这一行时底色换成暖桃）：开关记在闭包里，列表重建后照样生效
+  let rowHot = false;
+  function applyRowHot() { const r = files.querySelector('.lap-row-file'); if (r) r.classList.toggle('lap-row-hot', rowHot); }
+  function setRowHot(on) { rowHot = !!on; applyRowHot(); }
 
   setContent(opts.label || SVN.revs[0].label, { btnFill: opts.btnFill || C.bright });
-  return { root, svgEl: s, bar, fileTxt, badge, view, btn, files, status, setContent, setBase, setStatus, setFiles, setRowChip, setRowLock };
+  return { root, svgEl: s, bar, fileTxt, badge, view, btn, files, status, setContent, setBase, setStatus, setFiles, setRowChip, setRowLock, setRowHot };
 }
 
 // ── 3. 可飞行的折角代码纸页（提交 / 签出 / 更新的传输包；文字是 SVG 文字，属于转瞬即逝的移动标签） ──
@@ -368,7 +423,7 @@ function makeFlyingSheet(parent, x, y, opts = {}) {
   const root = h('div', 'abs', parent);
   root.dataset.name = opts.name || '文件副本';
   px(root, x, y, w, hh);
-  const s = svg('svg', { width: w, height: hh, viewBox: `0 0 ${w} ${hh}` }, root);
+  const s = svg('svg', { width: w, height: hh, viewBox: `0 0 ${w} ${hh}`, style: 'display:block;' }, root);
   const fold = 26;
   const outline = svg('path', {
     d: `M2 2 H${w - fold} L${w - 2} ${fold} V${hh - 2} H2Z`,
@@ -433,6 +488,7 @@ function makeGloss(parent, { term, heading, body, x, y, w, blue = false }) {
 }
 
 // ── 5. 终端条：实测命令与回显逐字照录（white-space: pre） ──
+// makeTerm(parent, x, y, w, { name, pan, tIn, tOut, dIn, dOut })：tIn / tOut 是整条终端的显示窗口。
 // at(时刻, { tag, cmd, typed, cps, out, outT, hot, err, small }) 给出按时间切换的状态表；
 // 命令从该状态起按 cps 逐字打出，回显在 outT 整行出现。状态里没写的字段按空处理。
 function makeTerm(parent, x, y, w, opts = {}) {
@@ -456,22 +512,28 @@ function makeTerm(parent, x, y, w, opts = {}) {
       return api;
     },
   };
+  // 可选的显示窗口：tIn 起淡入、tOut 起淡出（默认从第一条状态出现起淡入，一直留到场景结束）。
+  // 可见性与不透明度只由这一个帧函数写，状态变化时整条终端一起重写，任意方向跳播结果一致。
+  const win = { tIn: opts.tIn, tOut: opts.tOut != null ? opts.tOut : Infinity, dIn: opts.dIn != null ? opts.dIn : 0.16, dOut: opts.dOut != null ? opts.dOut : 0.2 };
   F((t) => {
     let cur = null;
     for (const st of states) if (t >= st.t) cur = st;
-    if (!cur) {
-      if (lastKey !== 'off') { root.style.visibility = 'hidden'; lastKey = 'off'; }
-      return;
+    const tIn = win.tIn != null ? win.tIn : (states.length ? states[0].t : 0);
+    let a = 0;
+    if (cur && t >= tIn && t < win.tOut) {
+      a = ease.out3(clamp((t - tIn) / win.dIn));
+      if (win.tOut < Infinity) a = Math.min(a, ease.out3(clamp((win.tOut - t) / win.dOut)));
     }
-    const a = clamp((t - cur.t) / 0.16);
-    const cps = cur.cps || 44;
-    const n = cur.typed ? Math.round(clamp(((t - cur.t) * cps) / Math.max(1, cur.cmd.length)) * cur.cmd.length) : cur.cmd.length;
-    const outOn = cur.out != null && t >= (cur.outT != null ? cur.outT : cur.t);
-    const key = [cur.tag || '', cur.cmd.slice(0, n), outOn ? cur.out : '', cur.hot ? 1 : 0, cur.err ? 1 : 0, cur.small ? 1 : 0, a.toFixed(2)].join('|');
+    const vis = a > 0.002 ? 'visible' : 'hidden';
+    const cps = cur ? (cur.cps || 44) : 44;
+    const n = cur ? (cur.typed ? Math.round(clamp(((t - cur.t) * cps) / Math.max(1, cur.cmd.length)) * cur.cmd.length) : cur.cmd.length) : 0;
+    const outOn = !!cur && cur.out != null && t >= (cur.outT != null ? cur.outT : cur.t);
+    const key = [vis, a.toFixed(3), cur ? cur.tag || '' : '', cur ? cur.cmd.slice(0, n) : '', outOn ? cur.out : '', cur && cur.hot ? 1 : 0, cur && cur.err ? 1 : 0, cur && cur.small ? 1 : 0].join('|');
     if (key === lastKey) return;
     lastKey = key;
-    root.style.visibility = 'visible';
+    root.style.visibility = vis;
     root.style.opacity = a.toFixed(3);
+    if (!cur) return;
     root.className = 'abs term' + (cur.err ? ' term-err' : '');
     tag.textContent = cur.tag || '';
     tag.style.display = cur.tag ? '' : 'none';

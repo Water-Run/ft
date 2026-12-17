@@ -100,7 +100,7 @@ body {
 .gloss-body {
   font-weight: 600;
   font-size: 28px;
-  line-height: 1.42;
+  line-height: 1.5;
   color: var(--ink);
 }
 
@@ -154,7 +154,7 @@ body {
   font-family: "Sans SC", "Inter";
   font-size: 28px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
   color: var(--tint);
 }
 
@@ -167,7 +167,7 @@ body {
   padding: 8px 20px;
   font-weight: 800;
   font-size: 28px;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 .tag-ink { background: var(--ink); color: var(--paper); }
 .tag-bright { background: var(--bright); color: var(--white); }
@@ -214,6 +214,32 @@ body {
   line-height: 1.25;
 }
 .cab-head span { display: inline-block; }
+/* 单行居中的写法：名称 · 版本（整行算一段文字） */
+.cab-head.cab-line {
+  display: block;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 文档卡片的单行标题：文件名 · 状态（整行算一段文字） */
+.doc-card-head.head-line {
+  display: block;
+  white-space: nowrap;
+}
+.meta-mark {
+  background: var(--mark);
+  color: var(--white);
+  padding: 4px 14px;
+}
+
+/* 术语注解的单行写法：术语名与定义同处一行 */
+.gloss-card.gloss-inline {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+}
+.gloss-card.gloss-inline .gloss-term { margin-bottom: 0; white-space: nowrap; }
+.gloss-card.gloss-inline .gloss-body { white-space: nowrap; }
 
 /* 工作副本电脑里的 HTML 文字 */
 .lap-bar {
@@ -282,6 +308,7 @@ body {
   color: var(--ink);
 }
 .lap-row.lap-dir { color: var(--bright); }
+.lap-row.lap-row-hot { background: var(--pale); }
 .lap-chip {
   font-family: "Sans SC", "Inter";
   font-weight: 800;
@@ -304,6 +331,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 0 18px;
   font-family: "Mono", "Sans SC";
   font-size: 40px;
   font-weight: 800;
@@ -347,17 +375,25 @@ body {
   background: var(--tint);
   color: var(--ink);
 }
+.paper-tag.pt-mark { background: var(--mark); color: var(--white); }
+.paper-tag.pt-mid { background: var(--mid); color: var(--white); }
+.paper-tag.pt-bright { background: var(--bright); color: var(--white); }
 .paper-code {
+  position: absolute;
   font-family: "Mono", "Sans SC";
   font-size: 30px;
-  line-height: 44px;
+  line-height: 0;
   color: var(--ink);
-  white-space: nowrap;
+  /* 每一行是 100% 宽的 inline-block：这里必须允许换行，nowrap 会把各行横向排成一条并伸出纸页 */
+  white-space: normal;
 }
 .pl {
   display: inline-block;
   width: 100%;
   height: 44px;
+  line-height: 44px;
+  /* 行内不折行：六个汉字的最终内容比代码区宽一点，折行会把 </button> 甩到下一行 */
+  white-space: nowrap;
 }
 .pn {
   display: inline-block;
@@ -372,6 +408,7 @@ body {
 .hl-pale { background: var(--pale); }
 .hl-tint { background: var(--tint); }
 .hl-white { background: var(--white); }
+.tr { font-size: 32px; line-height: 46px; }
 .tr .tc { display: inline-block; }
 .tr .tc:nth-child(1) { width: 84px; font-weight: 800; color: var(--bright); }
 .tr .tc:nth-child(2) { width: 372px; }
@@ -386,11 +423,13 @@ body {
   color: var(--mid);
 }
 
-/* 三份参考文件卡 */
+/* 三份参考文件卡（整卡算一段文字：文件名靠左、归属靠右） */
 .ref-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: block;
+  line-height: 52px;
+  text-align: justify;
+  text-align-last: justify;
+  text-justify: inter-word;   /* 只拉开词间空格：否则「小林的」三个字会被逐字撑开 */
   background: var(--white);
   border: 3px solid var(--ink);
   border-left: 10px solid var(--mark);
@@ -433,7 +472,7 @@ body {
 .mini-label {
   font-size: 28px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.5;
   color: var(--ink);
 }
 
@@ -512,6 +551,7 @@ body {
   gap: 8px;
 }
 .hud-slot {
+  display: inline-block;
   font-family: "Mono", "Sans SC";
   font-weight: 800;
   font-size: 28px;

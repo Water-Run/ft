@@ -1,179 +1,152 @@
 // 场景 2：commit（40.00–57.50s，cues b1–b5）
-// b1–b2 小张先提交升至 r2 → b3 重排至 A2 英雄双栏并拦截小林提交 → b4 E160028 文件过期(+GLOSS) → b5 明确责任归属：先提交落袋、后提交对齐。
+// b1 小张先提交，把改动送进仓库 → b2 整库升到第 2 版，按钮变成「免费下载」→ b3 小林仍基于第 1 版，当场被拒
+// → b4 SVN 报文件过期（术语注解）→ b5 先提交的已进仓库，后提交的必须自己来对齐。
 scene('commit', ({ root, s }) => {
   const world = h('div', 'world', root);
   const cam = makeCamera(world, 1920, VH);
   makeBlueprintGrid(world);
 
-  const tB1 = T('b1');
-  const tB1Send = T('b1', '送进');
-  const tB2R2 = T('b2', '第 2 版');
-  const tB3 = T('b3');
-  const tB3Rej = T('b3', '被拒');
-  const tB4 = T('b4');
-  const tB5 = T('b5');
-  const tB5Later = T('b5', '后提交');
+  const tB1 = T('b1'), tB1Send = T('b1', '送进');
+  const tB2R2 = T('b2', '第 2 版'), tB2Free = T('b2', '免费');
+  const tB3 = T('b3'), tB3Base = T('b3', '基于'), tB3Rej = T('b3', '被拒');
+  const tB4 = T('b4'), tB4Term = T('b4', '文件过期'), tB4Ahead = T('b4', '仓库'), tB4No = T('b4', '不许');
+  const tB5 = T('b5'), tB5Later = T('b5', '后提交'), tB5Align = T('b5', '对齐');
+  const tOut = tB5 - 0.08;
+  const tS0 = tB1Send - 0.15;              // 提交纸页出发
+  const tArr0 = tB3Rej - 0.79, tArr1 = tB3Rej - 0.29;
 
-  const tReframe0 = tB3 - 0.36;
-  const tReframe1 = tB3 + 0.28;
+  // ── 舞台与上一场相同：左小张、右小林、中间中心仓库 ──
+  const cab = makeArchive(world, 737, 150, { scale: 0.62, label: '下载', revLabel: '第 1 版 · team', sheets: 1 });
+  cab.setTabPos(0);
+  const head = h('div', 'abs cab-head cab-line', world);
+  px(head, 737, 100, 446, 50);
+  const HEAD = (rev) => `<span class="c-ink">中心仓库</span><span class="mono c-bright"> · ${rev}</span>`;
+  steps(head, [[-1, HEAD('第 1 版')], [tB2R2, HEAD('第 2 版')]]);
+  pulse(head, [tB2R2, tB3Base - 0.1, tB4Ahead]);
 
-  const stageSvg = svg('svg', { width: 1920, height: VH, viewBox: `0 0 1920 ${VH}`, style: 'position:absolute;left:0;top:0;pointer-events:none;' }, world);
+  const mkSide = (x, who, name, label, hl) => {
+    const title = txt(world, 't-3 c-ink', who, x, 176, 441);
+    const lap = makeLaptop(world, x, 232, { scale: 0.7, file: '', base: '第 1 版', name, label, btnFill: C.ink });
+    lap.setContent(label, { highlight: hl, btnFill: C.ink });
+    return { title, lap };
+  };
+  const zhang = mkSide(80, '小张', '小张的工作副本', '免费下载', '免费');
+  const lin = mkSide(1399, '小林', '小林的工作副本', '下载原图', '原图');
 
-  // 1) 小张工作台（b1–b2 在左侧，b3 向左平滑退场）
-  const zhangGroup = h('div', 'abs', world);
-  px(zhangGroup, 84, 200, 476, 494);
-  txt(zhangGroup, 't-3 c-ink', '小张的工作副本', 6, 0);
-  txt(zhangGroup, 't-n c-bright', '准备提交 · 免费下载', 6, 60);
-  makeLaptop(zhangGroup, 0, 106, { scale: 0.75, label: '免费下载', base: '第 1 版', name: '小张的工作副本' });
+  // ── b1：提交纸页从小张的电脑滑进文件柜（滑道在电脑之上、前页之下）──
+  const lane = h('div', 'abs', world);
+  px(lane, 0, 0, 1920, VH);
+  world.insertBefore(lane, cab.front);
+  const cs = makeFlyingSheet(lane, 0, cab.inY, { w: 180, h: 80, sub: '', label: '免费下载', fontSize: 36 });
+  slideSheet(cs, { t0: tS0, t1: tS0 + 0.9, x0: 528, x1: cab.inX, y: cab.inY, fadeIn: 0.12 });
+  sfx('whoosh', tS0, { g: 0.5, p: -0.3 });
+  sfx('thud', tS0 + 0.9, { g: 0.7 });
+  sfx('chime', tB2R2, { g: 0.6 });
+  sfx('pop', tB2Free, { g: 0.55 });
 
-  // 2) 中心仓库文件柜（b1–b2 中央 → b3 左英雄位）
-  const cabWrap = h('div', 'abs', world);
-  px(cabWrap, 0, 0, 560, 620);
-  txt(cabWrap, 't-3 c-ink', '中心仓库', 18, 0);
-  const cabRev = txt(cabWrap, 't-4 c-bright mono', '第 1 版', 248, 8);
-  const cab = makeArchive(cabWrap, 0, 66, { scale: 0.67, label: '下载', revLabel: '第 1 版 · team', sheets: 1 });
-
-  // 3) 小林工作台（b1–b2 右侧 → b3 右英雄位）
-  const linWrap = h('div', 'abs', world);
-  px(linWrap, 0, 0, 640, 560);
-  txt(linWrap, 't-3 c-ink', '小林的工作副本', 6, 0);
-  const linSub = txt(linWrap, 't-n c-mid', '基于第 1 版修改', 6, 60);
-  makeLaptop(linWrap, 0, 106, { scale: 0.75, label: '下载原图', base: '第 1 版', name: '小林的工作副本' });
-
-  // ── b1–b2：小张提交轨道（包在 <g> 里退隐无残留）与飞行纸页 ──
-  const railZG = svg('g', {}, stageSvg);
-  const railZ = svg('path', { d: 'M566 456 H712', fill: 'none', stroke: C.bright, 'stroke-width': 7 }, railZG);
-  draw(railZ, tB1 + 0.06, 0.36);
-  makeFlowDots(railZG, railZ, tB1 + 0.16, tB2R2 + 0.35, { count: 2, speed: 0.95, color: C.bright, r: 8 });
-
-  const commitZ = makeFlyingSheet(world, 340, 392, { label: '免费下载', sub: 'svn commit', w: 224, h: 108, fontSize: 32, stroke: C.bright });
-  fadeWindow(commitZ.root, tB1Send - 0.16, tB2R2 + 0.06, 0.14, 0.14);
-  F((t) => {
-    const k = ease.io3(clamp((t - (tB1Send - 0.12)) / Math.max(0.38, tB2R2 - tB1Send + 0.1)));
-    commitZ.root.style.transform = `translate(${(430 * k).toFixed(1)}px, ${(-62 * Math.sin(k * Math.PI)).toFixed(1)}px)`;
-  });
-  sfx('whoosh', tB1Send - 0.08, { g: 0.55, p: -0.35 });
-  sfx('thud', tB2R2, { g: 0.84 });
-  sfx('chime', tB2R2 + 0.08, { g: 0.6 });
-
-  const r2Receipt = h('div', 'cmd-card', world);
-  px(r2Receipt, 600, 744, 720, 124);
-  h('div', 'cmd-line', r2Receipt, '$ svn commit -m "Add free"');
-  h('div', 'cmd-out cmd-hot', r2Receipt, 'Committed revision 2.  (zhang)');
-  fadeWindow(r2Receipt, tB2R2 - 0.05, tReframe0 + 0.12, 0.2, 0.18);
-
-  // ── b3 末–b4：A2 英雄构图中的朱红拒绝箭头与挡板（b5 时淡出，切换给责任归属卡） ──
+  // ── b3：小林的基准版本落后于仓库；提交被挡板拦下 ──
   const rejWrap = h('div', 'abs', world);
   px(rejWrap, 0, 0, 1920, VH);
-  fadeWindow(rejWrap, tReframe1, tB5 - 0.1, 0.16, 0.18);
+  fadeWindow(rejWrap, tB3Base - 0.1, tB5Later + 0.08, 0.16, 0.2);
+  const rejSvg = stageSvg(rejWrap);
+  svg('path', { d: 'M1397 273 H1185', fill: 'none', stroke: C.mark, 'stroke-width': 5, 'stroke-dasharray': '12 10' }, rejSvg);
+  const shaft = svg('path', { d: 'M1392 350 H1392', fill: 'none', stroke: C.mark, 'stroke-width': 10 }, rejSvg);
+  const arrowHead = svg('path', { d: 'M1236 330 L1204 350 L1236 370 Z', fill: C.mark, opacity: 0 }, rejSvg);
+  const wall = svg('rect', { x: 1180, y: 292, width: 14, height: 116, fill: C.mark, opacity: 0 }, rejSvg);
+  const neq = h('div', 'abs neq-box', rejWrap, '≠');
+  px(neq, 1263, 248, 56, 50);
+  pulse(neq, [tB4No]);
+  sfx('pop', tB3Base - 0.1, { g: 0.6, p: 0.35 });
+  sfx('whoosh', tArr0, { g: 0.5, p: 0.3 });
+  sfx('error', tB3Rej, { g: 0.85 });
+  sfx('thud', tB3Rej + 0.06, { g: 0.66, p: -0.2 });
+  sfx('tick', tB4No, { g: 0.5, p: 0.3 });
 
-  const rejSvg = svg('svg', { width: 1920, height: VH, viewBox: `0 0 1920 ${VH}`, style: 'position:absolute;left:0;top:0;pointer-events:none;' }, rejWrap);
-  const rejShaft = svg('line', { x1: 1138, y1: 492, x2: 734, y2: 492, stroke: C.mark, 'stroke-width': 12 }, rejSvg);
-  const rejHead = svg('path', { d: 'M748 462 L694 492 L748 522 Z', fill: C.mark }, rejSvg);
-  const rejWall = svg('rect', { x: 664, y: 432, width: 16, height: 120, fill: C.mark }, rejSvg);
+  let lastRej = '';
+  F((t) => {
+    const k = ease.out3(clamp((t - tArr0) / (tArr1 - tArr0)));
+    const recoil = t >= tB3Rej ? 16 * Math.sin(clamp((t - tB3Rej) / 0.34) * Math.PI) : 0;
+    const x2 = lerp(1392, 1236, k) + recoil;
+    const wOp = ease.out3(clamp((t - (tB3Rej - 0.06)) / 0.16));
+    const key = `${x2.toFixed(1)}|${wOp.toFixed(3)}`;
+    if (key === lastRej) return;
+    lastRej = key;
+    shaft.setAttribute('d', `M1392 350 H${x2.toFixed(1)}`);
+    arrowHead.setAttribute('transform', `translate(${(x2 - 1236).toFixed(1)} 0)`);
+    arrowHead.setAttribute('opacity', k > 0.12 ? '1' : '0');
+    wall.setAttribute('opacity', wOp.toFixed(3));
+  });
 
-  const rejTitle = txt(rejWrap, 'c-mark', '提交被拒', 738, 386, 360);
-  css(rejTitle, { fontSize: '58px', fontWeight: '900', textAlign: 'center' });
-  const rejSub = txt(rejWrap, 't-4 c-mid', '文件已过期', 738, 550, 360);
-  css(rejSub, { textAlign: 'center' });
+  // ── 终端：实测命令与回显逐字照录 ──
+  const term = makeTerm(world, 460, 796, 1000, { name: '提交终端' });
+  term.at(tB1 + 0.29, { tag: '小张的终端', cmd: '$ svn commit -m "Add free"', typed: true, cps: 44 })
+      .at(tB2R2, { tag: '小张的终端', cmd: '$ svn commit -m "Add free"', out: 'Committed revision 2.', hot: true })
+      .at(tB3 + 0.41, { tag: '小林的终端', cmd: '$ svn commit -m "Edit page"', typed: true, cps: 44 })
+      .at(tB3Rej, { tag: '小林的终端', cmd: '$ svn commit -m "Edit page"', out: SVN.stale, err: true, hot: true });
 
-  // ── b5 中央英雄位：清晰回答「谁解决」的责任归属卡 ──
-  const ownWrap = h('div', 'abs', world);
-  px(ownWrap, 656, 264, 464, 344);
-  fadeWindow(ownWrap, tB5 - 0.08, s.end + 0.6, 0.2, 0.01);
-
-  const ownRule1 = h('div', 'doc-card', ownWrap);
-  px(ownRule1, 0, 0, 464, 152);
-  css(ownRule1, { borderLeft: `12px solid ${C.bright}`, padding: '18px 24px' });
-  h('div', 't-n c-bright', ownRule1, '先提交 · 小张');
-  h('div', 't-3 c-ink', ownRule1, '← 已落袋 r2');
-
-  const ownRule2 = h('div', 'doc-card', ownWrap);
-  px(ownRule2, 0, 184, 464, 158);
-  css(ownRule2, { borderLeft: `12px solid ${C.mark}`, padding: '18px 24px', background: C.pale });
-  h('div', 't-n c-ink', ownRule2, '后提交 · 小林');
-  h('div', 't-3 c-ink', ownRule2, '负责更新对齐 →');
-
-  slam(ownRule1, tB5 - 0.04, { from: 1.08, d: 0.28 });
-  sfx('blip', tB5, { g: 0.65, p: -0.35 });
-  slam(ownRule2, tB5Later - 0.14, { from: 1.1, d: 0.28 });
-  sfx('thud', tB5Later - 0.1, { g: 0.76, p: 0.3 });
-
-  // 底部常驻：真实报错 E160028 + 术语定义注解 data-gloss="文件过期"（b3 拒收起常驻到场尾，约 8 秒充裕易读）
-  const staleCard = h('div', 'cmd-card cmd-err', world);
-  px(staleCard, 1146, 754, 706, 134);
-  h('div', 'cmd-line', staleCard, 'svn: E160028');
-  h('div', 'cmd-out cmd-hot', staleCard, "File '/index.html' is out of date");
-  fadeWindow(staleCard, tB3Rej + 0.08, s.end + 0.6, 0.22, 0.01);
-
+  // 术语注解：文件过期（单行，垫在文件柜与终端之间）
   const glossStale = makeGloss(world, {
     term: '文件过期',
-    heading: '文件过期（Out of Date）',
+    heading: '文件过期（out of date）',
     body: '本机基准落后于仓库最新版，提交被拒。',
-    x: 96, y: 754, w: 1006,
+    x: 460, y: 656, w: 1000,
   });
-  fadeWindow(glossStale, tB3Rej + 0.05, s.end + 0.6, 0.22, 0.01);
+  glossStale.classList.add('gloss-inline');
+  io(glossStale, { t0: tB4Term - 0.15, d: 0.26, y: 12, fadeIn: 0.18 });
+  sfx('blip', tB4Term - 0.15, { g: 0.6 });
 
-  sfx('whoosh', tReframe1 + 0.1, { g: 0.52, p: 0.3 });
-  sfx('error', tB3Rej, { g: 0.88 });
-  sfx('thud', tB3Rej + 0.06, { g: 0.68, p: -0.2 });
+  // ── b5：先提交的已进仓库；后提交的必须自己来对齐 ──
+  const ownL = h('div', 'abs tag-box tag-bright', world, '先提交 · 已进仓库');
+  px(ownL, 80, 562, 441, 48);
+  io(ownL, { t0: tB5 + 0.02, d: 0.26, y: 12, fadeIn: 0.16 });
+  const ownR = h('div', 'abs tag-box tag-mark', world, '后提交 · 待对齐');
+  px(ownR, 1399, 562, 441, 48);
+  io(ownR, { t0: tB5Later - 0.02, d: 0.26, y: 12, fadeIn: 0.16 });
 
-  // ── 确定性布局与动效驱动 ──
-  let lastRev2 = null;
+  const alWrap = h('div', 'abs', world);
+  px(alWrap, 0, 0, 1920, VH);
+  fadeWindow(alWrap, tB5Align - 1.0, s.end + 0.6, 0.2, 0.01);
+  const alSvg = stageSvg(alWrap);
+  const alLine = svg('path', { d: 'M1186 350 H1368', fill: 'none', stroke: C.bright, 'stroke-width': 7, 'stroke-dasharray': '14 10' }, alSvg);
+  svg('path', { d: 'M1366 332 L1398 350 L1366 368 Z', fill: C.bright }, alSvg);
+  makeFlowDots(alSvg, alLine, tB5Align - 0.8, s.end + 0.5, { count: 2, speed: 0.7, color: C.bright, r: 8 });
+  const alTag = h('div', 'abs tag-box tag-bright', world, '对齐');
+  px(alTag, 1243, 288, 96, 48);
+  io(alTag, { t0: tB5Align - 1.0, d: 0.26, y: 10, fadeIn: 0.16 });
+  sfx('tick', tB5 + 0.02, { g: 0.6, p: -0.35 });
+  sfx('tick', tB5Later - 0.02, { g: 0.6, p: 0.35 });
+  sfx('blip', tB5Align - 1.0, { g: 0.62, p: 0.3 });
+
+  // ── 两台电脑的状态 ──
+  let lastZ = null, lastL = null;
   F((t) => {
-    const hasR2 = t >= tB2R2;
-    if (hasR2 !== lastRev2) {
-      if (hasR2) {
-        cab.setState('免费下载', '第 2 版 · zhang', 2);
-        cab.setTabPos(1);
-        cabRev.textContent = '第 2 版';
-      } else {
-        cab.setState('下载', '第 1 版 · team', 1);
-        cab.setTabPos(0);
-        cabRev.textContent = '第 1 版';
-      }
-      lastRev2 = hasR2;
+    // 每个状态都把基准版本与状态条写全，跳播跳过中间状态时也不会留下上一次的值
+    const z = t >= tOut ? 2 : t >= tB2R2 ? 1 : 0;
+    if (z !== lastZ) {
+      zhang.lap.setBase(z === 1 ? '第 2 版' : '第 1 版');
+      zhang.lap.setStatus(z === 1 ? '已提交' : null, 'bright');
+      lastZ = z;
     }
+    const l = t >= tOut ? 3 : t >= tB3Rej ? 2 : t >= tB3Base - 0.1 ? 1 : 0;
+    if (l !== lastL) {
+      lin.lap.setBase('第 1 版', l >= 1 ? { fill: C.mark, color: C.white } : {});
+      lin.lap.setStatus(l === 2 ? '提交被拒' : null, 'mark');
+      lastL = l;
+    }
+  });
 
-    const k = ease.io3(clamp((t - tReframe0) / (tReframe1 - tReframe0)));
-
-    zhangGroup.style.transform = `translate(${(-620 * k).toFixed(1)}px, 0px)`;
-    zhangGroup.style.opacity = (1 - k).toFixed(3);
-    zhangGroup.style.visibility = k >= 0.995 ? 'hidden' : 'visible';
-    railZG.style.opacity = (1 - k).toFixed(3);
-    railZG.style.visibility = k >= 0.995 ? 'hidden' : 'visible';
-
-    const cabX = lerp(718, 104, k);
-    const cabY = lerp(112, 114, k);
-    const cabSc = lerp(1.0, 1.03, k);
-    cabWrap.style.transformOrigin = '0 0';
-    cabWrap.style.transform = `translate(${cabX.toFixed(1)}px, ${cabY.toFixed(1)}px) scale(${cabSc.toFixed(4)})`;
-
-    const linX = lerp(1358, 1152, k);
-    const linY = lerp(200, 132, k);
-    const linSc = lerp(1.0, 1.14, k);
-    linWrap.style.transformOrigin = '0 0';
-    linWrap.style.transform = `translate(${linX.toFixed(1)}px, ${linY.toFixed(1)}px) scale(${linSc.toFixed(4)})`;
-
-    const warnBase = t >= tB3 + 0.12;
-    linSub.textContent = warnBase ? '基于第 1 版  ≠  仓库第 2 版' : '基于第 1 版修改';
-    linSub.className = warnBase ? 'abs t-n c-mark' : 'abs t-n c-mid';
-
-    const flyStart = tReframe1 + 0.15;
-    const kFly = ease.out3(clamp((t - flyStart) / Math.max(0.24, tB3Rej - flyStart)));
-    const curX2 = lerp(1138, 734, kFly);
-    const recoil = t >= tB3Rej ? 18 * Math.sin(clamp((t - tB3Rej) / 0.34) * Math.PI) : 0;
-    rejShaft.setAttribute('x2', (curX2 + recoil).toFixed(1));
-    rejHead.setAttribute('transform', `translate(${(curX2 - 734 + recoil).toFixed(1)} 0)`);
-    rejHead.setAttribute('opacity', kFly > 0.15 ? '1' : '0');
-
-    const wallK = ease.out3(clamp((t - (tB3Rej - 0.08)) / 0.16));
-    rejWall.setAttribute('opacity', wallK.toFixed(3));
-    rejTitle.style.opacity = ease.out3(clamp((t - tB3Rej) / 0.2)).toFixed(3);
-    rejSub.style.opacity = ease.out3(clamp((t - (tB3Rej + 0.12)) / 0.22)).toFixed(3);
-
-    const drop2 = hasR2 ? -32 * (1 - ease.out3(clamp((t - tB2R2) / 0.42))) : 0;
-    cab.setSheetOffset(drop2);
+  // ── 文件柜：升到第 2 版；前页在入库与「免费下载」时各跳一次 ──
+  let lastCab = null;
+  F((t) => {
+    const r2 = t >= tB2R2;
+    if (r2 !== lastCab) {
+      if (r2) { cab.setState('免费下载', '第 2 版 · zhang', 2); cab.setTabPos(1); }
+      else { cab.setState('下载', '第 1 版 · team', 1); cab.setTabPos(0); }
+      lastCab = r2;
+    }
+    let lift = 0;
+    for (const t0 of [tB2R2, tB2Free]) if (t >= t0 && t <= t0 + 0.4) lift = Math.min(lift, -20 * Math.sin(((t - t0) / 0.4) * Math.PI));
+    cab.setSheetOffset(lift);
   });
 
   const hold = s.end - s.start - 0.2;

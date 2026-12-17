@@ -1,487 +1,296 @@
 // 场景 3：update（57.50–91.50s，cues c1–c8）
-// c1 svn update 拉回 r2(+GLOSS) → c2 不同行自动合并(G) → c3–c5 同一行冲突(C、7行三方标记、3个侧文件、决定权归小林)
-// → c6 A3 英雄合成(留一方或商量合写，同步 M1 乐段升调) → c7 两步收尾(resolve仍r2 → commit成r3) → c8 小张同步与 r2 溯源。
+// c1 小林 svn update 把第 2 版拉回本机（术语：更新）→ c2 对照：改在不同行，SVN 自动合并（G）
+// → c3 这次撞在同一行：停手、标出冲突（术语：冲突）→ c4 文件里依次列出三份 → c5 三份参考文件，决定权归后提交的小林
+// → c6 可只留一方，也能商量后改成「免费下载原图」→ c7 先 svn resolve（仍是第 2 版），再 svn commit（才成第 3 版）
+// → c8 小张更新拿到新版；查「免费」谁加的，看第 2 版就行。
 scene('update', ({ root, s }) => {
   const world = h('div', 'world', root);
   const cam = makeCamera(world, 1920, VH);
   makeBlueprintGrid(world);
 
-  const tC1 = T('c1');
-  const tC1Pull = T('c1', '拉回');
-  const tC2 = T('c2');
-  const tC2Auto = T('c2', '自动合并');
-  const tC3 = T('c3');
-  const tC3Stop = T('c3', '停手');
-  const tC4 = T('c4');
-  const tC4Lin = T('c4', '小林');
-  const tC4Base = T('c4', '原文');
-  const tC4Zhang = T('c4', '小张');
-  const tC5 = T('c5');
-  const tC5Who = T('c5', '决定权');
-  const tC6 = T('c6');
-  const tC6One = T('c6', '只留');
-  const tC6Merge = T('c6', '商量');
-  const tC6Final = T('c6', '免费下载原图');
-  const tC7 = T('c7');
-  const tC7Res = T('c7', '标记');
-  const tC7Com = T('c7', '再提交');
-  const tC7R3 = T('c7', '第 3 版');
-  const tC8 = T('c8');
-  const tC8Trace = T('c8', '第 2 版');
+  const tC1 = T('c1'), tC1Upd = T('c1', '更新'), tC1Pull = T('c1', '拉回'), tC1Local = T('c1', '本机');
+  const tC2 = T('c2'), tC2Title = T('c2', '标题'), tC2Btn = T('c2', '按钮'), tC2Auto = T('c2', '自动合并');
+  const tC3 = T('c3'), tC3Same = T('c3', '同'), tC3Stop = T('c3', '停手'), tC3Mark = T('c3', '标'), tC3Conf = T('c3', '冲突');
+  const tC4 = T('c4'), tC4Lin = T('c4', '小林'), tC4Base = T('c4', '原文'), tC4Zhang = T('c4', '小张');
+  const tC5 = T('c5'), tC5Three = T('c5', '三份'), tC5Decide = T('c5', '决定权'), tC5Who = T('c5', '归'), tC5Lin = T('c5', '小林');
+  const tC6 = T('c6'), tC6One = T('c6', '只留'), tC6Final = T('c6', '免费下载原图'), tC6Orig = T('c6', '原图');
+  const tC7 = T('c7'), tC7Mark = T('c7', '标记'), tC7Again = T('c7', '再提交'), tC7R3 = T('c7', '第 3 版');
+  const tC8 = T('c8'), tC8Upd = T('c8', '更新'), tC8New = T('c8', '新版'), tC8Free = T('c8', '免费'), tC8R2 = T('c8', '第 2 版');
 
-  // ── 阶段一（c1）：小林先执行 svn update 拉回第 2 版（承接上一场 A2 构图） ──
-  const p1 = h('div', 'abs', world);
-  px(p1, 0, 0, 1920, VH);
-  fadeWindow(p1, s.start, tC2 - 0.06, 0.05, 0.16);
+  const tRow2 = tC1Local + 0.4;        // 第 2 版那一行落进小林的文件
+  const tFinal = tC6Final - 0.53;      // 文件收成一行最终内容
+  const tSwap = tC8 - 0.02;            // 小林 → 小张；代码区 → 版本表
+  const tRes = tC7Mark + 0.3;          // svn resolve 的回显
 
-  const p1Svg = svg('svg', { width: 1920, height: VH, viewBox: `0 0 1920 ${VH}`, style: 'position:absolute;left:0;top:0;pointer-events:none;' }, p1);
+  // ── 左栏：中心仓库（第 2 版 → c7 提交后第 3 版）──
+  const cab = makeArchive(world, 111, 150, { scale: 0.58, label: SVN.revs[1].label, revLabel: '第 2 版 · zhang', sheets: 2 });
+  cab.setTabPos(1);
+  const head = h('div', 'abs cab-head cab-line', world);
+  px(head, 111, 96, 418, 48);
+  const HEAD = (rev) => `<span class="c-ink">中心仓库</span><span class="mono c-bright"> · ${rev}</span>`;
+  steps(head, [[-1, HEAD('第 2 版')], [tC7R3, HEAD('第 3 版')]]);
+  pulse(head, [tC7R3]);
 
-  const cabWrap1 = h('div', 'abs', p1);
-  px(cabWrap1, 104, 114, 560, 620);
-  txt(cabWrap1, 't-3 c-ink', '中心仓库', 18, 0);
-  txt(cabWrap1, 't-4 c-bright mono', '第 2 版', 248, 8);
-  makeArchive(cabWrap1, 0, 66, { scale: 0.69, label: '免费下载', revLabel: '第 2 版 · zhang', sheets: 2 });
+  // ── 中栏：小林本机的 index.html（代码区）；c8 换成按版本号查的表 ──
+  const paper = h('div', 'doc-card', world);
+  px(paper, 600, 96, 700, 440);
+  tints(paper, 'borderColor', [[-9, C.ink], [tC3Stop, C.mark], [tFinal, C.ink]]);
+  const pHead = h('div', 'doc-card-head head-line', paper);
+  const PHEAD = (st) => `<span class="doc-card-who mono c-ink">${SVN.file}</span><span class="doc-card-meta"> · ${st}</span>`;
+  steps(pHead, [
+    [-1, PHEAD('小林的本机文件')],
+    [tC3Stop - 0.1, PHEAD('<span class="meta-mark">停手 · 标记冲突</span>')],   // 提前 0.1 秒，换来读够 3.2 秒
+    [tC4Lin, PHEAD('冲突标记 · 三份')],
+    [tFinal, PHEAD('最终内容')],
+    [tSwap, PHEAD('按版本号查')],
+  ]);
 
-  const linWrap1 = h('div', 'abs', p1);
-  px(linWrap1, 1152, 132, 680, 560);
-  txt(linWrap1, 't-3 c-ink', '小林的工作副本', 6, 0);
-  txt(linWrap1, 't-n c-bright', '拉取仓库第 2 版', 6, 60);
-  makeLaptop(linWrap1, 0, 106, { scale: 0.85, label: '下载原图', base: '第 1 版', name: '小林的工作副本' });
-
-  const updCmd = h('div', 'cmd-card', p1);
-  px(updCmd, 738, 138, 356, 78);
-  css(updCmd, { padding: '14px 24px' });
-  h('div', 'cmd-line', updCmd, `$ ${SVN.update}`);
-
-  const pullShaft = svg('line', { x1: 682, y1: 422, x2: 1094, y2: 422, stroke: C.bright, 'stroke-width': 11 }, p1Svg);
-  const pullHead = svg('path', { d: 'M1082 396 L1132 422 L1082 448 Z', fill: C.bright }, p1Svg);
-  draw(pullShaft, tC1 + 0.15, 0.52);
-  appear(pullHead, tC1 + 0.62);
-
-  const pullSheet = makeFlyingSheet(p1, 682, 260, { label: '免费下载', sub: 'r2 拉回', w: 220, h: 104, fontSize: 30, stroke: C.bright });
-  fadeWindow(pullSheet.root, tC1 + 0.35, tC1Pull + 0.9, 0.14, 0.16);
-  F((t) => {
-    const k = ease.io3(clamp((t - (tC1 + 0.4)) / Math.max(0.45, tC1Pull - tC1 + 0.25)));
-    pullSheet.root.style.transform = `translate(${(340 * k).toFixed(1)}px, ${(-30 * Math.sin(k * Math.PI)).toFixed(1)}px)`;
+  const code = h('div', 'paper-code', paper);
+  px(code, 24, 100, 524, 308);       // 右侧 136px 留给页边标签：代码块的量框不与标签相交
+  const LN = (n, inner, cls = '') => `<div class="pl ${cls}"><span class="pn">${n}</span><span class="pc">${inner}</span></div>`;
+  const BTN = (label) => `&lt;button&gt;${label}&lt;/button&gt;`;
+  const mine = BTN(SVN.mine), r2 = BTN(SVN.revs[1].label), fin = BTN(SVN.revs[2].label);
+  const markStates = [];
+  let acc = '';
+  SVN.markers.forEach((m, i) => {
+    acc += LN(i === 1 ? '1' : '', esc(m), i % 2 === 0 ? 'pl-mk' : '');
+    markStates.push([tC3Mark + i * 0.11, acc]);      // 七行冲突标记逐行落下
   });
+  steps(code, [
+    [-1, LN('1', mine)],
+    [tRow2, LN('1', mine) + LN('r2', r2, 'pl-in')],
+    ...markStates,
+    [tFinal, LN('1', fin, 'pl-in')],
+  ]);
+  fadeWindow(code, -1, tSwap, 0.01, 0.2);
 
-  // 术语定义注解：data-gloss="更新"（短文字 + 全段可见 3.65 秒，完全满足 F04）
-  const glossUpd = makeGloss(p1, {
+  const vt = h('div', 'abs', paper);
+  px(vt, 24, 100, 652, 308);
+  const TR = (cls, a, b, c) => `<div class="${cls}"><span class="tc">${a}</span><span class="tc">${b}</span><span class="tc">${c}</span></div>`;
+  vt.innerHTML = TR('tr tr-h', '版本', '内容', '作者') +
+    SVN.revs.map((r) => TR('tr', 'r' + r.n, r.label, r.author)).join('') +
+    '<div class="paper-note">作者来自 svnlook author -r N</div>';
+  fadeWindow(vt, tSwap, s.end + 0.6, 0.2, 0.01);
+  const trs = vt.querySelectorAll('.tr');
+  tints(trs[2].children[1], 'backgroundColor', [[-9, C.white], [tC8Free - 0.05, C.pale]]);
+  classAt(trs[2], 'tr-hot', tC8R2 - 0.12);
+
+  // 页边标签：c3「同一行」；c4 依次点出三份
+  const mkTag = (label, cls, y, t0, t1) => {
+    const el = h('div', 'abs paper-tag ' + cls, paper, label);
+    px(el, 560, y, 120, 40);
+    io(el, { t0, d: 0.22, x: 14, fadeIn: 0.16, t1, dOut: 0.2, outX: 14, fadeOut: 0.2 });
+    return el;
+  };
+  mkTag('同一行', 'pt-mark', 124, tC3Same - 0.05, tC3Mark + 0.2);   // 夹在「小林的」与「r2」两行之间，指的是这两行
+  mkTag('小林的', 'pt-mark', 146, tC4Lin - 0.1, tC5Three + 0.5);
+  mkTag('原文', 'pt-mid', 234, tC4Base - 0.1, tC5Three + 0.5);
+  mkTag('小张的', 'pt-bright', 322, tC4Zhang - 0.1, tC5Three + 0.5);
+  sfx('pop', tC3Same - 0.05, { g: 0.6 });
+  sfx('tick', tC4Lin - 0.1, { g: 0.6, p: 0.2 });
+  sfx('tick', tC4Base - 0.1, { g: 0.6, p: 0.2 });
+  sfx('tick', tC4Zhang - 0.1, { g: 0.6, p: 0.2 });
+
+  // ── 纸页滑道（在纸页之上、文件柜前页之下）：c1 拉回第 2 版；c7 提交第 3 版 ──
+  const lane = h('div', 'abs', world);
+  px(lane, 0, 0, 1920, VH);
+  world.insertBefore(lane, cab.front);
+  const fly = (sheet, t0, t1, x0, y0, x1, y1) => {
+    let last = '';
+    F((t) => {
+      if (t < t0 || t > t1) {
+        if (last !== 'off') { sheet.root.style.visibility = 'hidden'; last = 'off'; }
+        return;
+      }
+      const k = ease.io3(clamp((t - t0) / (t1 - t0)));
+      const op = Math.min(clamp((t - t0) / 0.14), clamp((t1 - t) / 0.14));
+      const key = `${lerp(x0, x1, k).toFixed(1)}|${lerp(y0, y1, k).toFixed(1)}|${op.toFixed(3)}`;
+      if (key === last) return;
+      last = key;
+      sheet.root.style.visibility = 'visible';
+      sheet.root.style.left = lerp(x0, x1, k).toFixed(1) + 'px';
+      sheet.root.style.top = lerp(y0, y1, k).toFixed(1) + 'px';
+      sheet.root.style.opacity = op.toFixed(3);
+    });
+  };
+  const pull = makeFlyingSheet(lane, 0, 0, { w: 200, h: 100, sub: 'r2', label: SVN.revs[1].label, name: '拉回第 2 版' });
+  fly(pull, tC1Pull - 0.15, tRow2, cab.inX, cab.inY, 420, 248);
+  const push = makeFlyingSheet(lane, 0, 0, { w: 240, h: 80, sub: '', label: SVN.revs[2].label, name: '提交第 3 版' });
+  fly(push, tC7Again + 0.19, tC7Again + 1.19, 628, 248, cab.inX, cab.inY);
+  sfx('whoosh', tC1Pull - 0.15, { g: 0.5, p: -0.2 });
+  sfx('whoosh', tC7Again + 0.19, { g: 0.5, p: -0.2 });
+  sfx('thud', tC7Again + 1.19, { g: 0.75, p: -0.3 });
+
+  // ── 左下：小林的终端（实测命令与回显逐字照录）──
+  const termU = makeTerm(world, 111, 640, 418, { name: '小林的终端', pan: -0.4, tIn: tC1 + 0.5, tOut: tC5 - 0.26, dIn: 0.16, dOut: 0.2 });
+  termU.at(tC1 + 0.5, { tag: '小林', cmd: '$ svn update', typed: true, cps: 30 })
+       .at(tC1Pull - 0.05, { tag: '小林', cmd: '$ svn update', out: "Updating '.':" })
+       .at(tC3Stop, { tag: '小林', cmd: '$ svn update', out: SVN.conflict, err: true, hot: true });
+  sfx('error', tC3Stop, { g: 0.85, p: -0.3 });
+
+  // ── c1–c3 对照卡：改在不同行（第 1 行改标题、第 3 行改按钮），SVN 自动合并 ──
+  const ctrl = h('div', 'doc-card', world);
+  px(ctrl, 600, 556, 700, 312);
+  css(ctrl, { padding: '16px 24px', borderColor: C.bright });
+  io(ctrl, { t0: tC1Local - 0.85, d: 0.3, y: 14, fadeIn: 0.18, t1: tC3Conf - 0.28, dOut: 0.2, outY: -8, fadeOut: 0.2 });   // 早 0.45 秒进场：首行代码读够 2.8 秒
+  const ctrlTitle = h('div', 'abs tag-box tag-tint', ctrl, '对照 · 改在不同行');
+  px(ctrlTitle, 24, 16);
+  const cRow = (y, states) => {
+    const el = h('div', 'abs mono pl', ctrl);
+    px(el, 24, y, 440, 44);
+    el.style.fontSize = '28px';
+    steps(el, states);
+    return el;
+  };
+  const CODE = (str) => `<span class="pc">${esc(str)}</span>`;
+  const CROW = 'abs mono pl', CROW_IN = 'abs mono pl pl-in';
+  cRow(76, [[-1, CODE(SVN.control.before[0])], [tC2Title - 0.2, CODE(SVN.control.merged[0]), CROW_IN]]);
+  cRow(120, [[-1, CODE(SVN.control.before[1])]]);
+  cRow(164, [[-1, CODE(SVN.control.before[2])], [tC2Btn + 0.07, CODE(SVN.control.merged[2]), CROW_IN]]);
+  const autoTag = h('div', 'abs tag-box tag-bright', ctrl, '自动合并');
+  px(autoTag, 24, 216, 170, 48);
+  io(autoTag, { t0: tC2Auto - 0.05, d: 0.22, x: 12, fadeIn: 0.16 });
+  const autoStat = h('div', 'abs mono', ctrl, SVN.control.status);
+  px(autoStat, 210, 216, 290, 48);
+  css(autoStat, { background: C.ink, color: C.pale, fontSize: '28px', lineHeight: '48px', textAlign: 'center', fontWeight: '700' });
+  io(autoStat, { t0: tC2Auto + 0.12, d: 0.22, x: 12, fadeIn: 0.16 });
+  sfx('pop', tC1Local - 0.85, { g: 0.55 });
+  sfx('tick', tC2Title - 0.2, { g: 0.55 });
+  sfx('tick', tC2Btn + 0.07, { g: 0.55 });
+  sfx('chime', tC2Auto - 0.05, { g: 0.62 });
+  sfx('blip', tC2Auto + 0.12, { g: 0.5 });
+
+  // ── 右栏：小林的工作副本（c8 起换成小张）──
+  const lin = makeLaptop(world, 1370, 150, { scale: 0.7, file: '小林 · ' + SVN.file, base: null, name: '小林的工作副本', label: SVN.mine, btnFill: C.ink });
+  lin.setContent(SVN.mine, { highlight: '原图', btnFill: C.ink });
+  io(lin.root, { t0: -1, t1: tSwap, dOut: 0.3, outX: 120, fadeOut: 0.2 });
+  let lastLin = null;
+  F((t) => {
+    const st = t >= tRes ? 4 : t >= tC3Stop ? 3 : t >= tRow2 ? 2 : t >= tC1Upd ? 1 : 0;
+    const fin = t >= tC6Orig - 0.1;
+    const key = st * 2 + (fin ? 1 : 0);
+    if (key === lastLin) return;
+    lastLin = key;
+    // 每个状态都把按钮与状态条写全，跳播跳过中间状态时也不会留下上一次的值
+    lin.setContent(fin ? SVN.revs[2].label : SVN.mine, { highlight: '原图', btnFill: C.ink });
+    if (st === 0) lin.setStatus(null);
+    else if (st === 1) lin.setStatus('更新中', 'mid');
+    else if (st === 2) lin.setStatus('已更新到第 2 版', 'bright');
+    else if (st === 3) lin.setStatus('冲突 · 待解决', 'mark');
+    else lin.setStatus('已标记解决', 'bright');
+  });
+  sfx('pop', tRow2, { g: 0.62, p: 0.4 });
+  sfx('pop', tC6Orig - 0.1, { g: 0.55, p: 0.4 });
+
+  const zhang = makeLaptop(world, 1370, 150, { scale: 0.7, file: '小张 · ' + SVN.file, base: null, name: '小张的工作副本', label: SVN.revs[1].label });
+  io(zhang.root, { t0: tSwap, d: 0.36, x: 120, fadeIn: 0.18 });
+  let lastZ = null;
+  F((t) => {
+    const on = t >= tC8New + 0.14;
+    if (on === lastZ) return;
+    lastZ = on;
+    // 更新前是第 2 版的「免费下载」，更新后变成「免费下载原图」：两个状态都写全，跳播回来也一样
+    zhang.setContent(on ? SVN.revs[2].label : SVN.revs[1].label, { highlight: on ? '原图' : null, btnFill: C.bright });
+    zhang.setStatus(on ? '已更新 · 第 3 版' : null, 'bright');
+  });
+  sfx('whoosh', tSwap, { g: 0.5, p: 0.4 });
+
+  // 术语注解：更新（c1）→ 冲突（c3）
+  const glossUpd = makeGloss(world, {
     term: '更新',
     heading: '更新（update）',
-    body: '拉回仓库最新改动。',
-    x: 104, y: 748, w: 940, blue: true,
+    body: '把仓库的最新改动拉回本机。',
+    x: 1370, y: 492, w: 441, blue: true,
   });
-  fadeWindow(glossUpd, s.start + 0.04, tC2 - 0.06, 0.14, 0.14);
-  sfx('whoosh', tC1 + 0.35, { g: 0.55, p: 0.25 });
-  sfx('blip', tC1 + 0.1, { g: 0.62 });
-
-  // ── 阶段二（c2）：对照组——改在不同行，SVN 自动合并（G index.html） ──
-  const p2 = h('div', 'abs', world);
-  px(p2, 0, 0, 1920, VH);
-  fadeWindow(p2, tC2 - 0.04, tC3 - 0.06, 0.16, 0.16);
-
-  const p2Svg = svg('svg', { width: 1920, height: VH, viewBox: `0 0 1920 ${VH}`, style: 'position:absolute;left:0;top:0;pointer-events:none;' }, p2);
-
-  const ctrlL = h('div', 'doc-card', p2);
-  px(ctrlL, 96, 168, 760, 488);
-  const clH = h('div', 'doc-card-head', ctrlL);
-  h('span', 'doc-card-who c-bright', clH, '对照 · 改在不同行');
-  h('span', 'doc-card-meta', clH, SVN.file);
-
-  const ctrlRowsL = [
-    { line: SVN.control.merged[0], tag: '小林改标题', bg: C.tint, bar: C.bright },
-    { line: SVN.control.before[1], tag: '未改动', bg: C.paper, bar: C.tint },
-    { line: SVN.control.merged[2], tag: '小张改按钮', bg: C.pale, bar: C.mark },
-  ];
-  ctrlRowsL.forEach((r) => {
-    const row = h('div', '', ctrlL);
-    css(row, {
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      background: r.bg, borderLeft: `10px solid ${r.bar}`, padding: '20px 22px', marginTop: '22px',
-    });
-    h('span', 'mono t-b c-ink', row, esc(r.line));
-    h('span', 't-n c-ink', row, r.tag);
-  });
-
-  // 中间合并箭头（分步推进消除 2.5s 静止）
-  const mgShaft = svg('line', { x1: 874, y1: 412, x2: 1002, y2: 412, stroke: C.bright, 'stroke-width': 10 }, p2Svg);
-  const mgHead = svg('path', { d: 'M992 388 L1038 412 L992 436 Z', fill: C.bright }, p2Svg);
-  draw(mgShaft, tC2 + 1.15, 0.55);
-  appear(mgHead, tC2 + 1.65);
-
-  const ctrlR = h('div', 'doc-card', p2);
-  px(ctrlR, 1054, 168, 770, 488);
-  css(ctrlR, { borderColor: C.bright });
-  const crH = h('div', 'doc-card-head', ctrlR);
-  h('span', 'doc-card-who c-bright', crH, '自动合并结果');
-  h('span', 'tag-box tag-bright', crH, SVN.control.status);
-  crH.lastChild.style.position = 'static';
-  crH.lastChild.style.fontSize = '26px';
-  crH.lastChild.style.padding = '4px 14px';
-
-  const ctrlRowREls = SVN.control.merged.map((line, idx) => {
-    const row = h('div', '', ctrlR);
-    css(row, {
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      background: idx === 1 ? C.paper : C.tint, borderLeft: `10px solid ${idx === 1 ? C.mid : C.bright}`,
-      padding: '20px 22px', marginTop: '22px',
-    });
-    h('span', 'mono t-b c-ink', row, esc(line));
-    h('span', 't-n c-mid', row, idx === 1 ? '保留' : '已合入');
-    return row;
-  });
-
-  const ctrlFoot = h('div', 'tag-box tag-ink', p2, '两处不重叠：SVN 自动合并，无冲突');
-  px(ctrlFoot, 540, 728, 840, 70);
-  css(ctrlFoot, { fontSize: '34px' });
-
-  // 在 c2 过程中让合并结果行逐步亮起并推入底部横幅，保证连续动作且全文字留足可读时长
-  let lastC2 = null;
-  F((t) => {
-    const hiMerged = t >= tC2Auto - 0.35;
-    if (hiMerged !== lastC2) {
-      ctrlR.style.background = hiMerged ? C.white : C.paper;
-      ctrlRowREls[0].style.background = hiMerged ? C.tint : C.paper;
-      ctrlRowREls[2].style.background = hiMerged ? C.pale : C.paper;
-      ctrlFoot.className = hiMerged ? 'tag-box tag-bright' : 'tag-box tag-ink';
-      lastC2 = hiMerged;
-    }
-  });
-  sfx('blip', tC2 + 0.1, { g: 0.62 });
-  sfx('pop', tC2 + 1.55, { g: 0.6 });
-  sfx('chime', tC2Auto - 0.08, { g: 0.65 });
-
-  // ── 阶段三（c3–c5）：同一行撞车 → C 冲突标记 + 三份内容 + 三个参考文件 + 决定权归小林 ──
-  const p3 = h('div', 'abs', world);
-  px(p3, 0, 0, 1920, VH);
-  fadeWindow(p3, tC3 - 0.04, tC6 - 0.06, 0.16, 0.16);
-
-  // 左侧主卡片：真实 7 行冲突标记（SVN.markers）
-  const confCard = h('div', 'doc-card', p3);
-  px(confCard, 96, 128, 1020, 624);
-  css(confCard, { borderColor: C.mark, padding: '20px 26px' });
-  const cfH = h('div', 'doc-card-head', confCard);
-  h('span', 'doc-card-who mono c-ink', cfH, SVN.file);
-  const cfStat = h('span', 'tag-box tag-mark', cfH, `${SVN.conflict} · 1 处冲突`);
-  cfStat.style.position = 'static';
-  cfStat.style.fontSize = '26px';
-  cfStat.style.padding = '5px 16px';
-
-  // 7 行冲突标记逐行构造（高对比度：#142E57 墨字配 #FFD6B6 / #CCDBED 底）
-  const markerMeta = [
-    { role: 'sep', badge: '' },
-    { role: 'mine', badge: '小林的', bar: C.mark, bg: C.pale },
-    { role: 'sep', badge: '' },
-    { role: 'base', badge: '原文 r1', bar: C.mid, bg: C.tint },
-    { role: 'sep', badge: '' },
-    { role: 'theirs', badge: '小张的', bar: C.bright, bg: C.pale },
-    { role: 'sep', badge: '' },
-  ];
-  const mRowEls = SVN.markers.map((line, i) => {
-    const meta = markerMeta[i];
-    const row = h('div', '', confCard);
-    css(row, {
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      padding: meta.role === 'sep' ? '6px 16px' : '12px 18px',
-      marginTop: '8px',
-      background: meta.role === 'sep' ? C.paper : C.white,
-      borderLeft: `10px solid ${meta.role === 'sep' ? C.tint : meta.bar}`,
-    });
-    const codeSpan = h('span', CL('mono', meta.role === 'sep' ? 't-n c-mid' : 't-b c-ink'), row, esc(line));
-    let tagEl = null;
-    if (meta.badge) {
-      tagEl = h('span', 'tag-box tag-ink', row, meta.badge);
-      tagEl.style.position = 'static';
-      tagEl.style.fontSize = '26px';
-      tagEl.style.padding = '4px 14px';
-    }
-    return { row, meta, codeSpan, tagEl };
-  });
-
-  // 右侧上：术语注解 data-gloss="冲突"（贯穿 c3–c5，共 12.2 秒）
-  const glossConf = makeGloss(p3, {
+  io(glossUpd, { t0: tC1Upd - 0.06, d: 0.26, y: 12, fadeIn: 0.18, t1: tC2 + 1.9, dOut: 0.2, outY: -8, fadeOut: 0.2 });   // 读够五秒就收，给对照卡腾出版面
+  const glossConf = makeGloss(world, {
     term: '冲突',
-    heading: '冲突（Conflict）',
-    body: '同一行出现两种改法，SVN 停手交由人决定。',
-    x: 1156, y: 128, w: 668,
+    heading: '冲突（conflict）',
+    body: '两处改动撞在同一行，SVN 不替人合并。',
+    x: 1370, y: 492, w: 441,
   });
-  fadeWindow(glossConf, tC3 + 0.08, tC6 - 0.06, 0.18, 0.16);
+  io(glossConf, { t0: tC3Conf - 0.05, d: 0.26, y: 12, fadeIn: 0.18, t1: tC5 - 0.06, dOut: 0.2, outY: -8, fadeOut: 0.2 });
+  sfx('blip', tC1Upd - 0.06, { g: 0.6, p: 0.4 });
+  sfx('blip', tC3Conf - 0.05, { g: 0.6, p: 0.4 });
+  for (let i = 0; i < 7; i += 2) sfx('tick', tC3Mark + i * 0.11, { g: 0.5, p: -0.1 });
 
-  // 右侧中（c5 进场）：真实生成的三个参考文件（SVN.sidecars）
-  const sideCard = h('div', 'doc-card', p3);
-  px(sideCard, 1156, 336, 668, 304);
-  css(sideCard, { padding: '18px 24px', borderColor: C.bright });
-  const scH = h('div', 'doc-card-head', sideCard);
-  h('span', 'doc-card-who c-bright', scH, '三份参考文件');
-  h('span', 'doc-card-meta', scH, '工作副本内');
-  const sideLabels = ['小林本机版', '共同原版 r1', '仓库新版 r2'];
-  SVN.sidecars.forEach((fname, i) => {
-    const r = h('div', '', sideCard);
-    css(r, {
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      background: C.paper, borderLeft: `8px solid ${i === 0 ? C.mark : i === 1 ? C.mid : C.bright}`,
-      padding: '10px 16px', marginTop: '12px',
-    });
-    h('span', 'mono t-n c-ink', r, fname);
-    h('span', 't-n c-mid', r, sideLabels[i]);
+  // c5：三份参考文件 + 决定权归后提交的小林
+  const refEls = SVN.sidecars.map((fname, i) => {
+    const el = h('div', 'abs ref-card', world);
+    px(el, 1370, 492 + i * 70, 441, 58);
+    h('span', 'ref-name', el, fname);
+    el.append(' ');      // 两个词之间留一个真正的空格：两端对齐时只撑开它，文件名靠左、归属靠右
+    h('span', 'ref-who', el, ['小林的', '原文', '小张的'][i]);
+    io(el, { t0: tC5Three - 0.08 + i * 0.3, d: 0.26, x: 16, fadeIn: 0.16, t1: tC7 - 0.14, dOut: 0.2, outX: 16, fadeOut: 0.2 });
+    sfx('pop', tC5Three - 0.08 + i * 0.3, { g: 0.6, p: 0.4 });
+    return el;
   });
-  fadeWindow(sideCard, tC5 - 0.1, tC6 - 0.06, 0.2, 0.14);
+  tints(refEls[0], 'backgroundColor', [[-9, C.white], [tC5Lin - 0.1, C.pale]]);
+  sfx('blip', tC5Lin - 0.1, { g: 0.55, p: 0.4 });
 
-  // 右侧下（c5 进场）：决定权归后提交的小林
-  const decideTag = h('div', 'tag-box tag-mark', p3, '决定权：后提交的小林');
-  px(decideTag, 1156, 668, 668, 84);
-  css(decideTag, { fontSize: '36px' });
-  fadeWindow(decideTag, tC5 - 0.04, tC6 - 0.06, 0.2, 0.14);
+  const decide = h('div', 'abs tag-box tag-mark', world);
+  px(decide, 1370, 716, 441, 52);
+  const decideIn = h('span', '', decide, '决定权 · 后提交的小林');
+  decideIn.style.display = 'inline-block';
+  io(decide, { t0: tC5Decide - 0.08, d: 0.26, y: 12, fadeIn: 0.16, t1: tC7 - 0.14, dOut: 0.2, outY: -8, fadeOut: 0.2 });
+  pulse(decideIn, [tC5Who - 0.11]);
+  sfx('thud', tC5Decide - 0.08, { g: 0.72, p: 0.4 });
 
-  // 底部提示条（c3–c4 保持干净留白与简洁说明）
-  const c3Hint = h('div', 'tag-box tag-ink', p3, 'SVN 不替人做决定，三份原文完整保留');
-  px(c3Hint, 420, 788, 1080, 68);
-  css(c3Hint, { fontSize: '34px' });
+  // c6：两种「只留一方」的做法；商量后改成「免费下载原图」
+  const plate = (x, codeText, who, t0) => {
+    const el = h('div', 'abs opt-plate', world);
+    px(el, x, 556, 340, 140);
+    h('div', 'opt-code mono', el, codeText);
+    h('div', 'opt-who', el, who);
+    io(el, { t0, d: 0.26, y: 14, fadeIn: 0.16, t1: tC7 - 0.14, dOut: 0.2, outY: -8, fadeOut: 0.2 });
+    sfx('pop', t0, { g: 0.6, p: x < 900 ? -0.1 : 0.1 });
+  };
+  plate(600, 'mine-full', '只留小林的', tC6 - 0.02);
+  plate(960, 'theirs-full', '只留小张的', tC6One + 0.22);
+  sfx('chime', tFinal, { g: 0.7 });
 
-  sfx('error', tC3Stop - 0.06, { g: 0.85 });
-  sfx('tick', tC4Lin - 0.05, { g: 0.65, p: -0.3 });
-  sfx('tick', tC4Base - 0.05, { g: 0.65 });
-  sfx('tick', tC4Zhang - 0.05, { g: 0.65, p: 0.3 });
-  sfx('pop', tC5, { g: 0.72, p: 0.35 });
-  sfx('thud', tC5Who - 0.08, { g: 0.75, p: 0.3 });
+  // c7：两步收尾——先 resolve（仍是第 2 版），再 commit（才成第 3 版）
+  const termA = makeTerm(world, 111, 700, 1240, { name: '小林的终端', pan: -0.2, tIn: tC7 - 0.02, tOut: tSwap, dIn: 0.16, dOut: 0.2 });
+  termA.at(tC7 - 0.02, { tag: '小林的终端', cmd: '$ svn resolve --accept working index.html', typed: true, cps: 60 })
+       .at(tRes, { tag: '小林的终端', cmd: '$ svn resolve --accept working index.html', out: "Merge conflicts in 'index.html' marked as resolved.", hot: true });
+  const termB = makeTerm(world, 111, 826, 1240, { name: '小林的终端', pan: -0.2, tIn: tC7Again - 0.3, tOut: tSwap + 0.4, dIn: 0.16, dOut: 0.2 });   // 换场后多留 0.4 秒：命令读够 2.6 秒
+  termB.at(tC7Again - 0.3, { tag: '小林的终端', cmd: '$ svn commit -m "Include original"', typed: true, cps: 90 })
+       .at(tC7Again + 0.09, { tag: '小林的终端', cmd: '$ svn commit -m "Include original"', out: 'Committed revision 3.', hot: true });
 
-  let lastC4Key = null;
+  const stampA = h('div', 'abs tag-box tag-tint', world, '标记后仍是第 2 版');
+  px(stampA, 1370, 733, 441, 48);
+  io(stampA, { t0: tRes, d: 0.24, x: 14, fadeIn: 0.16, t1: tSwap, dOut: 0.2, outX: 14, fadeOut: 0.2 });
+  const stampB = h('div', 'abs tag-box tag-mark', world, '再提交 · 升第 3 版');
+  px(stampB, 1370, 859, 441, 48);
+  io(stampB, { t0: tC7Again - 0.3, d: 0.24, x: 14, fadeIn: 0.16, t1: tSwap + 0.35, dOut: 0.2, outX: 14, fadeOut: 0.2 });
+  sfx('blip', tRes, { g: 0.62 });
+  sfx('chime', tC7R3, { g: 0.68, p: -0.3 });
+
+  // c8：小张的终端
+  const termZ = makeTerm(world, 1370, 492, 441, { name: '小张的终端', pan: 0.4, tIn: tC8Upd + 0.1, tOut: s.end + 0.6, dIn: 0.16, dOut: 0.01 });
+  termZ.at(tC8Upd + 0.1, { tag: '小张', cmd: '$ svn update', typed: true, cps: 44 })
+       .at(tC8New + 0.14, { tag: '小张', cmd: '$ svn update', out: SVN.updated, hot: true });
+  sfx('blip', tC8New + 0.14, { g: 0.62, p: 0.4 });
+  sfx('tick', tC8Free - 0.05, { g: 0.55 });
+  sfx('chime', tC8R2 - 0.12, { g: 0.66 });
+
+  // ── 文件柜：c1 拉出第 2 版时前页一抬；c7 提交后升到第 3 版 ──
+  let lastCab = null;
   F((t) => {
-    const hiMine = t >= tC4Lin - 0.08;
-    const hiBase = t >= tC4Base - 0.08;
-    const hiTheirs = t >= tC4Zhang - 0.08;
-    const k = `${hiMine ? 1 : 0}|${hiBase ? 1 : 0}|${hiTheirs ? 1 : 0}`;
-    if (k !== lastC4Key) {
-      mRowEls.forEach(({ row, meta, tagEl }) => {
-        if (meta.role === 'mine') {
-          row.style.background = hiMine ? C.pale : C.white;
-          if (tagEl) tagEl.className = hiMine ? 'tag-box tag-mark' : 'tag-box tag-ink';
-        } else if (meta.role === 'base') {
-          row.style.background = hiBase ? C.tint : C.white;
-        } else if (meta.role === 'theirs') {
-          row.style.background = hiTheirs ? C.pale : C.white;
-          if (tagEl) tagEl.className = hiTheirs ? 'tag-box tag-bright' : 'tag-box tag-ink';
-        }
-      });
-      lastC4Key = k;
+    const r3 = t >= tC7R3;
+    if (r3 !== lastCab) {
+      if (r3) { cab.setState(SVN.revs[2].label, '第 3 版 · lin', 3); cab.setTabPos(2); }
+      else { cab.setState(SVN.revs[1].label, '第 2 版 · zhang', 2); cab.setTabPos(1); }
+      lastCab = r3;
     }
-  });
-
-  // ── 阶段四（c6）：A3 英雄合成——可只留一方，也能商量后合写成「免费下载原图」（同步 M1 升调） ──
-  const p4 = h('div', 'abs', world);
-  px(p4, 0, 0, 1920, VH);
-  fadeWindow(p4, tC6 - 0.04, tC7 - 0.06, 0.16, 0.16);
-
-  // 顶部：方式 1（只留一方：mine-full / theirs-full）
-  const optRow = h('div', 'abs', p4);
-  px(optRow, 180, 124, 1560, 118);
-  css(optRow, { display: 'flex', alignItems: 'center', justifyContent: 'space-between' });
-
-  const opt1 = h('div', 'doc-card', optRow);
-  opt1.style.position = 'static';
-  css(opt1, { width: '718px', padding: '16px 26px', borderColor: C.mid, display: 'flex', alignItems: 'center', justifyContent: 'space-between' });
-  h('span', 't-b c-mid', opt1, '只留一方');
-  h('span', 'mono t-n c-ink', opt1, 'mine-full / theirs-full');
-
-  const orPill = h('div', 'tag-box tag-mark', optRow, '或');
-  orPill.style.position = 'static';
-  css(orPill, { width: '76px', height: '64px', fontSize: '34px' });
-
-  const opt2 = h('div', 'doc-card', optRow);
-  opt2.style.position = 'static';
-  css(opt2, { width: '696px', padding: '16px 26px', borderColor: C.mark, borderLeft: `12px solid ${C.mark}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' });
-  h('span', 't-b c-ink', opt2, '商量手工合写');
-  h('span', 'mono t-n c-mark', opt2, '--accept working');
-
-  // 中部：A3 双折角纸页并排 + 下方英雄合成卡
-  const pageL = makePageCard(p4, 180, 286, 680, 224, {
-    who: '小张（r2）', meta: '+ 免费', leftTxt: '免费', rightTxt: '下载', leftHot: true, border: C.bright,
-  });
-  const pageR = makePageCard(p4, 1060, 286, 680, 224, {
-    who: '小林（本机）', meta: '+ 原图', leftTxt: '下载', rightTxt: '原图', rightHot: true, border: C.mark,
-  });
-
-  const p4Svg = svg('svg', { width: 1920, height: VH, viewBox: `0 0 1920 ${VH}`, style: 'position:absolute;left:0;top:0;pointer-events:none;' }, p4);
-  const mPathL = svg('path', { d: 'M520 510 V566 H870', fill: 'none', stroke: C.bright, 'stroke-width': 7 }, p4Svg);
-  const mPathR = svg('path', { d: 'M1400 510 V566 H1050', fill: 'none', stroke: C.mark, 'stroke-width': 7 }, p4Svg);
-  draw(mPathL, tC6Merge - 0.1, 0.34);
-  draw(mPathR, tC6Merge - 0.1, 0.34);
-
-  const heroMerged = h('div', 'doc-card', p4);
-  px(heroMerged, 480, 588, 960, 260);
-  css(heroMerged, { border: `6px solid ${C.ink}`, borderLeft: `18px solid ${C.mark}`, padding: '22px 34px' });
-  const hmH = h('div', 'doc-card-head', heroMerged);
-  h('span', 'doc-card-who c-ink', hmH, '最终按钮文字');
-  h('span', 'doc-card-meta', hmH, esc('<button>免费下载原图</button>'));
-  const hmBtn = h('div', '', heroMerged);
-  css(hmBtn, {
-    width: '680px', height: '120px', background: C.bright, color: C.white,
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontSize: '74px', fontWeight: '900', margin: '18px auto 0', letterSpacing: '0.03em',
-  });
-  hmBtn.innerHTML = `<span class="c-pale">免费</span><span>下载</span><span class="c-pale">原图</span>`;
-
-  slam(heroMerged, tC6 + 0.16, { from: 1.06, d: 0.28 });
-  let lastC6 = null;
-  F((t) => {
-    const hiFin = t >= tC6Final - 0.16;
-    if (hiFin !== lastC6) {
-      hmBtn.style.background = hiFin ? C.ink : C.bright;
-      lastC6 = hiFin;
-    }
-  });
-  sfx('blip', tC6One, { g: 0.62, p: -0.3 });
-  sfx('chime', tC6Final - 0.12, { g: 0.8 });
-  sfx('thud', tC6Final - 0.08, { g: 0.65 });
-
-  // ── 阶段五（c7）：两步收尾——先 resolve（仍 r2），再 commit（成 r3） ──
-  const p5 = h('div', 'abs', world);
-  px(p5, 0, 0, 1920, VH);
-  fadeWindow(p5, tC7 - 0.04, tC8 - 0.06, 0.16, 0.16);
-
-  const p5Svg = svg('svg', { width: 1920, height: VH, viewBox: `0 0 1920 ${VH}`, style: 'position:absolute;left:0;top:0;pointer-events:none;' }, p5);
-
-  // 第 1 步卡
-  const step1 = h('div', 'doc-card', p5);
-  px(step1, 96, 176, 730, 560);
-  css(step1, { borderColor: C.bright, padding: '26px 32px' });
-  const s1H = h('div', 'doc-card-head', step1);
-  h('span', 'doc-card-who c-bright', s1H, '第 1 步 · 标记已解决');
-  h('span', 'doc-card-meta', s1H, '仅改本机状态');
-
-  const s1Cmd = h('div', 'cmd-card', step1);
-  s1Cmd.style.position = 'static';
-  css(s1Cmd, { marginTop: '24px', padding: '18px 22px' });
-  h('div', 'cmd-line', s1Cmd, '$ svn resolve --accept working');
-  h('div', 'cmd-out cmd-hot', s1Cmd, `状态：${SVN.resolved}`);
-
-  const s1Note = h('div', 'tag-box tag-tint', step1, '此时仓库仍是第 2 版（未新增版本）');
-  s1Note.style.position = 'static';
-  css(s1Note, { display: 'flex', width: '100%', height: '84px', marginTop: '36px', fontSize: '30px' });
-
-  const s1Hint = h('div', 't-b c-mid', step1, '只清理冲突标记与三份参考文件');
-  css(s1Hint, { marginTop: '28px', textAlign: 'center' });
-
-  // 连接箭头
-  const sArrow = svg('line', { x1: 842, y1: 456, x2: 966, y2: 456, stroke: C.mark, 'stroke-width': 12 }, p5Svg);
-  const sHead = svg('path', { d: 'M954 430 L1004 456 L954 482 Z', fill: C.mark }, p5Svg);
-  draw(sArrow, tC7Com - 0.25, 0.32);
-  appear(sHead, tC7Com);
-
-  // 第 2 步卡
-  const step2 = h('div', 'doc-card', p5);
-  px(step2, 1020, 176, 804, 560);
-  css(step2, { borderColor: C.mark, borderLeft: `14px solid ${C.mark}`, padding: '26px 32px' });
-  const s2H = h('div', 'doc-card-head', step2);
-  h('span', 'doc-card-who c-mark', s2H, '第 2 步 · 正式提交');
-  h('span', 'doc-card-meta', s2H, '生成新版本');
-
-  const s2Cmd = h('div', 'cmd-card cmd-err', step2);
-  s2Cmd.style.position = 'static';
-  css(s2Cmd, { marginTop: '24px', padding: '18px 22px' });
-  h('div', 'cmd-line', s2Cmd, '$ svn commit -m "Merge"');
-  h('div', 'cmd-out cmd-hot', s2Cmd, 'Committed revision 3.  (lin)');
-
-  const s2Rev = h('div', 'tag-box tag-mark', step2, '仓库升至第 3 版 · 免费下载原图');
-  s2Rev.style.position = 'static';
-  css(s2Rev, { display: 'flex', width: '100%', height: '88px', marginTop: '36px', fontSize: '32px' });
-
-  const s2Meta = h('div', 'mono t-b c-ink', step2, 'r1 → r2 → r3（免费下载原图）');
-  css(s2Meta, { marginTop: '28px', textAlign: 'center', fontSize: '28px' });
-
-  sfx('tick', tC7Res, { g: 0.72, p: -0.35 });
-  sfx('thud', tC7R3 - 0.05, { g: 0.85, p: 0.3 });
-  sfx('chime', tC7R3 + 0.05, { g: 0.65 });
-
-  let lastC7 = null;
-  F((t) => {
-    const onR3 = t >= tC7R3 - 0.1;
-    if (onR3 !== lastC7) {
-      step2.style.background = onR3 ? C.white : C.paper;
-      s2Rev.className = onR3 ? 'tag-box tag-mark' : 'tag-box tag-tint';
-      lastC7 = onR3;
-    }
-  });
-
-  // ── 阶段六（c8）：小张更新拿到新版 + 查「免费」谁加的，看第 2 版就行 ──
-  const p6 = h('div', 'abs', world);
-  px(p6, 0, 0, 1920, VH);
-  fadeWindow(p6, tC8 - 0.04, s.end + 0.6, 0.16, 0.01);
-
-  // 左：小张同步新版
-  const syncCard = h('div', 'doc-card', p6);
-  px(syncCard, 96, 152, 740, 668);
-  css(syncCard, { padding: '24px 30px' });
-  const syH = h('div', 'doc-card-head', syncCard);
-  h('span', 'doc-card-who c-bright', syH, '小张同步新版');
-  h('span', 'doc-card-meta', syH, SVN.updated);
-
-  const lapZ = makeLaptop(syncCard, 114, 108, { scale: 0.8, label: '免费下载原图', base: 'r3', name: '小张已同步第 3 版' });
-  lapZ.setContent('免费下载原图', { base: 'r3', highlight: '原图', btnFill: C.bright });
-
-  const syCmd = h('div', 'cmd-card', syncCard);
-  px(syCmd, 30, 500, 680, 128);
-  h('div', 'cmd-line', syCmd, '$ svn update');
-  h('div', 'cmd-out cmd-hot', syCmd, `${SVN.updated}   (已同步至 r3)`);
-
-  // 右：按版本号溯源（r1 / r2 / r3，高亮 r2 zhang）
-  const histCard = h('div', 'doc-card', p6);
-  px(histCard, 886, 152, 938, 668);
-  css(histCard, { padding: '24px 30px', borderColor: C.ink });
-  const hiH = h('div', 'doc-card-head', histCard);
-  h('span', 'doc-card-who c-ink', hiH, '按版本号查谁加了“免费”');
-  h('span', 'doc-card-meta', hiH, 'svn cat -r 2');
-
-  const revRowEls = SVN.revs.map((rv) => {
-    const row = h('div', '', histCard);
-    css(row, {
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      padding: '22px 28px', marginTop: '22px',
-      background: C.paper, border: `3px solid ${C.tint}`, borderLeft: `12px solid ${C.mid}`,
-    });
-    const rTag = h('span', 'mono t-3 c-bright', row, `r${rv.n}`);
-    css(rTag, { width: '96px' });
-    const rLbl = h('span', 't-3 c-ink', row, rv.label);
-    css(rLbl, { flex: '1', textAlign: 'center', fontSize: '42px' });
-    const rWho = h('span', 'mono t-b c-mid', row, rv.author);
-    css(rWho, { width: '140px', textAlign: 'right' });
-    return { row, rv, rTag, rLbl, rWho };
-  });
-
-  const traceNote = h('div', 'tag-box tag-mark', histCard, '查 r2 即定位：小张（zhang）加入“免费”');
-  px(traceNote, 30, 540, 878, 84);
-  css(traceNote, { fontSize: '32px' });
-
-  sfx('pop', tC8 + 0.1, { g: 0.7, p: -0.35 });
-  sfx('chime', tC8Trace - 0.1, { g: 0.72, p: 0.35 });
-
-  let lastC8 = null;
-  F((t) => {
-    const hitR2 = t >= tC8Trace - 0.18;
-    if (hitR2 !== lastC8) {
-      revRowEls.forEach(({ row, rv, rTag, rWho }) => {
-        if (rv.n === 2 && hitR2) {
-          row.style.background = C.pale;
-          row.style.borderColor = C.mark;
-          row.style.borderLeftColor = C.mark;
-          rTag.className = 'mono t-3 c-ink';
-          rWho.className = 'mono t-b c-ink';
-        } else {
-          row.style.background = C.paper;
-          row.style.borderColor = C.tint;
-          row.style.borderLeftColor = C.mid;
-          rTag.className = 'mono t-3 c-bright';
-          rWho.className = 'mono t-b c-mid';
-        }
-      });
-      lastC8 = hitR2;
-    }
+    let lift = 0;
+    for (const t0 of [tC1Pull - 0.2, tC7R3]) if (t >= t0 && t <= t0 + 0.4) lift = Math.min(lift, -20 * Math.sin(((t - t0) / 0.4) * Math.PI));
+    cab.setSheetOffset(lift);
   });
 
   const hold = s.end - s.start - 0.2;
   const dx = Math.min(20, 0.7 * hold);
-  cam.track(s.start, { x: 960 + dx / 2, y: 484, z: 1 }, [
-    [s.start + 0.1, { x: 960 - dx / 2 }, hold, { ease: 'none', sfx: false }],
+  cam.track(s.start, { x: 960 - dx / 2, y: 484, z: 1 }, [
+    [s.start + 0.1, { x: 960 + dx / 2 }, hold, { ease: 'none', sfx: false }],
   ]);
 });

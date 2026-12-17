@@ -12,26 +12,7 @@ window.PALETTE = {
 };
 const C = window.PALETTE;
 const VH = 968;
-const BEAT = 0.5;
-const Q = (t, g = 0.25) => Math.round(t / g + 1e-6) * g;
-const Qf = (t, g = 0.25) => Math.floor(t / g + 1e-6) * g;
 const WIPE = 0.5;
-
-// 仓库版本里程碑：由时间线推算，不写死秒数。
-// 右上角仪表在 stale / update / resolve 期间都保持「第 2 版」，直到 c7 说出「第 3 版」才跳至第 3 版。
-function repoStateAt(t) {
-  const tR1 = T('a2', '第 1 版');
-  const tR2 = T('b2', '第 2 版');
-  const tR3 = T('c7', '第 3 版');
-  const tOff0 = T('d2', '断网');
-  const tOff1 = T('d3', 'Git');
-  const offline = t >= tOff0 && t < tOff1;
-  if (t < tR1) return { rev: 0, label: '仓库 / 等待导入', offline: false };
-  if (t < tR2) return { rev: 1, label: '仓库 / 第 1 版', offline: false };
-  if (t < tR3) return { rev: 2, label: '仓库 / 第 2 版', offline: false };
-  if (offline) return { rev: 3, label: '仓库 / 断网 · 第 3 版', offline: true };
-  return { rev: 3, label: '仓库 / 第 3 版', offline: false };
-}
 
 window.ENGINE = {
   fonts: [
@@ -86,9 +67,10 @@ window.ENGINE = {
       sfx('tick', sec, { g: 0.72, p: -0.6 });
     }
 
-    // ── 右上：本集专属仪表「中心仓库版本表」 ──
+    // ── 右上：本集专属仪表「中心仓库版本表」。文字与版本号全部由时间线推算，不写死秒数。 ──
+    // o1 讲覆盖痛点，还没有仓库，不显示；o2–o4 是原理演示，标「示意」；copies 起回到真实进度。
     const right = h('div', 'hud-r', hud,
-      '<span class="hud-r-txt">仓库 / 等待导入</span>' +
+      '<span class="hud-r-txt"></span>' +
       '<div class="hud-r-slots">' +
         '<span class="hud-slot">r1</span>' +
         '<span class="hud-slot">r2</span>' +
@@ -97,6 +79,37 @@ window.ENGINE = {
     );
     const rTxt = right.querySelector('.hud-r-txt');
     const rSlots = [...right.querySelectorAll('.hud-slot')];
+
+    const K = {
+      o2: T('o2'), o3: T('o3'), o4: T('o4', '同一行') - 0.1,
+      copies: L.scenes[1].start,
+      r1: T('a2', '第 1 版'), r2: T('b2', '第 2 版'), r3: T('c7', '第 3 版'),
+      off0: T('d2', '断网'), off1: T('d3', 'Git'),
+      hist: T('a4', '完整历史'),
+    };
+    // o3：三张纸页依次进柜的时刻，槽位随之逐个点亮（与 s0 的纸页滑入、版本号行同步）
+    window.O3_STEPS = [T('o3', '提交顺序') - 0.1, T('o3', '提交顺序') + 0.65, T('o3', '版本号') - 0.1];
+
+    function repoStateAt(t) {
+      const offline = t >= K.off0 && t < K.off1;
+      if (t < K.o2 - 0.1) return { show: false, rev: 0, label: '', offline: false };
+      if (t < K.o3 - 0.1) return { show: true, rev: 0, label: '示意 / 中心仓库', offline: false };
+      if (t < K.o4) {
+        let lit = 0;
+        for (const st of window.O3_STEPS) if (t >= st) lit++;
+        return { show: true, rev: lit, label: '示意 / 按序编号', offline: false };
+      }
+      if (t < K.copies) return { show: true, rev: 3, label: '示意 / 同一行碰撞', offline: false };
+      if (t < K.r1) return { show: true, rev: 0, label: '仓库 / 等待导入', offline: false };
+      if (t < K.r2) return { show: true, rev: 1, label: '仓库 / 第 1 版', offline: false };
+      if (t < K.r3) return { show: true, rev: 2, label: '仓库 / 第 2 版', offline: false };
+      if (offline) return { show: true, rev: 3, label: '仓库 / 断网 · 第 3 版', offline: true };
+      return { show: true, rev: 3, label: '仓库 / 第 3 版', offline: false };
+    }
+
+    // a4「完整历史留在中心仓库」：还没用到的 r2、r3 两个空槽轻轻一跳，提示历史会留在这里
+    pulse(rSlots[1], [K.hist]);
+    pulse(rSlots[2], [K.hist]);
 
     // 换场时的朱红纵线
     const rule = h('div', 'wipe-rule', hud);
@@ -131,10 +144,11 @@ window.ENGINE = {
       }
 
       const st = repoStateAt(t);
-      const key = `${st.rev}|${st.offline ? 1 : 0}|${dark ? 1 : 0}`;
+      const key = `${st.show ? 1 : 0}|${st.rev}|${st.offline ? 1 : 0}|${dark ? 1 : 0}|${st.label}`;
       if (key !== lastKey) {
         rTxt.textContent = st.label;
         right.className = 'hud-r' + (st.offline ? ' hud-off' : '') + (dark ? ' hud-dark' : '');
+        right.style.visibility = st.show ? 'visible' : 'hidden';
         rSlots.forEach((slot, idx) => {
           const n = idx + 1;
           slot.className = 'hud-slot' + (n === st.rev ? ' now' : n < st.rev ? ' done' : '');
