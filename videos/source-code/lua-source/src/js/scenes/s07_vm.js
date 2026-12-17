@@ -399,17 +399,21 @@ scene('vm', ({ root, s, c0 }) => {
   op(boxSW, 0, 0); op(boxSW, T('r14'), 1, 0.35);
   op(headJT, 0, 0); op(headJT, T('r14'), 1, 0.25);
   op(headSW, 0, 0); op(headSW, T('r14'), 1, 0.25);
+  // r11：40/41 是 lvm.c，12/19 是 ljumptab.h，原来混在同一块且 HUD 只写 lvm.c；拆成两块，HUD 在 r16 同步换成 ljumptab.h
   const B2 = cblk(CBX, 216, CBW, [
     [40, '#if defined(__GNUC__)'],
     [41, '#define LUA_USE_JUMPTABLE  1'],
+  ]);
+  // r11：可读时长「#define LUA_USE_JUMPTABLE 1」只有 2.1s（需 2.5s）：B2 提前到 r14 说完后的句间停顿进场；
+  // 换段整体后移 0.35s（B2 退场与 B2J 进场同步后移，旧块退干净新块才进，不压字）
+  blockIn(B2.el, Tend('r14') + 0.02);
+  op(B2.rows[1], 0, 0); op(B2.rows[1], Tend('r14') + 0.02, 1, 0.3);
+  const B2J = cblk(CBX, 216, CBW, [
     [12, '#define vmdispatch(x)     goto *disptab[x];'],
     [19, 'static const void *const disptab[NUM_OPCODES] = {'],
   ]);
-  blockIn(B2.el, T('r15'));
-  op(B2.rows[1], 0, 0); op(B2.rows[1], T('r15'), 1, 0.3);
   // 第 12 行（goto *disptab[x]）与表一起在 r16 出现：r17 只有 1.6 秒，等它开口才出现就读不完
-  op(B2.rows[2], 0, 0); op(B2.rows[2], T('r16'), 1, 0.3);
-  op(B2.rows[3], 0, 0); op(B2.rows[3], T('r16'), 1, 0.3);
+  blockIn(B2J.el, T('r16') + 0.35);
   const B3 = cblk(CBX, 216, CBW, [
     [1199, '#define vmdispatch(o)  switch(o)'],
     [1200, '#define vmcase(l)      case l:'],
@@ -439,10 +443,11 @@ scene('vm', ({ root, s, c0 }) => {
   band(swCell1, T('r18') + 0.3, T('r18') + 1.6);
   band(swCell2, T('r18') + 1.6, T('r19'));
   sfx('tick', T('r14'), { g: 0.4 }); sfx('blip', T('r16'), { g: 0.4 }); sfx('blip', T('r17'), { g: 0.4 });
-  band(B2.rows[0], T('r15'), T('r15') + 2.2);
-  band(B2.rows[1], T('r15') + 2.2, T('r16'));
-  band(B2.rows[3], T('r16'), T('r17'));
-  band(B2.rows[2], T('r17'), T('r18'));
+  // r11：B2 现在在 r16 退场，第 41 行若还只亮 0.22 秒就看不见了；两行对半开（r15 只有 2.1 秒）
+  band(B2.rows[0], T('r15'), T('r15') + 1.0);
+  band(B2.rows[1], T('r15') + 1.0, T('r16'));
+  band(B2J.rows[1], T('r16'), T('r17'));      // 第 19 行：disptab 声明
+  band(B2J.rows[0], T('r17'), T('r18'));      // 第 12 行：goto *disptab[x]
   band(B3.rows[0], T('r18'), T('r18') + 1.6);
   band(B3.rows[1], T('r18') + 1.6, T('r19'));
 
@@ -591,8 +596,18 @@ scene('vm', ({ root, s, c0 }) => {
   regR2.set(T('r38'), '11.0', 'float');
   band(regR2.el, T('r39'), T('r40'));
   regR2.set(T('r39'), '11', 'integer');
-  band(B10.rows[1], T('r39') + 1.9, T('r39') + 3.4);
-  band(v55, T('r39') + 3.4, T('r40'));
+  /* r11：r39 讲 5.4+ 不再转换字符串、交给字符串库。原来 5 秒只亮着 v55 不动（scan STILL、像素静止闸门报 STILL 3.5s），
+     带子改成走四步：「5.4 以后」亮 v55；「不再转换」移到旧的 5.3.6 那行（v53）；「交给了」回到 v55，同时在它正下方
+     标出所在的文件（FACTS Q04：lstrlib.c:331/333）；「字符串库」带子落到 lstrlib.c 上。旧行在「交给了」之后才退淡。
+     三次交接都是同一帧换行，文字行上的带子是整帧切换的 */
+  const tNo = T('r39', '不再') - 0.05, tGive = T('r39', '交给') - 0.1, tStr = T('r39', '字符串库') - 0.15;
+  band(v55, T('r39'), tNo);
+  band(v53, tNo, tGive);
+  band(v55, tGive, tStr);
+  op(v53, tGive, DIMT, 0.4);
+  const v55b = monoS(CBX + 20 + 234, 530, 'lstrlib.c', 28, 'ink');
+  op(v55b, 0, 0); op(v55b, tGive, 1, 0.3); op(v55b, T('r40'), 0, 0.3);
+  band(v55b, tStr, T('r40'));
 
   // r40：空表报错（表是堆对象，画成圆盘）
   const errDisc2 = disc(world, { x: CBX + 30, y: 280, d: 100, text: '{}', cls: 'hollow' });
@@ -634,8 +649,9 @@ scene('vm', ({ root, s, c0 }) => {
   band(B11.rows[3], T('r43') + 1.2, T('r44'));     // 再亮转去通用处理那一行
   band(fastGet, T('r44'), T('r44') + 2.1);
   band(B11.rows[2], T('r44') + 2.1, T('r45'));
-  band(B11.rows[3], T('r45'), T('r45') + 2.0);
-  band(fastGet, T('r45') + 2.0, Tend('r45'));
+  // r11：r45「先走快路，走不通，再交给通用的代码」——快路在前、通用处理在后，原先两段顺序相反
+  band(fastGet, T('r45'), T('r45', '再') - 0.05);
+  band(B11.rows[3], T('r45', '再') - 0.05, Tend('r45'));
   cur(fastNote2, T('r42') + 1.3, T('r43'));
   cur(genNote, T('r43') + 1.3, Infinity);
 
@@ -668,7 +684,8 @@ scene('vm', ({ root, s, c0 }) => {
 
   // ═══ 代码块换段 ═══
   blockOut(B1.el, T('r14'));
-  blockOut(B2.el, T('r18'));
+  blockOut(B2.el, T('r16') + 0.35);
+  blockOut(B2J.el, T('r18'));
   blockOut(B3.el, T('r19'));
   blockOut(B4.el, T('r23'));
   blockOut(B5.el, T('r32'));
@@ -691,9 +708,9 @@ scene('vm', ({ root, s, c0 }) => {
   // 标题栏不再单独淡出：容器与标题栏各淡一次，两条淡变叠在一起只剩两三帧，
   // 白字压深底的合成色在那两三帧里转一圈，看着像闪。标题栏跟着容器一起退。
 
-  op(fastGet, T('r45') + 3.2, DIMT);
+  // r11：快路带子退场时同步压淡 fastGet；genNote 对应 r45 后半的通用处理，不再提前压淡
+  op(fastGet, T('r45', '再') - 0.05, DIMT);
   op(fastNote2, T('r45') + 1.6, DIMT);
-  op(genNote, T('r45') + 2.6, DIMT);
   // pc 往前一格，跳过后面的 MMBIN：沿 insRows 右侧净空（x=722..744）绕过，不横切任何指令文字
   const skipY1 = IY + IN_ADD * IRH + 18, skipY2 = IY + IN_PC6 * IRH + 18;
   const skipArc = path(ov, 'M722,' + skipY1 + ' C746,' + skipY1 + ' 746,' + skipY2 + ' 724,' + skipY2, 'red', { w: 3 });
@@ -712,6 +729,9 @@ scene('vm', ({ root, s, c0 }) => {
 
   // 当前源文件
   hudFile(T('r7'), 'lvm.c');
+  // r11：B2 拆成 lvm.c（40/41）与 ljumptab.h（12/19）两块，HUD 随显示内容切换
+  hudFile(T('r16'), 'ljumptab.h');
+  hudFile(T('r18'), 'lvm.c');
   hudFile(T('r32'), 'ltm.c');
   hudFile(T('r34'), 'lstrlib.c');
   hudFile(T('r36'), 'lvm.c');

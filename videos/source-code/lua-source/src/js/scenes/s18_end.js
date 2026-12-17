@@ -73,7 +73,7 @@ scene('end', ({ root, s, c0 }) => {
 
   // ── 路线带：五站（站名 + 实现它的源文件）、站间箭头、上面一条轨道 ──
   const X0 = 120, XS = 1680, RAIL = 226, SW = 300, SH = 96;
-  const STN = [['源码', 'counter.lua'], ['记号', 'llex.c'], ['指令', 'lparser.c lcode.c'], ['执行', 'lvm.c'], ['输出', 'lbaselib.c']];
+  const STN = [['源码', '02_counter.lua'], ['记号', 'llex.c'], ['指令', 'lparser.c lcode.c'], ['执行', 'lvm.c'], ['输出', 'lbaselib.c']];
   const strip = h('div', 'abs', world); px(strip, X0, RAIL, XS, SH + 16);
   const rail = h('div', 'abs', strip); px(rail, 0, 0, XS, 2); rail.style.background = RULE;
   const so = overlay(strip);
@@ -240,7 +240,7 @@ scene('end', ({ root, s, c0 }) => {
   const prog = (x, y, hh = 470) => {
     const w = h('div', 'abs', world); px(w, x, y, 440, hh);
     const f = h('div', 'abs frame navy', w); px(f, 0, 0, 440, hh); f.style.borderColor = RULE;
-    const head = h('div', 'head', f, 'counter.lua · ' + DATA.counter.src.length + ' 行');
+    const head = h('div', 'head', f, '02_counter.lua · ' + DATA.counter.src.length + ' 行');
     head.style.fontSize = '28px';
     // 28 行代码条按面板高度均分（行距随高度走）
     const gapY = (hh - 84 - 9 - 10) / (DATA.counter.src.length - 1);
@@ -296,13 +296,15 @@ scene('end', ({ root, s, c0 }) => {
   const tl2 = path(ovT, 'M850,758 L990,758', 'ink', { w: 2.5 }); tl2.setAttribute('marker-start', 'url(#ah' + ovT._seq + '-ink)');
   const tl2len = tl2.getTotalLength(); tl2.style.strokeDasharray = tl2len + ' ' + tl2len;
   fromTo(tl2, T('z12', '可移植') + 0.25, { strokeDashoffset: tl2len, autoAlpha: 0 }, { strokeDashoffset: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.inOut', immediateRender: true });
-  // luaconf.h 随「留给编译时的配置」这半句一起出来（原来等到「编译时」，两行配置只停 2 秒）
-  const tK = T('z12', '留给');
+  // r11：这两项不在 luaconf.h 里：跳转表/switch 的选择在 lvm.c:39–43，C++ 异常/longjmp 的选择在 ldo.c:74–105（FACTS P58、P60）。
+  //      框头改成「编译期选择」，两项各带文件名，顶栏不留单一文件。框随「取舍」出来（原来等到「留给」，第二行只够 3.1 秒，F04 要 3.5 秒）
+  const tK = T('z12', '取舍') - 0.2;
   const cf = h('div', 'abs frame', world); px(cf, 640, 812, 1160, 124);
-  const cfHead = h('div', 'head', cf, 'luaconf.h');
-  const c1 = lab(world, 672, 894, '分派：跳转表 或 switch', { size: 30 }), c2 = lab(world, 1160, 894, '错误处理：C++ 异常 或 longjmp', { size: 30 });
+  const cfHead = h('div', 'head', cf, '编译期选择');
+  const cfItem = (x, file, text) => lab(world, x, 894, '<span style="font-family:\'Mono\',\'Sans SC\';color:' + DIM + '">' + file + '</span>　' + text, { size: 30 });
+  const c1 = cfItem(672, 'lvm.c', '分派：跳转表 或 switch'), c2 = cfItem(1160, 'ldo.c', '错误处理：C++ 异常 或 longjmp');
   wipe(cf, tK, { dir: 'l', d: 0.5 }); fadeIn(c1, tK + 0.3, { d: 0.3 }); fadeIn(c2, tK + 0.5, { d: 0.3 }); sfx('whoosh', tK, { g: 0.35 });
-  HUD.push([tK, 'luaconf.h'], [T('z13'), ''], [T('z19'), '']);   // 手册原文与六样东西两段不对应某一个文件：不留上一段的 luaconf.h
+  HUD.push([tK, ''], [T('z13'), ''], [T('z19'), '']);   // 编译期选择、手册原文与六样东西三段都不对应某一个文件：不留上一段的 lvm.c
   [outLab, ...vcs, ...outs].forEach((e) => to(e, T('z12') - 0.1, { opacity: DIMT, duration: 0.4 }));
   const tX2 = T('z13') - 0.2;   // 退场在手册原文擦入（T('z13', '手册') + 0.3）之前收完
   [p2, outLab, inLab, ...vcs, ...outs, ...rows.flat(), eff.e, port.e, tl2, cf, c1, c2].forEach((e) => fadeOut(e, tX2, { d: 0.35 }));
@@ -500,7 +502,7 @@ scene('end', ({ root, s, c0 }) => {
   // 写明起点、放在淡入（tArr–tArr+0.35）之后：与 show() 的 scale 补间重叠时，to() 的起点取决于 seek 的历史（scan NONDET 57:26）
   fromTo(rdB.e, tArr + 0.4, { scale: 1 }, { scale: 1.08, duration: 0.18, yoyo: true, repeat: 1, immediateRender: false });
   const tm2 = term(world, { x: 120, y: TMY, w: 900, size: 34 });
-  const cmd = tm2.cmd('luac -l counter.lua', t26, { cps: 26, cursorUntil: tX5, sfxGain: 0.5 });
+  const cmd = tm2.cmd('luac -l 02_counter.lua', t26, { cps: 26, cursorUntil: tX5, sfxGain: 0.5 });
   appear(cmd.row, t26 - 0.05);
   const L5 = DATA.counter.listing[0].code.slice(0, 5);
   // 行号列整列补齐：原来只给「]」补空格，[1] 与 [10] 后面的操作码错开一格
@@ -620,11 +622,12 @@ scene('end', ({ root, s, c0 }) => {
   fadeOut(hostNote.e, T('z33') - 0.25, { d: 0.35 });
   HUD.push([tCmdIn, 'lua.c']);
   const tm3 = term(world, { x: 1220, y: FY, w: 580, size: 34 });
-  const cmd3 = tm3.cmd('lua counter.lua', tCmdIn + 0.2, { cps: 26, cursorUntil: s.end, sfxGain: 0.5 });
+  const cmd3 = tm3.cmd('lua 02_counter.lua', tCmdIn + 0.2, { cps: 26, cursorUntil: s.end, sfxGain: 0.5 });
   appear(cmd3.row, tCmdIn + 0.15);
-  const R1 = T('z32') + 0.25, R2 = T('z33') + 0.25, R3 = T('z34') + 0.3;
-  run(R1, 2.0); run(R2, 1.4); run(R3, 2.0);
-  [R1, R2, R3].forEach((t) => sfx('drive', t, { g: 0.3 }));
+  // r11：z32 走两圈：首圈配「宿主加载一段 Lua」，次圈配「从头再走一遍」（原先一圈 2 秒，在「从头」之前就走完了）
+  const R1 = T('z32', '宿主') - 0.1, R1b = T('z32', '从头') - 0.2, R2 = T('z33') + 0.25, R3 = T('z34') + 0.3;
+  run(R1, 1.4); run(R1b, 1.4); run(R2, 1.4); run(R3, 2.0);
+  [R1, R1b, R2, R3].forEach((t) => sfx('drive', t, { g: 0.3 }));
   const p3 = prog(120, FY, FH); wipe(p3, T('z33') + 0.05, { dir: 'l', d: 0.5 });
   // 下一次运行：同样的四行，一条一条打印出来（刚打印的那一行压实心深蓝底）
   const outT = [T('zT35') + 0.05, T('zT35') + 0.61, T('zT35') + 1.17, T('zT35') + 1.73];

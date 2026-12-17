@@ -9,7 +9,7 @@
     "zh": "Lua源码全解析"
   },
   "stage": "preview",
-  "next": "审看 out/zh/preview-r10.html 或 preview-r10-guide.html（58:19.5）。r10 是三轮自对抗迭代的结果，正文改动较大，先看第 5、8、9、10、14 章。正式片待明确确认。",
+  "next": "审看 out/zh/preview-r11-fix.html 或 preview-r11-fix-guide.html（58:19.5）。r11-fix 是 r11 深度迭代的交付版，先看第 9 章 _ENV 一段（28:41 起）、第 8 章调用帧反白（25:04 起）、第 14 章 5.3 版本牌（47:49 起）。正式片待明确确认。",
   "credits": {
     "planner": "WaterRun",
     "models": [

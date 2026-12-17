@@ -441,11 +441,11 @@ scene('parse', ({ root }) => {
   look(protoCode.el, T('p24') + 1.654, 1, 0.3, 0);
   protoCode.rows.forEach((r, i) => look(r, (T('p24') + 1.654) + i * 0.12, 1, 0.25, 0));
   focus(protoCode.rows[0], T('p24') + 1.754, T('p24') + 2.954);
-  focus(protoCode.rows[1], T('p24') + 3.154, T('p25') + 0.738);
+  focus(protoCode.rows[1], T('p24') + 3.154, T('p25') - 0.12);   // r11：原先亮到 T(p25)+0.738，与下一行同时亮约 0.8 秒
   focus(protoCode.rows[2], T('p25') - 0.062, T('p25') + 1.138);
-  // 里面有它的指令、它的常量
-  focus(protoCode.rows[0], T('p26') + 0, T('p26') + 1);
-  focus(protoCode.rows[1], T('p26') + 1.2, T('p27') - 0.043);
+  // 里面有它的指令、它的常量（r11：原先先亮常量 k、再亮指令 code，与旁白「指令、它的常量」的顺序相反）
+  focus(protoCode.rows[1], T('p26', '指令') - 0.12, T('p26', '常量') - 0.15);
+  focus(protoCode.rows[0], T('p26', '常量') - 0.1, T('p27') - 0.043);
   // 还有嵌在它里面的那些函数的原型
   focus(protoCode.rows[2], T('p27') + 0.057, T('p27') + 1.257);
   // 「还有嵌在它里面的那些函数的原型」：函数原型这一块牌子亮起来
@@ -548,13 +548,16 @@ scene('parse', ({ root }) => {
   focus(regs.cells[3], T('p34') + 3.123, T('p34') + 4.023, mkReg, regPtrX(3), regPtrY);
   // 每个值放在第几格，编译时就要定好
   regIdxs.forEach((e) => look(e, T('p35') + 0.028, 1, 0.3, 0));
-  focus(regs.cells[0], T('p35') + 0.128, T('p35') + 1.528, mkReg, regPtrX(0), regPtrY);
+  // r11：原先只点 0 号一格，之后到 p36 有 2.3 秒没有新的一步；改成指针依次走过 0、1、2 号
+  focus(regs.cells[0], T('p35') + 0.128, T('p35') + 1.028, mkReg, regPtrX(0), regPtrY);
+  focus(regs.cells[1], T('p35') + 1.128, T('p35') + 2.028, mkReg, regPtrX(1), regPtrY);
+  focus(regs.cells[2], T('p35') + 2.128, T('p35') + 3.028, mkReg, regPtrX(2), regPtrY);
   // Lua 把这些格子叫作寄存器
   const gReg = card(world, 140, 474, 520, 200, '寄存器', '寄存器');
   look(gReg.f, 0, 0, 0.01, 0);
   gReg.at(0, 'Lua 栈上有编号的值格，和 CPU 寄存器无关');
   look(gReg.f, T('p35') + 2.228, 1, 0.3, 0);
-  focus(regs.cells[1], T('p36') + 0.065, T('p36') + 1.265, mkReg, regPtrX(1), regPtrY);
+  focus(regs.cells[3], T('p36') + 0.065, T('p36') + 1.265, mkReg, regPtrX(3), regPtrY);   // r11：接着 p35 的 0、1、2 走到 3 号
   // 它们只是栈上的编号，和 CPU 里的寄存器无关
   look(cStackLab.box, T('p37') + 0.125, 0, 0.4);
   cStack.forEach((c) => look(c, T('p37') + 0.125, 0, 0.4));
@@ -1011,11 +1014,13 @@ scene('parse', ({ root }) => {
   // d 那一格亮过之后，回到源码里的 d：第四个局部变量就是这一行声明的
   srcFocus(2, T('p80') + 1.782, T('p80') + 2.682);
   // 于是只有一条 LOADI 3 6
-  look(genLines[0].box, T('p81') + 0.171, 1, 0.3, 0);
-  genLines[0].at(T('p81') + 0.171, opFmt('LOADI', '3 6'));
+  // r11：LOADI 3 6 原来 1016.38 才进场、稳定只有 1.6 秒（需 2.1）：
+  // 提前到上一句 p80 说完那一刻进场（句间停顿），飞行与落位整体后移 0.1 秒留出余量
+  look(genLines[0].box, Tend('p80'), 1, 0.3, 0);
+  genLines[0].at(Tend('p80'), opFmt('LOADI', '3 6'));
   focus(genLines[0].box, T('p81') + 0.271, T('p81') + 1.15);
-  flyGen(0, 8, T('p81') + 1.25, 0.6);
-  focus(listRows[8], T('p81') + 1.9, T('p82') + 0.17, mkList, 950, listRowY(8));
+  flyGen(0, 8, T('p81') + 1.35, 0.6);
+  focus(listRows[8], T('p81') + 2.0, T('p82') + 0.17, mkList, 950, listRowY(8));
   look(listRows[8], T('p82') + 0.2, DIMT, 0.3);
   // 最前面还有一条 VARARGPREP
   look(listRows[0], T('p82') + 0.1, 1, 0.3);
@@ -1084,7 +1089,7 @@ scene('parse', ({ root }) => {
   sfx('tick', T('p86', '三行') - 0.04, { g: 0.22 });
   listRows.forEach((r) => hot(r, T('p86', '十条') - 0.04, T('p86') + 2.2));
   sfx('tick', T('p86', '十条') - 0.04, { g: 0.22 });
-  const tLink = T('p86') + 2.3, tEnd = T('p86') + 30;
+  const tLink = T('p86', '指令') - 0.1, tEnd = T('p86') + 30;   // r11：原先 T(p86)+2.3 才起笔，三根线画完离章节卡只剩 0.9 秒
   link(0, 1, tLink, tEnd);
   link(1, 4, tLink + 0.3, tEnd);
   link(2, 8, tLink + 0.6, tEnd);

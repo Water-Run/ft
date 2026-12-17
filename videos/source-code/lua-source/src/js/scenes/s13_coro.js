@@ -228,8 +228,10 @@ scene('coro', ({ root, s, c0 }) => {
   const cResume = mkC('resume', 280, T0);
   const cSort = mkC('table.sort', 490);
   const cCmp = mkC('比较函数', 700);
-  const CW = [];
+  // r11：cCmp 只在 y27–y28；y53–y54、y56–y57 讲 table.sort 本身，用 CW2 反白 cSort
+  const CW = [], CW2 = [];
   solid(cCmp, cCmp.firstChild, CW, INK, INK, INK);
+  solid(cSort, cSort.firstChild, CW2, INK, INK, INK);
   const jpLab = lab(world, 232, 838, '跳转点');
   op(jpLab, 0, 0);
   const jpArrow = path(ov, 'M375,872 L375,890', 'red', { w: 3 });
@@ -427,7 +429,8 @@ scene('coro', ({ root, s, c0 }) => {
   sfx('chime', t5 + 1.7, { g: 0.35 });
   // y6–y7：停、醒、再走；Lua 叫它协程
   setL(0, '', t8 + 0.2); setL(1, '', t8 + 0.2); setR(0, '', t8 + 0.2);
-  glossAt(t7 - 1.1, t8 - 0.2, '协程', '能在半路停下、过后再接着走的执行过程');   // 注解先给完整定义（F31），不只是「能暂停再继续」
+  // r11：定义提前到 y6 开头、留到 y8 前（可读停留 3.2s → 约 5.9s）
+  glossAt(T('y6') + 0.1, t8 - 0.15, '协程', '能在半路停下、过后再接着走的执行过程');   // 注解先给完整定义（F31），不只是「能暂停再继续」
   sfx('pop', t7, { g: 0.45 });
   op(tm.el, T('y6'), DIMT, 0.5);
 
@@ -517,17 +520,21 @@ scene('coro', ({ root, s, c0 }) => {
   /* 「参数」从主线程的栈搬到协程的栈：绕开终端区（芯片横穿过去会盖住命令行与回显）；
      落进格子之后芯片先收干净，格子里再出现「参数」——两者不同时出现在同一位置 */
   const param = cell(world, { x: 0, y: 0, w: 140, h: 44, text: '' });
-  css(param, { background: HL, borderColor: NAVY });   // 搬运途中的值是「正在讲的」：淡紫底，和白底的空格子分得开
+  // r11：搬运途中的值改成实心深蓝 + 白字（与 y38/y50 的「参数」芯片同一画法）。淡紫芯片 140×44 在画面上太弱，
+  //      y50 那一次横穿过去，像素静止闸门当作没动
+  css(param, { background: NAVY, borderColor: NAVY }); param.firstChild.style.color = PAGE;
+  // r11：「参数」芯片可见 1.2s → 2.2s（F04 下限 1.9s，实测 1.8s 不够），落格与写入随之后移
   anim(param, [
     { t: 0, x: 130, y: 598, op: 0, text: '' },
     { t: T('y18') + 0.1, x: 130, y: 598, op: 0, text: '' },
     { t: T('y18') + 0.3, x: 130, y: 598, op: 1, text: '参数' },
-    { t: T('y18') + 0.6, x: 130, y: 782, op: 1, text: '参数' },
-    { t: T('y18') + 1.05, x: 1440, y: 782, op: 1, text: '参数' },
-    { t: T('y18') + 1.35, x: 1440, y: 598, op: 1, text: '参数' },
-    { t: T('y18') + 1.5, x: 1440, y: 598, op: 0, text: '' },
+    { t: T('y18') + 0.65, x: 130, y: 782, op: 1, text: '参数' },
+    { t: T('y18') + 1.25, x: 1440, y: 782, op: 1, text: '参数' },
+    { t: T('y18') + 1.65, x: 1440, y: 598, op: 1, text: '参数' },
+    { t: T('y18') + 2.2, x: 1440, y: 598, op: 1, text: '参数' },
+    { t: T('y18') + 2.5, x: 1440, y: 598, op: 0, text: '' },
   ], param.firstChild);
-  setR(0, '参数', T('y18') + 1.6); fillR(0, T('y18') + 1.6, T('y18') + 2.6);
+  setR(0, '参数', T('y18') + 2.6); fillR(0, T('y18') + 2.6, T('y18') + 3.6);
   setR(0, '', T('y19') - 0.1);            // 讲完就收：原来「参数」一直留在协程栈里到 y31，四十多秒没人提
   sfx('chime', T('y18') + 1.2, { g: 0.4 });
   // y19–y20：wrap 把协程包成普通函数，每调用一次唤醒一次
@@ -594,7 +601,8 @@ scene('coro', ({ root, s, c0 }) => {
   band('psrc2', T('y29'), T('y30') - 0.05);
   walkBand('psrc2', T('y29') + 0.25, 1.2, [0, 1, 2]);
   band('ci', T('y30'), T('y33') - 0.05);
-  walkBand('ci', T('y30') + 0.25, 1.5, [1, 2, 4, 0, 3]);
+  // r11：y31「局部变量 / 调用到了哪一层」对 189 top、190 previous/next；y32「哪条指令」对 193 savedpc
+  walkBand('ci', T('y30') + 0.25, 1.5, [2, 0, 1, 3, 4]);
   // y31：局部变量
   setR(0, 'w', T('y31') + 0.2); fillR(0, T('y31') + 0.2, T('y33'));
   setL(0, 'out', T('y31') + 0.5); fillL(0, T('y31') + 0.5, T('y33'));
@@ -659,30 +667,35 @@ scene('coro', ({ root, s, c0 }) => {
   /* 「参数」从 C 栈上的 resume 帧搬到协程的栈：绕开 global_State 那一块（直穿会盖住「垃圾回收器」）；
      落进格子之后芯片先收干净，格子里再出现「参数」 */
   const argChip = cell(world, { x: 0, y: 0, w: 140, h: 44, text: '' });
-  css(argChip, { background: HL, borderColor: NAVY });
+  // r11：实心深蓝 + 白字（与 y18 的「参数」芯片同一画法）：y49–y50 之间 3.7 秒只有它在动，淡紫底太弱，闸门当作静止
+  css(argChip, { background: NAVY, borderColor: NAVY }); argChip.firstChild.style.color = PAGE;
   anim(argChip, [
     { t: 0, x: 490, y: 896, op: 0, text: '' },
     { t: T('y38') + 0.55, x: 490, y: 896, op: 0, text: '' },
+    // r11：y38/y50 的「参数」芯片各延长到约 2.15s 可见（F04 下限 1.9s），落格随之后移
     { t: T('y38') + 0.7, x: 490, y: 896, op: 1, text: '参数' },
-    { t: T('y38') + 1.05, x: 620, y: 902, op: 1, text: '参数' },
-    { t: T('y38') + 1.4, x: 1440, y: 902, op: 1, text: '参数' },
-    { t: T('y38') + 1.75, x: 1440, y: 598, op: 1, text: '参数' },
-    { t: T('y38') + 1.95, x: 1440, y: 598, op: 0, text: '' },
+    { t: T('y38') + 1.15, x: 620, y: 902, op: 1, text: '参数' },
+    { t: T('y38') + 1.7, x: 1440, y: 902, op: 1, text: '参数' },
+    { t: T('y38') + 2.15, x: 1440, y: 598, op: 1, text: '参数' },
+    { t: T('y38') + 2.55, x: 1440, y: 598, op: 1, text: '参数' },
+    { t: T('y38') + 2.85, x: 1440, y: 598, op: 0, text: '' },
     // y50：下一次 resume 的参数走同一条路进协程的栈，成为 yield 的返回值（同一个物件，同一条路，前后呼应）
     { t: T('y50') - 0.3, x: 490, y: 896, op: 0, text: '' },
     { t: T('y50') - 0.1, x: 490, y: 896, op: 1, text: '参数' },
-    { t: T('y50') + 0.25, x: 620, y: 902, op: 1, text: '参数' },
-    { t: T('y50') + 0.75, x: 1440, y: 902, op: 1, text: '参数' },
-    { t: T('y50') + 1.1, x: 1440, y: 598, op: 1, text: '参数' },
-    { t: T('y50') + 1.25, x: 1440, y: 598, op: 0, text: '' },
+    { t: T('y50') + 0.35, x: 620, y: 902, op: 1, text: '参数' },
+    { t: T('y50') + 0.9, x: 1440, y: 902, op: 1, text: '参数' },
+    { t: T('y50') + 1.4, x: 1440, y: 598, op: 1, text: '参数' },
+    { t: T('y50') + 1.75, x: 1440, y: 598, op: 1, text: '参数' },
+    { t: T('y50') + 2.05, x: 1440, y: 598, op: 0, text: '' },
   ], argChip.firstChild);
   setR(0, '', T('y38') + 0.6);            // 旧值先让开：芯片到达之前，格子里不许还有别的字
-  setR(0, '参数', T('y38') + 2.0);        // 芯片收走之后，值才写进格子
-  band('jp', T('y39') + 0.8, T('y40') + 0.9);
-  walkBand('jp', T('y39') + 1.05, 0.7, [0, 1, 3, 4]);
-  glossAt(T('y39') + 0.9, T('y41') - 0.2, '跳转点', 'resume 在 C 栈上留下的返回位置');
+  setR(0, '参数', T('y38') + 2.95);        // 芯片收走之后，值才写进格子
+  // r11：y39 的 jp 摘录提前 0.9s 入场、yldB 晚 0.1s 接手，可读停留 2.7s → 约 3.7s（下限 3.5s）
+  band('jp', T('y39') - 0.1, T('y40') + 1.0);
+  walkBand('jp', T('y39') + 0.25, 0.85, [0, 1, 3, 4]);
+  glossAt(T('y39') + 0.9, T('y41') - 0.05, '跳转点', 'resume 在 C 栈上留下的返回位置');   // r11：注解多留 0.15s（可读 4.4s → 约 4.55s，下限 4.5s）
   // y40–y44：协程走到 yield，yield 沿抛出错误的路回去
-  band('yldB', T('y40') + 0.9, T('y42') - 0.05);
+  band('yldB', T('y40') + 1.0, T('y42') - 0.05);
   walkBand('yldB', T('y40') + 1.15, 1.4, [0, 1]);
   const cYield = mkC('coroutine.yield', 540, null, 300);
   band('yk', T('y42'), T('y43') - 0.05);
@@ -700,8 +713,9 @@ scene('coro', ({ root, s, c0 }) => {
   to(cYield, tDrop, { y: 40, duration: 0.45, ease: 'power2.in' });
   to(ljArrow, tDrop, { opacity: 0, duration: 0.4 });
   sfx('thud', tDrop + 0.2, { g: 0.5 });
-  band('ci2', T('y45'), T('y48') - 0.05);
-  walkBand('ci2', T('y45') + 0.25, 1.9, [1, 2, 4, 0, 3]);
+  // r11：ci2 从 y46 才入场，y46 讲「栈和 CallInfo 链」先亮 190（previous/next），再 189/191/193
+  band('ci2', T('y46') - 0.1, T('y48') - 0.05);
+  walkBand('ci2', T('y46') + 0.2, 1.1, [1, 0, 2, 4, 3]);
   // y46：协程自己的栈与 CallInfo 原封不动
   ciLite([Rci[0], Rci[1], Lci[0], Lci[1]], T('y46'), T('y48'));
   fillR(0, T('y46'), T('y48')); fillL(0, T('y46'), T('y48'));
@@ -736,17 +750,18 @@ scene('coro', ({ root, s, c0 }) => {
   to(pause, tStop, { scale: 1.12, duration: 0.2, ease: 'power2.out' }); to(pause, tStop + 0.2, { scale: 1, duration: 0.3, ease: 'power2.inOut' });
   op(pause, tRun, 0, 0.3);
   setR(0, '', resumeAt + 0.34);
-  setR(0, '参数', transferAt + 1.3);
-  fillR(0, transferAt + 1.3, unrollAt + 0.33);
+  // r11：参数芯片延长到约 2.15s，交给 yield 的值与层 2 反白随之后移
+  setR(0, '参数', transferAt + 2.15);
+  fillR(0, transferAt + 2.15, unrollAt + 0.33);
   setR(0, '', T('y52') - 0.15);
   /* y49「替上次那个 yield 收尾」：942 行 luaD_poscall 收的是协程最上面那一层（让出时留下的那一帧），
      那张 CallInfo 卡亮着，直到参数开始搬运；y51「沿着 CallInfo 链」：从上往下，层 2 先接着走，再回到层 1，
      各自的红标在亮起时往前走一格。原来 y49 整句只有一行源码亮着，画面 4 秒不动 */
-  ciLite([Rci[1]], finishAt + 0.15, transferAt + 0.3);
+  ciLite([Rci[1]], finishAt + 0.15, transferAt + 2.3);
   // y50：resume 这个 C 函数把参数搬过去（C 栈上的 resume 帧亮成墨黑），参数落进协程的栈，
   // 成为 yield 的返回值：接住它的层 2 当场反白（r10 预演 y49–y50 停住 4.3 秒）
-  solid(cResume, cResume.firstChild, [[transferAt - 0.1, transferAt + 1.3]], INK, INK, INK);
-  Rci[1].navyWins = [[transferAt + 1.3, unrollAt + 0.2]];
+  solid(cResume, cResume.firstChild, [[transferAt - 0.1, transferAt + 2.2]], INK, INK, INK);
+  Rci[1].navyWins = [[transferAt + 2.15, unrollAt + 0.2]];
   const tWalk2 = T('y51', 'CallInfo') - 0.1, tWalk1 = T('y51', '接着走') - 0.2;
   ciLite([Rci[1]], tWalk2, tWalk1);
   ciLite([Rci[0]], tWalk1, T('y52') - 0.4);
@@ -757,13 +772,18 @@ scene('coro', ({ root, s, c0 }) => {
   // y52–y62：C 边界；nCcalls；续接函数
   // ═══════════════════════════════════════════════════════
   band('srt', T('y52'), T('y55') - 0.05);
-  walkBand('srt', T('y52') + 0.25, 1.9, [3, 0, 1, 2, 4]);
+  /* r11：原来五步各 1.9 秒，第 5 步（283 行）一直亮到换页，y54 后半句「一丢就再也接不回来」画面 3.3 秒不动（像素静止闸门报 STILL）。
+     改成第 5 步停在「再也」之前，随后回到 282 行 lua_call —— 接不回来的正是这一次 C 调用 —— 一直亮到换页 */
+  const tSrt = T('y52') + 0.25, tBack = T('y54', '再也') - 0.05;
+  walk('srt', [[3, tSrt, tSrt + 1.9], [0, tSrt + 1.9, tSrt + 3.8], [1, tSrt + 3.8, tSrt + 5.7], [2, tSrt + 5.7, T('y54') + 0.74],
+               [4, T('y54') + 0.74, tBack], [3, tBack, T('y55') - 0.05]]);
   op(deepLab, T('y52') + 0.3, 1, 0.35);
-  CW.push([T('y53'), T('y54')]);
+  CW2.push([T('y53'), T('y54')]);
   sfx('thud', T('y54') + 0.3, { g: 0.45 });
   band('ncc', T('y55'), T('y57') - 0.05);
-  // 「越往右越深」与 table.sort、比较函数两帧同时收走：原来留到 y55，那 4 秒里只剩一行孤零零的说明
-  op(deepLab, T('y54') + 0.3, 0, 0.4);
+  // r11：table.sort/比较函数两帧留到 y58 pcall 出场（原来 y54 就收走，y56/y57 无可指的一层）。
+  //      「越往右越深」在 y56 的标签进场前让位：标签占着它右半边的位置，两个留在一起会压盖约 8.8 秒。
+  op(deepLab, T('y56') - 0.4, 0, 0.3);
   walkBand('ncc', T('y55') + 0.25, 1.2, [0, 1, 2, 3, 4]);
   const nccChip = h('div', 'abs', world);
   px(nccChip, 960, 888, 440, 60);
@@ -772,9 +792,11 @@ scene('coro', ({ root, s, c0 }) => {
   const nccTx = h('span', '', nccChip, '不能让出的 C 调用：1 层'); nccTx.style.position = 'relative'; nccTx.style.color = INK;
   solid(nccChip, nccTx, [[T('y56'), T('y58')]], INK, INK, INK);
   op(nccChip, 0, 0); op(nccChip, T('y56'), 1, 0.35);
-  CW.push([T('y56'), T('y57')]);
+  CW2.push([T('y56'), T('y57')]);
   band('yb', T('y57'), T('y58') + 0.3);
   walkBand('yb', T('y57') + 0.25, 1.1, [0, 1, 2]);
+  // r11：红叉与 y28 的 barrier 同一位置、同一画法：yield 走到 resume 就停，右边那一层（table.sort + 比较函数）不能让出。
+  //      （审片建议把它移到 table.sort 与比较函数之间，那样等于把边界画进了「一层」里面，不采纳）
   const barrier2 = path(ov, 'M468,896 L468,942 M456,904 L480,934 M480,904 L456,934', 'red', { w: 3.5 });
   arrowIn(barrier2, T('y57') + 0.4, 0.4);
   sfx('error', T('y57') + 0.4, { g: 0.5 });
@@ -783,8 +805,9 @@ scene('coro', ({ root, s, c0 }) => {
   op(nccChip, T('y58'), 0, 0.35);
   // y58–y60：pcall 登记了续接函数
   band('cont', T('y58') + 0.3, T('y61') - 0.05);
-  walkBand('cont', T('y58') + 0.55, 1.1, [0, 3, 1, 2, 4]);
-  walk('cont', [[2, T('y60', '调用'), T('y61') - 0.6]]);
+  // r11：y58–y59 前半亮 936（有没有续接函数），y59「续接函数」起直到 y61 亮 938（调用续接）；
+  //      939/937 的 lock/unlock 不再各占一拍
+  walk('cont', [[0, T('y58') + 0.55, T('y59', '续接') - 0.45], [2, T('y59', '续接') - 0.45, T('y61') - 0.6]]);
   op(contChip, T('y58') + 0.5, 1, 0.35); op(contChip, T('y63') - 0.2, 0, 0.35);
   /* 续接函数箭头沿 G 下方通道（y=817）绕到右侧间隙（x=1394）接入协程，绝不斜穿 global_State */
   // F38、P37、Q22。pcall 登记的续接函数为 finishpcall。
@@ -846,7 +869,8 @@ scene('coro', ({ root, s, c0 }) => {
   op(cYield, T('y41'), 1, 0.35);
   op(cYield, T('y45', '丢下') - 0.2, 0, 0.45);
   op(cSort, T('y52'), 1, 0.35); op(cCmp, T('y52') + 0.3, 1, 0.35);
-  op(cSort, T('y54') + 0.3, 0, 0.4); op(cCmp, T('y54') + 0.3, 0, 0.4);
+  // r11：随 G6-01 延到 y58 再收走
+  op(cSort, T('y58'), 0, 0.4); op(cCmp, T('y58'), 0, 0.4);
   op(cPcall, T('y58') + 0.3, 1, 0.35);
   op(cPcall, T('y63') + 2.2, 0, 0.4);
 

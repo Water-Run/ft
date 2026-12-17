@@ -38,6 +38,7 @@ scene('intro', ({ root, s, c0 }) => {
     tx.style.display = 'block';
     tx.style.padding = o.pad != null ? o.pad : '0 28px';
     tx.style.whiteSpace = o.wrap ? 'normal' : 'nowrap';
+    if (o.center) tx.style.textAlign = 'center';
     tx.style.color = o.color || NAVY;
     tx.style.font = o.font || '500 44px "Inter", "Sans SC"';
     tx.style.lineHeight = o.lh || '1.35';
@@ -176,7 +177,8 @@ scene('intro', ({ root, s, c0 }) => {
   // 「Lua」这个词：名字本身做成一块板
   const cardH = plate(860, 230, 470, 200, { html: 'Lua', font: '400 160px "Inter", "Sans SC"', pad: '0 34px' });
   const cardL = plate(860, 470, 840, 100, { html: '葡萄牙语', font: '500 48px "Inter", "Sans SC"' });
-  const tH = T('i3') + 0.85, tL = T('i3') + 1.75, tL2 = T('i4') + 0.2, tL3 = T('i4') + 1.95;
+  // r11：「葡萄牙语」原来 77.78 才进场，稳定只有 1.6 秒；提前到版本卡退完那一刻（76.83，旁白正念到「葡萄牙语」）
+  const tH = T('i3') + 0.85, tL = T('i3') + 0.8, tL2 = T('i4') + 0.2, tL3 = T('i4') + 1.95;
   fadeIn(cardH.e, tH, { d: 0.4 }); sfx('blip', tH, { g: 0.5 });
   fadeIn(cardL.e, tL, { d: 0.4 }); sfx('pop', tL, { g: 0.45 });
   keyed(cardL.tx).at(tL2, { html: '葡语「月亮」' });
@@ -255,7 +257,9 @@ scene('intro', ({ root, s, c0 }) => {
   const secs = { el: [secsA.el, secsB.el], rows: [...secsA.rows, ...secsB.rows] };
   const showBlock = (b, t, gap) => { show(b.el, t, { y: 0, d: 0.3 }); show(b.rows, t + 0.2, { y: 0, d: 0.3, stagger: gap }); };
   const hideBlock = (b, t) => { b.rows.forEach((r) => fadeOut(r, t, { d: 0.3 })); fadeOut(b.el, t, { d: 0.3 }); };
-  showBlock(head0, T('i7'), 0.3); sfx('whoosh', T('i7'), { g: 0.45 });
+  // r11：第三行 %%Creator 被 stagger 推迟到 90.86 才进，稳定只剩 1.6 秒；整块提前到 i6 说完后的停顿（89.51）
+  // 并收紧行距，三行按原顺序一起进（同段的 %!PS-Adobe-2.0 与 %%Title 随整块提前，未单独改它们的时刻）
+  showBlock(head0, T('i7') - 0.55, 0.05); sfx('whoosh', T('i7'), { g: 0.45 });
 
   // 标志的三个零件，各自一个名字
   const tPlanet = T('i8', 'planet'), tMoon = T('i8', 'moon'), tOrbit = T('i9', 'orbit'), tDash = T('i9', '虚线');
@@ -302,7 +306,7 @@ scene('intro', ({ root, s, c0 }) => {
   sfx('whoosh', tSlide, { g: 0.35 });
   // 命令行程序一露面就把命令敲上去
   const tType = T('i10') + 0.3;
-  const cmdRow = tm.cmd('lua counter.lua', tType, { cps: 22, cursorUntil: T('i11', '脚本的名字') + 0.4 });
+  const cmdRow = tm.cmd('lua 02_counter.lua', tType, { cps: 22, cursorUntil: T('i11', '脚本的名字') + 0.4 });
   cmdRow.row.style.position = 'relative';
   for (const ch of cmdRow.row.children) ch.style.position = 'relative';
   vanish(cmdRow.row, 0); appear(cmdRow.row, tType);
@@ -342,16 +346,16 @@ scene('intro', ({ root, s, c0 }) => {
 
   const script = addBevel(frame(world, { x: 1080, y: 185, w: 500, h: 145, cls: 'navy' }), 500, 145, 9, 'lav');
   const capS = h('div', 'head', script, 'Lua 脚本');
-  const scriptName = txt(world, 1108, 268, 'counter.lua', 'tag');
+  const scriptName = txt(world, 1108, 268, '02_counter.lua', 'tag');
   wipe(script, T('i14') + 0.1, { dir: 'l', d: 0.6 }); sfx('pop', T('i14') + 0.1, { g: 0.45 });
   fadeIn(scriptName, T('i14') + 0.7, { d: 0.35 });
 
   // 三个动作徽标：整齐停靠在各自箭头旁边的 80–90px 通道内，全部落在 SAFE.r=1800 之内
-  const chipLoad = plate(1360, 345, 220, 60, { html: '加载脚本', font: '500 28px "Inter", "Sans SC"', color: INK, pad: '0 18px' });
-  const chipLink = plate(910, 596, 300, 58, { html: '链接 · 调用函数', font: '500 28px "Inter", "Sans SC"', color: INK, pad: '0 18px' });
-  const chipBack = plate(1470, 596, 220, 58, { html: '结果取回', font: '500 28px "Inter", "Sans SC"', color: INK, pad: '0 18px' });
+  const chipLoad = plate(1360, 345, 220, 60, { html: '加载脚本', font: '500 28px "Inter", "Sans SC"', color: INK, pad: '0 18px', center: true });
+  const chipLink = plate(910, 596, 300, 58, { html: '链接 · 调用函数', font: '500 28px "Inter", "Sans SC"', color: INK, pad: '0 18px', center: true });
+  const chipBack = plate(1470, 596, 220, 58, { html: '结果取回', font: '500 28px "Inter", "Sans SC"', color: INK, pad: '0 18px', center: true });
   // Lua 没有「主程序」：挂在收拢后的标志正下方（x=120..370，中线 x=245）
-  const chipMain = plate(145, 514, 200, 78, { html: '主程序', font: '500 32px "Inter", "Sans SC"', color: INK });
+  const chipMain = plate(145, 514, 200, 78, { html: '主程序', font: '500 32px "Inter", "Sans SC"', color: INK, center: true });
   const linkMain = wire(ov, [245, 474], [245, 510], { color: 'navy', w: 2.5, arrow: false });
   const tLink = T('i14', '链接进来'), tLoad = T('i14', '加载脚本');
   fadeIn(chipLoad.e, tLoad - 0.2, { d: 0.35 });
@@ -411,24 +415,30 @@ scene('intro', ({ root, s, c0 }) => {
   const numSpan = h('span', '', numBox.tx); numSpan.style.font = '500 92px "Mono", "Sans SC"';
   const unit = h('span', '', numBox.tx, ' 行'); unit.style.font = '500 30px "Sans SC"';
   fadeIn(chipC.e, T('i12') + 0.2, { d: 0.3 }); fadeIn(numBox.e, T('i12') + 0.9, { d: 0.3 });
-  countTo(numSpan, 0, 794, T('i12') + 0.9, 2.1, (v) => String(Math.round(v)));
+  // r11：数字原先在念到「794」前 1.1 秒就数完。改成念到「794」时到位；数完之前不点亮，念到「只有 794 行」才亮
+  countTo(numSpan, 0, 794, T('i12') + 0.9, T('i12', '794') - 0.1 - T('i12') - 0.9, (v) => String(Math.round(v)));
   sfx('blip', T('i12') + 0.2, { g: 0.5 });
-  light(chipC, [[T('i12') + 0.2, T('i12') + 1.4], [T('i12', '源码') + 0.4, T('i12', '794') - 0.1]]);
-  light(numBox, [[T('i12') + 0.9, T('i12') + 3.1], [T('i12', '794') - 0.1, T('i13') - 0.4]]);
-  past(numBox, T('i12') + 3.1, T('i12', '794') - 0.1);
+  light(chipC, [[T('i12') + 0.2, T('i12') + 1.4], [T('i12', '源码') + 0.2, T('i12', '只有') + 0.15]]);
+  light(numBox, [[T('i12', '只有') + 0.15, T('i13') - 0.4]]);
   fadeOut(chipC.e, T('i13') - 0.35, { d: 0.35 }); fadeOut(numBox.e, T('i13') - 0.35, { d: 0.35 });
 
   // 「此刻正在讲」的几块大板：谁在被讲，谁就填成实心深蓝
-  lightFrame(lib, capL, [[T('i13'), T('i13') + 1.5], [tLink + 1.8, tLink + 2.9]], [libT1, libT2]);
+  lightFrame(lib, capL, [[T('i13'), Tend('i13')], [tLink + 1.8, tLink + 2.9]], [libT1, libT2]);   // r11：原先在念到「C 库」之前就熄了
   lightFrame(script, capS, [[T('i14') + 0.1, tLoad + 1.1], [T('i16'), T('i16') + 1.1]], [scriptName]);
   lightFrame(hostB, capB, [[T('i15'), T('i15') + 1.2]], [hostT1, hostT2]);
   // 终端里的字在宿主板变深蓝时也要反白（与 cmdRow.row 单行高亮错开，绝不叠双层深蓝条）
   const termTexts = [cmdRow.row, cmdRow.row.querySelector('.pr')].concat(outs);
   const termBase = termTexts.map((e) => getComputedStyle(e).color);
   const hostABar = h('i', 'bar', hostA); hostA.insertBefore(hostABar, hostA.children[1] || null);
+  // r11：i19 整块亮到句末，中间 3.2 秒只有宿主板一条深蓝（像素静止闸门报 STILL）。
+  //      改成念到「命令」时整块熄掉、只留命令行那一行（cmdRow.row）的单行高亮，两段同一帧交接，不叠双层深蓝
+  const tCmd = T('i19', '命令') - 0.05;
+  bandStep(cmdRow.row, tCmd, Tend('i19') + 0.15);
   F((t) => {
-    const a = T('i19') - 0.3, b = T('i19') + 2.38, c = T('i21') - 1.2, d2 = T('i21') + 0.4;
-    const e3 = T('i10', 'lua') + 0.2, f3 = T('i11') - 0.15;
+    const a = T('i19') - 0.3, b = tCmd, c = T('i21') - 0.05, d2 = Tend('i21') + 0.15;   // r11：i19 的窗原先在念到「lua」前就结束（现改为念到「命令」交接给单行高亮），i21 的窗在念到「宿主」前就结束
+    // r11：原先在 i11 前留了 0.15 秒空隙，整块熄灭时终端字会白→黑→白闪一下（闪烁扫描报出）；
+    // 改成与单行高亮同一时刻交接：t < T('i11') 整块亮，t >= T('i11') 单行亮，两段仍不重叠
+    const e3 = T('i10', 'lua') + 0.2, f3 = T('i11');
     let on = false, wa = 0, wb = 0;
     for (const [x, y] of [[a, b], [c, d2], [e3, f3]]) if (t >= x && t < y) { on = true; wa = x; wb = y; break; }
     if (on && effOp(hostA) < BARGATE) on = false;
@@ -454,12 +464,12 @@ scene('intro', ({ root, s, c0 }) => {
   // luac 演示放在左下留白区（x:120..900, y:632..888），与 hostB(y<=585) 和 hostA(x>=960) 各自留足空隙
   const tmL = term(world, { x: 120, y: 632, w: 780, size: 34 });
   const tLuac = T('i22') + 0.4;
-  const cmdL = tmL.cmd('luac -l counter.lua', tLuac, { cps: 18, cursorUntil: T('i23') + 1.0 });
+  const cmdL = tmL.cmd('luac -l 02_counter.lua', tLuac, { cps: 18, cursorUntil: T('i23') + 1.0 });
   cmdL.row.style.position = 'relative';
   for (const ch of cmdL.row.children) ch.style.position = 'relative';
   vanish(cmdL.row, 0); appear(cmdL.row, tLuac);
   hl(cmdL.row, tLuac + 0.6, T('i23'));
-  const lst = code(world, { x: 120, y: 696, w: 780, lines: DATA.counter.listing[0].code.slice(0, 4).map((c) => [null, '  ' + c.pc + '  ' + c.op + '  ' + c.args + (c.cmt ? '  ' + c.cmt : '')]), kind: 'c', size: 28, ln: false });
+  const lst = code(world, { x: 120, y: 696, w: 780, lines: DATA.counter.listing[0].code.slice(0, 4).map((c) => [null, '  ' + c.pc + '  ' + c.op + '  ' + c.args + (c.cmt && c.cmt !== '<address>' ? '  ' + c.cmt : '')]), kind: 'c', size: 28, ln: false });
   show(lst.el, T('i23'), { y: 0, d: 0.3 });
   show(lst.rows, T('i23') + 0.1, { y: 0, d: 0.3, stagger: 0.45 });
   sfx('blip', T('i23'), { g: 0.45 });
@@ -509,14 +519,19 @@ scene('intro', ({ root, s, c0 }) => {
   const tStd = mkTile(892, 440, 404, 124, '标准库', '12 个库文件');
   const tMan = mkTile(1326, 440, 404, 124, '参考手册', '完整语言与 API 文档');
 
-  fadeIn(tBytes.el, T('i24') + 0.7, { d: 0.35 }); lightSlab(tBytes, T('i24') + 0.7, T('i24') + 2.4);
-  fadeIn(tLines.el, T('i24') + 1.4, { d: 0.35 }); lightSlab(tLines, T('i24') + 2.4, T('i25') - 0.1);
-  fadeIn(tLua.el, T('i25') - 0.1, { d: 0.35 }); lightSlab(tLua, T('i25') - 0.1, T('i25', '标准库'));
-  fadeIn(tileLuac.el, T('i25') + 0.35, { d: 0.35 }); lightSlab(tileLuac, T('i25') + 0.35, T('i25', '标准库'));
-  fadeIn(tStd.el, T('i25', '标准库') + 0.1, { d: 0.35 }); sfx('pop', T('i25', '标准库') + 0.1, { g: 0.45 });
-  lightSlab(tStd, T('i25', '标准库') + 0.1, T('i25', '参考手册') + 0.1);
-  fadeIn(tMan.el, T('i25', '参考手册') + 0.1, { d: 0.35 }); sfx('pop', T('i25', '参考手册') + 0.1, { g: 0.45 });
-  lightSlab(tMan, T('i25', '参考手册') + 0.1, T('i25', '参考手册') + 1.6);
+  // r11：i24 整句讲的都是压缩后的体积 —— 字节数块从出现一直亮到句尾（原先在念到「400 KB」之前就熄了，亮的反而是行数块）
+  fadeIn(tBytes.el, T('i24') + 0.7, { d: 0.35 }); lightSlab(tBytes, T('i24') + 0.7, Tend('i24'));
+  // 行数块只是背景事实（开场 o13 已讲过 32202 行），不抢高亮
+  fadeIn(tLines.el, T('i24') + 1.4, { d: 0.35 });
+  // i25：四块内容先成组进场，再随旁白逐个点亮（原先每块到念到时才淡入，亮不到半秒就换）
+  const tPack = T('i25') - 0.25, tLang = T('i25', '语言') + 0.15, tStd0 = T('i25', '标准库'), tMan0 = T('i25', '参考手册');
+  fadeIn(tLua.el, tPack, { d: 0.35 });
+  fadeIn(tileLuac.el, tPack + 0.08, { d: 0.35 });
+  fadeIn(tStd.el, tPack + 0.16, { d: 0.35 });
+  fadeIn(tMan.el, tPack + 0.24, { d: 0.35 });
+  lightSlab(tLua, tLang, tStd0); lightSlab(tileLuac, tLang, tStd0); sfx('pop', tLang, { g: 0.45 });
+  lightSlab(tStd, tStd0, tMan0); sfx('pop', tStd0, { g: 0.45 });
+  lightSlab(tMan, tMan0, Tend('i25') + 0.1); sfx('pop', tMan0, { g: 0.45 });
 
   // 镜头：全程只朝一个方向极慢横移
   cam.track(s.start, { x: 960, y: 540, z: 1 }, [[c0 + 0.4, { x: 976 }, 92, { ease: 'none', sfx: false }]]);

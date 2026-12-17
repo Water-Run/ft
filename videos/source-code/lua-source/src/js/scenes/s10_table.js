@@ -49,8 +49,15 @@ scene('table', ({ root, s, c0 }) => {
 
   hudFile(T('t16'), 'lobject.h');
   hudFile(T('t19'), 'ltable.c');
-  hudFile(T('t69'), 'ltable.h');
-  hudFile(T('t70'), 'ltable.c');
+  // r11：t21 的节点摘录出自 lobject.h:754–757（Node）；t22 摘录退净后讲的「主位置」回到 ltable.c
+  hudFile(T('t21'), 'lobject.h');
+  hudFile(T('t22') + 0.35, 'ltable.c');
+  // r11：t61–t72 的摘录分别出自 lstring.c / lauxlib.c / lobject.h / ltable.h，顶栏原先一直写 ltable.c（t70 还错切回 ltable.c）
+  hudFile(T('t61'), 'lstring.c');
+  hudFile(T('t62'), 'lauxlib.c');
+  hudFile(T('t65'), 'lobject.h');
+  hudFile(T('t67'), 'ltable.h');
+  hudFile(T('t76'), 'ltable.c');
   // 键 0 留在哈希部分、两次运行位置不同、长度搜索落到第 4 格。
   sfx('tick', T('t60', '0') - 0.1, { g: 0.26, p: -0.3 });
   sfx('tick', T('t63') + 0.2, { g: 0.25, p: 0.32 });
@@ -516,15 +523,17 @@ scene('table', ({ root, s, c0 }) => {
   sfx('blip', T('t26', '1'), { g: 0.45 });
   hot(A[0], T('t26', '1') + 0.5, Tend('t26') - 0.35);
   let kp2Sw = null;
+  // r11：引线原先在 t27 开口前先退，牌独自悬了 1.25 秒、颜色硬切回深蓝才消失；改为引线与牌一起留到「相同」说完再退（撞上之前）
+  const t27c = T('t27', '相同');
   F((t) => {
-    const on = t >= Tend('t26') - 1.1 && t < T('t27') - 0.15;
+    const on = t >= Tend('t26') - 1.1 && t < t27c + 0.3;
     if (on === kp2Sw) return;
     kp2Sw = on;
     kP2.el.style.backgroundColor = on ? '#D0D0FF' : NAVY;
     kP2.sp.style.color = on ? NAVY : '#FFFFFF';
   });
-  [lC, lD].forEach((e) => fadeOut(e, T('t27') - 0.15, { d: 0.3 }));
-  fadeOut(kP2.el, T('t27') + 1.1, { d: 0.3 });
+  [lC, lD].forEach((e) => fadeOut(e, t27c, { d: 0.3 }));
+  fadeOut(kP2.el, t27c, { d: 0.3 });
   fadeOut(gMain, T('t27') - 0.2, { d: 0.35 });
   [anKey, anVal, anNext, lk1, lk2, lk3].forEach((e) => fadeOut(e, T('t27') - 0.2, { d: 0.3 }));
 
@@ -801,6 +810,10 @@ scene('table', ({ root, s, c0 }) => {
   band(cbMove, 4, T('t45') + 0.2, T('t46') + 0.2);
   band(cbMove, 2, T('t46') + 0.2, T('t46', 'next') - 0.1);
   band(cbMove, 3, T('t46', 'next') - 0.1, Tend('t46') + 0.2);
+  // r11：源码带原先到 t51 中途才退，t47–t51 有 17 秒没有一行被强调；t48「借住别人主位置的键，主人一来就让出」正对应 869 与 874 行
+  band(cbMove, 1, T('t48') + 0.3, T('t48', '主人') - 0.1);
+  band(cbMove, 4, T('t48', '主人') - 0.1, T('t49') - 0.2);
+  fadeOut(cbMove.el, T('t49') - 0.2, { d: 0.3 });
   fadeOut(cbOwn.el, t43 - 0.7, { d: 0.3 });
   // t44：7 的主位置是 0，不是它现在住的 6 号 —— 它只是借住（对应第 869 行 othern != mp）
   setCalc(T('t44'), '7 mod 7 = 0 ≠ 6');
@@ -891,7 +904,7 @@ scene('table', ({ root, s, c0 }) => {
   codeIn(cbRehash, t53, 0.12);
   band(cbRehash, 2, t53 + 0.5, t53 + 1.7);
   band(cbRehash, 3, t53 + 1.7, T('t54') + 0.2);
-  fadeOut(cbMove.el, t52 - 1.91, { d: 0.3 });
+  // r11：cbMove 已在 t49 开口前退场（见上），原先在这里的 t52-1.91 退场删去
   // 数整数键：一个节点一个键，挨个点过去 —— 点完就退条，八个节点不再一直亮着
   nodes.forEach((n, i) => hot(n.el, t53 + 0.2 + i * 0.45, t53 + 0.2 + i * 0.45 + 0.8));
 
@@ -1355,12 +1368,13 @@ scene('table', ({ root, s, c0 }) => {
     [939, '  unsigned int limit = t->alimit;'],
     [940, "  if (limit > 0 && isempty(&t->array[limit - 1])) {  /* (1)? */"],
   ]);
-  codeIn(cb54, t76, 0.12);
-  band(cb54, 1, t76 + 0.4, t76 + 1.8);
+  // r11：镜头从 t76-0.3 起拉回 1 秒，原先源码带与扫描标记在镜头还没归位时就进，转场中间帧压在字幕条上；改为镜头归位（t76+0.7）后再进
+  codeIn(cb54, t76 + 0.75, 0.12);
+  band(cb54, 1, t76 + 0.85, t76 + 1.8);
   band(cb54, 2, t76 + 1.8, T('t77') + 0.2);
   const scanMark = h('div', 'abs tb-cell solid', world); px(scanMark, 460, 336, 92, 22);
   h('span', '', scanMark, '');
-  fadeIn(scanMark, t76 + 0.2, { d: 0.3 });
+  fadeIn(scanMark, t76 + 0.75, { d: 0.3 });
   const t77 = T('t77');
   band(cb54, 1, t77 + 0.2, t77 + 1.6);
   band(cb54, 2, t77 + 1.6, T('t78') - 0.8);
@@ -1401,7 +1415,7 @@ scene('table', ({ root, s, c0 }) => {
   typeText(ans2.sp, '2', t80 + 0.65, 6, { cursor: false, sfx: false });
   const tAns = T('t80', '答');
   hot(U2[1].c, t80 + 0.8, tAns + 1.5);
-  hotAll([U2[0].c, U2[2].c], tAns, tAns + 1.5);
+  hot(U2[2].c, tAns, tAns + 1.5);   // r11：原先连第 1 格一起点亮，三格同亮会被读成「数了 3 格」；旁白说的是第 2 格有值、第 3 格空着
   hot(hintBox, tAns, tAns + 1.5);
   sfx('chime', tAns, { g: 0.4 });
   fadeOut(scanMark, T('t81') - 0.1, { d: 0.3 });
@@ -1426,7 +1440,7 @@ scene('table', ({ root, s, c0 }) => {
   const cap8 = [];
   for (let i = 0; i < 8; i++) {
     const c = cell(world, { x: 160 + i * 100, y: CY, w: 92, h: CH, text: '', cls: 'empty' });
-    fadeIn(c, t82 + 0.1 + i * 0.05, { d: 0.3 });
+    fadeIn(c, t82 + 0.35 + i * 0.05, { d: 0.3 });   // r11：原先 t82+0.1 就进，新格白底盖在正在退的旧数字上；等旧格退净（t82+0.3）再进
     cap8.push(c);
   }
   hotAll(cap8.slice(0, 4), t82 + 0.8, t82 + 1.8, { keep: true });

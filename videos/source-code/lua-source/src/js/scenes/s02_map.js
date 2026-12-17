@@ -1,7 +1,7 @@
 // map：第 02 章「源码地图」。
 // 主画面是整屏的文件图：两个程序、20 个核心文件、12 个库文件，按源码里的路线顺序排开；
 // 旁白讲到哪个文件，哪个文件就点亮成实心深蓝（白字），讲过后退成浅紫；脚本的数据在文件之间流动。
-// 左下角是贯穿程序（counter.lua 与它的 28 行），右下角是注解带。
+// 左下角是贯穿程序（02_counter.lua 与它的 28 行），右下角是注解带。
 if (!document.getElementById('map-style')) {
   const st = document.createElement('style');
   st.id = 'map-style';
@@ -123,10 +123,10 @@ scene('map', ({ root, s, c0 }) => {
   const labLib = mkLab(X0, 576, '库');
   const labKey = (el, text, t) => keyed(el).at(t, { html: '<span class="nm">' + text + '</span>' });
 
-  // ── 贯穿程序：counter.lua 与它的 28 行（28 根条：四列七行）──
+  // ── 贯穿程序：02_counter.lua 与它的 28 行（28 根条：四列七行）──
   const card = h('div', 'abs m-card', world); px(card, X0, ry(2), CW, 166);
   const cardTitle = h('div', 'abs m-lab', world); px(cardTitle, X0 + 14, ry(2) + 8);
-  h('span', 'nm', cardTitle, 'counter.lua');
+  h('span', 'nm', cardTitle, '02_counter.lua');
   cardTitle.style.opacity = '0';
   const cardLines = h('div', 'abs m-lab', world); px(cardLines, X0 + 14, ry(2) + 40);
   h('span', 'nm', cardLines, '28 行');
@@ -236,12 +236,12 @@ scene('map', ({ root, s, c0 }) => {
     if (chip.style.borderColor !== NAVY) chip.style.borderColor = NAVY;
   });
 
-  // ── 地图先排好，名字等章节卡收走再出现 ──
-  const TE = s.start + 0.55, T0 = c0 + 0.35;
+  // ── 地图先排好；文件名在章节卡擦走之前就淡入到位（r11：原先卡片收走后才出现，露出 34 个没有名字的空格）──
+  const TE = s.start + 0.55, T0 = c0 - 0.35;
   show(Object.keys(cellEl).map((n) => cellEl[n]), TE, { d: 0.45, stagger: 0.03 });
   show(card, TE + 0.2, { y: 0, d: 0.5 });
   sfx('whoosh', TE, { g: 0.4 });
-  to(names, T0, { opacity: DIMT, duration: 0.3, stagger: 0.012 });
+  to(names, T0, { opacity: DIMT, duration: 0.3, stagger: 0.006 });
   to([cardTitle, cardLines], T0, { opacity: 1, duration: 0.4, stagger: 0.12 });
 
   // m1：src 目录里的两个程序 —— 说到哪个，哪个抬升亮成实心深蓝
@@ -351,6 +351,7 @@ scene('map', ({ root, s, c0 }) => {
   sfx('blip', t10f, { g: 0.5 });
   setState('lcode.c', t10f, 'lit');
   chipAt('lua.c', t10f, 1.4);
+  hudFile(t10f, 'lua.c');            // r11：m10–m12 期间左上角原先一直停在 lcode.c
   setState('lua.c', t10f + 1.35, 'cur');
   settle(['lzio.c', 'llex.c', 'lparser.c', 'lcode.c'], t10f + 0.8);
 
@@ -368,11 +369,14 @@ scene('map', ({ root, s, c0 }) => {
   let lastSt = '';
   F((t) => {
     bars.style.color = cardBgAt(t) === NAVY ? (t >= t12a ? PAGE : HL) : NAVY;
-    const msg = t < t12 ? '已加载，未执行' : t < t12a ? '准备调用主函数'
-      : t < t12b ? 'lua.c　调用主函数' : t < t14d ? 'lvm.c　逐条执行指令' : 'ldo.c　处理调用、返回与跳转';
+    // r11：「lvm.c 逐条执行指令」原先在念到「真正开始」时就切过去，比 lvm.c 点亮早了近 3 秒；改为念到 lvm 才切。
+    // r11：「准备调用主函数」只闪现 0.6 秒就换成下一句，删掉这一档，文字与变色都落在念到「调用」上。
+    // r11：ldo 一行原先等念到 Ldo 才换，只停 1.9 秒（13 个字要 3.9 秒），改为 ldo.c 变成当前文件时就换
+    const msg = t < t12a ? '已加载，未执行'
+      : t < t13a ? 'lua.c　调用主函数' : t < t14s ? 'lvm.c　逐条执行指令' : 'ldo.c　处理调用、返回与跳转';
     if (msg !== lastSt) { lastSt = msg; stLabel.textContent = msg; }
     // 状态卡在念到「调用」时才变深蓝（原先 m12 一开口就变，到「真正开始」之间画面停了约 3 秒）
-    const callHot = (t >= t12a && t < t12b) || (t >= t14d && t < t15 - 0.25);
+    const callHot = (t >= t12a && t < t13a) || (t >= t14d && t < t15 - 0.25);
     const scBg = callHot ? NAVY : '#F6F7FC';
     if (statusCard.style.backgroundColor !== scBg) {
       statusCard.style.backgroundColor = scBg;
@@ -380,9 +384,8 @@ scene('map', ({ root, s, c0 }) => {
       stTrack.style.background = callHot ? '#3B3BA0' : '#D8DCF0';
       stFill.style.background = callHot ? PAGE : NAVY;
     }
-    const a = t < t12 ? t11 : t < t12b ? t12 : t < t14d ? t12b : t14d;
-    const b = t < t12 ? t12 : t < t12b ? t12b : t < t14d ? t14d : t15;
-    const pCall = clamp((t - a) / (b - a));
+    // r11：进度条从「已加载」到「ldo 接手」连续走完，不再每换一个阶段就从满格跳回 0
+    const pCall = clamp((t - t11) / (t15 - t11));
     const fw = (580 * pCall).toFixed(1) + 'px';
     if (stFill.style.width !== fw) stFill.style.width = fw;
   });
@@ -409,8 +412,9 @@ scene('map', ({ root, s, c0 }) => {
   draw(arcRet, T('m14', '返回'), 0.6, { dash: '5 4' });
   sfx('tick', t14a, { g: 0.4 });
   setState('lvm.c', t14a, 'lit');
-  chipAt('ldo.c', t14a, 1.0);
-  setState('ldo.c', t14a + 0.95, 'cur');
+  // r11：数据片「指令」原先滑到 ldo.c 上停到 m16，像是在说指令交给 ldo；它留在 lvm.c 的停靠位（m14 讲的是调用、返回与跳转）
+  const t14s = t14a + 0.95;   // ldo.c 变成当前文件的时刻；状态卡也在此刻换成 ldo，念到 Ldo 时再变深蓝
+  setState('ldo.c', t14s, 'cur');
   sfx('pop', t14d, { g: 0.45 });
   hudFile(t14d, 'ldo.c');
   // m14 讲的三件事，各写一块小牌（不逐字重复旁白）
@@ -438,7 +442,7 @@ scene('map', ({ root, s, c0 }) => {
   const t16a = T('m16', '计数器'), t16t = T('m16', '表'), t16c = T('m16', 'L table');
   // m16–m20 讲的是表、闭包、值这些内部结构，数据片先收起来（m21 讲程序与标准库时再拿出来）
   chipOn(t5b, t16a);
-  chipKey.at(t16a, { html: '脚本' });
+  // r11：原先在这里把数据片文字换回「脚本」，可数据片同一刻就开始退场，结果「脚本」只闪现 0.1 秒；退场后到 m21 再出现时直接换成「请求」
   [1, 2, 3].forEach((i) => rowSet(outs[i], t16a, false));
   // 「表」与「闭包」顺序复用同一 y=824 注解槽，前者在后者进场前干净退出，零重叠
   const t17a = T('m17', '函数'), t17b = T('m17', '接着走'), t17c = T('m17', 'L func');
@@ -505,7 +509,7 @@ scene('map', ({ root, s, c0 }) => {
   sfx('blip', t21c, { g: 0.35 });
   hudFile(t21a, 'lua.c');
 
-  // m22：它们只通过 lapi 留出的接口，和核心打交道 —— 只剩 lapi.c 与目标 lvm.c 是实心深蓝，其余归回轻盈已访/白瓷态
+  // m22：它们只通过 lapi 留出的接口，和核心打交道 —— lapi.c 在念到 L API 时点亮成实心深蓝，念到「核心」后 1.25 秒退回已访态，只剩目标 lvm.c 是实心深蓝
   const t22 = T('m22'), t22a = T('m22', 'L API'), t22b = T('m22', '接口'), t22c = T('m22', '核心');
   glossAt(824, 'C API', '宿主调用 Lua 的公开接口', t22, 5);
   setState('lua.c', t22a, 'lit');
@@ -513,11 +517,12 @@ scene('map', ({ root, s, c0 }) => {
   sfx('blip', t22a, { g: 0.45 });
   hudFile(t22a, 'lapi.c');
   DATA.files.core.forEach((n) => { if (n !== 'lapi.c') setState(n, t22a, 'lit'); });
+  setState('lapi.c', t22a, 'cur');          // r11：旁白说 lapi 时，它原先是唯一没点亮的格子
   chipAt('lapi.c', t22a, 0.6);
   chipAt('lvm.c', t22c, 0.9);
   setState('lvm.c', t22c, 'cur');
   setState('lapi.c', t22c + 1.25, 'lit');
-  setState('ltable.c', t22c + 1.25, 'cur');
+  // r11：原先这里把 ltable.c 设成实心深蓝，旁白从没提到它，删去
   // 三条正交通道走线：沿列间沟道与核心/库横沟汇入 lapi.c，绝不斜穿任何文件格
   const w1 = path(ov, 'M' + (X0 + CW + 7) + ',' + (ry(0) + 38) + ' L383,' + (ry(0) + 38) + ' L383,' + (ry(3) + 38) + ' L' + (cx(1) - 2) + ',' + (ry(3) + 38), 'navy', { w: 2.5 });
   arrowLater(w1, t22b);

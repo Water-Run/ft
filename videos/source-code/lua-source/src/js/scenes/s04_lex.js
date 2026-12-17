@@ -449,6 +449,8 @@ scene('lex', ({ root, s, c0 }) => {
   fout(tm.el, T('x6') + 0.95, 0.4);
 
   // ══ B：第一个字节（x7–x10）══
+  // r11：G2-11 lua.h 摘录一出现就同步顶栏文件名，不再让 c05_lex.lua 空挂 3.4 秒
+  hudFile(T('x6') + 1.4, 'lua.h');
   hudFile(T('x7'), 'ldo.c');
   sfx('tick', T('x10') + 0.15, { g: 0.28, p: -0.3 });
   const exSig = mkCode([
@@ -512,17 +514,19 @@ scene('lex', ({ root, s, c0 }) => {
   const tSig = T('x8', '便'), tBack = tSig + 1.8;
   focus(exRead, 1, T('x8') + 0.45, tSig);
   focus(exSig, 1, tSig, tBack);
-  focus(exRead, 1, tBack, T('x10') + 0.2);
-  showCode(exElse, T('x10') + 0.4, 2);
-  focus(exElse, 2, T('x10') + 0.7, T('x11') - 0.2);
-  hideCode(exRead, T('x10'));
+  focus(exRead, 1, tBack, T('x10') - 0.55);
+  showCode(exElse, T('x10') - 0.15, 2);
+  focus(exElse, 2, T('x10') + 0.7, T('x11') + 0.15);
+  // r11：可读时长「cl = luaY_parser…」偏短（3.5s/需4.3s）：exRead 提前淡出，exElse 提前到「不是」前擦进来
+  hideCode(exRead, T('x10') - 0.55);
   [firstLab, brEq, brNe, undLab, parLab].forEach((e) => fout(e, T('x11') - 0.2, 0.35, 1));
   fout(undBox, T('x11') - 0.2, 0.35, 1);
   fout(parBox, T('x11') - 0.2, 0.35, 1);
   fout(sigCell, T('x11') - 0.2, 0.35, 1);
   [wU, wP].forEach((p) => tf(p, T('x11') - 0.3, { opacity: 1 }, { opacity: 0, duration: 0.3 }));
   hideCode(exSig, T('x11') - 0.25);
-  hideCode(exElse, T('x11') - 0.25);
+  // r11：可读时长（续上一条）：exElse 留到 x11 开头之后才退，exZio 稍后进场，两段代码不叠显
+  hideCode(exElse, T('x11') + 0.15);
 
   // ══ C：源码起初只是一串字符（x11–x15）══
   hudFile(T('x11'), 'lzio.h');
@@ -537,7 +541,7 @@ scene('lex', ({ root, s, c0 }) => {
     [59, '  lua_Reader reader;    /* reader function */'],
   ], 120, AY + 59, 1680);
   showCode(exZgetc, T('x11') + 0.1, 0);
-  showCode(exZio, T('x11') + 0.4, 1);
+  showCode(exZio, T('x11') + 0.6, 1);
   focus(exZgetc, 0, T('x11') + 0.7, T('x11') + 2.0);
   focus(exZio, 0, T('x11') + 2.0, T('x12') - 0.15);
   focus(exZio, 1, T('x12') + 0.9, T('x13') + 0.3);
@@ -717,8 +721,10 @@ scene('lex', ({ root, s, c0 }) => {
   hideCode(exComment, T('x25') - 0.15);
   focus(exLong, 0, T('x25') + 0.3, T('x25') + 1.5);
   focus(exLong, 2, T('x25') + 1.5, T('x25') + 2.6);
-  focus(exLong, 3, T('x25') + 2.6, T('x26') + 0.8);
-  focus(exLong, 4, T('x26') + 0.8, T('x28') - 0.4);
+  // r11：G2-16 行 489 luaZ_resetbuffer 属于前一行的长注释，别亮进 x26–x27 的「切出三个记号」
+  focus(exLong, 3, T('x25') + 2.6, Tend('x25') - 0.3);
+  focus(exLong, 4, Tend('x25') - 0.3, T('x26') - 0.05);
+  tf(exLong.rows[4], T('x26') - 0.05, { opacity: 1 }, { opacity: DIMA, duration: 0.25, ease: 'power1.out' });
   pulse(exSwitch.rows[3], T('x22') + 2.2, 1.03);
   pulse(exLong.rows[3], T('x25') + 1.8, 1.03);
 
@@ -752,8 +758,9 @@ scene('lex', ({ root, s, c0 }) => {
   ], 960, AY, 840);
   showCode(exNumA, T('x28') + 0.2, 2);
   showCode(exNumB, T('x28') + 0.5, 3);
-  focus(exNumA, 2, T('x28') + 0.7, T('x29') + 0.2);
-  focus(exNumB, 3, T('x29') + 0.2, T('x31') - 0.3);
+  // r11：G2-1 「是整数 16」时左侧 return TK_INT 还亮着；等念到 1E2 再切到右侧 return TK_FLT
+  focus(exNumA, 2, T('x28') + 0.7, T('x29') + 2.1);
+  focus(exNumB, 3, T('x29') + 2.1, T('x31') - 0.3);
   hideCode(exLong, T('x28') - 0.4);
   // 引号 / 数字 / 字母：三个方框，讲到哪一个哪一个就实心深蓝
   const legendEls = [['"', 'TK_STRING'], ['0–9', 'TK_INT / TK_FLT'], ['a–z', 'TK_NAME']].map(([k, v], i) => {
@@ -766,15 +773,17 @@ scene('lex', ({ root, s, c0 }) => {
     h('span', 'lx-lgv', g, esc(v));
     return e;
   });
+  // r11：G2-2 三块图例一格亮一格熄，最后一块在进 x29 前转 done，不再三块同时深蓝且 a–z 拖到 x29 中段
   legendEls.forEach((e, i) => {
     fin(e, T('x28') + 0.4 + i * 0.05, 0.3);
     clsState(e, T('x28') + 1.2 + i * 1.1, 'now');
-    clsState(e, T('x29') + 0.2 + i * 1.1, 'done');
+    clsState(e, i < 2 ? T('x28') + 1.2 + (i + 1) * 1.1 : T('x29') - 0.05, 'done');
   });
   const tC = T('x29');
   clearToks(T('x28') + 0.2);
   putTok(0, tC + 0.2, 'TK_INT', '16');
-  putTok(1, tC + 1.5, 'TK_FLT', '100.0');
+  // r11：G2-1 TK_FLT 100.0 等念到「1E2」再出（原 1.5 早于 1E2）
+  putTok(1, tC + 2.15, 'TK_FLT', '100.0');
   putTok(2, T('x30') + 0.2, 'TK_INT', '7');
   putTok(3, T('x30') + 0.8, 'TK_IDIV', '//');
   putTok(4, T('x30') + 1.4, 'TK_INT', '2');
@@ -878,8 +887,9 @@ scene('lex', ({ root, s, c0 }) => {
   lit(strObj, T('x36') + 0.45, T('x36') + 2.1);
   lit(extraBox, T('x36') + 0.75, T('x36') + 2.1);
   sfx('pop', T('x36') + 0.75, { g: 0.28, p: 0.36 });
-  lit(strObj, T('x42') + 1.6, T('x43') + 1.2);
-  lit(extraBox, T('x43') + 0.2, T('x43') + 1.6);
+  // r11：G2-3 说「extra」时 extraBox 才开始深蓝并留到句尾，strObj 延到 2.6 秒，句内动作间不再全无高亮
+  lit(strObj, T('x42') + 1.6, T('x43') + 2.6);
+  lit(extraBox, T('x43') + 1.45, Tend('x43') + 0.1);
   const stripLab = txt(world, BX + 520, CY, '23 个保留字', 'lx-note');
   // 23 个小格并排成一行：整行只算一段文字，不拆成 23 段
   const stripRow = h('div', 'abs lx-strip', world); px(stripRow, BX + 520, ITY, 23 * 44);
@@ -917,9 +927,11 @@ scene('lex', ({ root, s, c0 }) => {
   wireIn(wMk2, T('x42') + 0.35, 0.4);
   lit(mkBack, T('x42') + 0.2, T('x43') + 1.2);
   showCode(exName2, T('x40') + 0.15, 2);
+  // r11：G2-10 x42 讲驻留交回来的是启动时造好的那个，高亮落到 568 luaS_newlstr；570 收回 x41；571 留给 x43 的 extra
   focus(exName2, 2, T('x40') + 0.5, T('x41') + 0.3);
-  focus(exName2, 4, T('x41') + 0.3, T('x42') + 1.0);
-  focus(exName2, 5, T('x42') + 1.0, T('x43') + 1.0);
+  focus(exName2, 4, T('x41') + 0.3, T('x42') - 0.1);
+  focus(exName2, 2, T('x42') - 0.1, T('x43') - 0.1);
+  focus(exName2, 5, T('x43') - 0.1, Tend('x43'));
   hideCode(exName2, T('x44') - 0.8);
   fout(stripLab, T('x40') - 0.2, 0.3);
   stripCells.forEach((e) => fout(e, T('x40') - 0.2, 0.3, 1));
@@ -1009,8 +1021,10 @@ scene('lex', ({ root, s, c0 }) => {
   fin(condA, T('x51') + 0.3, 0.3); fin(condPlus, T('x51') + 1.2, 0.25); fin(condB, T('x51') + 1.4, 0.3);
   wireIn(wCond, T('x51') + 3.5, 0.35); fin(condC, T('x51') + 3.8, 0.3);
   lit(condA, T('x51') + 0.3, T('x51') + 2.4);
-  lit(condB, T('x51') + 2.4, T('x51') + 4.4);
-  lit(condC, T('x51') + 4.4, T('x52') + 1.5);
+  // r11：条件 B 亮到 x52 开口，结果 C 等「语法分析才认它是声明」开口再亮。原来两句之间 695.97 就亮，x52 全程 3.5 秒没有任何变化（scan STILL）
+  lit(condB, T('x51') + 2.4, T('x52'));
+  // r11：G2-12 condC 留到 x52「是声明」说完之后（Tend(x52)+0.1），不再在 698.05 提前熄灭
+  lit(condC, T('x52') + 0.3, Tend('x52') + 0.1);
   [condA, condPlus, condB, wCond, condC].forEach((e) => fout(e, T('x53') + 0.3, 0.3, 1));
   const exNext = mkCode([
     [588, 'void luaX_next (LexState *ls) {'],

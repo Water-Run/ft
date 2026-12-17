@@ -278,7 +278,7 @@ scene('versions', ({ root, s, c0 }) => {
   sfx('blip', t7s + 0.6, { g: 0.35 });
 
   // ═══ h8：5.1 学会了一小步一小步地回收 ═════════════════════
-  const t8 = T('h8');
+  const t8 = T('h8'), t8s = T('h8', '一小步') - 0.1;   // r11：扫动跟着「一小步一小步地回收」这半句走（原先从「5.1」就开始）
   [co, coT, ...mtTable, ...mtMeta, mtT, tbT, scope, inner, upOuter, upInner, scopeT].forEach(e => fadeOut(e, t8, { d: 0.3 }));
   hideWire(mtW, t8); hideWire(upW, t8);
   ptrTo(t8, '5.1.5', 0.8); light('5.1.5', t8); only(['5.1.5'], t8);
@@ -294,7 +294,7 @@ scene('versions', ({ root, s, c0 }) => {
   }
   sweepCells.forEach((e, i) => fadeIn(e, t8 + 0.1 + i * 0.05, { d: 0.25 }));
   F((t) => {
-    const k = Math.max(0, Math.min(5, Math.floor((t - t8) / 0.4)));
+    const k = Math.max(0, Math.min(5, Math.floor((t - t8s) / 0.33)));
     sweepMark.style.left = (592 + k * 96) + 'px';
     sweepCells.forEach((c, i) => {
       const cur = i === k, done = i < k;
@@ -307,7 +307,7 @@ scene('versions', ({ root, s, c0 }) => {
   fadeIn(gcT, t8 + 0.2, { d: 0.3 });
   const gGc = gloss(world, { x: 1080, y: 820, w: 720, term: '增量 GC', text: '分步回收' });
   fadeIn(gGc, t8 + 0.3, { d: 0.4 });
-  for (let i = 0; i < 2; i++) sfx('tick', t8 + 0.8 + i * 0.9, { g: 0.3 });
+  for (let i = 0; i < 2; i++) sfx('tick', t8s + 0.66 + i * 0.66, { g: 0.3 });   // 两声落在扫动的第 3、第 5 格
   record(t8 + 0.2, '5.1.5', '增量 GC');
 
   // ═══ h9：5.2 把全局名字交给了 env，让 pcall 里也能 yield ═══
@@ -468,7 +468,7 @@ scene('versions', ({ root, s, c0 }) => {
   for (let i = 0; i < 6; i++) segs.push(cell(world, { x: 150 + i * 130, y: 266, w: 120, h: 76, text: '' }));   // 150–920，右边的数组布局还在
   segs.forEach((e, i) => fadeIn(e, t14 + 0.1 + i * 0.06, { d: 0.25 }));
   F((t) => {
-    const k = Math.max(0, Math.min(6, Math.floor((t - t14) / 0.35)));
+    const k = Math.max(0, Math.min(6, Math.floor((t - t14) / 0.3)));   // r11：0.3 秒一格，六格在句内填满
     segs.forEach((c, i) => { c.style.background = i < k ? NAVY : PAGE; c.style.borderColor = i < k ? NAVY : INK; });
   });
   sfx('drive', t14 + 0.2, { g: 0.4 });
@@ -476,12 +476,12 @@ scene('versions', ({ root, s, c0 }) => {
 
   // ═══ h15：名字相近，里面的东西却一再换过 ═══════════════════
   const t15 = T('h15'), t15b = T('h15', '名字相近'), t15c = T('h15', '里面'), t15d = T('h15', '一再换过');
-  fadeOut(majorT, t15 - 0.15, { d: 0.25 });
-  segs.forEach(e => fadeOut(e, t15 - 0.15, { d: 0.25 }));
+  fadeOut(majorT, t15 + 0.05, { d: 0.2 });   // r11：标题留到 h15 开头（原先只够 2.75 秒，F04 要 2.9 秒）
+  segs.forEach(e => fadeOut(e, t15 + 0.05, { d: 0.2 }));
   chipTo(t15 + 0.1, '4.0.1'); chipTo(t15b, '5.0.3'); chipTo(t15c, '5.5.1');
   const addOf = (v, op) => DATA.add.listings[v][0].code.filter(c => c.op === op);
   const cols = [
-    { v: '4.0.1', x: 150, w: 380, t: t15 + 0.1, code: addOf('4.0.1', 'ADD') },
+    { v: '4.0.1', x: 150, w: 380, t: t15 + 0.25, code: addOf('4.0.1', 'ADD') },   // r11：等 h14 的标题与六格退净再进
     { v: '5.0.3', x: 620, w: 380, t: t15b, code: addOf('5.0.3', 'ADD') },
     { v: '5.5.1', x: 1090, w: 440, t: t15c, code: addOf('5.5.1', 'ADD').concat(addOf('5.5.1', 'MMBIN')) },
   ];
@@ -507,9 +507,12 @@ scene('versions', ({ root, s, c0 }) => {
       h15els.push(e);
     });
   });
+  // r11：指针原先从 4.0.1 直接滑到 5.5.1（2.6 秒），5.0.3 那一列出来时指针不在它下面；改成三列各走一次
   ptrTo(t15, '4.0.1', 0.8);
-  ptrTo(t15 + 0.7, '5.5.1', 2.6);
-  sfx('whoosh', t15 + 0.7, { g: 0.4 });
+  ptrTo(t15b, '5.0.3', 0.9);
+  ptrTo(t15c, '5.5.1', 0.9);
+  only(['4.0.1'], t15); only(['4.0.1', '5.0.3'], t15b); only(['4.0.1', '5.0.3', '5.5.1'], t15c);
+  sfx('whoosh', t15b, { g: 0.4 });
 
   // ═══ h16：编译好的字节码，不能在两代之间通用 ═══════════════
   const t16 = T('h16');

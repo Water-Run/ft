@@ -566,10 +566,11 @@ scene('error', ({ root, s, c0 }) => {
   const t34 = T('f34') - 0.35, t34c = T('f34', 'close') - 0.25, t34n = T('f34', '同样') - 0.25, t34a = T('f34') + 0.25;
   [capG, codeG1.el, codeG2.el].forEach((e) => fade(e, t34, 0.3));
   HUD.push([t34, 'lfunc.c']);
+  // r11：行号与 lfunc.c 原文对齐（luaF_close 循环体 234–236，原 233–235 整体少 1）
   const codeL = cb(RX, 190, 1210, 'c', [
-    [233, '    StkId tbc = L->tbclist.p;  /* get variable index */'],
-    [234, '    poptbclist(L);  /* remove it from list */'],
-    [235, '    prepcallclosemth(L, tbc, status, yy);  /* close variable */']], { size: 28 });
+    [234, '    StkId tbc = L->tbclist.p;  /* get variable index */'],
+    [235, '    poptbclist(L);  /* remove it from list */'],
+    [236, '    prepcallclosemth(L, tbc, status, yy);  /* close variable */']], { size: 28 });
   fadeIn(codeL.el, t34 + 0.15, { d: 0.35 });
   [0, 1].forEach((i) => dimTo(codeL.rows[i], t34 + 0.5, DIMT));
   hlC(codeL.rows[2], t34c, T('f35') - 0.4);

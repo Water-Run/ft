@@ -160,7 +160,7 @@ scene('meta', ({ root, s, c0 }) => {
   const t26 = T('e26', '函数') - 0.3, t27 = T('e27', '表') - 0.3, t27b = t27 + 1.3, t28 = T('e28') + 0.1, t28m = T('e28', '2000') - 0.4;
   const t29m = T('e29', '元方法') - 0.2, t30 = T('e30') + 0.1, t30n = T('e30', '不存在') - 0.2, t30e = T('e30', '已有') - 0.25, t31 = T('e31') + 0.3;   /* e30 的两种写入结果多留 0.6 秒读完（readable：需 3.1 秒） */
   const t31m = T('e31', '元表') - 0.2, t31h = T('e31', '哈希') - 0.5;
-  const t33 = T('e33') - 0.3, t33f = T('e33', 'flags') - 0.2, t33l = T('e33', '低') - 0.2, t33n = T('e33', '各对') - 0.2;
+  const t33 = T('e33') - 0.3, t33x = t33 + 0.3, t33f = T('e33', 'flags') - 0.2, t33l = T('e33', '低') - 0.2, t33n = T('e33', '各对') - 0.2;
   const t34 = T('e34') + 0.1, t34b = T('e34', '那一位') - 0.25;
   const t35 = T('e35') + 0.1, t35a = T('e35', '这一位'), t35b = T('e35', '1');
   const t36 = T('e36') - 0.15, t36a = T('e36', 'index'), t36b = T('e36', 'eq') - 0.1, t36c = T('e36', '记性') - 0.7;
@@ -213,7 +213,7 @@ scene('meta', ({ root, s, c0 }) => {
   /* e4：rex → Dog → Animal 三张表依次成为「此刻正在讲的那一张」 */
   focus(S2[0], T('e4') - 0.05, tDog);
   focus(S2[1], tDog, tDog + 0.55);
-  focus(S2[2], tDog + 0.55, t5);
+  focus(S2[2], tDog + 0.55, T('e5', '自己'));   // r11：原先亮到 e5 的「名字」前，e5 讲的是 rex 自己
   const tm = term(world, { x: 120, y: 612, w: 760, size: 36 });
   const tk = pill(CX[0] + CW - 24 - 150, CY + 12, 'fetch', 150);          /* 读键的记号：在哪张表里找，就停在哪张表的右上角 */
   pop(tk, t6, { from: 1.2, g: 0.35 });
@@ -236,7 +236,10 @@ scene('meta', ({ root, s, c0 }) => {
   hlR(S2[0].rs[0], t9m, T('e10') - 0.3); pulse(S2[0].rs[0].vs, t9m, 1.2);
   /* e9：rex 自己一个方法也没有 —— 头栏回到 rex */
   focus(S2[0], t9m, t10);
-  focus(S2[1], t5, T('e7'));
+  // r11：e5「它自己只有一个名字」讲的是 rex 自己，原先把 Dog 牌从 e5 亮到 e7，rex 与 name 行整句没亮
+  focus(S2[0], T('e5', '自己'), T('e6') - 0.1);
+  hlR(S2[0].rs[0], T('e5', '名字') - 0.3, T('e6') - 0.2); pulse(S2[0].rs[0].vs, T('e5', '名字') - 0.3, 1.2);
+  focus(S2[1], T('e6') - 0.1, T('e7'));
   focus(S2[2], T('e7'), T('e9') + 0.1);
 
   /* ── 第三段（e10–e16）：元表是普通表，__ 开头的字段叫元方法 ── */
@@ -439,18 +442,19 @@ scene('meta', ({ root, s, c0 }) => {
   /* ── 第六段（e29–e30）与第七段前半（e31–e32）：写入探测卡 + __newindex 查哈希 ── */
   [cbH, cbSub, cb.el, a1F, a2F, a3F, loopA, tk2].forEach((e) => fade(e, t29, 0.3));
   const wp = pill(CX[0] + CW - 24 - 196, CY + 10, 'color =', 196, true);
-  pop(wp, T('e29') + 0.05, { from: 1.2, g: 0.35 });
-  moveKey(wp, t29m, 610, 0.45); keyed(wp).at(t29m + 0.42, { html: '__newindex' });
+  pop(wp, T('e29') - 0.4, { from: 1.2, g: 0.35 });   // r11：提前 0.45 秒弹出，「color =」原来只停 1.2 秒（需 1.7 秒）
+  moveKey(wp, t29m, 610, 0.45); keyed(wp).at(t29m + 0.7, { html: '__newindex' });   // r11：落到行上之后、念到 new index 时才改名
   focus(S2[1], T('e29') + 0.05, t31);
   hlR(S2[1].rs[0], t29m + 0.45, t29m + 0.75, { d: 0.12, out: 0.12 }); hlR(S2[1].rs[1], t29m + 0.75, t29m + 1.05, { d: 0.12, out: 0.12 });
   again(ST[1].g, t29m + 1.05, 0.01); keyed(ST[1].txS).at(t29m + 1.05, { html: '__newindex → nil' }); lit(ST[1], t29m + 1.05, t31);
   hlR(S2[0].rs[0], t30, t31); pulse(S2[0].rs[0].vs, t30, 1.2);
-  again(ST[0].g, t30n, 0.01); keyed(ST[0].txS).at(t30n, { html: 'color：键不在 rex 里' }); lit(ST[0], t30n, t31);
+  // r11：结果条提前到 e30 开口前（原来等「不存在」才出，只停 1.9 秒，需 2.7 秒）
+  again(ST[0].g, T('e30') - 0.3, 0.01); keyed(ST[0].txS).at(T('e30') - 0.3, { html: 'color：键不在 rex 里' }); lit(ST[0], T('e30') - 0.3, t31);
   fade(wp, t30e, 0.25);
   const wp2 = pill(CX[0] + CW - 24 - 196, CY + 10, 'name =', 196, true);
   pop(wp2, t30e + 0.2, { from: 1.2, g: 0 });
   pulse(S2[0].rs[0].vs, t30e + 0.4, 1.3);
-  keyed(ST[0].txS).at(t30e + 0.55, { html: 'name：键已在 → 直接写入' });
+  keyed(ST[0].txS).at(t30e + 0.8, { html: 'name：键已在 → 直接写入' });   // r11：推到「直接写入」处再换（上面那条多留 0.25 秒）
   // 已有的键真的被写进去：rex 的 name 当场从 "Rex" 换成 "Max"（e30 说完后落下，接上 e31 前的停顿）
   keyed(S2[0].rs[0].vs).at(Tend('e30') + 0.35, { html: '"Max"' });
   pulse(S2[0].rs[0].vs, Tend('e30') + 0.35, 1.0);
@@ -474,7 +478,7 @@ scene('meta', ({ root, s, c0 }) => {
   let prState = -1;
   const tWr = Tend('e30') + 0.35;   // 已有的键真的写进去的那一刻：「完成写入」点亮，rex 的 name 同时换成 "Max"
   F((t) => {
-    const s = t < t30e ? 0 : t < tWr ? 1 : t < t31 ? 4 : (t >= t31h && t < t31h + 0.8) || (t >= T('e32') + 0.2 && t < T('e32') + 1.0) || (t >= T('e32', '白查') - 0.25 && t < t33) ? 2 : 3;
+    const s = t < t30e ? 0 : t < tWr ? 1 : t < t31 ? 4 : (t >= t31h && t < t31h + 0.8) || (t >= T('e32') + 0.2 && t < T('e32') + 1.0) || (t >= T('e32', '白查') - 0.25 && t < t33x) ? 2 : 3;
     if (s === prState) return;
     prState = s;
     if (s === 0) { pr2.setTheme('lav'); pr3.setTheme('navy'); pr4.setTheme('sheet'); }
@@ -487,12 +491,16 @@ scene('meta', ({ root, s, c0 }) => {
   /* ── 第七段（e31–e36）：表头 flags 字节记住「没有这个元方法」（3D 斜二测位格 + 交错标签 + 一体化状态卡） ── */
   fade(wp2, t31, 0.25); fade(ST[0].g, t31, 0.3);
   const tally = mono(ST[1].g, 344, 262, '', { size: 28, color: KEY });
+  // r11：结果条亮成实心深蓝时，计数得用白字 —— 深灰压深蓝只有 2.3:1（scan CONTRAST）
+  F((t) => { tally.style.color = t >= t31h + 0.5 && t < t33x ? PAGE : KEY; });
   const look = (t, n) => { hlR(S2[1].rs[0], t, t + 0.3, { d: 0.12, out: 0.12 }); hlR(S2[1].rs[1], t + 0.3, t + 0.6, { d: 0.12, out: 0.12 }); keyed(tally).at(t + 0.6, { html: '×' + n }); };
   look(t31h, 1); sfx('tick', t31h, { g: 0.25 });
   look(T('e32') + 0.2, 2); look(T('e32', '白查') - 0.25, 3);
+  // r11：原先三遍只闪存在的两行（__index、fetch），容易被读成「找到了」；第一次查完就把结果条「__newindex → nil」亮到 e33
+  lit(ST[1], t31h + 0.5, t33x);
   hlR(S2[1].rs[0], t31m + 0.5, t31h, { out: 0.2 });
   focus(S2[1], t31m + 0.5, t35b);
-  [probeCard, prW1, prW2, prW3, tally].forEach((e) => fade(e, t33 - 0.2, 0.25));
+  [probeCard, prW1, prW2, prW3, tally].forEach((e) => fade(e, t33x, 0.25));
   [S2[0].g, S2[2].g, L1, P1].forEach((e) => to(e, t33 + 0.1, { opacity: DIMT, duration: 0.4 }));
   HUD.push([T('e33'), 'ltable.h']);
 
@@ -548,8 +556,8 @@ scene('meta', ({ root, s, c0 }) => {
     if (s !== flHv) { flHv = s; flCard.style.height = s; }
   });
 
-  fadeIn(byte, t33 + 0.1, { d: 0.3 });
-  wireIn(lead, t33 + 0.35, 0.4); fadeIn(flCard, t33f, { d: 0.3 });
+  fadeIn(byte, t33x + 0.3, { d: 0.3 });
+  wireIn(lead, t33x + 0.45, 0.4); fadeIn(flCard, t33f, { d: 0.3 });
   fadeIn(noRow, t33l, { d: 0.25 });
   fadeIn(nmWrap, t33n, { d: 0.25 });
   nmTicks.forEach((tk) => draw(tk, t33n + 0.15, 0.35));
@@ -621,7 +629,7 @@ scene('meta', ({ root, s, c0 }) => {
     }
   });
   SWAP.push([addC, addC.querySelector('.v'), (t) => t >= t38d, PAGE, NAVY, NAVY, PAGE, NAVY]);
-  SWAP.push([mmC, mmC.querySelector('.v'), (t) => (t >= t37m + 0.55 && t < t38 - 0.15) || t >= t38d + 1.6, NAVY, PAGE, PAGE, NAVY, NAVY]);
+  SWAP.push([mmC, mmC.querySelector('.v'), (t) => (t >= t37m + 0.55 && t < t38 - 0.15) || t >= t38d + 0.5, NAVY, PAGE, PAGE, NAVY, NAVY]);   // r11：原先 t38d+1.6 才亮，红线落进 MMBIN 后有 1.6 秒两块都不亮；改为红线到达时（t38d+0.5）就亮
   const evC = cell(world, { x: 340, y: 750, w: 150, h: 110, text: '6', cls: 'solid' });
   const eqL = bandLine(world, 520, 778, 600, '事件号 6 = __add', { size: 34 });
   eqL.sp.style.paddingLeft = '24px';                                   /* 深蓝带里的字左右留白相当 */
@@ -655,12 +663,13 @@ scene('meta', ({ root, s, c0 }) => {
   });
   /* 25 个事件按编号（ltm.h 里的顺序，逐列往下）一个个点出来，下面的 TM_N 跟着数：数到的就是画面上出现了几个。
      原来是五行深蓝条从上往下扫一遍，每行只亮半秒、两行同时亮 —— 像闪，也不说明什么。 */
-  const tE41 = T('e41'), NSTEP = 0.055, N0 = tE41 + 0.05;
-  const names = [];
-  [0, 1, 2, 3, 4].forEach((r) => {
-    const e = h('div', 'abs', world); px(e, GX, GY + r * GH, 1680, 46);
-    for (let c = 0; c < 5; c++) { const sp = h('span', '', e, EV[c * 5 + r]); sp.style.cssText = 'position:relative;display:inline-block;width:' + GW + 'px;font:400 30px/46px ' + MONO + ';color:' + NAVY; names[c * 5 + r] = sp; }
-    appear(e, N0 - 0.02);                                              /* 行容器本身在 e41 之前不可见（字由下面逐个淡入） */
+  const tE41 = T('e41'), NSTEP = 0.04, N0 = tE41 + 0.05;   // r11：步长 0.055 时 25 个名字数完比念到「25」晚 0.35 秒，图例只剩约 2.7 秒；0.04 时正好在「25」处数完
+  /* r11：25 个名字各占一格、独立成元（位置与原来逐像素相同）。原来一行一个容器、名字是行内的 span：
+     扫描器把整行当成一项，行内 span 的压淡它看不见 —— 2246.5 起 3 秒不动（scan STILL）。 */
+  const names = EV.map((n, k) => {
+    const sp = h('div', 'abs', world, n);
+    css(sp, { font: '400 30px/46px ' + MONO, color: NAVY });
+    return px(sp, GX + Math.floor(k / 5) * GW, GY + (k % 5) * GH, GW, 46);
   });
   names.forEach((sp, k) => fadeIn(sp, N0 + k * NSTEP, { d: 0.2 }));
   HUD.push([tE41, 'ltm.h']);
@@ -683,6 +692,8 @@ scene('meta', ({ root, s, c0 }) => {
   const leg41b = h('div', 'abs mt-leg-sheet', world, '其余 19 种：常规查表'); px(leg41b, 820, 678, 520, 64);
   fadeIn(leg41a, tLeg + 0.05, { d: 0.3 });
   fadeIn(leg41b, tLeg + 0.3, { d: 0.3 });
+  // r11：图例出齐后，把其余 19 种压淡一档，与垫了淡紫底的前 6 种拉开；念到「事件」时画面还在变（原来 2246.5 起 3 秒不动，scan STILL）
+  names.slice(6).forEach((sp) => dim(sp, T('e41', '事件') - 0.15));
 
   HUD.sort((a, b) => a[0] - b[0]).forEach(([t, n]) => hudFile(t, n));
   sfx('tick', T('e12', '下划线') - 0.35, { g: 0.28, p: 0.32 });

@@ -1,9 +1,9 @@
 {
   "schema": 2,
-  "version": "2026-12-12.1",
+  "version": "2026-12-12.2",
   "items": {
     "F01": {
-      "rev": 2,
+      "rev": 3,
       "result": "pending",
       "note": "",
       "evidence": ""
@@ -251,6 +251,16 @@
       "id": "F23",
       "item": {
         "rev": 1,
+        "result": "pending",
+        "note": "",
+        "evidence": ""
+      }
+    },
+    {
+      "version": "2026-12-12.1",
+      "id": "F01",
+      "item": {
+        "rev": 2,
         "result": "pending",
         "note": "",
         "evidence": ""

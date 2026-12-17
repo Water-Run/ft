@@ -117,7 +117,8 @@ scene('value', ({ root, s, c0 }) => {
   const codeA = lua(V.src.slice(1, 7));
   wipe(codeA.el, tOpen + 0.1, { dir: 'l', d: 0.6 });
   const tm = term(world, { x: LX, y: 560, w: LW, size: 36 });
-  const cmd = tm.cmd('lua c04_value.lua', tOpen + 0.9, { cps: 22, cursorUntil: T('v13') + 0.5 });
+  // r11：G2-15 命令打完就收起光标，不再让光标空闪到 v13 结束
+  const cmd = tm.cmd('lua c04_value.lua', tOpen + 0.9, { cps: 22, cursorUntil: tOpen + 0.9 + 17 / 22 });
   appear(cmd.row, tOpen + 0.85);
 
   const AX = 1010, AW = 340, AG = 220, AY = [300, 470, 640], AH = 110;
@@ -372,8 +373,9 @@ scene('value', ({ root, s, c0 }) => {
   to(xLab, t17 + 0.15, { x: -62, y: -186, duration: 0.8, ease: 'power3.inOut' });
   to(tags[0], t17 + 0.15, { left: 1326, top: 250, width: 52, height: 54, duration: 0.8, ease: 'power3.inOut' });
   keyed(tags[0].firstChild).at(t17 + 0.5, { html: '03' });
-  fout(tags[0], t17 + 0.85, 0.2);
-  fin(tt, t17 + 0.8, 0.25);
+  // r11：G2-14 先让挂着「03」的旧标签退干净，tt_ 体块再淡入，同一坐标不叠字
+  fout(tags[0], t17 + 0.55, 0.2);
+  fin(tt, t17 + 0.75, 0.25);
   valCells.forEach((c, i) => fin(c, t17 + 0.75 + i * 0.04, 0.3));
   lite(valCells, t17 + 0.75, T('v18') - 0.5, { after: 'hl' });
   fout(slots[0], t17 + 0.85, 0.2);
@@ -404,9 +406,10 @@ scene('value', ({ root, s, c0 }) => {
   mChips.forEach((c) => { fin(c, mT[0] - 0.1, 0.2); fout(c, Tend('v19') + 0.05, 0.2); });
   mTurn.forEach((t, k) => mChips.forEach((c, i) => lite(c, [[t, i === mWho[k] ? 'n' : 'w']])));
   keyed(valText.firstChild).at(mT[0] - 0.15, { html: '' }).at(Tend('v19') + 0.05, { html: '1' });
-  hl(codeC1.rows[1], mT[0] - 0.1, mT[1] - 0.05);
-  hl(codeC1.rows[4], mT[1] - 0.05, mT[2] - 0.05);
-  hl(codeC1.rows[5], mT[2] - 0.05, Tend('v19') + 0.3);
+  // r11：G2-9 行高亮跟着芯片的 mTurn/mWho 走（gc→i→n→gc→i→gc→i→n），不再整段停在 n 行
+  const mRows = [1, 4, 5];
+  const mEdges = [mT[0] - 0.1, mT[1] - 0.05, mT[2] - 0.05, mTurn[3], mTurn[4], mTurn[5], mTurn[6], mTurn[7], Tend('v19') + 0.3];
+  mEdges.slice(0, -1).forEach((t, k) => hl(codeC1.rows[mRows[mWho[k]]], t, mEdges[k + 1]));
   [mT[0], mT[1], mT[2], tOnce, tOnce + 0.3, tOnce + 0.6].forEach((t) => sfx('tick', t, { g: 0.45 }));
   // 另一半是 1 字节的标签
   const bT = brk(world, { x: 1326, y: 226, w: 52, text: 'tt_', color: 'navy', cls: 'navy' });
@@ -450,9 +453,10 @@ scene('value', ({ root, s, c0 }) => {
   [gl, bTV16, plat].forEach((e) => fout(e, tCamBack - 0.25, 0.3));
   const BX = (i) => 938 + (7 - i) * 102, BY = 434, BW = 88, BH = 84;
   const bitsD = [], bitSlabs = [], numsD = [];
-  const tVar = T('v33', '浮点数') - 0.1, tGc = T('v35', '归不归') - 0.1;
-  const tagT = [T('v25') + 0.1, T('v25') + 0.2, T('v25') + 0.3, T('v25') + 0.4, tVar, tVar + 0.1, tGc];
-  const numT = [T('v24') + 0.1, T('v24') + 0.3, T('v24') + 0.5, T('v24') + 0.7, T('v30') + 0.1, T('v30') + 0.2, T('v35') + 0.1];
+  // r11：G2-8 第 4、5 位的「0」跟着 v32 进场的节拍写出，别让深蓝块空着；G2-7 位号 4、5 等旁白提到再出现
+  const tGc = T('v35', '归不归') - 0.1;
+  const tagT = [T('v25') + 0.1, T('v25') + 0.2, T('v25') + 0.3, T('v25') + 0.4, T('v32') + 0.5, T('v32') + 0.6, tGc];
+  const numT = [T('v24') + 0.1, T('v24') + 0.3, T('v24') + 0.5, T('v24') + 0.7, T('v32') + 0.1, T('v32') + 0.2, T('v35') + 0.1];
   const tagV = ['1', '1', '0', '0', '0', '0', '0'];
   for (let i = 0; i < 8; i++) {
     const sb = cell3d(BX(i), BY, BW, BH, 12, i === 7 ? 'hollow' : 'white', '', 34);
@@ -512,9 +516,12 @@ scene('value', ({ root, s, c0 }) => {
   pop(tb1, T('v29', '停下'), { from: 1.3, g: 0.35 }); pop(tb2, T('v29', '停下') + 0.08, { from: 1.3, g: 0.35 });
   arrowIn(th2, T('v29', '醒来'), 0.4);
   // 编号：按号排好，2 号空着；light userdata 补进来
+  // r11：G2-5 两行同在 x=LX，同时反向换位会在半程叠字；借右侧空位错开：table 先右移让位，function 下移，table 上移再归位
   const tSwap = T('v30') + 0.9;
-  to(rowsT[4].r, tSwap, { y: LH, duration: 0.5, ease: 'power3.inOut' });
-  to(rowsT[5].r, tSwap, { y: -LH, duration: 0.5, ease: 'power3.inOut' });
+  to(rowsT[5].r, tSwap, { x: 320, duration: 0.22, ease: 'power2.inOut' });
+  to(rowsT[4].r, tSwap + 0.22, { y: LH, duration: 0.22, ease: 'power2.inOut' });
+  to(rowsT[5].r, tSwap + 0.44, { y: -LH, duration: 0.22, ease: 'power2.inOut' });
+  to(rowsT[5].r, tSwap + 0.66, { x: 0, duration: 0.22, ease: 'power2.inOut' });
   const tIns = T('v31') + 0.1;
   [2, 3, 4, 5, 6, 7].forEach((i) => to(rowsT[i].r, tIns, { y: (i === 4 ? LH : i === 5 ? -LH : 0) + LH, duration: 0.5, ease: 'power3.inOut' }));
   const lu = mkRow('light userdata', '2', LY + 2 * LH, tIns + 0.25);
@@ -530,7 +537,8 @@ scene('value', ({ root, s, c0 }) => {
   const codeD1 = csrc([[42, '#define makevariant(t,v)'], [42, '  ((t) | ((v) << 4))']], 650);
   wipe(codeD1.el, T('v32') - 0.1, { dir: 'l', d: 0.5 });
   hl(codeD1.rows[1], T('v32') - 0.1, T('v33') - 0.1);
-  lite(bitsD.slice(4, 6), T('v32') + 0.8, T('v34') + 0.2, { after: 'hl' });
+  // r11：G2-4 第 4、5 位一直亮到 v34 句尾（「看的是这两位」），不再在 v34 开头熄灭
+  lite(bitsD.slice(4, 6), T('v32') + 0.8, Tend('v34') + 0.1, { after: 'hl' });
   fin(kV, T('v32') + 0.1, 0.3);
   lite(rowsT[2].r, T('v32', '同一类型') - 0.1, T('v34') - 0.1, { after: 'hl' });
   const vI = cell(world, { x: BX(5), y: 620, w: 340, h: 56, text: '00   integer', cls: 'nav' });
@@ -540,30 +548,39 @@ scene('value', ({ root, s, c0 }) => {
   pop(vI, T('v33', '整数'), { from: 1.1, g: 0.4 });
   pop(vF, T('v33', '浮点数'), { from: 1.1, g: 0.4 });
   // v33–v34：整数与浮点数依次亮起，再一起亮起呼应「数字的两个变体」，v34 由 math.type 依次点名
+  // r11：G2-4 vI/vF 的最后一段延到 v34 句尾，配合上面第 4、5 位的高亮，说「看的是这两位」时有强调
   lite(vI, [
     [T('v33', '整数'), 'n'],
     [T('v33', '浮点数'), 'p'],
     [T('v33', '数字'), 'n'],
     [T('v34') - 0.25, 'p'],
     [T('v34', 'integer') - 0.05, 'n'],
-    [T('v34', '看的是') - 0.05, 'p'],
+    [Tend('v34') + 0.1, 'p'],
   ]);
   lite(vF, [
     [T('v33', '浮点数'), 'n'],
     [T('v34') - 0.25, 'p'],
     [T('v34', 'float') - 0.05, 'n'],
-    [T('v34', '看的是') + 1.1, 'p'],
+    [Tend('v34') + 0.1, 'p'],
   ]);
+  // r11：v34「看的是这两位」——第 4、5 位的位号变蓝加粗、位块轻轻一跳。这句后半原来 2.6 秒没有任何变化（scan STILL）
+  const pulse = (e, t, k = 1.14, d = 0.5) => { to(e, t, { scale: k, duration: d * 0.4, ease: 'power2.out' }); to(e, t + d * 0.4, { scale: 1, duration: d * 0.6, ease: 'power2.inOut' }); };
+  const tTwoBits = T('v34', '这两位') - 0.15;
+  // r11-fix：bitsD 存的是位块的根元素（sb.el），原先写成 bitsD[i].el 取到 undefined，GSAP 报 4 条 target undefined、位块从未跳过
+  [4, 5].forEach((i, k) => { cur(numsD[i], tTwoBits + k * 0.2, Tend('v34') + 0.1); pulse(bitsD[i], tTwoBits + k * 0.2); });
   const codeD2 = csrc([[312, '#define BIT_ISCOLLECTABLE'], [312, '  (1 << 6)']], 790);
   lite(bitsD[6], T('v35') + 0.1, T('v36') - 0.2); fin(kC, T('v35') + 0.1, 0.3);
   cur(numsD[6], T('v35', '记着') - 0.1, T('v36') - 0.2);
   fout(vI, T('v35') - 0.2); fout(vF, T('v35') - 0.2);
-  // 较长那行在 28px 下宽 454px：格子加宽到 480
-  const cN = cell(world, { x: BX(5), y: 620, w: 480, h: 56, text: '0    number · boolean · nil', cls: 'nav' });
-  const cY = cell(world, { x: BX(5), y: 680, w: 480, h: 56, text: '1    string · table', cls: 'nav' });
-  cN.firstChild.style.fontSize = '28px'; cY.firstChild.style.fontSize = '28px';
-  pop(cN, T('v35', '垃圾回收') - 0.1, { from: 1.1, g: 0.4 }); lite(cN, T('v35', '垃圾回收') - 0.1, T('v36') - 0.2, { after: 'hl' });
-  pop(cY, T('v35', '管') - 0.1, { from: 1.1, g: 0.4 }); lite(cY, T('v35', '管') - 0.1, T('v36') - 0.2, { after: 'hl' });
+  // r11：G2-13 两格补全第 6 位的可回收类别（lobject.h:278/378/465/646/648/733），并补上第 6 位为 0 的 light userdata（lobject.h:460/473）。
+  //      函数要分清：闭包（Lua 闭包 LUA_VLCL、C 闭包 LUA_VCCL）第 6 位为 1，轻量 C 函数 LUA_VLCF 为 0（lobject.h:641-643、Q17）；
+  //      0 行因此多一项，两格加宽到 1000（左侧这一带是空的）并缩到 24px，右缘仍在安全区内
+  const cN = cell(world, { x: 782, y: 620, w: 1000, h: 56, text: '0    number · boolean · nil · light userdata · light C function', cls: 'nav' });
+  const cY = cell(world, { x: 782, y: 680, w: 1000, h: 56, text: '1    string · table · function（闭包） · userdata · thread', cls: 'nav' });
+  cN.firstChild.style.fontSize = '24px'; cY.firstChild.style.fontSize = '24px';
+  // r11：G2-13 两格文字加长后（需 2.7s）原在「垃圾回收」「管」才弹出只有 1.9s；改成念到「这个值归不归」就弹出，深蓝高亮仍在「垃圾回收」
+  pop(cN, T('v35', '这个') - 0.1, { from: 1.1, g: 0.4 }); lite(cN, T('v35', '垃圾回收') - 0.1, T('v36') - 0.2, { after: 'hl' });
+  pop(cY, T('v35', '这个') + 0.05, { from: 1.1, g: 0.4 }); lite(cY, T('v35', '垃圾回收') - 0.1, T('v36') - 0.2, { after: 'hl' });
   wipe(codeD2.el, T('v35') + 0.4, { dir: 'l', d: 0.5 });
   hl(codeD2.rows[1], T('v35', '垃圾回收') - 0.1, T('v36') - 0.2);
 
@@ -577,7 +594,9 @@ scene('value', ({ root, s, c0 }) => {
   pop(read, tRead, { from: 1.1, g: 0.4 });
   lite(valCells, T('v36', '住在那'), T('v37') - 0.05, { after: 'hl' });
   const ttSpan = tt3d.v;
-  const tB37 = T('v37', '布尔'), tN37 = T('v37', 'nil'), tD37 = T('v37', '单凭');
+  // r11：可读时长「false」只有 0.4s（需 1.7s）：false 提前到上一句 v36 说完后的句间停顿（405.28s 之后），
+  // nil、true 与它各隔 1.9s 依次切换：false 405.3–407.1，nil 407.2–409.0
+  const tB37 = Tend('v36') + 0.02, tN37 = tB37 + 1.9, tD37 = tN37 + 1.9;
   keyed(ttSpan).at(tB37, { html: '01' }).at(tN37, { html: '00' }).at(tD37, { html: '11' });
   keyed(read.firstChild).at(tB37, { html: 'false' }).at(tN37, { html: 'nil' }).at(tD37, { html: 'true' });
   keyed(valText.firstChild).at(T('v37') - 0.1, { html: '' });
@@ -585,7 +604,8 @@ scene('value', ({ root, s, c0 }) => {
   lite(rowsT[1].r, tB37 - 0.05, tN37 - 0.05, { after: 'hl' });
   lite(rowsT[0].r, tN37 - 0.05, tD37 - 0.05, { after: 'hl' });
   lite(rowsT[1].r, tD37 - 0.05, T('v38') - 0.1, { after: 'hl' });
-  lite(rowsT[0].r, tD37 - 0.05, Tend('v37') - 0.6, { after: 'hl' });
+  // r11：true 推到 409.10s 后，原句尾减 0.6 早于起点；与布尔行一起亮到 v38 前
+  lite(rowsT[0].r, tD37 - 0.05, T('v38') - 0.1, { after: 'hl' });
   // 堆上的对象：轻盈冷白瓷底 + 顶部横幅，只高亮顶部横幅与外框边，不再把整块 900×380 涂成深蓝吞掉 dS/dT
   const heap = frame(world, { x: 900, y: 520, w: 900, h: 380, cls: 'soft' });
   css(heap, { background: '#F6F7FC', borderColor: '#B8BCD8' });
@@ -622,19 +642,24 @@ scene('value', ({ root, s, c0 }) => {
   keyed(fName).at(T('v41') - 0.05, { html: 'c04_value.lua', cls: 'abs lab navy' });
   hudFile(t41, 'c04_value.lua');
   vanish(pSa, T('v41') - 0.05);
-  const tStr = T('v41', '字符串'), tTab = T('v41', '又换成表');
+  // r11：可读时长「integer」(1.4s)、「string」(1.2s) 都不足 1.7s：integer 提前到上一句 v40 说完后的句间停顿（418.34s 之后），
+  // string 提前到「换成字符串」的「成」，table 推迟到 v41 句尾、v42 开口前（三段各约 1.8s）
+  const tI41 = Tend('v40') + 0.02, tStr = T('v41', '成') + 0.02, tTab = T('v42') - 0.21;
   for (const t of [tStr, tTab]) sfx('pop', t, { g: 0.24, p: 0.3 });
-  keyed(valText.firstChild).at(T('v41') - 0.1, { html: '1' }).at(tStr, { html: '' });
-  keyed(ttSpan).at(T('v41') - 0.1, { html: '03' }).at(tStr, { html: '44' }).at(tTab, { html: '45' });
-  keyed(read.firstChild).at(T('v41') - 0.1, { html: 'integer' }).at(tStr, { html: 'string' }).at(tTab, { html: 'table' });
+  // r11：与 read 读数牌同刻切换，避免读数先变而值/标签还停在上一状态
+  keyed(valText.firstChild).at(tI41, { html: '1' }).at(tStr, { html: '' });
+  keyed(ttSpan).at(tI41, { html: '03' }).at(tStr, { html: '44' }).at(tTab, { html: '45' });
+  keyed(read.firstChild).at(tI41, { html: 'integer' }).at(tStr, { html: 'string' }).at(tTab, { html: 'table' });
   const pSb = wire(ovP, [1108, 304], [1125, 662], { color: 'navy', w: 3 }), pT = wire(ovP, [1108, 304], [1485, 632], { color: 'navy', w: 3 });
   wireIn(pSb, tStr, 0.4); vanish(pSb, tTab - 0.05); wireIn(pT, tTab, 0.4);
-  hl(codeE.rows[0], T('v41') - 0.1, tStr - 0.1); hl(codeE.rows[1], tStr, tTab - 0.1); hl(codeE.rows[2], tTab, T('v42') - 0.1);
+  // r11：table 换字推到 422.15s，原行 2 高亮只剩 0.11s，延长到 v42 开头之后
+  hl(codeE.rows[0], T('v41') - 0.1, tStr - 0.1); hl(codeE.rows[1], tStr, tTab - 0.1); hl(codeE.rows[2], tTab, T('v42') + 0.4);
   lite(valCells, T('v41') - 0.1, tStr - 0.6, { after: 'hl' });
   lite(valCells, tStr, tTab - 0.05, { after: 'hl' });
   lite([...valCells, tt, ...padCells], T('v42'), T('v43', '标签') - 0.7, { after: 'hl' });
   // 标签换了，内容从一个整数换成一个指针
-  const tI43 = T('v43', '整数') - 0.1, tP43 = T('v43', '指针') - 0.1;
+  // r11：可读时长「integer」偏短：从「内容」开口就切到整数（与 valCells 高亮同刻），integer 可读 2.1s
+  const tI43 = T('v43', '内容') - 0.1, tP43 = T('v43', '指针') - 0.1;
   lite(tt, T('v43', '标签') - 0.1, tI43, { after: 'hl' });
   lite(valCells, T('v43', '内容') - 0.1, tP43, { after: 'hl' });
   vanish(pT, tI43);
@@ -644,11 +669,12 @@ scene('value', ({ root, s, c0 }) => {
   const pTc = wire(ovP, [1108, 304], [1485, 632], { color: 'navy', w: 3 });
   wireIn(pTc, tP43, 0.4); lite(valCells, tP43, Tend('v43') + 0.3);
   // 读数牌：每次换读数就换一次底色（数字 → 布尔 → nil → 字符串 → 表）
+  // r11：true 推到 409.10s、table 推到 422.15s，底色退浅紫的时刻跟着后移，免得高亮只剩一两帧
   lite(read, [
     [tRead, 'n'], [T('v36', '不用'), 'p'],
-    [tB37, 'n'], [tN37, 'p'], [tD37, 'n'], [Tend('v37') - 0.6, 'p'],
+    [tB37, 'n'], [tN37, 'p'], [tD37, 'n'], [T('v38') - 0.1, 'p'],
     [T('v40'), 'n'], [T('v40', '指针') + 0.4, 'p'],
-    [tStr, 'n'], [tTab, 'n'], [T('v42') - 0.05, 'p'],
+    [tStr, 'n'], [tTab, 'n'], [T('v42') + 0.2, 'p'],
     [tI43, 'n'], [tP43, 'p'],
   ]);
 
@@ -717,9 +743,10 @@ scene('value', ({ root, s, c0 }) => {
   // 2) 短字符串：先去全局字符串表里找
   const t51 = T('v51') - 0.25;
   [dA, dB, capA, capB, dA2, dA3, ...bA, ...bB].forEach((e) => fout(e, t51));
+  // r11：F-1a/G2-6 lstring.c:214 是一整行签名（215 是 TString *ts;），视觉续行不挂行号
   const codeG1 = csrc([
     [214, 'static TString *internshrstr (lua_State *L,'],
-    [215, '    const char *str, size_t l) {'],
+    ['', '    const char *str, size_t l) {'],
     [218, '  unsigned int h = luaS_hash(str, l, g->seed);'],
     [219, '  TString **list ='],
     ['', '    &tb->hash[lmod(h, tb->size)];'],
@@ -813,12 +840,13 @@ scene('value', ({ root, s, c0 }) => {
   [tab, ...bk, rq, rq2, l40, tCap, tHash, tShr, tHn, tData, eqp, gl2].forEach((e) => fout(e, t59));
   [wRq, wRq2, wB, wH].forEach((w) => vanish(w, t59));
   fout(codeG1.el, t59);
+  // r11：F-1b/G2-6 续行不挂行号：显示 249 签名 + 续行、250 if、251 return、252 else
   const codeG2 = csrc([
     [249, 'TString *luaS_newlstr (lua_State *L,'],
-    [250, '    const char *str, size_t l) {'],
-    [251, '  if (l <= LUAI_MAXSHORTLEN)'],
-    [252, '    return internshrstr(L, str, l);'],
-    [253, '  else {'],
+    ['', '    const char *str, size_t l) {'],
+    [250, '  if (l <= LUAI_MAXSHORTLEN)'],
+    [251, '    return internshrstr(L, str, l);'],
+    [252, '  else {'],
     [256, '    ts = luaS_createlngstrobj(L, l);'],
     [257, '    memcpy(getlngstr(ts), str,'],
     ['', '        l * sizeof(char));'],

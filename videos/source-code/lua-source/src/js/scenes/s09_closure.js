@@ -408,8 +408,11 @@ scene('closure', ({ root, s, c0 }) => {
   const uvForY = SC_Y[5] + SC_H / 2 - CH_D / 2;   // 560：圆心 596 对齐 cells[5]，顶边距 stFrame 底（520）留 40px
   // u6：只有用到的寄存器是实的，其余的退到后面
   [0, 1, 2, 3, 4].forEach((i) => op(cells[i].el, T('u6') - 0.2, DIMT, 0.5));
-  const tIt = [T('u6') + 0.35, T('u6') + 1.45, T('u6') + 2.55];
-  const tCls = [T('u6') + 1.25, T('u6') + 2.35, T('u6') + 3.45];
+  // r11：可读时长「5i = 1」「5i = 2」各只有 1.1s（需 2.1s）：三次替换拉开到 2.3s 一步，
+  // 第一次提前到上一句 u5 说完后的句间停顿（1557.80s 之后），关闭动画仍比每圈晚 0.9s
+  const tIt0 = Tend('u5') + 0.05;
+  const tIt = [tIt0, tIt0 + 2.3, tIt0 + 4.6];
+  const tCls = tIt.map((t) => t + 0.9);
   for (let k = 0; k < 3; k++) {
     const u = uvAdd({ level: 5, chY: uvForY, tShow: tIt[k], tClose: tCls[k] });
     u.pos.push({ t: tIt[k], x: CH_X, y: uvForY, jump: true });
@@ -478,17 +481,21 @@ scene('closure', ({ root, s, c0 }) => {
   band('lua3', 1, T('u10') + 1.3, T('u11'));               // u10 尾：j 是外层的局部变量
   // u8：for 循环那三个闭包（连同上值与下挂线）压淡，现在看 while 循环那三个
   uvFor.forEach((o) => [o.c.el, o.u.el, o.ld].forEach((e) => op(e, T('u8') - 0.7, DIMT, 0.5)));
-  op(cells[4].el, T('u8') + 0.2, 1, 0.4);        // while 循环的 j 进场
+  // r11：「4j = 1」「4j = 2」可读时长各只有 1.0s（需 2.1s）：j 格提前到 u8 开口前（u7 说完后的句间停顿）实起来
+  op(cells[4].el, T('u8') - 0.1, 1, 0.4);        // while 循环的 j 进场
   op(cells[5].el, T('u8') + 0.4, DIMT, 0.4);     // for 循环的 i 退场
+  // r11：while 上值、闭包与 j 的第一次出场统一提前到 u8 开口（j=1 与闭包同刻，不先冒出断头的连线）
+  const tJ0 = T('u8') + 0.05;
   // uvWhile 圆心对齐 cells[4] 中线（650）
   const uvWhileCy = SC_Y[4] + SC_H / 2;
   const uvWhileY = uvWhileCy - CH_D / 2;         // 614
   const uvWhile = uvAdd({ level: 4, chY: uvWhileY });
-  uvWhile.pos.push({ t: T('u8') + 0.6, x: CH_X, y: uvWhileY });
+  uvWhile.pos.push({ t: tJ0, x: CH_X, y: uvWhileY });
   // 指针：u8 起指着 j 那一格；u16–u28 讲「栈会被别的调用占去」和编译期，指针收起；u28「被闭包捉住」时重新伸进那一格
-  uvWhile.open.push([T('u8') + 0.6, T('u16') - 0.1], [T('u28', '捉住') - 0.5, T('u32') + 0.1], [T('u42') - 0.1, T('u48') - 0.2]);
-  show(uvWhile.el, T('u8') + 0.6, 1, 0.3);
-  const tWhile = [T('u8') + 0.6, T('u8') + 1.6, T('u8') + 2.6];
+  uvWhile.open.push([tJ0, T('u16') - 0.1], [T('u28', '捉住') - 0.5, T('u32') + 0.1], [T('u42') - 0.1, T('u48') - 0.2]);
+  show(uvWhile.el, tJ0, 1, 0.3);
+  // r11：j 的三次替换拉开到 2.3s 一步：j=1 在 1567.29s，j=2 在 1569.59s，j=3 在 1571.89s（仍在「答 3」之前）
+  const tWhile = [tJ0, tJ0 + 2.3, tJ0 + 4.6];
   const linkB = [];
   for (let k = 0; k < 3; k++) {
     const c = closB[k];
@@ -514,7 +521,7 @@ scene('closure', ({ root, s, c0 }) => {
   // 三圈连着讲，这一格从头到尾都是「此刻正在讲」的那一格：一次点亮到底（分段亮会在缝里掉色，闪）
   lite([cells[4].el], tWhile[0], tWhile[2] + 0.9);
   sfx('chime', T('u9', '3') - 0.3, { g: 0.5 });
-  setCell(4, T('u9'), 'j = 3');
+  // r11：j = 3 由上面第三圈在 tWhile[2]（1571.89s）切好，不再在 u9 开头提前覆盖，免得把 j = 2 压到 1.5s
   setCell(5, T('u10'), 'i = 3');
   op(tm.el, T('u10') + 0.25, DIMT, 0.6);   // u9 末那条「3 3 3」的深蓝带亮到 u10，终端退淡要等带熄灭之后
 
@@ -999,8 +1006,8 @@ scene('closure', ({ root, s, c0 }) => {
   op(stkLab, T('u48') - 0.2, 0, 0.35);
   op(tm.el, T('u48') - 0.2, 0, 0.35);
   panel('lclo', T('u48'), T('u49') + 0.15, 'lobject.h');
-  band('lclo', 3, T('u48'), T('u48') + 1.3);                // u48：全局表就藏在闭包的上值里
-  band('lclo', 2, T('u48') + 1.3, T('u49') + 0.15);                // u48 尾：原型加上上值
+  // r11：整句「也藏在闭包里」都留在第 3 行（UpVal *upvals[1]），原先后半句切到 struct Proto *p 与旁白不符
+  band('lclo', 3, T('u48'), T('u49') + 0.15);                // u48：全局表就藏在闭包的上值里
   const LANE_Y = 466, ST_Y = 548;
   // 运行期一行：主函数 → _ENV → 全局表（中线 y=765）
   const mainDisc = disc(world, { x: 220, y: 690, d: 150, text: '主函数' });
@@ -1021,7 +1028,8 @@ scene('closure', ({ root, s, c0 }) => {
   const gtHead = h('div', 'head', gtBox, '全局表');
   css(gtHead, { height: '48px', lineHeight: '48px', fontSize: '28px', padding: '0 18px' });
   const fPrint = cell(gtBox, { x: 28, y: 86, w: 200, h: 64, text: 'print', cls: 'nav' });
-  const fMore = lab(250, 100, '…', 'lab', 32);
+  // r11-fix：「…」原来在 print 格右边，飞行芯片落点前要从它上面划过；挪到 print 正下方，表示表里还有别的字段
+  const fMore = lab(112, 172, '…', 'lab', 32);
   gtBox.appendChild(fMore);
   op(gtBox, 0, 0);
   show(mainDisc, T('u48') + 0.2, 1, 0.4);
@@ -1078,14 +1086,22 @@ scene('closure', ({ root, s, c0 }) => {
   // u53：全局变量只是全局表里的一个字段 —— _ENV["print"]，与表里的 print 同时反白
   nmKf.at(T('u53') + 0.3, { html: '_ENV["print"]' });
   bandEl(nm, T('u53') + 0.3, T('u54') + 0.2);
-  // 名字当作键，从 _ENV["print"] 飞进全局表，落在 print 那一格上：全局变量就是表里的一个字段
-  const kFly0 = T('u53', '全局表') - 0.25, kFlyD = 0.8, kLand = kFly0 + kFlyD;
+  // 名字当作键，从 _ENV["print"] 里飞进全局表，落在 print 那一格上：全局变量就是表里的一个字段
+  // r11：飞行从 0.8 秒拉长到 1.7 秒（起点提前 0.9 秒、落点不变），让「"print"」读得完（F04）
+  // r11-fix：起点原在名字块正上方，「"print"」与「_ENV["print"]」两行字叠印；改到名字块正下方、与块里 "print" 一段对齐。
+  //          落点原压着格里的 print；芯片压上来之前把格里的字隐去，芯片退完再淡回。
+  const kFly0 = T('u53', '全局表') - 0.25 - 0.9, kFlyD = 1.7, kLand = kFly0 + kFlyD;
   const kChip = h('div', 'abs', world, '"print"');
   css(kChip, { background: NAVY, color: PAGE, font: '500 30px/52px "Mono","Sans SC"', textAlign: 'center', boxSizing: 'border-box' });
   kChip.style.opacity = '0';
-  const KA = [1440, 468, 320, 52], KB = [GT_X + 28, GT_Y + 86, 200, 64];
+  const fPrintV = fPrint.querySelector('.v');
+  fPrintV.style.opacity = '1';
+  const KA = [1563, LANE_Y + 66, 200, 52], KB = [GT_X + 28, GT_Y + 86, 200, 64];
   F((t) => {
     const u = (t - kFly0) / kFlyD;
+    const vo = u <= 0.6 || u >= 1.35 ? 1 : u >= 1.2 ? (u - 1.2) / 0.15 : 0;      // 格里的 print：芯片压到之前隐去，芯片退完再淡回
+    const vs = vo.toFixed(3);
+    if (fPrintV.style.opacity !== vs) fPrintV.style.opacity = vs;
     if (u <= 0 || u >= 1.2) { if (kChip.style.opacity !== '0') kChip.style.opacity = '0'; return; }
     const k = ease.io3(Math.min(1, u));
     const [x, y, w, hh] = KA.map((v, i) => v + (KB[i] - v) * k);
@@ -1159,7 +1175,8 @@ scene('closure', ({ root, s, c0 }) => {
   op(nmY, 0, 0);
   show(nmY, T('u60') + 0.1, 1, 0.3);
   mover(nmY, 140, LANE_Y, [[T('u60') + 0.4, 0.9, 1100, LANE_Y]]);
-  const tErr = T('u60') + 1.35;
+  // r11：红叉原来在「改写成」就出现（早于「就会报错」约 2 秒），改到「之前」前 0.3 秒，标签与音效随之
+  const tErr = T('u60', '之前') - 0.3;
   const errMark = svg('svg', { width: 48, height: 48, viewBox: '0 0 48 48', style: 'position:absolute;display:block' }, world);
   px(errMark, 1298, LANE_Y + 6);
   svg('path', { d: 'M6,6 L42,42 M42,6 L6,42', stroke: RED, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, errMark);
@@ -1171,7 +1188,10 @@ scene('closure', ({ root, s, c0 }) => {
   sfx('error', tErr, { g: 0.5 });
   // u61：一个 global 声明也没有 —— 这一站撤掉，print 照旧一路走到尽头，改写成 _ENV.print
   const t61 = T('u61') + 0.2;
-  [stG, nmY, errMark, errLab].forEach((e) => op(e, t61, 0, 0.35));
+  [stG, nmY].forEach((e) => op(e, t61, 0, 0.35));
+  // r11：报错标签移到「之前」后只剩约 1 秒就读不完（F04 需 2.3 秒）；红叉与标签留到 u61 开头再退
+  const tErrOut = T('u61') + 0.8;
+  [errMark, errLab].forEach((e) => op(e, tErrOut, 0, 0.35));
   const nmP = cell(world, { x: 140, y: LANE_Y, w: 330, h: 60, text: 'print', cls: 'nav' });
   op(nmP, 0, 0);
   show(nmP, T('u61') + 0.6, 1, 0.3);

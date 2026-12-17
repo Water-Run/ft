@@ -179,7 +179,8 @@ scene('recap', ({ root, s, c0 }) => {
   ]);
   evaluation('w52','w55', [
     [0.2,'state.value','sheet',286], [1.05,'=',null,76], [1.64,'45','cobalt',160],
-    [2.68,'+',null,72], [3.6,'1','sheet',128], [4.72,'→',null,90], [5.66,'46','navy',156],
+    // r11：后三项跟着 w53 的「1」「变成」「46」出口：板块 0.72 秒落定、符号 0.4 秒淡入，各提前这么多起算
+    [2.68,'+',null,72], [3.89,'1','sheet',128], [6.03,'→',null,90], [6.38,'46','navy',156],
   ]);
   evaluation('w56','w60', [
     [1.73,'pcall','cobalt',190], [4.05,'←',null,76], [4.44,'counter-error','lav',325],
@@ -626,7 +627,7 @@ scene('recap', ({ root, s, c0 }) => {
   });
   keyed(coSlots[0].querySelector('span'))
     .at(T('w48') + 0.4, { html: '45' })
-    .at(T('w53') + 0.4, { html: '46' })
+    .at(T('w53', '46'), { html: '46' })   // r11：槽位原先在「调用 next value 1」时就显示 46，早了 3.2 秒
     .at(T('w54') + 0.4, { html: '—' });
   const globCard = card(world, 1200, 468, 284, 62, '全局表');
   const gcCard = card(world, 1510, 468, 290, 62, '回收器', { border: INK, color: INK });
@@ -670,7 +671,7 @@ scene('recap', ({ root, s, c0 }) => {
   to(suspLab, T('w52'), { autoAlpha: 0, duration: 0.3 });
   P[6].push(link(1470, 261, 1590, 300, 'red', T('w52') + 0.3, { d: 0.5 }));
   pulse(resumeBox.e, T('w52') + 1.6, 1.1, 0.6);
-  pulse(coSlots[0], T('w53') + 1.6, 1.12, 0.6);
+  pulse(coSlots[0], T('w53', '46'), 1.12, 0.6);
   pulse(coThread, T('w53') + 2.8, 1.06, 0.6);
   const deadLab = mono(world, 1606, 204, 'dead', { size: 28, color: INK });
   P[6].push(deadLab);
@@ -685,11 +686,11 @@ scene('recap', ({ root, s, c0 }) => {
   const C5 = { e: gcCard, p: [{ el: gcCard.firstChild, base: INK }] };
   const C6 = { e: coSlots[0], p: [{ el: coSlots[0].querySelector('span'), base: NAVY }] };
   // 主线程那张卡、协程那张卡、resume、协程栈顶值槽：谁正在被讲，谁就实心
-  seq([C2, C3, C4, C5, C1, C3, C1, C3, C6, C1, C3, C1, C3, C1, C3, C1, C3, C1, C6, C3, C1, C2, C3, C2, C3, C1],
+  seq([C2, C3, C4, C5, C1, C3, C1, C3, C6, C1, C3, C1, C3, C1, C3, C1, C3, C1, C3, C6, C1, C2, C3, C2, C3, C1],
     [T('w45') + 0.6, T('w45') + 2.6, T('w46') + 0.9, T('w46') + 1.6, T('w47') + 0.9, T('w48') + 0.1,
      T('w48') + 1.2, T('w48') + 1.8, T('w48') + 3.0, T('w49') + 0.3, T('w49') + 1.4, T('w49') + 2.6,
      T('w50') + 0.4, T('w50') + 1.6, T('w50') + 3.2, T('w51') + 1.0, T('w51') + 2.4, T('w52') + 0.8,
-     T('w53') + 0.5, T('w53') + 1.6, T('w54') + 0.5, T('w54') + 1.6, T('w55') + 0.3, T('w55') + 1.4,
+     T('w53') + 0.4, T('w53', '46'), T('w54') + 0.5, T('w54') + 1.6, T('w55') + 0.3, T('w55') + 1.4,
      T('w55') + 2.4, T('w55') + 3.4],
     T('w56') - 0.5);
   fadePhase(6, T('w56') - 0.4);

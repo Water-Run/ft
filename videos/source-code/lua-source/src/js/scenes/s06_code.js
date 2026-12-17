@@ -337,14 +337,15 @@ scene('code', ({ root, s, c0 }) => {
   const subC = chip(234, 358, 196, 48, 'C · 8 位', tABx + 0.35);
   const subB = chip(634, 358, 196, 48, 'B · 8 位', tABx + 0.35);
   const subK = chip(866, 358, 196, 48, 'k · 1 位', tABx + 0.35);
-  const BXL = 564 - 98;
-  [[subC, 234], [subB, 634], [subK, 866]].forEach(([e, x0]) => {
-    to(e, tJoin, { x: BXL - x0, duration: 0.45, ease: 'power2.in' });
-    fadeOnly(e, tJoin + 0.25, 0.2);
+  // r11：三块原先同时滑向同一个 x，末段互相压叠成乱码。改成收拢成紧挨着的一排（间距 8px，全程不重叠），
+  // 到位后先退场，合起来的值牌再出现，两拨文字不在同一时刻叠在一起。
+  [[subC, 234, 262], [subB, 634, 466], [subK, 866, 670]].forEach(([e, x0, x1]) => {
+    to(e, tJoin, { x: x1 - x0, duration: 0.4, ease: 'power2.inOut' });
+    fadeOnly(e, tJoin + 0.3, 0.12);
   });
-  const subBx = chip(564 - 170, 358, 340, 48, '8 + 8 + 1 = 17 位', tJoin + 0.38);
+  const subBx = chip(564 - 170, 358, 340, 48, '8 + 8 + 1 = 17 位', tJoin + 0.42);
   fadeOut(subBx, tISJ - 0.1, { d: 0.3 });
-  sfx('pop', tJoin + 0.38, { g: 0.4 });
+  sfx('pop', tJoin + 0.42, { g: 0.4 });
 
   // ═══ 指令列表（右边一列）════════════════════════════════
   const LX = 1150, LY = 466, RH = 36;
@@ -386,7 +387,9 @@ scene('code', ({ root, s, c0 }) => {
   const SRC = [
     { t: tC1, lines: ['typedef l_uint32 Instruction;'] },
     // 操作码的宽度与位置；讲到「格式」时补上 OpMode 一行
-    { t: tOp, rowT: [tOp + 0.12, tOp + 0.18, tABC], bands: { 0: [[tOp + 1.5, tABC - 0.45]], 2: [[tIABC, tA - 0.45]] },
+    // r11：enum OpMode 行原来到 c6 开头（1061.27）才进场，稳定 2.7 秒（需 3.1）；
+    // 提前到上一句 c5 说完那一刻（1060.67，正好说完「按不同的格式切成几个操作数」）
+    { t: tOp, rowT: [tOp + 0.12, tOp + 0.18, Tend('c5')], bands: { 0: [[tOp + 1.5, tABC - 0.45]], 2: [[tIABC, tA - 0.45]] },
       lines: ['#define SIZE_OP  7', '#define POS_OP   0', 'enum OpMode {iABC, ivABC, iABx, iAsBx, iAx, isJ};'] },
     // A、k 与 B、C 两栏并排：左栏讲 A 和 k（讲到 k 时把取 k 的那行也摆出来），讲到 B、C 时右栏出现
     { t: tA, w: 780, drop: tOpen - 0.45, rowT: [tA + 0.12, tA + 0.18, tA + 0.24, tK + 0.4],
@@ -412,9 +415,12 @@ scene('code', ({ root, s, c0 }) => {
         '  check_exp(checkopm(i, iABC), getarg(i, POS_C, SIZE_C))',
       ] },
     // iABx：Bx 的宽度与位置；讲到「常量」时补上 LOADK
-    { t: tABx, rowT: [tABx + 0.12, tABx + 0.18, T('c15')], bands: { 0: [[tMerge, tBx17]], 1: [[tBx17, tKx - 0.45]], 2: [[tKx + 0.3, tISJ - 0.45]] },
+    // r11：OP_LOADK 行原来 1096.18 才进场、1098.7 就退，稳定 2.4 秒（需 3.1）：
+    // 进场提前到上一句 c14 说完那一刻（1095.88），换段推迟 0.55 秒到旁白念「把」时（1099.60），旧段退完再接新段
+    { t: tABx, rowT: [tABx + 0.12, tABx + 0.18, Tend('c14')], bands: { 0: [[tMerge, tBx17]], 1: [[tBx17, tKx - 0.45]], 2: [[tKx + 0.3, tISJ - 0.45]] },
       lines: ['#define SIZE_Bx  (SIZE_C + SIZE_B + 1)', '#define POS_Bx   POS_k', 'OP_LOADK,  /* A Bx   R[A] := K[Bx] */'] },
-    { t: tISJ, bands: { 0: [[tS25 + 1.4, tS25 + 2.5]], 2: [[tS25 + 2.5, t85a - 0.45]] },
+    // r11：为让上一段 OP_LOADK 多留，sJ 段推迟 0.55 秒进场（1099.60，仍早于「25 位」）
+    { t: tISJ + 0.55, bands: { 0: [[tS25 + 1.4, tS25 + 2.5]], 2: [[tS25 + 2.5, t85a - 0.45]] },
       lines: ['#define SIZE_sJ  (SIZE_Bx + SIZE_A)', '#define POS_sJ   POS_A', 'OP_JMP,  /* sJ     pc += sJ */'] },
     { t: t85a, drop: tRegA - 0.45, bands: { 0: [[t85 + 0.9, tRegA - 0.45]] },
       lines: ['#define NUM_OPCODES  ((int)(OP_EXTRAARG) + 1)'] },
@@ -584,7 +590,10 @@ scene('code', ({ root, s, c0 }) => {
   to(cellR, tStore, { x: 270, duration: 0.7, ease: 'power2.inOut' });
   keyed(cellR.querySelector('.v')).at(tStore + 0.5, { html: 'a = 5' });
   // 注解三行 118px：框高 230 才装得下（原来 200，底边框横穿第三行）
-  const gStack = titled(700, 466, 430, 230, '栈式虚拟机', tStack - 0.35, '栈式虚拟机', '栈顶取值', 390);
+  const gStack = titled(700, 466, 430, 230, '栈式虚拟机', T('c28', '栈顶') - 0.35, '栈式虚拟机', '栈顶取值', 390);   // r11：原先念到「栈式虚拟机」才进，句首 2.1 秒没有新的一步；改为念到「栈顶」就进
+  // r11：注解框进框之后 3.1 秒画面不动（像素静止闸门报 STILL）。念到「栈式虚拟机」时把整块框体垫成深蓝（430×230，同帧切换）；
+  //      框里的注解卡是浅底深字，原样压在深蓝框体上，仍可读
+  barWin(gStack.f, [[T('c28', '栈式') - 0.05, Tend('c28') + 0.2]]);
 
   // ═══ 第 29 句起：5.0 的一条 ADD ═════════════════════════
   dropListing(l40, t50);
@@ -593,7 +602,7 @@ scene('code', ({ root, s, c0 }) => {
   fadeOut(gStack.f, t50, { d: 0.3 });
   fadeOut(gStack.g, t50, { d: 0.3 });
   const l50 = listing(V50, t50 + 0.25, '5.0.3 · add.lua');
-  barWin(l50.rows[3], [[tAdd2, tFew + 1.6]]);
+  barWin(l50.rows[3], [[tAdd2, Tend('c30')]]);   // r11：原先 tFew+1.6 就熄，「每条指令带的东西多了」后半句没有对应的亮条
   to(l50.rows[3], tAdd2, { color: NAVY, duration: 0.3 });
   const reg2 = [0, 1, 2].map((i) => {
     const c = cell(world, { x: RX + i * 190, y: RY, w: RCW, h: RCH, text: 'R' + i + ' = ' + [1, 2, 3][i], cls: 'solid' });

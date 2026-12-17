@@ -22,7 +22,8 @@ scene('call', ({ root, s, c0 }) => {
     '.call8 .kc b{font-family:"Mono","Sans SC";font-weight:500;color:var(--navy)}' +
     '.call8 .kc span{position:relative}' +
     '.call8 .hlon b{color:#fff !important}' +
-    '.call8 .hlon .cap{color:#fff !important}' +
+    // 框反白时标题不跟着变白：.frame .cap 自带白底、又压在高亮带之上，变白就成了白底白字（r11 复检帧里「调用帧」看不见）。
+    // 标题保持白底深蓝字，与框里反白后变白底的牌子同一套读法。
     '.call8 .bx{position:absolute;border:2px solid var(--rule);background:#fff;box-sizing:border-box;' +
     'font:500 34px/1 "Mono","Sans SC";color:var(--navy);text-align:center;display:flex;align-items:center;justify-content:center}' +
     '.call8 .bk{position:absolute;border:2px solid var(--navy);background:#fff;box-sizing:border-box;' +
@@ -185,7 +186,8 @@ scene('call', ({ root, s, c0 }) => {
     // 右栏用量尺在 k32 开头把十万层重放一遍（1.4 秒从 0 长到十万），再一路长到 499990
     { t0: tD0, lua: [[tD0, 1], [tD0 + 1.4, 100000], [Tend('k32') + 0.02, 100000], [tD499k, 499990]], cc: [[tD0, 1]], grow: 1 },
     { t0: tE0, lua: [[tE0, 1], [tE197, 197]], cc: [[tE0, 1], [tE197, 197]], grow: 1 },
-    { t0: tF0, lua: [[tF0, 1], [T('k48', '一千万层'), 10000000]], cc: [[tF0, 1]], grow: 0 },
+    // r11：计数到一千万的时刻与 loop(0) 交接对齐（按「一千万层」读完算，原来落在词首，比延后的 loop(0) 早 0.7 秒）
+    { t0: tF0, lua: [[tF0, 1], [T('k48', '层'), 10000000]], cc: [[tF0, 1]], grow: 0 },
   ];
   // lv：递归到第几层；slots：Lua 自己的栈占了几格；cc：C 的栈占了几层
   const stateAt = (t) => {
@@ -502,17 +504,20 @@ scene('call', ({ root, s, c0 }) => {
     [724, '  return NULL;'],
     [725, 'case LUA_VLCF:  /* light C function */'],
   ], tC2);
-  bandRows(C2, [[0, tC2[0], tC2[1]], [1, tC2[1], tC2[2]], [2, tC2[2], tC2[3]], [3, tC2[3], tC2[4]], [4, tC2[4], T('k19') - 0.05]]);
+  // r11：末行（LUA_VLCF）的带子随 k17 结束，k18「结果留在栈上」不再停在 k17 的代码行
+  bandRows(C2, [[0, tC2[0], tC2[1]], [1, tC2[1], tC2[2]], [2, tC2[2], tC2[3]], [3, tC2[3], tC2[4]], [4, tC2[4], T('k18') - 0.05]]);
 
   // k19–k22：调用帧记什么（lstate.h）
-  const tC3 = [T('k19') + 0.05, T('k20') - 1.60, T('k20') + 0.10, T('k21') - 1.20];
+  // r11：行 188/189/190 的带子比旁白慢一行（top 亮在「从哪一格开始」、previous,next 亮在「到哪一格为止」）；
+  //      func 亮到「到」之前，top 接「到哪一格为止」，previous,next 在这一句不亮
+  const tC3 = [T('k19') + 0.05, T('k20') - 1.60, T('k20', '到') - 0.05, T('k21') - 0.10];
   const C3 = codeAt(T('k19'), T('k21') + 0.10, [
     [187, 'struct CallInfo {'],
     [188, '  StkIdRel func;  /* function index in the stack */'],
     [189, '  StkIdRel top;  /* top for this function */'],
     [190, '  struct CallInfo *previous, *next;  /* dynamic call link */'],
   ], tC3);
-  bandRows(C3, [[0, tC3[0], tC3[1]], [1, tC3[1], tC3[2]], [2, tC3[2], tC3[3]], [3, tC3[3], T('k21') + 0.10]]);
+  bandRows(C3, [[0, tC3[0], tC3[1]], [1, tC3[1], tC3[2]], [2, tC3[2], tC3[3]]]);
   // 眼下执行到哪条指令：savedpc 在 union 里的 l 这一支
   const tC4 = [T('k21') + 0.60, T('k21') + 1.45, T('k21') + 2.25, T('k21') + 3.05];
   const C4 = codeAt(T('k21') + 0.60, T('k23') - 0.10, [
@@ -558,7 +563,8 @@ scene('call', ({ root, s, c0 }) => {
     [1824, '  L->top.p = base;'],
     [1830, '  if (ci->callstatus & CIST_FRESH)'],
     [1831, '    return;  /* end this frame */'],
-    [1832, '    ci = ci->previous;'],
+    // r11：lvm.c 1832 是 else {，ci = ci->previous; 在 1833 行
+    [1833, '    ci = ci->previous;'],
   ], null, 'c', 40);
   bandRows(returning, [[1, T('k30') + 0.35, T('k31')], [5, T('k31'), T('k32') - 0.45]]);
 
@@ -606,7 +612,7 @@ scene('call', ({ root, s, c0 }) => {
                 [5, tCD[5], T('k43') + 1.70], [3, T('k43') + 1.70, T('k43') + 3.00], [2, T('k43') + 3.00, T('k44') - 0.05]]);
 
   // k44–k47：尾调用复用这一帧（ldo.c）
-  const tCE = [T('k44'), T('k44') + 1.40, T('k44') + 2.91, T('k45') + 0.60, T('k46') - 0.60, T('k46') + 1.20];
+  // r11：原来按 tCE 每 ~1.4 秒逐行淡入并扫高亮，与旁白无对应；整块六行直接给出，只按句子高亮
   const CE = codeAt(T('k44'), T('k47'), [
     [690, '      for (; narg1 <= nfixparams; narg1++)'],
     [691, '        setnilvalue2s(func + narg1);  /* complete missing arguments */'],
@@ -614,9 +620,10 @@ scene('call', ({ root, s, c0 }) => {
     [693, '      lua_assert(ci->top.p <= L->stack_last.p);'],
     [694, '      ci->u.l.savedpc = p->code;  /* starting point */'],
     [695, '      ci->callstatus |= CIST_TAIL;'],
-  ], tCE, 'c', 40);
-  bandRows(CE, [[0, tCE[0], tCE[1]], [1, tCE[1], tCE[2]], [2, tCE[2], tCE[3]], [3, tCE[3], tCE[4]], [4, tCE[4], tCE[5]],
-                [5, tCE[5], T('k47') - 0.05]]);
+  ], null, 'c', 40);
+  // r11：底部 ldo.c 的带子原来每 ~1.4 秒机械扫一行（690→695），与旁白对不上；
+  //      k44/k45 停在 694（新函数在同一帧里从 p->code 开始），k46「叫尾调用」才亮 695（CIST_TAIL）
+  bandRows(CE, [[4, T('k44'), T('k46') - 0.05], [5, T('k46'), T('k47') - 0.05]]);
 
   // k47 起：两条指令（lopcodes.h）
   const CF = codeAt(T('k47'), null, [
@@ -831,7 +838,13 @@ scene('call', ({ root, s, c0 }) => {
   seg(T('k44') - 0.1, T('k49') - 0.3, [tcBox, tcChip]);
   seg(T('k46', '尾调用') + 0.2, T('k49') - 0.3, [gl3]);
   seg(T('k47', 'tail call'), T('k49') - 0.3, [tcArc, tcLab]);
-  hl(tcChip, T('k44') + 0.10, T('k45') + 1.20, { d: 0.3, out: 0.45 });
+  /* r11：k44–k45 原来 4.6 秒只有牌子一条深蓝带（像素静止闸门报 STILL）。改成牌与帧交替：
+     「return loop(n - 1)」念到「减」时整块调用帧反白；「当前函数已经无事可做」回到牌子（当前函数就是牌子上的这次调用）。
+     两处都是同一帧交接，不叠双层深蓝；牌子第二段与 k46 的第三段隔 0.65 秒 */
+  const tArg = T('k44', '减') - 0.05, tDone = T('k45', '当前') - 0.05;
+  hl(tcChip, T('k44') + 0.10, tArg, { d: 0.3, out: 0.45 });
+  hl(tcBox, tArg, tDone, { d: 0.3, out: 0.45 });
+  hl(tcChip, tDone, T('k46') - 0.45, { d: 0.3, out: 0.45 });
   hl(tcChip, T('k46') + 0.20, T('k47') + 1.00, { d: 0.3, out: 0.45 });
   occ(tcChip, T('k47') + 1.00, Infinity);          // 与上一条带同一帧交接：带退、实心底接上，牌子一直是深蓝
   // k47「让被调用的函数直接用当前这一帧」、k48 开头、k48「一千万层」：帧里的这次调用被下一次顶替 ——
@@ -839,8 +852,8 @@ scene('call', ({ root, s, c0 }) => {
   // 左边栈上的 n 那一格同时亮起：新的 n 写进的还是这一格。最后一次换成 loop(0)，正好是计数到一千万的时刻。
   // r9 这里 5 秒没有成块的变化（只有左上角的计数在跳）。
   // 第一次顶替在「被调用的函数」时发生，loop(n - 1) 在帧里留 2.4 秒；中间的 loop(n - 2) 只是「又顶替了一次」，
-  // 停约 1 秒就换成计数到一千万时的 loop(0)（读的是「一次又一次」，不必逐字读）
-  const TC_SW = [T('k47', '被调用') - 0.1, T('k48') - 0.25, T('k48', '一千万层') - 0.15];
+  // r11：原来只停约 1 秒（F04 读不完），末次顶替从「一千万层」前挪到「也」前，loop(n - 2) 多停 0.75 秒，仍在「也一样」里换成 loop(0)
+  const TC_SW = [T('k47', '被调用') - 0.1, T('k48') - 0.25, T('k48', '也') - 0.15];
   textAt(tcSp, [[0, 'loop(n)'], [TC_SW[1] + 0.1, 'loop(n - 2)']]);
   textAt(tcSp2, [[0, 'loop(n - 1)'], [TC_SW[2] + 0.1, 'loop(0)']]);
   TC_SW.forEach((s, i) => {

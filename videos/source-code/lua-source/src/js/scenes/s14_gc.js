@@ -155,10 +155,19 @@ scene('gc', ({ root, s, c0 }) => {
   };
   // 边：连同箭头尖一起随描线淡入，否则箭头会先于线露出来
   const edge = (d, t, o = {}) => { const p = path(ov, d, o.color || 'navy', { w: o.w || 3, arrow: o.arrow !== false }); draw(p, t, o.d || 0.7); op([p], t, Infinity, 1, o.d || 0.7); return p; };
-  const src = (x, y, w, lines, kind) => {
+  const src = (x, y, w, lines, kind, lh) => {
     // 30px 宽幅 1220px 源码板：最长的 63 字符 C 源码行到 x≈1740，仍在板内；淡紫选区 + 10px 深蓝左轨来自 style.css
     const cb = code(world, { x, y, w, lines, kind, size: 30, ln: false });
     cb.el.style.tabSize = '4';
+    // r11：非连续摘录之间的「…」省略行压成小行，并允许整块指定行高，避免源码板越过底部安全区。
+    //      省略行 26px、字号 22px：16px 低于 22px 下限，行高 12px 时字还会垂进下一行的高亮条（overlap COVER/EDGE）
+    if (lh) cb.el.style.lineHeight = lh;
+    cb.rows.forEach((r, i) => {
+      if (((lines[i][1] || '').trim()) === '…') {
+        r.style.height = '26px'; r.style.lineHeight = '26px'; r.style.color = '#5A5A5A';
+        r.style.fontSize = '22px';
+      }
+    });
     return cb;
   };
   // 指认：正在讲的那一处，深蓝条亮起再退回。
@@ -318,9 +327,9 @@ scene('gc', ({ root, s, c0 }) => {
     const v = hh.toFixed(1) + 'px';
     if (srcBox.style.height !== v) srcBox.style.height = v;
   });
-  const setSrc = (t, file, lines, kind, label, reveal) => {
+  const setSrc = (t, file, lines, kind, label, reveal, lh) => {
     if (prevBlock) dimTo(prevBlock, t, Infinity, 0, 0.35);
-    const cb = src(580, 716, 1220, lines, kind || 'c');
+    const cb = src(580, 716, 1220, lines, kind || 'c', lh);
     op(cb.el, t + 0.3, Infinity, 1, 0.35);
     prevBlock = cb.el;
     srcRows = cb.rows;
@@ -345,15 +354,18 @@ scene('gc', ({ root, s, c0 }) => {
   foc(rowsA[2], t1 + 1.6, 0.8);
   foc(rowsA[3], t1 + 2.4, t2 + 0.6 - t1 - 2.4);
   // g2–g4：测内存、做一次完整回收、结果
+  // r11：补上被跳过的 make_cycle()（c15_gc.lua 第 13–17 行连续），行高 36px 让 5 行仍留在安全区内
   const rowsB = setSrc(t2 + 0.6, 'c15_gc.lua', [
-    [null, 'local base = kb()'],
-    [null, 'print("cycle made", kb() - base, watch.cycle ~= nil)'],
-    [null, 'collectgarbage("collect")'],
-    [null, 'print("after collect", kb() - base, watch.cycle == nil)'],
-  ], 'lua');
-  foc(rowsB[1], t2 + 0.95, 1.5);
-  foc(rowsB[2], t3, 1.7);
-  foc(rowsB[3], t4, 2.2);
+    [13, 'local base = kb()'],
+    [14, 'make_cycle()'],
+    [15, 'print("cycle made", kb() - base, watch.cycle ~= nil)'],
+    [16, 'collectgarbage("collect")'],
+    [17, 'print("after collect", kb() - base, watch.cycle == nil)'],
+  ], 'lua', null, null, '36px');
+  foc(rowsB[1], t2 + 0.95, 0.7);
+  foc(rowsB[2], t2 + 1.9, 1.5);
+  foc(rowsB[3], t3, 1.7);
+  foc(rowsB[4], t4, 2.2);
   foc(tblA, t2 + 1.5, 1.8);
   foc(tblB, t4 + 1.0, 1.6);
   // g5–g9：分配到一定程度就顺手叫一次回收器
@@ -623,10 +635,13 @@ scene('gc', ({ root, s, c0 }) => {
 
   // ── ⑧ 增量模式（g34–g39）──
   const t35 = G(35), t36 = G(36), t37 = G(37), t38 = G(38), t39 = G(39), t40 = G(40);
+  // r11：非连续行之间加「…」省略行；g34「可能要经过大量对象」高亮 1635 propagatemark
   const rowsJ = setSrc(t34 + 0.3, 'lgc.c', [
     [1617, 'static l_mem singlestep (lua_State *L, int fast) {'],
-    [1622, 'switch (g->gcstate) {'],
-    [1635, 'stepresult = propagatemark(g);  /* traverse one gray object */'],
+    [null, '  …'],
+    [1622, '  switch (g->gcstate) {'],
+    [null, '  …'],
+    [1635, '        stepresult = propagatemark(g);'],
   ], 'c');
   const rowsK = setSrc(t36 + 0.3, 'lstate.c', [
     [363, 'setnilvalue(&g->l_registry);'],
@@ -670,10 +685,10 @@ scene('gc', ({ root, s, c0 }) => {
     [234, '  { if (G(L)->GCdebt <= 0) { pre; luaC_step(L); pos;}; \\'],
     [235, '    condchangemem(L,pre,pos,0); }'],
   ], 'c');
-  foc(rowsJ[0], t34 + 0.5, 1.5);
-  foc(rowsJ[1], t34 + 2.1, 1.3);
-  foc(rowsJ[2], t35 + 0.2, 2.2);
-  foc(rowsJ[0], t35 + 1.1, 1.0);
+  // r11：g34 对准 propagatemark（1635），g35 再回到 switch 与 singlestep
+  foc(rowsJ[4], t34 + 0.2, 2.9);
+  foc(rowsJ[2], t35 + 0.2, 1.2);
+  foc(rowsJ[0], t35 + 1.4, 1.3);
   foc(rowsK[2], t36 + 0.5, 1.5);
   foc(rowsK[2], t37, 1.3);
   foc(rowsL[1], t38 + 0.5, 1.4);
@@ -727,18 +742,25 @@ scene('gc', ({ root, s, c0 }) => {
   op(barG, t45 + 0.15, G(49) - 0.4, 1, 0.35);
   const rowsM = setSrc(t45 + 0.3, 'lgc.c', [
     [268, 'void luaC_barrierback_ (lua_State *L, GCObject *o) {'],
-    [273, 'if (getage(o) == G_TOUCHED2)  /* already in gray list? */'],
-    [275, "else  /* link it in 'grayagain' and paint it gray */"],
+    [273, '  if (getage(o) == G_TOUCHED2)  /* already in gray list? */'],
+    [275, "  else  /* link it in 'grayagain' and paint it gray */"],
   ], 'c');
   foc(rowsM[0], t45 + 0.5, 2.1);
   foc(rowsM[1], t46, 1.6);
   foc(rowsM[2], t46 + 1.7, 1.4);
-  foc(rowsM[0], t47 + 0.3, 3.0);
-  foc(rowsM[1], t47 + 1.5, 1.4);
-  foc(rowsM[2], t48 + 0.3, 1.2);
-  foc(rowsM[1], t48 + 1.3, 1.3);
-  foc(rowsM[0], t48 + 2.7, 1.2);
-  foc(rowsM[1], t48 + 3.9, 0.8);
+  foc(rowsM[0], t47 + 0.3, 1.1);
+  // r11：g47「把这张表重新涂灰」交给 275 行（else link it in 'grayagain' and paint it gray）
+  foc(rowsM[2], T('g47', '涂灰') - 0.25, 2.0);
+  // r11：g48 讲闭包、上值的向前屏障，换成 lgc.c 的 luaC_barrier_（246–251）；rowsM 的高亮收在 g47 结束
+  const rowsM2 = setSrc(t48, 'lgc.c', [
+    [246, 'void luaC_barrier_ (lua_State *L, GCObject *o, GCObject *v) {'],
+    [249, '  if (keepinvariant(g)) {  /* must keep invariant? */'],
+    [250, '    reallymarkobject(g, v);  /* restore invariant */'],
+    [251, '    if (isold(o)) {'],
+  ], 'c');
+  foc(rowsM2[0], t48 + 0.5, 1.2);
+  foc(rowsM2[1], t48 + 1.8, 1.7);
+  foc(rowsM2[2], T('g48', '涂灰') - 0.25, 1.9);
   markBox(AX, AY, AW, AH, t47, t48 - t47);
   sfx('blip', t47, { g: 0.35 });
   dimTo([objA, abLbl], t48, Infinity, 0, 0.4);
@@ -772,26 +794,29 @@ scene('gc', ({ root, s, c0 }) => {
     return c;
   });
   op(atCards, t49 + 0.3, t53, 1, 0.4);
+  // r11：非连续行之间加「…」省略行，行高 36px 让 6 行（含两条 26px 的省略行）仍留在底部安全区
   const rowsN = setSrc(t49 + 0.3, 'lgc.c', [
-    [1559, 'g->gray = grayagain;'],
-    [1560, "propagateall(g);  /* traverse 'grayagain' list */"],
-    [1564, 'clearbyvalues(g, g->weak, NULL);'],
-    [1567, 'separatetobefnz(g, 0);  /* separate objects to be finalized */'],
-  ], 'c');
+    [1559, '  g->gray = grayagain;'],
+    [1560, "  propagateall(g);  /* traverse 'grayagain' list */"],
+    [null, '  …'],
+    [1564, '  clearbyvalues(g, g->weak, NULL);'],
+    [null, '  …'],
+    [1567, '  separatetobefnz(g, 0);  /* separate objects to be finalized */'],
+  ], 'c', null, null, '36px');
   const t51gc = T('g51', '执行') - 0.15;
   foc(rowsN[0], t49 + 0.5, 1.4);
   /* g50：写屏障重新涂灰过的对象，在这里再查一遍 → atCards[0] + rowsN[0..1] */
   foc(rowsN[0], t50 + 0.1, 1.5);
   foc(rowsN[1], t50 + 1.65, t51 - t50 - 1.75);
   foc(atCards[0], t50, t51 - t50 - 0.15);
-  /* g51 前半：弱表在这里清理 → atCards[1] + rowsN[2]；g51 后半：挑出 __gc → atCards[2] + rowsN[3] */
-  foc(rowsN[2], t51 + 0.1, t51gc - t51 - 0.15);
+  /* g51 前半：弱表在这里清理 → atCards[1] + rowsN[3]；g51 后半：挑出 __gc → atCards[2] + rowsN[5] */
+  foc(rowsN[3], t51 + 0.1, t51gc - t51 - 0.15);
   foc(atCards[1], t51, t51gc - t51 - 0.1);
-  foc(rowsN[3], t51gc, t52 - t51gc - 0.1);
+  foc(rowsN[5], t51gc, t52 - t51gc - 0.1);
   foc(atCards[2], t51gc, t52 - t51gc - 0.1);
   /* g52：这些都得一口气做完 → 全部 3 项清单一起亮起收官 */
   lit(atCards, t52, t53 - 0.15);
-  foc(rowsN[3], t52 + 0.1, t53 - t52 - 0.25);
+  foc(rowsN[5], t52 + 0.1, t53 - t52 - 0.25);
   sfx('blip', t49 + 0.3, { g: 0.3 });
 
   // ── ⑪ 两种白色（g53–g57）──
@@ -867,15 +892,18 @@ scene('gc', ({ root, s, c0 }) => {
   const loop = svg('ellipse', { cx: 1010, cy: 396, rx: 162, ry: 218, fill: 'none', stroke: ORBIT, 'stroke-width': 3, 'stroke-dasharray': '9 8' }, ov);
   draw(loop, t58 + 0.2, 0.9); op([loop], t58 + 0.2, t60, 1, 0.1);
   const roundLbl = name(gw, 1240, 205, '', { size: 30, color: DIM });
-  op(roundLbl, t58 + 0.2, t60, 1, 0.3);
-  keyed(roundLbl).at(t58 + 0.2, { html: '第 1 轮' }).at(t58 + 1.6, { html: '第 2 轮' }).at(t59 + 0.3, { html: '第 3 轮' }).at(t59 + 1.7, { html: '第 4 轮' }).at(t59 + 3.1, { html: '第 5 轮' });
+  // r11：五轮里第 2 轮只停 1.8 秒（比可读下限少 0.3 秒），其余四轮各 2.2 秒也不宽裕。改成四轮：每轮 ≥ 2.2 秒，
+  //      牌与方格延到 t60+0.3 退场（只占右上角，不与 g60 的元素重叠）。旁白「一轮又一轮」不数轮数，四轮同样成立
+  op(roundLbl, t58 + 0.2, t60 + 0.3, 1, 0.3);
+  keyed(roundLbl).at(t58 + 0.2, { html: '第 1 轮' }).at(t58 + 2.55, { html: '第 2 轮' }).at(t59 + 0.4, { html: '第 3 轮' }).at(t59 + 2.6, { html: '第 4 轮' });
   // 每一轮都把活着的对象重新标记一遍：五个方格先清空，再一个一个涂黑；一轮一轮重来
-  // 第 4、5 轮各往后挪一点：原来第 4 轮只有 1 秒，装不下「涂黑留 0.45 秒 + 清空后隔 0.45 秒再涂」
-  const ROUND = [t58 + 0.2, t58 + 1.6, t59 + 0.3, t59 + 1.7, t59 + 3.1];
-  const ROUND_END = [ROUND[1], ROUND[2], ROUND[3], ROUND[4], t60];
+  // r11：与 roundLbl 同步（四轮各 ≥ 2.2s，整块延到 t60+0.3 退场，每轮仍有足够时间涂黑）
+  const ROUND = [t58 + 0.2, t58 + 2.55, t59 + 0.4, t59 + 2.6];
+  const ROUND_END = [ROUND[1], ROUND[2], ROUND[3], t60 + 0.3];
   const roundSq = [0, 1, 2, 3, 4].map((i) => card(gw, 1240 + i * 86, 250, 72, 72, { border: NAVY }));
   const roundNote = name(gw, 1240, 334, '活着的对象', { size: 28, color: DIM });
-  op([...roundSq, roundNote], t58 + 0.2, t60, 1, 0.4);
+  op([...roundSq, roundNote], t58 + 0.2, t60 + 0.3, 1, 0.4);   // r11：与轮次牌一起多留，保持「第 4 轮」下方的方格同步
+
   roundSq.forEach((sq, i) => {
     const fr = [{ t: 0, ...WHITE }];
     ROUND.forEach((rs, r) => {
@@ -890,7 +918,18 @@ scene('gc', ({ root, s, c0 }) => {
     paint(sq, fr);
   });
   const genG = gloss(world, { x: 120, y: GLY, w: 420, term: '分代', text: '按对象的年龄分开回收：平时只查新近出生的对象' });
-  op(genG, t62 + 0.15, t65 + 0.3, 1, 0.35);
+  op(genG, t62 - 0.2, t65 + 0.3, 1, 0.35);   // r11：提前 0.35 秒淡入，念到「分代」时注解已经显实
+  /* r11：g62–g64 讲的是「分代」，注解卡却一直不动（像素静止闸门报 STILL 3.9s / 3.6s / 3.4s）。
+     念到「分代」「5.3 又拿掉了」「分代模式」这三处时把整块注解卡垫成实心深蓝 + 白字（同帧切换）。
+     g63 那一下在念到「5.3 又拿掉了」时亮：版本牌只描边指认，不涂黑（见下方 markBox） */
+  const tGenOn = T('g62', '分代') - 0.05, genB = genG.querySelector('b');
+  const GEN_ON = [[tGenOn, Tend('g62') + 0.1], [T('g63', '5点3') - 0.05, T('g63', '又拿掉') - 0.05], [T('g64', '分代') - 0.05, Tend('g64') + 0.2]];
+  F((t) => {
+    const on = opOf(genG, t) >= BARGATE && GEN_ON.some(([a, b]) => t >= a && t < b);
+    genG.style.backgroundColor = on ? NAVY : '';
+    genG.style.color = on ? PAGE : '';
+    genB.style.color = on ? PAGE : '';
+  });
   // 版本：5.2 实验特性 → 5.3 拿掉 → 5.4 请回
   const vers = ['5.2', '5.3', '5.4'].map((v, i) => {
     const c = card(gw, 1250 + i * 160, 230, 140, 90, { border: NAVY });
@@ -900,6 +939,8 @@ scene('gc', ({ root, s, c0 }) => {
   const verLbl = name(gw, 1250, 334, '深色 = 这一版有分代模式', { size: 28, color: DIM });
   op([...vers, verLbl], t63, t65, 1, 0.4);
   paint(vers[0], [{ t: 0, ...WHITE }, { t: t63 + 0.3, ...BLACK }]);
+  // 5.3 这一格全程白底：下面的标签写着「深色 = 这一版有分代模式」，念到「5.3 又拿掉了」时涂黑会读成「这一版有」。
+  // 指认交给下方 t63 + 1.6 的 markBox（只描边），画面上的对应一步由注解卡反白给出。
   paint(vers[1], [{ t: 0, ...WHITE }]);
   paint(vers[2], [{ t: 0, ...WHITE }, { t: t64, ...BLACK }]);
   sfx('blip', t63 + 0.3, { g: 0.3 }); sfx('chime', t64, { g: 0.35 });
@@ -915,19 +956,24 @@ scene('gc', ({ root, s, c0 }) => {
   foc(rowsR[2], t59, 1.8);
   foc(rowsR[3], t59 + 1.9, 2.6);
   const rowsS = setSrc(t60 + 0.3, 'lgc.c', [
-    [1750, 'case KGC_INC: case KGC_GENMAJOR:'],
-    [1751, '  incstep(L, g);'],
-    [1753, 'case KGC_GENMINOR:'],
-    [1754, '  youngcollection(L, g);'],
+    [1750, '      case KGC_INC: case KGC_GENMAJOR:'],
+    [1751, '        incstep(L, g);'],
+    [1753, '      case KGC_GENMINOR:'],
+    [1754, '        youngcollection(L, g);'],
   ], 'c');
-  foc(rowsS[3], t60 + 0.5, 1.3);
-  foc(rowsS[0], t60 + 1.9, 2.1);
-  foc(rowsS[2], t60 + 2.4, 1.0);
-  foc(rowsS[1], t61 + 0.2, 1.7);
-  foc(rowsS[2], t61 + 2.0, 1.4);
-  foc(rowsS[3], t62 + 0.2, 2.0);
-  foc(rowsS[0], t63, 1.8);
-  foc(rowsS[1], t64, 1.6);
+  // r11：g60 先看分支（增量 incstep → 分代 minor）
+  foc(rowsS[0], t60 + 0.95, 0.85);
+  foc(rowsS[1], t60 + 1.9, 0.8);
+  foc(rowsS[2], t60 + 2.8, 0.9);
+  foc(rowsS[3], t60 + 3.8, 0.7);
+  /* r11：g61–g62 原来从 2862.8 到 2866.7 整整 3.9 秒只有 1754 一行亮着（两段窗隔 0.42 秒，被并成一段），像素静止闸门报 STILL。
+     改成：g61「只检查」亮 1753（KGC_GENMINOR），「新近出生的对象」起亮 1754 并留到 g62；
+     g62「这叫分代回收」回到 1753（GENMINOR 就是分代这一支的名字）。两处交接都让新旧两行叠 0.2 秒 ——
+     淡紫行带单行只有约一个单位的面积，旧行收、新行起同时在画面上，交接才是稳稳的一步 */
+  const tMinor = T('g61', '新') - 0.05;
+  foc(rowsS[2], t61 + 0.05, tMinor - (t61 + 0.05));
+  foc(rowsS[3], tMinor - 0.2, tGenOn - (tMinor - 0.2));
+  foc(rowsS[2], tGenOn - 0.2, T('g63') - 0.1 - (tGenOn - 0.2));
   const rowsT = setSrc(t65 + 0.3, 'lgc.h', [
     [110, '#define G_NEW\t\t0\t/* created in current cycle */'],
     [111, '#define G_SURVIVAL\t\t1\t/* created in previous cycle */'],

@@ -240,6 +240,7 @@ scene('capi', ({ root, s, c0 }) => {
 
   // ═══ a6：TValue 是解释器的内部结构 ═══
   const t6 = T('a6');
+  hudFile(t6, 'lobject.h');   // r11：框里是 lobject.h:67–69 的 TValue，顶栏原先还停在 a5 的 lauxlib.c
   const tvBox = frame(world, { x: SX, y: 240, w: SW, h: 290, title: 'TValue' });
   // 行号列会把这一行顶到右栏（Lua 一侧）里去：去掉行号列，行号写进下面的文件名标签
   const tvCode = code(world, { x: SX + 8, y: 286, w: 440, kind: 'c', ln: false, lines: [
@@ -261,6 +262,7 @@ scene('capi', ({ root, s, c0 }) => {
 
   // ═══ a7：虚拟栈 ═══
   const t7 = T('a7');
+  hudFile(t7 + 0.3, '');      // 栈框不对应某一个文件：TValue 退净后顶栏不留 lobject.h
   out(tvBox, t7 - 0.05, 0.35); out(tvCode.el, t7 - 0.05, 0.35);
   out(tvTag, t7 - 0.05, 0.3); out(tvWall, t7 - 0.05, 0.3); out(tvNote, t7 - 0.05, 0.3);
   const stackFrame = frame(world, { x: SX, y: 314, w: SW, h: 282 });
@@ -384,7 +386,7 @@ scene('capi', ({ root, s, c0 }) => {
   markRow(c12.rows[1], t13 + 1.2, T('a14') - 0.1);
   const c13a = pushCell('19', 1, t13, { fromLeft: true, wins: [[t13, T('a16') + 0.2]] });
   const c13b = pushCell('23', 2, t13 + 0.5, { fromLeft: true, wins: [[t13 + 0.5, T('a16') + 0.2]] });
-  echo('c-entry top=2 arg1=19 arg2=23', t13 + 0.2);
+  echo('c-entry top=2 arg1=19 arg2=23', t13 + 1.1);   // 两个参数都落进栈（23 在 t13+1.05 落定）再回显
   sfx('pop', t13, { g: 0.4 });
 
   // ═══ a14：读出 19 和 23，把 42 压进栈 ═══
@@ -464,7 +466,8 @@ scene('capi', ({ root, s, c0 }) => {
   setHost([], t19);
   // 寄存器：清晰标出 R[0]、R[1] 槽位与 0 起编号（不再画空黑块）
   const regs = strip(world, { x: 156, y: 368, n: 2, w: 146, h: 68, gap: 18, from: 0, texts: ['R[0]', 'R[1]'], cls: 'nav' });
-  const l19b = plate(LX + 24, 304, 380, 44, '寄存器：从 0 数起', NAVY, [[t19, T('a20') - 0.45]], { size: 28 });
+  // r11：F04「寄存器：从 0 数起」需 2.9s；牌延后到 a20 宿主新内容进场前退场（见下）
+  const l19b = plate(LX + 24, 304, 380, 44, '寄存器：从 0 数起', NAVY, [[t19, T('a20') + 0.5]], { size: 28 });
   fadeIn(l19b, t19, { d: 0.3 });
   regs.cells.forEach((c, i) => {
     const at = t19 + 0.15 + i * 0.14;
@@ -475,13 +478,15 @@ scene('capi', ({ root, s, c0 }) => {
   // ═══ a20：负数下标从栈顶倒着数 ═══
   const t20 = T('a20');
   out(l18, t20 - 0.35, 0.3);
-  regs.cells.forEach((e) => out(e, t20 - 0.45, 0.3));
-  regs.idxs.forEach((e) => out(e, t20 - 0.45, 0.3));
-  out(l19b, t20 - 0.45, 0.3);
+  // r11：寄存器格原先在 a19 还没说完（2968.85）就退场，「R[1]」只稳 1.8 秒（需 1.9 秒）；留到 a20 开口时再退
+  regs.cells.forEach((e) => out(e, t20 - 0.15, 0.3));
+  regs.idxs.forEach((e) => out(e, t20 - 0.15, 0.3));
+  // r11：l19b 延到 t20+0.5 退场（稳定 3.0s）；a20 宿主新内容推迟到 l19b 退净后的 t20+0.8，避免在同位置叠字
+  out(l19b, t20 + 0.5, 0.3);
   setHost([
     plate(LX + 20, PY + 40, 520, 48, 'lua_tointeger(L, -1)', INK, [[t20, T('a21') - 0.1]], { size: 28, mono: true }),
     cmono(LX + 24, PY + 106, '无需知道栈深，直接取栈顶', { size: 28, color: DIM }),
-  ], t20);
+  ], t20 + 0.8);
   const l20 = plate(SX + 14, 326, 400, 40, '负数下标：从栈顶倒着数', NAVY, [[t20, T('a21') - 0.1]], { size: 28 });
   fadeIn(l20, t20, { d: 0.3 });
   const c20 = setCode([
@@ -503,10 +508,11 @@ scene('capi', ({ root, s, c0 }) => {
   const t21 = T('a21');
   [s17a, s17b, s17c, l20, p18a, p18b, n20a, n20b, seg2].forEach((e) => out(e, t21 - 0.1, 0.3));
   to(divider, t21 - 0.1, { opacity: 0, duration: 0.3 });
+  // r11：F04「标准库与宿主走同一条通道」需 3.9s；提前到 a20 说完的停顿里进场，并把 a22 的接替推迟 0.5s（接替文字时长充裕）
   setHost([
-    plate(LX + 20, PY + 40, 520, 48, '(*f)(L)  →  C 函数执行', INK, [[t21, T('a25') - 0.2]], { size: 28, mono: true }),
+    plate(LX + 20, PY + 40, 520, 48, '(*f)(L)  →  C 函数执行', INK, [[Tend('a20'), T('a25') - 0.2]], { size: 28, mono: true }),
     cmono(LX + 24, PY + 106, '标准库与宿主走同一条通道', { size: 28, color: DIM }),
-  ], t21);
+  ], Tend('a20'));
 
   // P22、P44。从具体的 c_add 切回通用的传参过程，不把 19、23 误当作 print 的参数。
   const exitAPI = T('a25') - 0.2;
@@ -538,21 +544,25 @@ scene('capi', ({ root, s, c0 }) => {
     hostName.dataset.callback = luaName.dataset.callback = name;
     hostNames.push(hostName); luaNames.push(luaName);
   });
-  setHost(hostNames, t22);
+  // r11：a21 的说明文字要留够 3.9s，宿主侧名单晚 0.5s 进场；a21 旧内容退净后才出现，不叠字
+  setHost(hostNames, t22 + 0.5);
   setLua(luaNames, t22);
   const c23 = pushCell('返回值', 1, T('a24') + 1.74, { wins: [[T('a24') + 2.4, exitAPI]] });
   markRow(c21b.rows[2], t23 + 0.45, T('a24') - 0.35);
 
   // ═══ a24：用同一套 API 读写，从不碰内部结构 ═══
   const t24 = T('a24');
+  // r11：提前到 a23 说完的停顿（c21b 已亮 9 秒），让 c24 仍留足 4.4s，同时给 c25 腾出更早的进场时刻
   const c24 = setCode([
     [174, 'LUA_API int lua_gettop (lua_State *L) {'],
     [399, 'LUA_API lua_Integer lua_tointegerx (lua_State *L, int idx, int *pisnum) {'],
     [530, 'LUA_API void lua_pushinteger (lua_State *L, lua_Integer n) {'],
-  ], t24 + 0.2, { tag: 'lapi.c', stagger: 0.1 });
+  ], Tend('a23'), { tag: 'lapi.c', stagger: 0.1 });
   focus(c24.rows, [0, 1, 2], t24 + 2.2);
-  markRow(c24.rows[0], t24 + 0.56, t24 + 2.35);
-  markRow(c24.rows[2], t24 + 2.35, T('a25') - 0.15);
+  // r11：原先只亮第 1、3 行，且「写」出口时第 3 行才亮；改成「读」亮取值的 lua_tointegerx、「写」亮压栈的 lua_pushinteger
+  markRow(c24.rows[0], t24 + 0.56, T('a24', '写') - 0.05);
+  markRow(c24.rows[1], T('a24', '读') - 0.1, T('a24', '写') - 0.05);
+  markRow(c24.rows[2], T('a24', '写') - 0.05, T('a25') - 0.15);
 
   // ═══ a25：加载哪些库，由宿主决定 ═══
   const t25 = T('a25');
@@ -561,15 +571,17 @@ scene('capi', ({ root, s, c0 }) => {
     cmono(LX + 24, PY + 106, '宿主按需开启标准库与模块', { size: 28, color: DIM }),
   ], t25);
   [c21, c23].forEach((c) => out(c, t25 - 0.2, 0.3));
+  // r11：F04 两行源码需 4.1s / 3.3s；提前到 a24 说完的停顿（仍不早于上一句结尾），并让 c26 晚到 t26+1.0 接替
   const c25 = setCode([
     [59, 'LUALIB_API void (luaL_openselectedlibs) (lua_State *L, int load, int preload);'],
     [62, '#define luaL_openlibs(L)\tluaL_openselectedlibs(L, ~0, 0)'],
-  ], t25 + 0.2, { tag: 'lualib.h', stagger: 0.5 });
+  ], Tend('a24') + 0.1, { tag: 'lualib.h', stagger: 0.5 });
   focus(c25.rows, [1], t25 + 1.2);
   markRow(c25.rows[1], t25 + 1.2, T('a26') - 0.1);
   // 开一个库：库表压栈、登记好以后弹出（luaL_requiref 之后 lua_pop），栈上不留东西
-  const c25b = pushCell('base 库', 0, t25 + 0.5, { wins: [[t25 + 0.5, t25 + 1.45]] });
-  to(c25b, t25 + 1.5, { x: 430, autoAlpha: 0, duration: 0.45, ease: 'power2.in' });
+  // r11：F04「base 库」需 1.9s；推走/退场从 t25+1.5 延到 t25+2.4（下一格 c26b 在 2993.9 才进，不冲突）
+  const c25b = pushCell('base 库', 0, t25 + 0.5, { wins: [[t25 + 0.5, t25 + 2.4]] });
+  to(c25b, t25 + 2.4, { x: 430, autoAlpha: 0, duration: 0.45, ease: 'power2.in' });
 
   // ═══ a26：用 require 加载的模块 ═══
   const t26 = T('a26');
@@ -582,7 +594,7 @@ scene('capi', ({ root, s, c0 }) => {
     [654, '  lua_getfield(L, 2, name);  /* LOADED[name] */'],
     [655, '  if (lua_toboolean(L, -1))  /* is it there? */'],
     [656, '    return 1;  /* package is already loaded */'],
-  ], t26 + 0.2, { tag: 'loadlib.c', stagger: 0.14 });
+  ], t26 + 1.0, { tag: 'loadlib.c', stagger: 0.14 });   // r11：c25 两行要读到 2994.0，c26 晚 1.0s 接替仍余 6s 以上
   focus(c26.rows, [0], t26 + 1.2);
   markRow(c26.rows[0], t26 + 1.2, T('a27') - 0.1);
   const c26b = pushCell('"mymod"', 0, t26 + 0.8, { fromRight: true, wins: [[t26 + 0.8, T('a27') + 0.2]] });   // 1 号：模块名
@@ -630,7 +642,7 @@ scene('capi', ({ root, s, c0 }) => {
     [793, '}'],
   ], t29 + 0.2, { tag: 'lua.c', stagger: 0.18 });
   focus(c29.rows, [0, 1], t29 + 1.3);
-  markRow(c29.rows[0], t29 + 1.3, t29 + 2.3);
+  markRow(c29.rows[0], T('a29', '的') - 0.1, t29 + 2.3);   // r11：第 777 行 main 跟着「main」出口亮起（原先晚 0.6 秒）
   markRow(c29.rows[1], t29 + 2.3, T('a30') - 0.1);
 
   // ═══ a30：建立状态，在保护模式下调用 pmain ═══
@@ -649,11 +661,12 @@ scene('capi', ({ root, s, c0 }) => {
     [752, '  createargtable(L, argv, argc, script);  /* create table \'arg\' */'],
     [753, '  lua_gc(L, LUA_GCRESTART);  /* start GC... */'],
     [754, '  lua_gc(L, LUA_GCGEN);  /* ...in generational mode */'],
-  ], t31 + 0.2, { tag: 'lua.c', stagger: 0.2 });
-  focus(c31.rows, [0, 2, 3], t31 + 1.8);
-  markRow(c31.rows[0], t31 + 1.8, t31 + 2.4);
-  markRow(c31.rows[2], t31 + 2.4, t31 + 3.0);
-  markRow(c31.rows[3], t31 + 3.0, T('a32') - 0.1);
+  ], Tend('a30'), { tag: 'lua.c', stagger: 0.2 });   // r11：提前到 a30 说完的停顿，给第 754 行留余量，也让 c32 能更早进场
+  // r11：三行跟着「打开」「回收器」「分代」出口亮起（原先从 t31+1.8 起每 0.6 秒一行，落在句尾之后）
+  focus(c31.rows, [0, 2, 3], t31 + 0.9);
+  markRow(c31.rows[0], T('a31', '打开') - 0.05, T('a31', '回收器') - 0.15);
+  markRow(c31.rows[2], T('a31', '回收器') - 0.15, T('a31', '分代') - 0.1);
+  markRow(c31.rows[3], T('a31', '分代') - 0.1, T('a32') - 0.1);
   out(c30a, t31 + 1.0, 0.3); out(c30b, t31 + 1.0, 0.3);
 
   // ═══ a32：然后加载、运行脚本 ═══
@@ -663,7 +676,7 @@ scene('capi', ({ root, s, c0 }) => {
     [264, 'static int handle_script (lua_State *L, char **argv) {'],
     [269, '  status = luaL_loadfilex(L, fname, "bt");'],
     [272, '    status = docall(L, n, LUA_MULTRET);'],
-  ], t32 + 0.2, { tag: 'lua.c', stagger: 0.12 });
+  ], Tend('a31'), { tag: 'lua.c', stagger: 0.12 });   // r11：F04 第 264 行需 3.5s；提前到 a31 说完的停顿
   focus(c32.rows, [1, 2], t32 + 0.9);
   markRow(c32.rows[1], t32 + 0.9, t32 + 1.6);
   markRow(c32.rows[2], t32 + 1.6, T('a33') - 0.1);
@@ -680,7 +693,7 @@ scene('capi', ({ root, s, c0 }) => {
     [788, '  status = lua_pcall(L, 2, 1, 0);  /* do the call */'],
     [791, '  lua_close(L);'],
     [793, '}'],
-  ], t33 + 0.2, { tag: 'lua.c', stagger: 0.08 });
+  ], t33 + 0.6, { tag: 'lua.c', stagger: 0.08 });   // r11：推迟 c33 接替，让 c32 三行稳定满 3.5s；c33 长行仍留 3.8s
   focus(c33.rows, [4], t33 + 0.9);
   markRow(c33.rows[4], t33 + 0.9, Tend('a33') + 0.35);
   out(c32cell, t33 + 0.5, 0.5);
