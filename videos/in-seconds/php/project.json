@@ -104,7 +104,7 @@
       "lang": "zh"
     }
   ],
-  "next": "正式片 v5 已在哔哩哔哩发布（2026-12-18，https://www.bilibili.com/video/BV1oPUYzbEhh/），交付与发布一起登记并推到 origin/main；策划者没有另写意见，7 条 open 经验规则与 h2 的「Web」读音没有单独的确认记录。片单条目 videos/catalog.json 已改 delivered，由它生成的 videos/README.md、videos/CREDITS.md、videos/in-seconds/README.md 因别的会话有未提交改动尚未重新生成，等那边提交后补。发布后冻结",
+  "next": "正式片 v5 已在哔哩哔哩发布（2026-12-18，https://www.bilibili.com/video/BV1oPUYzbEhh/），交付与发布一起登记并推到 origin/main；策划者没有另写意见，7 条 open 经验规则与 h2 的「Web」读音没有单独的确认记录。片单条目 videos/catalog.json 已改 delivered，三份片单生成物已重新生成并推送。发布后冻结",
   "credits": {
     "planner": "WaterRun",
     "models": [

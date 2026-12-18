@@ -9,7 +9,7 @@
 | 项 | 记录 |
 |---|---|
 | 当前停在哪里 | `released`：正式片（v5）已在哔哩哔哩发布，交付与发布一起登记（`project.json` 的 `delivery` 与 `release`），登记已提交并推到 `origin/main`。`check.js --final` 通过；经验规则逐条有结论（28 条 `pass`、7 条 `open`、2 条 `n/a`）。成片、字幕与四张封面在 `out/`，规格与校验和见「交付」，发布记录见「发布」 |
-| 下一步，依赖什么 | 片单生成物 `videos/README.md`、`videos/CREDITS.md`、`videos/in-seconds/README.md` 待重新生成（`node kit/tools/catalog.js`）：前两份上有别的会话（PowerPC 一集）未提交的改动，按规则没有覆盖也没有顺手提交，等那边提交后立即补。发布后冻结，不再改源码与 `credits`；之后的反馈按 `docs/guides/release.md` 第 3 节记 |
+| 下一步，依赖什么 | 无。片单生成物已同步（见「发布」的「片单」）。发布后冻结，不再改源码与 `credits`；之后的反馈按 `docs/guides/release.md` 第 3 节记 |
 | 等待策划者的事 | 无。7 条 `open` 与 h2 的「Web」读音没有策划者的单独意见，按发布时的状态留在 `review/lessons.json` |
 | 本次会话的角色 | 制作方。取证、文案、视觉、场景由 MiniMax M4 一次做完，没有经过准备方 |
 
@@ -144,7 +144,6 @@ v5 之后没有再改源码；成片取 v5 这一次渲染，没有重渲。
 ### 未做或未通过的项目
 
 - `kit/tools/asr.py` 没有跑成（远程没有 faster-whisper，本机 PyAV 19.0.2 抛 TypeError），逐句回听由音频理解模型代替。
-- 片单生成物没有同步：`videos/README.md`、`videos/CREDITS.md`、`videos/in-seconds/README.md` 还没有按 `videos/catalog.json` 重新生成（见「发布」的「片单」）。
 - 经验规则 7 条 `open`（见「闸门与经验规则」）。
 
 ## 发布
@@ -164,7 +163,7 @@ v5 之后没有再改源码；成片取 v5 这一次渲染，没有重渲。
 - 登记依据：2026-12-18 打开发布页，标题、简介、时长 120 秒、UP 主与发布时间取自页面的公开数据。没有在播放器里连续看过线上成片，也没有核合集归属与标签。
 - 策划者没有另写意见、直接发布：7 条 `open` 经验规则（F04、F06、F12、F13、F17、F21、F37）与 h2 的「Web」读音没有单独的确认记录，按发布时的状态留在 `review/lessons.json`。
 - 发布后冻结：`src/`、事实与实验材料、配音素材、配乐脚本，以及 `project.json` 里影响制作结果的配置和 `credits` 不再改动；之后只补登记确已发生的事和反馈记录。
-- 片单：`videos/catalog.json` 本片条目的 `status` 已改为 `delivered`，与本片目录放在同一个提交里推送。由它生成的 `videos/README.md`、`videos/CREDITS.md`、`videos/in-seconds/README.md` 还没有重新生成：前两份上有别的会话（PowerPC 一集）未提交的改动，按 `docs/guides/release.md`「登记时同步片单」没有覆盖、也没有顺手提交，`node kit/tools/catalog.js` 也没有运行。那边提交后立即补上。
+- 片单：`videos/catalog.json` 本片条目的 `status` 已改为 `delivered`，与本片目录放在同一个提交 `241d888f` 里推送。生成的 `videos/README.md`、`videos/CREDITS.md`、`videos/in-seconds/README.md` 当时没有重新生成：前两份上有别的会话（PowerPC 一集）未提交的改动，按 `docs/guides/release.md`「登记时同步片单」没有覆盖、也没有顺手提交。策划者 2026-12-18 指示接管 PowerPC 一集（「你直接接管他 那个视频最近不会做」）后，那批改动先提交（`5491d5bf`），三份生成物随即重新生成并推送；`catalog.js --check` 与 `npm test` 通过。
 
 ## 复盘
 

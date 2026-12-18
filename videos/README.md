@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-共 226 部：已成片 36，制作中 19，计划中 167，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
+共 226 部：已成片 37，制作中 18，计划中 167，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
 
 [Credit 盘点](CREDITS.md)：按模型汇总参与片目，列出各片分工、服务与交付前署名缺口。
 
@@ -12,6 +12,7 @@
 
 | 片 | 系列 | 语言 · 时长 | 交付 | 发布 | 评分 | 参与模型 |
 |---|---|---|---|---|---|---|
+| [120 秒搞懂 PHP 是如何呈现出一个网站的](in-seconds/php/) | [XX 秒速通](in-seconds/README.md) | zh 2:00 | 2026-12-18 | [哔哩哔哩](https://www.bilibili.com/video/BV1oPUYzbEhh/) | — | MiniMax M4 |
 | [120 秒速通｜Computer Use 是怎么控制你的电脑的？](in-seconds/computer-use/) | [XX 秒速通](in-seconds/README.md) | zh 2:00 | 2026-12-13 | [哔哩哔哩](https://www.bilibili.com/video/BV1AbCCzsEDH/) | — | GPT-6.3 Astra |
 | [128 秒了解内存是怎么工作的，以及它为什么这么快](in-seconds/how-ram-works/) | [XX 秒速通](in-seconds/README.md) | zh 2:08 | 2026-12-12 | [哔哩哔哩](https://www.bilibili.com/video/BV1TYycz1E67) | — | Gemini 4 Neon |
 | [一个数据库引擎是如何实现的？——内存里的键值对：Redis](database-engines/redis/) | [数据库引擎](database-engines/README.md) | zh 13:59 | 2026-12-07 | [哔哩哔哩](https://www.bilibili.com/video/BV1BNkDzcE5D) | — | Claude Opus 5.5、Claude Fable 5.2、MiniMax M4 |
@@ -56,12 +57,11 @@
 | 片 | 系列 | 阶段 | 下一步 | 规则 | 参与模型 |
 |---|---|---|---|---|---|
 | [Carbon Design](design-languages/carbon/) | [设计语言与视觉规范](design-languages/README.md) | 预览迭代 | 审看重做版全片有声预览，根据意见修订。策划者同意出正式片后再正式渲染 | 待同步 | MiniMax M4、GPT-6.3 Astra |
-| [磁带、磁盘和软盘：利用磁力存储的机械年代](storage-media/magnetic/) | [存储介质](storage-media/README.md) | 审稿 | 2026-12-12 按策划者授权重写文案（起承转合、去重复、改正前后矛盾，177 句旁白，预估 834.1 秒），当前交审稿 review/script.zh.fcd1526c974a1731709de4160f7661f976a795145afe11c28aad6daab3657271.md；审片页 out/audition/index.html 已按新稿重建；等策划者明确确认文案、选定音色与配乐方向（视觉方向制作方已定 a，可改选），确认后才配音（tts.js）、做有声代表段、铺开场景 | 待同步 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4、Claude Opus 5.5 |
+| [磁带、磁盘和软盘：利用磁力存储的机械年代](storage-media/magnetic/) | [存储介质](storage-media/README.md) | 配音 | 2026-12-15 策划者确认当前交审稿 fcd1526c…（approval.json 已登记并通过 check），并授权制作方代选音色与配乐；音色定为 male-qn-daxuesheng-jingpin（青年大学生，三集统一），全片配音已定稿（语速 1.2，177 句，全片 838.5 秒）；场景实现进行中（共用部件与七章占位场景已落盘，第 02 章场景设计已定、代码未写）；之后铺开各章场景、配乐与音效，出预览 r1；2026-12-15 策划者因额度不足要求暂停，先推送半成品 | 待同步 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4、Claude Opus 5.5、MiniMax M4 |
 | [旋转的光盘年代](storage-media/optical/) | [存储介质](storage-media/README.md) | 审稿 | 本轮交审稿 review/script.zh.1158f48a541754822f53edbe482e2a034727830a5265dfcd90738a21f317cc10.md（120 句旁白，预估 548.2 秒）由制作方按策划者 2026-12-12 的授权重排改写（起承转合、改正错误、原十四条取舍已定）；审片页 out/audition/index.html 已用新稿重建，配音候选用新稿重新合成；等策划者通读并明确确认文案、选定音色与配乐方向（视觉方向已定 A，可改选），确认后才配音（tts.js）、做代表段、铺场景 | 待同步 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4、Claude Opus 5.5 |
 | [手里的量子力学：闪存的一统天下](storage-media/flash/) | [存储介质](storage-media/README.md) | 审稿 | 2026-12-12 制作方（Claude Opus 5.5）按策划者授权改稿：交审稿 review/script.zh.90c640ed5b8cd4a770205a40d3b7e1e42f9bcbc4ba3f96c73d58eb30f2a746ef.md（190 句旁白，预估 794.0 秒），审片页 out/audition/index.html 已用新稿重建；等策划者明确确认文案并选定音色与配乐方向（视觉方向已定 a，可推翻），确认后才配音（tts.js）、做有声代表段、铺开场景 | 待同步 | MiniMax M3.1 Flash、MiniMax M3.1 Flash、MiniMax M4、Claude Opus 5.5 |
-| [120 秒搞懂 PHP 是如何呈现出一个网站的](in-seconds/php/) | [XX 秒速通](in-seconds/README.md) | 预览迭代 | 预览 r1 已交（out/zh/preview-r1.mp4）：等策划者看片意见——画面与运镜、配音与配乐听感（制作方只有数值自检与音频理解模型的评价，没有连续听过）、配乐电平；逐条处理后出预览 r2 或正式片 | 待同步 | MiniMax M4 |
-| [100秒搞明白SVN: 中心化的代码管理](in-seconds/svn/) | [XX 秒速通](in-seconds/README.md) | 预览迭代 | 按策划者 2026-12-12 反馈重构 128 秒五段式叙事并重做全片配音、场景与 r2 预览 | 待同步 | GPT-6.3 Astra、Gemini 4 Neon |
-| [PowerPC 时代的麦金塔](eras/powerpc-macintosh/) | [一个电子时代](eras/README.md) | 预览迭代 | 预览 r1 已出（out/zh/preview-r1.mp4），等策划者看片意见：画面与运镜、配音与配乐听感（制作方听不到声音）、配乐电平、封面第一版；逐条处理后出预览 r2 或正式片。真实素材里再分发权利未解决的条目，发布前须取得许可、替换或移除 | 待同步 | MiniMax M4 |
+| [100秒搞明白SVN: 中心化的代码管理](in-seconds/svn/) | [XX 秒速通](in-seconds/README.md) | 预览迭代 | r4 预览交出后请 WaterRun 确认文案与配音，再做正式片 | 最新 | GPT-6.3 Astra、Gemini 4 Neon、MiniMax M4 |
+| [PowerPC 时代的麦金塔](eras/powerpc-macintosh/) | [一个电子时代](eras/README.md) | 预览迭代 | 预览 r2 已出（out/zh/preview-r2.mp4 与 preview-r2.html，按策划者 2026-12-12 的要求做的全片视觉重做，文案、配音、配乐不变），等策划者看片意见：画面与运镜、乔布斯模拟形象改成的逆光剪影、新补的发布会原片与照片、配音与配乐听感（制作方听不到声音）、配乐电平、封面 r2 版；逐条处理后出预览 r3 或正式片。真实素材里再分发权利未解决的条目，发布前须取得许可、替换或移除。策划者 2026-12-18：「你直接接管他 那个视频最近不会做」——本片最近不继续；r2 的未提交改动由接管会话原样提交 | 最新 | MiniMax M4、Claude Opus 5.5 |
 | [AMD Go! 恐龙年代的AMD](eras/amd-early/) | [一个电子时代](eras/README.md) | 预览迭代 | 有声预览 R4 已出，待 WaterRun 看片反馈。 | 待同步 | GPT-6.3-Astra、Claude Opus 5.5 |
 | [AMD No! 农机年代的AMD](eras/amd-bulldozer-era/) | [一个电子时代](eras/README.md) | 预览迭代 | 有声预览 R3（Claude Opus 5.5 全片审查与画面修订）已出，待 WaterRun 看片反馈。 | 待同步 | GPT-6.3-Astra、Claude Opus 5.5 |
 | [AMD Yes! 锐龙年代的AMD](eras/amd-ryzen/) | [一个电子时代](eras/README.md) | 预览迭代 | 有声预览 R4 已出，待 WaterRun 看片反馈。 | 待同步 | GPT-6.3-Astra、Claude Opus 5.5 |
@@ -70,7 +70,7 @@
 | [Excel 的底层是什么样的？](office-internals/excel-internals/) | [Office 底层原理](office-internals/README.md) | 预览迭代 | 有声预览 r2 待审，按逐帧标记修改 | 待同步 | GPT-6.3-Astra |
 | [Word 的底层是什么样的？](office-internals/word-internals/) | [Office 底层原理](office-internals/README.md) | 预览迭代 | 有声预览 r1 待审，按逐帧标记修改 | 待同步 | GPT-6.3-Astra |
 | [PowerPoint 的底层是什么样的？](office-internals/powerpoint-internals/) | [Office 底层原理](office-internals/README.md) | 预览迭代 | 有声预览 r1 待审，按逐帧标记修改 | 待同步 | GPT-6.3-Astra |
-| [Lua源码全解析](source-code/lua-source/) | [源码全解析](source-code/README.md) | 预览迭代 | 审看 out/zh/preview-r8.html 或 preview-r8-guide.html（58:13.4），七段原速节选见 preview-r8-highlights.mp4。优先复核 53:55.5 的同屏信息量、第 6、15、16 章的短源码与第 9 稿读法。正式片待明确确认。 | 待同步 | GPT-6.1 Sol、Claude Opus 5.5、Gemini 4 Neon、MiniMax M4、GPT-6.3-Astra |
+| [Lua源码全解析](source-code/lua-source/) | [源码全解析](source-code/README.md) | 预览迭代 | 审看 out/zh/preview-r11-fix.html 或 preview-r11-fix-guide.html（58:19.5）。r11-fix 是 r11 深度迭代的交付版，先看第 9 章 _ENV 一段（28:41 起）、第 8 章调用帧反白（25:04 起）、第 14 章 5.3 版本牌（47:49 起）。正式片待明确确认。 | 最新 | GPT-6.1 Sol、Claude Opus 5.5、Gemini 4 Neon、MiniMax M4、GPT-6.3-Astra |
 | [道交法中的路权](standalone/traffic-law-right-of-way/) | — | 审稿 | 等 WaterRun 介入大改第 8 稿（第 2 轮 6 项问题待定） | 待同步 | Kimi K2.8、型号未记录（经 Codex 客户端）、Claude Opus 5.5、GPT-6 Astra、Gemini 4 Argon |
 | [怎么打手枪？](standalone/pistol-shooting/) | — | 取证 | 按独立片重新取证并写稿：完整介绍手枪射击；确定几分钟的成片长度与 3D 实现方案 | 待同步 | 未记录 |
 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/) | — | 预览迭代 | 预览 r5 已出（out/zh/preview-r5.mp4，3 分 46 秒，226.70 秒）；等策划者看过并明确同意后出正式片、封装并登记交付。第 9 稿没有逐句送审；预览 r4、r4b 已被取代 | 待同步 | GLM-5.4、MiniMax-M4 |
@@ -329,7 +329,7 @@
 | 16 | 96 秒了解 HTTP 状态码<br>HTTP Status Codes in 96 Seconds | zh + en | 已成片 | [`http-status-codes`](in-seconds/http-status-codes/) |  |
 | 17 | 150 秒认识 EA211 的全家桶：大众的横置四缸家族<br>The EA211 Family in 150 Seconds: VW's Transverse Four-Cylinder Family | zh | 计划中 | [`ea211-family`](in-seconds/ea211-family/) |  |
 | 18 | 128 秒了解内存是怎么工作的，以及它为什么这么快 | zh | 已成片 | [`how-ram-works`](in-seconds/how-ram-works/) | 2026-10-20 策划者要求由独立片移入「XX 秒速通」，定长 128 秒。2026-12-12 发布（哔哩哔哩 BV1TYycz1E67）。 |
-| 19 | 120 秒搞懂 PHP 是如何呈现出一个网站的 | zh | 制作中 | [`php`](in-seconds/php/) | 2026-10-26 由已取消的「编程语言」系列移入；定长 120 秒（2026-12-07 策划者由 256 秒改为 120 秒）。 |
+| 19 | 120 秒搞懂 PHP 是如何呈现出一个网站的 | zh | 已成片 | [`php`](in-seconds/php/) | 2026-10-26 由已取消的「编程语言」系列移入；定长 120 秒（2026-12-07 策划者由 256 秒改为 120 秒）。 |
 | 20 | 150 秒速通 Git | zh | 计划中 | `git` |  |
 | 21 | 150秒认识五大主流配置文件 | zh | 已成片 | [`config-file-formats`](in-seconds/config-file-formats/) | 范围：.ini、.xml、.json（含 .jsonl）、.yaml、.toml；JSON 与 JSONL 作为一组，合计五种。 2026-10-28 出正式成片；策划者 2026-11-07 告知已发布，发布链接待登记。 |
 | 22 | 128秒认识冯·诺伊曼架构 | zh | 已成片 | [`von-neumann`](in-seconds/von-neumann/) | 2026-10-26 由独立视频移入「XX 秒速通」，定长 128 秒。 |
