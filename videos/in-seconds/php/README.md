@@ -108,7 +108,7 @@ v5 之后没有再改源码；成片取 v5 这一次渲染，没有重渲。
 
 - 许可：GPL-3.0-or-later（仓库根目录的 `LICENSE`）；片尾标了「开源视频 · GPL-3.0-or-later」。
 - 源码地址：<https://github.com/Water-Run/ft>，本片在 `videos/in-seconds/php/`。
-- 对应版本：本片 v5 源码与文档已提交并推到 `main`；提交号在紧随其后的补记提交里写明。此前远端 `main` 上本片的最新提交是 `0fee2168`（预览 r2）。这次成片对应的源码另有两份记录标识：`out/zh/video.json` 的 `sources`（`src/` 下 18 个文件与 `../project.json#credits` 的 SHA-1 快照）和 `build/finish.zh.json` 的 `config`（`4ddb5085296e48b10b88f0661bc80482dcda940625ee9ecc933fbfd32f013f0e`）。
+- 对应版本：本片 v5 源码与文档已提交并推到 `main`；提交是 `b7a8f3b6a4b1042a14f38a13270e779b369503a5`（下一条提交只补记这个提交号）。此前远端 `main` 上本片的最新提交是 `0fee2168`（预览 r2）。这次成片对应的源码另有两份记录标识：`out/zh/video.json` 的 `sources`（`src/` 下 18 个文件与 `../project.json#credits` 的 SHA-1 快照）和 `build/finish.zh.json` 的 `config`（`4ddb5085296e48b10b88f0661bc80482dcda940625ee9ecc933fbfd32f013f0e`）。
 - 可编辑内容：文案、场景、样式、封面、数据生成脚本（`tools/gen_data.py`）与配乐脚本（`tools/music.py`）都在本片目录里。
 - 必要音画材料：原配音 25 个 cue 在本机 `audio/zh/cues/*.mp3`（不入库），清单 SHA-256 `701f4a372766a3e6a9f618b54fdd84b654515173c962db8d6523cb4f219a725b`。旁白来自在线语音服务，重新合成的结果会变，所以这一份要留着；清理生成物之前按 `docs/guides/release.md` 第 6 节归档并校验。
 - 第三方权利：GSAP 3.13.0（GreenSock Standard License，页面运行时加载，不入库）、puppeteer-core 25.18.1（Apache-2.0）、Chrome、带 libx264 的 FFmpeg、NumPy；字体 Noto Sans SC、Inter、JetBrains Mono（SIL OFL 1.1，成片里是渲染出的画面）；PHP 的名称与标志的紫色属于其所有者，本片不画标志。MiniMax speech-2.8-hd 的使用条款是否允许发布含该语音的成片：未核，发布前由策划者确认。
