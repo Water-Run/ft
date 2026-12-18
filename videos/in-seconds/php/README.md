@@ -8,9 +8,9 @@
 
 | 项 | 记录 |
 |---|---|
-| 当前停在哪里 | `accept`：正式片（v5）已渲染、封装、出封面并拉回本地，`check.js --final` 通过；经验规则逐条有结论（28 条 `pass`、7 条 `open`、2 条 `n/a`）。成片、字幕与四张封面在 `out/`，规格与校验和见「交付」 |
-| 下一步，依赖什么 | 策划者看、听成片并同意：7 条 `open`（F04、F06、F12、F13、F17、F21、F37）与 h2 的「Web」读音由策划者判断；同意后登记交付（片单 `status` 改 `delivered`），再按需发布。本片 v5 源码已提交并推到 `origin/main`，提交号见「交付」的「对应版本」 |
-| 等待策划者的事 | 成片的验收与同意 |
+| 当前停在哪里 | `released`：正式片（v5）已在哔哩哔哩发布，交付与发布一起登记（`project.json` 的 `delivery` 与 `release`），登记已提交并推到 `origin/main`。`check.js --final` 通过；经验规则逐条有结论（28 条 `pass`、7 条 `open`、2 条 `n/a`）。成片、字幕与四张封面在 `out/`，规格与校验和见「交付」，发布记录见「发布」 |
+| 下一步，依赖什么 | 片单生成物 `videos/README.md`、`videos/CREDITS.md`、`videos/in-seconds/README.md` 待重新生成（`node kit/tools/catalog.js`）：前两份上有别的会话（PowerPC 一集）未提交的改动，按规则没有覆盖也没有顺手提交，等那边提交后立即补。发布后冻结，不再改源码与 `credits`；之后的反馈按 `docs/guides/release.md` 第 3 节记 |
+| 等待策划者的事 | 无。7 条 `open` 与 h2 的「Web」读音没有策划者的单独意见，按发布时的状态留在 `review/lessons.json` |
 | 本次会话的角色 | 制作方。取证、文案、视觉、场景由 MiniMax M4 一次做完，没有经过准备方 |
 
 ## 简报
@@ -53,7 +53,7 @@
 
 ## 交付
 
-正式片（v5，2026-12-18 渲染）。策划者 2026-12-17 的原话是「自我对抗审查一轮优化 没问题就出成片了」；按 `docs/process.md` 第 7 节，第一份完整成片做好就交出，策划者看过并同意之前不登记交付、不发布。
+正式片（v5，2026-12-18 渲染）。策划者 2026-12-17 的原话是「自我对抗审查一轮优化 没问题就出成片了」；按 `docs/process.md` 第 7 节，第一份完整成片做好就交出。策划者 2026-12-18 没有另写意见、直接把成片发布到哔哩哔哩，按 `docs/guides/release.md` 第 1 节，交付与发布一起登记，见「发布」。
 
 ### 成片
 
@@ -111,7 +111,7 @@ v5 之后没有再改源码；成片取 v5 这一次渲染，没有重渲。
 - 对应版本：本片 v5 源码与文档已提交并推到 `main`；提交是 `b7a8f3b6a4b1042a14f38a13270e779b369503a5`（下一条提交只补记这个提交号）。此前远端 `main` 上本片的最新提交是 `0fee2168`（预览 r2）。这次成片对应的源码另有两份记录标识：`out/zh/video.json` 的 `sources`（`src/` 下 18 个文件与 `../project.json#credits` 的 SHA-1 快照）和 `build/finish.zh.json` 的 `config`（`4ddb5085296e48b10b88f0661bc80482dcda940625ee9ecc933fbfd32f013f0e`）。
 - 可编辑内容：文案、场景、样式、封面、数据生成脚本（`tools/gen_data.py`）与配乐脚本（`tools/music.py`）都在本片目录里。
 - 必要音画材料：原配音 25 个 cue 在本机 `audio/zh/cues/*.mp3`（不入库），清单 SHA-256 `701f4a372766a3e6a9f618b54fdd84b654515173c962db8d6523cb4f219a725b`。旁白来自在线语音服务，重新合成的结果会变，所以这一份要留着；清理生成物之前按 `docs/guides/release.md` 第 6 节归档并校验。
-- 第三方权利：GSAP 3.13.0（GreenSock Standard License，页面运行时加载，不入库）、puppeteer-core 25.18.1（Apache-2.0）、Chrome、带 libx264 的 FFmpeg、NumPy；字体 Noto Sans SC、Inter、JetBrains Mono（SIL OFL 1.1，成片里是渲染出的画面）；PHP 的名称与标志的紫色属于其所有者，本片不画标志。MiniMax speech-2.8-hd 的使用条款是否允许发布含该语音的成片：未核，发布前由策划者确认。
+- 第三方权利：GSAP 3.13.0（GreenSock Standard License，页面运行时加载，不入库）、puppeteer-core 25.18.1（Apache-2.0）、Chrome、带 libx264 的 FFmpeg、NumPy；字体 Noto Sans SC、Inter、JetBrains Mono（SIL OFL 1.1，成片里是渲染出的画面）；PHP 的名称与标志的紫色属于其所有者，本片不画标志。MiniMax speech-2.8-hd 的使用条款是否允许发布含该语音的成片：未核；策划者没有另写意见就发布了，这一条没有单独的确认记录。
 
 ### 实际看过、听过的范围
 
@@ -144,8 +144,27 @@ v5 之后没有再改源码；成片取 v5 这一次渲染，没有重渲。
 ### 未做或未通过的项目
 
 - `kit/tools/asr.py` 没有跑成（远程没有 faster-whisper，本机 PyAV 19.0.2 抛 TypeError），逐句回听由音频理解模型代替。
-- 没有登记交付、没有发布。
+- 片单生成物没有同步：`videos/README.md`、`videos/CREDITS.md`、`videos/in-seconds/README.md` 还没有按 `videos/catalog.json` 重新生成（见「发布」的「片单」）。
 - 经验规则 7 条 `open`（见「闸门与经验规则」）。
+
+## 发布
+
+| 项 | 记录 |
+|---|---|
+| 平台 | 哔哩哔哩，UP 主 WaterRun |
+| 链接 | <https://www.bilibili.com/video/BV1oPUYzbEhh/> |
+| 平台上的标题 | 120 秒搞懂 PHP 是如何呈现出一个网站的 |
+| 平台上的简介 | 「背景是php的摩尔斯电码」与 <https://github.com/Water-Run/ft> 两行 |
+| 实际发布时间 | 2026-12-18 13:43:18 +08:00（页面 `pubdate` 1797572598 换算） |
+| 策划者回报 | 2026-12-18 13:44 +08:00，原话：「https://www.bilibili.com/video/BV1oPUYzbEhh \n已经发布 推送吧」 |
+| 语言 | zh。本片只做中文，没有别的语言版本 |
+| 其他平台 | 未核（YouTube 等没有查看，不猜链接） |
+| 仓库地址 | 片尾「开源视频」指向的 <https://github.com/Water-Run/ft>，2026-12-18 打开确认可公开访问（HTTP 200） |
+
+- 登记依据：2026-12-18 打开发布页，标题、简介、时长 120 秒、UP 主与发布时间取自页面的公开数据。没有在播放器里连续看过线上成片，也没有核合集归属与标签。
+- 策划者没有另写意见、直接发布：7 条 `open` 经验规则（F04、F06、F12、F13、F17、F21、F37）与 h2 的「Web」读音没有单独的确认记录，按发布时的状态留在 `review/lessons.json`。
+- 发布后冻结：`src/`、事实与实验材料、配音素材、配乐脚本，以及 `project.json` 里影响制作结果的配置和 `credits` 不再改动；之后只补登记确已发生的事和反馈记录。
+- 片单：`videos/catalog.json` 本片条目的 `status` 已改为 `delivered`，与本片目录放在同一个提交里推送。由它生成的 `videos/README.md`、`videos/CREDITS.md`、`videos/in-seconds/README.md` 还没有重新生成：前两份上有别的会话（PowerPC 一集）未提交的改动，按 `docs/guides/release.md`「登记时同步片单」没有覆盖、也没有顺手提交，`node kit/tools/catalog.js` 也没有运行。那边提交后立即补上。
 
 ## 复盘
 
