@@ -113,15 +113,31 @@ function helloTex() {
     g.fillText('hello', w / 2, h / 2 + 8);
   });
 }
-function aquaTex() {
-  return canvasTex(512, 320, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, '#7fb4dc'); gr.addColorStop(1, '#cfe3f1');
-    g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.roundRect(40, 56, 300, 172, 14); g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.62)'; g.beginPath(); g.roundRect(w / 2 - 190, h - 46, 380, 34, 10); g.fill();
+// Aqua 桌面（自绘的通用画法）：本片壁纸的同一套渐变，顶上一条半透明菜单栏，一扇细条纹窗口，底部 Dock
+export function aquaTex() {
+  return canvasTex(640, 400, (g, w, h) => {
+    const lg = g.createLinearGradient(0, 0, w, h);
+    lg.addColorStop(0, '#19538d'); lg.addColorStop(0.53, '#75beda'); lg.addColorStop(1, '#f0faff');
+    g.fillStyle = lg; g.fillRect(0, 0, w, h);
+    const eg = g.createRadialGradient(w * 1.2, h * 0.68, 0, w * 1.2, h * 0.68, w * 0.75);
+    eg.addColorStop(0.55, '#1157a4'); eg.addColorStop(0.72, '#64baeb'); eg.addColorStop(0.85, 'rgba(217,251,255,0.6)'); eg.addColorStop(1, 'rgba(217,251,255,0)');
+    g.fillStyle = eg; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,0.82)'; g.fillRect(0, 0, w, 18);
+    // 窗口
+    g.fillStyle = 'rgba(0,20,60,0.25)'; g.beginPath(); g.roundRect(78, 62, 300, 196, 10); g.fill();
+    g.fillStyle = '#eceef1'; g.beginPath(); g.roundRect(72, 54, 300, 196, 10); g.fill();
+    for (let y = 56; y < 248; y += 4) { g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(72, y, 300, 2); }
+    const tg = g.createLinearGradient(0, 54, 0, 78); tg.addColorStop(0, '#f6f7f9'); tg.addColorStop(1, '#c8cfd8');
+    g.fillStyle = tg; g.beginPath(); g.roundRect(72, 54, 300, 24, [10, 10, 0, 0]); g.fill();
+    ['#ec5b56', '#f2b83c', '#5ec04f'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(86 + i * 16, 66, 5.5, 0, 7); g.fill(); });
+    g.fillStyle = '#ffffff'; g.fillRect(84, 88, 276, 150);
+    g.fillStyle = '#9fb3cc'; for (let i = 0; i < 5; i++) g.fillRect(96, 102 + i * 24, 220 - (i % 3) * 50, 9);
+    // Dock
+    g.fillStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.roundRect(w / 2 - 170, h - 46, 340, 40, 10); g.fill();
     ['#3b82c4', '#e8602c', '#58a55c', '#d9a521', '#8a5cc2', '#3aa6a6'].forEach((c, i) => {
-      g.fillStyle = c; g.beginPath(); g.roundRect(w / 2 - 170 + i * 58, h - 42, 26, 26, 7); g.fill();
+      const x = w / 2 - 150 + i * 52;
+      const ig = g.createLinearGradient(0, h - 42, 0, h - 10); ig.addColorStop(0, '#ffffff'); ig.addColorStop(0.35, c); ig.addColorStop(1, c);
+      g.fillStyle = ig; g.beginPath(); g.roundRect(x, h - 42, 32, 32, 8); g.fill();
     });
   });
 }
@@ -217,7 +233,9 @@ export function imac(color) {
   ring.holes.push(superPath(a * 0.76, b * 0.66, n, 0, 0.2));
   inner.add(M(new THREE.ExtrudeGeometry(ring, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 4, curveSegments: 1 }), std('#f0f1ee', { roughness: 0.42 })));
   const tex = helloTex();
-  inner.add(M(shapeGeo(superPts(a * 0.78, b * 0.68, n, 0, 0.2, 120)), std('#ffffff', { map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.6, roughness: 0.15, metalness: 0.1 }), 0, 0, 0.05));
+  const scr = M(shapeGeo(superPts(a * 0.78, b * 0.68, n, 0, 0.2, 120)), std('#ffffff', { map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.6, roughness: 0.15, metalness: 0.1 }), 0, 0, 0.05);
+  inner.add(scr);
+  g.userData.screen = scr;          // 屏幕：场景里可以在它上面叠一层别的画面
   const zf = 0.215;
   const dark = std('#2a2d31', { roughness: 0.5 });
   inner.add(rbox(1.25, 0.04, 0.02, 0.01, dark, 0, -1.3, zf));
@@ -229,23 +247,33 @@ export function imac(color) {
   return g;
 }
 
-// ── Power Mac G4（石墨色）──
+// ── Power Mac G4（石墨色，1999）：前后是半透明的石墨色塑料框，四角伸出提手；两侧是浅色半透明的侧板，透出里面的金属机架 ──
 export function g4() {
   const g = new THREE.Group();
-  const gr = std('#55585f', { roughness: 0.5, metalness: 0.15 });
-  const gr2 = std('#41444a', { roughness: 0.55, metalness: 0.1 });
-  const dark = std('#1f2125', { roughness: 0.5 });
   const W = 2.2, Hh = 4.3, D = 4.5, foot = 0.14;
-  g.add(rbox(W, Hh, D, 0.2, gr, 0, foot + Hh / 2, 0));
-  const zf = D / 2;
-  g.add(rbox(W - 0.16, Hh - 0.16, 0.16, 0.08, std('#ffffff', { map: pinstripe([1, 46]), roughness: 0.5, metalness: 0.1 }), 0, foot + Hh / 2, zf - 0.02));
-  g.add(rbox(1.5, 0.36, 0.05, 0.03, gr2, 0, foot + Hh - 0.62, zf + 0.07));
-  g.add(rbox(1.5, 0.26, 0.05, 0.03, gr2, 0, foot + Hh - 1.08, zf + 0.07));
-  g.add(disc(0.15, std('#e8eaec', { emissive: '#ffffff', emissiveIntensity: 0.5 }), 0, foot + 1.5, zf + 0.075));
-  g.add(disc(0.1, gr2, 0, foot + 1.5, zf + 0.09));
-  g.add(rbox(1.3, 0.5, 0.05, 0.03, gr2, 0, foot + 0.62, zf + 0.07));
-  for (const z of [D / 2 - 0.55, -D / 2 + 0.55]) g.add(M(new THREE.TorusGeometry(0.42, 0.075, 14, 36, Math.PI), gr, 0, foot + Hh - 0.03, z));
-  for (const p of [[-0.8, 1.8], [0.8, 1.8], [-0.8, -1.8], [0.8, -1.8]]) g.add(rbox(0.3, foot, 0.3, 0.05, dark, p[0], foot / 2, p[1]));
+  const graphite = new THREE.MeshPhysicalMaterial({ color: '#6b7179', roughness: 0.16, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.08, transparent: true, opacity: 0.82 });
+  const side = new THREE.MeshPhysicalMaterial({ color: '#f2f5f8', roughness: 0.22, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.74 });
+  const core = std('#b8bec6', { roughness: 0.38, metalness: 0.3 });
+  const dark = std('#1d1f23', { roughness: 0.5 });
+  // 里面的金属机架（隔着侧板看得见）
+  g.add(rbox(W - 0.36, Hh - 0.5, D - 1.3, 0.05, core, 0, foot + Hh / 2, 0));
+  // 侧板：浅色半透明
+  for (const sx of [-1, 1]) g.add(rbox(0.12, Hh - 0.2, D - 0.9, 0.05, side, sx * (W / 2 - 0.06), foot + Hh / 2, 0));
+  g.add(rbox(W - 0.1, 0.12, D - 0.9, 0.05, side, 0, foot + Hh - 0.12, 0));
+  // 前后框：石墨色半透明，带四角提手
+  for (const sz of [1, -1]) {
+    const z = sz * (D / 2 - 0.25);
+    g.add(rbox(W + 0.06, Hh, 0.5, 0.16, graphite, 0, foot + Hh / 2, z));
+    const hd = M(new THREE.TorusGeometry(0.46, 0.085, 14, 36, Math.PI), graphite, 0, foot + Hh - 0.05, z);
+    g.add(hd);
+  }
+  for (const p of [[-0.82, 1.95], [0.82, 1.95], [-0.82, -1.95], [0.82, -1.95]]) g.add(rbox(0.36, foot + 0.1, 0.4, 0.06, graphite, p[0], (foot + 0.1) / 2, p[1]));
+  // 前面板：光驱槽、电源键（白光）、细横纹
+  const zf = D / 2 + 0.005;
+  g.add(rbox(1.5, 0.08, 0.03, 0.02, dark, 0, foot + Hh - 0.85, zf));
+  g.add(rbox(1.5, 0.08, 0.03, 0.02, dark, 0, foot + Hh - 1.3, zf));
+  g.add(disc(0.16, std('#e8eef6', { emissive: '#ffffff', emissiveIntensity: 0.6 }), 0, foot + 1.45, zf + 0.01));
+  g.add(rbox(W - 0.5, Hh * 0.28, 0.02, 0.04, std('#ffffff', { map: pinstripe([1, 18], '#2e3238', '#3c4148'), roughness: 0.5 }), 0, foot + 0.75, zf));
   return g;
 }
 
@@ -362,7 +390,9 @@ export function notebook(kind) {
   lid.rotation.x = -0.3;
   lid.add(rbox(W, SH, 0.1, 0.05, body, 0, SH / 2, 0));
   const tex = al ? aquaTex() : darkTex();
-  lid.add(flat(W - 0.36, SH - 0.36, std('#ffffff', { map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: al ? 0.55 : 0.25, roughness: 0.18, metalness: 0.1 }), 0, SH / 2, 0.052));
+  const scr = flat(W - 0.36, SH - 0.36, std('#ffffff', { map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: al ? 0.55 : 0.25, roughness: 0.18, metalness: 0.1 }), 0, SH / 2, 0.052);
+  lid.add(scr);
+  g.userData.screen = scr;
   g.add(lid);
   return g;
 }

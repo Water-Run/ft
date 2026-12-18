@@ -1,6 +1,8 @@
 // 本片的引擎配置：要预载的字体、箭头可用的颜色、常驻元素（章节卡）、换场方式。
 document.documentElement.classList.add(LANG);            // 样式表可按语言微调：.en #caption span { … }
 window.PALETTE = { ink: '#071226', accent: '#b53c0b', dim: '#4a5a78' };   // 箭头等部件的颜色名
+// 章节卡上的年份（事实见 research/FACTS.md 各章）
+const YEARS = { ally: '1991', swap: '1994 – 1997', blue: '1998 – 1999', aqua: '1999 – 2002', wall: '2003 – 2005', intel: '2005 – 2006', coda: '2020' };
 window.ENGINE = {
   fonts: [
     ['500 20px "Sans SC"', '字A'], ['700 20px "Sans SC"', '字A'], ['900 20px "Sans SC"', '字A'],
@@ -12,7 +14,7 @@ window.ENGINE = {
     const hud = document.getElementById('hud');
     for (const s of L.scenes) {
       if (!s.chap) continue;
-      const card = h('div', 'chapter', hud, `<div class="no">${s.chap[0]}</div><div class="ti">${s.chap[1]}</div>`);
+      const card = h('div', 'chapter', hud, `<div class="no">${s.chap[0]}</div><div class="ti">${s.chap[1]}</div>` + (YEARS[s.id] ? `<div class="yr">${YEARS[s.id]}</div>` : ''));
       const t0 = s.start + 0.05, t1 = s.start + s.lead - 0.45;
       wipe(card, t0, { dir: 'l', d: 0.4 }); wipeOut(card, t1, { dir: 'r', d: 0.4 });
       sfx('whoosh', t0 - 0.05); sfx('thud', t0 + 0.32, { g: 0.6 });

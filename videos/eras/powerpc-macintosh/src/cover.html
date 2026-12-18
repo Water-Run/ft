@@ -5,44 +5,121 @@
 <title>封面</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 <style>
   /* 投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200；?lang= 切换语言（本片只做中文）。kit/tools/covers.js 按 2 倍像素出图。
      单独设计，不用视频截帧：缩到 360 像素宽仍要读得清主标题；底部约 15% 不放文字（投稿平台会在那里叠时长与标题）。
-     画面取本片的主视觉：深蓝底上一根水蓝凝胶柱，顶上悬着橘色的「3 GHz」线，柱顶到线之间是虚线——十二个月之内没有到的那一截。 */
+     画面取本片预览 r2 的主视觉：片中同一张 Aqua 蓝壁纸上，一台 Power Mac G5 站在亮白的台面上、投下倒影（那个年代苹果产品照的打法）；
+     它身后一根 PowerPC 的水蓝凝胶柱往上长，停在橘色的「3 GHz」线下面，柱顶到线之间是虚线——十二个月之内没有到的那一截。
+     三维模型与片中是同一套（js/keys/models.js），用 three.js 渲染一次。 */
   html, body, #stage { width: var(--W); height: var(--H); }
-  .r169 { --W: 1920px; --H: 1080px; --M: 120px; --fs: 180px; --top: 196px; --pw: 200px; --ph: 540px; --ct: 300px; --cw: 240px; }
-  .r43 { --W: 1600px; --H: 1200px; --M: 100px; --fs: 180px; --top: 176px; --pw: 170px; --ph: 380px; --ct: 700px; --cw: 280px; }
-  #stage { overflow: hidden; color: var(--on); font-family: "Inter", "Sans SC";
-    background: radial-gradient(ellipse 96% 100% at 22% 153%, transparent 59%, rgba(214,247,255,.55) 60%, rgba(118,197,236,.5) 64%, transparent 76%),
-                linear-gradient(135deg, var(--wall-deep), var(--wall-ell) 62%, #2869aa); }
-  .kicker { position: absolute; left: var(--M); top: calc(var(--top) - 92px); font: 500 52px "Mono", "Sans SC"; color: var(--hot-hi); letter-spacing: .04em; }
-  .title { position: absolute; left: var(--M); top: var(--top); font-weight: 900; font-size: var(--fs); line-height: 1.08; }
-  .ghz { position: absolute; right: var(--M); top: calc(var(--ct) - 100px); font: 800 78px "Inter"; color: var(--hot-hi); }
-  .ceil { position: absolute; right: var(--M); top: var(--ct); width: var(--cw); height: 16px; border-radius: 8px; background: var(--hot); }
-  .gap { position: absolute; right: calc(var(--M) + var(--pw) / 2 - 4px); top: calc(var(--ct) + 30px); height: calc(var(--H) - var(--ph) - var(--ct) - 44px); width: 0; border-left: 8px dashed var(--hot); }
-  .pillar { position: absolute; right: var(--M); bottom: 0; width: var(--pw); height: var(--ph); border-radius: 26px 26px 0 0;
-    background: linear-gradient(180deg, #eafcff 0%, #86d3f4 13%, var(--ppc) 52%, var(--ppc-deep) 100%);
-    box-shadow: inset 0 0 0 3px rgba(255,255,255,.42), 0 0 70px rgba(63,188,245,.35); }
+  .r169 { --W: 1920px; --H: 1080px; --M: 120px; --fs: 168px; --top: 250px; }
+  .r43 { --W: 1600px; --H: 1200px; --M: 100px; --fs: 160px; --top: 170px; }
+  #stage { overflow: hidden; color: var(--on); font-family: "Inter", "Sans SC"; background: var(--wall); }
+  #gl3 { position: absolute; left: 0; top: 0; width: var(--W); height: var(--H); }
+  .kicker { position: absolute; left: var(--M); top: calc(var(--top) - 84px); font: 500 50px "Mono", "Inter"; color: #cfe6ff; letter-spacing: .04em; }
+  .title { position: absolute; left: var(--M); top: var(--top); font-weight: 900; font-size: var(--fs); line-height: 1.08; text-shadow: 0 6px 30px rgba(0,20,70,.35); }
+  .ghz { position: absolute; font: 800 76px "Inter"; color: #ffb070; text-shadow: 0 4px 18px rgba(0,20,70,.45); white-space: nowrap; }
 </style>
 </head>
 <body>
 <div id="stage">
+  <canvas id="gl3"></canvas>
   <div class="kicker"></div>
   <div class="title"></div>
   <div class="ghz">3 GHz</div>
-  <div class="ceil"></div>
-  <div class="gap"></div>
-  <div class="pillar"></div>
 </div>
-<script>
-  const q = new URLSearchParams(location.search);
-  document.documentElement.className = (q.get('r') === '43' ? 'r43' : 'r169') + ' zh';
-  const TEXT = { kicker: '一个电子时代', title: 'PowerPC 时代的<br>麦金塔' };
-  document.querySelector('.kicker').textContent = TEXT.kicker;
-  document.querySelector('.title').innerHTML = TEXT.title;
-  const sample = document.getElementById('stage').textContent;
-  Promise.all([document.fonts.load('900 40px "Sans SC"', sample), document.fonts.load('900 40px "Inter"', sample), document.fonts.load('500 40px "Mono"', sample)])
-    .then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { g5, column, gel, rbox, std } from './js/keys/models.js';
+
+const q = new URLSearchParams(location.search);
+const R43 = q.get('r') === '43';
+document.documentElement.className = (R43 ? 'r43' : 'r169') + ' zh';
+const TEXT = { kicker: '1994 – 2006', title: 'PowerPC 时代的<br>麦金塔' };
+document.querySelector('.kicker').textContent = TEXT.kicker;
+document.querySelector('.title').innerHTML = TEXT.title;
+const W = R43 ? 1600 : 1920, H = R43 ? 1200 : 1080;
+
+const cv = document.getElementById('gl3');
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(window.devicePixelRatio || 1);
+R.setSize(W, H, false);
+R.setClearColor(0x000000, 0);
+R.shadowMap.enabled = true;
+R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.toneMapping = THREE.NeutralToneMapping;
+R.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(R);
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.5;
+const key = new THREE.DirectionalLight(0xf6f9ff, 2.3);
+key.position.set(-10, 24, 16); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03; key.shadow.radius = 6;
+Object.assign(key.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 90 });
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xdcecff, 1.2); rim.position.set(6, 30, -40); scene.add(rim);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.28 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+// 亮白台面：先画、不写深度；倒影画在它上面；机器最后画
+const Y0 = 0.06;
+const floor = rbox(70, 0.1, 44, 0.04, new THREE.MeshPhysicalMaterial({ color: '#f5f8fb', roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.1, depthWrite: false }), 2, 0.01, 6);
+floor.renderOrder = -5; floor.receiveShadow = false; floor.castShadow = false;
+scene.add(floor);
+
+const GHZ = 3.2, TOP = 3 * GHZ;
+const tower = g5(); tower.position.set(R43 ? 6.2 : 2.4, Y0, R43 ? 13 : 8); tower.rotation.y = -0.5; scene.add(tower);
+const pil = new THREE.Group(); const col = column(2.7 * GHZ, gel()); col.scale.set(2.2 / 1.15, 1, 2.2 / 1.15); pil.add(col);
+pil.position.set(-2.6, Y0, -3.2); scene.add(pil);
+// 3 GHz：一道橘色的发光横条；柱顶到横条之间是一列橘色小方块（虚线）
+const hot = std('#ff8a33', { emissive: '#ff8a33', emissiveIntensity: 0.6, roughness: 0.4 });
+const bar = rbox(5.4, 0.22, 0.22, 0.08, hot, -2.6, TOP + Y0, -3.2); bar.castShadow = false; scene.add(bar);
+for (let i = 0; i < 3; i++) { const d = rbox(0.16, 0.16, 0.16, 0.03, hot, -2.6, Y0 + 2.7 * GHZ + 0.4 + i * 0.32, -2.0); d.castShadow = false; scene.add(d); }
+
+// 倒影：关于台面的镜像，按离台面的深度渐隐（与片中 world.js 的 reflect 同一种画法，这里是静态的）
+function mirror(o, k, fade) {
+  const m = o.clone(true);
+  m.position.y = 2 * Y0 - o.position.y; m.scale.y = -o.scale.y;
+  m.traverse((n) => {
+    if (!n.isMesh) return;
+    n.castShadow = false; n.receiveShadow = false; n.renderOrder = -4;
+    const src = n.material, mt = src.clone();
+    mt.transparent = false; mt.blending = THREE.CustomBlending;
+    mt.blendSrc = THREE.SrcAlphaFactor; mt.blendDst = THREE.OneMinusSrcAlphaFactor; mt.blendSrcAlpha = THREE.ZeroFactor; mt.blendDstAlpha = THREE.OneFactor;
+    const kk = (src.transparent ? src.opacity : 1) * k;
+    mt.onBeforeCompile = (sh) => {
+      sh.vertexShader = 'varying float vMirY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vMirY = (modelMatrix * vec4(transformed, 1.0)).y;');
+      sh.fragmentShader = 'varying float vMirY;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a = ' + kk.toFixed(3) + ' * (1.0 - smoothstep(0.0, ' + fade.toFixed(2) + ', ' + Y0.toFixed(3) + ' - vMirY));');
+    };
+    mt.customProgramCacheKey = () => 'covermirror' + kk.toFixed(3) + fade;
+    n.material = mt;
+  });
+  scene.add(m);
+}
+mirror(tower, 0.32, 2.6);
+mirror(pil, 0.28, 3.2);
+
+const cam = new THREE.PerspectiveCamera(R43 ? 30 : 26, W / H, 0.5, 400);
+// 机位按版面算好：16:9 里柱子落在标题右下、G5 在右下角；4:3 里两样都在标题下方
+if (R43) { cam.position.set(0, 10.5, 60); cam.lookAt(-0.25, 10.55, -1); }
+else { cam.position.set(-6, 8.8, 52); cam.lookAt(-9.2, 8.8, -1); }
+cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+
+const sample = document.getElementById('stage').textContent;
+Promise.all([document.fonts.load('900 40px "Sans SC"', sample), document.fonts.load('900 40px "Inter"', sample), document.fonts.load('500 40px "Mono"', sample)])
+  .then(() => document.fonts.ready)
+  .then(() => {
+    R.render(scene, cam);
+    // 「3 GHz」字样贴在橘色横条的右端上方
+    const p = new THREE.Vector3(-2.6 + 2.7, TOP + Y0, -3.2).project(cam);
+    const g = document.querySelector('.ghz');
+    g.style.left = Math.round((p.x * 0.5 + 0.5) * W + 18) + 'px';                  // 横条右端的右边，竖向居中
+    g.style.top = Math.round((-p.y * 0.5 + 0.5) * H - g.offsetHeight / 2) + 'px';
+    document.body.dataset.ready = '1';
+  });
 </script>
 </body>
 </html>

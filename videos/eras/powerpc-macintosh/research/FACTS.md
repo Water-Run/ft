@@ -28,10 +28,13 @@
 | A05c | Apple Newsroom，Apple Enhances PowerBooks with Higher-Resolution Displays, Longer Battery Life | 2005-10-19 | https://www.apple.com/newsroom/2005/10/19Apple-Enhances-PowerBooks-with-Higher-Resolution-Displays-Longer-Battery-Life/ | `apple-2005-powerbook.txt` |
 | A05d | Apple Newsroom，Apple to Use Intel Microprocessors Beginning in 2006 | 2005-06-06 | https://www.apple.com/newsroom/2005/06/06Apple-to-Use-Intel-Microprocessors-Beginning-in-2006/ | `apple-2005-intel.txt` |
 | TB05 | TidBITS，Apple to Transition to Intel Processors | 2005-06-06 | https://tidbits.com/2005/06/06/apple-to-transition-to-intel-processors/ | `tidbits-2005-intel.txt` |
+| A02b | Apple Newsroom，Apple Unveils the New iMac | 2002-01-07 | https://www.apple.com/newsroom/2002/01/07Apple-Unveils-the-New-iMac/ | `apple-2002-imac-g4.txt` |
 | A06a | Apple Newsroom，Apple Introduces MacBook Pro | 2006-01-10 | https://www.apple.com/newsroom/2006/01/10Apple-Introduces-MacBook-Pro/ | `apple-2006-macbook-pro.txt` |
 | A06b | Apple Newsroom，Apple Unveils New Mac Pro Featuring Quad 64-bit Xeon Processors | 2006-08-07 | https://www.apple.com/newsroom/2006/08/07Apple-Unveils-New-Mac-Pro-Featuring-Quad-64-bit-Xeon-Processors/ | `apple-2006-mac-pro.txt` |
 | A20 | Apple Newsroom，Apple announces Mac transition to Apple silicon | 2020-06-22 | https://www.apple.com/newsroom/2020/06/apple-announces-mac-transition-to-apple-silicon/ | `apple-2020-silicon.txt` |
 | IA91 | Internet Archive，Apple/IBM/Motorola Alliance Press Conference Highlights（苹果公司影像，The Apple Historical DVD Volume 6） | 1991-10-03 | https://archive.org/details/ibm-apple-highlights | `archive-1991-aim.txt` |
+| IA00 | Internet Archive，Macworld SF Keynote 2000（苹果公司影像） | 2000-01-05 | https://archive.org/details/2000-01-05-macworld-san-francisco-keynote | 录像本身（不入库，`out/ia_video/` 里只存用到的片段） |
+| IA97 | Internet Archive，Macworld Boston 1997（苹果公司影像；条目说明「a satellite appearance with Bill Gates」） | 1997-08-06 | https://archive.org/details/macworld-boston-1997 | 录像本身（同上） |
 | WAIM | 维基百科，AIM alliance | 2026-12-06 读取 | https://en.wikipedia.org/wiki/AIM_alliance | `wiki-aim.txt` |
 | WPPC | 维基百科，PowerPC | 2026-12-06 读取 | https://en.wikipedia.org/wiki/PowerPC | `wiki-powerpc.txt` |
 | W040 | 维基百科，Motorola 68040 | 2026-12-06 读取 | https://en.wikipedia.org/wiki/Motorola_68040 | `wiki-68040.txt` |
@@ -179,6 +182,20 @@ PowerPC 是苹果、IBM、摩托罗拉 1991 年结盟后推出的处理器家族
 | g4–g6 | 3 GHz 没到：IBM 的 90 纳米工艺撞了墙；苹果的笔记本等不起一颗放不进去的处理器 | 归纳自 e8–e10、e19 | — | — | 归纳，待校对者确认 |
 | g7–g8 | 十二年里，苹果能决定机器长什么样，却决定不了处理器什么时候换代 | 归纳自 a5、e14–e19、f1–f6 | — | — | 归纳，待校对者确认 |
 | g9–g10 | 三次换处理器，用的是同一个办法：让旧程序在新机器上继续跑 | 归纳自 b9、f8、g3 | — | — | 归纳，待校对者确认 |
+
+## 画面注解用到的事实（不进旁白）
+
+预览 r2 起画面上新增的注解与照片窗标题，出处如下；旁白不变。
+
+| 编号 | 画面上的说法 | 出处与定位 | 状态 |
+|---|---|---|---|
+| v1 | MacBook Pro 用的是英特尔 Core Duo 处理器（f9 照片窗标题） | A06a「MacBook Pro features the new Intel Core Duo processor」 | 已核 |
+| v2 | 2002 年 1 月 7 日，苹果发布液晶屏的 iMac（iMac G4，d11 照片窗标题） | A02b「January 7, 2002—Apple today unveiled the all-new iMac, redesigned from the ground up around a stunning 15-inch LCD flat screen」 | 已核 |
+| v3 | 1991 年同盟的发布会在旧金山 Fairmont 酒店（a1 照片窗标题） | IA91 条目说明「taped live at the Fairmont Hotel, San Francisco」 | 已核 |
+| v4 | 大屏上 2003 年的「2 GHz Today」「3 GHz Within 12 months」、2004 年的「3 GHz ?」「130 → 90 nm」是当年发布会的原片 | 互联网档案馆 2003、2004 年 WWDC 主题演讲录像（登记见 MATERIALS.md 的 k03_promise、k04_what、k04_90nm）；时刻用 faster-whisper 转写对位（2003 年第 6717.9–6735.5 秒、2004 年第 714.6–723.1 秒与第 741.4–751.9 秒） | 已核（看过画面） |
+| v5 | 1991 年发布会上讲话的是苹果董事长兼 CEO 约翰·斯卡利（John Sculley）与 IBM 总裁杰克·库勒（Jack Kuehler）；斯卡利说 IBM 和苹果在「defining platform technologies」（a1–a2 的影像） | IA91 影像旁白「John Sculley, chairman and CEO of Apple Computer」「the president of IBM, Jack Kuehler」与斯卡利讲话「IBM and Apple are defining platform technologies」（faster-whisper 转写，第 74–128 秒；人名按通行拼写） | 已核（看过画面） |
+| v6 | 1997 年 8 月 6 日 Macworld Boston 的主题演讲里，比尔·盖茨以卫星连线出现在大屏上；台上的幻灯片列出了与微软的协议条目（b11–b12 的影像） | IA97 条目说明「The Microsoft deal and a satellite appearance with Bill Gates」；幻灯片画面本身（原片第 1690 与 1742.5 秒起） | 已核（看过画面） |
+| v7 | 2000 年 1 月 5 日 Macworld 旧金山的主题演讲里展示了 Mac OS X 的结构图与 Aqua 界面（d3–d4 的影像） | IA00；原片第 4672.5 与 4965 秒起的画面；与 A00 的日期一致 | 已核（看过画面） |
 
 ## 取证中发现、没有进入成片的事实
 

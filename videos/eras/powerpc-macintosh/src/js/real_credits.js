@@ -1,11 +1,11 @@
 // 由 tools/fetch_materials.py 生成：真实素材的作者与许可（片尾署名用）。不要手改。
 window.REAL_CREDITS = {
-  "date": "2026-12-06",
+  "date": "2026-12-12",
   "groups": [
     {
       "license": "CC BY 4.0",
       "authors": [
-        "Akbkuku"
+        "Gerd Fahrenhorst"
       ]
     },
     {
@@ -19,20 +19,17 @@ window.REAL_CREDITS = {
       "authors": [
         "Blake Patterson",
         "blakespot",
-        "David Plotzki",
-        "Erik Pitti",
         "Felix Winkelnkemper",
         "Hanul",
         "Hiroshi Ishii",
         "Jarkko Laine (supervillain)",
-        "JD Lasica from Pleasanton, CA, US",
         "katz2110（Flickr）",
         "Matt Gibson",
+        "Maxime Bober",
         "Michael Gorzka",
         "MIKI Yoshihito",
-        "mylerdude (http://myler.mp/)",
         "raneko",
-        "User Baryonic Being on en.wikipedia",
+        "Timo Kuusela",
         "Wutthichai Charoenburi from Bangkok"
       ]
     },
@@ -48,10 +45,13 @@ window.REAL_CREDITS = {
       "license": "Public domain",
       "authors": [
         "Apple Inc.",
-        "Bernard Gotfryd",
-        "Gona.eu",
-        "Henrik Wannheden",
-        "Ildar Sagdejev (Specious)"
+        "Henrik Wannheden"
+      ]
+    },
+    {
+      "license": "CC BY-SA 4.0",
+      "authors": [
+        "Basil D Soufi"
       ]
     }
   ],

@@ -46,23 +46,32 @@ export function cue(name, t, g = 1, p = 0) {
 const ANIM = [];
 const TR = new WeakMap();
 
+// 整体不透明度：每个对象的 userData.a。网格的实际不透明度 = 原材质的不透明度 × 它和所有祖先的 a 之积，
+// 所以嵌套的整体淡入淡出（一组压暗、组里的某一件再单独淡出）互相相乘，不会互相覆盖。
+// 网格第一次落在某个带 a 的对象之下时，克隆一份自己的材质（记下原来的不透明度）；这一步推迟到第一帧，
+// 所以「先登记淡入、后往组里放子件」也成立。
+const ALPHA_OBJ = [], ALPHA_MESH = new Set();
 function prepAlpha(o) {
-  if (o.userData._am) return o.userData._am;
-  const map = new Map(), list = [];
+  if (o.userData._am) return;
+  o.userData._am = true;
   o.traverse((m) => {
     if (!m.isMesh) return;
-    const src = m.material;
-    if (!map.has(src)) { const c = src.clone(); c.userData = { o0: src.opacity, t0: src.transparent }; map.set(src, c); }
-    m.material = map.get(src);
-    list.push(m);
+    if (!m.userData._own) {
+      const src = m.material, c = src.clone();
+      c.userData = { o0: src.opacity, t0: src.transparent };
+      m.material = c;
+      m.userData._own = true;
+    }
+    ALPHA_MESH.add(m);
   });
-  return (o.userData._am = { list, mats: [...map.values()] });
 }
-function applyAlpha(o) {
-  const a = o.userData.a, am = prepAlpha(o);
-  const vis = a > 0.003;
-  for (const m of am.list) m.visible = vis;
-  for (const mt of am.mats) {
+function applyAlphaAll() {
+  for (const o of ALPHA_OBJ) prepAlpha(o);
+  for (const m of ALPHA_MESH) {
+    let a = 1;
+    for (let n = m; n; n = n.parent) if (n.userData.a != null) a *= n.userData.a;
+    m.visible = a > 0.003;
+    const mt = m.material;
     mt.opacity = mt.userData.o0 * a;
     const tr = mt.userData.t0 || a < 0.997;
     // three.js 把「不透明」编进了着色器程序（#define OPAQUE，强制 alpha=1）：只改 transparent 不触发程序更新，
@@ -98,7 +107,7 @@ const setP = (o, k, v) => {
     case 'sx': o.scale.x = v; break;
     case 'sy': o.scale.y = v; break;
     case 'sz': o.scale.z = v; break;
-    case 'a': o.userData.a = v; applyAlpha(o); break;
+    case 'a': if (o.userData.a == null && !o.userData._am) ALPHA_OBJ.push(o); o.userData.a = v; break;
     default: o.userData[k] = v;
   }
 };
@@ -146,6 +155,7 @@ function applyAll(t) {
       tr.set(o, k, v);
     }
   }
+  applyAlphaAll();
 }
 
 // ── 渲染器与镜头（全片一份）──
@@ -180,6 +190,7 @@ function init() {
   R.setSize(W, H, false);
   R.setClearColor(0x000000, 0);
   R.shadowMap.enabled = true;
+  R.localClippingEnabled = true;        // 倒影按台面范围裁切（reflect 的 clip）
   R.shadowMap.type = THREE.PCFShadowMap;
   R.shadowMap.autoUpdate = false;          // 每帧只在第一遍抖动前更新一次（见下）
   R.toneMapping = THREE.NeutralToneMapping;
@@ -278,6 +289,10 @@ export function world3d(root, s, opt = {}) {
   key.shadow.radius = 5;
   scene.add(key);
   scene.add(key.target);
+  // 轮廓光：从后上方打一道冷白光，机器的边在蓝色壁纸前勾出一圈亮边（那个年代苹果产品照的打法）
+  const rim = new THREE.DirectionalLight(0xdcecff, opt.rim != null ? opt.rim : 1.1);
+  rim.position.set(6, 30, -40);
+  scene.add(rim);
   // 地面只接影子，本身透明：蓝色壁纸由页面的 #bg 提供
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.ShadowMaterial({ opacity: 0.3 }));
   ground.rotation.x = -Math.PI / 2;
@@ -286,7 +301,7 @@ export function world3d(root, s, opt = {}) {
   const layer = h('div', 'pins', root);
   const lines = svg('svg', { class: 'ov' }, root);
   const w = {
-    s, root, scene, key, ground, layer, lines, labels: [], hooks: [], cam: null,
+    s, root, scene, key, rim, ground, layer, lines, labels: [], hooks: [], cam: null,
     a: idx <= 0 ? -1 : s.start + cut, b: nx ? nx.start + cut : Infinity,
     add(o) { scene.add(o); return o; },
     onFrame(fn) { w.hooks.push(fn); },
@@ -319,9 +334,12 @@ export function world3d(root, s, opt = {}) {
       const tx = o.align === 'c' ? '-50%' : o.align === 'r' ? '-100%' : '0';
       const ty = o.v === 'b' ? '-100%' : o.v === 'm' ? '-50%' : '0';
       anc.style.transform = 'translate(' + tx + ',' + ty + ')';
-      let ln = null, l1 = null, l2 = null, dot = null;
+      // 引线：外层组只管「锚点在不在画面里」（place 写 visibility），内层组只管出入场（时间线写 autoAlpha）。
+      // 两者写在同一个元素上会互相覆盖，倒着 seek 时引线就可能留在画面上
+      let ln = null, lo = null, l1 = null, l2 = null, dot = null;
       if (o.line) {
-        ln = svg('g', { class: 'lead' }, w.lines);
+        lo = svg('g', {}, w.lines);
+        ln = svg('g', { class: 'lead' }, lo);
         l1 = svg('line', { class: 'u' }, ln); l2 = svg('line', { class: 'w' }, ln); dot = svg('circle', { r: 5 }, ln);
       }
       const lb = {
@@ -351,7 +369,7 @@ export function world3d(root, s, opt = {}) {
               Y = Math.min(Math.max(Y, 24 - tp), H - 120 - tp - lb.h);
             }
           }
-          if (on !== lb.on) { pin.style.visibility = on ? '' : 'hidden'; if (ln) ln.style.visibility = on ? '' : 'hidden'; lb.on = on; }
+          if (on !== lb.on) { pin.style.visibility = on ? '' : 'hidden'; if (lo) lo.style.visibility = on ? '' : 'hidden'; lb.on = on; }
           if (!on) return;
           X = Math.round(X * 2) / 2; Y = Math.round(Y * 2) / 2;
           const ax = Math.round(x * 2) / 2, ay = Math.round(y * 2) / 2;     // 引线起点：标签被安全区挡住不动时，起点也要跟着锚点走
@@ -431,6 +449,77 @@ export function makeCamera(w, startT) {
   };
   w.cam = cam;
   return cam;
+}
+
+// ── 倒影：2001–2007 年苹果产品照的标志——白色亮面台子上，机器下方有一道渐隐的镜像 ──
+// 做法：把对象的整棵子树克隆一份（共用几何体），放在世界里（不挂在对象下面，免得被对象的整体淡入淡出改写透明度），
+// 每帧把它摆成「对象关于台面 y = floor 的镜像」，并逐个节点抄写原件此刻的位置、旋转、缩放与显隐，
+// 所以原件的分件动作（外壳淡出、手臂抬起、柱子长高）倒影都跟得上。
+// 绘制顺序（都在不透明队列里，按 renderOrder）：台面 −5（不写深度）→ 倒影 −4（与台面混合，写深度，自己前后遮挡正确）
+// → 机器 0（深度测试，盖住倒影）。倒影材质是原材质的克隆，混合方式自定，片元的 alpha 在最后一行改写：
+// k × 原件此刻的不透明度 × 按「离台面多深」渐隐（fade 个单位之内降到 0）。clip 给出台面的范围，伸出台面的部分裁掉。
+const MIRROR = new THREE.Matrix4();
+function mirrorMat(src, uni) {
+  const m = src.clone();
+  m.transparent = false;          // 留在不透明队列里，才能排在机器之前画；混合靠 CustomBlending
+  m.blending = THREE.CustomBlending;
+  m.blendEquation = THREE.AddEquation;
+  m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor;
+  m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor;    // 画布的 alpha 保持台面的 1
+  m.depthWrite = true;
+  m.side = THREE.FrontSide;
+  if (uni.planes) m.clippingPlanes = uni.planes;
+  const uK = { value: 1 };
+  m.userData = { src, uK };
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uFloor = uni.floor; sh.uniforms.uFade = uni.fade; sh.uniforms.uK = uK;
+    sh.vertexShader = 'varying float vMirY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vMirY = (modelMatrix * vec4(transformed, 1.0)).y;');
+    sh.fragmentShader = 'uniform float uFloor; uniform float uFade; uniform float uK; varying float vMirY;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a = uK * (1.0 - smoothstep(0.0, uFade, uFloor - vMirY));');
+  };
+  m.customProgramCacheKey = () => 'mirror2';
+  return m;
+}
+export function reflect(w, o, opt = {}) {
+  const k = opt.k != null ? opt.k : 0.3;
+  const uni = { floor: { value: 0 }, fade: { value: opt.fade != null ? opt.fade : 2.4 }, planes: null };
+  if (opt.clip) {        // [x0, x1, z0, z1]：台面的范围（世界坐标）
+    const [x0, x1, z0, z1] = opt.clip;
+    uni.planes = [new THREE.Plane(new THREE.Vector3(1, 0, 0), -x0), new THREE.Plane(new THREE.Vector3(-1, 0, 0), x1), new THREE.Plane(new THREE.Vector3(0, 0, 1), -z0), new THREE.Plane(new THREE.Vector3(0, 0, -1), z1)];
+  }
+  const floor = opt.floor != null ? opt.floor : o.position.y;      // 缺省：对象此刻所站的高度就是台面
+  uni.floor.value = floor;
+  const root = new THREE.Group();
+  root.matrixAutoUpdate = false;
+  const pairs = [], mats = new Map();
+  const copy = (src, parent) => {
+    const c = src.isMesh ? new THREE.Mesh(src.geometry, src.material) : new THREE.Group();
+    if (src.isMesh) { c.castShadow = false; c.receiveShadow = false; c.renderOrder = -4; }
+    parent.add(c);
+    pairs.push([src, c]);
+    for (const ch of src.children) copy(ch, c);
+  };
+  for (const ch of o.children) copy(ch, root);
+  w.add(root);
+  MIRROR.set(1, 0, 0, 0, 0, -1, 0, 2 * floor, 0, 0, 1, 0, 0, 0, 0, 1);
+  const M0 = MIRROR.clone();
+  w.onFrame(() => {
+    o.updateWorldMatrix(true, false);
+    root.matrix.multiplyMatrices(M0, o.matrixWorld);
+    root.visible = o.visible;
+    // 原件的材质在整体淡入淡出时会被换成克隆（world.js 的 prepAlpha），透明度就在它身上：倒影照抄
+    for (const [s, c] of pairs) {
+      c.position.copy(s.position); c.quaternion.copy(s.quaternion); c.scale.copy(s.scale);
+      c.visible = s.visible;
+      if (s.isMesh) {
+        const sm = s.material;
+        let mm = mats.get(sm);
+        if (!mm) { mm = mirrorMat(sm, uni); mats.set(sm, mm); }
+        mm.userData.uK.value = (sm.transparent ? sm.opacity : 1) * k;
+        c.material = mm;
+      }
+    }
+  });
+  return root;
 }
 
 // ── 图片与贴图 ──

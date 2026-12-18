@@ -91,11 +91,29 @@ def commons_info(title, width):
     }
 
 
+# 只取一段的长影像：互联网档案馆逐帧远程定位太慢（每次要一分多钟），先用 ffmpeg 把这一段整段拷下来存进 out/ia_video/，
+# 登记表里的 at 是相对于这一段开头的秒数（段名里的数字是它在原片里的起点）
+SEGMENTS = {
+    '1997_1780.mp4': ('https://archive.org/download/macworld-boston-1997/Macworld_Boston_1997.mp4', 1780, 40),
+    '1997_1690.mp4': ('https://archive.org/download/macworld-boston-1997/Macworld_Boston_1997.mp4', 1690, 70),
+    '2000_4660.mp4': ('https://archive.org/download/2000-01-05-macworld-san-francisco-keynote/2000-01-05%20%20Macworld%20San%20Francisco%20Keynote.mp4', 4660, 30),
+    '2000_4965.mp4': ('https://archive.org/download/2000-01-05-macworld-san-francisco-keynote/2000-01-05%20%20Macworld%20San%20Francisco%20Keynote.mp4', 4965, 80),
+    '2000_6640.mp4': ('https://archive.org/download/2000-01-05-macworld-san-francisco-keynote/2000-01-05%20%20Macworld%20San%20Francisco%20Keynote.mp4', 6640, 330),
+}
+
+
 def ensure_video(name):
     """影像已在本机 out/ia_video/ 里就用本机文件；否则直接读互联网档案馆的地址
-    （ffmpeg 按字节范围只取需要的一小段，不必先下载整段影像）。"""
+    （ffmpeg 按字节范围只取需要的一小段，不必先下载整段影像）。分段的长影像先整段拷到本机。"""
     fn = os.path.join(VIDEO_DIR, name)
-    return fn if os.path.exists(fn) else VIDEO_URLS[name]
+    if os.path.exists(fn):
+        return fn
+    if name in SEGMENTS:
+        url, a, d = SEGMENTS[name]
+        os.makedirs(VIDEO_DIR, exist_ok=True)
+        subprocess.run([FFMPEG, '-v', 'error', '-y', '-user_agent', UA['User-Agent'], '-ss', str(a), '-i', url, '-t', str(d), '-c', 'copy', fn], check=True)
+        return fn
+    return VIDEO_URLS[name]
 
 
 def sha256(path):

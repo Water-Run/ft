@@ -7,18 +7,18 @@ scene('credits', ({ root, s }) => {
   const label = (x) => (x && typeof x === 'object' ? x[LANG] || x.zh : x);
   const world = h('div', 'world', root);
   const cam = makeCamera(world);
-  const col = h('div', 'abs credits', world); px(col, 150, 112);
+  const col = h('div', 'abs credits', world); px(col, 150, 80);
   const row = (k, v) => h('div', 'credit-row', col, `<span class="t-note">${esc(k)}</span><br><span class="t-body">${esc(v)}</span>`);
   const rows = [row(tr('策划', 'Planning'), C.planner || '')];
   for (const m of [...(C.models || []), ...(C.services || [])]) rows.push(row((m.roles || []).map(label).join(' · '), m.name));
-  rows.push(row(tr('许可', 'License'), (window.PROJECT && window.PROJECT.license) || 'GPL-3.0-or-later'));
-  rows.push(row(tr('开源视频', 'Open-source video'), String(C.repository || '').replace(/^https:\/\//, '').replace(/\/$/, '')));
+  // 许可与开源地址合成一行（左栏的名单变长了，分两行放不下）
+  rows.push(h('div', 'credit-row', col, `<span class="t-note">${esc(tr('许可 · 开源视频', 'License · Open-source video'))}</span><br><span class="t-body">${esc((window.PROJECT && window.PROJECT.license) || 'GPL-3.0-or-later')}</span><br><span class="t-body nw">${esc(String(C.repository || '').replace(/^https:[/][/]/, '').replace(/[/]$/, ''))}</span>`));
   // 名单分步出现：左栏逐行、右栏逐块，整段 9 秒里一直有内容在动，最后只留不到 2.5 秒的静止（静止靠内容解决，不靠镜头）。
   rows.forEach((r, i) => slide(r, s.start + 0.55 + i * 0.75, { y: 30 }));
 
   // 真实素材署名：照片按许可分组；苹果官方素材单列
   const LIC = { 'Public domain': tr('公有领域', 'Public domain') };
-  const side = h('div', 'abs real-credits', world); px(side, 960, 112);
+  const side = h('div', 'abs real-credits', world); px(side, 960, 80);
   const blocks = [];
   const block = (cls, html) => blocks.push(h('div', cls, side, html));
   block('rc-head', esc(tr('真实照片 · 维基共享资源', 'Photos · Wikimedia Commons')));
