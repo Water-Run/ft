@@ -11,6 +11,7 @@ const Qf = (t, g = 0.25) => Math.floor(t / g + 1e-6) * g;         // 不晚于 t
 const HUDG = { L: [], R: [] };
 const hudGround = (side, t0, t1, g) => { HUDG[side].push([t0, t1, g]); };
 const WIPE = 0.5;                                         // 换场用时：一拍
+const wipeEdge = (t, t0) => 1920 * ease.io3(clamp((t - t0) / WIPE));   // 刷线的位置（像素，从左数）：场景与片名卡共用
 
 // 三次请求发生的时刻（秒）：右上角的请求计数与 edge 场景共用。
 // 第一次是开场里页面出现（网址读完、.php 反白之后）；后两次是 edge 里改完代码、改完数据库之后的请求。
@@ -72,7 +73,7 @@ window.ENGINE = {
         const nx = L.scenes[i + 1], root = roots[i];
         const vis = t >= s.start - 1e-6 && (!nx || t < nx.start + WIPE);
         root.style.display = vis ? '' : 'none';
-        const clip = vis && i > 0 && t < s.start + WIPE ? `inset(0px ${(1920 * (1 - ease.io3(clamp((t - s.start) / WIPE)))).toFixed(1)}px 0px 0px)` : 'none';
+        const clip = vis && i > 0 && t < s.start + WIPE ? `inset(0px ${(1920 - wipeEdge(t, s.start)).toFixed(1)}px 0px 0px)` : 'none';
         if (clip !== lastClip[i]) { root.style.clipPath = clip; lastClip[i] = clip; }
       });
     });

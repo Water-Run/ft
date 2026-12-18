@@ -14,7 +14,8 @@
 }
 body { font-family: "Inter", "Sans SC"; color: var(--paper); }
 #bg { background: var(--night); }
-.scene { overflow: hidden; }
+/* 场景根带本片的底色：换场时新场景从刷线起盖住旧场景，刷线左侧看到的全是新场景，两场的文字不再叠在一起 */
+.scene { overflow: hidden; background: var(--night); }
 /* world 是镜头拍摄的那块「大画布」，画幅是字幕带以上的 1920×968。里面的文字默认不换行 */
 .world { position: absolute; left: 0; top: 0; width: 1920px; height: 968px; white-space: nowrap; }
 .mono { font-family: "Mono", "Sans SC"; }
@@ -49,7 +50,7 @@ body { font-family: "Inter", "Sans SC"; color: var(--paper); }
 .br-addr { background: var(--night); color: var(--mist); font: 500 30px/48px "Mono", "Sans SC"; padding-left: 20px; white-space: nowrap; }
 .br-addr .u { display: inline-block; }
 .br-addr .ext { display: inline-block; padding: 0 6px; margin-left: -6px; }
-.br-addr .ext.on { background: var(--php); color: var(--ink); font-weight: 800; }
+.br-addr .ext.on { background: var(--php); color: var(--ink); }
 
 /* 页面：标题 + 列表项，一个文字元素；kh、ki 是标题与列表项的缩放 */
 .pg { white-space: pre; color: var(--ink); }
@@ -60,8 +61,6 @@ body { font-family: "Inter", "Sans SC"; color: var(--paper); }
 /* 请求包：纸白底、墨色字，后缀可以反白 */
 .chip { background: var(--paper); color: var(--ink); font: 700 30px/64px "Mono", "Sans SC"; padding: 0 22px; white-space: nowrap; }
 .chip .ext { display: inline-block; padding: 0 6px; margin: 0 -6px; }
-.chip .ext.on { background: var(--php); color: var(--ink); }
-.chip .ext.rev { background: var(--ink); color: var(--paper); }
 
 /* 解释器此刻在做什么：抄写 / 执行 */
 .mode { width: 84px; height: 40px; font: 700 28px/40px "Sans SC"; text-align: center; }
@@ -70,7 +69,6 @@ body { font-family: "Inter", "Sans SC"; color: var(--paper); }
 
 /* 数据库里的一件商品 */
 .dbchip { background: var(--night); color: var(--paper); font: 500 28px/52px "Inter", "Sans SC"; padding: 0 14px; white-space: nowrap; }
-.dbchip.hot { background: var(--php); color: var(--ink); font-weight: 700; }
 .dbchip.land { background: var(--paper); color: var(--ink); font: 500 34px/48px "Mono", "Sans SC"; padding: 0 14px; }
 
 /* 三次请求的页面卡：底部墨色条写请求号，e5 时补上标签计数 */

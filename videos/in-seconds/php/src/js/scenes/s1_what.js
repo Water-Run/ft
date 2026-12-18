@@ -14,8 +14,8 @@ scene('what', ({ root, s, c0 }) => {
   const grp = h('div', 'abs', world); px(grp, 660, 330, 600, 440);
   const box = h('div', 'abs', grp); px(box, 0, 0, 600, 310); box.dataset.name = 'PHP';
   blk(box, 'bg-php', 0, 0, 600, 310);
-  const phpT = txt(box, 'c-ink', 'PHP', 84, 44); phpT.style.font = '900 210px/1 "Inter"'; phpT.style.letterSpacing = '-.04em';
-  const ver = txt(box, 'c-ink', DATA.php, 438, 250); ver.style.font = '500 34px/1 "Mono"';
+  const phpT = txt(box, 'c-ink', 'PHP', 100, 44); phpT.style.font = '900 210px/1 "Inter"'; phpT.style.letterSpacing = '-.04em';   // 大字按字宽居中：左右各留 100px
+  const ver = txt(box, 'c-ink', DATA.php, 378, 250); ver.style.font = '500 34px/1 "Mono"';                                       // 版本号右缘与大字的右缘对齐：框里的内容左右留白相同
   const plate = h('div', 'abs', grp); px(plate, 60, 336, 480, 104); plate.dataset.name = '程序语言';
   blk(plate, 'bg-paper', 0, 0, 480, 104);
   const plateT = txt(plate, 'c-ink', '程序语言', 104, 14); plateT.style.font = '900 68px/1.1 "Sans SC"';

@@ -88,8 +88,8 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "preview",
-  "next": "预览 r2 已交（out/zh/preview-r2.mp4，电商示例）：等策划者看片意见——画面与运镜、配音与配乐听感（制作方只有数值自检与音频理解模型的评价，没有连续听过；模型把 h2 的「Web」听成「外部」）、配乐电平；逐条处理后出预览 r3 或正式片",
+  "stage": "accept",
+  "next": "正式片 v5 已交出（out/php-zh-1080p60.mp4 等 8 个文件，不入库）：等策划者看、听成片并同意——7 条 open 经验规则（F04、F06、F12、F13、F17、F21、F37）与 h2 的「Web」读音由策划者判断；同意后登记交付（片单 status 改 delivered），再按需发布。本片 v5 源码已提交并推到 origin/main",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -99,11 +99,26 @@
           "取证",
           "文案",
           "视觉",
-          "场景"
+          "场景",
+          "配乐"
         ]
       }
     ],
-    "services": [],
+    "services": [
+      {
+        "name": "MiniMax speech-2.8-hd",
+        "roles": [
+          "配音 · Chinese (Mandarin)_Kind-hearted_Antie",
+          "配音试听（5 个候选音色）"
+        ]
+      },
+      {
+        "name": "mcode-tools connector__matrix__audios_understand（模型未披露）",
+        "roles": [
+          "配音与混音的回听"
+        ]
+      }
+    ],
     "repository": "https://github.com/Water-Run/ft"
   },
   "review": {

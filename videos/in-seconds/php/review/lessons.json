@@ -1,223 +1,250 @@
 {
   "schema": 2,
-  "version": "2026-11-23.2",
+  "version": "2026-12-12.2",
   "items": {
     "F01": {
-      "rev": 2,
-      "result": "pending",
+      "rev": 3,
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；提问 o3「那几行代码，去哪了？」11.2 秒说完，what 16–34.75 秒、how 34.75–80.25 秒、edge 80.25–101.75 秒依次推进，c2 结尾「那几行代码，一直都在」110.5 秒说完；先遮住画面通读第三稿（review/NOTES.md），再在成片上用每秒一帧总览图与 scan.js 的逐句清单核对各段时刻。"
     },
     "F02": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；同一个 index.php / shop.db / help.html 走完「浏览器 → Web 服务器 → 解释器 → 输出 → 浏览器」（34.75–80.25 秒）与三次请求（80.25–101.75 秒）；新名词 5 个（PHP、HTML、PHP 标签、解释器、数据库），首次出现与解释句见 review/NOTES.md 的术语表；scan.js 的 GLOSS 0 条；逐句清单与每秒一帧总览图核对。"
     },
     "F03": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 0–120 秒；逐个核对名称与限定第一次出现处：w1「主要在服务器上运行」（21.0 秒）、w2 注解「HTML：标记语言，浏览器直接显示」（26.5 秒）、h2 注解「PHP 解释器 · 执行 PHP 代码的程序 · 8.5.12」（45.4 秒）、h7 注解「数据库：存放数据的文件 shop.db」（64.8 秒）、e3「PHP 缺省每 2 秒检查一次改动」（91.4 秒）；逐行对 research/FACTS.md。"
     },
     "F04": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "readable.js 量出 8 段不足：open 与 what 的十行 HTML 列表（5.1 秒、4.4 秒，需 12.7 秒）、how 开头与结尾的页面（3.5 秒、4.0 秒，需 5.3 秒）、end 的页面（5.0 秒，需 5.3 秒）、h8 三条 <li>（各 0.5 秒）。都是重复出现的证据对象或交接帧，与 v3、v4 逐字相同，本轮没有再调停顿；规则还要求以正常速度连续观看全片，没有做。",
       "evidence": ""
     },
     "F05": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；scan.js 的 ZOOM 0 条；镜头只在 how 场的三站之间平移三次（38.5、50.8、75.1 秒起，各 1.4 秒），停留时只朝一个方向慢漂移（每屏 10.6 / 22.6 / 3.4 像素）；与同系列 regex、computer-use 的开头与解释段各三帧并排比较（从各自源码渲染）：本片是浏览器 → 服务器 → 解释器的横向画布与真实代码行，另两部是文本编辑器示意与机场插画，动作与结构不同。每秒一帧总览图核对因果顺序。"
     },
     "F06": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "没有人听过成片。主混音、无配乐版、仅旁白版只有数值自检（旁白 −21.3 dB、配乐 −34.0 dB、音效 −33.4 dB、105 个事件；成片 −15.7 LUFS、−1.3 dBFS）和音频理解模型的转写与评价；与近期作品的并排试听没有做。",
       "evidence": ""
     },
     "F07": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片、字幕、两版封面与源码文字逐项核对：画面上只有 example.com/index.php（保留的示例域名）、index.php、help.html、shop.db、PHP 8.5.12、服务器进程 207936（本机这一次实验的进程号，FACTS e2 行）和仓库地址；src/ 全文扫描没有个人目录、主机名、内网地址；片尾帧（116.5 秒）与两张封面逐张看过。"
     },
     "F08": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 成片 out/php-zh-1080p60.mp4：finish.js 在最终 AAC 编码后的文件上测得 1920×1080、60/1 fps、120.000000 秒、I=−15.7 LUFS、TP=−1.3 dBFS（out/log/finish.txt、build/finish.zh.json），与 README「交付」逐项一致；check.js --final 复核。"
     },
     "F09": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "review/NOTES.md 的意见表逐条带日期与原话；README「交付」把数值自检、音频理解模型的回听、没有人看过的范围分开写；h2 的「Web」读音记为待策划者判断，没有当成已解决。"
     },
     "F10": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；25 句旁白与画面文字逐句核对，没有对其他集的引用；开头 11.5 秒内给出现象（o1–o3），背景在片内补齐。"
     },
     "F11": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 0–120 秒；画面上的外文只有代码、文件名与术语（PHP、HTML、.php、.html、index.php、shop.db、help.html、GET /…、<?php ?>）；术语第一次出现时旁边有中文注解：o2「PHP：一种程序语言 · 全称 PHP: Hypertext Preprocessor」（8.9 秒）、w2「HTML：标记语言，浏览器直接显示」（26.5 秒）、h2「PHP 解释器 · 执行 PHP 代码的程序」（45.4 秒）、h7「数据库：存放数据的文件 shop.db」（64.8 秒）；注解不在 readable.js 的 8 段不足里。"
     },
     "F12": {
       "rev": 3,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "没有人耳核对。音频理解模型逐句回听过 25 句（2026-12-08、12-15），多音字与读法没有报出错误；h2 的「Web」在 v2、v3/v4 与 v5 成片上多次被听成「外部 / 微步 / 微博 / 微波」（v5 成片两次听写：「微波服务器」与「Web 服务器」），6 种写法与语速、4 种音译写法的读法试验结果相同；kit/tools/asr.py 在本机与远程都没有跑成。",
       "evidence": ""
     },
     "F13": {
       "rev": 2,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "本片按简报不讲 PHP 的年代与来历（简报「决定不讲的材料」）。对象从熟悉的情境引入（打开 .php 结尾的网址）、是什么（w1）与路线（三站）都有交代，但「什么年代、当时解决什么问题」没有交代；是否需要补由策划者决定。",
       "evidence": ""
     },
     "F14": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 112.5–120 秒；导出稿里片尾 cue 无旁白（script-review.js 检查）；成片片尾 7.5 秒旁白轨电平 −99 dB（out/log/audio.txt），字幕 25 条止于 110.84 秒；片尾名单帧（116.5 秒）逐项看过，见 README「交付」的 Credit 核对。"
     },
     "F15": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；每秒一帧总览图与 25 句句末清单逐格看过，画面上没有「示意」「本实验」「图注」一类制作元词；小字只有版本号、字节数、行数、进程号与注解。"
     },
     "F16": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 0–120 秒与两版封面；php.net 首页与手册 Introduction 页 2026-12-18 实际渲染截图并排比对：官方页眉与按钮 #4F5B93、英雄区 #2D2D2D、内容面板 #F2F2F2、白色代码块与等宽字体；本片对应深紫 #484C89、夜色 #191A3D、纸白 #F5F5FB 与 Mono 字体，主色 #777BB3 取自 PHP 标志的紫色（现行官方页面上标志是白色字样，没有出现这一色值）；成片抽帧不看字幕能认出 PHP（PHP 字样、<?php 代码、紫色体系）。不画标志。"
     },
     "F17": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "没有人听过成片。音色与语速由策划者 2026-12-08 选定（热心大婶，语速 1.25）；音频理解模型对整条混音的评价是「字字清晰、吐字标准，但 AI 合成感明显、语调起伏平稳」；语气与精神头只能由人耳判断。",
       "evidence": ""
     },
     "F18": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 各章；每秒一帧总览图与关键帧：what 是服务器里的 index.php 与它输出的十行 HTML（16–34.75 秒），how 是 5760 像素宽横向画布上的三站与读头逐行（34.75–80.25 秒），edge 是上排代码行与数据库、下排三次请求收到的页面（80.25–101.75 秒），end 是浏览器与服务器里 PHP → HTML 的对照（101.75–112.5 秒）；每章的主画面都在解释本章的结构或变化。"
     },
     "F19": {
       "rev": 4,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；overlap.js 每 0.25 秒一帧共 172 处（COVER 132、EDGE 33、TT 7），逐条看过：持续 0.4 秒以上的 20 条全是输出面板里的十行 HTML 与自己的纸白底板（工具把文字与所在底板算成压盖），其余 152 条是单次取样的同类条目、换场交叉（34.75、80.25、101.75 秒）与飞行中的元素（请求包、商品卡、HTML 包）掠过别的文字或框边，每条不超过 0.25 秒；scan.js 的 OVERLAP、CONTRAST 0 条；三段平移、w1 四时刻、end 场 107.0–107.9 秒每 5 帧等中间状态逐格看过。"
     },
     "F20": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；逐屏核对图形与解释的对应：地址栏与 .php 后缀、服务器色块与 Web 服务器、解释器色块与 PHP 解释器、读头线、请求包 GET /index.php 与 GET /help.html、输出面板的十行 HTML、数据库标签与三件商品、等待条与「服务器进程 · 未重启」；颜色语义全片一致（纸白 = 浏览器拿到的 HTML，PHP 紫 = 服务器上要执行的 PHP，深紫 = 服务器，墨 = 代码）；没有与内容无关的装饰。"
     },
     "F21": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "与同系列 regex、computer-use 各三帧并排看过：本片是夜色紫体系与浏览器 → 服务器 → 解释器图，另两部是炭灰底青/品红的文本编辑器示意、深青绿底的机场插画，只有系列约定的常驻元素相同；check.js 没有提示样式表或配乐脚本与起点、其他片子相同。「并排听开头」没有做（本机没有别部片子的成片音轨，也没有人耳）。",
       "evidence": ""
     },
     "F22": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；scan.js 的 GLOSS 0 条（5 个标星术语第一次出现时注解都在场）；注解逐个看过：o2「PHP：一种程序语言 · 全称」、w1「程序语言」、w2「HTML：标记语言，浏览器直接显示」、w3「开始标签 / 结束标签」、h2「PHP 解释器 · 执行 PHP 代码的程序 · 8.5.12」、h7「数据库：存放数据的文件 shop.db」、e3「PHP 缺省每 2 秒检查一次改动」；画面不是一句一屏：how 场三站常驻，只推进读头与请求包。"
     },
     "F23": {
-      "rev": 1,
-      "result": "pending",
+      "rev": 2,
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 34.75–101.75 秒；how 场读头逐行下移、请求包沿轨道飞行、三件商品从数据库飞进输出变成 <li>、扫描线数出「<?php 0 处」；edge 场等待条走两秒、三次请求各自刷出页面；没有只靠大字数字或要点卡片撑起来的段落（每秒一帧总览图）。"
     },
     "F24": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；scan.js 的 CUT、CAPZONE、MARGIN 0 条；三段平移的中途与停稳后（38.5–40.1、50.8–52.4、75.1–76.7 秒）抽帧看过，正在讲的内容完整在画内；字幕条（968–1080）里只有字幕与秒尺，图形没有伸进去。"
     },
     "F25": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；每秒一帧总览图与逐句清单：每段开头讲解对象（源文件、输出、请求包、数据库）已带着真实内容在场，旁白讲到时再点亮或推动；画面上的字是代码、文件名、读数与术语注解，没有把字幕复述成结果块；没有发现空荡或挤满的帧。"
     },
     "F26": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "第三稿相对第二稿的 3 句改动、o3 的读法与停顿、片名卡入场重排、what 标注退场、w1 分步动作都记在 review/NOTES.md，经校对者确认后从配音起重做；本轮（v4、v5）只改画面，没有改文案；成片画面上的数字与旁白一致（14 行 · 277 字节、十行 HTML、三件商品、请求 1–3）。"
     },
     "F27": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；通看方式：每秒一帧总览图（v4 成片 120 帧逐格看过；v5 与 v4 逐帧比对，120 帧里 109 帧逐位相同，其余 11 帧逐格看过），外加三段平移、w1、end 场 107.0–107.9 秒、片尾与封面的原尺寸帧；不是正常速度连续播放。scan.js 的 1 条提示（[DENSE] t=102.0s，edge 换 end 的擦入中间帧）已看过并保留，理由写在 README「交付」。"
     },
     "F28": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；5 个新名词的引出顺序：PHP（o2 现象 → w1 是什么）、HTML（w2 说到时注解给出「标记语言」）、PHP 标签（w3 说到时标出开始 / 结束标签）、解释器（h2 说到时注解「执行 PHP 代码的程序」）、数据库（h7 说到时注解「存放数据的文件 shop.db」）；没有在讲清之前先用后面的词；通读第三稿核对。"
     },
     "F29": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 各章；每秒一帧总览图：what 场 index.php 常驻并逐段标出 HTML 与 PHP；how 场同一张横向画布上三站常驻，镜头带着请求包换站；edge 场上排的代码行与数据库常驻，下排三次请求的页面依次刷出；end 场浏览器与服务器两块常驻，HTML 包从服务器飞回浏览器。没有整屏内容全换、什么都没带过去的换段。"
     },
     "F30": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；v4 一轮把三段平移改成梯形缓动、平移时文字先淡出再淡入、读头两步不重叠、注解块与回程淡入淡出；edge 场扫光两头渐亮渐灭；逐 0.1 秒取帧看过三段平移与 end 场 HTML 包飞行的中间状态，没有前一帧还在、后一帧全没的硬切；帧函数里没有高频二值切换（源码扫描）。"
     },
     "F31": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；逐条读注解第一句：PHP「一种程序语言」（o2）、HTML「标记语言，浏览器直接显示」（w2）、PHP 标签「开始标签 / 结束标签」（w3）、解释器「执行 PHP 代码的程序」（h2，依据 php.net 的 interpreted by PHP，FACTS h2 注解行）、数据库「存放数据的文件 shop.db」（h7）；没有只写用法或复述台词的注解。"
     },
     "F32": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片；通读第三稿：讲这一次实验的句子都带「这一次 / 下一次请求 / 三次请求」；普遍机制另起一句并有 FACTS 出处（w1 的「主要在服务器上运行」、e3 的「缺省每 2 秒检查一次」）；画面上的 14 行 · 277 字节、133 字节、进程号 207936 标明是本机这一次实验（FACTS w2、h3、e2 行）。"
     },
     "F33": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "n/a",
+      "note": "本片是「XX 秒速通」系列的一集，每集独立选题，不承接前几集讲过的概念；片中的 5 个名词都是本片第一次引入并解释的，没有重新给前几集讲过的概念下定义。",
       "evidence": ""
     },
     "F34": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "zh 全片每 0.5 秒一帧（balance.js，列出 39 个框）：逐条看过，都是内容左对齐的大面板、地址栏、代码行与站点色块（标题在左上角，网址与代码天然左对齐），或引线与飞行中的元素越过框边（瞬时），或工具漏计卡片右侧文字（「请求 N · <?php 0 处」）；没有内容顶住边框或字贴着底色边的版式错误。edge 场数据库一行三件商品左侧对齐、右侧留给后加的第四件，是有意保留。"
     },
     "F35": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "n/a",
+      "note": "本片不是产品或项目宣发片，讲的是 PHP 处理一次请求的机制；没有功能清单、保证、边界条件或免责条款式的旁白。",
       "evidence": ""
     },
     "F36": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
+      "evidence": "zh 全片；通读第三稿：从观众熟悉的浏览器、网址、查看源代码说起；没有「先说最要紧的」「下面这些」一类路标句，也没有「不用……也不用……」的对称两段式；25 句逐句对 FACTS，类比与说法没有与出处冲突的地方。"
+    },
+    "F37": {
+      "rev": 1,
+      "result": "open",
+      "note": "本片的对象是软件机制（请求、文件、代码、数据库），没有可画实物的硬件或工程实体；画面用真实的 index.php 十四行与十行 HTML 输出、浏览器与服务器色块、请求包表达，封面用十行 HTML 的显示列数排成的横条。按规则逐场清点，色块仍是平涂矩形，没有带真实形态特征或标准符号的多层结构图；是否算「简陋方框」由策划者判断。",
       "evidence": ""
     }
   },
-  "history": []
+  "history": [
+    {
+      "version": "2026-11-23.2",
+      "id": "F01",
+      "item": {
+        "rev": 2,
+        "result": "pending",
+        "note": "",
+        "evidence": ""
+      }
+    },
+    {
+      "version": "2026-11-23.2",
+      "id": "F23",
+      "item": {
+        "rev": 1,
+        "result": "pending",
+        "note": "",
+        "evidence": ""
+      }
+    }
+  ]
 }

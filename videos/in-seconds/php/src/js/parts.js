@@ -7,9 +7,21 @@ const blk = (parent, cls, x, y, w, hh) => { const e = h('div', 'blk ' + cls, par
 // 版面常量：what 与 how 的「服务器里」共用同一套位置，换场时文件条不动
 const SRV = { x: 60, y: 124, w: 1800, h: 816 };            // 服务器面板
 const FILE = { x: 100, y: 196, w: 1000, pad: 6 };          // index.php：14 行
-const OUT = { x: 1220, y: 196, w: 600, pad: 6 };           // 输出：10 行；最宽一行 525px，左右各留 16px 以上
+const OUT = { x: 1263, y: 196, w: 557, pad: 6 };           // 输出：10 行；最宽一行 525px，左右各留 16px；右缘与文件条一样离面板边 40px
 const LH = 48;                                             // 代码行高
 const lineY = (i) => 6 + i * LH;                           // 第 i 行（从 0 数）在条内的纵向位置
+
+// 梯形速度的缓动：两头各 20% 的时间用余弦平滑起落，中间匀速，峰值速度是平均速度的 1.25 倍。
+// GSAP 的 power3.inOut 峰值是平均的 4 倍、power2.inOut 是 3 倍、power2.in 是末段 3 倍。
+// 运动模糊只有 2 个子帧（相距 1/240 秒），带文字的元素快速移动时，高峰值会把文字叠成相距十几像素的两个影子，所以用这个。
+const soft = (k) => {
+  const a = 0.2, v = 1 / (1 - a);
+  if (k <= 0) return 0;
+  if (k >= 1) return 1;
+  if (k < a) return v * (k / 2 - (a / (2 * Math.PI)) * Math.sin((Math.PI * k) / a));
+  if (k > 1 - a) return 1 - v * ((1 - k) / 2 - (a / (2 * Math.PI)) * Math.sin((Math.PI * (1 - k)) / a));
+  return v * (k - a / 2);
+};
 
 // 代码块：若干行合成一个文字元素（white-space: pre），行号是行内的 span。from..to 是 DATA 里的行下标
 function codeBlock(parent, x, y, lines, from, to, cls) {

@@ -27,7 +27,7 @@
 | o1 | 打开的网址以 `.php` 结尾 | RFC 2606 第 3 节：example.com 保留给文档示例；实验实际请求 `http://127.0.0.1:8000/index.php`（`out_30_server.err`：`[200]: GET /index.php`） | — | 画面地址是示意，实验地址是本机 | 2026-12-15 已核 |
 | o2 | 页面正常显示 | `out_30_response.txt`：`HTTP/1.1 200 OK`、`Content-type: text/html; charset=UTF-8`；响应体 `out_30_body.html`（10 行，198 字节） | 命令行 `php index.php` 的输出与响应体逐字节相同（`out_50_compare.txt`：`body equals cli output: True`） | PHP 8.5.12 | 2026-12-15 已核 |
 | o2 | 查看源代码，找不到一行 PHP | `out_50_compare.txt`：`source <?php count: 1`、`body <?php count: 0` | — | 同上 | 2026-12-15 已核 |
-| o2 注解 | PHP 的全称是 PHP: Hypertext Preprocessor | php.net `introduction.php`：「PHP (recursive acronym for PHP: Hypertext Preprocessor) is a widely-used open source general-purpose scripting language…」 https://www.php.net/manual/en/introduction.php | — | 手册现行页面 | 2026-12-07 已核 |
+| o2 注解 | 画面注解：PHP 是一种程序语言；全称是 PHP: Hypertext Preprocessor | php.net `introduction.php`：「PHP (recursive acronym for PHP: Hypertext Preprocessor) is a widely-used open source general-purpose scripting language…」 https://www.php.net/manual/en/introduction.php | 与 w1 同一句出处 | 手册现行页面；「程序语言」与 w1 用同一个词 | 2026-12-07 已核（全称）；2026-12-15 已核（程序语言） |
 | o3、oT | 片名与「120 秒」 | `videos/catalog.json` 的标题；`videos/in-seconds/README.md` 的定长约定 | — | — | 2026-12-07 已核 |
 
 ### what
@@ -48,14 +48,14 @@
 |---|---|---|---|---|---|
 | h1 | 浏览器向服务器要这个文件 | `out_30_server.err`：`[200]: GET /index.php` | — | PHP 8.5.12 | 2026-12-15 已核 |
 | h2 | Web 服务器看到 .php 后缀，就把它交给 PHP 解释器 | php.net `tutorial.firstpage.php`：「The server finds out that this file needs to be interpreted by PHP because you used the ".php" extension, which the server is configured to pass on to PHP.」 https://www.php.net/manual/en/tutorial.firstpage.php | 实验：响应头 `X-Powered-By: PHP/8.5.12`（`out_30_response.txt`） | 手册讲的是「服务器被配置成把 .php 交给 PHP」；片中的分拣是缺省配置的示意 | 2026-12-15 已核 |
-| h2 注解 | 解释器是 PHP 8.5.12 | `out_00_env.txt` | — | PHP 8.5.12 | 2026-12-15 已核 |
+| h2 注解 | 画面注解：解释器是执行 PHP 代码的程序；本机是 PHP 8.5.12 | php.net `tutorial.firstpage.php`：「this file needs to be interpreted by PHP」 https://www.php.net/manual/en/tutorial.firstpage.php （2026-12-17 复核，页面原文仍在）；实验：PHP 块的代码执行后得到响应体第 7–9 行（`out_30_body.html`）；版本见 `out_00_env.txt` | — | 「执行 PHP 代码的程序」是自拟的通俗定义，依据是手册的「interpreted by PHP」与实验结果；PHP 8.5.12 | 2026-12-17 已核 |
 | h3 | 后缀是 .html 时，服务器原样发回（旁白承接上一句的主语） | 实验：`help.html` 133 字节，响应体 133 字节，SHA-256 相同（`out_32_static_compare.txt`） | php.net `features.commandline.webserver.php`：「the requested resource is returned as-is」「Standard MIME types are returned for files with extensions: … .htm, .html …」 https://www.php.net/manual/en/features.commandline.webserver.php | PHP 自带服务器；别的服务器可以把别的后缀也配置成交给 PHP，片中不展开 | 2026-12-15 已核 |
 | h3 画面 | 133 字节进，133 字节出 | `out_32_static_compare.txt` | — | PHP 8.5.12 | 2026-12-15 已核 |
 | h4 | 解释器拿到文件，从上往下读 | 实验：响应体的行序与源文件一致（`out_30_body.html` 对照 `site/index.php`） | php.net `language.basic-syntax.phpmode.php`：标签之外的内容原样通过 | 「从上往下」是对顺序执行的通俗说法 | 2026-12-15 已核 |
 | h5 | HTML 部分，原样抄进输出 | `out_50_compare.txt`；`tools/gen_data.py` 的断言 `output[:6] == source[:6]` | 同上手册 | PHP 8.5.12 | 2026-12-15 已核 |
 | h6 | 读到 PHP 标签，就执行里面的代码 | php.net `language.basic-syntax.phpmode.php` | 实验：响应体第 7–9 行是执行结果（`out_30_body.html`） | PHP 8.5.12 | 2026-12-15 已核 |
 | h7 | 第一行代码先连上数据库，取出三件商品 | 源文件第 8–9 行：`new PDO('sqlite:shop.db')`、`query('SELECT * FROM goods')` | 实验 `out_10_seed.txt`：保温杯 59、帆布包 79、充电宝 99 | PHP 8.5.12 | 2026-12-15 已核 |
-| h7 注解 | 数据库是 SQLite 文件 shop.db | 源文件第 8 行的 DSN `sqlite:shop.db`；`out_00_env.txt`：`PDO drivers: sqlite` | — | PHP 8.5.12 | 2026-12-15 已核 |
+| h7 注解 | 画面注解：数据库是存放数据的文件 shop.db | 源文件第 8 行的 DSN `sqlite:shop.db`；`research/lab/site/shop.db` 是实验用的数据库文件（`10_seed.php` 建库）；`out_00_env.txt`：`PDO drivers: sqlite` | — | 本机这个库是 SQLite 文件；画面只说「存放数据的文件」，不引入 SQLite 这个名词 | 2026-12-15 已核 |
 | h8 | 接着把每件商品写成一个列表项 | 源文件第 10–12 行：`foreach … echo "<li>…</li>"` | `out_50_compare.txt`：`body li` 三行 | PHP 8.5.12 | 2026-12-15 已核 |
 | h9 | 读完，得到十行 HTML | `out_50_compare.txt`：`body lines: 10`，198 字节 | — | PHP 8.5.12 | 2026-12-15 已核 |
 | h9b | 里面没有一行 PHP | `out_50_compare.txt`：`body <?php count: 0` | — | PHP 8.5.12 | 2026-12-15 已核 |
@@ -99,4 +99,16 @@
 
 ## 复核
 
-未做：成片未出。
+成片出来之后对事实做的复核（2026-12-18，v5 正式片）。
+
+| 项 | 范围 | 依据 | 结论 |
+|---|---|---|---|
+| 旁白 25 句 | 第三稿全文 | 本表各行；`research/lab/out_*.txt` | 逐句对出处，没有发现与出处冲突的陈述 |
+| 画面文字、注解与读数 | 六个场景、片名卡、片尾、两版封面 | 本表各行；成片抽帧 | `index.php` 14 行 277 字节、输出 10 行 198 字节、`help.html` 133 字节、三件商品、进程号 207936、PHP 8.5.12、「缺省每 2 秒」与实验回显一致；注解三处改写（o2、h2、h7）的依据行已更新 |
+| 官方页面 | php.net 首页、手册 Introduction 页 | 2026-12-18 实际渲染截图 | 手册「What is PHP?」原文与 w1 引文一致；现行官方页面的标志是白色字样，没有出现 `#777BB3`，本片主色取自 PHP 标志的紫色（见 README「设计」） |
+| 画面上的名称与地址 | 成片、字幕、封面、源码 | F07 文字核对 | 只有 `example.com/index.php`（保留的示例域名）、`index.php`、`help.html`、`shop.db`、版本号、进程号与仓库地址；没有个人目录、主机名、内网地址 |
+| 读音 | h2 的「Web」 | 音频理解模型盲听 | 多次被听成「外部 / 微步 / 微博 / 微波」，字幕与画面标注都是「Web 服务器」；留策划者听辨，不属于事实 |
+
+更正：`review/NOTES.md` 术语表的「数据库」行原写「shop.db · SQLite」，与源码不符，已改为「数据库：存放数据的文件 shop.db」。
+
+没有做的：没有人耳或正常速度连续观看；MiniMax speech-2.8-hd 的使用条款未核。

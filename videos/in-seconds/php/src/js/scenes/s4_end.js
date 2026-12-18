@@ -2,7 +2,6 @@
 scene('end', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
   const cam = makeCamera(world, 1920, VH);
-  const ov = svg('svg', { class: 'abs', width: 1920, height: 968, viewBox: '0 0 1920 968' }, world);
 
   // 左：浏览器；右：服务器
   txt(world, 't-n c-mist', '浏览器', 120, 196);
@@ -11,6 +10,7 @@ scene('end', ({ root, s, c0 }) => {
   const page = shopPage(B.page, 36, 30, DATA.requests[0], 0.625, 0.75);
   blk(world, 'bg-deep', 900, 250, 900, 550);
   txt(world, 'lab c-paper', '服务器', 940, 276);
+  const ov = svg('svg', { class: 'abs', width: 1920, height: 968, viewBox: '0 0 1920 968' }, world);   // 画在服务器底板之上：两条路都要看得见
 
   const mk = (x, label, cls, fs, tx, ty) => {
     const e = h('div', 'abs', world); px(e, x, 390, 360, 250); e.dataset.name = label;
@@ -35,12 +35,12 @@ scene('end', ({ root, s, c0 }) => {
   slam(phpB, t1, { from: 1.3, d: 0.45 }); sfx('thud', t1);
   draw(dash, tNo, 0.45, { dash: '14 12' }); sfx('tick', tNo, { g: 0.6, p: -0.2 });
   slam(cross, tNo + 0.35, { from: 1.7, d: 0.3 }); sfx('blip', tNo + 0.35, { g: 0.8, p: -0.2 });
-  draw(arrow, t2 + 0.1, 0.4); appear(arrowH, t2 + 0.45);
+  draw(arrow, t2 + 0.1, 0.4); vanish(arrowH, 0); to(arrowH, t2 + 0.4, { autoAlpha: 1, duration: 0.15, ease: 'power1.out' });   // 箭头尖随线尾淡入，不在一帧里蹦出
   slam(htmlB, tH, { from: 1.3, d: 0.45 }); sfx('thud', tH, { g: 0.8, p: 0.3 });
-  draw(lane, tH + 0.2, 0.5); appear(laneH, tH + 0.65);
-  vanish(hc, 0); appear(hc, tH + 0.3);
-  to(hc, tH + 0.35, { x: -780, duration: 0.7, ease: 'power2.inOut' }); sfx('whoosh', tH + 0.35, { g: 0.4, p: -0.3 });
-  vanish(hc, tH + 1.05);
+  draw(lane, tH + 0.2, 0.5); vanish(laneH, 0); to(laneH, tH + 0.6, { autoAlpha: 1, duration: 0.15, ease: 'power1.out' });
+  vanish(hc, 0); to(hc, tH + 0.2, { autoAlpha: 1, duration: 0.1, ease: 'power1.out' });
+  to(hc, tH + 0.35, { x: -880, duration: 0.9, ease: soft }); sfx('whoosh', tH + 0.35, { g: 0.4, p: -0.3 });   // 梯形速度，滑到浏览器右缘就淡出：0.7 秒 power2.inOut 时峰值 4300px/s，标签叠影相距 18px
+  to(hc, tH + 0.9, { autoAlpha: 0, duration: 0.25, ease: 'power1.in' });        // 滑进浏览器的同时淡出，不在一帧里消失
   wipe(page, tH + 1.0, { dir: 't', d: 0.5 }); sfx('chime', tH + 1.1, { g: 0.6, p: -0.4 });
 
   // 那几行代码，一直都在：PHP 块再亮一下

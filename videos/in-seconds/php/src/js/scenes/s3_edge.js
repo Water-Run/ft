@@ -44,8 +44,8 @@ scene('edge', ({ root, s, c0 }) => {
   // 每次请求，代码行下面扫过一道光
   F((t) => {
     let k = -1; for (const x of tCard) if (t >= x && t < x + 0.7) k = (t - x) / 0.7;
-    sweep.style.opacity = k < 0 ? '0' : '1';
-    if (k >= 0) sweep.style.transform = `translateX(${(k * (840 - 130 - 32)).toFixed(1)}px)`;
+    sweep.style.opacity = k < 0 ? '0' : Math.sin(k * Math.PI).toFixed(3);   // 扫光两头渐亮渐灭，不在一帧里开关
+    sweep.style.transform = k < 0 ? 'none' : `translateX(${(k * (840 - 130 - 32)).toFixed(1)}px)`;   // 不扫的时候也写：只写扫光中的位移，扫完后会留着上一次的位移，DOM 随 seek 历史不同（此时不透明度为 0，看不见）
   });
 
   // e2：改第 5 行
@@ -56,9 +56,13 @@ scene('edge', ({ root, s, c0 }) => {
   const t4 = Q(T('e4')), tAdd = Q(T('e4', '加一件商品'));
   const kChg = DATA.requests[0].items.findIndex((it, k) => DATA.requests[2].items[k][1] !== it[1]);
   const [nChg, pChg] = DATA.requests[2].items[kChg], [nNew, pNew] = DATA.requests[2].items[3];
-  keyed(dbC[kChg]).at(t4, { html: `${nChg} ${pChg}` }); classAt(dbC[kChg], 'hot', t4, t4 + 0.7); sfx('pop', t4, { g: 0.6, p: 0.2 });
+  keyed(dbC[kChg]).at(t4, { html: `${nChg} ${pChg}` }); sfx('pop', t4, { g: 0.6, p: 0.2 });
+  to(dbC[kChg], t4, { backgroundColor: C.php, duration: 0.12, ease: 'power1.out' });        // 改过的这一件亮一下，再慢慢退回：底色渐变，文字在底色到位的那一刻换色
+  set(dbC[kChg], t4 + 0.12, { color: C.ink });
+  set(dbC[kChg], t4 + 0.7, { color: C.paper });
+  to(dbC[kChg], t4 + 0.7, { backgroundColor: C.night, duration: 0.3, ease: 'power1.inOut' });
   const c4 = h('div', 'abs dbchip', world, `${nNew} ${pNew}`); px(c4, 1050 + off[3], 192);
-  slide(c4, tAdd, { x: 220, d: 0.45 });   // 滑入距离留出过冲（back.out 约 7%），不碰到左边那张卡
+  slide(c4, tAdd, { x: 220, d: 0.45, ease: soft });   // 梯形速度：back.out 起手 2100px/s，「耳机 199」入场头几帧会叠影；没有过冲，离左边那张卡更远
   sfx('pop', tAdd, { g: 0.6, p: 0.4 });
 
   // 停留：朝左极慢横移

@@ -8,7 +8,7 @@ scene('open', ({ root, s, c0 }) => {
   const tUrl = typeText(B.url, 'example.com/index', s.start + 0.12, 24, { cursorUntil: s.start + 1.6 });
   typeText(B.ext, '.php', tUrl, 24, { cursor: false });
   const tExt = Q(T('o1', '.php'));
-  classAt(B.ext, 'on', tExt); sfx('pop', tExt, { g: 0.7 });
+  to(B.ext, tExt, { backgroundColor: C.php, duration: 0.12, ease: 'power1.out' }); set(B.ext, tExt + 0.12, { color: C.ink }); sfx('pop', tExt, { g: 0.7 });   // 后缀反白：底色渐亮，文字随后换色，不在一帧里切
 
   // 页面：请求 1 的结果。网址一读完就加载，停在左半边
   const page = shopPage(B.page, 60, 52, DATA.requests[0], 0.75, 0.8);
@@ -16,7 +16,7 @@ scene('open', ({ root, s, c0 }) => {
 
   // 查看源代码：十行 HTML 出现在右半边，与页面并排
   const rule = blk(B.page, 'bg-deep', 420, 40, 3, 540);
-  const tSrc = Q(T('o2', '查看源代码')), tScan = Q(T('o2', '找不到')), tGloss = Q(T('o2', 'PHP'));
+  const tSrc = Q(T('o2', '查看源代码')), tScan = Q(T('o2', '找不到'));
   const tab = txt(B.page, 't-g c-deep', '源代码', 450, 6);
   const src = codeBlock(B.page, 450, 52, DATA.output, 0, DATA.output.length, 'on-paper');
   [tab, src].forEach((e) => wipe(e, tSrc, { dir: 't', d: 0.4 }));
@@ -25,7 +25,7 @@ scene('open', ({ root, s, c0 }) => {
   const scan = blk(B.page, 'bg-php', 450, 52 + 44, 525, 6);
   F((t) => {
     const k = (t - tScan) / 0.9, on = k >= 0 && k <= 1;
-    scan.style.opacity = on ? '1' : '0';
+    scan.style.opacity = on ? Math.min(1, k / 0.25, (1 - k) / 0.25).toFixed(3) : '0';   // 扫描条两头渐亮渐灭，不在一帧里开关
     scan.style.transform = `translateY(${(Math.floor(clamp(k) * 10) * LH).toFixed(0)}px)`;
   });
   sfx('tick', tScan, { g: 0.7 });
@@ -39,17 +39,17 @@ scene('open', ({ root, s, c0 }) => {
   wipe(big, tExt + 0.05, { dir: 'l', d: 0.35 });
   slam(bigT, tExt + 0.2, { from: 1.3, d: 0.35 });
   const l2 = txt(world, 't-n c-mist', '源代码里的 PHP', col, 478);
-  const tag = txt(world, 'c-paper', '&lt;?php', col, 530); tag.style.font = '800 80px/1 "Mono"';
-  const zero = txt(world, 'num c-paper', '0', col, 634); zero.style.fontSize = '150px';
-  const chu = txt(world, 't-3 c-paper', '处', col + 104, 712);
+  const tag = txt(world, 'c-paper', '&lt;?php', col, 640); tag.style.font = '800 80px/1 "Mono"';
+  const zero = txt(world, 'num c-paper', '0', col, 750); zero.style.fontSize = '150px';
+  const chu = txt(world, 't-3 c-paper', '处', col + 104, 828);
   wipe(l2, tScan, { dir: 'l', d: 0.3 });
   wipe(tag, tScan + 0.25, { dir: 'l', d: 0.3 }); sfx('pop', tScan + 0.25, { g: 0.6, p: 0.4 });
   slam(zero, tScan + 0.6, { from: 1.4, d: 0.4 }); sfx('thud', tScan + 0.6, { g: 0.7, p: 0.4 });
   wipe(chu, tScan + 0.75, { dir: 'l', d: 0.25 });
-  // 术语注解：PHP 的全称（旁白没有说）
-  const g1 = txt(world, 't-g c-paper', '<span class="c-mist">PHP 的全称</span><br><span class="mono">PHP: Hypertext Preprocessor</span>', col, 812);
+  // 术语注解：PHP 是什么（旁白没有说）。紧跟在「源代码里的 PHP」下面，和它同时出现；再往下依次是 <?php、0、处
+  const g1 = txt(world, 't-g c-paper', '<span class="c-mist">PHP</span>：一种程序语言<br><span class="c-mist">全称</span> <span class="mono">PHP: Hypertext Preprocessor</span>', col, 536);
   g1.dataset.gloss = 'PHP';
-  wipe(g1, tGloss, { dir: 'l', d: 0.35 }); sfx('tick', tGloss, { g: 0.6, p: 0.4 });
+  wipe(g1, tScan, { dir: 'l', d: 0.35 });
 
   // 那几行代码去哪了：源代码换成一个大问号，页面留在旁边
   const tQ = Q(T('o3', '去哪了'));
@@ -59,9 +59,10 @@ scene('open', ({ root, s, c0 }) => {
   fromTo(big, tQ, { scale: 1 }, { keyframes: [{ scale: 1.07, duration: 0.16, ease: 'power2.out' }, { scale: 1, duration: 0.3, ease: 'power2.inOut' }], transformOrigin: '50% 50%', immediateRender: false });
   sfx('pop', tQ, { g: 0.6, p: 0.4 });
 
-  // 片名卡：放在常驻层的最底下，随 what 一起刷走
+  // 片名卡：放在常驻层的最底下，随 what 一起刷走。裁剪放在不缩放的外层上，才能和场景的刷线对齐
   const hud = document.getElementById('hud');
-  const card = h('div', 'abs bg-php', hud); px(card, 0, 0, 1920, VH); hud.insertBefore(card, hud.firstChild);
+  const cardClip = h('div', 'abs', hud); px(cardClip, 0, 0, 1920, VH); hud.insertBefore(cardClip, hud.firstChild);
+  const card = h('div', 'abs bg-php', cardClip); px(card, 0, 0, 1920, VH);
   const tCard = Q(T('oT')), tOut = s.end;
   const k1 = txt(card, 'c-ink', '120 秒搞懂', 120, 150); k1.style.font = '900 76px/1.2 "Inter", "Sans SC"';
   const ttl = txt(card, 'c-ink', 'PHP', 100, 236); ttl.style.font = '900 440px/1 "Inter"'; ttl.style.letterSpacing = '-.04em';
@@ -70,7 +71,7 @@ scene('open', ({ root, s, c0 }) => {
   const tg1 = txt(card, 'c-paper', '&lt;?php', 1344, 296); tg1.style.font = '800 84px/1 "Mono"';
   const bars = [400, 300, 340].map((w, i) => blk(card, 'bg-paper', 1348, 440 + i * 44, w, 14));
   const tg2 = txt(card, 'c-paper', '?>', 1344, 580); tg2.style.font = '800 84px/1 "Mono"';
-  wipe(card, tCard, { dir: 'l', d: 0.4 }); sfx('whoosh', tCard - 0.1, { g: 0.8 });
+  wipe(cardClip, tCard, { dir: 'l', d: 0.4 }); sfx('whoosh', tCard - 0.1, { g: 0.8 });
   vanish(world, tCard + 0.4);                                           // 卡盖满之后底下的场景不再画
   wipe(k1, tCard + 0.4, { dir: 'l', d: 0.35 });
   slam(ttl, tCard + 0.45, { from: 1.3, d: 0.4 }); sfx('thud', tCard + 0.45);
@@ -81,8 +82,10 @@ scene('open', ({ root, s, c0 }) => {
   wipe(tg2, tCard + 1.5, { dir: 'l', d: 0.3 }); sfx('tick', tCard + 1.5, { g: 0.6, p: 0.4 });
   // 停留时整张卡极慢推近一次（合计 2.5%），收走前不回拉
   fromTo(card, tCard + 0.4, { scale: 1 }, { scale: 1.025, duration: tOut - tCard - 0.4, ease: 'none', transformOrigin: '50% 50%', immediateRender: false });
-  wipeOut(card, tOut, { dir: 'r', d: 0.45 }); sfx('whoosh', tOut, { g: 0.7 });
-  hudGround('L', tCard + 0.12, tOut + 0.18, 'php'); hudGround('R', tCard + 0.28, tOut + 0.43, 'php');
+  // 换场：片名卡与 what 场共用同一条刷线（一拍，由左向右）；角标的字色在刷线经过它的那一刻换回来
+  fromTo(cardClip, tOut, { clipPath: 'inset(0px 0px 0px 0px)' }, { clipPath: 'inset(0px 0px 0px 1920px)', duration: WIPE, ease: ease.io3, immediateRender: false }, tOut);
+  vanish(cardClip, tOut + WIPE); sfx('whoosh', tOut, { g: 0.7 });
+  hudGround('L', tCard + 0.12, tOut + 0.15, 'php'); hudGround('R', tCard + 0.28, tOut + 0.35, 'php');
   vanish(world, tOut);
 
   // 停留：不缩放、不推近，只朝一个方向极慢横移
