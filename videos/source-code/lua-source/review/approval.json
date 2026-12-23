@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "7d28020318d329d056a60fa9602b06cd13c509b6fd1a48d1c0bf8edffdfd93e9",
+      "content_sha256": "4d59c1e9ee81abbf450323b71ac319d727cdbee475849b015bcbcb370845ee46",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-12-11T14:07:51+08:00",
-      "evidence": "review/NOTES.md「明确确认」2026-12-11：WaterRun 授权制作方（Gemini 4 Neon）自主优化前端和文案并直接出下一版预览（preview-r4，会话原话）；非逐句审读确认"
+      "confirmed_at": "2026-12-22T20:33:48+07:00",
+      "evidence": "review/NOTES.md「第 11 稿」：WaterRun 在会话里授权制作方（Claude Opus 5.6）以成片级标准自主深入迭代（含叙事与台词，「授权你足够大的自由度，叙事级」），并指定配音所用的机器；非逐句审读确认"
     }
   }
 }

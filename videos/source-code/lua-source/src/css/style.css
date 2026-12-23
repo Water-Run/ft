@@ -150,6 +150,19 @@ svg.mark { flex: none; display: block; }
 .blk { position: absolute; width: 40px; height: 22px; background: var(--ink); }
 .blk.h { background: var(--page); border: 2px solid var(--ink); }
 
+/* ── 四行输出的板子（four_lines.js）：字段的底色由脚本按时刻写 ── */
+.four .row .ln { color: #26264A !important; }
+.four { left: 0; top: 0; width: 1920px; height: 1080px; white-space: nowrap; }
+.four-n { position: absolute; box-sizing: border-box; background: var(--navy); color: #FFFFFF; font: 500 28px/46px "Mono", "Sans SC"; text-align: center; opacity: 0; }
+.four-f { position: absolute; box-sizing: border-box; border: 2px solid var(--rule); background: var(--page); color: var(--dim);
+  font: 500 37px/1 "Mono", "Sans SC"; display: flex; align-items: center; justify-content: center; white-space: pre; }
+
+/* ── 整屏的大画面（boards.js） ── */
+.board { left: 0; top: 0; width: 1920px; height: 1080px; white-space: nowrap; }
+.bd-box { box-sizing: border-box; display: flex; align-items: center; font: 500 32px/1.25 "Inter", "Sans SC"; white-space: pre; }
+.bd-box > .v { position: relative; }
+.bd-text { font: 500 30px/1.3 "Inter", "Sans SC"; white-space: pre; }
+
 /* ── 内存条、位格、细线、括线 ── */
 .cell.c { border-color: var(--ink); }
 .cell.nav { border-color: var(--navy); }
@@ -173,6 +186,6 @@ svg.mark { flex: none; display: block; }
 
 /* ── 片尾名单 ── */
 .credit-rule { background: var(--rule-soft); border-left: 136px solid var(--navy); box-sizing: border-box; }
-.credits { display: grid; gap: 32px; }
+.credits { display: grid; gap: 16px; }
 .credit-row { border-left: 4px solid var(--hl-code); padding-left: 24px; }
 .credit-row .t-body { color: var(--navy); font-weight: 500; }

@@ -211,6 +211,8 @@ scene('recap', ({ root, s, c0 }) => {
   outRows.forEach((o) => {
     solid(o.r, [{ el: o.r.querySelector('.v'), base: DIM }], [[o.t, o.t + 2.6]]);
   });
+  // 路径走完，四行输出从上到下依次亮一遍，最后一行留住
+  outRows.forEach((o, i) => { const t = T('w63') + 3.75 + i * 0.6; o.r._win.push([t, i < 3 ? t + 0.6 : null]); sfx('tick', t, { g: 0.35 }); });
   // 回顾四行时，让同一个括号把四行串起来。
   const brace = path(ov, 'M1190,626 h-12 v181 h12', 'navy', { w: 4, arrow: false });
   draw(brace, T('w63'), 1.68);
@@ -687,7 +689,7 @@ scene('recap', ({ root, s, c0 }) => {
   const C6 = { e: coSlots[0], p: [{ el: coSlots[0].querySelector('span'), base: NAVY }] };
   // 主线程那张卡、协程那张卡、resume、协程栈顶值槽：谁正在被讲，谁就实心
   seq([C2, C3, C4, C5, C1, C3, C1, C3, C6, C1, C3, C1, C3, C1, C3, C1, C3, C1, C3, C6, C1, C2, C3, C2, C3, C1],
-    [T('w45') + 0.6, T('w45') + 2.6, T('w46') + 0.9, T('w46') + 1.6, T('w47') + 0.9, T('w48') + 0.1,
+    [T('w45') + 0.6, T('w45') + 3.0, T('w46') + 0.9, T('w46') + 1.6, T('w47') + 0.9, T('w48') + 0.1,
      T('w48') + 1.2, T('w48') + 1.8, T('w48') + 3.0, T('w49') + 0.3, T('w49') + 1.4, T('w49') + 2.6,
      T('w50') + 0.4, T('w50') + 1.6, T('w50') + 3.2, T('w51') + 1.0, T('w51') + 2.4, T('w52') + 0.8,
      T('w53') + 0.4, T('w53', '46'), T('w54') + 0.5, T('w54') + 1.6, T('w55') + 0.3, T('w55') + 1.4,

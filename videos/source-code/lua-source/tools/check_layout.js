@@ -104,50 +104,59 @@ async function check(page) {
     check(effOp(arg) > 0.95 && effOp(index) > 0.95 && ix.top > cellRect.bottom &&
       ix.left < cellRect.left + cellRect.width / 2 && ix.right > cellRect.left + cellRect.width / 2, '实参和新编号错位');
     // F34、P36。暂停和恢复都查，包含跨段求值与倒放。
-    const dot = document.querySelector('#sc-coro [data-name="控制权"]');
-    for (const [id, offset, x] of [['y14',1.4,1620],['y21',1.4,300],['y44',1.8,300],
-      ['y51',1,1620],['y48',0.8,300],['y49',0.5,1620],['y65',1,300],['y63',1.6,1620],['y46',1.2,300],['y18',1.6,1620]]) {
+    const stateAt = (name, id, offset, want) => {
       window.seek(T(id) + offset);
-      check(+dot.getAttribute('cx') === x, id + ' 控制权位置错误');
-    }
+      const el = [...document.querySelectorAll('#sc-coro [data-name="' + name + '"]')].find((x) => effOp(x) > 0.9);
+      check(el && el.textContent.includes(want), id + ' ' + name + '应为「' + want + '」，画面上是「' + (el ? el.textContent : '无') + '」');
+    };
+    for (const [id, offset, want] of [['y13',0.8,'suspended'],['y18',1.6,'running'],['y14',2.4,'running'],['y16',1,'suspended'],['y15',0.3,'running'],['y19',1,'running']]) stateAt('resume 与 yield 的状态', id, offset, want);
+    for (const [id, offset, want] of [['y40',1,'正在走'],['y46',1.2,'暂停'],['y44',1.8,'暂停'],['y51',1,'正在走'],['y48',0.4,'暂停'],['y49',0.8,'正在走'],['y47',1,'交出 1 个值']]) stateAt('协程状态', id, offset, want);
     // 主例的两次整数加法均从 RETURN1 返回。MMBIN 和末尾 RETURN0 不会执行。
     for (let t = T('w39'); t < T('w43'); t += 1/15) {
       window.seek(t);
       const active = document.querySelector('#sc-recap .cside .row.hlon');
       check(!active || !/MMBIN|RETURN0/.test(active.innerText), '计数函数执行了不应进入的指令 ' + t);
     }
-    // r8。递归位数从一位长到六位时，标签、单位和 C 栈的读数都不能被挤走。
+    // r8。递归位数从一位长到八位时，读数的位置不动，也不碰到左边的代码和右边的结局。
     const call = document.getElementById('sc-call');
-    let left;
-    for (const cue of ['k1', 'k2', 'k3', 'k4', 'k7', 'k10']) {
-      window.seek(Tend(cue) - 0.15);
-      const tag = call.querySelector('.lua-depth .meter-value').getBoundingClientRect();
-      const units = call.querySelector('.lua-usage span:last-child').getBoundingClientRect();
-      const cStack = call.querySelector('.c-depth').getBoundingClientRect();
-      if (left == null) left = tag.left;
-      check(tag.left === left && units.right + 24 <= cStack.left, cue + ' 递归读数挤到相邻文字');
-    }
+    [['k1', 'k2', 'k3', 'k4'], ['k7', 'k8'], ['k10', 'k11']].forEach((cues, row) => {
+      let left;
+      for (const cue of cues) for (const u of [0.3, 0.6, 0.95]) {
+        window.seek(T(cue) + (Tend(cue) - T(cue)) * u);
+        const el = call.querySelector('.depth-value[data-row="' + row + '"]');
+        if (effOp(el) < 0.5) continue;
+        const box = el.getBoundingClientRect(), r = document.createRange();
+        r.selectNodeContents(el);
+        const tx = r.getBoundingClientRect(), end = call.querySelectorAll('.depth-result')[row].getBoundingClientRect();
+        if (left == null) left = box.left;
+        check(box.left === left && tx.left >= box.left - 1 && tx.right + 8 <= end.left, cue + ' 递归读数挤到相邻文字');
+      }
+      check(left != null, '没有找到递归读数 ' + row);
+    });
 
-    // P30。逐帧核对哈希区、飞行中的键和已落位的格子。任何时刻一个键只出现一次。
+    // P30。逐帧核对九个键。每个键从头到尾只有一个方块，任何时刻都看得见、不相撞，最后落在自己的下标上。
     const table = document.getElementById('sc-table');
+    const slots = new Map([...table.querySelectorAll('[data-slot]')].map(e => [e.dataset.slot, e]));
     for (let i = 0; i <= 77; i++) {
       window.seek(T('t57') + i / 15);
-      // r9 起，键 5 从「要放入的键」队列里一直悬在 5 号上方，重散列时直接滑进数组第 5 格，也算飞行中的键。
-      const flying = [...table.querySelectorAll('[data-moving-key]')].filter(e => e.style.visibility === 'visible')
-        .concat([...table.querySelectorAll('[data-queue-key]')].filter(e => effOp(e) > 0.5));
-      const keys = [...table.querySelectorAll('[data-hash-node] .tb-k, [data-array-index] .v'), ...flying]
-        .map(e => e.textContent.trim()).filter(Boolean).map(Number).sort((a,b) => a - b);
-      check(keys.join() === '0,1,2,3,4,5,6,7,10', '重散列时重影或缺键，第 ' + i + ' 帧 ' + keys);
-      for (const el of table.querySelectorAll('[data-array-index]')) {
-        const key = el.querySelector('.v').textContent.trim();
-        check(!key || el.dataset.arrayIndex === key, '键落到了错误的下标 ' + key);
+      const keys = [...table.querySelectorAll('[data-key]')].filter(e => effOp(e) > 0.9);
+      check(keys.map(e => +e.textContent.trim()).sort((a, b) => a - b).join() === '0,1,2,3,4,5,6,7,10', '重散列时重影或缺键，第 ' + i + ' 帧');
+      for (const a of keys) {
+        const x = a.getBoundingClientRect(), top = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2);
+        check(!top || top === a || a.contains(top) || !table.contains(top) || top.contains(a), '键被盖住，第 ' + i + ' 帧 ' + a.textContent);
+        for (const b of keys) {
+          if (a === b) continue;
+          const y = b.getBoundingClientRect();
+          check(x.right <= y.left || x.bottom <= y.top || y.right <= x.left || y.bottom <= x.top, '键相撞，第 ' + i + ' 帧 ' + a.textContent + ' ' + b.textContent);
+        }
       }
-      for (const a of flying) for (const b of flying) {
-        if (a === b) continue;
-        const x = a.getBoundingClientRect(), y = b.getBoundingClientRect();
-        check(x.right <= y.left || x.bottom <= y.top || y.right <= x.left || y.bottom <= x.top,
-          '飞行中的键相撞，第 ' + i + ' 帧');
-      }
+    }
+    window.seek(T('t58') + 1);
+    for (const e of table.querySelectorAll('[data-key]')) {
+      const key = e.textContent.trim(), slot = slots.get(key);
+      if (key === '0') continue;
+      const x = e.getBoundingClientRect(), y = slot.getBoundingClientRect();
+      check(x.left >= y.left && x.right <= y.right && x.top >= y.top && x.bottom <= y.bottom, '键落到了错误的下标 ' + key);
     }
 
     // P36。恢复过程始终在同一段源码上，指令按执行顺序、保留原行号。
@@ -156,7 +165,7 @@ async function check(page) {
       const src = document.querySelector('#sc-coro .resume-path');
       check(effOp(src) > 0.98 && src.getBoundingClientRect().height > 0, cue + ' 恢复过程源码提前切走');
     }
-    window.seek(T('a23') + 2);
+    window.seek(T('a24') - 0.3);   // 三个名字随旁白逐个出现，说完时齐
     for (const name of ['print','pcall','coroutine.resume']) {
       const pair = [...document.querySelectorAll('[data-callback="' + name + '"]')];
       check(pair.length === 2 && pair.every(e => effOp(e) > 0.98) &&
@@ -171,7 +180,7 @@ async function check(page) {
         args[i-1].getBoundingClientRect().right < e.getBoundingClientRect().left)),
       'print 的三个参数与实验不符');
     check(effOp(document.querySelector('#sc-recap .cside')) === 0, '回显时仍有上一段指令');
-    for (const [cue, file] of [['p50', 'lparser.h'], ['p58', 'lparser.c'], ['p70', 'lcode.c'], ['a27', 'loadlib.c']]) {
+    for (const [cue, file] of [['p50', 'lparser.h'], ['p58', 'lparser.c'], ['p70', 'lcode.c'], ['a24', 'lapi.c']]) {
       window.seek(T(cue) + 0.5);
       check(document.querySelector('.hud-file').textContent === file, cue + ' 当前文件错误');
       const active = document.querySelectorAll('.hud-map svg > g')[names.indexOf(file.replace(/\.h$/, '.c'))];

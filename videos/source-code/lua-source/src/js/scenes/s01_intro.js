@@ -32,6 +32,7 @@ scene('intro', ({ root, s, c0 }) => {
     e.style.border = '2px solid ' + (o.color || NAVY);
     e.style.background = '#FFFFFF';
     e.style.boxSizing = 'border-box';
+    css(e, { display: 'flex', flexDirection: 'column', justifyContent: 'center' });   // 字在牌里上下居中（此前按行高顶着上沿排）
     const bar = h('i', 'bar', e);
     const tx = h('span', 's01tx', e);
     tx.style.position = 'relative';
@@ -164,7 +165,7 @@ scene('intro', ({ root, s, c0 }) => {
   const cardV = plate(860, 445, 560, 92, { html: 'Lua 1.0', font: '500 46px "Mono", "Sans SC"' });
   const tY1 = T('i1'), tY2 = T('i1') + 1.6, tV = T('i1') + 4.1, tY3 = T('i2') + 0.3, tY4 = T('i2') + 1.5;
   fadeIn(cardY.e, tY1, { d: 0.4 }); sfx('blip', tY1, { g: 0.5 });
-  keyed(cardY.tx).at(tY3, { html: '<span style="font-size:96px">1993-07-28</span>' });
+  keyed(cardY.tx).at(tY3, { html: '<span style="font-size:96px;display:block;line-height:1.35">1993-07-28</span>' });
   keyed(cardV.tx).at(tY4, { html: 'Lua 1.0 · 未公开发布' });
   // 一次只亮一块：日期讲完换到版本，两块同时亮看不出此刻在讲哪一块
   light(cardY, [[tY1, tY2], [tY3, tY4]]);
@@ -185,9 +186,9 @@ scene('intro', ({ root, s, c0 }) => {
   // 先亮「Lua」这个词，等旁白说到意思时再换到下面那块
   light(cardH, [[tH, tL2]]);
   light(cardL, [[tL2, tL3 + 0.1]]);
-  // 两块板留到 i4 说完（原来 i4 还剩一秒就退，右半屏空着等 i5，「葡语「月亮」」也不够读）
-  fadeOut(cardH.e, Tend('i4') + 0.05, { d: 0.4 });
-  fadeOut(cardL.e, Tend('i4') + 0.05, { d: 0.4 });
+  // 两块板留到绘图程序的源码进场前：i5–i6 讲标志上的月亮，右边正好是「葡语「月亮」」（此前 i4 一完就退，右半屏空 6 秒）
+  fadeOut(cardH.e, T('i7') - 1.0, { d: 0.4 });
+  fadeOut(cardL.e, T('i7') - 1.0, { d: 0.4 });
 
   // 标志：讲到「Tecgraf 组」时它才擦出来；聚光跟着旁白走——讲月亮时只亮月亮，讲轨道时整枚标志亮起来
   const tLogo = T('i1', 'Tec graf') - 0.4;
@@ -533,6 +534,11 @@ scene('intro', ({ root, s, c0 }) => {
   lightSlab(tStd, tStd0, tMan0); sfx('pop', tStd0, { g: 0.45 });
   lightSlab(tMan, tMan0, Tend('i25') + 0.1); sfx('pop', tMan0, { g: 0.45 });
 
-  // 镜头：全程只朝一个方向极慢横移
-  cam.track(s.start, { x: 960, y: 540, z: 1 }, [[c0 + 0.4, { x: 976 }, 92, { ease: 'none', sfx: false }]]);
+  // 镜头只在换话题时移动一次，停下就不动（第 10 稿；此前是 92 秒的缓慢横移，看不出目的，还让字的边缘一直在晃）
+  // 开头只有标志与年份，推近；讲标志的绘图程序时退开，容下右侧源码；讲命令行程序时对准标志与终端；最后回到全景
+  cam.track(s.start, { x: 857, y: 373, z: 1.36 }, [
+    [T('i3') - 0.45, { x: 951, y: 463, z: 1.08 }, 1.3],
+    [T('i10') - 0.45, { x: 769, y: 433, z: 1.39 }, 1.3],
+    [T('i12') - 0.45, { x: 960, y: 540, z: 1 }, 1.3],
+  ]);
 });

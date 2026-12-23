@@ -95,6 +95,9 @@ window.ENGINE = {
   sceneFade: false,
   sceneCut: 0.45,
   after() {
+    buildFourLines();
+    fourLinesHud();
+    buildBoards();
     window.HUD_FILES.sort((a, b) => a.t - b.t);
     const cut = window.ENGINE.sceneCut != null ? window.ENGINE.sceneCut : 0.45;
     for (const s of L.scenes) {
