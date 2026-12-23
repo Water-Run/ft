@@ -254,6 +254,7 @@
     {"slug": "deepseek-harness-uncensored", "series": "open-source-projects", "title": {"zh": "DeepSeek Harness Uncensored：更自由的探索未至之境"}, "status": "delivered"},
     {"slug": "regex", "series": "in-seconds", "title": {"zh": "200 秒了解正则表达式"}, "status": "delivered"},
     {"slug": "computer-use", "series": "in-seconds", "title": {"zh": "120 秒速通｜Computer Use 是怎么控制你的电脑的？"}, "status": "delivered", "note": "2026-12-12 由独立片转入「XX 秒速通」，定长 120 秒。"},
-    {"slug": "uac", "series": "in-seconds", "title": {"zh": "96秒了解UAC"}, "status": "planned", "note": "2026-12-13 策划者新增（原话「片单加一个96秒了解UAC」）；定长 96 秒。"}
+    {"slug": "uac", "series": "in-seconds", "title": {"zh": "96秒了解UAC"}, "status": "planned", "note": "2026-12-13 策划者新增（原话「片单加一个96秒了解UAC」）；定长 96 秒。"},
+    {"slug": "yaca", "series": "open-source-projects", "title": {"zh": "yaca：给老 Windows 准备的 Coding Agent"}, "status": "in-progress"}
   ]
 }

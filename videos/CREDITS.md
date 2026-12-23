@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-已登记制作项目 59 部，已登记发布 39 部，其余 20 部；另有 167 个计划选题（可仅保留简报），见[片单](README.md)。
+已登记制作项目 60 部，已登记发布 39 部，其余 21 部；另有 167 个计划选题（可仅保留简报），见[片单](README.md)。
 
 此处核对结构化署名记录，未逐部观看成片；字段齐全不代表最终验收通过。模型名按原记录列出，不合并简称或猜测版本；一片可有多个模型，参与片数不能相加当成总片数。服务另列。
 
@@ -39,6 +39,7 @@
 | GPT-6（型号未记录） | 2 | 0 | [200 秒了解 Lean 4：什么是形式化证明，以及它为什么可靠](in-seconds/lean4/README.md)、[10 年代的电商网站管理后台是什么样的？OpenCart 1.5 时代典型网页管理后端](standalone/opencart-1-5-admin/README.md) |
 | Grok 4.7 | 1 | 1 | [256 秒搞懂 SSH](in-seconds/ssh/README.md)、[128 秒关于 Tmux：是什么，怎么用，如何实现的](in-seconds/tmux/README.md) |
 | Claude Fable 5.1 | 1 | 0 | [垃圾回收的艺术](standalone/garbage-collection/README.md) |
+| Claude Opus 5.6 | 0 | 1 | [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/README.md) |
 | Claude（型号未记录） | 1 | 0 | [古代来的 Shell：Windows 批处理（.bat）](standalone/windows-batch/README.md) |
 | DeepSeek（型号未记录） | 1 | 0 | [古代来的 Shell：Windows 批处理（.bat）](standalone/windows-batch/README.md) |
 | GLM-5.4 | 0 | 1 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/README.md) |
@@ -76,6 +77,7 @@
 | [怎么打手枪？](standalone/pistol-shooting/README.md) | 取证 | WaterRun | 未登记 | 未登记 |
 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/README.md) | 预览迭代 | WaterRun | GLM-5.4：立项、取证、实验、事实表、文案第 1 稿、关键帧、配音候选与配乐小样、审片页<br>MiniMax-M4：场景实现、配音合成、配乐、送审记录、自查与预览、文案第 2 稿至第 9 稿修订、真实素材的取得与整理 | WebSearch、WebFetch（模型未披露）：网页检索<br>MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Unrestrained_Young_Man<br>MiniMax 图像生成 · image-generation-h3：吉祥物关键帧（姿势表） |
 | [两行代码，十年漏洞：Linux 内核 TCP 的致命缺陷](hot-topics/cve-2026-98432/README.md) | 已放弃 | WaterRun | 未登记 | 未登记 |
+| [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/README.md) | 预览迭代 | WaterRun | Claude Opus 5.6：取证、文案初稿、画面设计与实现、真机录制、配乐与音效、自审 | MiniMax speech-2.8-hd：配音 |
 
 ## 已发布视频
 

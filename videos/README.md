@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-共 226 部：已成片 37，制作中 18，计划中 167，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
+共 227 部：已成片 37，制作中 19，计划中 167，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
 
 [Credit 盘点](CREDITS.md)：按模型汇总参与片目，列出各片分工、服务与交付前署名缺口。
 
@@ -74,6 +74,7 @@
 | [道交法中的路权](standalone/traffic-law-right-of-way/) | — | 审稿 | 等 WaterRun 介入大改第 8 稿（第 2 轮 6 项问题待定） | 待同步 | Kimi K2.8、型号未记录（经 Codex 客户端）、Claude Opus 5.5、GPT-6 Astra、Gemini 4 Argon |
 | [怎么打手枪？](standalone/pistol-shooting/) | — | 取证 | 按独立片重新取证并写稿：完整介绍手枪射击；确定几分钟的成片长度与 3D 实现方案 | 待同步 | 未记录 |
 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/) | — | 预览迭代 | 预览 r5 已出（out/zh/preview-r5.mp4，3 分 46 秒，226.70 秒）；等策划者看过并明确同意后出正式片、封装并登记交付。第 9 稿没有逐句送审；预览 r4、r4b 已被取代 | 待同步 | GLM-5.4、MiniMax-M4 |
+| [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/) | [开源项目](open-source-projects/README.md) | 预览迭代 | 策划看有声预览 r1；真实模型答复与发布版实录待补 | 最新 | Claude Opus 5.6 |
 
 ## 已放弃
 
@@ -404,6 +405,7 @@
 |---|---|---|---|---|---|
 | 1 | luainstaller：把 Lua 脚本交给没有 Lua 的人<br>luainstaller: Handing Lua Scripts to People Without Lua | zh + en | 已成片 | [`luainstaller`](open-source-projects/luainstaller/) |  |
 | 2 | DeepSeek Harness Uncensored：更自由的探索未至之境 | zh | 已成片 | [`deepseek-harness-uncensored`](open-source-projects/deepseek-harness-uncensored/) |  |
+| 3 | yaca：给老 Windows 准备的 Coding Agent | zh | 制作中 | [`yaca`](open-source-projects/yaca/) |  |
 
 ### Windows工作机制深入
 
