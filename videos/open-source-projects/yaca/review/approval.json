@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "languages": {
+    "zh": {
+      "status": "approved",
+      "content_sha256": "33fa7193112e7218f6739e1d87720ed79f43d7ebb76ea1295578fdc3824f32d0",
+      "reviewer": "WaterRun",
+      "confirmed_at": "2026-12-22T20:21+07:00",
+      "evidence": "review/NOTES.md「明确确认」2026-12-22 第 1 稿"
+    }
+  }
+}

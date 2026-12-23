@@ -1,0 +1,174 @@
+/* 本片的视觉系统：Windows Server 2008 的蓝色桌面就是舞台，任务栏是字幕条，讲解发生在录下来的窗口里。
+   三种颜色：桌面蓝、任务栏墨蓝、白；强调只用琥珀一种。窗口画面是实录，按 2 倍整数放大，不做平滑。 */
+:root {
+  --desk: #1f4e79;
+  --ink: #10202e;
+  --white: #ffffff;
+  --soft: #a9c4da;            /* 桌面蓝上的次要文字，对比 4.8:1 */
+  --accent: #ffc233;
+  --M: 120px;
+}
+body { font-family: "Inter", "Sans SC"; color: var(--white); }
+#bg { background: var(--desk); }
+.world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; white-space: nowrap; }
+.scene { white-space: nowrap; }
+
+/* 字号阶梯 */
+.d-0 { font-weight: 900; font-size: 220px; line-height: 1; letter-spacing: -.045em; }
+.d-1 { font-weight: 900; font-size: 140px; line-height: 1.05; letter-spacing: -.035em; }
+.d-2 { font-weight: 800; font-size: 84px; line-height: 1.12; letter-spacing: -.02em; }
+.d-3 { font-weight: 800; font-size: 56px; line-height: 1.25; letter-spacing: -.01em; }
+.t-body { font-weight: 600; font-size: 40px; line-height: 1.4; }
+.t-note { font-weight: 500; font-size: 32px; line-height: 1.45; color: var(--soft); }
+.mono { font-family: "Mono", "Sans SC"; font-weight: 500; white-space: pre; }
+.accent { color: var(--accent); }
+.dim { color: var(--soft); }
+
+/* 常驻：任务栏（字幕条）与标志 */
+.taskbar { position: absolute; left: 0; right: 0; top: 968px; height: 112px; background: var(--ink); }
+.orb { position: absolute; left: 0; top: 0; width: 304px; height: 304px; transform-origin: 0 0; }
+.orb svg { display: block; }
+
+/* 章节卡：空桌面、升起来的标志、章题 */
+.chapter { position: absolute; left: 720px; top: 356px; width: 1140px; white-space: nowrap; }
+.chapter .ti.long { font-size: 88px; }
+.chapter .no { font: 800 60px/1 "Inter"; color: var(--accent); }
+.chapter .ti { font-weight: 900; font-size: 104px; line-height: 1.2; margin-top: 20px; letter-spacing: -.03em; }
+
+/* 实录窗口 */
+.reel { position: absolute; overflow: hidden; transform-origin: 50% 50%; }
+.reel-in { position: absolute; left: 0; top: 0; }
+.reel canvas { position: absolute; image-rendering: pixelated; }
+.ring { position: absolute; border: 6px solid var(--accent); }
+.spot { position: absolute; left: 0; top: 0; }
+.tag { background: var(--ink); color: var(--white); font-weight: 700; font-size: 38px; line-height: 1.35; padding: 16px 28px 18px; }
+.tag .t-note { font-size: 30px; }
+.tag.key { background: var(--accent); color: var(--ink); }
+.tag.key .t-note { color: var(--ink); }
+.ptr { position: absolute; left: 0; top: 0; width: 44px; height: 66px; z-index: 40; }
+.ptr svg { display: block; }
+.clk { position: absolute; width: 52px; height: 52px; border: 5px solid var(--accent); border-radius: 50%; z-index: 39; }
+
+/* 桌面图标 */
+.dicon { text-align: center; }
+.dicon .pic { margin: 0 auto; overflow: hidden; }
+.dicon .pic img, .dicon .pic svg { display: block; }
+.dicon .pic.exe { background: var(--white); }
+.dicon .nm { display: inline-block; margin-top: 12px; padding: 2px 12px 4px; font-weight: 600; font-size: 28px; line-height: 1.25; }
+.dicon.on .nm { background: var(--white); color: var(--desk); }
+
+.line { position: absolute; background: var(--white); transform-origin: 0 50%; }
+.box { position: absolute; border: 4px solid var(--white); }
+.fill { position: absolute; background: var(--white); color: var(--ink); }
+
+/* 字幕 */
+#caption { bottom: 26px; height: 60px; z-index: 50; }
+#caption span { font-size: 42px; font-weight: 600; color: var(--white); }
+#caption em { font-style: normal; font-weight: 800; color: var(--accent); }
+
+/* 片尾名单 */
+.credits { white-space: normal; }
+.credit-row { margin-bottom: 26px; }
+
+/* 02：五项权限 */
+.perm { width: 340px; }
+.perm .k { font-weight: 700; font-size: 38px; line-height: 1.3; padding: 0 4px 18px; }
+.perm .v { width: 340px; height: 190px; border: 5px solid var(--white); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 50px; }
+.perm .v.ok { background: var(--white); color: var(--ink); }
+.perm .v.ai { border-style: dashed; }
+.perm .v.ask { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.perm .v.no { border-color: var(--ink); background: var(--ink); color: var(--soft); }
+.perm .v.me { border-color: var(--accent); color: var(--accent); }
+
+/* 开场 */
+.need { width: 340px; text-align: center; background: var(--accent); color: var(--ink); font-weight: 800; font-size: 34px; line-height: 1.3; padding: 10px 0 12px; }
+.crt { width: 1060px; height: 560px; background: var(--ink); }
+.stand { position: absolute; background: var(--ink); }
+.phone { width: 460px; height: 860px; background: var(--ink); border-radius: 48px; padding: 26px 20px; }
+.phone .scr { position: relative; width: 420px; height: 808px; background: var(--white); border-radius: 30px; overflow: hidden; }
+.bub { background: var(--desk); color: var(--white); font-weight: 600; font-size: 32px; line-height: 1.45; padding: 16px 24px 18px; border-radius: 18px; }
+/* 01 */
+.part { width: 400px; height: 180px; background: var(--white); color: var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 46px; }
+.node { width: 300px; height: 460px; background: var(--ink); display: flex; flex-direction: column; justify-content: center; text-align: center; font-weight: 500; font-size: 34px; line-height: 1.5; }
+.node b { font-weight: 900; font-size: 64px; letter-spacing: -.02em; }
+.node br { display: none; }
+.cert { background: var(--accent); }
+.pin { width: 0; }
+.pin .lab { display: inline-block; background: var(--white); color: var(--ink); font-weight: 900; font-size: 84px; line-height: 1.2; padding: 16px 36px 22px; letter-spacing: -.03em; }
+.pin .stem { position: absolute; left: 0; top: 138px; width: 8px; height: 162px; background: var(--white); }
+/* 04 */
+.slab { width: 1680px; height: 192px; display: flex; align-items: center; gap: 36px; padding: 0 60px; transform-origin: 50% 50%; }
+.slab b { font-weight: 900; font-size: 96px; letter-spacing: -.03em; }
+.slab span { font-weight: 600; font-size: 38px; }
+.slab.win { border: 5px solid var(--soft); color: var(--soft); }
+.slab.c { background: var(--ink); }
+.slab.lua { background: var(--white); color: var(--ink); }
+.slab.itp { background: var(--accent); color: var(--ink); }
+.slab .chip { position: absolute; width: 270px; height: 100px; border: 4px solid currentColor; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 42px; }
+.slab.c .chip { background: var(--white); color: var(--ink); border-color: var(--white); }
+.slab.lua .chip { background: var(--ink); color: var(--white); border-color: var(--ink); }
+.lens { outline: 8px solid var(--accent); }
+.mem { width: 600px; height: 600px; border: 5px dashed var(--soft); background: var(--white); padding: 15px; }
+.bar { position: absolute; transform-origin: 0 50%; }
+.bar.soft { background: var(--soft); }
+.bar.key { background: var(--accent); }
+/* 05 */
+.ghost { width: 420px; height: 180px; border: 5px dashed var(--soft); color: var(--soft); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 50px; }
+/* 06 */
+.usb { width: 1100px; height: 380px; transform-origin: 0 0; }
+.usb .plug { position: absolute; left: 0; top: 80px; width: 190px; height: 220px; background: var(--soft); }
+.usb .plug i { position: absolute; left: 60px; top: 46px; width: 44px; height: 44px; background: var(--ink); }
+.usb .plug i + i { top: 130px; }
+.usb .bodyk { position: absolute; left: 190px; top: 0; width: 900px; height: 380px; background: var(--ink); border-radius: 56px 20px 20px 56px; }
+/* U 盘的真实轮廓：尾部挂绳孔、插头根部的接缝、一颗读写灯 */
+.usb .bodyk::before { content: ""; position: absolute; left: -52px; top: 130px; width: 80px; height: 120px; border: 20px solid var(--ink); border-radius: 40px; z-index: -1; }
+.usb .bodyk::after { content: ""; position: absolute; right: 26px; top: 30px; width: 6px; height: 320px; background: #2a4358; }
+.usb .plug { border-left: 14px solid #7fa3c0; box-sizing: border-box; }
+.usb.flip .plug { left: 900px; } .usb.flip .bodyk { left: 0; }
+.pc { width: 490px; height: 440px; border: 14px solid var(--ink); background: #2a6296; padding: 34px 40px; }
+.pc::before { content: ""; position: absolute; left: 50%; top: calc(100% + 14px); width: 90px; height: 42px; margin-left: -45px; background: var(--ink); }
+.pc::after { content: ""; position: absolute; left: 50%; top: calc(100% + 54px); width: 250px; height: 16px; margin-left: -125px; background: var(--ink); }
+.pc b { font-weight: 800; font-size: 56px; }
+.pc .drv { position: absolute; right: 36px; top: 20px; font-weight: 900; font-size: 120px; line-height: 1; color: var(--accent); }
+.pc .where { position: absolute; left: 40px; bottom: 40px; font-weight: 700; font-size: 38px; white-space: nowrap; }
+.pc.big { width: 760px; height: 600px; }
+.cell { width: 304px; height: 300px; border: 6px dashed var(--soft); color: var(--soft); display: flex; align-items: center; justify-content: center; }
+.cell b { font-weight: 900; font-size: 100px; letter-spacing: -.04em; }
+.cell.on { border-style: solid; border-color: var(--white); background: var(--white); color: var(--desk); }
+/* 结尾 */
+.dlg { width: 800px; height: 360px; background: var(--white); color: var(--ink); }
+.dlg .bar_ { height: 76px; background: var(--soft); font-weight: 700; font-size: 34px; line-height: 72px; padding: 0 28px; }
+.dlg .bar_::after { content: "×"; position: absolute; right: 0; top: 0; width: 100px; height: 76px; background: var(--ink); color: var(--white); text-align: center; font-size: 48px; line-height: 70px; }
+.dlg .q { font-weight: 700; font-size: 46px; line-height: 1.5; padding: 50px 48px; }
+/* 片尾 */
+.credit-row { display: grid; grid-template-columns: 560px 1fr; align-items: baseline; margin-bottom: 34px; }
+.credit-row .d-3 { font-size: 58px; }
+/* 补充 */
+.marquee { position: absolute; border: 4px solid var(--white); background: rgba(255, 255, 255, .1); }
+.dicon.sel .nm { background: var(--white); color: var(--ink); }
+.bat { width: 220px; height: 100px; border: 8px solid var(--white); padding: 8px; }
+.bat::after { content: ""; position: absolute; right: -26px; top: 26px; width: 18px; height: 32px; background: var(--white); }
+.bat .lv { width: 100%; height: 100%; background: var(--accent); transform-origin: 0 50%; }
+.pk { position: absolute; top: 388px; width: 40px; height: 40px; background: var(--accent); }
+.tag.lite { background: var(--white); color: var(--ink); }
+.addr { background: var(--white); color: var(--ink); padding: 18px 36px 22px; }
+.back { filter: opacity(var(--back, 1)); }
+.cpu { width: 290px; height: 290px; background: #2f6b4a; }
+.cpu > i { position: absolute; left: 0; bottom: 0; border: 18px solid transparent; border-left-color: var(--accent); border-bottom-color: var(--accent); }
+.cpu > div { position: absolute; left: 34px; top: 34px; width: 222px; height: 222px; border-radius: 14px; background: #cfd8df; color: var(--ink); font-weight: 600; font-size: 34px; line-height: 1.3; padding: 56px 0 0; text-align: center; box-sizing: border-box; }
+.cpu b { display: block; font-weight: 800; font-size: 44px; letter-spacing: -.02em; }
+.mini { position: absolute; left: 30px; top: 132px; width: 430px; height: 160px; background: var(--white); color: var(--ink); font-weight: 700; font-size: 36px; }
+.mini i { display: block; height: 40px; background: var(--soft); margin-bottom: 26px; }
+.mini span { padding-left: 28px; white-space: nowrap; }
+.dlg .btn { position: absolute; right: 44px; bottom: 36px; width: 250px; height: 82px; background: var(--desk); color: var(--white); font-weight: 700; font-size: 36px; line-height: 78px; text-align: center; }
+.credit-row { padding: 10px 24px 12px; margin-left: -24px; }
+.credit-row > .t-note { padding-right: 48px; }
+.credit-row .d-3 { white-space: nowrap; }
+.credit-row.open { background: var(--white); color: var(--ink); width: 1300px; }
+.credit-row.open .t-note { color: var(--desk); }
+.tag.lite .t-note { color: var(--desk); }
+.tag.d-3 { font-weight: 800; font-size: 56px; line-height: 1.2; }
+.tag.t-note { font-weight: 500; font-size: 32px; color: var(--white); }
+.cnt { width: 368px; height: 430px; background: var(--ink); padding: 26px 28px; box-sizing: border-box; }
+.cnt .cb { position: absolute; bottom: 28px; width: 30px; background: var(--accent); transform-origin: 50% 100%; }
+.tag.fmt { font-weight: 900; font-size: 72px; line-height: 1.2; padding: 24px 0 28px; width: 240px; text-align: center; }

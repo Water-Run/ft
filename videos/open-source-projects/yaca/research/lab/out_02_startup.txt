@@ -1,0 +1,6 @@
+pass	1	files	0	first	296	cpu	187.2012	ms to use	296
+pass	2	files	0	first	187	cpu	156.001	ms to use	187
+pass	3	files	0	first	187	cpu	171.6011	ms to use	187
+pass	4	files	500	first	187	cpu	171.6011	ms to use	452
+pass	5	files	500	first	234	cpu	218.4014	ms to use	374
+Repeated startup and catalog PASS

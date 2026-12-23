@@ -1,0 +1,2 @@
+https://api.deepseek.com/  HTTP 401
+https://www.lua.org/  WinHTTP error 0x80072F8F

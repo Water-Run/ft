@@ -1,0 +1,25 @@
+yaca net self-test
+url=https://api.deepseek.com/
+elapsed_ms=156
+status=401
+body_bytes=182
+body_head={"error":{"message":"Authentication Fails (missing key) (request_id: …)","type":"authentication_error","param":null,"code":"authentication_error"}}
+https://api.deepseek.com/ exit 0
+
+yaca net self-test
+url=https://api.deepseek.com/v1/models
+elapsed_ms=187
+status=401
+body_bytes=179
+body_head={"error":{"message":"Authentication Fails (governor) (request_id: …)","type":"authentication_error","param":null,"code":"authentication_error"}}
+https://api.deepseek.com/v1/models exit 0
+
+https://github.com/ exit 124
+
+yaca net self-test
+url=https://www.lua.org/
+elapsed_ms=1264
+status=200
+body_bytes=2036
+body_head=<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"> <HTML> <HEAD> <TITLE>The Programming Language Lua</TITLE> <LINK REL="stylesheet" TYPE="text/css" HREF="lua.css"> <LINK REL="alternate" T
+

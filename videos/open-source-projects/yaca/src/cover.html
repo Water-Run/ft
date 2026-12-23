@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>封面</title>
+<link rel="stylesheet" href="css/base.css">
+<style>
+  /* 投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200。桌面蓝底、标志、名字和一句话；底部留空，给投稿平台叠时长 */
+  html, body, #stage { width: var(--W); height: var(--H); }
+  .r169 { --W: 1920px; --H: 1080px; --logo: 640px; --lx: 110px; --ly: 180px; --tx: 830px; --ty: 130px; --name: 340px; --fs: 100px; }
+  .r43 { --W: 1600px; --H: 1200px; --logo: 520px; --lx: 80px; --ly: 250px; --tx: 660px; --ty: 210px; --name: 290px; --fs: 84px; }
+  #stage { position: relative; background: #1f4e79; color: #fff; font-family: "Inter", "Sans SC"; overflow: hidden; }
+  svg { position: absolute; left: var(--lx); top: var(--ly); width: var(--logo); height: var(--logo); overflow: visible; }
+  .name { position: absolute; left: var(--tx); top: var(--ty); font-weight: 900; font-size: var(--name); line-height: 1.1; letter-spacing: -.05em; }
+  .line { position: absolute; left: calc(var(--tx) + 14px); top: calc(var(--ty) + var(--name) * 1.28); font-weight: 900; font-size: var(--fs); line-height: 1.3; letter-spacing: -.02em; white-space: nowrap; }
+  .line b { color: #ffc233; font-weight: 900; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg viewBox="0 0 256 256"><circle cx="128" cy="128" r="120" fill="none" stroke="#a9c4da" stroke-width="4" stroke-dasharray="9 7.04"/><circle cx="128" cy="128" r="88" fill="#fff"/><circle cx="164.8" cy="91.2" r="28" fill="#1f4e79"/><circle cx="174" cy="82" r="12" fill="#fff"/><ellipse cx="172" cy="155" rx="12" ry="7.2" fill="#1f4e79"/><circle cx="212.85" cy="43.15" r="28" fill="#fff"/><circle cx="205" cy="40.5" r="10" fill="#1f4e79"/><circle cx="201.5" cy="44" r="4.6" fill="#fff"/></svg>
+  <div class="name">yaca</div>
+  <div class="line">给<b>老 Windows</b><br>准备的 Coding Agent</div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.documentElement.className = q.get('r') === '43' ? 'r43' : 'r169';
+  const sample = document.getElementById('stage').textContent;
+  Promise.all([document.fonts.load('900 40px "Sans SC"', sample), document.fonts.load('900 40px "Inter"', sample)])
+    .then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>

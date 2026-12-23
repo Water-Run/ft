@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>关键帧</title>
+<style>
+@font-face{font-family:"Sans SC";src:url("../../../../../assets/fonts/NotoSansSC.ttf");font-weight:100 900}
+@font-face{font-family:"Serif SC";src:url("../../../../../assets/fonts/NotoSerifSC.ttf");font-weight:200 900}
+@font-face{font-family:"Inter";src:url("../../../../../assets/fonts/Inter.ttf");font-weight:100 900}
+@font-face{font-family:"Mono";src:url("../../../../../assets/fonts/JetBrainsMono.ttf");font-weight:100 800}
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;overflow:hidden;position:relative;font-family:"Inter","Sans SC";color:#14161c;background:#f6f6f2}
+.a{position:absolute;white-space:nowrap}.cap{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-size:42px;font-weight:600;white-space:nowrap}
+img{display:block}.ic{position:absolute;object-fit:cover}.mono{font-family:"Mono","Sans SC"}
+</style><body><script>
+const k=new URLSearchParams(location.search).get('k')||'a1',B=document.body,NAVY='#000080',G='#808080';
+const el=(css,html='',cls='a')=>{const e=document.createElement('div');e.className=cls;e.style.cssText=css;e.innerHTML=html;B.append(e);return e};
+const pic=(src,x,y,w,css='')=>{const i=new Image();i.src=src;i.className='ic';i.style.cssText=`left:${x}px;top:${y}px;width:${w}px;${css}`;B.append(i);return i};
+const svg=(s)=>{const d=document.createElement('div');d.style.cssText='position:absolute;inset:0';d.innerHTML=`<svg width="1920" height="1080" viewBox="0 0 1920 1080">${s}</svg>`;B.append(d)};
+const cap=(t,c)=>{const e=el(c?'color:'+c:'',t,'cap')};
+const IC={'claude-code':'Claude Code',codex:'Codex',opencode:'OpenCode','mimo-code':'MiMo Code',codewhale:'Codewhale',dsh:'DeepSeek Harness','gemini-cli':'Gemini CLI','qwen-code':'Qwen Code','copilot-cli':'Copilot CLI',cursor:'Cursor',crush:'Crush',goose:'goose',kimi:'Kimi CLI',zed:'Zed',cline:'Cline',roo:'Roo Code',kilo:'Kilo Code',aider:'Aider',openhands:'OpenHands',continue:'Continue',warp:'Warp',trae:'Trae Agent',kiro:'Kiro',plandex:'Plandex',letta:'Letta Code',droid:'Droid',auggie:'Auggie'},KEYS=Object.keys(IC);
+// 标志：行星与卫星。cx、cy、s 为中心与缩放（原图 256 见方）；a 为卫星绕行角度，瞳孔朝向 look 弧度
+const logo=(cx,cy,s,{a=0,look=-.78,ink=NAVY,eye='#fff',orbit=true}={})=>{const px=164.8+13*Math.cos(look),py=91.2+13*Math.sin(look);return `<g transform="translate(${cx} ${cy}) scale(${s}) translate(-128 -128)">${orbit?`<circle cx="128" cy="128" r="120" fill="none" stroke="${G}" stroke-width="${3/Math.max(1,s*.55)}" stroke-dasharray="9 7.04"/>`:''}<circle cx="128" cy="128" r="88" fill="${ink}"/><circle cx="164.8" cy="91.2" r="28" fill="${eye}"/><circle cx="${px}" cy="${py}" r="12" fill="${ink}"/><ellipse cx="172" cy="155" rx="12" ry="7.2" fill="${eye}"/><g transform="rotate(${a} 128 128)"><circle cx="212.85" cy="43.15" r="28" fill="${ink}"/><circle cx="205" cy="40.5" r="10" fill="${eye}"/><circle cx="201.5" cy="44" r="4.6" fill="${ink}"/><ellipse cx="209" cy="58" rx="5.2" ry="3.1" fill="${eye}"/></g></g>`};
+// 截取实录的一块并放大：src 原图，sx sy sw sh 取景框，x y 落点，z 倍数
+const crop=(src,sx,sy,sw,sh,x,y,z,css='')=>{const d=el(`left:${x}px;top:${y}px;width:${sw*z}px;height:${sh*z}px;overflow:hidden;${css}`);const i=new Image();i.src=src;i.style.cssText=`position:absolute;left:${-sx*z}px;top:${-sy*z}px;transform-origin:0 0;transform:scale(${z})`;d.append(i);return d};
+// ── 甲 版本标尺：全片一把尺，从 Windows 2000 到今天。智能体堆在 1809 右边，yaca 的横条贯穿整把尺
+const X=(y)=>120+(y-2000)/27*1680;
+if(k==='a1'){
+  const names=[[2000.13,'2000',90],[2001.81,'XP',222],[2007.08,'Vista',354],[2008.16,'2008',486],[2009.81,'7',618]];
+  let s=`<line x1="120" x2="1800" y1="800" y2="800" stroke="#14161c" stroke-width="6"/>`;
+  for(let y=2000;y<=2027;y++)s+=`<line x1="${X(y)}" x2="${X(y)}" y1="800" y2="${y%5?814:832}" stroke="#14161c" stroke-width="3"/>`;
+  for(const[y,n,t]of names)s+=`<line x1="${X(y)}" x2="${X(y)}" y1="${t+8}" y2="800" stroke="${n==='2008'?NAVY:'#14161c'}" stroke-width="4"/>`;
+  s+=`<line x1="${X(2018.87)}" x2="${X(2018.87)}" y1="96" y2="800" stroke="${NAVY}" stroke-width="8"/>`;svg(s);
+  for(const[y,n,t]of names)el(`left:${X(y)+18}px;top:${t}px;font:900 128px/1 Inter;letter-spacing:-.045em;color:${n==='2008'?NAVY:'#14161c'}`,n);
+  for(let y=2000;y<=2025;y+=5)el(`left:${X(y)}px;top:842px;font:600 30px Inter;color:#55585f;transform:translateX(${y===2000?0:-50}%)`,y);
+  el(`right:${1920-X(2018.87)+28}px;top:96px;text-align:right;font:800 48px/1.2 Inter;color:${NAVY}`,'Windows 10<br>1809');
+  const x0=X(2018.87)+22;KEYS.forEach((n,i)=>{const c=i%5,r=Math.floor(i/5);pic('icons/'+n+'.png',x0+c*98,696-r*104,90,'height:90px')});
+  cap('但他们中的大多数，都要现代的 Windows');
+}
+if(k==='a2'){
+  crop('cap/task.png',240,150,700,392,120,60,2);
+  svg(`<rect x="120" y="60" width="1400" height="784" fill="none" stroke="#14161c" stroke-width="3"/><line x1="120" x2="1800" y1="918" y2="918" stroke="#14161c" stroke-width="4"/><rect x="${X(2000.13)}" y="886" width="${1800-X(2000.13)}" height="14" fill="${NAVY}"/><circle cx="${X(2008.16)}" cy="918" r="13" fill="${NAVY}"/>`);
+  el(`left:1560px;top:56px;font:900 104px/1 Inter;letter-spacing:-.045em;color:${NAVY}`,'2008');
+  el('left:1564px;top:176px;font:500 32px/1.45 Inter,"Sans SC"','Windows Server<br>2008 SP2');
+  el('left:1560px;top:676px;font:800 66px/1 Inter;letter-spacing:-.03em','6.8 MB');
+  el('left:1564px;top:756px;font:500 32px/1.45 Inter,"Sans SC";color:#55585f','一个 exe<br>不用安装');
+  cap('yaca 自己去读了 backup.log');
+}
+// ── 乙 真机桌面：2008 的实录就是舞台，画面九成是真窗口，解释全发生在窗口里
+if(k[0]==='b')B.style.background='#1f4e79';
+if(k==='b1'){
+  KEYS.forEach((n,i)=>{const c=i%9,r=Math.floor(i/9),x=96+c*196,y=74+r*268;pic('icons/'+n+'.png',x+36,y,112,'height:112px');el(`left:${x}px;top:${y+126}px;width:184px;text-align:center;font:600 28px/1.2 Inter;color:#fff;white-space:normal`,IC[n])});
+  svg(`<rect x="70" y="44" width="1780" height="830" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/>`);
+  el('left:1150px;top:844px;background:#1f4e79;padding:0 26px;font:800 48px/60px Inter,"Sans SC";color:#fff','大多数需要 Windows 10 以上');
+  cap('但他们中的大多数，都要现代的 Windows','#fff');
+}
+if(k==='b2'){crop('cap/shells.png',0,0,620,470,70,40,1.5);crop('cap/lua.png',0,0,760,440,620,196,1.66);cap('不如直接给它一个完整的 Lua 解释器','#fff')}
+// ── 丙 行星与卫星：标志里的两个角色当主角。行星是老机器，虚线轨道是 1809 这道门槛，智能体都挤在轨道外面
+if(k==='c1'){
+  svg(`<circle cx="960" cy="1040" r="640" fill="none" stroke="${G}" stroke-width="5" stroke-dasharray="22 17"/><circle cx="960" cy="1040" r="405" fill="${NAVY}"/><circle cx="1090" cy="800" r="118" fill="#fff"/><circle cx="1098" cy="748" r="50" fill="${NAVY}"/><rect x="0" y="960" width="1920" height="120" fill="#f6f6f2"/><line x1="0" x2="1920" y1="960" y2="960" stroke="#14161c" stroke-width="4"/>`);
+  const rows=[[752,9,-68,68],[860,9,-65,65],[966,9,-60,60]];let i=0;
+  for(const[r,n,a0,a1]of rows)for(let j=0;j<n;j++){const a=(a0+(a1-a0)*j/(n-1))*Math.PI/180,x=960+r*Math.sin(a),y=1040-r*Math.cos(a);pic('icons/'+KEYS[i++]+'.png',x-46,y-46,92,'height:92px;border-radius:50%')}
+  el(`left:960px;top:400px;transform:translate(-50%,-50%);background:#f6f6f2;padding:0 24px;font:800 46px/1.2 Inter;color:#14161c`,'Windows 10 1809');
+  for(const[n,d]of[['2000',-58],['XP',-33],['Vista',-6],['2008',24],['7',50]]){const a=d*Math.PI/180;el(`left:${960+492*Math.sin(a)}px;top:${1040-492*Math.cos(a)}px;transform:translate(-50%,-50%) rotate(${d}deg);font:900 76px/1 Inter;letter-spacing:-.04em;color:${NAVY}`,n)}
+  cap('每当回到老旧的 Windows 环境');
+}
+if(k==='c2'){
+  svg(`<circle cx="372" cy="440" r="318" fill="none" stroke="${G}" stroke-width="4" stroke-dasharray="18 14"/>`+logo(372,440,2.1,{look:.15,a:44,orbit:false}));
+  crop('cap/lua.png',0,0,700,480,740,84,1.6);svg(`<rect x="740" y="84" width="1120" height="768" fill="none" stroke="#14161c" stroke-width="3"/>`);
+  el(`left:120px;top:800px;font:900 84px/1 Inter;letter-spacing:-.03em;color:${NAVY}`,'Lua 5.5.1');
+  el('left:124px;top:892px;font:500 34px/1.3 Inter,"Sans SC";color:#55585f','解释器装在 exe 里');
+  cap('不如直接给它一个完整的 Lua 解释器');
+}
+Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]).then(()=>document.fonts.ready).then(()=>document.body.dataset.ready='1');
+</script></body></html>

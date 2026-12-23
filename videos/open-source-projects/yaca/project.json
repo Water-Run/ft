@@ -1,0 +1,88 @@
+{
+  "slug": "yaca",
+  "layout": 2,
+  "license": "GPL-3.0-or-later",
+  "languages": [
+    "zh"
+  ],
+  "titles": {
+    "zh": "yaca：给老 Windows 准备的 Coding Agent"
+  },
+  "stage": "preview",
+  "next": "策划看有声预览 r1；真实模型答复与发布版实录待补",
+  "credits": {
+    "planner": "WaterRun",
+    "models": [
+      {
+        "name": "Claude Opus 5.6",
+        "roles": [
+          "取证",
+          "文案初稿",
+          "画面设计与实现",
+          "真机录制",
+          "配乐与音效",
+          "自审"
+        ]
+      }
+    ],
+    "services": [
+      {
+        "name": "MiniMax speech-2.8-hd",
+        "roles": [
+          "配音"
+        ]
+      }
+    ],
+    "repository": "https://github.com/Water-Run/ft"
+  },
+  "voices": {
+    "zh": "zh-CN-YunyangNeural"
+  },
+  "rates": {
+    "zh": "+0%"
+  },
+  "asr_prompts": {
+    "zh": "以下是普通话的讲解。"
+  },
+  "review": {
+    "required": true,
+    "reviewer": "WaterRun"
+  },
+  "render": {
+    "fps": 60,
+    "mb": 4
+  },
+  "audio": {
+    "music": "tools/music.py",
+    "music_db": -14,
+    "duck_db": 9,
+    "sfx_db": -8
+  },
+  "check": {
+    "caption_width": {
+      "zh": 26,
+      "en": 44
+    },
+    "max_cue_seconds": 6,
+    "min_font": 22,
+    "margin": 60,
+    "still_seconds": 3,
+    "camera": true,
+    "style": {
+      "flat": true,
+      "no_emoji": true
+    }
+  },
+  "tts": {
+    "engine": {
+      "zh": "minimax"
+    },
+    "model": "speech-2.8-hd",
+    "voice": {
+      "zh": "male-qn-jingying-jingpin"
+    },
+    "speed": {
+      "zh": 1.1
+    }
+  }
+}

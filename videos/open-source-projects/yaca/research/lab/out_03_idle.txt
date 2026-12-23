@@ -1,0 +1,11 @@
+tasklist /FI "IMAGENAME eq yaca.exe" /FO CSV /NH，启动后每 0.8 秒一次，共 10 次
+1 次  15,436 K
+9 次  15,456 K
+--- 宿主输出（采样之后，清理测试目录时报占用，退出码 1）
+.\test\fixture.lua:40: fixture still busy: C:\yft1222\build\qa-fc0171a4c1fe92f8
+build\host\lua.exe: .\test\fixture.lua:60: .\test\fixture.lua:40: fixture still busy: C:\yft1222\build\qa-fc0171a4c1fe92f8
+stack traceback:
+	[C]: in global 'assert'
+	.\test\fixture.lua:60: in field 'case'
+	test\ft_idle.lua:9: in main chunk
+	[C]: in ?

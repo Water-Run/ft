@@ -1,0 +1,9 @@
+# Windows Server 2008 SP2，2026-12-22。codex.exe 354,558,768 字节，SHA-256 6f267830b029ee25d9339864aa867cd45de9f8fd4c5ea007d2e63c13a0c66d36
+("''", '0xc0000139L', 0.0)
+kernel32.dll 10 ['FindPackagesByPackageFamily', 'GetPackageFamilyName', 'GetPackageFullName', 'GetStagedPackagePathByFullName', 'GetSystemTimePreciseAsFileTime', 'K32GetProcessMemoryInfo', 'PowerClearRequest', 'PowerCreateRequest', 'PowerSetRequest', 'ResizePseudoConsole']
+combase.dll DLL MISSING 2 ['CoIncrementMTAUsage', 'CoTaskMemFree']
+api-ms-win-security-base-l1-2-2.dll DLL MISSING 1 ['DeriveCapabilitySidsFromName']
+api-ms-win-core-apiquery-l2-1-0.dll DLL MISSING 1 ['IsApiSetImplemented']
+bcryptprimitives.dll DLL MISSING 1 ['ProcessPrng']
+api-ms-win-core-synch-l1-2-0.dll DLL MISSING 3 ['WaitOnAddress', 'WakeByAddressAll', 'WakeByAddressSingle']
+api-ms-win-core-winrt-l1-1-0.dll DLL MISSING 1 ['RoGetActivationFactory']
