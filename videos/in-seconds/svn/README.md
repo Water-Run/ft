@@ -4,7 +4,7 @@
 
 ## 状态
 
-2026-12-12，Gemini 4 Neon 接手制作方工作（前期取证、初稿与审片页由 GPT-6.3 Astra 完成）。WaterRun 选定方向 A、音色 V5、配乐 M1 交付 `r1`（100 秒）后，反馈信息量偏少、留白过多、叙事一般，并明确指示自主重构叙事与片长（100/120/128s）；Gemini 4 Neon 完成 **128 秒 `r2` 全面叙事重构**、Apache Subversion 1.15.0 扩展实测、全片重配重混与 `r2` 预览。2026-12-15 起 MiniMax M4 接手：按两位只读审查的报告修订 4 句旁白并重配，重写部件库、样式与六个场景，出 `r3` 预览；`r3` 终检又发现两处画面瑕疵，修正后重渲染为 **`r4`**。2026-12-24 WaterRun 指出 00:08 的 CVS 缺图注、00:14 有 bug，并要求自行深入迭代；MiniMax M4 修掉六处（CVS 图注、连线压字、纸页裁字与叠字、o3 纸页落点、签出纸页层级），在 Mac mini M4 上渲染出 **`r5`**。同日 WaterRun 要求把 CVS 图注写详细（现在的开发者基本没听说过 CVS）、再自我对抗迭代一轮并先推送；MiniMax M4 先查一手出处把图注改成三行、延长停留到 o3、修掉图注框高溢出，在 Mac mini M4 上渲染出 **`r6`**。r6 预览是 `out/zh/preview-r6.html` 与 `out/zh/preview-r6.mp4`（`preview-r1`–`preview-r5.*` 原样保留）。2026-12-24 WaterRun 答复「确认文案配音，出正式片」；MiniMax M4 改三处源码（HUD 回到系列起点规格、「文件锁」注解改为定义句、倒计时改为整块放大以修掉压住「秒」字），在本机完成正式渲染、封装与封面，出正式成片 `out/svn-zh-1080p60.mp4`（128.000 秒、1080p60、−15.8 LUFS）与仅旁白版、无配乐版、字幕、四张封面；`check.js --final` 通过，37 条经验规则全部有结论（pass 26、n/a 1、open 10）。成片已交 WaterRun 审看，待其明确同意后登记交付并同步片单，详见「交付」一节。人员与分工见 [project.json](project.json)。
+2026-12-12，Gemini 4 Neon 接手制作方工作（前期取证、初稿与审片页由 GPT-6.3 Astra 完成）。WaterRun 选定方向 A、音色 V5、配乐 M1 交付 `r1`（100 秒）后，反馈信息量偏少、留白过多、叙事一般，并明确指示自主重构叙事与片长（100/120/128s）；Gemini 4 Neon 完成 **128 秒 `r2` 全面叙事重构**、Apache Subversion 1.15.0 扩展实测、全片重配重混与 `r2` 预览。2026-12-15 起 MiniMax M4 接手：按两位只读审查的报告修订 4 句旁白并重配，重写部件库、样式与六个场景，出 `r3` 预览；`r3` 终检又发现两处画面瑕疵，修正后重渲染为 **`r4`**。2026-12-24 WaterRun 指出 00:08 的 CVS 缺图注、00:14 有 bug，并要求自行深入迭代；MiniMax M4 修掉六处（CVS 图注、连线压字、纸页裁字与叠字、o3 纸页落点、签出纸页层级），在 Mac mini M4 上渲染出 **`r5`**。同日 WaterRun 要求把 CVS 图注写详细（现在的开发者基本没听说过 CVS）、再自我对抗迭代一轮并先推送；MiniMax M4 先查一手出处把图注改成三行、延长停留到 o3、修掉图注框高溢出，在 Mac mini M4 上渲染出 **`r6`**。r6 预览是 `out/zh/preview-r6.html` 与 `out/zh/preview-r6.mp4`（`preview-r1`–`preview-r5.*` 原样保留）。2026-12-24 WaterRun 答复「确认文案配音，出正式片」；MiniMax M4 改三处源码（HUD 回到系列起点规格、「文件锁」注解改为定义句、倒计时改为整块放大以修掉压住「秒」字），在本机完成正式渲染、封装与封面，出正式成片 `out/svn-zh-1080p60.mp4`（128.000 秒、1080p60、−15.8 LUFS）与仅旁白版、无配乐版、字幕、四张封面；`check.js --final` 通过，37 条经验规则全部有结论（pass 26、n/a 1、open 10）。成片已交 WaterRun 审看。2026-12-24 WaterRun 答复「同意交付，登记并同步片单」，随后给出哔哩哔哩链接（BV1R1Sxz3EfQ，18:01:38 发布），没有另写意见；MiniMax M4 登记交付与发布（`stage` 改为 `released`，填 `delivery` 与 `release`）并同步片单，详见「交付」与「发布」两节。人员与分工见 [project.json](project.json)。
 
 ## 简报
 
@@ -33,7 +33,7 @@
 - 右上角「中心仓库版本表」在 `stale`、`update`、`conflict`、`resolve` 期间严格停在第 2 版，直到 `c7` 正式提交成功才跳至第 3 版，并在 `d2` 断网段切换红字提示。
 - 交审预览是 `out/zh/preview-r6.mp4`（960×540、30 fps、3840 帧、128.00 秒，H.264 + AAC）与同名 HTML；`preview-r1.*` 至 `preview-r5.*` 保留供对比。
 - 正式成片是 `out/svn-zh-1080p60.mp4` 与仅旁白版、无配乐版、字幕、四张封面（规格与哈希见「交付」）。
-- 本会话只修改 `videos/in-seconds/svn/` 目录下文件，未动共享片单或其他视频目录。
+- 本会话只修改 `videos/in-seconds/svn/` 目录下文件；登记交付时按策划者选定的方式在独立工作区同步片单，只改本片条目并重新生成 `videos/README.md`、`videos/CREDITS.md`、`videos/in-seconds/README.md`，没有提交别的会话未提交的改动，也没有动其他视频目录。
 
 ## 设计
 
@@ -107,7 +107,7 @@ node kit/tools/check.js $v --lang zh --final
 
 **开源交付**：许可 GPL-3.0-or-later，源码地址 <https://github.com/Water-Run/ft>。可编辑内容：`src/`（文案 `script.js`、六个场景、部件库 `parts.js`、样式、封面 `cover.html`、时序 `timing.zh.js`）、`tools/music.py`（配乐）、`tools/gen_data.py`（画面数据）；制作与证据：`research/lab/01_button.py` 与 `research/lab/out_01_button.txt`（实验与回显）、`research/FACTS.md`（逐句出处）、对应版本的 `kit/` 与仓库根的依赖锁；必要音画材料：原配音与词边界数据在 `audio/`（不入库，按 `docs/guides/release.md` 归档保留；在线重合成可能改变时长）；外置材料：无。第三方权利：字体 Noto Sans SC、Inter、JetBrains Mono 为 SIL OFL 1.1（清单与校验和在 `kit/assets.json`），成片里嵌入的是渲染出的画面；画面全部为自绘 SVG/HTML，没有第三方图片或视频素材；旁白由 MiniMax speech-2.8-hd 合成，使用条款由服务方决定；片中提到的 SVN、CVS、Git、Apache 等名称是各自所有者的商标，没有使用它们的徽标。
 
-**源码版本**：渲染所用 `src/` 位于提交 `4753d6f6`（`videos/in-seconds/svn/`）；该提交之后只改过本 README、`review/` 与 `project.json` 的 `stage`/`next`，`src/`、`credits`、`titles`、`license` 未变。逐文件哈希快照见 `out/zh/video.json` 的 `sources`。
+**源码版本**：渲染所用 `src/` 位于提交 `4753d6f6`（`videos/in-seconds/svn/`）；该提交之后只改过本 README 与 `project.json` 的 `stage`/`next`/`delivery`/`release`，`src/`、`credits`、`titles`、`license` 未变。逐文件哈希快照见 `out/zh/video.json` 的 `sources`。
 
 **实际看过、听过的范围**：本会话只能看帧——最终源码上每 3 秒一帧通看 43 帧（`shots/sheets/zh-every3_01.jpg`–`_05.jpg`）、30 句句末的边距帧、最终 MP4 抽 9 帧与 5 处全分辨率裁片、片尾 124.0 秒全分辨率帧；没有以正常速度连续观看，也听不到声音（主混音、仅旁白版、无配乐版都没有试听）。供人通看的总览图在 `shots/sheets/`。
 
@@ -119,5 +119,17 @@ node kit/tools/check.js $v --lang zh --final
 
 **未做或未通过的项目**：
 - 上表 10 条 open 的经验规则。
-- 片单未同步：`videos/in-seconds/README.md` 的分集表仍写「100秒搞明白SVN…制作中」，`videos/README.md`、`videos/catalog.json`、`videos/CREDITS.md` 有别的会话未提交的改动；按 `docs/guides/release.md` 等策划者同意交付后再协调。
-- 交付登记未做：`project.json` 的 `stage` 停在 `accept`，策划者看过成片并明确同意后才改 `delivered` 并同步片单。
+- 线上文件与本地成片没有逐帧核对（只核对了页面上的标题、时长、分辨率、作者与简介）；YouTube 未告知、未核。
+
+## 发布
+
+| 平台 | 链接 | 发布时间 | 平台标题 | 语言 |
+|---|---|---|---|---|
+| 哔哩哔哩 | <https://www.bilibili.com/video/BV1R1Sxz3EfQ> | 2026-12-24 18:01:38 +08:00 | 128秒搞明白SVN: 中心化的代码管理 | zh |
+
+- **登记依据**：策划者 2026-12-24 答复「同意交付，登记并同步片单」，随后给出这条链接，没有另写意见；按 `docs/guides/release.md` 的「策划者没有另写意见、直接发布了，交付与发布一起登记」，交付与发布一起登记。
+- **页面核对**（2026-12-24 读公开页面）：标题、作者 WaterRun（mid 68328330）、单 P、时长 128 秒、1920×1080、简介「SVN: 中心化的代码管理」加仓库地址 <https://github.com/Water-Run/ft>，与本片一致。页面没有语言字段；本片只有中文版，按 zh 记录。
+- **未核**：没有逐帧核对线上文件与 `out/svn-zh-1080p60.mp4` 是否同一文件；YouTube 未告知、未核，不写链接。
+- **仓库地址**：片尾「开源视频」指向的 <https://github.com/Water-Run/ft> 2026-12-24 访问返回 HTTP 200。
+- **片单同步**（2026-12-24）：`videos/catalog.json` 里只改本片条目——`status` 改为 `delivered`，标题与备注改成 128 秒（保留 2026-11-17 策划者原话，补记 2026-12-12「片长自主控制 100s 120s 128s都可以」）；`videos/README.md`、`videos/CREDITS.md`、`videos/in-seconds/README.md` 由 `node kit/tools/catalog.js` 重新生成，与本片目录放进同一个提交。共享片单当时有别的会话未提交的改动（clashsharp 条目与 lua-source、flash、optical 三部的 `project.json`），按策划者选定的方式在基于 `origin/main` 的独立工作区里生成并提交，没有带上别人的未提交改动；那些改动仍原样留在本机工作区，合并后需要重跑 `node kit/tools/catalog.js`。
+- **发布后冻结**：成片与制作源码不再改动，只收集反馈。

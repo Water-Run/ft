@@ -162,7 +162,7 @@
     {"slug": "ttft", "series": "in-seconds", "title": {"zh": "96秒了解TTFT(首Token延迟)"}, "status": "delivered", "note": "2026-11-19 发布（哔哩哔哩 BV174sb6yECY）；交付与发布一起登记。"},
     {"slug": "llm-cache-hits", "series": "in-seconds", "title": {"zh": "128秒有关大模型的缓存命中"}},
     {"slug": "modern-crypto", "series": "in-seconds", "title": {"zh": "192秒速通现代密码学"}},
-    {"slug": "svn", "series": "in-seconds", "title": {"zh": "100秒搞明白SVN: 中心化的代码管理"}, "status": "in-progress", "note": "2026-11-17 策划者新增（原话「100秒搞明白SVN: 中心化的代码管理」）；定长 100 秒。"},
+    {"slug": "svn", "series": "in-seconds", "title": {"zh": "128秒搞明白SVN: 中心化的代码管理"}, "status": "delivered", "note": "2026-11-17 策划者新增（原话「100秒搞明白SVN: 中心化的代码管理」）；2026-12-12 策划者授权改片长（原话「片长自主控制 100s 120s 128s都可以」），定为 128 秒。"},
     {"slug": "windows-sandbox", "series": "in-seconds", "title": {"zh": "100秒了解Windows沙盒: 系统自带的便携VM"}, "note": "2026-12-03 由原定 128 秒改为 100 秒，沿用原集号；现代 Windows 视听风格。", "status": "delivered"},
     {"slug": "time-sharing", "series": "permission-design", "title": {"zh": "权限机制的设计——分时：一台机器，很多人"}, "note": "系列引子：批处理到 CTSS、Multics、Unix，权限问题怎样诞生。2026-12-07 策划者重排（原话「计划权限机制的设计系列视频. 参考数据库引擎 该系列是连续的, 包括文件权限 用户权限等. 规划最合适的集布局, 每片片长5-8m, 主要专注权限设计思路. 允许并积极出现真实Logo, 比如Linux等」「你的权限很大 集本身都是可以自主设定的 你也可以引入更早期的操作系统作为引子等 确保叙事的一体连贯性即可 按最佳方案进行」）；按设计问题分 10 集，取代 2026-11-04 登记的按系统分 6 集（均未开工）。"},
     {"slug": "file-permissions", "series": "permission-design", "title": {"zh": "权限机制的设计——文件权限：一张表和九个比特"}, "note": "主角：Linux 的 rwx 九个比特；对照：Windows NTFS ACL。预期约 7 分钟。"},

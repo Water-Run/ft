@@ -88,8 +88,23 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "accept",
-  "next": "正式片已交出，请 WaterRun 看成片；明确同意后登记交付并同步片单",
+  "stage": "released",
+  "delivery": {
+    "date": "2026-12-24",
+    "duration": {
+      "zh": 128
+    }
+  },
+  "release": [
+    {
+      "platform": "哔哩哔哩",
+      "url": "https://www.bilibili.com/video/BV1R1Sxz3EfQ",
+      "date": "2026-12-24",
+      "title": "128秒搞明白SVN: 中心化的代码管理",
+      "lang": "zh"
+    }
+  ],
+  "next": "已发布（哔哩哔哩 BV1R1Sxz3EfQ，2026-12-24 18:01:38 +08:00）；交付与发布一起登记（策划者 2026-12-24 答复「同意交付，登记并同步片单」并给出链接，没有另写意见）。片单已同步；YouTube 未告知、未核。按发布后冻结，只收集反馈",
   "credits": {
     "planner": "WaterRun",
     "models": [
