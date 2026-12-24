@@ -89,7 +89,7 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "stage": "preview",
-  "next": "r4 预览交出后请 WaterRun 确认文案与配音，再做正式片",
+  "next": "r5 预览交出后请 WaterRun 确认文案与配音，再做正式片",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -117,6 +117,7 @@
         "roles": [
           "文案修订与重配",
           "场景重构",
+          "画面缺陷修复",
           "自查与预览"
         ]
       }

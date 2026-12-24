@@ -433,13 +433,24 @@ function makeFlyingSheet(parent, x, y, opts = {}) {
     d: `M${w - fold} 2 V${fold} H${w - 2}Z`,
     fill: opts.foldFill || C.tint, stroke: opts.stroke || C.ink, 'stroke-width': 3, 'stroke-linejoin': 'round',
   }, s);
+  // 副标题：省略时写文件名，传空串则不画。两条硬约束：
+  // ① 宽度必须放得下：Mono 28px 约 0.6em 一个字符，放不下会被 SVG 的 viewBox 裁掉半个词
+  //    （此前 160px 的纸页上「index.html」被裁成「index.ht」）；
+  // ② 高度必须放得下两行：副标题基线 y=38、主标签顶边约 hh-22-0.72×字号，h=80 的矮纸页放不下，
+  //    硬写会叠字（h=80 配 36px 主标签时主标签顶边约 y=32，压进副标题里）。矮纸页一律传 sub: ''。
+  const subText = opts.sub === undefined ? SVN.file : opts.sub;
   const sub = svg('text', {
     x: 18, y: 38, 'font-size': 28, fill: opts.subColor || C.mid, 'font-weight': 700,
     'font-family': '"Mono", "Sans SC"',
   }, s);
-  sub.textContent = opts.sub || SVN.file;
+  sub.textContent = subText;
+  if (!subText) sub.style.display = 'none';
+  const mainFont = opts.fontSize || 34;
+  // 没有副标题时主标签水平、垂直居中，不再靠左贴底
   const main = svg('text', {
-    x: 18, y: hh - 22, 'font-size': opts.fontSize || 34, fill: opts.color || C.ink, 'font-weight': 900,
+    x: subText ? 18 : w / 2, y: subText ? hh - 22 : Math.round(hh / 2 + mainFont * 0.36),
+    'text-anchor': subText ? 'start' : 'middle',
+    'font-size': mainFont, fill: opts.color || C.ink, 'font-weight': 900,
     'font-family': '"Sans SC", "Inter"',
   }, s);
   main.textContent = opts.label || '';

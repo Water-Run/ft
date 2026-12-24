@@ -17,6 +17,20 @@ scene('copies', ({ root, s }) => {
   const tRise = tA2R1 - 0.68;                // 第 1 版的前页从抽屉里升起
   const tFly0 = tA2In - 0.1, tFly1 = tA2R1 - 1.06;
 
+  // ── a3：两台工作副本电脑（先于文件柜创建：签出纸页的滑道在它们之上、文件柜前页之下，纸页才能落到屏幕上）──
+  const mkSide = (x, who, name, dir) => {
+    const title = txt(world, 't-3 c-ink', who, x, 176, 441);
+    const lap = makeLaptop(world, x, 232, { scale: 0.7, file: '', base: null, name });
+    lap.btn.style.visibility = 'hidden';
+    io(title, { t0: tA3 - 0.04, d: 0.36, x: dir * 70, fadeIn: 0.16 });
+    io(lap.root, { t0: tA3 - 0.04, d: 0.36, x: dir * 70, fadeIn: 0.16 });
+    return { title, lap };
+  };
+  const zhang = mkSide(80, '小张', '小张的工作副本', -1);
+  const lin = mkSide(1399, '小林', '小林的工作副本', 1);
+  sfx('pop', tA3 - 0.04, { g: 0.62, p: -0.4 });
+  sfx('pop', tA3 + 0.02, { g: 0.62, p: 0.4 });
+
   // ── 中心仓库文件柜：空库（没有前页）→ 第 1 版 → 虚线历史占位页 ──
   const cab = makeArchive(world, 737, 150, { scale: 0.62, label: null, sheets: 0 });
   cab.frontSheet.style.display = 'none';
@@ -90,26 +104,13 @@ scene('copies', ({ root, s }) => {
   sfx('pop', tRise, { g: 0.6 });
   sfx('chime', tA2R1 - 0.05, { g: 0.6 });
 
-  // ── a3：两台工作副本电脑（先建：签出纸页的滑道在它们之上、文件柜前页之下）──
-  const mkSide = (x, who, name, dir) => {
-    const title = txt(world, 't-3 c-ink', who, x, 176, 441);
-    const lap = makeLaptop(world, x, 232, { scale: 0.7, file: '', base: null, name });
-    lap.btn.style.visibility = 'hidden';
-    io(title, { t0: tA3 - 0.04, d: 0.36, x: dir * 70, fadeIn: 0.16 });
-    io(lap.root, { t0: tA3 - 0.04, d: 0.36, x: dir * 70, fadeIn: 0.16 });
-    return { title, lap };
-  };
-  const zhang = mkSide(80, '小张', '小张的工作副本', -1);
-  const lin = mkSide(1399, '小林', '小林的工作副本', 1);
-  sfx('pop', tA3 - 0.04, { g: 0.62, p: -0.4 });
-  sfx('pop', tA3 + 0.02, { g: 0.62, p: 0.4 });
-
   // 签出纸页：从文件柜前页背后滑出，落到电脑屏幕的按钮位
   const lane = h('div', 'abs', world);
   px(lane, 0, 0, 1920, VH);
   world.insertBefore(lane, cab.front);
   const sheetY = 322.2;
   const tCo = tA3Co - 0.05;
+  // 矮纸页（h=80）放不下两行，不写副标题：落位后与屏幕上的按钮同名同位
   const coL = makeFlyingSheet(lane, 0, sheetY, { w: 160, h: 80, sub: '', label: '下载', fontSize: 36 });
   const coR = makeFlyingSheet(lane, 0, sheetY, { w: 160, h: 80, sub: '', label: '下载', fontSize: 36 });
   slideSheet(coL, { t0: tCo, t1: tCo + 1.0, x0: cab.inX, x1: 220.5, y: sheetY, fadeOut: 0.16 });

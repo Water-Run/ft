@@ -115,7 +115,7 @@ scene('update', ({ root, s }) => {
   };
   const pull = makeFlyingSheet(lane, 0, 0, { w: 200, h: 100, sub: 'r2', label: SVN.revs[1].label, name: '拉回第 2 版' });
   fly(pull, tC1Pull - 0.15, tRow2, cab.inX, cab.inY, 420, 248);
-  const push = makeFlyingSheet(lane, 0, 0, { w: 240, h: 80, sub: '', label: SVN.revs[2].label, name: '提交第 3 版' });
+  const push = makeFlyingSheet(lane, 0, 0, { w: 240, h: 80, sub: '', label: SVN.revs[2].label, name: '提交第 3 版' });   // 矮纸页不写副标题
   fly(push, tC7Again + 0.19, tC7Again + 1.19, 628, 248, cab.inX, cab.inY);
   sfx('whoosh', tC1Pull - 0.15, { g: 0.5, p: -0.2 });
   sfx('whoosh', tC7Again + 0.19, { g: 0.5, p: -0.2 });

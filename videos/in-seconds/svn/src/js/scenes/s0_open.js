@@ -162,15 +162,20 @@ scene('open', ({ root, s }) => {
     sfx('tick', m.t, { g: 0.48, p: -0.3 });
   });
 
-  // CVS 注解：多留一会儿，说明 SVN 为什么要替代它
-  const cvsNote = h('div', 'doc-card', world);
-  px(cvsNote, 102, 812, 380, 88);
-  h('div', 't-n c-ink', cvsNote, 'CVS：开源界的事实标准');
-  io(cvsNote, { t0: tO2Cvs - 0.1, d: 0.3, y: 12, t1: tO3 + 1.26, dOut: 0.22, outY: 10 });
+  // CVS 图注：贴在「2000」卡片下沿，与卡片同时出现——图上出现 CVS 的那一刻就带着注解；随本层一起退场
+  const cvsCap = h('div', 'abs fig-cap', p2);
+  px(cvsCap, 102, 792, 300, 92);
+  h('div', 'fig-cap-term', cvsCap, 'CVS');
+  h('div', 'fig-cap-body', cvsCap, '开源界的事实标准');
+  show(cvsCap, tO2 + 0.08, { y: 14, d: 0.28 });
   sfx('blip', tO2Cvs - 0.1, { g: 0.6, p: -0.3 });
 
   // ── 贯穿主角：中心仓库文件柜（o2 右侧主视觉 → o3 移到中央） ──
   const cab = makeArchive(world, 1110, 108, { scale: 0.88, label: null, sheets: 3 });
+  // o3 起文件柜移到中央并缩小：以左上角为原点平移 (dx, dy) 再缩放 k（见文件末尾的 setTransform）
+  const CAB3 = { x: 1110, y: 108, dx: -374, dy: 44, k: 0.67 };
+  const cab3X = (x) => CAB3.x + (x - CAB3.x) * CAB3.k + CAB3.dx;
+  const cab3Y = (y) => CAB3.y + (y - CAB3.y) * CAB3.k + CAB3.dy;
   fadeCab(cab, tO2 - 0.14, s.end + 0.6, 0.24, 0.01);
 
   // ── o3–o4：中心仓库按提交顺序编号 → 同一行碰撞 → 两大问题 ──
@@ -194,8 +199,10 @@ scene('open', ({ root, s }) => {
   sfx('pop', tO3Repo - 0.1, { g: 0.66, p: -0.4 });
   sfx('pop', tO3Repo - 0.04, { g: 0.66, p: 0.4 });
 
-  const railL = svg('path', { d: 'M525 350 H740', fill: 'none', stroke: C.bright, 'stroke-width': 6 }, p3Svg);
-  const railR = svg('path', { d: 'M1395 350 H1209', fill: 'none', stroke: C.bright, 'stroke-width': 6 }, p3Svg);
+  // 连线单独一层：稍后移到纸页滑道之下，连线才不会画在飞行纸页上面、压住纸页上的字
+  const railSvg = stageSvg(world);
+  const railL = svg('path', { d: 'M525 350 H740', fill: 'none', stroke: C.bright, 'stroke-width': 6 }, railSvg);
+  const railR = svg('path', { d: 'M1395 350 H1209', fill: 'none', stroke: C.bright, 'stroke-width': 6 }, railSvg);
   draw(railL, tO3Repo, 0.36);
   draw(railR, tO3Repo + 0.06, 0.36);
 
@@ -203,11 +210,15 @@ scene('open', ({ root, s }) => {
   const lane = h('div', 'abs', world);
   px(lane, 0, 0, 1920, VH);
   world.insertBefore(lane, cab.front);
-  const mkSheet = (sub) => makeFlyingSheet(lane, 0, cab.inY, { w: 220, h: 110, sub, label: '提交' });
+  world.insertBefore(railSvg, lane);      // 连线层排在滑道之下：纸页压住连线，连线不压纸页
+  // inX / inY 是文件柜未变换时的坐标，o3 里必须按 CAB3 换算：直接用 cab.inX 的话，纸页会滑过柜子、
+  // 在右侧柜沿外凭空消失（r4 及之前就是这样）
+  const inX3 = cab3X(cab.inX), inY3 = cab3Y(cab.inY);
+  const mkSheet = (sub) => makeFlyingSheet(lane, 0, inY3, { w: 220, h: 110, sub, label: '提交' });
   const sh1 = mkSheet('小张'), sh2 = mkSheet('小林'), sh3 = mkSheet('小张');
-  slideSheet(sh1, { t0: STEPS[0] - 0.36, t1: STEPS[0], x0: 528, x1: cab.inX, y: cab.inY, fadeIn: 0.08 });
-  slideSheet(sh2, { t0: STEPS[1] - 0.36, t1: STEPS[1], x0: 1392, x1: cab.inX, y: cab.inY, fadeIn: 0.08 });
-  slideSheet(sh3, { t0: STEPS[2] - 0.36, t1: STEPS[2], x0: 528, x1: cab.inX, y: cab.inY, fadeIn: 0.08 });
+  slideSheet(sh1, { t0: STEPS[0] - 0.36, t1: STEPS[0], x0: 528, x1: inX3, y: inY3, fadeIn: 0.08 });
+  slideSheet(sh2, { t0: STEPS[1] - 0.36, t1: STEPS[1], x0: 1392, x1: inX3, y: inY3, fadeIn: 0.08 });
+  slideSheet(sh3, { t0: STEPS[2] - 0.36, t1: STEPS[2], x0: 528, x1: inX3, y: inY3, fadeIn: 0.08 });
   for (const st of STEPS) sfx('whoosh', st - 0.36, { g: 0.5 });
 
   // 版本号行：每进一张纸页，版本号 +1
@@ -227,8 +238,8 @@ scene('open', ({ root, s }) => {
   });
 
   // o4：两张写着「同一行」的纸页从两侧同时抵住柜沿
-  const hitL = makeFlyingSheet(lane, 0, 330, { w: 160, h: 100, sub: '', label: '同一行' });
-  const hitR = makeFlyingSheet(lane, 0, 330, { w: 160, h: 100, sub: '', label: '同一行' });
+  const hitL = makeFlyingSheet(lane, 0, 330, { w: 160, h: 100, sub: '小张', label: '同一行' });
+  const hitR = makeFlyingSheet(lane, 0, 330, { w: 160, h: 100, sub: '小林', label: '同一行' });
   const tHit0 = tO4Hit - 0.4;
   let lastHit = '';
   F((t) => {
@@ -274,7 +285,7 @@ scene('open', ({ root, s }) => {
   let lastCab = null;
   F((t) => {
     const k = ease.io3(clamp((t - (tO3 - 0.3)) / 0.5));
-    cab.setTransform(`translate(${(lerp(0, -374, k)).toFixed(1)}px, ${(lerp(0, 44, k)).toFixed(1)}px) scale(${lerp(1, 0.67, k).toFixed(4)})`);
+    cab.setTransform(`translate(${(lerp(0, CAB3.dx, k)).toFixed(1)}px, ${(lerp(0, CAB3.dy, k)).toFixed(1)}px) scale(${lerp(1, CAB3.k, k).toFixed(4)})`);
 
     let stage = 0;
     if (t >= tO4Hit - 0.1) stage = 4;

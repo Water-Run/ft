@@ -37,7 +37,7 @@ scene('commit', ({ root, s }) => {
   const lane = h('div', 'abs', world);
   px(lane, 0, 0, 1920, VH);
   world.insertBefore(lane, cab.front);
-  const cs = makeFlyingSheet(lane, 0, cab.inY, { w: 180, h: 80, sub: '', label: '免费下载', fontSize: 36 });
+  const cs = makeFlyingSheet(lane, 0, cab.inY, { w: 200, h: 80, sub: '', label: '免费下载', fontSize: 36 });   // 矮纸页不写副标题
   slideSheet(cs, { t0: tS0, t1: tS0 + 0.9, x0: 528, x1: cab.inX, y: cab.inY, fadeIn: 0.12 });
   sfx('whoosh', tS0, { g: 0.5, p: -0.3 });
   sfx('thud', tS0 + 0.9, { g: 0.7 });
