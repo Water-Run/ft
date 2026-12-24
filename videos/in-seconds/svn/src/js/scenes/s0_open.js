@@ -162,12 +162,20 @@ scene('open', ({ root, s }) => {
     sfx('tick', m.t, { g: 0.48, p: -0.3 });
   });
 
-  // CVS 图注：贴在「2000」卡片下沿，与卡片同时出现——图上出现 CVS 的那一刻就带着注解；随本层一起退场
-  const cvsCap = h('div', 'abs fig-cap', p2);
-  px(cvsCap, 102, 792, 300, 92);
-  h('div', 'fig-cap-term', cvsCap, 'CVS');
-  h('div', 'fig-cap-body', cvsCap, '开源界的事实标准');
-  show(cvsCap, tO2 + 0.08, { y: 14, d: 0.28 });
+  // CVS 图注：贴在「2000」卡片下沿，与卡片同时出现——图上出现 CVS 的那一刻就带着注解。
+  // 三行讲清「CVS 是什么」（逐行出处见 research/FACTS.md 的「o2 画面图注」一节）：全称、它是什么、它的版本号怎么编。
+  // 独立一层、不随 p2 退场：o2 只有 4.2 秒，三行读不完；多留到 o3 的版本号行出现之后，
+  // 「每个文件各自编版本号」正好与 o3 的「全库统一编版本号」对照。
+  const cvsCap = h('div', 'abs fig-cap', world);
+  // 框高 130：.fig-cap 是 28px × 1.3 行高、上下内边距各 10px，三行要 109.2 + 20 = 129.2；
+  // 早先按两行定的 118 会让第三行的行盒溢出边框底（墨迹不溢出，看不出，但换字体就可能被切）
+  px(cvsCap, 102, 792, 600, 130);
+  css(cvsCap, { borderLeft: '10px solid ' + C.ink });
+  tints(cvsCap, 'borderLeftColor', [[-9, C.ink], [tO2Cvs, C.mark]]);   // 说到 CVS 时左侧朱红条与「2000」卡片一起转色
+  h('div', 'fig-cap-term', cvsCap, 'CVS = Concurrent Versions System');
+  h('div', 'fig-cap-body', cvsCap, '1986 年起步的开源版本控制工具');
+  h('div', 'fig-cap-body', cvsCap, '每个文件各自编版本号：1.1、1.2…');
+  io(cvsCap, { t0: tO2 + 0.08, d: 0.28, y: 14, fadeIn: 0.18, t1: STEPS[2] + 0.2, dOut: 0.3, fadeOut: 0.3 });
   sfx('blip', tO2Cvs - 0.1, { g: 0.6, p: -0.3 });
 
   // ── 贯穿主角：中心仓库文件柜（o2 右侧主视觉 → o3 移到中央） ──

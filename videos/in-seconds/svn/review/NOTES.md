@@ -277,3 +277,63 @@ r3 渲染后逐秒看全片，并抽换场、d6 段与 HUD 角落的帧，发现
 - CVS 图注仍只写 FACTS 里有的「开源界的事实标准」，没有补「CVS 是什么」的定义：要写得先查一手出处补进 `FACTS.md`，本轮没有做。
 - `review/lessons.json` 37 条仍为 `pending`（预览轮只提示，不写结论）。
 
+
+## r6 预览自对抗迭代（2026-12-24，MiniMax M4）
+
+策划者 WaterRun 2026-12-24 审看 r5 后的原话：「CVS图注更详细点, 现在的开发者基本完全没听说过是什么, 一个开源和没讲没区别」「与此同时再自我对抗审查迭代一轮, 确保消灭Bug. 本版本先推送」。沿用 2026-12-15 的授权自行迭代，不逐项询问。交出的预览是 **r6**；`preview-r1`–`preview-r5` 原样保留。
+
+### CVS 图注：先查一手出处，再写成三行
+
+r5 的图注只写「开源界的事实标准」，那是评价不是定义，等于没说 CVS 是什么。本轮先读一手出处（2026-12-24 亲自读取），再把图注改成三行，每行都有出处；逐行出处表与「已读但未写进图注」的备查事实见 [FACTS](../research/FACTS.md) 的「o2 画面图注」一节。
+
+| 图注行 | 出处原句 |
+|---|---|
+| CVS = Concurrent Versions System | svnbook 1.7 Preface：「the Concurrent Versions System (CVS) was the tool of choice for version control for many years」 |
+| 1986 年起步的开源版本控制工具 | CVS 1.9 手册 What is CVS?：「CVS started out as a bunch of shell scripts written by Dick Grune, posted to comp.sources.unix in the volume 6 release of December, 1986.」；svnbook 1.7 Preface：「CVS was open source software itself」 |
+| 每个文件各自编版本号：1.1、1.2… | CVS 1.9 手册 Basic concepts：「Each version of a file has a unique revision number. Revision numbers look like `1.1', `1.2', `1.3.2.2' or even `1.3.2.2.4.5'.」「By default revision 1.1 is the first revision of a file.」 |
+
+- 删去「开源界的事实标准」那一行。
+- 停留时长：图注改为 `world` 里的独立元素，不再随 `p2` 在 9.0 秒退场，改为 `t1 = STEPS[2] + 0.2`（约 12.50 秒）起 0.3 秒淡出，12.80 秒完全消失。o2 只有 4.2 秒，三行读不完；多留到 o3 的版本号行出现之后，「每个文件各自编版本号」正好与 o3 的「全库统一编版本号」对照。
+- 左侧 10px 竖条在说到 CVS（`tO2Cvs`）时由墨色转朱红，与「2000」卡片同时转色，把图注系到那张卡片上。
+- 旁白不动、不重配音：图注是画面文字，策划者只要求图注更详细。
+
+### 本轮修掉的一处
+
+| 位置 | 问题 | 修法 |
+|---|---|---|
+| `s0_open.js` o2 图注 | 框高 118 是按两行定的。三行 28px × 1.3 = 109.2px，加上下内边距各 10px 需要 129.2px，而内容区只有 98px：第三行的行盒溢出边框底 1.2px。按像素量到改前的框是 102–701 × 792–909，墨迹不溢出、看不出，但换字体或加行就可能被切 | 框高改为 130（792–921，离字幕条上沿 968 还有 47px）；改后三行文字底 913，完整落在框内 |
+
+### r6 对抗审查
+
+- 全片每 3 秒一帧通看 43 帧（`shots/sheets/zh-r6every3_01.jpg`–`_04.jpg`），未见新缺陷。
+- 图注生命周期逐帧核对：4.72 秒尚未出现、4.85 秒淡入、5.0 / 6.9 / 9.3 / 10.5 / 12.4 / 12.45 秒显示正常、12.62 秒淡出中、12.80 秒后消失；左侧朱红条与「2000」卡片同时转色；o3 里与版本号行（y 700–764）不相压。
+- 五帧疑点逐一判读：4.55 / 4.65 秒（o1→o2 过渡，文件卡飞向文件柜，无片名压叠；4.65 秒左上角的朱红小点是片名副标题擦除的起始帧，4.72 秒时该行仍被 `clip-path` 裁在右侧）、9.00 秒（`p2` 淡出而图注留存，与「2000」卡片下沿零间距、不压盖）、14.20 / 14.80 秒（o4 两张「同一行」纸页抵住柜沿未越界；问题卡底边 945 < 968）。
+
+### r6 自动检查（最终源码）
+
+- `readable.js`：168 段文字，0 段不够下限。
+- `overlap.js`（0.25 秒步长、最小持续 0.4 秒）：22 处（COVER 12、TT 4、EDGE 6），全部落在四次换场擦除的头两帧（18.00、40.00、57.50、91.50），与 r4、r5 相同；图注没有引入新的压盖。
+- `check.js`：全项通过（文案校对、11 个源码文件规则、6 个场景齐全、时长与节奏 2:08、全片扫描、音效覆盖 143 个事件 7 种）；提示 1 项 `[DENSE]` t=123.0s（片尾名单，保留）。
+
+### r6 渲染（Mac mini M4）
+
+- 复用 r5 的临时工作目录 `/Users/yymac02/svn-r5`。先把本地与远端的 `src/` 逐文件 SHA-256 比对，只有 `src/js/scenes/s0_open.js` 不同，同步这一个文件；渲染脚本 `render-r6.sh` 落盘后核对 SHA-256，再以 `bash <脚本> < /dev/null` 启动。
+- 命令：`node kit/tools/preview.js videos/in-seconds/svn --lang zh --mix --round r6 --scale 0.5 --fps 30 --gpu 1 --encoder auto --workers 2`。Mac 上没有 NVENC，回退 `libx264`（crf 30）；3840 帧、96 秒。混音与 r5 相同（239 个音效事件，旁白 −21.2 dB、配乐 −34.6 dB、音效 −34.7 dB，峰值 0.90；自检「峰值 0.902，削波 0」「−18.6 LUFS、LRA 3.4 LU、Peak −0.9 dBFS」）。静止提示「112.0s（1:52，history / d5）起，持续 2.0s」，「没有超过 2.5 秒的静止段」。
+- 产物 SHA-256：`preview-r6.mp4` `85ac5796b7bb9b39bcfadb2e05485587efa4f94dfee645dca56b1834f4b554bc`（5,993,140 字节）、`preview-r6.html` `8a495a546560142caca7dada247e256d5015fcaf18ec09811846d9b977d910d9`（65,442 字节）；回传本地后哈希一致。
+- 渲染进程又不退出：与 r5 同一个原因。本轮渲染留下的是 1 个 `chrome_crashpad_handler`（15:14:29 启动）和 3 个 `GoogleUpdater --crash-handler`（15:14:48–15:14:49 启动），按 PID 核对启动时刻后只结束这四个，`render.js` 随即以 0 退出；机器上另有 12-17 与 12-19 启动的 crashpad 属于别的 Chrome 会话，没有动。
+
+### r6 本地核验
+
+- `ffprobe`：H.264 960×540、30 fps、3840 帧、128.000 秒；AAC 48 kHz 立体声 128.000 秒。`loudnorm` 实测 `input_i` −18.7、`input_tp` −0.9、`input_lra` 3.3。
+- `kit/tests/screening.js --round r6` 通过（随渲染脚本在远程执行）。
+- 目视：从 `preview-r6.mp4` 抽 5.2 / 8.0 / 10.5 / 12.6 / 14.0 / 126.5 秒六帧核对——图注三行与左侧朱红条转色、o3 里与版本号行不相压、12.6 秒淡出、14.0 秒已退场、片尾名单（MiniMax M4）均符合预期。
+
+### 未做 / 待确认
+
+- 「Git」读音（d1、d3）与 c4、c5 句末「小林」读音：待人耳确认（本会话只能看帧）。
+- 没有以正常速度连续观看成片。
+- 文案与配音未经策划者逐句确认；r3 改的 o2、a4、c2、c4 四句仍只按 2026-12-15 的授权登记。本轮只改画面文字，旁白一字未动。
+- r5 记的「CVS 图注没有补『CVS 是什么』的定义」已在本轮做完。
+- 片单 `videos/README.md` 里本片那一行的备注仍写「r4 预览交出后…」（`catalog.js` 的生成物没有重跑）。按 `docs/guides/release.md`「登记时同步片单」第 1 条，片单文件有别的会话未提交的改动时先协调、不覆盖；r6 仍是预览迭代，`project.json` 的 `stage` 与 `catalog.json` 的 `status` 都没有变，本轮没有动共享片单。
+- `review/lessons.json` 37 条仍为 `pending`（预览轮只提示，不写结论）。
+
