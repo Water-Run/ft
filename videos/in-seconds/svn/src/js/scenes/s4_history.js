@@ -248,7 +248,7 @@ scene('history', ({ root, s }) => {
   const glossLock = makeGloss(world, {
     term: '文件锁',
     heading: '文件锁（svn lock）',
-    body: '上锁后，别人提交会被拦下。',
+    body: '独占标记：只许持锁者提交。',
     x: 600, y: 566, w: 740,
   });
   glossLock.classList.add('gloss-inline');

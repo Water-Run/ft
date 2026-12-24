@@ -317,7 +317,7 @@ r5 的图注只写「开源界的事实标准」，那是评价不是定义，�
 
 ### r6 渲染（Mac mini M4）
 
-- 复用 r5 的临时工作目录 `/Users/yymac02/svn-r5`。先把本地与远端的 `src/` 逐文件 SHA-256 比对，只有 `src/js/scenes/s0_open.js` 不同，同步这一个文件；渲染脚本 `render-r6.sh` 落盘后核对 SHA-256，再以 `bash <脚本> < /dev/null` 启动。
+- 复用 r5 的临时工作目录（同一台 Mac mini M4 上名为 `svn-r5` 的目录，不记录个人路径）。先把本地与远端的 `src/` 逐文件 SHA-256 比对，只有 `src/js/scenes/s0_open.js` 不同，同步这一个文件；渲染脚本 `render-r6.sh` 落盘后核对 SHA-256，再以 `bash <脚本> < /dev/null` 启动。
 - 命令：`node kit/tools/preview.js videos/in-seconds/svn --lang zh --mix --round r6 --scale 0.5 --fps 30 --gpu 1 --encoder auto --workers 2`。Mac 上没有 NVENC，回退 `libx264`（crf 30）；3840 帧、96 秒。混音与 r5 相同（239 个音效事件，旁白 −21.2 dB、配乐 −34.6 dB、音效 −34.7 dB，峰值 0.90；自检「峰值 0.902，削波 0」「−18.6 LUFS、LRA 3.4 LU、Peak −0.9 dBFS」）。静止提示「112.0s（1:52，history / d5）起，持续 2.0s」，「没有超过 2.5 秒的静止段」。
 - 产物 SHA-256：`preview-r6.mp4` `85ac5796b7bb9b39bcfadb2e05485587efa4f94dfee645dca56b1834f4b554bc`（5,993,140 字节）、`preview-r6.html` `8a495a546560142caca7dada247e256d5015fcaf18ec09811846d9b977d910d9`（65,442 字节）；回传本地后哈希一致。
 - 渲染进程又不退出：与 r5 同一个原因。本轮渲染留下的是 1 个 `chrome_crashpad_handler`（15:14:29 启动）和 3 个 `GoogleUpdater --crash-handler`（15:14:48–15:14:49 启动），按 PID 核对启动时刻后只结束这四个，`render.js` 随即以 0 退出；机器上另有 12-17 与 12-19 启动的 crashpad 属于别的 Chrome 会话，没有动。
@@ -336,4 +336,59 @@ r5 的图注只写「开源界的事实标准」，那是评价不是定义，�
 - r5 记的「CVS 图注没有补『CVS 是什么』的定义」已在本轮做完。
 - 片单 `videos/README.md` 里本片那一行的备注仍写「r4 预览交出后…」（`catalog.js` 的生成物没有重跑）。按 `docs/guides/release.md`「登记时同步片单」第 1 条，片单文件有别的会话未提交的改动时先协调、不覆盖；r6 仍是预览迭代，`project.json` 的 `stage` 与 `catalog.json` 的 `status` 都没有变，本轮没有动共享片单。
 - `review/lessons.json` 37 条仍为 `pending`（预览轮只提示，不写结论）。
+
+
+## 正式片（2026-12-24，MiniMax M4）
+
+### 文案与配音确认（WaterRun）
+
+策划者 / 校对者 WaterRun 在 r6 预览交出后答复：「确认文案配音，出正式片」。记录：
+
+- **确认稿本**：[script.zh.3f175e3786e95.md](script.zh.3f175e3786e95e49af1bd86396326f08087a8a9581b6a167de29707cc1989635.md)，内容 SHA-256 `3f175e3786e95e49af1bd86396326f08087a8a9581b6a167de29707cc1989635`（与 r3 起使用的稿本相同）
+- **确认者**：WaterRun
+- **确认时间**：`2026-12-24T16:47:00+08:00`
+- **依据**：2026-12-24 会话中的答复原文「确认文案配音，出正式片」。确认以答复形式给出，策划者没有逐句复述 r3 自主修改的 o2、a4、c2、c4 四句；这四句的逐条理由见上文 r3 一节。
+- **配音**：MiniMax `speech-2.8-hd`、`male-qn-jingying-jingpin`、语速 1.06（与 r1 起相同，本轮没有重配）。
+- **此前记录的待确认项**：r5、r6 两轮列出的「Git」读音（d1、d3）与 c4、c5 句末「小林」读音，制作方本会话听不到声音，只做了语音识别回听（r3、r4 两次，30 句全部听到，差异都是同音识别误差）；本次确认按策划者的答复记录，不另记「已听过」。
+
+### 正式片前的三处源码改动
+
+| 位置 | 问题 | 修法 |
+|---|---|---|
+| `src/css/style.css`（7 处） | `margin.js` 退出码 1，30 句全部报「上 27」。核清原因：审计脚本 `kit/tools/margin_audit.py` 的顶边阈值是固定 36px（左右用 `--safe` 60），而本片 HUD 自 r3 起自己往边上挪过（`.hud-l` top 28px、`.hud-l .n` 52px），HUD 文字墨迹上沿 27（右侧版本表）与 33（左侧倒计时）；其余内容上沿 ≥75 | 回到系列起点 `kit/starters/in-seconds/src/css/style.css` 的规格：`.hud-l` top 28→40、`.hud-l .n` 52→46px、`.hud-l .u` 30→28px、`.hud-l .badge` 30→28px 且 padding `4px 14px`→`3px 12px`、`.hud-r` top 28→40、`.hud-r-txt` 32→30px、`.hud-slot` padding `4px 10px`→`3px 9px`。改后 `margin.js` 退出码 0（30 句 0 句越界），HUD 墨迹 42–90 / 39–90，与 d1–d3 对照板上沿 y=99 的间距 9px（原先 15/18px） |
+| `src/js/scenes/s4_history.js` | 「文件锁」注解首句只说效果（「上锁后，别人提交会被拦下。」），不满足 F31「首句是定义」 | 改为「独占标记：只许持锁者提交。」（定义 + 用途，字数同为 13，`.gloss-inline` 单行不折行，几何不变）。117.5 秒出帧核对单行放得下：文字右缘 1308、卡片右边 1333。事实依据：svnbook 的 lock-modify-unlock 与实测 E160039 |
+| `src/js/config.js` | 从最终 MP4 抽帧时发现：最后 5 秒倒计时数字放大到 1.24 倍时，末位数字右缘从 x=144 移到 163.3，压住「秒」字（起点 x=152）11.3 像素，每次约 0.3 秒，共 5 次。r1 起就有：本片只放大数字，系列起点是整块放大 | `fromTo(numEl, …)` 改为 `fromTo(left, …)`，数字与「秒」一起放大。改后间距 8→9.5–9.9 像素；脉冲峰值时墨迹顶边 40（阈值 36）、左缘 66（安全边 60）。旁白与时序不变 |
+
+本轮共正式渲染三次：第一次在改「文件锁」注解之前（作废），第二次在改倒计时之前（作废），第三次是交付版。每次改源码后都重跑了 `audio.js`（混音记录绑定源码快照，`finish.js` 会拒绝过期的混音）与 `covers.js`。
+
+### 脱敏
+
+`review/NOTES.md` 的 r6 一节把 Mac mini 上的临时工作目录写成了带用户名的个人路径，已改写为「同一台 Mac mini M4 上名为 `svn-r5` 的目录，不记录个人路径」。全目录复扫个人路径、主机名与内网地址，0 命中（`src/` 全树 0 命中；`tools/gen_data.py`、`s5_outro.js` 里的命中是正则字面量）。
+
+### 正式渲染与封装
+
+- 渲染：`node kit/tools/render.js videos/in-seconds/svn --lang zh`，本机（Windows，RTX 4060），按 `project.json` 的缺省 `fps 60`、`mb 2`；记录里 `gpu: false`、`encoder: libx264`、`crf 15`、`workers 4`，没有加 `--gpu 1`，也没有做缺省与 `--gpu 1` 的 SSIM 对比。7680 帧、192.8 秒，日志末行 `verified frames=7680`。
+- 混音：239 个音效事件、峰值 0.902、−18.6 LUFS、LRA 3.4 LU、Peak −0.9 dBFS（与 r3 起相同）。
+- 封装：`finish.js` 核对画面 7680 帧 = 声音 128.00 秒 = 时间线 128.00 秒；最终 MP4 增益 3.0 dB → I=−15.8 LUFS、TP=−1.4 dBFS；画面基本不动 ≥3 秒的段落：无；空画面检查 1280 帧，画面占比中位 22.4%、最小 2.13%，无空画面、无内容很少的时段。
+
+### 成片核验
+
+- `ffprobe`（最终 MP4）：H.264 1920×1080 yuv420p、60/1、7680 帧；AAC 48 kHz 立体声、6001 帧；时长 128.000000 秒；35,292,684 字节。
+- 三个 MP4 的画面流 MD5 相同（`1be200d5e328c35de47d4d410c62ced0`），音轨流各不相同，所以片尾名单在三个文件里是同一份画面。片尾在主成片 124.0 秒的全分辨率帧上核对：策划 WaterRun、GPT-6.3 Astra / Gemini 4 Neon / MiniMax M4 及各自分工、配音 MiniMax speech-2.8-hd、开源视频 · GPL-3.0-or-later、github.com/Water-Run/ft，完整可读，无人声。
+- 从最终 MP4 抽 9 帧（2、14、26、45.5、62、78.5、100、117.5、124 秒）拼图通看；另抽 124.1、124.5、127.1 秒的左上角放大核对倒计时脉冲。
+- 78.5 秒那帧字幕偏浅：SRT 第 20 条结束于 78.572 秒，抽帧落在字幕淡出的最后 0.07 秒，不是缺陷。
+- 整数秒那一帧倒计时末位是两位数字的运动模糊叠影（每秒 1 帧）：`render.mb: 2` 的两个子帧跨在数字跳变上，60 fps 下不可见；系列起点的 HUD 也是这样，未改。
+- 最终源码上重跑：`check.js` 全项通过（提示 1 项 `[DENSE]` t=123.0s，片尾名单，保留）；`margin.js` 30 句 0 句越界；`readable.js` 168 段 0 段不足；`overlap.js`（0.25 秒步长、最小 0.4 秒）22 处（COVER 12、TT 4、EDGE 6），全部落在四次换场擦除的头两帧；`sheets.js` 每 3 秒一帧 43 帧通看（`shots/sheets/zh-every3_01.jpg`–`_05.jpg`）。
+- 另写三个只读脚本（`build/`，不入库）：`capzone.js` 全片每 0.5 秒量越过字幕条上沿（y=968）的元素——没有带文字的元素越界，只有 s4 开头镜头放大那一秒多的画布容器与一条装饰线越界，且被不透明的字幕带盖住；`boxpad3.js` 逐秒（128 个时刻）用文字节点范围量每个带边框或底色的框——482 条可疑项归为 24 组，横向「溢出」都是文字进入内边距区但仍在可见边框内 12–28 像素（目视核对 45.5、69.5、79.5、105.5、117.5 秒五处），「右边留白远小于左边」0 处；`hudpulse.js` 量倒计时脉冲间距。
+
+### 经验规则复核
+
+`review/lessons.json` 37 条全部有结论：pass 26、n/a 1（F33）、open 10（F04、F05、F06、F12、F16、F17、F21、F24、F25、F30）。open 的原因与待决事项写进 README「交付」。
+
+### 未做 / 待确认
+
+- 没有以正常速度连续观看成片；本会话只能看帧，也听不到声音。
+- 「Git」（d1、d3）与 c4、c5 句末「小林」读音待人耳确认；本轮没有跑 `asr.js`。
+- 片单未同步：`videos/in-seconds/README.md` 的分集表仍写「100秒搞明白SVN…制作中」（`catalog.js` 的生成物没有重跑），`videos/README.md`、`videos/catalog.json`、`videos/CREDITS.md` 有别的会话未提交的改动。按 `docs/guides/release.md`「登记时同步片单」第 1 条，等策划者看过成片并明确同意后再协调同步。
+- 策划者明确同意之前，`project.json` 的 `stage` 停在 `accept`，不登记 `delivered`。
 

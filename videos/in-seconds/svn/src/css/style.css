@@ -513,7 +513,7 @@ body {
 .hud-l {
   position: absolute;
   left: 64px;
-  top: 28px;
+  top: 40px;
   display: flex;
   align-items: baseline;
   color: var(--ink);
@@ -521,23 +521,23 @@ body {
 .hud-l .n {
   font-family: "Mono", "Sans SC";
   font-weight: 800;
-  font-size: 52px;
+  font-size: 46px;
   line-height: 1;
   letter-spacing: -0.02em;
 }
 .hud-l .u {
   font-family: "Sans SC", "Inter";
   font-weight: 700;
-  font-size: 30px;
+  font-size: 28px;
   margin-left: 8px;
   color: var(--mid);
 }
 .hud-l .badge {
   font-family: "Mono", "Sans SC";
   font-weight: 800;
-  font-size: 30px;
+  font-size: 28px;
   margin-left: 28px;
-  padding: 4px 14px;
+  padding: 3px 12px;
   background: var(--tint);
   color: var(--bright);
 }
@@ -549,7 +549,7 @@ body {
 .hud-r {
   position: absolute;
   right: 64px;
-  top: 28px;
+  top: 40px;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -558,7 +558,7 @@ body {
 .hud-r-txt {
   font-family: "Sans SC", "Inter";
   font-weight: 800;
-  font-size: 32px;
+  font-size: 30px;
   line-height: 1.1;
 }
 .hud-r-slots {
@@ -571,7 +571,7 @@ body {
   font-family: "Mono", "Sans SC";
   font-weight: 800;
   font-size: 28px;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border: 3px solid var(--mid);
   color: var(--mid);
   background: var(--paper);

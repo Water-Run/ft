@@ -51,8 +51,9 @@ window.ENGINE = {
     const badgeStart = T('a1') - 0.5;
 
     for (let sec = TOTAL - 5; sec < TOTAL; sec++) {
+      // 整块放大（数字 + 「秒」一起）：只放大数字时，1.24 倍的末位会压住「秒」字 11 像素。
       fromTo(
-        numEl,
+        left,
         sec,
         { scale: 1 },
         {

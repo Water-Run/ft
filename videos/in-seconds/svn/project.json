@@ -88,8 +88,8 @@
   },
   "layout": 2,
   "license": "GPL-3.0-or-later",
-  "stage": "preview",
-  "next": "r6 预览交出后请 WaterRun 确认文案与配音，再做正式片",
+  "stage": "accept",
+  "next": "正式片已交出，请 WaterRun 看成片；明确同意后登记交付并同步片单",
   "credits": {
     "planner": "WaterRun",
     "models": [
