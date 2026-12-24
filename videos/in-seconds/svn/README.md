@@ -107,7 +107,7 @@ node kit/tools/check.js $v --lang zh --final
 
 **开源交付**：许可 GPL-3.0-or-later，源码地址 <https://github.com/Water-Run/ft>。可编辑内容：`src/`（文案 `script.js`、六个场景、部件库 `parts.js`、样式、封面 `cover.html`、时序 `timing.zh.js`）、`tools/music.py`（配乐）、`tools/gen_data.py`（画面数据）；制作与证据：`research/lab/01_button.py` 与 `research/lab/out_01_button.txt`（实验与回显）、`research/FACTS.md`（逐句出处）、对应版本的 `kit/` 与仓库根的依赖锁；必要音画材料：原配音与词边界数据在 `audio/`（不入库，按 `docs/guides/release.md` 归档保留；在线重合成可能改变时长）；外置材料：无。第三方权利：字体 Noto Sans SC、Inter、JetBrains Mono 为 SIL OFL 1.1（清单与校验和在 `kit/assets.json`），成片里嵌入的是渲染出的画面；画面全部为自绘 SVG/HTML，没有第三方图片或视频素材；旁白由 MiniMax speech-2.8-hd 合成，使用条款由服务方决定；片中提到的 SVN、CVS、Git、Apache 等名称是各自所有者的商标，没有使用它们的徽标。
 
-**源码版本**：渲染所用 `src/` 位于本片交付提交；逐文件哈希快照见 `out/zh/video.json` 的 `sources`。
+**源码版本**：渲染所用 `src/` 位于提交 `4753d6f6`（`videos/in-seconds/svn/`）；该提交之后只改过本 README、`review/` 与 `project.json` 的 `stage`/`next`，`src/`、`credits`、`titles`、`license` 未变。逐文件哈希快照见 `out/zh/video.json` 的 `sources`。
 
 **实际看过、听过的范围**：本会话只能看帧——最终源码上每 3 秒一帧通看 43 帧（`shots/sheets/zh-every3_01.jpg`–`_05.jpg`）、30 句句末的边距帧、最终 MP4 抽 9 帧与 5 处全分辨率裁片、片尾 124.0 秒全分辨率帧；没有以正常速度连续观看，也听不到声音（主混音、仅旁白版、无配乐版都没有试听）。供人通看的总览图在 `shots/sheets/`。
 
