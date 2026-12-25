@@ -374,7 +374,7 @@ scene('recap', ({ root, s, c0 }) => {
   const stateVal = mono(stateTbl, 24, 44, 'value = 40', { size: 28, color: NAVY });
   // 「哈希」是这张表的一部分：收进卡片右上角，不再压住卡片角、也不再伸出右边界
   const hashTag = box(stateTbl, 124, 8, 76, 36, '哈希', { border: RULE, color: DIM, size: 28 });
-  const cloObj = obj(world, 1666, 356, 120, '计数函数', { size: 28 });
+  const cloObj = obj(world, 1664, 354, 124, '计数<br>函数', { size: 28 });
   const upvalBox = box(world, 1574, 498, 214, 54, 'UpVal', { border: RULE, color: INK });
   const hands = mono(world, 1220, 480, '', { size: 28, color: NAVY });
   // 两个局部变量分两行写：字尾离 UpVal 框（左边框 x=1574）还隔 50px 以上
@@ -546,8 +546,8 @@ scene('recap', ({ root, s, c0 }) => {
   show(valCells[1].e, T('w42') + 1.9, { y: -19, d: 0.6 });
   // 跳过 MMBIN：红色弧线从 ADD 那一行的右端越过 MMBIN，落到 SETTABUP 那一行；旁边写明「跳过」。
   // 行心 y：ADD 242、MMBIN 276、SETTABUP 309（清单 y 185 + 内距 6 + 行高 33.75）
-  const skipArc = path(ov, 'M1786,246 C1808,256 1808,298 1790,306', 'red', { w: 3 });
-  const skipLab = lab(world, 1700, 258, '跳过', { size: 28, color: INK });   // 字用墨色：纯红字在白底上对比度只有 4:1
+  const skipArc = path(ov, 'M1768,246 C1796,256 1796,298 1772,306', 'red', { w: 3 });
+  const skipLab = lab(world, 1692, 260, '跳过', { size: 28, color: INK });   // 字用墨色：纯红字在白底上对比度只有 4:1
   const tSkip = T('w40', '跳过') - 0.1, tSkipEnd = T('w41', 'set tab up') + 0.6;
   wireIn(skipArc, tSkip, 0.4);
   fadeIn(skipLab, tSkip + 0.15, { d: 0.3 });
@@ -726,8 +726,8 @@ scene('recap', ({ root, s, c0 }) => {
   // 先看到各个对象，接入回收链时才由空心变为实心。
   // 圆盘 120px、间隔 30px：链上的每一节等它右边那个对象落位后才描出来。r9 三截短线在 w60 开头就先出现，
   // 悬在还没有对象的空白里，像三个杂点；圆盘也只隔 5–10px，几乎贴在一起。
-  const CHX = [1210, 1360, 1510, 1660], CHD = 120, CHY = 225;
-  const chainObjs = [['表', CHX[0]], ['闭包', CHX[1]], ['字符串', CHX[2]], ['协程', CHX[3]]].map(([n, x]) => obj(world, x, CHY, CHD, n, { cls: 'hollow', size: 28 }));
+  const CHX = [1206, 1358, 1510, 1662], CHD = 124, CHY = 223;
+  const chainObjs = [['表', CHX[0], 28], ['闭包', CHX[1], 28], ['字符串', CHX[2], 26], ['协程', CHX[3], 28]].map(([n, x, sz]) => obj(world, x, CHY, CHD, n, { cls: 'hollow', size: sz }));
   P[8].push(...chainObjs);
   const chainLinks = [0, 1, 2].map((i) => path(ov, 'M' + (CHX[i] + CHD) + ',' + (CHY + CHD / 2) + ' H' + CHX[i + 1], 'ink', { w: 3, arrow: false }));
   P[8].push(...chainLinks);

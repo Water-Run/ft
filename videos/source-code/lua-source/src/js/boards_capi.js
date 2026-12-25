@@ -93,14 +93,14 @@ function boardsCapi() {
     const b = board('capi', { from: c1, to: c2, back: c2 + 0.35, files: [[y(21), 'ldo.c'], [y(22), 'lbaselib.c'], [y(24), 'lapi.c']] });
     b.box(120, 176, 560, 770, '', { style: 'white', bw: 6 }).show(c1 + 0.12).move([[api - 0.25, { h: 636 }, 0.4]]).e.style.borderColor = INK; b.text(150, 190, 'C 写的函数', { size: 44, color: INK }).show(c1 + 0.2);
     b.box(1240, 176, 560, 770, '', { style: 'white', bw: 6 }).show(c1 + 0.12).move([[api - 0.25, { h: 636 }, 0.4]]); b.text(1270, 190, 'Lua 代码', { size: 44 }).show(c1 + 0.2);
-    b.box(760, 176, 400, 770, '', { style: 'sheet', bw: 6 }).show(c1 + 0.12).move([[api - 0.25, { h: 636 }, 0.4]]).e.style.borderColor = NAVY; b.text(760, 190, '虚拟栈', { size: 44, w: 400, bold: true }).show(c1 + 0.2);
-    [['c_add', 'c_add(19, 23)', y(21) + 0.1, 276], ['luaB_print', 'print', y(23) - 0.1, 414], ['luaB_pcall', 'pcall', y(23, 'pcall') - 0.1, 552], ['luaB_coresume', 'coroutine.resume', y(23, 'coroutine') - 0.1, 690]].forEach(([c, l, a, Y], i) => {
-      const L1 = b.box(1280, Y, 480, 108, l, { style: 'navy', size: 42, mono: true }).show(a, Infinity, { dx: 40 }).paint([[0, 'navy'], [a + 1.4, 'lav']]), C1 = b.box(160, Y, 480, 108, c, { style: 'ink', size: 42, mono: true }).show(a + 0.35, Infinity, { dx: 40 });
+    b.box(760, 176, 400, 770, '', { style: 'sheet', bw: 6 }).show(c1 + 0.12).move([[api - 0.25, { h: 636 }, 0.4]]).e.style.borderColor = NAVY; b.text(760, 186, '虚拟栈', { size: 44, w: 400, bold: true }).show(c1 + 0.2);
+    [['c_add', 'c_add(19, 23)', y(21) + 0.1, 304], ['luaB_print', 'print', y(23) - 0.1, 430], ['luaB_pcall', 'pcall', y(23, 'pcall') - 0.1, 556], ['luaB_coresume', 'coroutine.resume', y(23, 'coroutine') - 0.1, 682]].forEach(([c, l, a, Y], i) => {
+      const L1 = b.box(1280, Y, 480, 100, l, { style: 'navy', size: 42, mono: true }).show(a, Infinity, { dx: 40 }).paint([[0, 'navy'], [a + 1.4, 'lav']]), C1 = b.box(160, Y, 480, 100, c, { style: 'ink', size: 42, mono: true }).show(a + 0.35, Infinity, { dx: 40 });
       if (i) { L1.e.dataset.callback = l; C1.e.dataset.callback = l; }
-      b.line(`M1272,${Y + 36} L652,${Y + 36}`, { color: 'red', w: 6, top: true }).show(a + 0.2, Infinity, 0.4); b.line(`M652,${Y + 76} L1268,${Y + 76}`, { color: 'red', w: 6, top: true }).show(a + 0.7, Infinity, 0.4);
+      b.line(`M1272,${Y + 32} L652,${Y + 32}`, { color: 'red', w: 6, top: true }).show(a + 0.2, Infinity, 0.4); b.line(`M652,${Y + 70} L1268,${Y + 70}`, { color: 'red', w: 6, top: true }).show(a + 0.7, Infinity, 0.4);
       b.sfx('tick', a, 0.35, 0.3); b.sfx('blip', a + 0.35, 0.35, -0.3);
     });
-    b.text(760, 240, '参数压进来', { size: 34, w: 400, color: DIM }).show(y(21) + 0.4); b.text(760, 370, '返回值留在栈顶', { size: 34, w: 400, color: DIM }).show(y(21) + 1.0);
+    b.text(760, 248, '参数压进来', { size: 32, w: 400, color: DIM }).show(y(21) + 0.4); b.text(760, 394, '返回值留在栈顶', { size: 32, w: 400, color: DIM }).show(y(21) + 1.0);
     b.text(160, 818, '标准库', { size: 42, w: 480, color: INK }).show(lib, api - 0.1);
     b.box(120, 830, 1040, 116, 'lua_gettop　lua_tointegerx　lua_pushinteger', { style: 'white', size: 36, mono: true }).show(api, Infinity, { dy: 30 }).e.style.borderColor = INK;
     b.box(1380, 830, 420, 116, 'TValue', { style: 'navy', size: 42, mono: true }).show(inn, Infinity, { dx: 30 }); b.box(1180, 830, 180, 116, '不碰', { style: 'ink', size: 42 }).show(inn + 0.3);

@@ -31,9 +31,9 @@ function boardsEnd() {
     }
     { // 快路与后备
       const [x, Y] = Q[3], f = y(8) - 0.1, s = y(9) - 0.1, sk = y(8, '跳过') - 0.1;
-      b.box(x + 30, Y + 112, 240, 90, '整数 + 整数', { style: 'lav', size: 36 }).show(y(7, '常见') - 0.1); b.line(`M${x + 276},${Y + 157} L${x + 326},${Y + 157}`, { w: 6 }).show(f + 0.3, Infinity, 0.2); b.box(x + 340, Y + 112, 180, 90, 'ADD', { style: 'navy', size: 42, mono: true }).show(f + 0.4).paint([[0, 'navy'], [s, 'lav']]);
-      b.box(x + 590, Y + 112, 200, 90, 'MMBIN', { style: 'plain', dash: true, size: 38, mono: true }).show(sk); b.line(`M${x + 526},${Y + 130} C${x + 580},${Y + 70} ${x + 770},${Y + 70} ${x + 800},${Y + 106}`, { color: 'red', w: 6, top: true }).show(sk + 0.1, Infinity, 0.45);
-      b.box(x + 30, Y + 244, 240, 90, '"10" + 1', { style: 'lav', size: 36, mono: true }).show(y(7, '少见') - 0.1); b.line(`M${x + 276},${Y + 289} L${x + 326},${Y + 289}`, { w: 6 }).show(s + 0.3, Infinity, 0.2); b.box(x + 340, Y + 244, 180, 90, 'MMBIN', { style: 'navy', size: 42, mono: true }).show(s + 0.4); b.line(`M${x + 526},${Y + 289} L${x + 576},${Y + 289}`, { w: 6 }).show(y(9, '交给') - 0.1, Infinity, 0.2); b.box(x + 590, Y + 244, 200, 90, '字符串库', { style: 'navy', size: 38 }).show(y(9, '字符串库') - 0.15);
+      b.box(x + 30, Y + 120, 240, 88, '整数 + 整数', { style: 'lav', size: 36 }).show(y(7, '常见') - 0.1); b.line(`M${x + 276},${Y + 164} L${x + 326},${Y + 164}`, { w: 6 }).show(f + 0.3, Infinity, 0.2); b.box(x + 340, Y + 120, 180, 88, 'ADD', { style: 'navy', size: 42, mono: true }).show(f + 0.4).paint([[0, 'navy'], [s, 'lav']]);
+      b.box(x + 590, Y + 120, 200, 88, 'MMBIN', { style: 'plain', dash: true, size: 38, mono: true }).show(sk); b.line(`M${x + 526},${Y + 136} C${x + 580},${Y + 84} ${x + 768},${Y + 84} ${x + 796},${Y + 114}`, { color: 'red', w: 6, top: true }).show(sk + 0.1, Infinity, 0.45);
+      b.box(x + 30, Y + 248, 240, 88, '"10" + 1', { style: 'lav', size: 36, mono: true }).show(y(7, '少见') - 0.1); b.line(`M${x + 276},${Y + 292} L${x + 326},${Y + 292}`, { w: 6 }).show(s + 0.3, Infinity, 0.2); b.box(x + 340, Y + 248, 180, 88, 'MMBIN', { style: 'navy', size: 42, mono: true }).show(s + 0.4); b.line(`M${x + 526},${Y + 292} L${x + 576},${Y + 292}`, { w: 6 }).show(y(9, '交给') - 0.25, Infinity, 0.2); b.box(x + 590, Y + 248, 200, 88, '字符串库', { style: 'navy', size: 38 }).show(y(9, '交给') - 0.15);
     }
     b.sfx('whoosh', c1 + 0.15, 0.35);
   }
@@ -68,8 +68,8 @@ function boardsEnd() {
     NM.forEach((n, i) => {
       const [x, Y] = G(i), nx = at[i + 1] || y(22) - 0.1;
       b.box(x, Y, 544, 374, '', { style: 'lav', bw: 3 }).show(c1 + 0.15 + i * 0.45, Infinity, { dy: 30 }).paint([[0, 'lav'], [at[i], 'white'], [one, 'white']]).move([[one, { x: 120 + (i % 3) * 560, w: 560, y: i < 3 ? 176 : 560, h: 384 }, 0.6]]);
-      b.box(x + 20, Y + 280, 504, 76, n, { style: 'navy', size: 44 }).show(at[i], more + i * 0.22, { dy: 24, out: 0.15 }).paint([[0, 'navy'], [nx, 'lav'], [whole + 0.5 + i * 0.3, 'navy']]);
-      b.box(x + 20, Y + 280, 504, 76, DO[i], { style: 'lav', size: 40 }).show(more + 0.1 + i * 0.22); b.sfx('pop', at[i], 0.4, -0.3 + (i % 3) * 0.3); b.sfx('tick', more + 0.1 + i * 0.22, 0.3, -0.3 + (i % 3) * 0.3);
+      b.box(x + 20, Y + 280, 504, 76, n, { style: 'navy', size: 44 }).show(at[i], more + i * 0.08, { dy: 24, out: 0.15 }).paint([[0, 'navy'], [nx, 'lav'], [whole + 0.5 + i * 0.3, 'navy']]);
+      b.box(x + 20, Y + 280, 504, 76, DO[i], { style: 'lav', size: 40 }).show(more + 0.06 + i * 0.08); b.sfx('pop', at[i], 0.4, -0.3 + (i % 3) * 0.3); b.sfx('tick', more + 0.06 + i * 0.08, 0.3, -0.3 + (i % 3) * 0.3);
       const g = (dx, dy, w, hh, tx, st, k = 0, q = {}) => b.box(x + dx, Y + dy, w, hh, tx, { style: st, size: q.size || 40, mono: q.mono !== false, bw: q.bw || 3, round: q.round, dash: q.dash }).show(at[i] + 0.1 + k * 0.08);
       if (i === 0) { g(90, 90, 230, 110, '42', 'white', 0, { size: 52 }); g(330, 90, 124, 110, '整数', 'lav', 1, { mono: false }); }
       if (i === 1) { [0, 1, 2, 3].forEach((k) => g(102 + k * 86, 50, 80, 80, String(k + 1), 'white', k)); [0, 1].forEach((k) => { g(102 + k * 172, 150, 100, 80, '键', 'lav', 4 + k, { mono: false, size: 36 }); g(202 + k * 172, 150, 66, 80, '值', 'white', 4 + k, { mono: false, size: 36 }); }); }
@@ -94,7 +94,7 @@ function boardsEnd() {
     const lt = y(26, 'luac') - 0.2, LS = DATA.counter.listing[0].code.slice(0, 5);
     b.text(120, 560, '$ luac -l 02_counter.lua', { size: 38, mono: true, color: INK }).show(lt);
     b.src([[lt + 0.25, LS.map((c) => [c.pc, c.op.padEnd(11) + c.args + (c.cmt && c.cmt !== '<address>' ? '   ; ' + c.cmt : '')]), [[2, y(26, '指令') - 0.1, c2], [3, y(26, '指令') - 0.1, c2], [4, y(26, '指令') - 0.1, c2]]]], { x: 120, y: 624, w: 900, size: 34 });
-    b.box(1060, 834, 740, 84, DATA.counter.src[9], { style: 'white', size: 28, mono: true }).show(y(26, '对照') - 0.3, Infinity, { dx: -40 }); b.line('M1024,790 L1044,790 L1044,876 L1056,876', { w: 5, arrow: false }).show(y(26, '对照') - 0.3, Infinity, 0.3);
+    b.box(1060, 834, 740, 84, DATA.counter.src[9], { style: 'white', size: 28, mono: true }).show(y(26, '指令') - 0.1, Infinity, { dx: -40 }); b.line('M1024,790 L1044,790 L1044,876 L1056,876', { w: 5, arrow: false }).show(y(26, '指令') - 0.1, Infinity, 0.3);
     b.sfx('whoosh', c1 + 0.1, 0.35); b.sfx('chime', a1, 0.4, 0.4); b.sfx('key', lt, 0.35, -0.3);
   }
 
@@ -115,18 +115,20 @@ function boardsEnd() {
   // ── ⑥ 标志、宿主，和下一次运行（z30–z34）──
   {
     const c1 = y(30) - 0.35, b = mk(c1, end, [[y(30), ''], [y(31, 'lua') - 0.1, 'lua.c'], [y(33), '02_counter.lua']]);
-    const PCX = 900, tH = y(31, '宿主') - 0.15, S0 = 700, S1 = 520, mv = tH - 0.2;
+    const PCX = 900, tH = y(31, '宿主') - 0.15, S0 = 640, S1 = 460, mv = tH - 0.2;
     const host = b.box(600, 176, 600, 770, '', { style: 'white', bw: 8 }).show(tH, Infinity, { d: 0.5 }); host.e.style.borderColor = INK;
     b.box(600, 176, 600, 92, '宿主', { style: 'ink', size: 50 }).show(tH, Infinity, { d: 0.5 }).say([[0, '某个宿主'], [y(31, 'lua') - 0.15, '命令行程序 lua']]);
-    const lg = h('div', 'abs', b.el), sv = svg('svg', { viewBox: DATA.logo.viewBox, width: 1000, height: 1000, style: 'display:block;overflow:visible;width:100%;height:100%' }, lg);
-    for (const { tag, ...a } of DATA.logo.shapes) svg(tag, a, sv);
-    const moon = svg('circle', DATA.logo.moon, sv), MR = Math.hypot(+DATA.logo.moon.cx, +DATA.logo.moon.cy), MA = Math.atan2(+DATA.logo.moon.cy, +DATA.logo.moon.cx), tM = y(30, '月亮') - 0.2;
+    const logoObj = luaLogoAnimated(b.el, { size: S0, initReveal: 1 });
+    const lg = logoObj.el, MA = logoObj.A0, tM = y(30, '月亮') - 0.2;
+    px(lg, 0, 0, S0, S0); lg.style.transformOrigin = '0 0';
     b.tick((t) => {
       const k = bdSm((t - mv) / 0.8), S = lerp(S0, S1, k), cx = lerp(960, PCX, k), cy = lerp(560, 608, k), v = bdSm((t - c1 - 0.15) / 0.5);
-      px(lg, 0, 0, S0, S0); lg.style.transformOrigin = '0 0'; lg.style.opacity = v.toFixed(3);
+      lg.style.opacity = v.toFixed(3);
       const z = S / S0 * (0.9 + 0.1 * ease.out3(clamp((t - c1 - 0.15) / 0.8)));
       lg.style.transform = `translate(${(cx - 1.53851 / 2.98311 * S0 * z).toFixed(2)}px, ${(cy - 1.56889 / 2.98311 * S0 * z).toFixed(2)}px) scale(${z.toFixed(5)})`;
-      const a = MA - Math.PI * 2 * Math.max(0, t - tM) / 9; moon.setAttribute('cx', (MR * Math.cos(a)).toFixed(4)); moon.setAttribute('cy', (MR * Math.sin(a)).toFixed(4));
+      // 平滑起步（1.2 秒内由静止匀加速到每圈 9 秒），月亮绕行时虚线轨道实时让出净空且始终留在宿主框内
+      const dt = Math.max(0, t - tM), ramp = 1.2, u = dt < ramp ? (dt * dt) / (2 * ramp) : dt - ramp / 2;
+      logoObj.setMoon(MA - Math.PI * 2 * u / 9, 1);
     });
     // 这条路：源码、记号、指令、执行、输出，每加载一次就从头走一遍
     const t2 = y(32) - 0.05, r1 = y(32, '宿主') - 0.2, r2 = y(32, '从头') - 0.2, t3 = y(33) - 0.15, dd = 0.32;

@@ -236,7 +236,7 @@ function boardsCoro() {
     b.text(RX + 40, 440, '不能让出的 C 调用', { size: 44 }).show(num, c2 + 0.1);
     b.box(RX + 40, 510, 740, 200, '0', { style: 'white', size: 120, mono: true }).show(num + 0.1, c2 + 0.1).paint([[0, 'white'], [one, 'navy']]).say([[0, '0'], [one, '1']]);
     b.text(RX + 40, 728, 'table.sort → 比较函数', { size: 38, w: 740, color: DIM }).show(one, c2 + 0.1);
-    b.box(RX + 40, 806, 740, 104, '不是 0，yield 报错', { style: 'ink', size: 44 }).show(err, c2 + 0.1, { dy: 24 });
+    b.box(RX + 40, 806, 740, 104, '不是 0，yield 报错', { style: 'ink', size: 44 }).show(Math.min(err, y(57) + 0.4), c2 + 0.1, { dy: 24 });
     // pcall：C 栈照样丢，但它事先留下了一个续接函数
     const reg = y(59, '登记') - 0.2, dr = y(60) - 0.15, call = y(60, '调用') - 0.1, ok = y(62) + 0.1;
     const up2 = [['luaV_execute', 2], ['pcall', 3], ['luaV_execute', 4], ['coroutine.yield', 5]];

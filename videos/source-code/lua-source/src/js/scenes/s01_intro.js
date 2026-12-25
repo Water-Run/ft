@@ -130,13 +130,11 @@ scene('intro', ({ root, s, c0 }) => {
     return el;
   };
 
-  // ── 标志：行星、圆洞、字样、轨道，外加一颗月亮（零件取自 DATA.logo）──
+  // ── 标志：行星、圆洞、字样、动态净空轨道，外加一颗月亮（零件取自 DATA.logo）──
   const S = 400, LX = 180, LY = 170;
-  const logo = h('div', 'abs', world); px(logo, LX, LY, S, S); logo.style.transformOrigin = '0 0';
-  const sv = svg('svg', { viewBox: DATA.logo.viewBox, width: S, height: S, style: 'display:block;overflow:visible' }, logo);
-  const parts = DATA.logo.shapes.map((a) => { const { tag, ...rest } = a; return svg(tag, rest, sv); });
-  const planet = parts[0], hole = parts[1], wordmark = parts[2], orbit = parts[3];
-  const moon = svg('circle', DATA.logo.moon, sv);
+  const lg = luaLogoAnimated(world, { size: S, initReveal: 1 });
+  const { el: logo, sv, planet, hole, word: wordmark, orbit, orbitWrap, moon } = lg;
+  px(logo, LX, LY, S, S); logo.style.transformOrigin = '0 0';
 
   // 标志在画面里的位置：viewBox 的原点换算成像素
   const K = S / 2.98311, OX = LX + 1.53851 * K, OY = LY + 1.56889 * K;
@@ -197,29 +195,32 @@ scene('intro', ({ root, s, c0 }) => {
   const tSpot2 = T('i5', '月亮'), tAll2 = T('i6', '轨道');
   // i5 一句讲「一颗绕着它的月亮」：月亮沿自己的圆弧走一段，弧随它一起画出来
   const tGo = T('i5') + 0.6, tStop = T('i6') + 1.7;
-  const A0 = -45, A1 = -135, RM = 1.41421;   /* A0 是官方标志里月亮的位置（FACTS P03：月亮在 (1,1)） */
-  // 月亮沿自己的圆弧走出去一段再回到原位：停住时画面必须与官方标志一致，弧线也跟着一起收回去
+  const A0 = -45, A1 = -135, RM = lg.MR;   /* A0 是官方标志里月亮的位置（FACTS P03：月亮在 (1,1)） */
+  // 月亮沿自己的圆弧走出去一段再回到原位：停住时画面必须与官方标志一致，弧线也跟着一起收回去；轨迹画在月亮正下方，与动态净空轨道干净分层
   const trip = (t) => {
     const k = Math.min(1, Math.max(0, (t - tGo) / (tStop - tGo)));
     const u = k < 0.5 ? k * 2 : (1 - k) * 2;
     return u * u * (3 - 2 * u);
   };
-  const [sax, say] = polar(RM, A0), [eax, eay] = polar(RM, A1);
-  const arc = path(ov, 'M' + sax.toFixed(1) + ',' + say.toFixed(1) + ' A' + (RM * K).toFixed(2) + ',' + (RM * K).toFixed(2) + ' 0 0 0 ' + eax.toFixed(1) + ',' + eay.toFixed(1), 'navy', { w: 3, arrow: false });
-  const arcLen = arc.getTotalLength();
+  const arcLen = RM * Math.PI / 2;
+  const arc = svg('path', {
+    d: `M 1 -1 A ${RM.toFixed(5)} ${RM.toFixed(5)} 0 0 0 -1 -1`,
+    fill: 'none', stroke: NAVY, 'stroke-width': '0.022', 'stroke-linecap': 'round', opacity: '0.65',
+  }, sv);
+  sv.insertBefore(arc, moon);
+  const moonAngle = (t) => A0 + (A1 - A0) * trip(t);
   F((t) => {
     const v = curve(t, [[tSpot, tSpot + 0.45, 1, 0.28], [tAll, tAll + 0.45, 0.28, 1], [tSpot2, tSpot2 + 0.45, 1, 0.28], [tAll2, tAll2 + 0.45, 0.28, 1]], 1);
-    for (const el of [planet, hole, wordmark, orbit]) el.style.opacity = v;
+    for (const el of [planet, hole, wordmark, orbitWrap]) el.style.opacity = v;
     const k = Math.min(1, Math.max(0, (t - tAll2 - 0.45) / 0.6));
     orbit.setAttribute('stroke', mixHex('#808080', '#5A5A5A', k));
     orbit.setAttribute('stroke-width', (0.03 + 0.025 * k).toFixed(4));
+    const tr = trip(t);
     const a = moonAngle(t) * Math.PI / 180;
-    moon.setAttribute('cx', (RM * Math.cos(a)).toFixed(5));
-    moon.setAttribute('cy', (RM * Math.sin(a)).toFixed(5));
-    arc.style.strokeDasharray = arcLen;
-    arc.style.strokeDashoffset = arcLen * (1 - trip(t));
+    lg.setMoon(a, 1);
+    arc.style.visibility = tr > 0.002 ? 'visible' : 'hidden';
+    arc.setAttribute('stroke-dasharray', `${(arcLen * tr).toFixed(5)} ${(arcLen + 1).toFixed(5)}`);
   });
-  const moonAngle = (t) => A0 + (A1 - A0) * trip(t);
 
   // ── 二、画标志的 PostScript 程序 ──
   const psBlock = (rows) => {
@@ -287,13 +288,12 @@ scene('intro', ({ root, s, c0 }) => {
   bandStep(secs.rows[7], tOrbit, T('i10') - 0.6);
   const tagPlanet = partTag(600, 330, 'planet', '行星', tPlanet, [OX + K, OY]);
   const tagMoon = partTag(600, 165, 'moon', '月亮', tMoon, polar(RM, A0));
-  const tagOrbit = partTag(600, 520, 'orbit', '轨道', tOrbit, polar(1.29289, 45));
+  const tagOrbit = partTag(600, 520, 'orbit', '轨道', tDash - 0.1, polar(1.29289, 45));
 
   hideBlock(secs, T('i10') - 0.55);
   [tagPlanet, tagMoon, tagOrbit].forEach((tg) => { fadeOut(tg.e, T('i10') - 0.55, { d: 0.35 }); fadeOut(tg.ln, T('i10') - 0.55, { d: 0.35 }); });
 
-  // i10–i25：标志收拢到左上偏下（x:120, y:220, S:250），把 x:460..1800 的 1340px 宽舞台留给宿主与 C 库架构图
-  fromTo(logo, T('i10') - 0.45, { x: 0, y: 0, scale: 1 }, { x: 120 - LX, y: 220 - LY, scale: 250 / S, duration: 0.75, ease: 'power3.inOut', immediateRender: false });
+  // i10 起由 boardsIntro() 接管整屏，此处不再对标志做收拢位移，避免淡出前 0.35 秒出现多余抽动
 
   // ── 三、宿主与 C 库（宽幅双列架构图：左列 x:460..940，140px 横沟，右列 x:1080..1580，下方宿主终端 x:960..1780）──
   const hostA = addBevel(frame(world, { x: 960, y: 665, w: 820, h: 280 }), 820, 280, 9, 'white');
@@ -534,11 +534,8 @@ scene('intro', ({ root, s, c0 }) => {
   lightSlab(tStd, tStd0, tMan0); sfx('pop', tStd0, { g: 0.45 });
   lightSlab(tMan, tMan0, Tend('i25') + 0.1); sfx('pop', tMan0, { g: 0.45 });
 
-  // 镜头只在换话题时移动一次，停下就不动（第 10 稿；此前是 92 秒的缓慢横移，看不出目的，还让字的边缘一直在晃）
-  // 开头只有标志与年份，推近；讲标志的绘图程序时退开，容下右侧源码；讲命令行程序时对准标志与终端；最后回到全景
+  // 镜头只在换话题时移动一次，停下就不动（i10 起由 boardsIntro() 接管整屏，退场前保持稳定不抽动）
   cam.track(s.start, { x: 857, y: 373, z: 1.36 }, [
     [T('i3') - 0.45, { x: 951, y: 463, z: 1.08 }, 1.3],
-    [T('i10') - 0.45, { x: 769, y: 433, z: 1.39 }, 1.3],
-    [T('i12') - 0.45, { x: 960, y: 540, z: 1 }, 1.3],
   ]);
 });

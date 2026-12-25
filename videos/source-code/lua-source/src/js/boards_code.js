@@ -21,16 +21,16 @@ function boardsCode() {
     FD.forEach(([n, a, k, lab], i) => {
       const x = X(a + k - 1), w = k * W - 4, a0 = i ? split + 0.1 + i * 0.08 : op;
       b.box(x, 546, w, 78, lab, { style: 'white', size: k === 1 ? 40 : 40 }).show(a0, Infinity, { dy: -20 }).paint([[0, i ? 'white' : 'navy'], [i ? on[i] : r25, i ? 'navy' : 'lav'], [i ? off[i] : dec[0], i ? 'lav' : 'navy'], [i ? dec[i] : doff[0], i ? 'navy' : 'lav'], [i ? doff[i] : Infinity, 'lav']]);
-      b.box(x + (k === 1 ? -20 : 0), 640, k === 1 ? 88 : w, 110, ['0x22 = 34', '0', '0', '1', '3'][i], { style: 'navy', size: i ? 72 : 52, mono: true }).show(dec[i], Infinity, { dy: -24 }).paint([[0, 'navy'], [doff[i], 'lav']]).say(i ? [[0, ['', '0', '0', '1', '3'][i]]] : [[0, '0x22'], [y(10, '34') - 0.1, '= 34'], [y(11, 'add') - 0.1, 'ADD']]); b.sfx('tick', dec[i], 0.45, 0.4 - i * 0.2);
+      b.box(x + (k === 1 ? -10 : 0), 640, k === 1 ? 68 : w, 108, ['0x22 = 34', '0', '0', '1', '3'][i], { style: 'navy', size: k === 1 ? 62 : i ? 72 : 52, mono: true }).show(dec[i], Infinity, { dy: -24 }).paint([[0, 'navy'], [doff[i], 'lav']]).say(i ? [[0, ['', '0', '0', '1', '3'][i]]] : [[0, '0x22'], [y(10, '34') - 0.1, '= 34'], [y(11, 'add') - 0.1, 'ADD']]); b.sfx('tick', dec[i], 0.45, 0.4 - i * 0.2);
     });
     b.box(120, 546, X(7) + W - 4 - 120, 78, '25 位，操作数', { style: 'navy', size: 44 }).show(r25, split, { dy: -20 });
     b.text(120, 660, '0x03010022', { size: 190, mono: true, w: 1680 }).show(y(2) + 0.9, y(3) - 0.15, { dy: 30 });
     // 字节码：整段程序编好的十条指令
     LST.forEach((c, i) => b.box(120 + (i % 5) * 338, 660 + Math.floor(i / 5) * 146, 326, 128, c.op, { style: c.pc === 7 ? 'navy' : 'lav', size: 46, mono: true }).show(y(3) + i * 0.09, op - 0.1, { dy: 30 }));
     b.src([[r25, [[42, '#define SIZE_C\t\t8'], [44, '#define SIZE_B\t\t8'], [47, '#define SIZE_A\t\t8'], [51, '#define SIZE_OP\t\t7']], [[2, on[1], on[2]], [1, on[3], on[4]], [0, on[4], open - 0.1]]]], { x: 120, y: 760, w: 700, size: 30, until: open - 0.05 });
-    b.src([[open + 0.1, [[278, 'OP_ADD,/*\tA B C\tR[A] := R[B] + R[C]\t*/']], [[0, y(11), c2]]]], { x: 120, y: 772, w: 1680, size: 38 });
+    b.src([[open + 0.1, [[278, 'OP_ADD,/*\tA B C\tR[A] := R[B] + R[C]\t*/']], [[0, y(11), c2]]]], { x: 120, y: 758, w: 1680, size: 35 });
     const kx = y(7, '意思') - 0.1; b.box(860, 770, 300, 78, 'MMBINK', { style: 'lav', size: 42, mono: true }).show(kx, open - 0.15); b.text(1184, 782, 'k：两个操作数换过位置', { size: 40 }).show(kx, open - 0.15); b.box(860, 862, 300, 78, 'RETURN', { style: 'lav', size: 42, mono: true }).show(y(7, '随指令') - 0.1, open - 0.15); b.text(1184, 874, 'k：还有上值要关闭', { size: 40 }).show(y(7, '随指令') - 0.1, open - 0.15);
-    b.text(120, 850, '0 号 = 1 号 + 3 号', { size: 60 }).show(y(13, 'C') + 0.2);
+    b.text(120, 860, '0 号 = 1 号 + 3 号', { size: 60 }).show(y(13, 'C') - 0.1);
     b.sfx('whoosh', c1 + 0.1, 0.3); b.sfx('drive', c1 + 0.5, 0.3); b.sfx('blip', op, 0.4, 0.4); b.sfx('blip', r25, 0.35, -0.2); b.sfx('chime', y(11, 'add') - 0.1, 0.35, 0.3); b.sfx('chime', y(3) + 1.6, 0.3);
   }
 
@@ -56,7 +56,7 @@ function boardsCode() {
     [['ADD', ''], ['0', 'A'], ['1', 'B'], ['3', 'C']].forEach(([x, l], i) => { b.box(RX(i), 226, 402, 150, x, { style: 'white', size: 84, mono: true, bw: 5 }).show(c1 + 0.2 + i * 0.08).paint([[0, 'white'], [i ? rg : Infinity, 'navy'], [i ? rd : Infinity, i === 1 ? 'white' : 'navy'], [i ? wr : Infinity, i === 1 ? 'navy' : 'lav'], [i === 1 ? nm : Infinity, 'lav']]); if (l) b.text(RX(i), 172, l, { size: 42, w: 402, mono: true, color: DIM }).show(c1 + 0.3); });
     ['1', '2', '3', '6'].forEach((v, i) => { b.box(RX(i), 580, 402, 200, v, { style: 'white', size: 100, mono: true, bw: 5 }).show(rg + i * 0.08, Infinity, { dy: 30 }).paint([[0, 'white'], [i === 1 || i === 3 ? rd + 0.3 : Infinity, 'navy'], [i === 0 ? wr + 0.4 : i === 2 ? Infinity : nm, i === 0 ? 'navy' : 'lav'], [i === 0 ? nm : Infinity, 'lav']].filter((p) => p[0] < Infinity)).say([[0, v], [i === 0 ? wr + 0.5 : Infinity, '8']]); b.text(RX(i), 520, i + ' 号', { size: 42, w: 402 }).show(rg + i * 0.08); });
     b.line(`M${RX(2) + 201},382 L${RX(2) + 201},446 L${RX(1) + 201},446 L${RX(1) + 201},512`, { w: 8, top: true }).show(rd + 0.1, wr, 0.45); b.line(`M${RX(3) + 201},382 L${RX(3) + 201},512`, { w: 8, top: true }).show(rd + 0.1, wr, 0.45); b.line(`M${RX(1) + 201},382 L${RX(1) + 201},446 L${RX(0) + 201},446 L${RX(0) + 201},512`, { w: 8, top: true }).show(wr, Infinity, 0.45);
-    b.text(120, 822, '寄存器式虚拟机', { size: 92 }).show(nm, Infinity, { dy: 30 }); b.text(900, 850, '操作数写明在指令里', { size: 48, color: DIM }).show(nm + 0.4);
+    b.text(120, 822, '寄存器式虚拟机', { size: 92 }).show(nm, Infinity, { dy: 30 }); b.text(900, 850, '操作数写明在指令里', { size: 48, color: DIM }).show(nm + 0.1);
     b.sfx('blip', rd + 0.3, 0.4); b.sfx('chime', wr + 0.5, 0.4, -0.3); b.sfx('whoosh', c1 + 0.1, 0.3);
   }
 
@@ -65,8 +65,10 @@ function boardsCode() {
     const c1 = y(21) - 0.35, c2 = y(29) - 0.35, b = mk(c1, c2, [[y(21), 'Lua 4.0.1']]), C40 = DATA.add.listings['4.0.1'][0].code.slice(3, 7);
     const got = y(23, '得到') - 0.1, pb = y(24, '压') - 0.5, pc = pb + 0.7, no = y(25) + 0.1, pop = y(26, '弹出') - 0.1, sum = y(26, '相加') - 0.1, psh = y(26, '压回') - 0.1, st = y(27, '弹出') + 0.2, nm = y(28, '栈式') - 0.15, at = [pb, pc, no, st];
     b.box(120, 176, 700, 100, 'Lua 4.0', { style: 'ink', size: 60 }).show(c1 + 0.15); b.box(120, 292, 700, 110, 'a = b + c', { style: 'sheet', size: 68, mono: true }).show(y(22) + 0.1, Infinity, { dy: 20 });
-    C40.forEach((c, i) => b.box(120, 440 + i * 128, 700, 112, `${c.op} ${c.args}`.trim(), { style: 'white', size: 60, mono: true }).show(got + i * 0.15, Infinity, { dx: -40 }).paint([[0, 'white'], [at[i], 'navy'], [at[i + 1] || nm - 0.1, 'lav']]));
-    b.text(500, 730, '没有操作数', { size: 40, w: 300, align: 'right', color: '#FFFFFF' }).show(no + 0.3, st);
+    C40.forEach((c, i) => {
+      const o = b.box(120, 440 + i * 128, 700, 112, `${c.op} ${c.args}`.trim(), { style: 'white', size: 60, mono: true }).show(got + i * 0.15, Infinity, { dx: -40 }).paint([[0, 'white'], [at[i], 'navy'], [at[i + 1] || nm - 0.1, 'lav']]);
+      if (i === 2) o.say([[0, 'ADD'], [no + 0.2, 'ADD　<span style="font-size:38px;font-family:\'Inter\',\'Sans SC\'">（没有操作数）</span>'], [st, 'ADD']]);
+    });
     // 栈：a、b、c 占着底下三格，运算在它们上面进行
     const SX = 1000, SW = 520, SY = (i) => 946 - (i + 1) * 128, sh = y(24) - 0.1;
     b.text(SX, 176, '栈', { size: 60, w: SW }).show(got + 0.4);
@@ -86,7 +88,7 @@ function boardsCode() {
     [['Lua 4.0', c1 + 0.2], ['Lua 5.0 起', five], ['Lua 5.4 起', four]].forEach(([n, a], i) => b.box(X(i), 296, W, 92, n, { style: 'ink', size: 50 }).show(a));
     DATA.add.listings['4.0.1'][0].code.slice(3, 7).forEach((c, i) => b.box(X(0), 410 + i * 134, W, 120, `${c.op} ${c.args}`.trim(), { style: 'lav', size: 54, mono: true }).show(c1 + 0.3 + i * 0.06));
     b.box(X(1), 410, W, 254, 'ADD 0 1 2', { style: 'navy', size: 80, mono: true }).show(y(29, 'ADD') - 0.7, Infinity, { dy: 30 }).paint([[0, 'navy'], [four, 'lav']]);
-    b.text(X(0), 0, '', {}); b.box(X(1), 678, W, 254, '一条就够，<br>三个编号都写着', { style: 'white', size: 50 }).show(few, Infinity, { dy: 30 });
+    b.box(X(1), 678, W, 254, '一条就够，<br>三个编号都写着', { style: 'white', size: 50 }).show(few, Infinity, { dy: 30 });
     b.box(X(2), 410, W, 254, 'ADD 0 1 2', { style: 'lav', size: 80, mono: true }).show(four + 0.2, Infinity, { dy: 30 }); b.box(X(2), 678, W, 254, 'MMBIN 1 2 6', { style: 'navy', size: 66, mono: true }).show(mm, Infinity, { dy: 40 });
     b.sfx('thud', y(29, 'ADD') - 0.6, 0.4); b.sfx('blip', mm, 0.45, 0.4); b.sfx('whoosh', c1 + 0.1, 0.3);
   }
@@ -96,7 +98,7 @@ function boardsCode() {
     const c1 = y(32) - 0.35, b = mk(c1, end, [[y(32), 'lvm.c']]), ok = y(32) + 0.1, sk = y(32, '跳过') - 0.25, no = y(33) + 0.1, fl = y(33, '落到') - 0.2, q = y(34) + 0.1;
     [['ADD 0 1 2', 176], ['MMBIN 1 2 6', 436], ['RETURN 3 1 1', 696]].forEach(([x, Y], i) => b.box(120, Y, 700, 200, x, { style: i === 1 ? 'lav' : 'white', size: 78, mono: true, bw: 5 }).show(c1 + 0.15 + i * 0.1).paint(i === 0 ? [[0, 'white'], [ok, 'navy'], [sk + 0.3, 'white'], [no, 'navy'], [fl + 0.3, 'white']] : i === 1 ? [[0, 'lav'], [sk, 'plain'], [no, 'lav'], [fl + 0.3, 'navy']] : [[0, 'white'], [sk + 0.5, 'navy'], [no, 'white']]));
     b.line('M828,276 L920,276 L920,796 L836,796', { color: 'red', w: 10, top: true }).show(sk, no, 0.6); b.line('M470,384 L470,426', { color: 'red', w: 10, top: true }).show(fl, Infinity, 0.25);
-    b.box(980, 176, 820, 200, '数字 + 数字', { style: 'navy', size: 72 }).show(ok, no - 0.15, { dx: 40, out: 0.15 }); b.box(980, 696, 820, 200, '算完，跳过 MMBIN', { style: 'white', size: 64 }).show(sk + 0.4, no, { dx: 40 });
+    b.box(980, 176, 820, 200, '数字 + 数字', { style: 'navy', size: 72 }).show(ok, no - 0.15, { dx: 40, out: 0.15 }); b.box(980, 696, 820, 200, '算完，跳过 MMBIN', { style: 'white', size: 64 }).show(sk + 0.1, no, { dx: 40 });
     b.box(980, 176, 820, 200, '有一个不是数字', { style: 'navy', size: 72 }).show(no, Infinity, { dx: 40 }).paint([[0, 'navy'], [fl + 0.3, 'lav']]); b.box(980, 436, 820, 200, '加法，<br>有没有别的规定？', { style: 'navy', size: 62 }).show(q, Infinity, { dx: 40 }); b.line('M828,536 L968,536', { w: 9, top: true }).show(q, Infinity, 0.3);
     b.sfx('drive', sk, 0.4); b.sfx('thud', fl, 0.4); b.sfx('blip', q, 0.35, 0.3); b.sfx('whoosh', c1 + 0.1, 0.3);
   }

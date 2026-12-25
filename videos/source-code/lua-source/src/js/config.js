@@ -175,10 +175,14 @@ window.ENGINE = {
     for (const s of L.scenes) {
       if (!s.chap) continue;
       const card = h('div', 'chapter', hud);
-      // 柔和的 Lua 轨道几何背景 + 随停留平滑滑行的小月亮圆点
+      // 柔和的 Lua 轨道几何背景 + 随停留平滑滑行的小月亮圆点（虚线轨道在月亮周围动态让出净空）
       const orbSvg = svg('svg', { class: 'ch-orbit', viewBox: '0 0 1920 1080' }, card);
-      const OCX = 330, OCY = 460, OR = 360;
-      svg('circle', { cx: OCX, cy: OCY, r: OR, fill: 'none', stroke: '#E2E4F0', 'stroke-width': 2.5, 'stroke-dasharray': '12 10' }, orbSvg);
+      const OCX = 330, OCY = 460, OR = 360, omId = 'ch-orb-mask-' + s.id;
+      const omDefs = svg('defs', {}, orbSvg);
+      const omMask = svg('mask', { id: omId, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1920, height: 1080 }, omDefs);
+      svg('rect', { x: 0, y: 0, width: 1920, height: 1080, fill: '#FFFFFF' }, omMask);
+      const orbClear = svg('circle', { cx: OCX + OR, cy: OCY, r: 28, fill: '#000000' }, omMask);
+      svg('circle', { cx: OCX, cy: OCY, r: OR, fill: 'none', stroke: '#E2E4F0', 'stroke-width': 2.5, 'stroke-dasharray': '12 10', mask: `url(#${omId})` }, orbSvg);
       svg('circle', { cx: OCX, cy: OCY, r: OR - 84, fill: 'none', stroke: '#EEF0F8', 'stroke-width': 1.5 }, orbSvg);
       const orbMoon = svg('circle', { cx: OCX + OR, cy: OCY, r: 16, fill: '#D0D0FF', stroke: '#000080', 'stroke-width': 2.5 }, orbSvg);
 
@@ -241,13 +245,14 @@ window.ENGINE = {
           }
         });
       });
-      // 轨道月亮缓慢划过一弧（纯函数由 t 决定）
+      // 轨道月亮缓慢划过一弧（纯函数由 t 决定），同步移动虚线净空遮罩
       F((t) => {
         if (t < t0 - 0.1 || t > t1 + 0.6) return;
         const p = clamp((t - t0) / Math.max(0.5, t1 - t0));
         const ang = -0.85 + p * 0.72;
-        orbMoon.setAttribute('cx', (OCX + OR * Math.cos(ang)).toFixed(1));
-        orbMoon.setAttribute('cy', (OCY + OR * Math.sin(ang)).toFixed(1));
+        const mx = (OCX + OR * Math.cos(ang)).toFixed(1), my = (OCY + OR * Math.sin(ang)).toFixed(1);
+        orbMoon.setAttribute('cx', mx); orbMoon.setAttribute('cy', my);
+        orbClear.setAttribute('cx', mx); orbClear.setAttribute('cy', my);
       });
       // 分阶段呈现：卡片入场 → 右侧 3D 源码建筑擦入 → 文件徽标组渐入，杜绝章节卡长停留静止
       wipe(mapWrap, tMap, { dir: 'l', d: 0.5 });

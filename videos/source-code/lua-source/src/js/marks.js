@@ -118,7 +118,7 @@ function buildMarks() {
       let geo = null; if (box) css(bar, { left: '0', top: '0', right: '0', bottom: '0' });
       else {
         const tw = markWidth(it.e, it.text(a + 0.2)), w = parseFloat(st.width) || tw, x = !st.width || st.textAlign === 'left' ? 0 : st.textAlign === 'right' ? w - tw : (w - tw) / 2;
-        st.isolation = 'isolate'; geo = { left: (x - 14).toFixed(1) + 'px', width: (tw + 28).toFixed(1) + 'px' }; css(bar, { top: '-6px', bottom: '-6px', zIndex: -1 });
+        st.isolation = 'isolate'; geo = { left: (x - 14).toFixed(1) + 'px', width: (tw + 28).toFixed(1) + 'px' }; css(bar, { top: '-2px', bottom: '-2px', zIndex: -1 });
       }
       const marks = it.e._marks || (it.e._marks = []); const tone = box && bdHex(it.fill(a)), deep = box && tone[0] * 0.3 + tone[1] * 0.6 + tone[2] * 0.1 < 90;   // 深浅按标记开始时定死
       const near = marks.find((m) => a < m[1] + 0.25 && z + 0.25 > m[0] && m[3] === deep && m[4] === !!ring && (!geo || m[2].width === geo.width));   // 上一次还没退干净又点到它：接成一次

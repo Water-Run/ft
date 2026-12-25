@@ -8,25 +8,24 @@ scene('open', ({ root }) => {
   const tDock = OPEN_DOCK - 0.9;       // 标志飞向左上角，0.9 秒到位
   const tTitle = OPEN_UNDOCK;          // 停顿开始：换成片名
 
-  // ── 标志：零件取自 DATA.logo（由 src/img/lua-logo.svg 解析而来）——行星（深蓝圆盘）、圆洞、Lua 三个字、环绕的虚线；这里只多一件事——月亮绕行一圈 ──
+  // ── 标志：零件取自 DATA.logo（由 src/img/lua-logo.svg 解析而来）——行星（深蓝圆盘）、圆洞、Lua 三个字、动态净空虚线轨道与绕行月亮 ──
   const S = 520, LX = 960 - S / 2, LY = 506 - S / 2;
-  const logo = h('div', 'abs', world); px(logo, LX, LY, S, S); logo.style.transformOrigin = '0 0';
-  const sv = svg('svg', { viewBox: DATA.logo.viewBox, width: S, height: S, style: 'display:block;overflow:visible' }, logo);
-  const [planet, hole, word, orbit] = DATA.logo.shapes.map(({ tag, ...a }) => svg(tag, a, sv));
-  const moon = svg('circle', DATA.logo.moon, sv);
-  // 开场分四步：圆盘落位 → 圆洞与「Lua」刻上去 → 轨道出现 → 月亮出现并绕行（各是一步动作，不整体淡入）
-  slam(planet, 0.2, { from: 0.6, d: 0.45 }); sfx('thud', 0.3, { g: 0.5 });
-  slam(hole, T('o1'), { from: 0.3, d: 0.35 });
-  slam(word, T('o1') + 0.08, { from: 1.5, d: 0.35 }); sfx('pop', T('o1') + 0.12, { g: 0.6 });
-  fromTo(orbit, T('o1') + 0.15, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: 'power1.out' });
-  const R = Math.hypot(+DATA.logo.moon.cx, +DATA.logo.moon.cy), A0 = Math.atan2(+DATA.logo.moon.cy, +DATA.logo.moon.cx), r0 = +DATA.logo.moon.r;
-  const tA = T('o1') + 0.2, tB = Tend('o3') - 0.1, tMoon = T('o1') + 0.3;
+  const lg = luaLogoAnimated(world, { size: S, initReveal: 0 });
+  const { el: logo, planet, hole, word, A0 } = lg;
+  px(logo, LX, LY, S, S); logo.style.transformOrigin = '0 0';
+  // 开场分四步：圆盘落位 → 圆洞与「Lua」原地刻上去 → 整圈虚线轨道顺时针扫出 → 月亮绽出并平滑避让轨道绕行一周
+  fromTo(planet, 0.2, { autoAlpha: 0, scale: 0.6, transformOrigin: '50% 50%' }, { autoAlpha: 1, scale: 1, transformOrigin: '50% 50%', duration: 0.45, ease: 'back.out(2.2)' });
+  sfx('thud', 0.3, { g: 0.5 });
+  fromTo(hole, T('o1'), { autoAlpha: 0, scale: 0.3, transformOrigin: '50% 50%' }, { autoAlpha: 1, scale: 1, transformOrigin: '50% 50%', duration: 0.35, ease: 'back.out(2.2)' });
+  fromTo(word, T('o1') + 0.08, { autoAlpha: 0, scale: 1.5, transformOrigin: '50% 50%' }, { autoAlpha: 1, scale: 1, transformOrigin: '50% 50%', duration: 0.35, ease: 'back.out(2.2)' });
+  sfx('pop', T('o1') + 0.12, { g: 0.6 });
+  const tOrb = T('o1') + 0.14, tMoon = T('o1') + 0.34, tA = T('o1') + 0.52, tB = Tend('o3') - 0.1;
   const io2 = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
   F((t) => {
+    lg.setOrbitReveal(ease.out3(clamp((t - tOrb) / 0.58)));
     const a = A0 - Math.PI * 2 * io2(clamp((t - tA) / (tB - tA)));
-    moon.setAttribute('cx', (R * Math.cos(a)).toFixed(4));
-    moon.setAttribute('cy', (R * Math.sin(a)).toFixed(4));
-    moon.setAttribute('r', (r0 * ease.out3(clamp((t - tMoon) / 0.35))).toFixed(4));
+    const rScale = ease.out3(clamp((t - tMoon) / 0.35));
+    lg.setMoon(a, rScale);
   });
 
   // 嵌进别的程序：一个框把它围起来；框上两个标签
@@ -82,7 +81,13 @@ scene('open', ({ root }) => {
     const delta = txt(state, tx - 54, 77, '+' + [2,3,1][i-1], 'mono navy');
     delta.style.fontSize = '31px';
     fadeIn(delta, start, { d: 0.35 });
-    draw(arrow, start, at - start - 0.15);
+    const aLen = arrow.getTotalLength(), aDur = Math.max(0.15, at - start - 0.15);
+    F((t) => {
+      const k = io2(clamp((t - start) / aDur));
+      const vis = k > 0.002 ? 'visible' : 'hidden';
+      if (arrow.style.visibility !== vis) arrow.style.visibility = vis;
+      arrow.style.strokeDasharray = `${(aLen * k).toFixed(1)} ${(aLen + 10).toFixed(1)}`;
+    });
   });
   const stopped = slab3d(state, { x: 531, y: 80, w: 107, h: 94, d: 11, text: '暂停', size: 34, theme: 'ink' });
   show(stopped.el, T('o6','停下') - 0.3, { y: -36, d: 0.65 });
@@ -127,10 +132,16 @@ scene('open', ({ root }) => {
     const pen = svg('svg', { class: 'abs', width: 60, height: 50, style: 'left:' + (dx + 26) + 'px;top:110px' }, runs);
     const check = svg('path', { d: 'M8,21 L22,35 L51,6', fill: 'none', stroke: NAVY, 'stroke-width': 6 }, pen);
     show(tile.el, at, { y: 26, d: 0.51 });
-    draw(check, at + 0.28, 0.42);
+    const cLen = check.getTotalLength();
+    F((t) => {
+      const k = io2(clamp((t - (at + 0.28)) / 0.42));
+      const vis = k > 0.002 ? 'visible' : 'hidden';
+      if (pen.style.visibility !== vis) pen.style.visibility = vis;
+      check.style.strokeDasharray = `${(cLen * k).toFixed(1)} ${(cLen + 10).toFixed(1)}`;
+    });
     sfx('tick', at + 0.39, { g: 0.33 });
   });
-  fadeIn(same, T('o10') + 0.18);
+  fadeIn(same, T('o10') - 0.15);
 
   // ── 四行输出收到左上；右边是那个 C 解释器 ──
   fadeOut(progWrap, tD, { d: 0.4 });
@@ -205,7 +216,7 @@ scene('open', ({ root }) => {
   const s2 = sec(498, 27, '个头文件', T('o12', '27'), { blocks: 27, per: 14, bw: 46, stepX: 63, theme: 'white' });
   // 三万多行：数字在旁白念出「32202」的那一刻到位，3D 分段条继续延展至 o13 结束，随后亮出右端集成标注「含注释与空行」
   const t3 = T('o13') + 0.15, t3end = T('o13', '32202'), t3bar = Tend('o13') + 0.15;
-  const s3 = sec(710, 32202, '行', t3, { d: t3end - t3, linear: true, bar: true, bdur: t3bar - t3, lt: t3end + 0.2 });
+  const s3 = sec(710, 32202, '行', t3, { d: t3end - t3, linear: true, bar: true, bdur: t3bar - t3, lt: t3 + 0.15 });
   sfx('thud', t3end, { g: 0.5 });
   const subTag = h('div', 'abs', world, '含注释与空行');
   px(subTag, 1528, 734, 232, 46);

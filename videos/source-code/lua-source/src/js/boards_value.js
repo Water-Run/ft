@@ -17,7 +17,7 @@ function boardsValue() {
       b.sfx('pop', at[i] + 0.35, 0.4, -0.3 + i * 0.3); b.sfx('tick', ty[i], 0.4, -0.3 + i * 0.3);
     });
     const vx = b.box(X(0) + 122, 290, 300, 104, 'x', { style: 'ink', size: 60, mono: true }).show(c1 + 0.3, c2).move([[at[1], { x: X(1) + 122 }, 0.6], [at[2], { x: X(2) + 122 }, 0.6]]); void vx;
-    b.text(120, 836, '类型写在值上，不写在变量上', { size: 52, w: 1680 }).show(fo + 0.3, c2);
+    b.text(120, 836, '类型写在值上，不写在变量上', { size: 52, w: 1680 }).show(fo, c2);
     b.sfx('chime', fo + 0.2, 0.3);
     const i1 = y(5) - 0.1, f1 = y(6) - 0.1, eq = y(7) + 0.3, tr = y(7, '成立') - 0.15, only = y(7, '只看') - 0.1;
     b.text(120, 190, '数字，分两种', { size: 60 }).show(c2 + 0.2, i1 - 0.15);
@@ -43,8 +43,8 @@ function boardsValue() {
     b.box(1070, 846, 730, 96, '最大　9223372036854775807', { style: 'white', size: 42, mono: true }).show(mx, c2, { dx: 40 }).paint([[0, 'navy'], [wr + 0.5, 'lav']]);
     b.box(120, 846, 730, 96, '-9223372036854775808　最小', { style: 'navy', size: 42, mono: true }).show(wr + 0.4, c2, { dx: -40 });
     b.line(seg(Math.PI - GP + 0.09, Math.PI + GP - 0.09), { color: 'red', w: 9, top: true }).show(wr, c2, 0.45); b.text(CX - 60, CY + R - 92, '+1', { size: 56, mono: true, w: 120 }).show(wr - 0.1, c2);
-    const dot = b.box(0, 0, 44, 44, '', { style: 'navy', round: true, bw: 0 }).show(c1 + 0.5, c2);
-    b.tick((t) => { const k = bdSm((t - c1 - 0.8) / (mx - c1 - 0.3)), w = bdSm((t - wr) / 0.5), a = lerp(0, Math.PI - GP, k) + w * 2 * GP, [x, Y] = pt(a); dot.e.style.left = (x - 22).toFixed(1) + 'px'; dot.e.style.top = (Y - 22).toFixed(1) + 'px'; });
+    const dot = b.box(0, 0, 44, 44, '', { style: 'navy', round: true, bw: 0 }).show(c1 + 0.65, c2);
+    b.tick((t) => { const k = bdSm((t - c1 - 0.8) / (mx - c1 - 0.3)), w = bdSm((t - wr) / 0.5), a = lerp(0.30, Math.PI - GP, k) + w * 2 * GP, [x, Y] = pt(a); dot.e.style.left = (x - 22).toFixed(1) + 'px'; dot.e.style.top = (Y - 22).toFixed(1) + 'px'; });
     b.sfx('whoosh', wr, 0.4); b.sfx('blip', wr + 0.45, 0.4, -0.3);
     // 2^53 附近：整数一格一个，浮点数隔一个才有一格
     const TX = (k) => 360 + (k + 2) * 210, nb = y(10, '相邻') - 0.2, ad = y(11, '加 1') - 0.1, sm = y(11, '一样') - 0.2, hi = y(12, '精度') - 0.1;
@@ -181,7 +181,7 @@ function boardsValue() {
       [q0, [[221, 'for (ts = *list; ts != NULL; ts = ts->u.hnext) {'], [223, '    (memcmp(str, getshrstr(ts), l * sizeof(char)) == 0)) {'], [227, '  return ts;']], [[0, tab, fnd], [1, fnd, use], [2, use, nm]]],
       [hs - 0.1, [[218, 'unsigned int h = luaS_hash(str, l, g->seed);'], [235, 'ts = createstrobj(L, sizestrshr(l), LUA_VSHRSTR, h);']], [[0, hs + 0.2, y(57, '带在') - 0.1], [1, y(57, '带在') - 0.1, fast]]],
     ], { x: 120, y: 172, w: 1680, size: 32, until: c2 - 0.02 });
-    b.box(120, 356, 560, 120, 'label', { style: 'navy', size: 60, mono: true }).show(y(51, '短字符串') - 0.1, c2, { dx: -40 }).paint([[0, 'navy'], [use, 'lav']]); b.text(710, 392, '不超过 40 字节', { size: 44 }).show(y(51, '40') - 0.1, tab);
+    b.box(120, 356, 560, 120, 'label', { style: 'navy', size: 60, mono: true }).show(y(51, '40') - 0.15, c2, { dx: -40 }).paint([[0, 'navy'], [use, 'lav']]); b.text(710, 392, '不超过 40 字节', { size: 44 }).show(y(51, '40') - 0.1, tab);
     // 全局的字符串表：八个桶，对象挂在桶下
     b.text(700, 500, '全局的字符串表', { size: 42, color: DIM }).show(tab, one - 0.1);
     for (let i = 0; i < 8; i++) b.box(120 + i * 210, 560, 200, 76, '', { style: 'white', bw: 4 }).show(tab + i * 0.05, one - 0.1).paint([[0, 'white'], [i === 2 ? tab + 0.8 : Infinity, 'navy']]);
@@ -189,7 +189,7 @@ function boardsValue() {
     b.line('M400,482 L400,524 L640,524 L640,552', { w: 7, top: true }).show(tab + 0.6, one, 0.4);
     b.box(540, 700, 380, 120, 'label', { style: 'white', size: 60, mono: true, bw: 5 }).show(tab + 0.35, c2).paint([[0, 'white'], [fnd, 'navy']]).move([[one, { x: 560, y: 620, w: 800, h: 170 }, 0.6]]); b.line('M640,640 L640,690', { w: 7 }).show(tab + 0.35, one, 0.2);
     b.text(540, 846, '有，就用这一个', { size: 46 }).show(use, nm);
-    b.text(1000, 392, '驻留', { size: 104 }).show(nm, one, { dy: 30 }).move([[0, { y: 350 }, 0.01]]); b.gloss(120, 868, 1680, '驻留', '内容相同的短字符串，只留一个对象', nm + 0.1, hs - 0.1);
+    b.text(1000, 350, '驻留', { size: 104 }).show(nm, one, { dy: 30 }); b.gloss(120, 868, 1680, '驻留', '内容相同的短字符串，只留一个对象', nm + 0.1, hs - 0.1);
     // 两个变量指着同一个对象，比较指针就够
     b.box(1240, 356, 560, 120, 'label', { style: 'lav', size: 60, mono: true }).show(one, c2, { dx: 40 }); [[400, 800], [1520, 1120]].forEach(([p, q]) => b.line(`M${p},482 L${p},550 L${q},550 L${q},608`, { w: 8, top: true }).show(one + 0.4, c2, 0.5)); b.box(700, 356, 520, 120, '指针 == 指针', { style: 'navy', size: 50 }).show(pc, c2, { dy: -20 }).paint([[0, 'navy'], [hs, 'lav']]);
     b.box(560, 796, 800, 120, '哈希值，出生时算好', { style: 'navy', size: 54 }).show(hs, c2, { dy: -30 }); b.text(1392, 826, '查表直接用', { size: 48 }).show(fast, c2);

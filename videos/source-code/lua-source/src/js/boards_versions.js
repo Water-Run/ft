@@ -57,14 +57,14 @@ function boardsVersions() {
     card(2, 0, '分步回收', s1);
     b.text(120, 672, '5.0', { size: 42, mono: true }).show(a, z); b.text(120, 832, '5.1', { size: 42, mono: true }).show(a + 0.1, z);
     [['程序', 'lav', 420], ['回收，一次做完', 'ink', 620], ['程序', 'lav', 420]].reduce((x, [tx, st, w], i) => { b.box(300 + x, 646, w, 104, tx, { style: st, size: 40 }).show(a + 0.1 + i * 0.12, z); return x + w + 14; }, 0);
-    for (let i = 0; i < 13; i++) { b.box(300 + i * 115.6, 806, i % 2 ? 62 : 148, 104, '', { style: i % 2 ? 'ink' : 'lav', bw: 3 }).move([[0, { x: 300 + Math.floor(i / 2) * 231 + (i % 2 ? 154 : 0) }, 0.01]]).show(s1 + i * 0.09, z, { d: 0.2 }); if (i % 2) b.sfx('tick', s1 + i * 0.09, 0.3, -0.3 + i * 0.05); }
+    for (let i = 0; i < 13; i++) { b.box(300 + Math.floor(i / 2) * 231 + (i % 2 ? 154 : 0), 806, i % 2 ? 62 : 148, 104, '', { style: i % 2 ? 'ink' : 'lav', bw: 3 }).show(s1 + i * 0.09, z, { d: 0.2 }); if (i % 2) b.sfx('tick', s1 + i * 0.09, 0.3, -0.3 + i * 0.05); }
   }
   // 5.2：print 是 _ENV 的字段；yield 能从 pcall 里出来
   {
     const a = y(9) - 0.05, e2 = y(9, 'env') - 0.1, k = y(9, '让') - 0.1, z = y(10) - 0.3;
     card(3, 0, '_ENV', e2, Infinity, { mono: true, size: 40 }); card(3, 1, 'pcall 里让出', y(9, 'yield'), Infinity, { size: 32 });
     const [p] = panel(0, 2, '全局名字', a, z); b.box(p + 40, 750, 220, 110, 'print', { style: 'lav', size: 48, mono: true }).show(a + 0.15, z); b.line(`M${p + 268},805 L${p + 372},805`, { w: 6, top: true }).show(e2, z, 0.25); b.box(p + 384, 750, 390, 110, '_ENV.print', { style: 'navy', size: 48, mono: true }).show(e2 + 0.15, z);
-    const [q] = panel(1, 2, '协程', k, z); b.box(q + 300, 690, 480, 220, '', { style: 'sheet', bw: 4 }).show(k + 0.15, z); b.text(q + 324, 702, 'pcall', { size: 42, mono: true }).show(k + 0.15, z); b.box(q + 430, 776, 310, 104, 'yield', { style: 'navy', size: 48, mono: true }).show(y(9, 'yield') - 0.1, z);
+    const [q] = panel(1, 2, '协程', k, z); b.box(q + 300, 690, 480, 220, '', { style: 'sheet', bw: 4 }).show(k + 0.15, z); b.text(q + 324, 702, 'pcall', { size: 42, mono: true }).show(k + 0.15, z); b.box(q + 430, 776, 310, 104, 'yield', { style: 'white', size: 48, mono: true }).show(k + 0.25, z).paint([[0, 'white'], [y(9, 'yield') - 0.1, 'navy']]);
     b.line(`M${q + 424},828 L${q + 60},828`, { color: 'red', w: 7, top: true }).show(y(9, 'yield') + 0.15, z, 0.4);
   }
   // 5.3：3 与 3.0
@@ -72,8 +72,10 @@ function boardsVersions() {
     const a = y(10) - 0.05, i1 = y(10, '整数') - 0.1, f1 = y(10, '浮点') - 0.1, z = y(11) - 0.3;
     card(4, 0, '整数', i1); card(4, 1, '浮点数', f1);
     b.src([[a, [[null, DATA.chapters.value.src[7]]]]], { x: 120, y: 636, w: 1680, size: 38, kind: 'lua', until: z });
-    b.box(120, 750, 800, 170, '3', { style: 'navy', size: 96, mono: true }).show(i1, z, { dy: 30 }); b.box(1000, 750, 800, 170, '3.0', { style: 'navy', size: 96, mono: true }).show(f1, z, { dy: 30 });
-    b.text(150, 850, 'integer', { size: 40, mono: true, color: '#D0D0FF' }).show(i1 + 0.15, z); b.text(1030, 850, 'float', { size: 40, mono: true, color: '#D0D0FF' }).show(f1 + 0.15, z);
+    b.box(120, 750, 800, 170, '3', { style: 'lav', size: 96, mono: true }).show(a + 0.15, z, { dy: 30 }).paint([[0, 'lav'], [i1, 'navy']]);
+    b.box(1000, 750, 800, 170, '3.0', { style: 'lav', size: 96, mono: true }).show(a + 0.3, z, { dy: 30 }).paint([[0, 'lav'], [f1, 'navy']]);
+    const tInt = b.text(150, 850, 'integer', { size: 40, mono: true }).show(a + 0.2, z), tFlt = b.text(1030, 850, 'float', { size: 40, mono: true }).show(a + 0.35, z);
+    b.tick((t) => { const ci = t >= i1 + 0.12 ? '#D0D0FF' : '#000080', cf = t >= f1 + 0.12 ? '#D0D0FF' : '#000080'; if (tInt.e.style.color !== ci) tInt.e.style.color = ci; if (tFlt.e.style.color !== cf) tFlt.e.style.color = cf; });
   }
   // 5.4：分代、待关闭变量、MMBIN
   {
@@ -101,7 +103,7 @@ function boardsVersions() {
   // ── 同一个名字，里面一再换过；字节码不能通用（h15–h17）──
   {
     const at = [y(15) + 0.1, y(15, '名字相近') - 0.1, y(15, '里面') - 0.1], z = y(16) - 0.3, li = DATA.add.listings, f = (v, o) => { const k = li[v][0].code.find((q) => q.op === o); return o + (k.args ? ' ' + k.args : ''); };
-    ['4.0.1', '5.0.3', '5.5.1'].forEach((v, i) => { const [p, w] = panel(i, 3, v, at[i], z); b.box(p + 30, 704, w - 60, 100, f(v, 'ADD'), { style: 'navy', size: 48, mono: true }).show(at[i] + 0.15, z, { dx: -24 }); if (i === 2) b.box(p + 30, 818, w - 60, 100, f(v, 'MMBIN'), { style: 'navy', size: 48, mono: true }).show(y(15, '一再换过') - 0.1, z, { dx: -24 }); b.sfx('blip', at[i] + 0.15, 0.35, -0.3 + i * 0.3); });
+    ['4.0.1', '5.0.3', '5.5.1'].forEach((v, i) => { const [p, w] = panel(i, 3, v, at[i], z); b.box(p + 30, 704, w - 60, 100, f(v, 'ADD'), { style: 'navy', size: 48, mono: true }).show(at[i] + 0.15, z, { dx: -24 }); if (i === 2) b.box(p + 30, 818, w - 60, 100, f(v, 'MMBIN'), { style: 'lav', size: 48, mono: true }).show(at[i] + 0.25, z, { dx: -24 }).paint([[0, 'lav'], [y(15, '一再换过') - 0.1, 'navy']]); b.sfx('blip', at[i] + 0.15, 0.35, -0.3 + i * 0.3); });
     const a = y(16) - 0.05, g = y(17, '编译出的文件') - 0.2, t5 = y(17, '五点五点一') - 0.2, no = y(17, '拒绝加载') - 0.1;
     b.box(120, 640, 440, 130, 'luac 5.4.9', { style: 'lav', size: 50, mono: true }).show(a + 0.1); b.line('M568,705 L664,705', { w: 7 }).show(a + 0.7, Infinity, 0.4);
     b.box(676, 640, 520, 130, 'counter.luac', { style: 'white', size: 50, mono: true }).show(a + 1.0, Infinity, { dx: -40 }).paint([[0, 'white'], [g, 'navy'], [no, 'lav']]);

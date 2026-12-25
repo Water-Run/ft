@@ -28,13 +28,14 @@ function boardsParse() {
     const NW = 144, NH = 104, lv = [1, 0, 2, 1, 3, 2, 3], NY = (i) => 378 + lv[i] * 152, edges = [[1, 0], [1, 3], [3, 2], [3, 5], [5, 4], [5, 6]];
     const ghost = p(9, '语法树') - 0.35, order = [1, 0, 3, 2, 5, 4, 6], tn = (i) => p(10, '先建') - 0.1 + order.indexOf(i) * 0.24;
     const visit = { 4: p(11) + 0.1, 6: p(11) + 0.35, 5: p(11) + 0.6, 2: p(11) + 1.05, 3: p(11) + 1.4, 0: p(11) + 1.8, 1: p(11) + 2.0 };
+    const GHOST = { fill: '#FFFFFF', stroke: '#8E94B8', color: '#525674' };
     edges.forEach(([a, c]) => {
       const d = `M${cx(a)},${NY(a) + NH} L${cx(a)},${NY(a) + NH + 24} L${cx(c)},${NY(a) + NH + 24} L${cx(c)},${NY(c)}`;
-      b.line(d, { w: 3, arrow: false, dash: true, color: 'rule' }).show(ghost, p10, 0.4);
+      b.line(d, { w: 3.5, arrow: false, dash: true, color: '#9DA3C4' }).show(ghost, p10, 0.4);
       b.line(d, { w: 4, arrow: false }).show(tn(c) - 0.1, p12 - 0.1, 0.35);
     });
     tok.forEach((x, i) => {
-      b.box(cx(i) - NW / 2, NY(i), NW, NH, '', { style: 'plain', dash: true }).show(ghost + 0.05 + lv[i] * 0.08, p10);
+      b.box(cx(i) - NW / 2, NY(i), NW, NH, x, { style: GHOST, dash: true, bw: 3, size: 54, mono: true }).show(ghost + 0.05 + lv[i] * 0.08, p10);
       b.box(cx(i) - NW / 2, NY(i), NW, NH, x, { style: 'white', size: 62, mono: true }).show(tn(i), p12 - 0.1, { dy: -20, d: 0.3 }).paint([[0, 'white'], [visit[i], 'navy'], [visit[i] + 0.5, 'lav']], 0.12);
       b.sfx('pop', tn(i), 0.2);
     });

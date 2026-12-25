@@ -99,7 +99,7 @@ function boardsGC() {
     b.line(`M${AX + BW + 6},${BY + BH / 2} L${BX - 10},${BY + BH / 2}`, { w: 7 }).show(t48 + 0.5, Infinity, 0.5);
     const wall2 = b.box(920, BY - 10, 80, BH + 20, '写<br>屏<br>障', { style: 'ink', size: 44 }).show(t48 + 0.25, Infinity);
     wall2.v.style.lineHeight = '1.35'; wall2.v.style.textAlign = 'center';
-    b.text(BX, BY + BH + 26, '当场涂灰', { size: 40, w: BW }).show(gray + 0.1, Infinity, { dy: -16 });
+    b.text(BX, BY + BH + 26, '当场涂灰', { size: 40, w: BW }).show(Math.min(gray + 0.1, t48 + 0.9), Infinity, { dy: -16 });
     b.gloss(120, 768, 470, '写屏障', '往对象里写入引用时当场做的检查，不让黑色对象指向白色对象', bar + 0.2, Infinity);
     b.src([
       [bar + 0.3, [[268, 'void luaC_barrierback_ (lua_State *L, GCObject *o) {'], [273, '  if (getage(o) == G_TOUCHED2)  /* already in gray list? */'], [275, "  else  /* link it in 'grayagain' and paint it gray */"]], [[0, bar + 0.6, g(47) - 0.1], [2, g(47, '涂灰') - 0.2, t48 - 0.05]]],
@@ -147,22 +147,31 @@ function boardsGC() {
     // 光标每一步的时刻：先走三格，提出问题时停住，g57 接着走完
     const tk = [sw + 1.5, sw + 2.6, sw + 3.7, g(57, '清扫') - 0.5, g(57, '清扫') + 0.15, g(57, '清扫') + 0.8, g(57, '清扫') + 1.45, g(57, '清扫') + 2.1];
     b.text(120, LY - 104, '对象链表', { size: 34 }).show(sw + 0.3);
-    b.line(`M${120},${LY + 66} L${OX + 7 * OP2 + 60},${LY + 66}`, { w: 4, arrow: false }).show(sw + 0.3, Infinity, 0.9);
+    // 链表连线只画在相邻方块的空隙之间：绝不穿过半透明进场的方块，也不在左侧悬空露出一段空线
+    for (let i = 0; i < kinds.length - 1; i++) {
+      b.line(`M${OX + i * OP2 + OW},${LY + 66} L${OX + (i + 1) * OP2},${LY + 66}`, { w: 4, arrow: false }).show(sw + 0.38 + i * 0.08, Infinity, 0.2);
+    }
     kinds.forEach((k, i) => {
       const o = b.box(OX + i * OP2, LY, OW, OW, k ? '黑' : '白', { style: k ? 'navy' : 'white', size: 40 }).show(sw + 0.3 + i * 0.08);
-      if (k) o.paint([[0, 'navy'], [tk[i], 'white']]).say([[0, '黑'], [tk[i] + 0.12, i < 3 ? '白' : '白 1'], ...(i < 3 ? [[fresh, '白 1']] : [])]);
-      else o.show(0, 0).say([[0, '白'], [two, '白 0']]);
-      if (!k) {
+      if (k) {
+        o.paint([[0, 'navy'], [tk[i], 'white']]).say([[0, '黑'], [tk[i] + 0.12, i < 3 ? '白' : '白 1'], ...(i < 3 ? [[fresh, '白 1']] : [])]);
+        b.sfx('tick', tk[i], 0.25, 0.2);
+      } else {
         o.paint([[0, 'white'], [tk[i], { fill: '#FFFFFF', stroke: '#CCCCCC', color: '#5A5A5A' }]]);
         o.say([[0, '白'], ...(tk[i] > two ? [[two, '白 0']] : []), [tk[i] + 0.12, '释放']]);
         b.sfx('thud', tk[i], 0.35, 0.2);
-      } else b.sfx('tick', tk[i], 0.25, 0.2);
+      }
     });
     const cur = b.box(OX - 8, LY - 8, OW + 16, OW + 16, '', { bw: 6 }).show(sw + 1.0, Infinity); cur.e.style.background = 'transparent';
     cur.move(tk.map((t, i) => [t - 0.3, { x: OX - 8 + i * OP2 }, 0.3]));
-    // 新对象：程序还在造，接在链表头上
+    // 新对象：程序还在造，接在链表头上，落位后才连上右侧节点
     const nb = [sw + 1.0, sw + 2.2, sw + 3.4];
-    nb.forEach((t, i) => b.box(120 + (2 - i) * OP2, LY, OW, OW, '白', { style: 'white', size: 40 }).show(t, Infinity, { dy: -70, d: 0.45 }).paint([[0, 'white'], [fresh + i * 0.12, 'lav'], [fresh + 1.6, 'white']]).say([[0, '白'], [fresh + i * 0.12, '白 1']]));
+    nb.forEach((t, i) => {
+      const nx = 120 + (2 - i) * OP2;
+      b.box(nx, LY, OW, OW, '白', { style: 'white', size: 40 }).show(t, Infinity, { dy: -70, d: 0.45 }).paint([[0, 'white'], [fresh + i * 0.12, 'lav'], [fresh + 1.6, 'white']]).say([[0, '白'], [fresh + i * 0.12, '白 1']]);
+      const rx = i === 0 ? OX : 120 + (3 - i) * OP2;
+      b.line(`M${nx + OW},${LY + 66} L${rx},${LY + 66}`, { w: 4, arrow: false }).show(t + 0.25, Infinity, 0.22);
+    });
     nb.forEach((t) => b.sfx('pop', t, 0.3, -0.4));
     b.box(108, LY - 14, 3 * OP2 - 16 + 24, OW + 28, '', { style: 'white', bw: 4, dash: true }).show(g(54) - 0.05, two, { d: 0.25 });
     b.text(120, LY + 160, '新造的：留着', { size: 34 }).show(g(54, '可') - 0.1, two + 0.1).show(fresh, Infinity);

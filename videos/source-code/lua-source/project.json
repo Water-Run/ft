@@ -9,7 +9,7 @@
     "zh": "Lua源码全解析"
   },
   "stage": "preview",
-  "next": "审看 out/zh/preview-r12.html 或 preview-r12-guide.html（58:17.2）。r12 重绘了第 1–16 章与第 18 章的画面，改了第 10、11 稿文案并重配。正式片待明确确认。",
+  "next": "审看 out/zh/preview-r13.html 或 preview-r13-guide.html（58:17.2）。r13 保持第 11 稿旁白不变，重点升级了全片动态月亮轨道让位系统（开场、第 1 章、第 18 章、章节卡与片尾）并清除了开场残点及 14 章画面/几何/节奏缺陷。正式片待明确确认。",
   "credits": {
     "planner": "WaterRun",
     "models": [

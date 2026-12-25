@@ -7,10 +7,14 @@ scene('credits', ({ root, s }) => {
   const world = h('div', 'world', root);
   const cam = makeCamera(world);
 
-  // 开场的 Lua 标志回到标题旁。右边的卫星不经过正文。
+  // 开场的 Lua 标志回到标题旁。右边的卫星不经过正文，虚线轨道随卫星动态留白。
   const CX = 1790, CY = 700;   // 整圈在右栏文字之外，右边由画框裁掉
   const bgSvg = svg('svg', { class: 'abs', width: 1920, height: 1080, viewBox: '0 0 1920 1080', style: 'left:0;top:0;pointer-events:none;overflow:visible' }, world);
-  svg('circle', { cx: CX, cy: CY, r: 240, fill: 'none', stroke: '#EAEBF4', 'stroke-width': 2.5, 'stroke-dasharray': '12 10' }, bgSvg);
+  const bgDefs = svg('defs', {}, bgSvg);
+  const bgMask = svg('mask', { id: 'credits-orb-mask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1920, height: 1080 }, bgDefs);
+  svg('rect', { x: 0, y: 0, width: 1920, height: 1080, fill: '#FFFFFF' }, bgMask);
+  const orbClear = svg('circle', { cx: CX + 240, cy: CY, r: 26, fill: '#000000' }, bgMask);
+  svg('circle', { cx: CX, cy: CY, r: 240, fill: 'none', stroke: '#EAEBF4', 'stroke-width': 2.5, 'stroke-dasharray': '12 10', mask: 'url(#credits-orb-mask)' }, bgSvg);
   svg('circle', { cx: CX, cy: CY, r: 150, fill: 'none', stroke: '#F0F1F8', 'stroke-width': 2 }, bgSvg);
   const orbDot = svg('circle', { cx: CX + 240, cy: CY, r: 14, fill: '#D0D0FF', stroke: '#000080', 'stroke-width': 2 }, bgSvg);
 
@@ -46,7 +50,8 @@ scene('credits', ({ root, s }) => {
     if (t < s.start || t > s.end) return;
     const p = clamp((t - s.start) / Math.max(1, s.end - s.start));
     const a = -2.6 + p * 0.9;
-    orbDot.setAttribute('cx', (CX + 240 * Math.cos(a)).toFixed(1));
-    orbDot.setAttribute('cy', (CY + 240 * Math.sin(a)).toFixed(1));
+    const mx = (CX + 240 * Math.cos(a)).toFixed(1), my = (CY + 240 * Math.sin(a)).toFixed(1);
+    orbDot.setAttribute('cx', mx); orbDot.setAttribute('cy', my);
+    orbClear.setAttribute('cx', mx); orbClear.setAttribute('cy', my);
   });
 });

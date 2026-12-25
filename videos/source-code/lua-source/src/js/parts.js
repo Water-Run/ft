@@ -30,6 +30,68 @@ function h2(parent, x, y, text, o = {}) {
   return e;
 }
 
+// ── 带动态轨道净空遮罩的 Lua 标志（开场 / 第 01 章 / 结语共用） ──
+// 官方 lua-logo.svg 的虚线轨道在 (-27°..-57°) 静态留白，月亮绕行时静态缺口会僵在右上角。
+// 这里绘制完整 360° 静止虚线轨道（相位严格对齐官方 -27° 起点，整圈 36 组 5° 实段 + 5° 间隔），
+// 再以纯矢量 SVG <mask>（纯白底 + 随月亮移动的纯黑净空圆，R_clear = 0.395 * (r_cur / r0)）动态让出净空：
+//   · 月亮未出现时（r_cur = 0）：轨道为完整闭环，支持 reveal (0→1) 顺时针扫出；
+//   · 月亮绕行时：虚线锚定在空间里不动，净空环随月亮平滑避让并合拢；
+//   · 月亮停在静息位 (1, -1)（-45°）时：遮罩 [-61°, -29°] 恰好落在 [-62°, -27°] 天然间隔内，
+//     精准隐藏中间 3 段短线、完整保留其余 33 段短线，与官方 lua-logo.svg 逐像素一致。
+let _luaLogoSeq = 0;
+function luaLogoAnimated(parent, { size = 520, cls = 'abs', initReveal = 1 } = {}) {
+  const id = 'lua-orb-mask-' + (++_luaLogoSeq);
+  const el = h('div', cls, parent);
+  const sv = svg('svg', {
+    viewBox: DATA.logo.viewBox, width: size, height: size,
+    style: 'display:block;overflow:visible;width:100%;height:100%',
+  }, el);
+  const defs = svg('defs', {}, sv);
+  const ORBIT_R = 1.2928932;
+  const ORBIT_C = 2 * Math.PI * ORBIT_R;         // 8.1234878
+  const DASH = ORBIT_C / 72;                     // 0.1128262（精确 36 周期无缝衔接）
+  const R_CLEAR = 0.395;                         // 静息位净空 [-61°, -29°]，严丝合缝还原官方 33 段虚线
+  const m0 = DATA.logo.moon;
+  const r0 = +m0.r;
+
+  const mask = svg('mask', { id, maskUnits: 'userSpaceOnUse', x: -2.4, y: -2.4, width: 4.8, height: 4.8 }, defs);
+  const rev = svg('circle', {
+    cx: 0, cy: 0, r: ORBIT_R, fill: 'none', stroke: '#FFFFFF', 'stroke-width': 0.36,
+    transform: 'rotate(-45)',
+    'stroke-dasharray': `${ORBIT_C.toFixed(5)} ${(ORBIT_C + 1).toFixed(5)}`,
+    'stroke-dashoffset': (ORBIT_C * (1 - initReveal)).toFixed(5),
+  }, mask);
+  const holeMask = svg('circle', { cx: m0.cx, cy: m0.cy, r: R_CLEAR.toFixed(5), fill: '#000000' }, mask);
+
+  const [planet, hole, word] = DATA.logo.shapes.slice(0, 3).map(({ tag, ...a }) => svg(tag, a, sv));
+  const orbitWrap = svg('g', { mask: `url(#${id})` }, sv);
+  if (initReveal <= 0.002) orbitWrap.style.visibility = 'hidden';
+  const orbit = svg('path', {
+    d: `M 1.15198 -0.58696 A ${ORBIT_R} ${ORBIT_R} 0 1 1 -1.15198 0.58696 A ${ORBIT_R} ${ORBIT_R} 0 1 1 1.15198 -0.58696`,
+    fill: 'none', stroke: '#808080', 'stroke-width': '0.03', 'stroke-dasharray': DASH.toFixed(5),
+  }, orbitWrap);
+  const moon = svg('circle', m0, sv);
+  const MR = Math.hypot(+m0.cx, +m0.cy), A0 = Math.atan2(+m0.cy, +m0.cx);
+
+  const setMoon = (angle, rScale = 1) => {
+    const cx = (MR * Math.cos(angle)).toFixed(5);
+    const cy = (MR * Math.sin(angle)).toFixed(5);
+    const k = clamp(rScale);
+    moon.setAttribute('cx', cx);
+    moon.setAttribute('cy', cy);
+    moon.setAttribute('r', (r0 * k).toFixed(5));
+    holeMask.setAttribute('cx', cx);
+    holeMask.setAttribute('cy', cy);
+    holeMask.setAttribute('r', (R_CLEAR * k).toFixed(5));
+  };
+  const setOrbitReveal = (k) => {
+    const u = clamp(k);
+    rev.setAttribute('stroke-dashoffset', (ORBIT_C * (1 - u)).toFixed(5));
+    orbitWrap.style.visibility = u > 0.002 ? 'visible' : 'hidden';
+  };
+  return { el, sv, planet, hole, word, orbit, orbitWrap, moon, holeMask, MR, A0, r0, ORBIT_R, setMoon, setOrbitReveal };
+}
+
 // ── 斜二测 3D 建筑体块工具（纯平涂 SVG 多边形，零阴影零渐变，与 cover.html / fusion.html 同源） ──
 // 正面是不变形矩形 (x, y, w, h)，顶面与右侧面沿 30° 右上方收进，深度 d（默认 14px）。
 const OBOX_THEMES = {
