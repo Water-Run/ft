@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "languages": {
+    "zh": {
+      "status": "approved",
+      "content_sha256": "2662761d027dec567f924935872b5379b1d3d7504309a1a746bc31bd3f69e79a",
+      "reviewer": "WaterRun",
+      "confirmed_at": "2026-12-25T23:29:28+08:00",
+      "evidence": "review/NOTES.md「文案确认（第 1 稿 · 2026-12-25）」：WaterRun 在 2026-12-25 会话中给出逐字定稿并明确指示开始制作、提供 Preview。"
+    }
+  }
+}

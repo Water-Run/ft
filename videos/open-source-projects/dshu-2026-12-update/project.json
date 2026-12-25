@@ -1,0 +1,105 @@
+{
+  "slug": "dshu-2026-12-update",
+  "layout": 2,
+  "license": "GPL-3.0-or-later",
+  "languages": [
+    "zh"
+  ],
+  "titles": {
+    "zh": "DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化"
+  },
+  "stage": "preview",
+  "next": "待 WaterRun 审看 Preview r2（out/zh/preview-r2.html 与 preview-r2.mp4）并确认署名与最终反馈",
+  "credits": {
+    "planner": "WaterRun",
+    "people": [
+      {
+        "name": "WaterRun",
+        "roles": [
+          "文案"
+        ]
+      }
+    ],
+    "models": [
+      {
+        "name": "Gemini 4 Neon",
+        "roles": [
+          "取证",
+          "事实核对",
+          "视觉设计",
+          "场景实现",
+          "配乐"
+        ]
+      }
+    ],
+    "services": [
+      {
+        "name": "MiniMax speech-2.8-hd",
+        "roles": [
+          "配音 · Chinese (Mandarin)_Warm_Bestie"
+        ]
+      },
+      {
+        "name": "Whisper small",
+        "roles": [
+          "读音回听"
+        ]
+      }
+    ],
+    "repository": "https://github.com/Water-Run/ft"
+  },
+  "voices": {
+    "zh": "zh-CN-YunyangNeural"
+  },
+  "rates": {
+    "zh": "+0%"
+  },
+  "asr_prompts": {
+    "zh": "以下是普通话的讲解，介绍 DeepSeek Harness Uncensored（DSHU）、dsh-purge Community、REA、Kuna、Seep、PayloadsAllTheThings、Computer Use、PowerShell、Linux、GPT 与 GitHub Release 的更新内容。"
+  },
+  "review": {
+    "required": true,
+    "reviewer": "WaterRun"
+  },
+  "render": {
+    "fps": 60,
+    "mb": 4
+  },
+  "audio": {
+    "music": "tools/music.py",
+    "music_db": -14,
+    "duck_db": 9,
+    "sfx_db": -8
+  },
+  "check": {
+    "caption_width": {
+      "zh": 26,
+      "en": 44
+    },
+    "max_cue_seconds": 6,
+    "min_font": 22,
+    "margin": 60,
+    "still_seconds": 3,
+    "camera": true,
+    "style": {
+      "flat": false,
+      "no_emoji": true
+    },
+    "duration": [
+      120,
+      240
+    ]
+  },
+  "tts": {
+    "engine": {
+      "zh": "minimax"
+    },
+    "model": "speech-2.8-hd",
+    "voice": {
+      "zh": "Chinese (Mandarin)_Warm_Bestie"
+    },
+    "speed": {
+      "zh": 1.1
+    }
+  }
+}
