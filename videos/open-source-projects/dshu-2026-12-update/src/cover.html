@@ -7,12 +7,10 @@
 <style>
   :root {
     --blue: #2563EB;
-    --red: #DC2626;
     --green: #15803D;
     --ink: #101114;
-    --ink2: #1f2329;
     --mu: #525863;
-    --line: #e2e6ee;
+    --line: #dfe4ee;
   }
   html, body {
     margin: 0; padding: 0; overflow: hidden; background: #0f1115;
@@ -22,7 +20,7 @@
   }
   .root {
     position: relative; overflow: hidden; display: flex;
-    background: #f8f9fb;
+    background: #f7f8fa;
   }
   /* ── 16:9 双栏更新中心（1920x1080）── */
   body.r169, body.r169 .root { width: 1920px; height: 1080px; }
@@ -37,291 +35,146 @@
     position: relative; overflow: hidden; isolation: isolate; color: #ffffff;
     display: flex; flex-direction: column; flex: none;
     background:
-      radial-gradient(ellipse 96% 78% at 100% 0%, rgba(21,128,61,.62), transparent 68%),
-      radial-gradient(ellipse 58% 48% at 10% 100%, rgba(37,99,235,.22), transparent 64%),
-      linear-gradient(155deg, #1b1b1c 0%, #12141a 52%, #0b0d11 100%);
-  }
-  .brand::before {
-    content: ""; position: absolute; inset: 0; z-index: -2; opacity: .05; mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+      radial-gradient(ellipse 96% 80% at 100% 0%, rgba(21,128,61,.66), transparent 68%),
+      radial-gradient(ellipse 56% 48% at 8% 100%, rgba(37,99,235,.22), transparent 64%),
+      linear-gradient(155deg, #1b1b1c 0%, #12141a 52%, #0a0c10 100%);
   }
   .brand::after {
     content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
-    border: 1.5px solid rgba(255,255,255,.11);
-    box-shadow: 0 0 0 84px rgba(255,255,255,.028), 0 0 0 168px rgba(255,255,255,.02);
+    border: 1.5px solid rgba(255,255,255,.12);
+    box-shadow: 0 0 0 92px rgba(255,255,255,.03), 0 0 0 184px rgba(255,255,255,.022);
   }
   body.r169 .brand {
-    width: 876px; height: 1080px;
-    padding: 68px 72px 176px 76px;
-    box-shadow: 10px 0 48px rgba(8,12,20,.18);
+    width: 864px; height: 1080px;
+    padding: 86px 76px 190px 84px;
+    box-shadow: 12px 0 48px rgba(8,12,20,.18);
   }
-  body.r169 .brand::after { width: 520px; height: 520px; right: -260px; top: 150px; }
+  body.r169 .brand::after { width: 540px; height: 540px; right: -270px; top: 150px; }
 
   body.r43 .brand {
-    width: 1600px; height: 502px;
-    padding: 36px 72px 28px 72px;
+    width: 1600px; height: 580px;
+    padding: 56px 84px 52px 84px;
     box-shadow: 0 12px 44px rgba(8,12,20,.16);
   }
-  body.r43 .brand::after { width: 520px; height: 520px; right: -120px; top: -100px; }
+  body.r43 .brand::after { width: 580px; height: 580px; right: -120px; top: -100px; }
 
-  .brand-top { display: flex; align-items: center; gap: 20px; }
+  .brand-top { display: flex; align-items: center; gap: 22px; }
   .brand-tag {
-    font: 700 30px/1 "Inter"; letter-spacing: 6px; color: #ffffff;
-  }
-  .brand-ver-pill {
-    margin-left: auto; padding: 9px 22px; border-radius: 999px;
-    background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);
-    font: 700 26px/1 "Mono"; color: #d1fae5; letter-spacing: .02em;
+    font: 700 38px/1 "Inter"; letter-spacing: 7px; color: #ffffff;
   }
   .brand-name {
-    font: 700 54px/1.12 "Inter"; letter-spacing: -.03em; color: #ffffff;
-    margin-top: 38px;
+    font: 700 64px/1.12 "Inter"; letter-spacing: -.03em; color: rgba(255,255,255,.94);
+    margin-top: 52px;
   }
-  body.r43 .brand-name { font-size: 48px; margin-top: 20px; }
-
-  .hero-row {
-    display: flex; flex-direction: column; align-items: flex-start; gap: 24px; margin-top: 24px;
-  }
-  body.r43 .hero-row { flex-direction: row; align-items: center; gap: 40px; margin-top: 16px; }
+  body.r43 .brand-name { font-size: 62px; margin-top: 36px; }
+  body.r43 .br169 { display: none; }
 
   .hero-word {
-    font: 800 212px/0.98 "Sans SC"; letter-spacing: .08em; color: #ffffff; white-space: nowrap;
+    font: 800 264px/1 "Sans SC"; letter-spacing: .08em; color: #ffffff;
+    white-space: nowrap; margin-top: auto;
   }
-  body.r43 .hero-word { font-size: 182px; line-height: 1.02; }
+  body.r43 .hero-word { font-size: 244px; margin-top: auto; }
 
-  .hero-side {
-    display: flex; flex-direction: row; align-items: center; gap: 20px; flex-wrap: nowrap;
-  }
-  body.r43 .hero-side { flex-direction: column; align-items: flex-start; gap: 14px; }
-
-  .hero-pill {
-    display: inline-flex; align-items: center; align-self: flex-start; white-space: nowrap;
-    padding: 10px 22px; border-radius: 14px;
-    background: rgba(34,197,94,.22); border: 1.5px solid rgba(134,239,172,.45);
-    font: 700 32px/1.1 "Inter", "Sans SC"; color: #bbf7d0;
-  }
-  body.r43 .hero-pill { font-size: 36px; padding: 10px 24px; }
-
-  .hero-sub {
-    font: 600 34px/1.25 "Inter", "Sans SC"; color: rgba(255,255,255,.88); white-space: nowrap;
-  }
-  body.r43 .hero-sub { font-size: 38px; }
-
-  .brand-meta {
-    margin-top: auto; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.16);
-    display: flex; flex-direction: column; gap: 12px;
-  }
-  body.r43 .brand-meta { display: none; }
-
-  .meta-label { font: 500 26px/1.2 "Sans SC"; color: rgba(255,255,255,.66); }
-  .meta-ver {
-    font: 700 40px/1.2 "Inter"; font-variant-numeric: tabular-nums; color: #ffffff;
-    display: flex; align-items: center; gap: 14px;
-  }
-  .meta-ver .old { color: rgba(255,255,255,.54); font-weight: 600; }
-  .meta-ver .arr { color: #4ade80; }
-  .meta-status {
-    display: flex; align-items: center; gap: 12px; margin-top: 4px;
-    font: 600 26px/1.2 "Inter", "Sans SC"; color: rgba(255,255,255,.84);
-  }
-  .meta-dot {
-    width: 12px; height: 12px; border-radius: 50%; background: #4ade80;
-    box-shadow: 0 0 14px rgba(74,222,128,.75);
-  }
-
-  /* ── 更新中心浅色内容栏（1:1 沿用 update-center.css 浅灰卡片与高对比排版）── */
+  /* ── 右栏（4:3 为底栏）：极简更新中心浅色区，仅放版本与更新次数 ── */
   .panel {
-    flex: 1; background: #f7f8fa; color: var(--ink2);
-    display: flex; flex-direction: column; position: relative; min-width: 0;
+    flex: 1; background: #f7f8fa; color: var(--ink);
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative; min-width: 0;
   }
-  body.r169 .panel { padding: 62px 70px 176px 68px; }
-  body.r43 .panel { padding: 26px 72px 184px 72px; }
-
-  .p-head {
-    display: flex; align-items: flex-end; justify-content: space-between;
-    padding-bottom: 24px; border-bottom: 1.5px solid var(--line);
-  }
-  body.r43 .p-head { display: none; }
-
-  .p-kicker {
-    font: 700 24px/1 "Inter", "Sans SC"; letter-spacing: .12em; color: #525863;
-  }
-  .p-ver {
-    font: 800 66px/1.05 "Inter"; letter-spacing: -.03em; color: var(--ink);
-    font-variant-numeric: tabular-nums; margin-top: 10px;
-  }
-  .p-badge-col {
-    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
-  }
-  .p-chip {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 9px 22px; border-radius: 999px;
-    background: #dcfce7; color: #15803D; font: 700 28px/1 "Inter", "Sans SC";
-  }
-  .p-subchip {
-    font: 600 24px/1.2 "Inter", "Sans SC"; color: #525863;
+  body.r169 .panel { padding: 86px 84px 186px 86px; gap: 56px; }
+  body.r43 .panel {
+    flex-direction: row; align-items: center; justify-content: space-between;
+    padding: 46px 84px 206px 84px; gap: 48px;
   }
 
-  .grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 28px;
-  }
-  body.r43 .grid { gap: 18px 24px; margin-top: 0; }
+  .ver-block { display: flex; flex-direction: column; gap: 20px; }
+  body.r43 .ver-block { gap: 18px; }
 
-  .item {
-    background: #ffffff; border: 1.5px solid #e2e6ee; border-radius: 20px;
-    padding: 24px 26px; display: flex; flex-direction: column; gap: 10px;
-    box-shadow: 0 10px 28px rgba(16,22,36,.05);
-    border-top: 6px solid var(--ac, #2563EB);
+  .ver-kicker {
+    font: 700 34px/1 "Inter", "Sans SC"; letter-spacing: .12em; color: #525863;
   }
-  body.r43 .item { padding: 18px 26px; gap: 8px; }
+  body.r43 .ver-kicker { font-size: 32px; }
 
-  .it-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .it-k { font: 700 26px/1.2 "Sans SC"; color: var(--ac, #2563EB); }
-  .it-n {
-    padding: 4px 14px; border-radius: 999px; background: #f1f3f7; color: #3d434d;
-    font: 700 22px/1.1 "Inter", "Sans SC";
+  .ver-main {
+    font: 800 124px/1 "Inter"; letter-spacing: -.035em; color: var(--ink);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
   }
-  .it-main {
-    font: 800 34px/1.18 "Inter", "Sans SC"; color: var(--ink);
-    font-variant-numeric: tabular-nums; letter-spacing: -.01em;
-  }
-  body.r43 .it-main { font-size: 34px; }
+  body.r43 .ver-main { font-size: 112px; }
 
-  .it-desc { font: 500 24px/1.38 "Sans SC"; color: #475569; }
-  body.r43 .it-desc { font-size: 24px; }
+  .ver-range {
+    display: flex; align-items: center; gap: 18px; margin-top: 6px;
+    font: 700 46px/1.15 "Inter"; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  body.r43 .ver-range { font-size: 40px; gap: 14px; }
+  .ver-range .old { color: #7c8494; font-weight: 600; }
+  .ver-range .arr { color: #15803D; font-weight: 800; }
+  .ver-range .ver-new { color: #1f2329; }
 
-  /* ── 更新中心同款下载进度卡（复刻为 1K Star 目标进度条 + 时间链条）── */
-  .prog-box {
-    margin-top: auto; background: #ffffff; border: 1.5px solid #dfe4ee;
-    border-radius: 20px; padding: 24px 28px;
-    box-shadow: 0 12px 32px rgba(16,22,36,.06);
+  /* 更新次数主卡（更新中心进度条同款视觉语言） */
+  .count-card {
+    background: #ffffff; border: 2px solid var(--line); border-radius: 28px;
+    padding: 40px 48px 36px; display: flex; flex-direction: column; gap: 26px;
+    box-shadow: 0 20px 54px rgba(16,22,36,.07);
   }
-  body.r43 .prog-box { padding: 18px 26px; }
-  .prog-head {
-    display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px;
+  body.r43 .count-card {
+    flex: none; width: 570px; padding: 34px 42px 30px; gap: 22px;
   }
-  body.r43 .prog-head { margin-bottom: 12px; }
-  .prog-title {
-    display: inline-flex; align-items: center; gap: 12px;
-    font: 700 28px/1.2 "Inter", "Sans SC"; color: var(--ink);
+
+  .count-row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 24px;
+    white-space: nowrap;
   }
-  .prog-pct {
-    font: 800 34px/1 "Inter"; color: #15803D; font-variant-numeric: tabular-nums;
+  body.r43 .count-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+
+  .count-big {
+    font: 800 112px/1 "Inter", "Sans SC"; letter-spacing: -.03em; color: #15803D;
+    font-variant-numeric: tabular-nums;
   }
-  .prog-track {
-    height: 14px; border-radius: 7px; background: #e5e9f2; overflow: hidden;
+  body.r43 .count-big { font-size: 102px; }
+
+  .count-sub {
+    font: 700 48px/1.1 "Inter", "Sans SC"; color: #3d434d;
+    font-variant-numeric: tabular-nums;
   }
-  .prog-fill {
-    height: 100%; width: 98.1%; border-radius: 7px;
+  body.r43 .count-sub { font-size: 42px; }
+
+  .bar-track {
+    height: 16px; border-radius: 8px; background: #e5e9f2; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; width: 100%; border-radius: 8px;
     background: linear-gradient(90deg, #15803D 0%, #2563EB 100%);
-  }
-  .prog-foot {
-    margin-top: 14px; display: flex; justify-content: space-between; align-items: center;
-    font: 600 23px/1.2 "Inter", "Sans SC"; color: #525863;
-  }
-
-  /* 4:3 顶部版本演化条 */
-  .r43-strip {
-    display: none;
-  }
-  body.r43 .r43-strip {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-top: auto; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.16);
-    font: 600 30px/1.2 "Inter", "Sans SC"; color: rgba(255,255,255,.9);
   }
 </style>
 </head>
 <body class="r169">
 <div class="root">
-  <!-- 左侧（4:3 为顶部）更新中心暗绿品牌区 -->
   <section class="brand">
     <div class="brand-top">
-      <svg id="whaleSvg" width="84" height="67" viewBox="0 0 24 19" style="display:block;flex:none"><path id="whalePath" fill="#ffffff"/></svg>
+      <svg width="94" height="75" viewBox="0 0 24 19" style="display:block;flex:none"><path id="whalePath" fill="#ffffff"/></svg>
       <span class="brand-tag">DSHU</span>
-      <span class="brand-ver-pill">v2026.12.25.0</span>
     </div>
-
-    <div class="brand-name">DeepSeek Harness Uncensored</div>
-
-    <div class="hero-row">
-      <div class="hero-word">更新</div>
-      <div class="hero-side">
-        <span class="hero-pill">12 月满月汇总</span>
-        <div class="hero-sub">一个月 · 10 次进化</div>
-      </div>
-    </div>
-
-    <div class="brand-meta">
-      <div class="meta-label">版本变化（11 个正式版）</div>
-      <div class="meta-ver">
-        <span class="old">2026.11.23.0</span>
-        <span class="arr">→</span>
-        <span>2026.12.25.0</span>
-      </div>
-      <div class="meta-status">
-        <span class="meta-dot"></span>
-        <span>破甲内核 · 上游内核 · 黑化动画 · 更新中心</span>
-      </div>
-    </div>
-
-    <div class="r43-strip">
-      <span><span style="color:rgba(255,255,255,.56)">2026.11.23.0</span> <span style="color:#4ade80;margin:0 10px">→</span> <b>2026.12.25.0</b></span>
-      <span style="display:inline-flex;align-items:center;gap:12px"><span class="meta-dot"></span>11 个正式版 · 379 次提交</span>
-    </div>
+    <div class="brand-name">DeepSeek Harness <br class="br169">Uncensored</div>
+    <div class="hero-word">更新</div>
   </section>
 
-  <!-- 右侧（4:3 为底部）更新中心浅色日志与进度区 -->
   <section class="panel">
-    <div class="p-head">
-      <div>
-        <div class="p-kicker">UPDATE CENTER · 满月更新日志</div>
-        <div class="p-ver">2026.12.25.0</div>
-      </div>
-      <div class="p-badge-col">
-        <span class="p-chip">11 个正式版 · 10 次更新</span>
-        <span class="p-subchip">379 次提交 · GPL-3.0-or-later</span>
-      </div>
-    </div>
-
-    <div class="grid">
-      <div class="item" style="--ac:#DC2626">
-        <div class="it-top"><span class="it-k">破甲内核</span><span class="it-n">升级 6 次</span></div>
-        <div class="it-main">v1.7.20 → v1.8.24</div>
-        <div class="it-desc">切入 dsh-purge Community，紧跟 1214 发布</div>
-      </div>
-
-      <div class="item" style="--ac:#2563EB">
-        <div class="it-top"><span class="it-k">DSH 上游内核</span><span class="it-n">升级 6 次</span></div>
-        <div class="it-main">0.2.2 → 0.3.0-rc.5</div>
-        <div class="it-desc">引入 Computer Use、远程连接与多平台补齐</div>
-      </div>
-
-      <div class="item" style="--ac:#15803D">
-        <div class="it-top"><span class="it-k">逆向与知识库</span><span class="it-n">升级 4 次</span></div>
-        <div class="it-main">REA 7.2 + Kuna</div>
-        <div class="it-desc">新增离线 Seep 与 PayloadsAllTheThings</div>
-      </div>
-
-      <div class="item" style="--ac:#1f2329">
-        <div class="it-top"><span class="it-k">样式与交互</span><span class="it-n">全面焕新</span></div>
-        <div class="it-main">黑化动画 · 更新中心</div>
-        <div class="it-desc">余额统计、模式拖拽、PowerShell 防误删</div>
+    <div class="ver-block">
+      <div class="ver-kicker">满月版本汇总</div>
+      <div class="ver-main">2026.12.25.0</div>
+      <div class="ver-range">
+        <span class="old">2026.11.23.0</span>
+        <span class="arr">→</span>
+        <span class="ver-new">2026.12.25.0</span>
       </div>
     </div>
 
-    <div class="prog-box">
-      <div class="prog-head">
-        <span class="prog-title">
-          <svg width="28" height="28" viewBox="0 0 24 24" style="display:block;flex:none;color:#d97706"><path fill="currentColor" d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.3l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95z"/></svg>
-          <span>GitHub 1K Star 目标 · 981 Stars</span>
-        </span>
-        <span class="prog-pct">98.1%</span>
+    <div class="count-card">
+      <div class="count-row">
+        <span class="count-big">10 次更新</span>
+        <span class="count-sub">11 个正式版</span>
       </div>
-      <div class="prog-track"><div class="prog-fill"></div></div>
-      <div class="prog-foot">
-        <span>Water-Run / deepseek-harness-uncensored</span>
-        <span>237 Forks · 22,258 次安装包下载</span>
-      </div>
+      <div class="bar-track"><div class="bar-fill"></div></div>
     </div>
   </section>
 </div>

@@ -59,7 +59,7 @@ DSHU（DeepSeek Harness Uncensored）发版一个月的更新汇总视频：总�
   3. 核心-内核：`DSH 0.2.2-rc.5 → 0.3.0-rc.5`（6 次升级、后续计划仅跟进 rc 稳定线，末尾升出 Computer Use 与远程面板）；
   4. 核心-逆向：`REA 6.9.0 → 7.2.0`（4 次升级、工具数 255 → 288，在 `7.0.0` 节点弹起随包 `Kuna 1.1000`）。
 - **1:1 源码级复刻 2026.12.25.0 真实 UI**：直接移植 DSHU 源码实现 `src/js/ink_real.js` 与各场景界面——Windows 安装器 1:1 移植 `apps/desktop/installer/ink.h` 与 `brand.h`；独立卸载器 1:1 移植 `uninstaller-ui.h`；首次启动欢迎页 1:1 移植 `ink-motion.ts`、`ink-flow.ts`、`WelcomeNotice.tsx` 与 `onboarding.css`；双栏独立更新中心 1:1 对齐 `update-card.css` / `update-center.css`；余额页、模式设置页、模型来源菜单/弹窗（最新 `Qwen4-Max`、`GPT-6.3 Astra`、`Claude Sonnet 5.6`）与写作资料配置页 1:1 对齐真实界面。
-- **更新中心风格封面（`src/cover.html`）**：按策划者要求复刻 DSHU 更新中心双栏视觉（左侧/顶部暗绿径向光晕 + 同心圆装饰 + 白色鲸鱼 + 大字「更新」与版本跃迁，右侧/底部浅灰更新日志四象限卡与 98.1% Star 进度条），`16:9` 与 `4:3` 分别独立排布，底部留足 15% 安全区。
+- **更新中心风格封面（`src/cover.html`）**：按策划者要求复刻 DSHU 更新中心极简双栏视觉，面向小尺寸缩略图做彻底减法——左侧/顶部仅留暗绿径向光晕、同心圆装饰、白色鲸鱼与超大字「更新」，右侧/底部仅留 `2026.12.25.0`、`2026.11.23.0 → 2026.12.25.0` 与「10 次更新 · 11 个正式版」主视觉卡，`16:9` 与 `4:3` 分别独立排布并留足底部 15% 安全区。
 - **声音**：沿用上期选定的「流明」（112 BPM，E 小调 `Em9 → Cmaj9 → D6/9 → Bm7`）电子空灵配乐音色，重写 `tools/music.py` 适配本片 9 个场景的起落与章节卡换气；配音沿用 `MiniMax speech-2.8-hd` 的 `Chinese (Mandarin)_Warm_Bestie` × 1.1。
 
 ## 复现
