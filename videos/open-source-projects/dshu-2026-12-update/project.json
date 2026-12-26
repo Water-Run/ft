@@ -8,8 +8,23 @@
   "titles": {
     "zh": "DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化"
   },
-  "stage": "accept",
-  "next": "1080p 60fps 正式成片与双比例封面已渲染封装并通过 check.js --final，待 WaterRun 审看确认后登记交付",
+  "stage": "released",
+  "next": "已发布并冻结（后续只记录反馈与按需归档清理）",
+  "delivery": {
+    "date": "2026-12-26",
+    "duration": {
+      "zh": 207.88
+    }
+  },
+  "release": [
+    {
+      "platform": "哔哩哔哩",
+      "url": "https://www.bilibili.com/video/BV1YTS5zBEqa",
+      "date": "2026-12-26",
+      "title": "DSHU: 首月 更新汇总(2026.12.26)",
+      "lang": "zh"
+    }
+  ],
   "credits": {
     "planner": "WaterRun",
     "people": [

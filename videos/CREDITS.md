@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-已登记制作项目 61 部，已登记发布 40 部，其余 21 部；另有 167 个计划选题（可仅保留简报），见[片单](README.md)。
+已登记制作项目 61 部，已登记发布 41 部，其余 20 部；另有 167 个计划选题（可仅保留简报），见[片单](README.md)。
 
 此处核对结构化署名记录，未逐部观看成片；字段齐全不代表最终验收通过。模型名按原记录列出，不合并简称或猜测版本；一片可有多个模型，参与片数不能相加当成总片数。服务另列。
 
@@ -29,7 +29,7 @@
 | Gemini 4 Argon | 5 | 2 | [256 秒搞懂 SSH](in-seconds/ssh/README.md)、[96 秒了解 HTTP 状态码](in-seconds/http-status-codes/README.md)、[150秒认识五大主流配置文件](in-seconds/config-file-formats/README.md)、[128秒认识冯·诺伊曼架构](in-seconds/von-neumann/README.md)、[道交法中的路权](standalone/traffic-law-right-of-way/README.md)、[垃圾回收的艺术](standalone/garbage-collection/README.md)、[CoT：先思考，再回答](standalone/chain-of-thought/README.md) |
 | MiniMax M3.1 Flash | 2 | 4 | [磁带、磁盘和软盘：利用磁力存储的机械年代](storage-media/magnetic/README.md)、[旋转的光盘年代](storage-media/optical/README.md)、[手里的量子力学：闪存的一统天下](storage-media/flash/README.md)、[256 秒搞懂 SSH](in-seconds/ssh/README.md)、[96 秒了解 HTTP 状态码](in-seconds/http-status-codes/README.md)、[垃圾回收的艺术](standalone/garbage-collection/README.md) |
 | Claude Sonnet 5.5 | 5 | 0 | [一个数据库引擎是如何实现的？——OLAP的MergeTree和列式存储：ClickHouse](database-engines/clickhouse/README.md)、[一个数据库引擎是如何实现的？——不是SQL：MongoDB的WiredTiger](database-engines/mongodb/README.md)、[120 秒了解量化：让模型变小的方式和代价](in-seconds/quantization/README.md)、[96秒了解TTFT(首Token延迟)](in-seconds/ttft/README.md)、[OpenClaw, Hermes 和实现](standalone/openclaw-hermes/README.md) |
-| Gemini 4 Neon | 2 | 2 | [128 秒了解内存是怎么工作的，以及它为什么这么快](in-seconds/how-ram-works/README.md)、[128秒搞明白SVN: 中心化的代码管理](in-seconds/svn/README.md)、[Lua源码全解析](source-code/lua-source/README.md)、[DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化](open-source-projects/dshu-2026-12-update/README.md) |
+| Gemini 4 Neon | 3 | 1 | [128 秒了解内存是怎么工作的，以及它为什么这么快](in-seconds/how-ram-works/README.md)、[128秒搞明白SVN: 中心化的代码管理](in-seconds/svn/README.md)、[Lua源码全解析](source-code/lua-source/README.md)、[DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化](open-source-projects/dshu-2026-12-update/README.md) |
 | Claude Fable 5.2 | 3 | 0 | [一个数据库引擎是如何实现的？——内存里的键值对：Redis](database-engines/redis/README.md)、[192 秒了解虚拟机：第一类、第二类与进程虚拟机](in-seconds/virtual-machine-types/README.md)、[120 秒了解量化：让模型变小的方式和代价](in-seconds/quantization/README.md) |
 | DeepSeek V4.1 Flash 1017 | 3 | 0 | [128 秒关于 Tmux：是什么，怎么用，如何实现的](in-seconds/tmux/README.md)、[200 秒了解 Web 登录机制：怎么验证你是你](in-seconds/web-login/README.md)、[垃圾回收的艺术](standalone/garbage-collection/README.md) |
 | GPT-6.3 Astra | 2 | 1 | [Carbon Design](design-languages/carbon/README.md)、[128秒搞明白SVN: 中心化的代码管理](in-seconds/svn/README.md)、[120 秒速通｜Computer Use 是怎么控制你的电脑的？](in-seconds/computer-use/README.md) |
@@ -77,7 +77,6 @@
 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/README.md) | 预览迭代 | WaterRun | GLM-5.4：立项、取证、实验、事实表、文案第 1 稿、关键帧、配音候选与配乐小样、审片页<br>MiniMax-M4：场景实现、配音合成、配乐、送审记录、自查与预览、文案第 2 稿至第 9 稿修订、真实素材的取得与整理 | WebSearch、WebFetch（模型未披露）：网页检索<br>MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Unrestrained_Young_Man<br>MiniMax 图像生成 · image-generation-h3：吉祥物关键帧（姿势表） |
 | [两行代码，十年漏洞：Linux 内核 TCP 的致命缺陷](hot-topics/cve-2026-98432/README.md) | 已放弃 | WaterRun | 未登记 | 未登记 |
 | [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/README.md) | 预览迭代 | WaterRun | Claude Opus 5.6：取证、文案初稿、画面设计与实现、真机录制、配乐与音效、自审 | MiniMax speech-2.8-hd：配音 |
-| [DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化](open-source-projects/dshu-2026-12-update/README.md) | 验收 | WaterRun | Gemini 4 Neon：取证、事实核对、视觉设计、场景实现、配乐 | MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Warm_Bestie<br>Whisper small：读音回听 |
 
 ## 已发布视频
 
@@ -123,6 +122,7 @@
 | [DeepSeek Harness Uncensored：更自由的探索未至之境](open-source-projects/deepseek-harness-uncensored/README.md) | 已发布（冻结） | WaterRun | Claude Opus 5.5：取证、文案初稿、事实核对、视觉设计、场景实现、配乐 | MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Warm_Bestie<br>Whisper small：读音回听 |
 | [200 秒了解正则表达式](in-seconds/regex/README.md) | 已发布（冻结） | WaterRun | Claude Opus 5.5：取证、文案、事实核查、视觉设计、配乐、实现、混音<br>MiniMax M4：文案（第 3 稿）、事实核查、视觉设计、实现、配乐、混音、验收 | MiniMax speech-2.8-hd：配音（male-qn-qingse-jingpin）<br>Whisper small：读音回听<br>音频理解工具（模型未披露）：读音与混音回听 |
 | [120 秒速通｜Computer Use 是怎么控制你的电脑的？](in-seconds/computer-use/README.md) | 已发布（冻结） | WaterRun | GPT-6.3 Astra：取证、文案、实验、三维建模、动画、配乐、混音 | MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Sweet_Lady |
+| [DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化](open-source-projects/dshu-2026-12-update/README.md) | 已发布（冻结） | WaterRun | Gemini 4 Neon：取证、事实核对、视觉设计、场景实现、配乐 | MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Warm_Bestie<br>Whisper small：读音回听 |
 
 ## 整理与取舍
 

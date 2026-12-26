@@ -35,5 +35,5 @@ luainstaller 已成片并发布（哔哩哔哩与 YouTube，2026-10-01/02），2
 | 1 | luainstaller：把 Lua 脚本交给没有 Lua 的人 | zh + en | 已成片 | [`luainstaller`](luainstaller/) |
 | 2 | DeepSeek Harness Uncensored：更自由的探索未至之境 | zh | 已成片 | [`deepseek-harness-uncensored`](deepseek-harness-uncensored/) |
 | 3 | yaca：给老 Windows 准备的 Coding Agent | zh | 制作中 | [`yaca`](yaca/) |
-| 4 | DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化 | zh | 制作中 | [`dshu-2026-12-update`](dshu-2026-12-update/) |
+| 4 | DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化 | zh | 已成片 | [`dshu-2026-12-update`](dshu-2026-12-update/) |
 <!-- catalog:end -->

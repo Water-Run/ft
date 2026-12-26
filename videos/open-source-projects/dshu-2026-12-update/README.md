@@ -8,9 +8,9 @@ DSHU（DeepSeek Harness Uncensored）发版一个月的更新汇总视频：总�
 
 | 项 | 记录 |
 |---|---|
-| 当前停在哪里 | **1080p 60fps 正式成片与双比例封面已渲染封装并过闸**：完成最新模型更新（`Qwen4-Max` / `GPT-6.3 Astra` / `Claude Sonnet 5.6`）、实时 `981` Star 同步与重配、去掉「4 连发」、更新中心双栏风格封面（16:9 / 4:3）及 1080p 60fps（`mb=4`）正式片渲染封装 |
-| 下一步，依赖什么 | 等待策划者 WaterRun 审看正式成片 `out/dshu-2026-12-update-zh-1080p60.mp4` 与双比例封面并确认交付 |
-| 等待策划者的事 | 审看成片与封面；确认无误后将 `project.json` 登记为 `delivered` 并同步片单 |
+| 当前停在哪里 | **已发布并冻结**（2026-12-26 发布至哔哩哔哩 [BV1YTS5zBEqa](https://www.bilibili.com/video/BV1YTS5zBEqa)，片单与源码已同步归档） |
+| 下一步，依赖什么 | 仅保留反馈记录；本地生成物（`audio/`、`out/`、`shots/`、`build/`）可按需执行 `clean.js` 归档校验后清理 |
+| 等待策划者的事 | 无 |
 | 本次会话的角色 | 准备方 + 制作方（Gemini 4 Neon） |
 
 ## 简报
@@ -99,4 +99,14 @@ node kit/tools/check.js   videos/open-source-projects/dshu-2026-12-update --fina
 
 - **看过的画面**：逐张高分辨率目视检查 r1（53 帧）与 r2（70 帧）全片每 3–4 秒接触表、29 张重点修补帧、终版改动 5 帧（`o2`/`o5`/`c7`/`x8`/`credits`）、最终编码 `dshu-2026-12-update-zh-1080p60.mp4` 直接解码抽出的 6 个代表时刻帧，以及 16:9 / 4:3 两版终版封面。
 - **听过的声音**：分段直听完整条 `out/zh/audio_voice.wav` 旁白（全部 57 句，含 r2 重配 `b4`「1214」与终版重配 `o2`「981 个 Star」），并经 Whisper `small` 全量回听核对无漏字。
-- **未覆盖边界**：当前无头环境中未以 1x 实时连续播放完整 `3:27` 成片 MP4 的视听合流，最终观感由策划者 WaterRun 审看确认后登记 `delivered`。
+- **未覆盖边界**：当前无头环境中未以 1x 实时连续播放完整 `3:27` 成片 MP4 的视听合流，最终观感由策划者 WaterRun 审看后于 2026-12-26 直接发布确认。
+
+## 发布
+
+- **哔哩哔哩**（`zh`）：[https://www.bilibili.com/video/BV1YTS5zBEqa](https://www.bilibili.com/video/BV1YTS5zBEqa)
+  - 平台公开标题：`DSHU: 首月 更新汇总(2026.12.26)`（UP 主 `WaterRun`）
+  - 实际发布时间：`2026-12-26 10:27:25+08:00`（平台显示时长 `208s`）
+  - 简介核实：已说明为 DeepSeek Harness Uncensored（DSHU）一个月更新内容总结，注明视频按 GPL 开源并附仓库地址 `https://github.com/Water-Run/deepseek-harness-uncensored` 与 `https://github.com/Water-Run/ft`
+- **YouTube**：未核
+- **开源仓库可访问性**：2026-12-26 已实测 `https://github.com/Water-Run/ft` 为公开可访问（`PUBLIC`）。
+- **冻结说明**：本片已按 [发布与收尾 · 发布后冻结](../../../docs/guides/release.md#发布后冻结) 冻结，成片、源码、配音与配乐不再改动；后续反馈记入评价与复盘，未经策划者明确要求重做不解冻。
