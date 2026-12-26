@@ -4,225 +4,225 @@
   "items": {
     "F01": {
       "rev": 3,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "围绕「发版一个月、更新十版进化到什么程度」单一主问题组织全片。",
+      "evidence": "zh 0:00-3:27：开场（0:00-0:22）起题，01 核心（0:22-1:53）与 02 样式和交互（1:53-3:07）分层推进，收尾（3:07-3:21）收束到 v2026.12.25.0；全文按 WaterRun 确认稿通读核对并与 research/FACTS.md 逐条对应。"
     },
     "F02": {
       "rev": 3,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "以 DSHU v2026.11.23.0 到 v2026.12.25.0 的真实发版演进为主线贯穿全片。",
+      "evidence": "zh 0:00-3:27：用四条版本时间链条（总发版、dsh-purge、DSH 上游、REA）串联每一次版本跳变与引入能力，每项交互优化均落在 DSHU 2026.12.25.0 真实界面中呈现。"
     },
     "F03": {
       "rev": 2,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "版本区间、组件来源、对比口径与适用边界均在首次出现时交代。",
+      "evidence": "zh 0:22-3:07：原版 dsh-purge 与社区版切换节点、DSH 上游内核版本线（注明「后续计划仅跟进 rc 稳定线」）、REA 工具数（255->288）、两个知识库篇目与安全围栏适用范围均在首次出现时标清并与 FACTS.md 一致。"
     },
     "F04": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "关键状态提前到位并留足稳定停留，无「刷一下」即走。",
+      "evidence": "zh 0:00-3:27：check.js / scan.js 零可读时长告警；r1/r2 多次调整安装器全黑、欢迎页落定、更新中心与 GPT-6.3 Astra 拦截弹窗出现时机，经 3s/帧接触表（70 帧）与关键点截图复核。"
     },
     "F05": {
       "rev": 3,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "运动服务于演进与交互演示，镜头停留期克制无晃动。",
+      "evidence": "zh 全片：scan.js ZOOM 0 告警；四条时间链条逐点发光推进、安装器与欢迎页按源码真实墨水物理演进、余额时间条收缩与模式卡片拖拽交换直接演示变化；停留期仅 <=48px 单向轻移。"
     },
     "F06": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "按策划者指定的 DSHU 原片风格重写配乐结构，音效按动作语义配置。",
+      "evidence": "zh 全片：tools/music.py 含低频铺底与 9 场景情绪起落，114 处音效（83 非打字 + 31 打字，7 类）对齐节点、报错、点击与落定；audio.js 与 finish.js 实测无削波且电平分层清晰。"
     },
     "F07": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "全片画面、封面与文档已清除个人路径与敏感信息。",
+      "evidence": "zh 全片、双比例封面与仓库文档：安装路径使用通用示例路径，工作区为「雾港手记」，局域网地址为示例 192.168.1.24:58600；已全目录扫描清除本机绝对路径。"
     },
     "F08": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "交付记录全部直接取自最终 MP4 实测（build/finish.zh.json）。",
+      "evidence": "zh 最终 MP4 实测（ffprobe + ebur128）：1920x1080 60fps h264+aac 12473 帧 207.88s；主混音 I=-15.6 LUFS / TP=-1.5 dBFS，仅旁白 -15.2 / -1.5，无配乐 -15.3 / -1.5；静止段 0、空画面 0；已写入 README.md「交付」并通过 check.js --final。"
     },
     "F09": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "策划者反馈原话、一手实查事实与制作方自查结论分开归档。",
+      "evidence": "README.md「简报」、research/FACTS.md 与 review/NOTES.md 均分节标注日期、来源类别与命令/提交出处。"
     },
     "F10": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "单集独立可读，不依赖观看过首发介绍片。",
+      "evidence": "zh 0:00-3:27：开场直接交代 DSHU 仓库、首发日期、981 Stars 与 10 次更新主线，各章均给出清晰对象上下文，无需回指前集序号。"
     },
     "F11": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "外文组件名与术语均提供准确中文释义。",
+      "evidence": "zh 全片：Computer Use（自动电脑操作）、dsh-purge Community（社区维护破甲内核）、Kuna（反编译器）、Seep / PayloadsAllTheThings（逆向/网安离线知识库）、$HOME（内置只读变量防误删）均在画面给出中文说明。"
     },
     "F12": {
       "rev": 3,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "全片 57 句经 Whisper 回听与人工直听核查读音与断句。",
+      "evidence": "zh out/zh/audio_voice.wav 全程 208s：Whisper small 全量转写无漏字，人工分段直听完整人声及 r2 重配 b4（1214）与终版重配 o2（981 个 Star），对照 39 处多音字清单确认无错读、吞音。"
     },
     "F13": {
       "rev": 2,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "开场与核心起点先交代来龙去脉再展开版本变化。",
+      "evidence": "zh 0:00-0:42：先交代 DSHU 2026-11-23 首发背景与一个月的 11 版时间轴，01 核心先说明破甲核心与原版删库停更背景，再切入社区版 6 次升级。"
     },
     "F14": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "片尾名单静默呈现，校对稿不含制作指令。",
+      "evidence": "zh 3:21-3:27：credits 句为无旁白静默 cue（pause: 5, credits: true），audio_voice.wav 片尾人声 -99.0 dB，script-review.js 与 check.js --final 校验通过。"
     },
     "F15": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "画面无制作元词与模型自我说明腔。",
+      "evidence": "zh 全片逐帧检查：除沿用首发片约定的开场免责条「动画页面 UI 按代码模拟渲染，真实页面截图参照 README」外，画面不含「图注」「说明卡片」「示意框」等制作术语。"
     },
     "F16": {
       "rev": 2,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "视觉体系与核心界面 1:1 取自 DSHU 2026.12.25.0 真实源码与截图。",
+      "evidence": "zh 全片及双比例封面：舞台色板、鲸鱼矢量与设置壳均取自 DSHU 官方样式；安装器、卸载器、欢迎页、更新中心、余额页、模式页、模型来源弹窗与写作页均按 DSHU 2026.12.25.0 源码/截图 1:1 复刻。"
     },
     "F17": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "沿用策划者已确认的配音音色与语速，语气自然明快。",
+      "evidence": "zh 全片：采用 MiniMax speech-2.8-hd 的 Chinese (Mandarin)_Warm_Bestie × 1.1（策划者指定仿照原版风格），全程听音核实重音与起伏自然流畅。"
     },
     "F18": {
       "rev": 2,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "每章均有明确主视觉承载核心解释任务。",
+      "evidence": "zh 全片：开场（Star 进度卡 + 11 版总链）、01 核心（三条演进链 + PowerShell 拦截终端）、02 样式和交互（1:1 黑化安装/欢迎/更新中心 + 余额双端拖动图 + 模式/模型围栏/写作真界面）、收尾（Release 五平台卡 + 标语）。"
     },
     "F19": {
       "rev": 4,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "消除中间帧叠影、压盖与溢出。",
+      "evidence": "zh 全片：overlap.js --step 0.25 复查仅余两处刻意悬停的白色下拉菜单（已标 data-overlap-ok），其余 0 处意外遮挡；自定义全片 0.5s DOM 溢出审计报告 TOTAL UNIQUE LAYOUT ISSUES: 0。"
     },
     "F20": {
       "rev": 3,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "每个图形均对应明确版本或功能语义，四模式色全片一致。",
+      "evidence": "zh 全片：蓝（缺省）、红（网安/破甲）、绿（逆向/更新）、琥珀（写作）语义全片统一；时间链、黑化遮罩、双端时间条、拖拽卡片与围栏弹窗均直接表达对应更新内容。"
     },
     "F21": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "按策划者明确指示沿用 DSHU 品牌与配乐基因，全套场景、源码动画与封面按本片独立重写。",
+      "evidence": "zh 全片：9 个场景、src/js/ink_real.js、src/cover.html 与 tools/music.py 均为本片专门编写，check.js --final F21 哈希校验与原片及模板均不相同。"
     },
     "F22": {
       "rev": 3,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "整组摆出真实结构与界面，画面补充真实版本数据而不被旁白逐词锁死。",
+      "evidence": "zh 全片：时间链条、设置面板与知识库卡片整组就位并分步推进，画面补充版本号、日期、工具数（255->288）、篇目数（345 / 144）与四道防删规则等具体依据。"
     },
     "F23": {
       "rev": 2,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "过程与交互全部以连续纯函数仿真演示，非静态幻灯片。",
+      "evidence": "zh 全片：时间链发光推进、Computer Use 贝塞尔指针操作、Kuna 反编译逐行输出、PowerShell 拦截、安装器 72 点有机渗黑、欢迎页黑水灌入挣扎、余额双端滑块缩放、模式拖拽换序与方向键召回均为连续过程动画。"
     },
     "F24": {
       "rev": 2,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "主内容始终位于字幕区之上与安全版心内。",
+      "evidence": "zh 全片：scan.js CUT / CAPZONE 0 报错；舞台元素控制在 y<=920 内避开底部 968-1080 字幕条，经 3s/帧接触表与关键帧截图核实无裁切遮挡。"
     },
     "F25": {
       "rev": 2,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "真实对象与数据直接承载信息，不靠复述字幕的字块凑画面。",
+      "evidence": "zh 全片：各段直接呈现真实时间链、终端拦截回显、1:1 安装/欢迎/更新中心与设置界面状态变化，经 3s/帧全片接触表核查无空框等字或无意义复述块。"
     },
     "F26": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "主动核通事实与文案口径并按最新反馈更新细节。",
+      "evidence": "制作前逐项核对更新次数（10 次发版、6 次社区破甲、6 次 DSH、4 次 REA）交策划者定稿；制作中主动修正 b4 1214 读音、同步 981 实时 Star 与最新模型名，全程记录在 review/NOTES.md。"
     },
     "F27": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "以接触表逐帧通看全片并核查扫描提示；无头环境未做 1x 实时连播已在交付说明如实注明。",
+      "evidence": "zh 全片：已逐张审看 r1（53 帧）与 r2（70 帧）每 3-4 秒全片接触表、29 张重点修补帧及终版改动 5 帧（o2/o5/c7/x8/credits），并处理/核实唯一非阻断 [DENSE] 提示（t=157.5s 真实四卡模式设置页）。"
     },
     "F28": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "按痛点/起点 -> 演进演示 -> 功能落地的顺序推进。",
+      "evidence": "zh 0:22-3:07：先讲原版 dsh-purge 删库停更再切入社区版，先讲 $HOME 误删事故再引出 PowerShell 防删保护；02 章按安装 -> 欢迎 -> 更新 -> 日常使用顺序展开。"
     },
     "F29": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "同章保留主对象或共同壳体承接换段，不整屏生硬切页。",
+      "evidence": "zh 全片：开场由标志与 Star 数衔接至带 981 Star 徽标的顶栏总链；01 核心上部破甲链常驻承接下部 DSH 链再承接上方新功能卡；02 章以设置窗口壳体贯穿余额、模式与写作配置。"
     },
     "F30": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "元素出现、消失与状态切换均为平滑过渡，无硬切与频闪。",
+      "evidence": "zh 全片：统一使用 0.25-0.8s rise3d/sink3d/fadeIn/fadeOut/modalIn 过渡，所有帧函数动画为平滑插值或低频正弦，全片无 0.01s 硬切、无 %2 频闪。"
     },
     "F31": {
       "rev": 2,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "关键组件与新机制首次出现即给出明确功能定位。",
+      "evidence": "zh 全片：dsh-purge Community、Computer Use、REA、Kuna、Seep、PayloadsAllTheThings 与安全围栏提示首次出现均配有清晰中文功能定义与数量依据。"
     },
     "F32": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "n/a",
+      "note": "本片为 DSHU 一个月版本更新汇总，全片陈述对应已发布版本的真实改动与统计数值，不含需要区分「单次实验例子与普遍规律」的机制实验演示。",
       "evidence": ""
     },
     "F33": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "承接同系列 DSHU 首发片定位，不重复展开基础模式定义，直接聚焦本月更新。",
+      "evidence": "zh 0:00-3:27：直接进入破甲、上游、逆向与交互升级点，不再重讲 DSHU 四大模式的基础入门介绍，同时保留必要上下文确保新观众可读。"
     },
     "F34": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "全片容器内边距均衡，零边框顶死与溢出。",
+      "evidence": "zh 全片：修复 r1 发现的 .tc-bracket 穿字、s3_prompts_guard 卡片底边溢出与 s5_balance 下拉裁切后，自定义全片 0.5s DOM 溢出/边界审计脚本报告 TOTAL UNIQUE LAYOUT ISSUES: 0。"
     },
     "F35": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "聚焦「多了什么、解决什么痛点」，不照搬 README 说明书边界条款。",
+      "evidence": "zh 0:00-3:27：全文 3 分 27 秒由策划者亲自重写精简，每项更新直说能力价值与使用场景，未堆砌默认值、内部实现细节或冗长免责。"
     },
     "F36": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "采用策划者自然口吻与圈内直白表达，无制作方路标腔。",
+      "evidence": "zh 全片：采用「删库跑路」「1214 极速雷霆大思考」「$HOME 赋值咔咔删」「样式不错，高级」「妄想破 GPT 的甲」等原汁原味表达，逐句对 FACTS.md 核实。"
     },
     "F37": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
-      "evidence": ""
+      "result": "pass",
+      "note": "界面与封面均契合 DSHU 真实软件形态与多层细节，不用简陋方框。",
+      "evidence": "zh 全片与双比例封面：1:1 源码级移植安装器、卸载器、欢迎页与更新中心，并按更新中心双栏暗绿/浅灰结构设计 16:9 与 4:3 封面（out/cover-zh-16x9.jpg、out/cover-zh-4x3.jpg 已高分辨率目视验收）。"
     }
   },
   "history": []

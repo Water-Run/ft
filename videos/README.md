@@ -75,7 +75,7 @@
 | [怎么打手枪？](standalone/pistol-shooting/) | — | 取证 | 按独立片重新取证并写稿：完整介绍手枪射击；确定几分钟的成片长度与 3D 实现方案 | 待同步 | 未记录 |
 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/) | — | 预览迭代 | 预览 r5 已出（out/zh/preview-r5.mp4，3 分 46 秒，226.70 秒）；等策划者看过并明确同意后出正式片、封装并登记交付。第 9 稿没有逐句送审；预览 r4、r4b 已被取代 | 待同步 | GLM-5.4、MiniMax-M4 |
 | [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/) | [开源项目](open-source-projects/README.md) | 预览迭代 | 策划看有声预览 r1；真实模型答复与发布版实录待补 | 最新 | Claude Opus 5.6 |
-| [DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化](open-source-projects/dshu-2026-12-update/) | [开源项目](open-source-projects/README.md) | 预览迭代 | 待 WaterRun 审看 Preview r2（out/zh/preview-r2.html 与 preview-r2.mp4）并确认署名与最终反馈 | 最新 | Gemini 4 Neon |
+| [DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化](open-source-projects/dshu-2026-12-update/) | [开源项目](open-source-projects/README.md) | 验收 | 1080p 60fps 正式成片与双比例封面已渲染封装并通过 check.js --final，待 WaterRun 审看确认后登记交付 | 最新 | Gemini 4 Neon |
 
 ## 已放弃
 

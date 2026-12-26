@@ -8,8 +8,8 @@
   "titles": {
     "zh": "DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化"
   },
-  "stage": "preview",
-  "next": "待 WaterRun 审看 Preview r2（out/zh/preview-r2.html 与 preview-r2.mp4）并确认署名与最终反馈",
+  "stage": "accept",
+  "next": "1080p 60fps 正式成片与双比例封面已渲染封装并通过 check.js --final，待 WaterRun 审看确认后登记交付",
   "credits": {
     "planner": "WaterRun",
     "people": [

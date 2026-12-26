@@ -1,4 +1,4 @@
-// 开场：979 Star 逼近 1K 小目标 + 一个月 11 个正式版 / 10 次版本更新总时间链条。
+// 开场：981 Star 逼近 1K 小目标 + 一个月 11 个正式版 / 10 次版本更新总时间链条。
 scene('open', ({ root, s }) => {
   const world = h('div', 'world', root);
   const cam = makeCamera(world);
@@ -38,8 +38,8 @@ scene('open', ({ root, s }) => {
         `<span style="font:700 32px Inter;color:#525863">Stars</span>` +
       `</div>` +
       `<div style="margin-left:auto;text-align:right">` +
-        `<div style="font:700 28px Inter,Sans SC;color:#1d4ed8">1K Star 小目标 · 97.9%</div>` +
-        `<div style="font:500 23px Sans SC;color:#525863;margin-top:4px">237 Forks · 21,572 次安装包下载</div>` +
+        `<div style="font:700 28px Inter,Sans SC;color:#1d4ed8">1K Star 小目标 · 98.1%</div>` +
+        `<div style="font:500 23px Sans SC;color:#525863;margin-top:4px">237 Forks · 22,258 次安装包下载</div>` +
       `</div>` +
     `</div>` +
     `<div style="margin-top:26px;height:18px;border-radius:9px;background:#e7ebf3;overflow:hidden;position:relative">` +
@@ -59,11 +59,11 @@ scene('open', ({ root, s }) => {
   sfx('whoosh', T('o1b') + 0.15, { g: 0.45 });
   fadeIn(disc, T('o1b') + 0.5, { y: 10, d: 0.45 });
 
-  // o2–o3：Star 数字滚动到 979，进度条冲到 97.9%
+  // o2–o3：Star 数字滚动到 981，进度条冲到 98.1%
   const tStar = T('o2') - 0.1;
   const tStarDur = Math.max(1.0, Tend('o2') - tStar);
-  countTo(starCard.querySelector('.scnt'), 0, 979, tStar, tStarDur);
-  fromTo(starCard.querySelector('.sbar'), tStar, { width: '0%' }, { width: '97.9%', duration: Math.max(1.4, Tend('o3') - tStar - 0.2), ease: 'power3.out' });
+  countTo(starCard.querySelector('.scnt'), 0, 981, tStar, tStarDur);
+  fromTo(starCard.querySelector('.sbar'), tStar, { width: '0%' }, { width: '98.1%', duration: Math.max(1.4, Tend('o3') - tStar - 0.2), ease: 'power3.out' });
   sfx('chime', Tend('o2') - 0.25, { g: 0.55 });
 
   // ── Act 2（o4–o6）：上收成顶栏 + 11 个正式版 / 10 次更新主时间链条 ──
@@ -78,7 +78,7 @@ scene('open', ({ root, s }) => {
     `<span style="font:800 32px Inter">DeepSeek Harness</span>` +
     `<span class="tag u" style="background:#2563EB;color:#fff;font-size:24px;padding:5px 12px">UNCENSORED</span>` +
     `<span style="color:#525863;font-size:25px;margin-left:10px">2026.11.23 → 2026.12.25 · 满月更新总览</span>` +
-    `<span class="chip" style="margin-left:auto;background:#fef3c7;color:#92400e;font-weight:700">${icon('star', 'style="width:20px;height:20px;color:#d97706"')} 979 Stars</span>` +
+    `<span class="chip" style="margin-left:auto;background:#fef3c7;color:#92400e;font-weight:700">${icon('star', 'style="width:20px;height:20px;color:#d97706"')} 981 Stars</span>` +
     `<span class="chip" style="background:#dbeafe;color:#1d4ed8;font-weight:700">379 次提交</span>`;
   fadeIn(topBar, tChain + 0.42, { y: -18, d: 0.45 });
 

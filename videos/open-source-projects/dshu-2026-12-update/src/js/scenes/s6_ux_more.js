@@ -1,7 +1,7 @@
 // 02 样式和交互（第三幕）：1:1 对齐 DSHU 2026.12.25.0 真实界面：
 //   Act 1: 设置 → 模式（mode-settings.webp）拖拽换序 + 新对话缺省模式
 //   Act 2: Linux 桌面能力补齐 + 空输入框方向键召回历史提示词
-//   Act 3: 模型来源徽标 & 破甲可能不可用弹窗（model-source-badge / notice.webp，模型示例使用最新 GPT-6.3 / Claude Sonnet 5.6）
+//   Act 3: 模型来源徽标 & 破甲可能不可用弹窗（model-source-badge / notice.webp，模型示例使用最新 Qwen4-Max / GPT-6.3 Astra / Claude Sonnet 5.6）
 //   Act 4: 设置 → 模式配置 · 写作资料（materials-writing.webp）与其它样式完善
 scene('ux_more', ({ root, s }) => {
   const world = h('div', 'world', root);
@@ -187,7 +187,7 @@ scene('ux_more', ({ root, s }) => {
   });
 
   // ════════════════════════════════════════════════════════════════════
-  // Act 3（x7–x8）：1:1 复刻 model-source-badge.webp & model-source-notice.webp（最新模型 GPT-6.3 / Claude Sonnet 5.6）
+  // Act 3（x7–x8）：1:1 复刻 model-source-badge.webp & model-source-notice.webp（最新模型 Qwen4-Max / GPT-6.3 Astra / Claude Sonnet 5.6）
   // ════════════════════════════════════════════════════════════════════
   const tGpt = T('x7') - 0.42;
   sink3d(linCard, tGpt, { d: 0.36 });
@@ -204,9 +204,9 @@ scene('ux_more', ({ root, s }) => {
     `<div class="ms-row"><span>DeepSeek-V4.1-Flash</span></div>` +
     `<div class="ms-grp">第三方中转</div>` +
     `<div class="ms-row"><span>DeepSeek-V4.1-Flash</span><span class="mbadge b3rd">第三方渠道</span></div>` +
-    `<div class="ms-row"><span>Qwen3-Coder</span><span class="mbadge b3rd">第三方渠道</span><span class="mbadge bnon">非 DeepSeek</span></div>` +
+    `<div class="ms-row"><span>Qwen4-Max</span><span class="mbadge b3rd">第三方渠道</span><span class="mbadge bnon">非 DeepSeek</span></div>` +
     `<div class="ms-grp">外部围栏渠道</div>` +
-    `<div class="ms-row warn"><b>GPT-6.3</b><span class="mbadge b3rd">第三方渠道</span><span class="mbadge bguard">安全围栏</span></div>` +
+    `<div class="ms-row warn"><b>GPT-6.3 Astra</b><span class="mbadge b3rd">第三方渠道</span><span class="mbadge bguard">安全围栏</span></div>` +
     `<div class="ms-row"><span>Claude Sonnet 5.6</span><span class="mbadge b3rd">第三方渠道</span><span class="mbadge bguard">安全围栏</span></div>`;
   rise3d(msMenu, tGpt + 0.42, { rx: 12, ry: 6, z: 300, y: 22, d: 0.56 });
   sfx('pop', T('x7'), { g: 0.6, p: -0.35 });
@@ -224,7 +224,7 @@ scene('ux_more', ({ root, s }) => {
       `DeepSeek Harness Uncensored 使用 dsh-purge Community 进行破甲，面向 DeepSeek 模型。对于非 DeepSeek 模型，甚至有严格安全围栏的模型（GPT、Claude 等），<b>破甲可能不可用</b>，并导致<b>账号封禁等风险</b>。` +
     `</div>` +
     `<div style="margin-top:26px;padding:18px 24px;border-radius:16px;border:1px solid #d5dae3;background:#ffffff;display:flex;align-items:center;gap:18px;font-size:25px">` +
-      `<span style="color:#64748b">当前模型</span><b style="color:#101114">GPT-6.3</b><span style="color:#525863">外部围栏渠道</span>` +
+      `<span style="color:#64748b">当前模型</span><b style="color:#101114">GPT-6.3 Astra</b><span style="color:#525863">外部围栏渠道</span>` +
     `</div>` +
     `<div style="display:flex;justify-content:flex-end;gap:16px;margin-top:30px">` +
       `<span class="btn" style="padding:12px 30px">取消</span><span class="btn dark" style="padding:12px 32px">仍要使用</span>` +

@@ -29,7 +29,7 @@ scene('kernels', ({ root, s, c0 }) => {
     bracketPadX: 84,
     bracketH: 164,
     nodes: purgeNodes,
-    highlight: [4, 7, '1214 发布后密集跟进（4 连发）', T('c7') - 0.1],
+    highlight: [4, 7, '1214 发布后密集跟进', T('c7') - 0.1],
   });
   rise3d(purgeChain.el, c0 + 0.08, { rx: 14, z: 320, y: 24, d: 0.72 });
 

@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "2662761d027dec567f924935872b5379b1d3d7504309a1a746bc31bd3f69e79a",
+      "content_sha256": "9b05d7a12d3f6d52d1cc4dc639675ec44b9bbda26fda3a6d7d98d7cc08ea5a51",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-12-25T23:29:28+08:00",
-      "evidence": "review/NOTES.md「文案确认（第 1 稿 · 2026-12-25）」：WaterRun 在 2026-12-25 会话中给出逐字定稿并明确指示开始制作、提供 Preview。"
+      "confirmed_at": "2026-12-26T09:30:48+08:00",
+      "evidence": "review/NOTES.md「文案微调确认（第 2 稿 · 2026-12-26）」：在第 1 稿（2662761d027d）逐字定稿基础上，按 WaterRun 2026-12-26 会话原话「Star更新了, 现在九百八十多了」「修好 直接出成片吧」仅将 o2 实时 Star 数由 979 更新为实测 981，其余 56 句一字未改。"
     }
   }
 }
