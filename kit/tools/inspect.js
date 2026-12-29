@@ -168,6 +168,21 @@ function problems(items, paper) {
   return out;
 }
 
+// 版面问题要连续出现才算（入场出场途中的瞬时状态不算）。frames：[{ t, ps }]，ps 是这一帧的问题清单，key 相同的是同一个问题；
+// need：各类问题至少要连续多少帧。返回 [{ code, msg, from, to }]，from/to 是这段连续出现的起止时刻。
+// 同一帧里同一个 key 出现多次只记一帧：否则连续计数会被重复的帧号打断，同屏两处以上的问题永远凑不够帧数。
+function problemRuns(frames, need) {
+  const runs = new Map();
+  frames.forEach((f, idx) => { for (const p of f.ps) { const r = runs.get(p.key) || { code: p.code, msg: p.msg, hits: [] }; if (r.hits[r.hits.length - 1] !== idx) r.hits.push(idx); runs.set(p.key, r); } });
+  const out = [];
+  for (const r of runs.values()) {
+    let best = 0, cur = 0, start = 0, bs = 0;
+    for (let i = 0; i < r.hits.length; i++) { if (i && r.hits[i] === r.hits[i - 1] + 1) cur++; else { cur = 1; start = r.hits[i]; } if (cur > best) { best = cur; bs = start; } }
+    if (best >= (need[r.code] || 3)) out.push({ code: r.code, msg: r.msg, from: frames[bs].t, to: frames[bs + best - 1].t });
+  }
+  return out;
+}
+
 // 一帧的文字描述
 function describe(items) {
   const lines = [];
@@ -271,4 +286,4 @@ async function refine(page, ps, cache = new Map()) {
   return out;
 }
 
-module.exports = { COLLECT, CAMERAS, problems, refine, describe, signature, zoomProblems, glossTerms, glossShown, configure, CFG, W, H, CAP_TOP };
+module.exports = { COLLECT, CAMERAS, problems, problemRuns, refine, describe, signature, zoomProblems, glossTerms, glossShown, configure, CFG, W, H, CAP_TOP };

@@ -701,6 +701,28 @@ test('镜头缩放检查：停留时持续推拉与来回往复报错，两秒�
   assert.deepEqual(kinds([...sample(0, 3, (t) => 1 + 0.01 * t), ...sample(10, 13, (t) => 1.03 + 0.01 * (t - 10))]), []);
 });
 
+test('版面问题要连续出现才算：同一帧里同一个问题出现两处以上也只记一帧，连续三帧照样报出', () => {
+  const { problemRuns } = require('../tools/inspect');
+  const P = (key, code = 'CONTRAST') => ({ code, key, msg: key });
+  const frame = (t, ps) => ({ t, ps });
+  // 同屏三处「1」对比度不足，连续三帧：报出，起止是这三帧
+  const dup = [0, 0.5, 1, 1.5, 2].map((t, i) => frame(t, i >= 1 && i <= 3 ? [P('CONTRAST|1'), P('CONTRAST|1'), P('CONTRAST|1')] : []));
+  const runs = problemRuns(dup, { CONTRAST: 3 });
+  assert.equal(runs.length, 1);
+  assert.deepEqual([runs[0].code, runs[0].from, runs[0].to], ['CONTRAST', 0.5, 1.5]);
+  // 只出现一帧（入场途中的瞬时状态）不报；连续两帧、不够三帧不报
+  assert.deepEqual(problemRuns([frame(0, [P('X')]), frame(0.5, []), frame(1, [])], { CONTRAST: 3 }), []);
+  assert.deepEqual(problemRuns([frame(0, [P('X')]), frame(0.5, [P('X')]), frame(1, [])], { CONTRAST: 3 }), []);
+  // 同一帧里两处，但中间断了一帧：不报
+  assert.deepEqual(problemRuns([frame(0, [P('X'), P('X')]), frame(0.5, []), frame(1, [P('X'), P('X')]), frame(1.5, [])], { CONTRAST: 3 }), []);
+  // 两帧就够的项按自己的帧数；没列出的项按三帧
+  assert.equal(problemRuns([frame(0, [P('Z', 'CAPZONE')]), frame(0.5, [P('Z', 'CAPZONE')])], { CAPZONE: 2 }).length, 1);
+  assert.equal(problemRuns([frame(0, [P('Y', 'SMALL')]), frame(0.5, [P('Y', 'SMALL')])], { CAPZONE: 2 }).length, 0);
+  // 两个不同的问题各自计数
+  const two = problemRuns([frame(0, [P('A'), P('B'), P('B')]), frame(0.5, [P('A'), P('B')]), frame(1, [P('B')])], { CONTRAST: 3 });
+  assert.deepEqual(two.map((r) => [r.msg, r.from, r.to]), [['B', 0, 1]]);
+});
+
 test('术语注解检查：标星号的术语只在第一次出现的那句核对；注解要看得见、不被裁、不压字幕条', () => {
   const { glossTerms, glossShown } = require('../tools/inspect');
   const L = { order: ['a', 'b', 'c', 'd'], cues: {

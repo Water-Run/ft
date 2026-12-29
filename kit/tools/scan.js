@@ -8,7 +8,7 @@
 //   levels: { "STILL": "warn", "DENSE": "off", … }   把某一项改成 error / warn / off（ZOOM、GLOSS 也在这里调）
 //   expect: "expect.<lang>.json"                       逐句对应表的位置（相对视频目录；缺省即此名）。格式 { 句号: ["该在画面上的字", "甲||乙"] }
 const { needVideo, PROJECT, LANGS, VIDEO, layout, startServer, openPage, arg, flag, dirs, mkdirp, mmss, path, fs } = require('./lib');
-const { COLLECT, CAMERAS, problems, refine, signature, zoomProblems, glossTerms, glossShown, configure, W, CAP_TOP } = require('./inspect');
+const { COLLECT, CAMERAS, problems, problemRuns, refine, signature, zoomProblems, glossTerms, glossShown, configure, W, CAP_TOP } = require('./inspect');
 const STEP = 0.5;
 const LEVELS = { CUT: 'warn', CAPZONE: 'warn', MARGIN: 'warn', DENSE: 'warn', SMALL: 'error', CONTRAST: 'error', OVERLAP: 'error', EMPTY: 'error', STILL: 'error', NONDET: 'error', EXPECT: 'error', NOTEXT: 'error', ZOOM: 'error', GLOSS: 'error', CAPWIDE: 'error', PAGE: 'error' };
 async function scan(lang) {
@@ -30,14 +30,8 @@ async function scan(lang) {
   const span = (a, b) => `${a.toFixed(1)}–${b.toFixed(1)}s（${mmss(a)}）`;
   // 1 版面问题：同一问题连续出现才算（入场出场途中的瞬时状态不算）
   const need = { CUT: 3, CAPZONE: 2, SMALL: 3, CONTRAST: 3, OVERLAP: 3, MARGIN: 3 };
-  const runs = new Map();
-  frames.forEach((f, idx) => { for (const p of f.ps) { const r = runs.get(p.key) || { code: p.code, msg: p.msg, hits: [] }; r.hits.push(idx); runs.set(p.key, r); } });
-  for (const r of runs.values()) {
-    let best = 0, cur = 0, start = 0, bs = 0;
-    for (let i = 0; i < r.hits.length; i++) { if (i && r.hits[i] === r.hits[i - 1] + 1) cur++; else { cur = 1; start = r.hits[i]; } if (cur > best) { best = cur; bs = start; } }
-    // 特写时画面边缘的次要文字被切掉是正常取景，所以 CUT / CAPZONE 默认只作提示；主体内容是否完整由第 5 项（逐句对应）把关
-    if (best >= (need[r.code] || 3)) add(r.code, `${span(frames[bs].t, frames[bs + best - 1].t + STEP)} ${r.msg}`);
-  }
+  // 特写时画面边缘的次要文字被切掉是正常取景，所以 CUT / CAPZONE 默认只作提示；主体内容是否完整由第 5 项（逐句对应）把关
+  for (const r of problemRuns(frames, need)) add(r.code, `${span(r.from, r.to + STEP)} ${r.msg}`);
   // 2 空屏与静止（不看字幕与常驻角标）。常驻层里的大块内容（整屏的章节卡、转场色块）算内容：盖着它的时候画面不是空的
   const content = (f) => f.items.filter((x) => x.k !== 'cap' && x.scene !== 'hud' && x.scene !== 'caption');
   const bigHud = (f) => f.items.some((x) => x.scene === 'hud' && x.op >= 0.5 && ((x.k === 'block' && x.w * x.h >= W * 1080 * 0.25) || (x.k === 'text' && x.fs >= 60)));
