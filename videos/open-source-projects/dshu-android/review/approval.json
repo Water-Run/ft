@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "languages": {
+    "zh": {
+      "status": "approved",
+      "content_sha256": "e1872c7581cf60b476319943d468ffe724d5f6b5326b96e6dfcc6298f77f386c",
+      "reviewer": "WaterRun",
+      "confirmed_at": "2026-12-30T20:35:25+08:00",
+      "evidence": "review/NOTES.md「明确确认 · 2026-12-30」：WaterRun 在会话中贴出完整文稿并明确指示「确认文稿 起草视频 推送仓库」。"
+    }
+  }
+}

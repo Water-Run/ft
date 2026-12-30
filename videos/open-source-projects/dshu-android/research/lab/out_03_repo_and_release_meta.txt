@@ -1,0 +1,46 @@
+Captured at (local timezone): 2026-12-30T20:39:54+08:00
+Git HEAD: 60d34982652a8b31b15b7a77c2331136bf5af01b
+Git log -1 (commit, author date, committer date, subject):
+60d34982652a8b31b15b7a77c2331136bf5af01b
+2026-12-30T17:27:08+08:00
+2026-12-30T17:27:08+08:00
+上线 Android 应用内校验更新与鲁棒性加固、移除账号菜单费用入口并跟进 README 配图与文案
+Worktree porcelain rows: total=129, tracked_changes=129, untracked=0
+Note: worktree is concurrently edited by another session; dirty state and line numbers are a snapshot.
+
+Dirty state of key cited files (relative paths):
+clean  product.json
+clean  发布稿/Release-下一版.md
+clean  发布稿/下一版验收清单.md
+clean  apps/android/README.zh.md
+clean  apps/android/runtime/host.py
+clean  apps/android/runtime/fedora.py
+clean  apps/android/runtime/system_image.py
+clean  apps/android/runtime/android.overlay.yml
+clean  apps/android/app/src/main/AndroidManifest.xml
+clean  apps/android/app/build.gradle
+clean  apps/android/build.gradle
+clean  apps/android/app/src/main/java/com/dshuai/MainActivity.kt
+ M     apps/android/app/src/main/java/com/dshuai/PanelDeck.kt
+clean  apps/android/app/src/main/java/com/dshuai/LayoutGeometry.kt
+clean  apps/android/app/src/main/java/com/dshuai/Development.kt
+ M     apps/android/app/src/main/java/com/dshuai/FilesPanel.kt
+ M     apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt
+clean  apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt
+clean  apps/android/app/src/main/java/com/dshuai/RuntimeService.kt
+clean  apps/android/app/src/main/java/com/dshuai/Sessions.kt
+clean  apps/android/app/src/main/java/com/dshuai/TerminalInput.kt
+clean  apps/android/app/src/main/java/com/dshuai/PtyView.kt
+ M     packages/client/ui-theme/src/styles/base.css
+
+Referenced commits:
+7cdf315279987c8520f316b760111608a13e40f5 | 2026-12-30T01:39:14+08:00 | 重构 Android 移动端原生交互、修复终端输入与升级判断并新增环境背景提示开关
+2bd815d6a77ab9d87808ba3a96a29dc03acb3754 | 2026-12-29T17:50:04+08:00 | 全屏化移动端侧栏与关于页、去重导航与设置标题、重构内置 YAML 编辑器并引入存档点与损坏恢复
+05893b1c71f1a5162b23ed42509821b65e06f6e9 | 2026-12-26T21:34:52+08:00 | 为随问、旁问和目标增加独立按钮与弹窗，保留主草稿并适配手机键盘
+
+=== GitHub latest public release (gh release view) ===
+tagName: v2026.12.25.0
+publishedAt: 2026-12-25T09:21:02Z
+asset_count: 12
+apk_assets: []
+asset_names: DSHU-2026.12.25.0-linux-arm64.deb, DSHU-2026.12.25.0-linux-x64.deb, DSHU-2026.12.25.0-linux-x64.rpm, DSHU-2026.12.25.0-mac-arm64.dmg, DSHU-2026.12.25.0-mac-arm64.zip, DSHU-2026.12.25.0-mac-arm64.zip.blockmap, DSHU-2026.12.25.0-win-x64.exe, DSHU-2026.12.25.0-win-x64.exe.blockmap, latest-linux-arm64.yml, latest-linux.yml, latest-mac.yml, latest.yml

@@ -1,0 +1,23 @@
+APK (relative): apps/android/app/build/outputs/apk/candidate/app-candidate.apk
+Source commit (git rev-parse HEAD): 60d34982652a8b31b15b7a77c2331136bf5af01b
+APK exact bytes: 798513900
+APK MiB (bytes / 2^20): 761.522198 (json rounded: 761.5222)
+APK MB (bytes / 10^6): 798.513900 (json rounded: 798.5139)
+APK SHA-256: c244d7a8befb0f34ff28a847725fb3a21693345ef069eb890e780d51ebe31f82
+ZIP total entries: 1155; all assets packed bytes: 780493169 (97.7432%)
+
+Payload compressed sizes inside APK (zipfile ZipInfo.compress_size):
+name | packed_bytes | MiB | MB | share_of_APK_% | uncompressed_entry_bytes | compress_type
+packages.zip | 540072226 | 515.053011 | 540.072226 | 67.6347% | 540072226 | STORED(0)
+host.zip | 112671167 | 107.451598 | 112.671167 | 14.1101% | 112671167 | STORED(0)
+usr.zip | 46975423 | 44.799254 | 46.975423 | 5.8829% | 46975423 | STORED(0)
+fedora.oci.tar.xz | 54198196 | 51.687428 | 54.198196 | 6.7874% | 54198196 | STORED(0)
+nim.tar.xz | 26291948 | 25.073956 | 26.291948 | 3.2926% | 26291948 | STORED(0)
+
+Five payloads sum: 780208960 bytes = 744.065247 MiB = 97.7076% of APK
+Remaining APK (other entries + ZIP overhead): 18304940 bytes (2.2924%)
+
+Note: fedora.oci.tar.xz and nim.tar.xz uncompressed_entry_bytes are archive bytes before xz decompression,
+not installed filesystem size. 3 GB free-space recommendation and 2-5 minute first-boot expansion time
+come from apps/android/README.zh.md lines 30 and 53; this script does not measure Android device installation.
+Wrote payloads.json to src/media (no personal path recorded).

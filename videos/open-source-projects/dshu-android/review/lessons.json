@@ -1,0 +1,229 @@
+{
+  "schema": 2,
+  "version": "2026-12-12.2",
+  "items": {
+    "F01": {
+      "rev": 3,
+      "result": "pass",
+      "note": "",
+      "evidence": "zh 全片围绕「DSHU 怎样在 Android 上免 Root 跑起来、保留与受限什么、为移动屏幕做了什么」推进；开场点题（0–15.5s），01 环境、02 三面板、03 三套 UI、04 增强逐章回答，结尾回到 Android 9+/arm64 与自由便携标语。通读 script.js 连贯稿并抽查总览图 75 帧。"
+    },
+    "F02": {
+      "rev": 3,
+      "result": "pass",
+      "note": "",
+      "evidence": "以「开发页写代码→切文件页编辑/预览→切终端运行→后台跑长任务」共享主目录链路贯穿：02 的 m16–m19 演示 demo.py 共用 ~/work 流转，limits 用 dnf 安装后被终端与智能体共同取用同一 /usr 目录（zh 45.8–65.6s、132–141s 总览帧核对）。"
+    },
+    "F03": {
+      "rev": 2,
+      "result": "pass",
+      "note": "",
+      "evidence": "版本 2026.12.30.0 在 o2 首句与开场版本铭牌交代；工具名 PRoot/Landlock 首次出现配定义注解；cost 体积条标明 MiB 单位与实测来源，3 GB 标为建议预留存储而非运行内存。"
+    },
+    "F04": {
+      "rev": 1,
+      "result": "open",
+      "note": "75 帧总览通看与自动 STILL 检查通过（0 静止段），但未跑 readable.js 全量逐段可读区间测量，也未以 1x 连续实时播放核对所有二级子卡片的阅读停留（尤其 layouts l6 三子页与 panels m9 多格式预览）。",
+      "evidence": ""
+    },
+    "F05": {
+      "rev": 3,
+      "result": "pass",
+      "note": "",
+      "evidence": "scan.js ZOOM 0 项：13 个场景镜头固定 z=1，仅单向慢横移；动作均为对象自身状态变化（层间数据流、终端打字、指示条滑动、机身宽高重排、通知计时、键帽压下、光轨生长）。"
+    },
+    "F06": {
+      "rev": 1,
+      "result": "open",
+      "note": "tools/music.py 为本片编排的「流明」风格配乐，混音数值自检达标（旁白 -21.2 dB、音乐在旁白下约 -37 dB、无削波、低/中频均衡）；但模型工具集无听音通道，未做人耳连续试听主混音/无配乐/仅旁白三轨平衡，留待策划者审预演。",
+      "evidence": ""
+    },
+    "F07": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "对 README、research/、review/、src/、tools/ 与 project.json 做正则扫描：无个人用户名、用户主目录绝对路径、内网 IP、主机名、令牌或管道名；官方截图中仅含项目公开 README 已有的 WaterRun 昵称与公开余额、通用 localhost。"
+    },
+    "F08": {
+      "rev": 1,
+      "result": "n/a",
+      "note": "本片按策划者「起草视频」停在预览阶段，尚未出正式 1080p60 交付成片；当前预演与源码一致性已核对（preview_video.mp4.json 的 sourceChanges 为 []，mix 记录经 preview.js 校验有效），正式成片一致性核对留待正式片阶段。",
+      "evidence": ""
+    },
+    "F09": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "README 简报按日期照录策划者原话并与仓库缺省区分优先级；NOTES 与 FACTS 明确区分策划者定稿措辞（如「显著劣化」「卸载了就没呢」）、Whisper ASR 转写结果（同音字差单列）和制作方推断。"
+    },
+    "F10": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "本片独立交代 DSHU 全称与新增 Android 能力，不引用前集问题编号；PRoot、Termux、Landlock 等本片新名词在旁白或画面注解中交代。"
+    },
+    "F11": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "英文界面与工具名配中文释义或中文旁白解释（PRoot 用户空间路径转换层、Landlock 内核安全沙箱机制、TYPE_NULL 原始按键输入等），终端英文回显旁有中文状态标签。"
+    },
+    "F12": {
+      "rev": 3,
+      "result": "open",
+      "note": "全部 96 句经 Whisper small 回听；版本号、DNF、3GB、Ctrl+Shift+I 识别准确，4 处首轮可疑混读已重配（P-Root、Fish 明显改善）；f5 的 root 权限仍被转写为「入的全线」、m13 的 Shell 被转写为「销」，未做人耳确认。矩阵无逐词时间戳（words=null），但本片场景不依赖 T(id,词)。",
+      "evidence": ""
+    },
+    "F13": {
+      "rev": 2,
+      "result": "n/a",
+      "note": "DSHU 已在开源项目系列前两集介绍且本片开场首句即交代产品全名、版本与新增 Android 支持；不属陌生品牌或历史考据题材，无需年代背景铺陈。",
+      "evidence": ""
+    },
+    "F14": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "片尾为 credits 静默 cue（pause 6s，无字幕无 tts）；用户原稿中的内联批注 <- 要解释两个模式哈 未写入字幕，NOTES 记录了该批注的处理；制作说明与署名未进旁白。"
+    },
+    "F15": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "自对抗审查中删掉了标题里的「（界面示意）」和两处「（示意）」字样，画面只保留产品界面文字、功能标签、单位与出处信息（首启进度、载荷大小 MiB、存储空间等）。"
+    },
+    "F16": {
+      "rev": 2,
+      "result": "pass",
+      "note": "",
+      "evidence": "视觉取自安卓 README 实拍海报与官方 token：色值与四模式色出自官方样式表（见 MATERIALS.md），机身内嵌官方原图裁切（icon.svg、form-factors-home.webp、bootstrap-ink.webp），鲸标与三标签/终端键栏复刻官方截图；任意总览帧均可认出 DSHU。"
+    },
+    "F17": {
+      "rev": 1,
+      "result": "n/a",
+      "note": "策划者明确原话指定「和前面的DSHU相同配音」，即前两部已用并听过的 Chinese (Mandarin)_Warm_Bestie × 1.1；沿用既定音色，不另做新音色试听挑选。",
+      "evidence": ""
+    },
+    "F18": {
+      "rev": 2,
+      "result": "pass",
+      "note": "",
+      "evidence": "通看 7 张总览图：每章有清晰主对象——实拍手机与 PRoot/Fedora 分层剖面（01）、单机三面板与局部放大镜（02）、三设备同台与原生交互演示（03）、系统通知/提示词/键盘/数据沙盒/WebView 实拍联动（04）、实拍双机转白鲸光轨（结尾）。"
+    },
+    "F19": {
+      "rev": 4,
+      "result": "pass",
+      "note": "",
+      "evidence": "overlap.js --step 0.25 全片 0 处（TT/COVER/EDGE/CLIP/TIGHT 均为 0）；scan.js OVERLAP 0 项；75 帧总览逐张目视未见文字裁切或压盖。已修掉初轮目视发现的图例单位与底边小字挤压问题。"
+    },
+    "F20": {
+      "rev": 3,
+      "result": "pass",
+      "note": "",
+      "evidence": "主要图形承担明确机制含义：层间光点表示共享运行环境、边界锁定图标表示受限项、三入口汇 /usr 表示共用系统、APK 比例条表示离线包组成、双轨文件块密度差表示转换开销、弯路变直线表示减少模型试错；无纯装饰几何堆叠。"
+    },
+    "F21": {
+      "rev": 1,
+      "result": "n/a",
+      "note": "策划者明确原话指定「和前面的DSHU相同配音和风格」并参考安卓 README 实拍风，按 roles.md 第 2 节优先级覆盖 F21 配乐/视觉互不相同的缺省；本片 style.css 与 music.py 仍为原创重写，check.js 字节雷同比对通过。",
+      "evidence": ""
+    },
+    "F22": {
+      "rev": 3,
+      "result": "pass",
+      "note": "",
+      "evidence": "文案标星的 PRoot、Landlock 首次说完时 data-gloss 定义注解均可见在场（scan.js GLOSS 0 错误）；同组对象（四模式卡、三个面板、三种屏幕、四个受限项）成组在场再逐项高亮，非逐词弹出碎片。"
+    },
+    "F23": {
+      "rev": 2,
+      "result": "pass",
+      "note": "",
+      "evidence": "机制段均用持续运动的对象过程演示而非文字卡：终端打字与回显、dnf 包落库与双端取用、文件预览/翻页/视频计时与多窗口日志滚动、后台任务进度在重试时持续前进、键帽压下与组词上屏、卸载数据消散。全片像素 STILL 0 段。"
+    },
+    "F24": {
+      "rev": 2,
+      "result": "pass",
+      "note": "",
+      "evidence": "镜头固定 z=1 无推拉晃动；字幕条上方 960px 以下不放内容，scan.js CUT/CAPZONE/MARGIN 均无报错。"
+    },
+    "F25": {
+      "rev": 2,
+      "result": "pass",
+      "note": "",
+      "evidence": "各主画面从段落开始即带真实对象（手机界面、终端行、目录树、包裹分段条、提示词文档、键盘与候选栏），旁白推进只高亮或推进状态；修正了两处与台词字面相近的卡片文案改为机制补充信息。"
+    },
+    "F26": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "制作方多次通读整章并对照确认稿逐句核对：修正了首轮誊写与最终确认稿不一致的三处（通知权限、备份段、普通外链句），落实内联批注解释两个模式；确认后未改动字幕文字，只调 gap/lead/tail 读法停顿参数。"
+    },
+    "F27": {
+      "rev": 1,
+      "result": "open",
+      "note": "已用 ReadMediaFile 通看全片每 4 秒共 75 帧总览图与十余张重点修补帧，并跑完全片像素静止、overlap 与 scan 检查；未以 1x 实时连续播放看完 5 分钟有声 MP4（有声预演在 out/zh/preview.mp4 供策划者观看）。",
+      "evidence": ""
+    },
+    "F28": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "先给问题再给方案与名字：沙盒难做开发环境→PRoot+Fedora 方案；受限与权限边界→再讲共用 Fedora 的便利；外接键盘打不了中文痛点→再做两种输入模式解释。"
+    },
+    "F29": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "各章主对象常驻原地变化：01 手机与分层剖面持续在场，02 一台手机三标签切换并由右侧放大镜展开当前面板细节，03 三设备同台后转入单机连续交互，04 各子主题由手机与外置机制卡同屏联动；章间用统一墨青章节卡换场。"
+    },
+    "F30": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "元素入场退场用引擎 0.2–0.45s 淡入淡出/滑入或显式离场区间（visWhen 区间显隐避免提前闪现），触控波纹起止带透明包络；补间 immediateRender:false 防跳帧；全片预览像素检查无异常频闪报告。"
+    },
+    "F31": {
+      "rev": 2,
+      "result": "pass",
+      "note": "",
+      "evidence": "本片第一次展开的核心新名词注解首句即定义：PRoot「在用户空间模拟进程环境与路径转换的工具…无需手机 Root 权限」、Landlock「Linux 内核中给应用限制…访问权限的安全机制」。"
+    },
+    "F32": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "通读 96 句：全片陈述均为产品能力或一般环境约束，未拿某一次实验数字冒充普遍规律；APK 体积在画面标注实测 MiB 数据，旁白用「七百多兆」「最好留出 3 GB」区间/建议口径。"
+    },
+    "F33": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "四种模式、旁问、随问、破甲、跨对话记忆等前两集已讲概念直接使用不重定义；只对 Android 侧新出现的 PRoot、Termux 分层、Landlock、环境背景提示等做本片语境说明。"
+    },
+    "F34": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "通看 75 帧总览图：机身、卡片与胶囊标签内文字居中或左对齐留足内边距，overlap.js 与 scan.js 无文字贴边/跨框报告。"
+    },
+    "F35": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "各项功能围绕能做什么与什么时候用（后台跑长任务切应用看通知、模型试错打转靠环境提示减少、实体键盘写中文/敲命令切换、大操作前导出备份）；说明书式默认值与免责大多未进旁白，仅保留卸载丢数据等直接风险提醒。"
+    },
+    "F36": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "文案以 WaterRun 本人多轮重写确认为准（制作方只顺语病与断句）：保留「卸载了就没呢」「减少模型试错打转」「应该就能看出端倪」「和桌面版一样」等口语，参照 Termux 与桌面版作锚点。"
+    },
+    "F37": {
+      "rev": 1,
+      "result": "pass",
+      "note": "",
+      "evidence": "设备为拟真 Android 手机/平板机身：金属圆角中框、细边框、挖孔摄像头、状态栏图标、侧键与底部手势条、键盘实体键帽与底座层次；非光板方框贴标签。"
+    }
+  },
+  "history": []
+}

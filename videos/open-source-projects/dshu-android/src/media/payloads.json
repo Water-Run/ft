@@ -1,0 +1,76 @@
+{
+  "apk_path": "apps/android/app/build/outputs/apk/candidate/app-candidate.apk",
+  "source_commit": "60d34982652a8b31b15b7a77c2331136bf5af01b",
+  "apk_bytes": 798513900,
+  "apk_mib": 761.5222,
+  "apk_mb": 798.5139,
+  "apk_sha256": "c244d7a8befb0f34ff28a847725fb3a21693345ef069eb890e780d51ebe31f82",
+  "payloads": [
+    {
+      "name": "packages.zip",
+      "bytes": 540072226,
+      "mib": 515.053,
+      "mb": 540.0722,
+      "share": 0.67634668,
+      "share_percent": 67.6347,
+      "uncompressed_bytes": 540072226,
+      "uncompressed_mib": 515.053,
+      "compress_type": 0
+    },
+    {
+      "name": "host.zip",
+      "bytes": 112671167,
+      "mib": 107.4516,
+      "mb": 112.6712,
+      "share": 0.14110107,
+      "share_percent": 14.1101,
+      "uncompressed_bytes": 112671167,
+      "uncompressed_mib": 107.4516,
+      "compress_type": 0
+    },
+    {
+      "name": "usr.zip",
+      "bytes": 46975423,
+      "mib": 44.7993,
+      "mb": 46.9754,
+      "share": 0.05882856,
+      "share_percent": 5.8829,
+      "uncompressed_bytes": 46975423,
+      "uncompressed_mib": 44.7993,
+      "compress_type": 0
+    },
+    {
+      "name": "fedora.oci.tar.xz",
+      "bytes": 54198196,
+      "mib": 51.6874,
+      "mb": 54.1982,
+      "share": 0.06787383,
+      "share_percent": 6.7874,
+      "uncompressed_bytes": 54198196,
+      "uncompressed_mib": 51.6874,
+      "compress_type": 0
+    },
+    {
+      "name": "nim.tar.xz",
+      "bytes": 26291948,
+      "mib": 25.074,
+      "mb": 26.2919,
+      "share": 0.0329261,
+      "share_percent": 3.2926,
+      "uncompressed_bytes": 26291948,
+      "uncompressed_mib": 25.074,
+      "compress_type": 0
+    }
+  ],
+  "five_payloads_sum_bytes": 780208960,
+  "five_payloads_share": 0.97707624,
+  "five_payloads_share_percent": 97.7076,
+  "all_assets_packed_bytes": 780493169,
+  "other_apk_bytes_excluding_five": 18304940,
+  "zip_entry_count": 1155,
+  "docs_reference": {
+    "free_space_required": "3 GB",
+    "first_boot_minutes": "2-5 minutes (2-5 分钟)",
+    "source": "apps/android/README.zh.md lines 30, 53"
+  }
+}

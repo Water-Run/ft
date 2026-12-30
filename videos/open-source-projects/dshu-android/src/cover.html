@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>DSHU 现已支持 Android 封面</title>
+<link rel="stylesheet" href="css/base.css">
+<style>
+  /* ?r=169 → 1920×1080，?r=43 → 1600×1200；底部约 15% 不放文字（投稿平台叠标题区） */
+  html, body { background: #e8eef8; }
+  .r169 { --W: 1920px; --H: 1080px; --S: 1; --TY: 0px; }
+  .r43 { --W: 1600px; --H: 1200px; --S: 0.8333333; --TY: 150px; }
+  html, body, #stage { width: var(--W); height: var(--H); }
+  #stage {
+    position: relative; overflow: hidden;
+    background-color: #eef3fb;
+    background-image: radial-gradient(980px 700px at 24% 22%, #ffffff 0%, rgba(255,255,255,0) 70%), radial-gradient(900px 760px at 86% 78%, #cfdff6 0%, rgba(207,223,246,0) 72%), linear-gradient(155deg, #f7faff 0%, #e6eefb 100%);
+    font-family: "Sans SC", "Inter";
+  }
+  #art { position: absolute; left: 0; top: var(--TY); width: 1920px; height: 1080px; transform: scale(var(--S)); transform-origin: 0 0; }
+  .abs { position: absolute; }
+  .brandRow { left: 110px; top: 96px; display: flex; align-items: center; gap: 22px; }
+  .brandRow img { width: 76px; height: 76px; border-radius: 18px; display: block; }
+  .brandTxt { font: 700 31px "Inter", "Sans SC"; color: #334155; }
+  .bigD { left: 102px; top: 196px; font: 900 172px "Inter"; letter-spacing: -5px; color: #0f172a; line-height: 1.05; }
+  .cnT { left: 110px; top: 388px; font: 900 88px "Sans SC"; color: #0f172a; line-height: 1.15; }
+  .andT { left: 104px; top: 496px; font: 900 118px "Inter"; color: #1d4ed8; line-height: 1.12; letter-spacing: -2px; }
+  .bar { left: 112px; top: 648px; width: 96px; height: 9px; border-radius: 5px; background: #2563eb; }
+  .sub { left: 110px; top: 684px; font: 600 41px "Sans SC", "Inter"; color: #1e293b; white-space: nowrap; }
+  .req { left: 110px; top: 776px; height: 58px; padding: 0 28px; border-radius: 29px; background: #ffffff; border: 1.5px solid #bfdbfe; font: 600 28px "Mono", "Sans SC"; color: #1d4ed8; line-height: 56px; box-shadow: 0 8px 20px rgba(15,23,42,0.06); }
+  .dev { position: absolute; background: linear-gradient(145deg, #4b5568, #202736 30%, #1b212d 72%, #4b5568); box-shadow: 0 34px 64px -18px rgba(15,23,42,0.32), 0 12px 24px -10px rgba(15,23,42,0.2), inset 0 1px 1px rgba(255,255,255,0.4); }
+  .bz { position: absolute; left: 5px; top: 5px; background: #0b0e14; }
+  .scr { position: absolute; overflow: hidden; background: #141619; }
+  .scr img { position: absolute; display: block; max-width: none; }
+  .chip { position: absolute; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 18px; box-shadow: 0 14px 28px rgba(15,23,42,0.12); font: 700 30px "Mono", "Sans SC"; color: #0f172a; line-height: 60px; padding: 0 26px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="art">
+    <div class="abs brandRow"><img src="media/icon.svg" alt=""><span class="brandTxt">DeepSeek Harness Uncensored</span></div>
+    <div class="abs bigD">DSHU</div>
+    <div class="abs cnT">现已支持</div>
+    <div class="abs andT">Android</div>
+    <div class="abs bar"></div>
+    <div class="abs sub">PRoot Fedora 45 · 三个面板 · 三套 UI</div>
+    <div class="abs req">Android 9+ · arm64-v8a</div>
+
+    <div id="tabWrap" class="dev" style="left:1000px;top:112px;width:780px;height:544px;border-radius:36px;transform:rotate(-3deg)">
+      <div class="bz" style="right:5px;bottom:5px;border-radius:31px">
+        <div class="scr" id="tabScr" style="left:8px;top:8px;right:8px;bottom:8px;border-radius:26px;background:#ffffff"></div>
+      </div>
+    </div>
+    <div id="phWrap" class="dev" style="left:1388px;top:150px;width:352px;height:736px;border-radius:44px">
+      <div class="bz" style="right:5px;bottom:5px;border-radius:39px">
+        <div class="scr" id="phScr" style="left:9px;top:9px;right:9px;bottom:9px;border-radius:33px"></div>
+      </div>
+    </div>
+    <div class="chip" style="left:1010px;top:694px;border-color:#2563eb;color:#1d4ed8">Termux PRoot</div>
+    <div class="chip" style="left:1252px;top:724px;border-color:#15803d;color:#15803d">Fedora 45</div>
+  </div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.documentElement.className = q.get('r') === '43' ? 'r43' : 'r169';
+  function fillCrop(elId, src, crop) {
+    const el = document.getElementById(elId);
+    const w = el.clientWidth || el.offsetWidth, h = el.clientHeight || el.offsetHeight;
+    const k = Math.min(w / crop[2], h / crop[3]);
+    const img = document.createElement('img');
+    img.alt = ''; img.src = src;
+    img.style.width = (crop[0] * 0 + 1880 * k) + 'px';
+    img.style.height = (1120 * k) + 'px';
+    img.style.left = (-crop[0] * k + (w - crop[2] * k) / 2) + 'px';
+    img.style.top = (-crop[1] * k + (h - crop[3] * k) / 2) + 'px';
+    el.appendChild(img);
+    return img;
+  }
+  // 平板内屏来自 form-factors-home.webp（1880×1120 原图）
+  fillCrop('tabScr', 'media/form-factors-home.webp', [730, 44, 924, 578]);
+  // 手机内屏来自 three-panels.webp 右一深色终端面板（原图 1760×1020，单独按原图尺寸换算）
+  (function () {
+    const el = document.getElementById('phScr');
+    const w = el.clientWidth, h = el.clientHeight;
+    const c = { x: 1162, y: 64, w: 378, h: 856, sw: 1760, sh: 1020 };
+    const k = Math.min(w / c.w, h / c.h);
+    const img = document.createElement('img');
+    img.alt = ''; img.src = 'media/three-panels.webp';
+    img.style.width = (c.sw * k) + 'px'; img.style.height = (c.sh * k) + 'px';
+    img.style.left = (-c.x * k + (w - c.w * k) / 2) + 'px';
+    img.style.top = (-c.y * k + (h - c.h * k) / 2) + 'px';
+    el.appendChild(img);
+  })();
+  Promise.all([
+    document.fonts.load('900 40px "Sans SC"', '现已支持三个面板'),
+    document.fonts.load('900 40px "Inter"', 'DSHU Android'),
+    document.fonts.load('600 40px "Mono"', '2026'),
+  ]).then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>

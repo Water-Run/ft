@@ -1,0 +1,247 @@
+=== AndroidManifest.xml ===
+uses-permission: android.permission.INTERNET, android.permission.FOREGROUND_SERVICE, android.permission.POST_NOTIFICATIONS, android.permission.WAKE_LOCK, android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.permission.REQUEST_INSTALL_PACKAGES
+application allowBackup = false
+application usesCleartextTraffic = true
+application resizeableActivity = true
+RuntimeService exported = false stopWithTask = false
+
+=== build.gradle SDK / ABI / package ===
+namespace = "com.dshuai"
+applicationId = "com.dshuai"
+minSdk = 28
+targetSdk = 28
+versionName = product.version
+default abi = providers.gradleProperty("abi").getOrElse("arm64-v8a")
+allowed abi = ["arm64-v8a", "x86_64"]
+
+=== host.py packaging exclusions ===
+SKIP = ['@deepseek-ai/dsh-cua', '@deepseek-ai/dsh-cua-animations', '@deepseek-ai/dsh-cua-macos', '@deepseek-ai/dsh-cua-mcp', '@deepseek-ai/dsh-cua-windows', 'frida']
+OMIT regex = \.(?:map|tsbuildinfo|d\.[cm]?ts|pdb|dll|dylib|exe|lib|obj|node|so(?:\.\d+)*)$
+removes cua.patch.yml = True
+
+=== Exact current-worktree source lines ===
+
+[apps/android/app/src/main/java/com/dshuai/TerminalInput.kt lines 16-20]
+apps/android/app/src/main/java/com/dshuai/TerminalInput.kt:16: internal fun terminalInputType(textInput: Boolean): Int = if (textInput) {
+apps/android/app/src/main/java/com/dshuai/TerminalInput.kt:17:     InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_NORMAL
+apps/android/app/src/main/java/com/dshuai/TerminalInput.kt:18: } else {
+apps/android/app/src/main/java/com/dshuai/TerminalInput.kt:19:     InputType.TYPE_NULL
+apps/android/app/src/main/java/com/dshuai/TerminalInput.kt:20: }
+
+[apps/android/app/src/main/java/com/dshuai/Sessions.kt lines 29-33]
+apps/android/app/src/main/java/com/dshuai/Sessions.kt:29:     fun open(dir: File = paths.home) {
+apps/android/app/src/main/java/com/dshuai/Sessions.kt:30:         val env = paths.environment().map { (key, value) -> "$key=$value" }.toTypedArray()
+apps/android/app/src/main/java/com/dshuai/Sessions.kt:31:         val argv = arrayOf("dshu-terminal", paths.guestPath(dir), "/usr/bin/fish", "--interactive",
+apps/android/app/src/main/java/com/dshuai/Sessions.kt:32:             "--init-command", "source /opt/dshu/interactive.fish")
+apps/android/app/src/main/java/com/dshuai/Sessions.kt:33:         val session = TerminalSession(paths.launcher.path, paths.home.path, argv, env, 4000, this)
+
+[apps/android/app/src/main/java/com/dshuai/Sessions.kt lines 52-58]
+apps/android/app/src/main/java/com/dshuai/Sessions.kt:52:     /** Default to Chinese/IME-friendly text mode; users can switch any window to strict ASCII command mode. */
+apps/android/app/src/main/java/com/dshuai/Sessions.kt:53:     fun textInput(session: TerminalSession) = session !in commandModes
+apps/android/app/src/main/java/com/dshuai/Sessions.kt:54: 
+apps/android/app/src/main/java/com/dshuai/Sessions.kt:55:     fun toggleTextInput(session: TerminalSession) {
+apps/android/app/src/main/java/com/dshuai/Sessions.kt:56:         if (session !== current) return
+apps/android/app/src/main/java/com/dshuai/Sessions.kt:57:         if (!commandModes.remove(session)) commandModes.add(session)
+apps/android/app/src/main/java/com/dshuai/Sessions.kt:58:     }
+
+[apps/android/app/src/main/res/values-zh/strings.xml lines 327-328]
+apps/android/app/src/main/res/values-zh/strings.xml:327:     <string name="text_mode_active">文字输入 · 可以使用输入法选词</string>
+apps/android/app/src/main/res/values-zh/strings.xml:328:     <string name="command_mode_active">命令输入 · 使用半角符号输入命令</string>
+
+[apps/android/app/src/main/java/com/dshuai/PtyView.kt lines 627-661]
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:627:         private fun flushCommitted(force: Boolean = false): Boolean {
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:628:             val pending = editable ?: return false
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:629:             if (!force && !batch.shouldFlushNow()) {
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:630:                 preedit = pending.toString()
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:631:                 invalidate()
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:632:                 return true
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:633:             }
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:634:             if (force) batch.reset()
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:635:             val split = splitCommittedPrefix(
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:636:                 pending.toString(),
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:637:                 getComposingSpanStart(pending),
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:638:                 getComposingSpanEnd(pending),
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:639:             )
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:640:             if (split.consumeCount > 0) {
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:641:                 pending.delete(0, split.consumeCount)
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:642:                 if (pending.isEmpty()) Selection.setSelection(pending, 0)
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:643:             }
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:644:             flushRender()
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:645:             return split.committed.isEmpty() || target.commitText(split.committed, 1)
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:646:         }
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:647: 
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:648:         override fun commitText(text: CharSequence?, cursor: Int): Boolean {
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:649:             if (!current || text == null) return false
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:650:             ensureFocused()
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:651:             // Fast path: in command mode (or with an armed sticky Ctrl/Alt modifier and no active
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:652:             // preedit), deliver committed text straight to the PTY so an unbalanced IME batch can
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:653:             // never swallow keystrokes.
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:654:             if (preedit.isEmpty() && (!textInput || hasStickyModifier()) && text.isNotEmpty()) {
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:655:                 clearPending()
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:656:                 preedit = ""
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:657:                 val sent = target.commitText(text, 1)
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:658:                 inputManager.updateSelection(this@PtyView, 0, 0, -1, -1)
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:659:                 invalidate()
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:660:                 return sent
+apps/android/app/src/main/java/com/dshuai/PtyView.kt:661:             }
+
+[apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt lines 75-105]
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:75:     fun environment(): Map<String, String> {
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:76:         val tmp = File(prefix, "tmp")
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:77:         if (!tmp.isDirectory) check(tmp.mkdir())
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:78:         return mutableMapOf(
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:79:             "HOME" to home.path, "PREFIX" to prefix.path, "TMPDIR" to tmp.path,
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:80:             "PATH" to "$prefix/bin:/system/bin", "SHELL" to "$prefix/bin/bash",
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:81:             "LANG" to "en_US.UTF-8", "TERM" to "xterm-256color",
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:82:             "TERMUX__PREFIX" to prefix.path, "TERMUX__HOME" to home.path,
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:83:             "TERMUX__APP_PACKAGE_NAME" to packageName, "TERMUX__ROOTFS" to root.path,
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:84:             "_PROOT_DISTRO_API_RUNTIME_DIR" to (system ?: systems).path,
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:85:             "_PROOT_DISTRO_API_CACHE_DIR" to File(cache, "proot").path,
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:86:             "LD_LIBRARY_PATH" to "$prefix/lib", "LD_PRELOAD" to "$prefix/lib/libtermux-exec.so",
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:87:             "SSL_CERT_FILE" to "$prefix/etc/tls/cert.pem", "ANDROID_DATA" to "/data", "ANDROID_ROOT" to "/system",
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:88:         ).apply {
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:89:             if (fullTracing) put("PROOT_NO_SECCOMP", "1")
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:90:         }
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:91:     }
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:92: 
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:93:     fun process(directory: File, vararg command: String) =
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:94:         ProcessBuilder(launcher.path, guestPath(directory), *command).apply {
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:95:             directory(home)
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:96:             environment().apply { clear(); putAll(this@RuntimePaths.environment()) }
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:97:             redirectErrorStream(true)
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:98:         }
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:99: 
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:100:     fun launch(): Process = process(File(home, "work"), "/opt/dshu/bin/dsh",
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:101:         "--profile", "web", "--patch", "/opt/dshu/android.overlay.yml",
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:102:         "--host", "127.0.0.1", "--port", "0", "--no-open").apply {
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:103:             command().addAll(0, listOf(python.path, "-I", File(host, "supervise.py").path))
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:104:         }.start()
+apps/android/app/src/main/java/com/dshuai/RuntimePaths.kt:105: }
+
+[apps/android/app/src/main/java/com/dshuai/WebHost.kt lines 57-68]
+apps/android/app/src/main/java/com/dshuai/WebHost.kt:57:                         if (!line.startsWith("dsh web: http://")) {
+apps/android/app/src/main/java/com/dshuai/WebHost.kt:58:                             if (line.isNotBlank()) Log.w(LOG_TAG, redactHostLogLine(line))
+apps/android/app/src/main/java/com/dshuai/WebHost.kt:59:                             continue
+apps/android/app/src/main/java/com/dshuai/WebHost.kt:60:                         }
+apps/android/app/src/main/java/com/dshuai/WebHost.kt:61:                         val url = Uri.parse(line.removePrefix("dsh web: "))
+apps/android/app/src/main/java/com/dshuai/WebHost.kt:62:                         if (url.host != "127.0.0.1" || url.port !in 1..65535 || url.path != "/" || url.userInfo != null ||
+apps/android/app/src/main/java/com/dshuai/WebHost.kt:63:                             url.getQueryParameter("token").isNullOrBlank()) {
+apps/android/app/src/main/java/com/dshuai/WebHost.kt:64:                             entry.completeExceptionally(IOException(context.getString(R.string.host_invalid)))
+apps/android/app/src/main/java/com/dshuai/WebHost.kt:65:                             continue
+apps/android/app/src/main/java/com/dshuai/WebHost.kt:66:                         }
+apps/android/app/src/main/java/com/dshuai/WebHost.kt:67:                         entry.complete(url)
+apps/android/app/src/main/java/com/dshuai/WebHost.kt:68:                     }
+
+[apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt lines 239-257]
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:239: internal fun isInAppAuthUrl(raw: String?, callbackOrigin: String? = null): Boolean {
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:240:     val normalized = normalizeAllowedBrowserUrl(raw, callbackOrigin) ?: return false
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:241:     if (isLoopbackOAuthCallback(normalized, callbackOrigin)) return true
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:242:     val uri = splitHeadUri(normalized) ?: return false
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:243:     val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return false
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:244:     val host = uri.host ?: return false
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:245:     val path = uri.rawPath
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:246:     if (path != OAUTH_AUTHORIZE_PATH && path != OAUTH_AUTHORIZED_PATH) return false
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:247:     if (scheme == "https" && isDeepSeekAuthHost(host)) return true
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:248:     // Support custom HTTPS platformOrigin development proxies only when launched from an active local auth flow.
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:249:     return !callbackOrigin.isNullOrBlank() && scheme == "https" && hasAuthQueryHint(normalized)
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:250: }
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:251: 
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:252: /** Classify an external link into in-app OAuth, system app/browser handoff, or blocked. */
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:253: internal fun classifyExternalLink(raw: String?, callbackOrigin: String? = null): ExternalLinkTarget {
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:254:     val normalized = normalizeAllowedBrowserUrl(raw, callbackOrigin) ?: return ExternalLinkTarget.BLOCKED
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:255:     return if (isInAppAuthUrl(normalized, callbackOrigin)) ExternalLinkTarget.IN_APP_AUTH
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:256:     else ExternalLinkTarget.SYSTEM_APP
+apps/android/app/src/main/java/com/dshuai/InAppBrowser.kt:257: }
+
+[apps/android/app/src/main/java/com/dshuai/MainActivity.kt lines 301-334]
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:301:     private fun arrangeWindow() {
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:302:         val config = resources.configuration
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:303:         val compact = config.orientation == Configuration.ORIENTATION_LANDSCAPE && config.screenHeightDp < 480
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:304:         if (!compact) miniRail = false
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:305:         deck.compactLandscape = compact
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:306:         val spec = currentHeaderSpec()
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:307:         root.orientation = if (miniRail) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:308:         header.orientation = if (miniRail) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:309:         rail.isFillViewport = !miniRail
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:310:         rail.layoutParams = if (miniRail) LinearLayout.LayoutParams(dp(spec.miniRailWidthDp), FILL)
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:311:             else LinearLayout.LayoutParams(FILL, dp(spec.railHeightDp))
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:312:         deck.layoutParams = if (miniRail) LinearLayout.LayoutParams(0, FILL, 1f) else LinearLayout.LayoutParams(FILL, 0, 1f)
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:313:     }
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:314: 
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:315:     internal fun openBrowser(address: Uri) {
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:316:         when (classifyExternalLink(address.toString())) {
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:317:             ExternalLinkTarget.IN_APP_AUTH -> {
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:318:                 window.decorView.windowToken?.let { token ->
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:319:                     getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(token, 0)
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:320:                 }
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:321:                 browser.open(address, notifyOnBlocked = true)
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:322:             }
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:323:             ExternalLinkTarget.SYSTEM_APP -> {
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:324:                 window.decorView.windowToken?.let { token ->
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:325:                     getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(token, 0)
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:326:                 }
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:327:                 openInSystemBrowser(this, address)
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:328:             }
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:329:             ExternalLinkTarget.BLOCKED -> {
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:330:                 val scheme = address.scheme?.lowercase()
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:331:                 if (scheme == "http" || scheme == "https") notice(getString(R.string.browser_blocked))
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:332:             }
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:333:         }
+apps/android/app/src/main/java/com/dshuai/MainActivity.kt:334:     }
+
+[apps/android/app/src/main/java/com/dshuai/PanelDeck.kt lines 17-32]
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:17: /** Three permanent children. A drag translates them together without detaching a WebView or changing PTY size. */
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:18: internal class PanelDeck(context: Context) : FrameLayout(context) {
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:19:     var compactLandscape = false
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:20:         set(value) {
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:21:             if (field != value) { field = value; lastWidth = -1; requestLayout() }
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:22:         }
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:23:     var allowFullSwipe = true
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:24:     var active = 0
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:25:         private set
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:26:     var pages = listOf(2, 0, 1)
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:27:         private set
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:28:     val pageIndex get() = pages.indexOf(active)
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:29:     var onLayoutChanged: () -> Unit = {}
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:30:     var onOffset: (Float) -> Unit = {}
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:31:     var canSwipe: (Int) -> Boolean = { true }
+apps/android/app/src/main/java/com/dshuai/PanelDeck.kt:32:     val wide get() = !compactLandscape && width >= context.dp(840)
+
+[apps/android/runtime/android.overlay.yml lines 12-15]
+apps/android/runtime/android.overlay.yml:12: - id: prompt-appends
+apps/android/runtime/android.overlay.yml:13:   config:
+apps/android/runtime/android.overlay.yml:14:     presets: [safety/destructive-operations, runtime/android-proot]
+apps/android/runtime/android.overlay.yml:15:     environmentPrompt: true
+
+[packages/context/prompt-appends/src/index.ts lines 38-42]
+packages/context/prompt-appends/src/index.ts:38: /** Preset prefix governed by the volatile `environmentPrompt` setting. */
+packages/context/prompt-appends/src/index.ts:39: export const ENVIRONMENT_PRESET_PREFIX = 'runtime/'
+packages/context/prompt-appends/src/index.ts:40: 
+packages/context/prompt-appends/src/index.ts:41: /** Shipped preset id automatically enabled inside Android PRoot Fedora (`DSHU_ANDROID_ENV=1`). */
+packages/context/prompt-appends/src/index.ts:42: export const ANDROID_PROOT_PRESET = 'runtime/android-proot'
+
+[packages/context/prompt-appends/src/index.ts lines 80-84]
+packages/context/prompt-appends/src/index.ts:80:   language: z.union([z.const('zh'), z.const('en'), z.const('none')]).default('zh'),
+packages/context/prompt-appends/src/index.ts:81:   presets: z.array(z.string()).default([]),
+packages/context/prompt-appends/src/index.ts:82:   appends: z.array(z.object({ id: z.string(), text: z.string(), order: z.number() })).default([]),
+packages/context/prompt-appends/src/index.ts:83:   environmentPrompt: z.boolean().default(true).volatile(),
+packages/context/prompt-appends/src/index.ts:84: })
+
+[packages/client/ui-settings-general/src/client/locales.ts lines 137-139]
+packages/client/ui-settings-general/src/client/locales.ts:137:   'environmentPrompt.title': '环境背景提示',
+packages/client/ui-settings-general/src/client/locales.ts:138:   'environmentPrompt.description': '默认开启。在系统提示词中附带当前运行环境背景（含 Android 离线 Fedora 环境与内置工具链说明），帮助智能体准确了解可用工具与权限边界',
+packages/client/ui-settings-general/src/client/locales.ts:139:   'environmentPrompt.error': '保存失败，请重试。',
+
+[product.json lines 1-10]
+product.json:1: {
+product.json:2:   "name": "DeepSeek Harness Uncensored",
+product.json:3:   "version": "2026.12.30.0",
+product.json:4:   "upstreamVersion": "0.4.0-rc.2",
+product.json:5:   "upstreamCommit": "29eacede0b60be1d4943f53ab40854d55a207ffd",
+product.json:6:   "repository": "https://github.com/Water-Run/deepseek-harness-uncensored",
+product.json:7:   "purge": {
+product.json:8:     "repository": "https://github.com/kingcharleslzy-ai/dsh-purge",
+product.json:9:     "tag": "v1.9.9",
+product.json:10:     "version": "1.9.9",
+
+STATIC CHECK RESULT: PASS (all assertions passed; paths above are relative to DSHU repository).

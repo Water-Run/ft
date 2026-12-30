@@ -1,0 +1,50 @@
+/* DSHU for Android 视觉系统：取自 Android README 实拍风（浅蓝灰摄影棚、拟真窄边框机身、官方真实 UI、极简胶囊标签）。 */
+html, body { background: #eef2f8; }
+#bg {
+  background-color: #eef2f8;
+  background-image:
+    radial-gradient(1050px 680px at 26% 22%, #ffffff 0%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(980px 700px at 84% 80%, #dce6f5 0%, rgba(220, 230, 245, 0) 70%),
+    linear-gradient(158deg, #f4f7fc 0%, #e7eef8 100%);
+}
+.world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+#caption span {
+  display: inline-block;
+  font-family: "Sans SC", "Inter";
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 18px;
+  padding: 8px 30px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+}
+#caption span:empty { background: transparent; border-color: transparent; box-shadow: none; }
+#caption span em { font-style: normal; color: #1d4ed8; font-weight: 700; }
+
+/* 拟真设备机身 */
+.dev-outer {
+  position: absolute;
+  background: linear-gradient(145deg, #4b5568 0%, #232a38 26%, #1b212d 68%, #4d576c 100%);
+  box-shadow: 0 36px 68px -20px rgba(15, 23, 42, 0.30), 0 12px 26px -12px rgba(15, 23, 42, 0.20), inset 0 1px 1px rgba(255, 255, 255, 0.42);
+}
+.dev-bezel { position: absolute; background: #0b0e14; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.dev-screen { position: absolute; overflow: hidden; background: #ffffff; }
+.dev-dark .dev-screen { background: #141619; }
+.dev-btn { position: absolute; background: linear-gradient(90deg, #394152, #606b80); border-radius: 3px; }
+
+.chapter { z-index: 30; }
+
+/* 通用小部件 */
+.mono { font-family: "Mono", "Sans SC"; }
+.gloss-note {
+  background: #ffffff;
+  border: 1.5px solid rgba(37, 99, 235, 0.34);
+  border-left: 7px solid #2563eb;
+  border-radius: 18px;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}

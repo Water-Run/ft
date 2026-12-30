@@ -1,0 +1,94 @@
+{
+  "slug": "dshu-android",
+  "layout": 2,
+  "license": "GPL-3.0-or-later",
+  "languages": [
+    "zh"
+  ],
+  "titles": {
+    "zh": "DeepSeek Harness Uncensored 现已支持 Android"
+  },
+  "stage": "preview",
+  "next": "策划者审看有声预演 out/zh/preview.mp4（4 分 59.7 秒）并给意见；明确同意后再出正式 1080p60 成片、跑 check.js --final 并登记交付",
+  "credits": {
+    "planner": "WaterRun",
+    "people": [
+      {
+        "name": "WaterRun",
+        "roles": [
+          "文案"
+        ]
+      }
+    ],
+    "models": [
+      {
+        "name": "Kimi K3.2 Flash",
+        "roles": [
+          "取证",
+          "事实核对",
+          "视觉设计",
+          "场景实现",
+          "配乐"
+        ]
+      }
+    ],
+    "services": [
+      {
+        "name": "MiniMax 矩阵 TTS（模型未披露）",
+        "roles": [
+          "配音 · Chinese (Mandarin)_Warm_Bestie"
+        ]
+      },
+      {
+        "name": "Whisper small",
+        "roles": [
+          "读音回听"
+        ]
+      }
+    ],
+    "repository": "https://github.com/Water-Run/ft"
+  },
+  "voices": {
+    "zh": "zh-CN-YunyangNeural"
+  },
+  "rates": {
+    "zh": "+10%"
+  },
+  "asr_prompts": {
+    "zh": "以下是普通话的讲解，介绍 DeepSeek Harness Uncensored、DSHU、Android、Termux、PRoot、Fedora 45、Landlock、Frida、Kuna、Docker、dnf、Node、Python、GCC、fish、Shell、WebView、Markdown、PDF、UI 与 arm64 的安卓支持。"
+  },
+  "review": {
+    "required": true,
+    "reviewer": "WaterRun"
+  },
+  "render": {
+    "fps": 60,
+    "mb": 4
+  },
+  "audio": {
+    "music": "tools/music.py",
+    "music_db": -15,
+    "duck_db": 9,
+    "sfx_db": -8,
+    "lufs": -16
+  },
+  "check": {
+    "caption_width": {
+      "zh": 26,
+      "en": 44
+    },
+    "max_cue_seconds": 6,
+    "min_font": 22,
+    "margin": 60,
+    "still_seconds": 3,
+    "camera": true,
+    "style": {
+      "flat": false,
+      "no_emoji": true
+    },
+    "duration": [
+      240,
+      305
+    ]
+  }
+}
