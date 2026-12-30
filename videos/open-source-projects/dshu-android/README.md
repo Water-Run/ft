@@ -88,7 +88,7 @@
   - `F27`：已通看每 4 秒共 75 帧接触表与修补帧，未以 1x 实时连续视听看完整部有声 MP4。
 - **正式片未做项**：未运行正式 1080p60 `render.js` 与 `finish.js`（故无三件套正式 MP4、SRT 与 `check.js --final` 交付物核对）；未填验收通过结论。下一步策划者审预演后按反馈修改并重新预演，或直接指示出正式片。
 - **署名核对依据与开源交付**：
-  - 参与者据本次会话与审稿记录核对：策划与文案 `WaterRun`；模型 `Kimi K3.2 Flash`（取证、事实核对、视觉设计、场景实现、配乐）；服务 `MiniMax 矩阵 TTS（模型未披露）`（配音音色 `Chinese (Mandarin)_Warm_Bestie`）与 `Whisper small`（读音回听）。`s99_credits.js` 从 `project.json` 动态读取，已按 `credits.screenProblems` 核对全部名字与分工在画面内完整可见；预演片尾约在 `293.0–299.7s`，无声名单、无旁白。涉及子代理的两个 coder 子任务与主会话同为 `kimi-code/k3.2-flash`（任务记录中子代理 model 字段已核实），无其它型号漏登。
+  - 参与者据本次会话与审稿记录核对：策划与文案 `WaterRun`；模型 `Kimi K3.2 Flash`（取证核对、文案草稿、视觉与场景、配乐、配音适配）；服务 `MiniMax 矩阵 TTS（模型未披露）`（配音音色 `Chinese (Mandarin)_Warm_Bestie`）与 `Whisper small`（读音回听）。`s99_credits.js` 从 `project.json` 动态读取，已按 `credits.screenProblems` 核对全部名字与分工在画面内完整可见；预演片尾约在 `293.0–299.7s`，无声名单、无旁白。注：预演渲染早于本轮「署名分工补全」，预演片尾的模型分工行是补全前的五项，比 `project.json` 少「文案草稿 / 配音适配」中的文案草稿与配音适配字样（预演未重渲，正式渲染时按 `project.json` 自动更新）。涉及子代理的两个 coder 子任务与主会话同为 `kimi-code/k3.2-flash`（任务记录中子代理 model 字段已核实），无其它型号漏登。
   - 许可与源码：本片文案、场景、样式、部件与配乐源码按 `GPL-3.0-or-later` 发布在公开仓库 `https://github.com/Water-Run/ft` 的本片目录 `videos/open-source-projects/dshu-android/`（本次推送后的提交号见 `git log` 与远端记录；正式登记交付时会补写对应成片哈希与精确提交号）。
   - 第三方材料：官方截图与鲸标来源及许可见 `research/MATERIALS.md`（DSHU Android 合并包 GPL-3.0-only，DeepSeek 鲸鱼轮廓 MIT，鲸标黑底为 DSHU 改动；画面引用的官方图随本片源码以原样文件附带出处与许可说明；品牌商标归权利人，仅作讲解对象展示）。字体使用仓库 `assets/fonts/`（SIL OFL 1.1，渲染为像素不内嵌字体文件），GSAP 3.13.0 运行时由 `node_modules` 加载（GreenSock Standard License，见 `docs/reference/third-party.md`），语音由 MiniMax 矩阵 TTS 服务生成（发布前请策划者按 MiniMax 服务条款确认配音使用用途）。
 
