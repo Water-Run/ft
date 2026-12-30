@@ -78,7 +78,7 @@
 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/README.md) | 预览迭代 | WaterRun | GLM-5.4：立项、取证、实验、事实表、文案第 1 稿、关键帧、配音候选与配乐小样、审片页<br>MiniMax-M4：场景实现、配音合成、配乐、送审记录、自查与预览、文案第 2 稿至第 9 稿修订、真实素材的取得与整理 | WebSearch、WebFetch（模型未披露）：网页检索<br>MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Unrestrained_Young_Man<br>MiniMax 图像生成 · image-generation-h3：吉祥物关键帧（姿势表） |
 | [两行代码，十年漏洞：Linux 内核 TCP 的致命缺陷](hot-topics/cve-2026-98432/README.md) | 已放弃 | WaterRun | 未登记 | 未登记 |
 | [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/README.md) | 预览迭代 | WaterRun | Claude Opus 5.6：取证、文案初稿、画面设计与实现、真机录制、配乐与音效、自审 | MiniMax speech-2.8-hd：配音 |
-| [DeepSeek Harness Uncensored 现已支持 Android](open-source-projects/dshu-android/README.md) | 预览迭代 | WaterRun | Kimi K3.2 Flash：取证、事实核对、视觉设计、场景实现、配乐 | MiniMax 矩阵 TTS（模型未披露）：配音 · Chinese (Mandarin)_Warm_Bestie<br>Whisper small：读音回听 |
+| [DeepSeek Harness Uncensored 现已支持 Android](open-source-projects/dshu-android/README.md) | 预览迭代 | WaterRun | Kimi K3.2 Flash：取证核对、文案草稿、视觉与场景、配乐、配音适配 | MiniMax 矩阵 TTS（模型未披露）：配音 · Chinese (Mandarin)_Warm_Bestie<br>Whisper small：读音回听 |
 
 ## 已发布视频
 
