@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-已登记制作项目 61 部，已登记发布 41 部，其余 20 部；另有 167 个计划选题（可仅保留简报），见[片单](README.md)。
+已登记制作项目 62 部，已登记发布 41 部，其余 21 部；另有 167 个计划选题（可仅保留简报），见[片单](README.md)。
 
 此处核对结构化署名记录，未逐部观看成片；字段齐全不代表最终验收通过。模型名按原记录列出，不合并简称或猜测版本；一片可有多个模型，参与片数不能相加当成总片数。服务另列。
 
@@ -48,6 +48,7 @@
 | GPT-6.2-Sol | 1 | 0 | [192 秒了解虚拟机：第一类、第二类与进程虚拟机](in-seconds/virtual-machine-types/README.md) |
 | Kimi K2.8 | 0 | 1 | [道交法中的路权](standalone/traffic-law-right-of-way/README.md) |
 | Kimi K3.1 Pro | 1 | 0 | [100 秒速通 IPv4](in-seconds/ipv4/README.md) |
+| Kimi K3.2 Flash | 0 | 1 | [DeepSeek Harness Uncensored 现已支持 Android](open-source-projects/dshu-android/README.md) |
 | MiniMax-M4 | 0 | 1 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/README.md) |
 | Qwen 4 Max Preview | 1 | 0 | [150 秒速通 GitHub 协作：为什么要 Fork、开分支、再提 PR](in-seconds/github-collaboration/README.md) |
 | Qwen-4-Max-Preview | 1 | 0 | [120 秒了解量化：让模型变小的方式和代价](in-seconds/quantization/README.md) |
@@ -77,6 +78,7 @@
 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/README.md) | 预览迭代 | WaterRun | GLM-5.4：立项、取证、实验、事实表、文案第 1 稿、关键帧、配音候选与配乐小样、审片页<br>MiniMax-M4：场景实现、配音合成、配乐、送审记录、自查与预览、文案第 2 稿至第 9 稿修订、真实素材的取得与整理 | WebSearch、WebFetch（模型未披露）：网页检索<br>MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Unrestrained_Young_Man<br>MiniMax 图像生成 · image-generation-h3：吉祥物关键帧（姿势表） |
 | [两行代码，十年漏洞：Linux 内核 TCP 的致命缺陷](hot-topics/cve-2026-98432/README.md) | 已放弃 | WaterRun | 未登记 | 未登记 |
 | [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/README.md) | 预览迭代 | WaterRun | Claude Opus 5.6：取证、文案初稿、画面设计与实现、真机录制、配乐与音效、自审 | MiniMax speech-2.8-hd：配音 |
+| [DeepSeek Harness Uncensored 现已支持 Android](open-source-projects/dshu-android/README.md) | 预览迭代 | WaterRun | Kimi K3.2 Flash：取证、事实核对、视觉设计、场景实现、配乐 | MiniMax 矩阵 TTS（模型未披露）：配音 · Chinese (Mandarin)_Warm_Bestie<br>Whisper small：读音回听 |
 
 ## 已发布视频
 

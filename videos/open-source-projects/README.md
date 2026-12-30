@@ -36,4 +36,5 @@ luainstaller 已成片并发布（哔哩哔哩与 YouTube，2026-10-01/02），2
 | 2 | DeepSeek Harness Uncensored：更自由的探索未至之境 | zh | 已成片 | [`deepseek-harness-uncensored`](deepseek-harness-uncensored/) |
 | 3 | yaca：给老 Windows 准备的 Coding Agent | zh | 制作中 | [`yaca`](yaca/) |
 | 4 | DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化 | zh | 已成片 | [`dshu-2026-12-update`](dshu-2026-12-update/) |
+| 5 | DeepSeek Harness Uncensored 现已支持 Android | zh | 制作中 | [`dshu-android`](dshu-android/) |
 <!-- catalog:end -->
