@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>画面方向 3：照 yaca 源码的样式，屏幕里全是真机录像</title><base href="/">
+<!-- 用法：/design/look3.html?t=秒 看定格；window.seek(秒) 由录制工具调用。画面只由 t 决定。文案取自第 2 稿草案，未确认，只作占位。 -->
+<link rel="stylesheet" href="css/base.css">
+<style>body{background:#fff;color:#161922;font-family:"Sans SC"}#body{position:absolute;left:0;top:0;width:1920px;height:970px;overflow:hidden;background:#fff}#cam{position:absolute;left:0;top:0;width:1920px;height:970px;transform-origin:0 0}.pg{position:absolute;inset:0}</style>
+</head><body><div id="stage"><div id="body"><div id="cam"></div></div></div>
+<script src="js/mark.js"></script><script src="js/reel.js"></script><script src="js/parts.js"></script><script>
+const stage=document.getElementById('stage'),cam=document.getElementById('cam'),page=()=>el(cam,'',null,'pg');
+const TABS=[['home','开场'],['info','Yet Another Coding Agent'],['monitor','没有 R2'],['running','惊世骇俗的 Z2760']];
+const A={web:4,photo:8.6,share:12.4,ch1:15.2,disk:18.2,ch2:22.2,desk:25.2,task:35.4,zoom:43.9,out:47.9,ch3:49.3,tab:52.3,end:57.8};
+const CAPS=[[0.4,3.9,'现在市面上的 Coding Agent，多得数不过来'],[4.1,8.4,'开口就要现代的 Windows，往往还得是 Windows 10 1809 以上'],[8.8,12.2,'至于 toB、toG 这些地方还在岗的老旧 Windows'],[12.6,15,'比如 Win7，甚至 Vista、XP，就是被遗忘的角落了'],[18.4,22,'yaca 只有 6.8 MB 大，放在当年，五张软盘就装得下'],
+ [25.5,29,'这是一台 Windows Server 2008，没有 R2'],[29.6,34.4,'双击打开，配好模型就可以用'],[36,39.8,'直接问，备份为什么失败了'],[44.3,47.7,'访问 orders.zip 被拒绝，一秒之后，备份就停了'],[52.6,57.1,'这是一台华硕 K0X。不用在意这是啥，Win8 平板，时泪']];
+(async()=>{
+ await Promise.all([400,500,700].map(w=>document.fonts.load(w+' 28px "Sans SC"','字Aa0')));
+ const strip=tabStrip(stage,TABS),foot=footer(stage,CAPS),P={};
+ P.open=logoWall(page());P.ch1=welcome(page(),'1. Yet Another Coding Agent','');P.ch2=welcome(page(),'2. 没有 R2','');P.ch3=welcome(page(),'3. 惊世骇俗的 Z2760','');
+ // 官方页面：左边列表、右边正文，就是内置手册那一页的布局
+ P.web=(()=>{const p=page(),top=TOP+44,rows=[['claude-code','Claude Code','code.claude.com/docs/en/setup','claude',[340,205,600,320,2],[428,387,138,26]],['codex','Codex','learn.chatgpt.com/zh-Hans/docs/windows/windows-sandbox','codex',[246,204,780,294,1300/780],[619,402,328,21]],['microsoft','Windows 自带的 SSH 服务','learn.microsoft.com/…/openssh/openssh-overview','ssh',[289,216,702,256,1300/702],[306,389,158,21]]],L=[];
+  el(p,`position:absolute;left:500px;top:${TOP}px;bottom:0;width:2px;background:${C.g30}`);
+  rows.forEach(([ic,n,u,f,o,m],i)=>{const y=top+i*88,on=el(p,`position:absolute;left:40px;top:${y}px;width:440px;height:80px;background:${C.hover};border-left:6px solid ${C.blue}`),t=el(p,`position:absolute;left:130px;top:${y}px;line-height:78px;font-size:30px;white-space:nowrap`,n.replace('Windows 自带的 SSH 服务','Windows OpenSSH')),r=el(p,'position:absolute;inset:0');logo(p,ic,64,y+12,54);logo(r,ic,560,top-6,112);
+   el(r,`position:absolute;left:700px;top:${top-4}px;font-size:44px;line-height:60px;color:${C.ink}`,n);el(r,`position:absolute;left:700px;top:${top+60}px;font-size:28px;line-height:40px;color:${C.g60}`,u);el(r,`position:absolute;left:502px;right:0;top:${top+122}px;height:2px;background:${C.g20}`);
+   const b=el(r,`position:absolute;left:560px;top:${top+154}px;width:${o[2]*o[4]}px;height:${o[3]*o[4]}px;overflow:hidden`),im=pic(`media/web/${f}.png`);im.style.cssText=`position:absolute;width:${1280*o[4]}px;left:${-o[0]*o[4]}px;top:${-o[1]*o[4]}px`;b.append(im);
+   const hi=el(b,`position:absolute;left:${(m[0]-o[0])*o[4]-6}px;top:${(m[1]-o[1])*o[4]-2}px;height:${m[3]*o[4]+4}px;background:${C.highlight};mix-blend-mode:multiply`);L.push({on,t,r,hi,w:m[2]*o[4]+12})});
+  return{el:p,show(t){const k=t<1.5?0:t<3?1:2;L.forEach((r,i)=>{r.on.style.opacity=i===k?1:0;r.t.style.color=i===k?C.blue:C.ink;r.r.style.visibility=i===k?'inherit':'hidden';r.hi.style.width=r.w*S.fx((t-k*1.5-.45)*1000,300)+'px'})}}})();
+ // 2026 年 6 月的苏州地铁：满幅照片，从整条通道推到那块蓝屏。照片原点在内容区左上角，1920 宽对应原图 3840
+ P.photo=(()=>{const p=page(),im=pic('media/photo/suzhou.jpg');im.style.cssText='position:absolute;left:0;top:0;width:1920px;height:980px;transform-origin:0 0';const w=el(p,`position:absolute;left:0;top:${TOP}px;width:1920px;height:894px;overflow:hidden;background:#111`);w.append(im);
+  const c=el(w,`position:absolute;left:0;bottom:0;padding:16px 36px 16px 34px;border-left:6px solid ${C.blue};background:${C.canvas};font-size:32px;line-height:44px;color:${C.ink}`,`苏州地铁，2026 年 6 月 28 日<br><span style="font-size:28px;line-height:40px;color:${C.g60}">照片：4084470 0.smil，CC BY 4.0</span>`);
+  return{el:p,show(t){const k=S.ease((t-.7)/2.6),s=S.lerp(1,1.95,k),X=S.lerp(960,1322,k),Y=S.lerp(447,528,k);im.style.transform=`translate(${(960-X*s).toFixed(3)}px,${(447-Y*s).toFixed(3)}px) scale(${s.toFixed(5)})`}}})();
+ P.share=(()=>{const p=page(),w=el(p,`position:absolute;left:0;top:${TOP}px;width:1920px;height:894px;overflow:hidden`),im=pic('media/web/statcounter.png');im.style.cssText='position:absolute;left:0;top:0;width:1920px';w.append(im);const B=[676,966].map(x=>el(w,`position:absolute;left:${x}px;top:226px;width:276px;height:134px;border:6px solid ${C.highlight};border-radius:6px`));
+  return{el:p,show(t){B.forEach((b,i)=>b.style.clipPath=`inset(0 ${((1-S.fx((t-.5-i*.8)*1000,300))*100).toFixed(2)}% 0 0)`)}}})();
+ P.disk=(()=>{const p=page(),B=[],w=284,gap=65,x0=120,y=TOP+64,poly='6.7% 5.5%,15% 5%,27% 4.6%,73.2% 4.6%,75% 5.6%,87.8% 4.5%,92.6% 9.4%,94% 94%,93% 95.200%,6% 95.500%,5.8% 94%';heading(p,x0,y,1680,'3.5 寸软盘，每张 1.44 MB');pic('media/photo/floppy.jpg');
+  for(let i=0;i<5;i++){const x=x0+i*(w+gap);el(p,`position:absolute;left:${x}px;top:${y+76}px;width:${w}px;height:${w}px;background:url(media/photo/floppy.jpg) 0 0/100% 100%;clip-path:polygon(${poly})`);el(p,`position:absolute;left:${x+18}px;top:${y+392}px;width:${w-36}px;height:12px;background:${C.g20}`);B.push(el(p,`position:absolute;left:${x+18}px;top:${y+392}px;height:12px;background:${C.blue}`))}
+  heading(p,x0,y+474,1680,'yaca.exe');const row=(i,a,b)=>{el(p,`position:absolute;left:120px;width:340px;top:${y+548+i*64}px;text-align:right;font-size:36px;line-height:56px;color:${C.g60}`,a);el(p,`position:absolute;left:492px;top:${y+548+i*64}px;font-size:36px;line-height:56px`,b)};row(0,'大小','6,824,448 字节，约 6.8 MB');row(1,'软盘','装满四张，第五张用掉约六成');
+  return{el:p,show(t){const v=6824448/1474560*S.ease((t-.5)/1.8);B.forEach((b,i)=>b.style.width=(w-36)*S.clamp(v-i)+'px')}}})();
+ // 2008：显示器里是整屏录像，原尺寸
+ const desk=page(),mon=monitor(desk,259,112),scr=mon.screen;scr.load('desk_open');scr.load('desk_task');const arrow=pic('media/arrow.png');arrow.style.cssText='position:absolute;width:32px;height:32px;image-rendering:pixelated';scr.box.append(arrow);const mark=el(scr.box,`position:absolute;left:456px;top:459px;width:515px;height:17px;background:${C.highlight};mix-blend-mode:multiply`);
+ P.desk={el:desk,show(t0){const t=t0+A.desk;let at=[900,560];const go=(a,b,k)=>[S.lerp(a[0],b[0],k),S.lerp(a[1],b[1],k)],row=[508,247],send=[1080,602];
+  if(t<A.task){const q=t-A.desk;scr.show('desk_open',q<3.9?300+q*900:q<5.3?3862:3862+(q-5.3)*1000);at=go([900,560],row,S.ease((q-4.2)/.8))}else{const q=t-A.task;scr.show('desk_task',2600+q*1000);at=go(row,send,S.ease((q-1.5)/.9))}
+  arrow.style.left=at[0]+'px';arrow.style.top=at[1]+'px';mark.style.width=515*S.fx((t-A.zoom-1.1)*1000,300)+'px';mark.style.visibility=t>A.zoom+1.1&&t<A.out?'inherit':'hidden'}};
+ const tp=page(),tb=tablet(tp,359,132);tb.screen.load('desk_task');el(tp,`position:absolute;left:40px;top:${TOP+20}px;width:290px;font-size:28px;line-height:42px;color:${C.g60}`,'占位：平板没到，屏幕里是 2008 的录像');P.tab={el:tp,show(t){tb.screen.show('desk_task',t<.8?0:7600+(t-.8)*1000)}};
+ const ORDER=[[0,'open',1],[A.web,'web',1],[A.photo,'photo',1],[A.share,'share',1],[A.ch1,'ch1',2],[A.disk,'disk',2],[A.ch2,'ch2',3],[A.desk,'desk',3],[A.ch3,'ch3',4],[A.tab,'tab',4]];
+ window.DUR=A.end;window.seek=(t)=>{
+  let i=0;while(i+1<ORDER.length&&ORDER[i+1][0]<=t)i++;const[a,n,tabs]=ORDER[i],first=ORDER.find(o=>o[2]===tabs)[0];
+  for(const k in P){const e=P[k].el;const on=k===n;e.style.visibility=on?'visible':'hidden'}
+  strip(tabs,(t-first)*1000);const p=P[n];/^ch/.test(n)?p.show((t-a)*1000):p.show(t-a);
+  foot(t,!/^ch/.test(n));
+  // 平时原尺寸；只有要看清答复时推到整两倍。窗口宽 960，两倍正好占满画面
+  const z=S.ease((t-A.zoom)/.9)*(1-S.ease((t-A.out)/.8)),s=1+z,fx=mon.x+683,fy=mon.y+434;cam.style.transform=n==='desk'&&z?`translate(${(S.lerp(fx,960,z)-fx*s).toFixed(3)}px,${(S.lerp(fy,523,z)-fy*s).toFixed(3)}px) scale(${s.toFixed(5)})`:'none';scr.cv.style.imageRendering=z===1||z===0?'pixelated':'auto';
+ };
+ await Promise.all(PENDING);await document.fonts.ready;window.seek(+(new URLSearchParams(location.search).get('t'))||0);document.body.dataset.ready='1'})();
+</script></body></html>

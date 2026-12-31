@@ -4,7 +4,8 @@
 import os
 import sys
 import numpy as np
-from scipy import signal
+import importlib.util as _u
+_f = _u.spec_from_file_location('yaca_lfilter', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lfilter.py')); signal = _u.module_from_spec(_f); _f.loader.exec_module(signal)   # 与 scipy.signal.lfilter 数值等价，只依赖 numpy
 
 SR = 44100
 BPM = 96.0

@@ -1,0 +1,3 @@
+winver 0 关于 Windows 429x393 (1, 393)
+notepad 0 backup - 记事本 760x360 (1, 360)
+done

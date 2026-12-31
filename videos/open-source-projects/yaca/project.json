@@ -10,8 +10,8 @@
     "zh": "yaca：给老 Windows 准备的 Coding Agent",
     "en": "yaca: A Coding Agent for Old Windows"
   },
-  "stage": "voice",
-  "next": "中英文配音已按 v7 预合成到 audio/zh 与 audio/en（待文案确认后核对）；画面按新稿重做",
+  "stage": "preview",
+  "next": "中文 r2 有声预览待策划者看；英文文案未确认，画面未做",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -21,8 +21,8 @@
           "取证",
           "文案初稿",
           "画面设计与实现",
-          "真机录制",
-          "配乐与音效",
+          "真机录像",
+          "编曲、音效与混音",
           "自审"
         ]
       },
@@ -80,7 +80,7 @@
   },
   "audio": {
     "music": "tools/music.py",
-    "music_db": -14,
+    "music_db": -11.5,
     "duck_db": 9,
     "sfx_db": -8
   },

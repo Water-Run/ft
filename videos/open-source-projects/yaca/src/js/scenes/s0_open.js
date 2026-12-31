@@ -1,66 +1,29 @@
-// 开场：现代的智能体铺满桌面 → 挑出查得到系统要求的几家 → 换到 2008 的命令行里，Codex 打不开 → 三代老系统 → 手机拍屏
-const AGENTS = [['claude-code', 'Claude Code'], ['opencode', 'OpenCode'], ['gemini-cli', 'Gemini CLI'], ['mimo-code', 'MiMo Code'], ['qwen-code', 'Qwen Code'], ['zed', 'Zed'], ['cursor', 'Cursor'], ['aider', 'Aider'], ['goose', 'goose'],
-  ['codex', 'Codex'], ['copilot-cli', 'Copilot CLI'], ['kimi', 'Kimi CLI'], ['codewhale', 'Codewhale'], ['crush', 'Crush'], ['cline', 'Cline'], ['roo', 'Roo Code'], ['kilo', 'Kilo Code'], ['warp', 'Warp'],
-  ['openhands', 'OpenHands'], ['continue', 'Continue'], ['trae', 'Trae Agent'], ['kiro', 'Kiro'], ['plandex', 'Plandex'], ['letta', 'Letta Code'], ['droid', 'Droid'], ['auggie', 'Auggie'], ['dsh', 'DeepSeek<br>Harness']];
-scene('open', ({ root: stage, s }) => {
-  const root = h('div', 'world', stage); makeCamera(root);   // 桌面不动，镜头停在原位
-  const o3 = T('o3'), o3b = T('o3b'), o4 = T('o4'), o5 = T('o5'), o6 = T('o6');
-  // 图标墙：九列三行，按桌面图标的次序一个个冒出来
-  const at = {}, r = seeded(1222), order = AGENTS.map((_, i) => i).sort((a, b) => (a % 9) * 3 + r() * 5 - (b % 9) * 3 - r() * 5);
-  AGENTS.forEach(([id, name], i) => { const x = 84 + (i % 9) * 198, y = 60 + Math.floor(i / 9) * 296, e = deskIcon(root, x - 10, y, `img/agents/${id}.png`, name, 112); at[id] = { e, x: x - 10, y }; });
-  order.forEach((i, k) => { const t = 0.12 + k * 0.118; popIn(at[AGENTS[i][0]].e, t); if (k % 2 === 0) sfx('pop', t, { g: 0.28, p: (i % 9) / 4.5 - 1 }); });
-  // 点到名的变大、变亮，其余的压暗；说完这一轮，整面墙再亮回来
-  const lit = {}, wall = [T('o2') - 0.05, o3 - 0.95];
-  const pick = (id, t) => { classAt(at[id].e, 'on', t, o3b - 0.1); const pic = at[id].e.querySelector('.pic'); pic.style.transformOrigin = '50% 100%'; tl.fromTo(pic, { scale: 1 }, { scale: 1.32, duration: 0.25, ease: 'power3.out', immediateRender: false }, t); tl.to(pic, { scale: 1, duration: 0.3, ease: 'power2.inOut' }, wall[1]); lit[id] = t; sfx('tick', t, { g: 0.7 }); };
-  pick('claude-code', T('o2')); pick('codex', T('o2', 'Codex')); pick('opencode', T('o2', 'Open')); pick('mimo-code', T('o2b', 'M')); pick('codewhale', T('o2b', '、') + 0.1);
-  AGENTS.forEach(([id]) => { const pic = at[id].e.querySelector('.pic'); F((t) => { const d = clamp((t - wall[0]) / 0.3) * (1 - clamp((t - wall[1]) / 0.3)), up = lit[id] != null ? clamp((t - lit[id]) / 0.25) : 0; pic.style.opacity = (1 - 0.68 * d * (1 - up)).toFixed(3); }); });
-  // 有官方要求可查的四家留在台上
-  const four = [['claude-code', 'Windows 10 1809+'], ['codex', 'Windows 10 1809+'], ['opencode', '随 Bun：1809+'], ['mimo-code', '随 Bun：1809+']];
-  AGENTS.forEach(([id], i) => { if (!four.some((f) => f[0] === id)) tl.to(at[id].e, { autoAlpha: 0, scale: 0.8, duration: 0.3, ease: 'power2.in' }, o3b - 0.35 + (i % 9) * 0.03); });
-  four.forEach(([id, need], i) => {
-    const { e, x, y } = at[id], nx = 192 + i * 420;
-    tl.fromTo(e, { x: 0, y: 0, scale: 1 }, { x: nx + 40 - x, y: 330 - y, scale: 1.6, duration: 0.7, ease: 'power3.inOut', immediateRender: false }, o3b - 0.1 + i * 0.05);
-    const n = put(root, 'need', nx - 20, 560, need); popIn(n, o3b + 0.6 + i * 0.42, { y: 18, s: 1 }); fadeOut(n, o4 - 0.05); tl.to(e, { autoAlpha: 0, duration: 0.25 }, o4 - 0.05);
-  });
-  // 「大多数」：像在桌面上拉选框那样，一排排扫过去
-  const mq = h('div', 'marquee', root); mq.dataset.name = '选框'; const q0 = o3 - 0.9, q1 = T('o3', '现代') + 0.3;
-  tl.fromTo(mq, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: true }, q0); fadeOut(mq, o3b - 0.35, 0.2);
-  F((t) => { const k = ease.io3(clamp((t - q0) / (q1 - q0))); css(mq, { left: '58px', top: '40px', width: lerp(4, 1810, k).toFixed(1) + 'px', height: lerp(4, 860, k).toFixed(1) + 'px' }); });
-  AGENTS.forEach(([id], i) => { if (i % 9 < 9) { const k = (i % 9 + 0.6) / 9, tt = q0 + (q1 - q0) * (k < 0.5 ? Math.cbrt(k / 4) : 1 - Math.cbrt((1 - k) / 4)); classAt(at[id].e, 'sel', tt, o3b - 0.1); } });
-  const nb = put(root, 't-note', 192, 680, '1809：Windows 10 的 2018 年 10 月更新'); popIn(nb, o3b + 0.7, { y: 18, s: 1 }); fadeOut(nb, o4 - 0.05);
-
-  // 到了 2008 上：在命令行里敲 codex，真机的回显
-  // 命令行那一块放大三倍：敲下去没有回音，退出码说明缺了系统函数
-  const o5b = T('o5b'), cx = footage(root, 'agents', 96, 90, { z: 3, size: [912, 466], crop: [28, 176, 576, 104] }), run = o4 + 0.8;
-  winOpen(cx.el, o4 + 0.05); cx.play([[o4 + 0.3, 2700], [run, 3600], [run + 0.1, 3800], [run + 0.6, 6700], [run + 1.0, 7440], [run + 1.25, 7600], [o5b - 0.4, 8900]]); sfx('key', run, { g: 1 }); sfx('error', run + 1.2, { g: 0.6 });
-  cx.ring(31, 225, 90, 15, run + 1.3, run + 2.7);
-  const why = [['d-3', 470, '0xC0000139：找不到需要的系统函数', run + 1.3], ['tag', 566, '缺的其中一个：<span class="mono">ResizePseudoConsole</span>，Windows 10 1809 才有', run + 2.0], ['tag t-note', 672, '实测：Windows Server 2008 SP2', run + 2.7]];
-  why.forEach(([c, y, x, t]) => { const e = put(root, c, 96, y, x); wipe(e, t, { d: 0.4 }); fadeOut(e, o5b - 0.35); });
-  winClose(cx.el, o5b - 0.35);
-
-  // 三代老系统
-  const old = [['o5b', 'Win7', 'Windows 7', '国内桌面 Windows 里还占 4.05%', 150], ['o5c', 'Vista', 'Windows Vista', '自带的 TLS 只到 1.0', 400], ['o5c', 'XP', 'Windows XP', '自带的 TLS 只到 1.0', 610]];
-  old.forEach(([c, w, name, note, y], i) => {
-    const t = T(c) + (i ? 0.1 + (i - 1) * 0.25 : 0.1), tn = i ? T('o5c', 'HTTPS') + (i - 1) * 0.95 : t + 0.2, a = put(root, 'd-1', 120, y, name), b = put(root, 't-body', 1210, y + 54, note);
-    wipe(a, t - 0.1, { d: 0.4 }); wipe(b, tn, { d: 0.4 }); sfx('thud', t - 0.05, { g: 0.6 });
-    if (i) { const tc = T('o5c', i === 1 ? 'Vista' : 'X') - 0.05; F((v) => { a.style.color = v >= tc ? 'var(--accent)' : ''; }); }
-    [a, b].forEach((e) => fadeOut(e, o6 - 0.35));
-  });
-  const src = put(root, 't-note', 1210, 262, 'StatCounter，2026 年 11 月'); wipe(src, T('o5b') + 0.5, { d: 0.4 }); fadeOut(src, o6 - 0.35);
-  const tls = put(root, 't-note', 120, 806, 'TLS：HTTPS 用的加密协议，如今多要 1.2 以上'); wipe(tls, T('o5c') + 0.15, { d: 0.5 }); fadeOut(tls, o6 - 0.35);
-
-  // 手机拍屏：左边老机器，右边手机；照片发出去，回一行命令，再照着一个个敲
-  const pc = put(root, 'crt', 120, 70), scr = footage(pc, 'cmd', 30, 30, { crop: [12, 160, 500, 250] });
-  h('div', 'stand', root); const st = root.querySelector('.stand'); px(st, 480, 640, 340, 70);
-  [pc, st].forEach((e) => { popIn(e, o6 - 0.15, { s: 0.94 }); fadeOut(e, s.end - 0.35); });
-  const typeAt = T('o6', '古法');
-  scr.play([[o6, 2400], [typeAt - 0.05, 2900], [typeAt, 2918], [Tend('o6b') - 0.3, 5360], [s.end - 0.4, 7000]]);
-  const ph = put(root, 'phone', 1330, 60, '<div class="scr"></div>'), body = ph.querySelector('.scr');
-  tl.fromTo(ph, { autoAlpha: 0, y: 260 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out', immediateRender: true }, o6 + 0.1); fadeOut(ph, s.end - 0.35);
-  const fl = h('div', 'fill', pc); px(fl, 30, 30, 1000, 500); const shot = T('o6', '拍屏');
-  tl.fromTo(fl, { autoAlpha: 0 }, { autoAlpha: 0.85, duration: 0.06, immediateRender: true }, shot); tl.to(fl, { autoAlpha: 0, duration: 0.3 }, shot + 0.06); sfx('tick', shot, { g: 1.2 });
-  const pic = footage(body, 'cmd', 90, 60, { z: 1, crop: [12, 160, 300, 180] }); pic.play([[0, 2900]]); popIn(pic.el, shot + 0.25, { y: 30, s: 0.9 }); sfx('blip', shot + 0.25, { g: 0.6 });
-  const again = T('o6b') + 0.25, pic2 = footage(body, 'cmd', 90, 470, { z: 1, crop: [12, 160, 300, 180] }); pic2.play([[0, 5300]]); popIn(pic2.el, again, { y: 30, s: 0.9 }); sfx('blip', again, { g: 0.6 });
-  const rp2 = put(body, 'bub', 30, 676, '再加个引号？'); popIn(rp2, again + 1.2, { y: 30, s: 0.9 }); sfx('blip', again + 1.2, { g: 0.6 });
-  const rp = put(body, 'bub', 30, 290, '敲这一行试试：<br><span class="mono">for /f %i in …</span>'); popIn(rp, typeAt - 0.35, { y: 30, s: 0.9 }); sfx('blip', typeAt - 0.35, { g: 0.6 });
+// 开场：一墙的标志 → 技术栈与系统要求 → 老旧的 Windows → 给老设备打通 SSH 有多绕
+scene('open', ({ root: base, s }) => {
+  const root = h('div', 'world', base); makeCamera(root, 1920, SHOW_H); // 叠在舞台上的一层（Lua 页、圈注、标签）取景不动；录像与底片的镜头在 shot() 的 cam 里
+  const t = (id, w, d) => T(id, w, d);
+  logoWall(root, -1, t('c003') + 0.35, [0.3, 3.4], [t('c002') + 0.3, t('c002', '开源') - 0.1]); sfx('whoosh', 0.4, { g: 0.4 });
+  // 技术栈：写成一张 Lua 表。只列查过仓库语言统计的六家
+  const a = t('c003'), rows = [['Gemini CLI', 'TypeScript'], ['Qwen Code', 'TypeScript'], ['Cline', 'TypeScript'], ['MiMo Code', 'TypeScript'], ['OpenCode', 'Rust + TypeScript'], ['Codex', 'Rust']];
+  luaPage(root, a - 0.05, t('c004') + 0.3, { tab: 'stack.lua', size: 50, top: 150, lines: [[a, 'local stack = {'], ...rows.map(([n, v], i) => [a + 0.18 + i * 0.16, `  ["${n}"]${' '.repeat(11 - n.length)}= "${v}",`]), [a + 1.2, '}'], [a + 1.35, '-- GitHub 仓库语言统计，2026 年 12 月']] });
+  // 系统要求：两家文档原页
+  const b = t('c004'), c = t('c004', '1809') + 0.9, cl = still(root, 'media/web/claude.png', b, c, [[b, [1180, 800, 1.1]], [b + 0.3, [1180, 800, 1.55], 1.3]], { name: 'Claude Code 文档' });
+  mark(root, cl, t('c004', '1809') - 0.6, c, [844, 768, 1520, 832]);
+  const cx = still(root, 'media/web/codex.png', c, t('c005') + 0.4, [[c, [1276, 640, 1.05]], [c + 0.1, [1276, 700, 1.2], 1.2]], { name: 'Codex 文档' }); mark(root, cx, c + 0.5, t('c005') + 0.1, [500, 740, 2040, 852]);
+  // 老旧的 Windows：地铁通道里的一块蓝屏；国内各版本占比
+  const d = t('c005'), e = t('c006'), sz = still(root, 'media/photo/suzhou.jpg', d, e + 0.4, [[d, [1920, 980, 0.52]], [d + 0.2, [2560, 1080, 0.98], 1.9]], { name: '苏州地铁' }); plaque(root, 60, 896, '苏州地铁，2026 年 6 月　图：4084470 0.smil，CC BY 4.0', d + 0.3, e, { cls: 'src' });
+  const f = t('c007'), sc = still(root, 'media/web/statcounter.png', e, f + 0.4, [[e, [1280, 520, 0.76]], [e + 0.2, [1280, 420, 1.12], 1.4]], { name: 'StatCounter' });
+  mark(root, sc, t('c006', 'Win7') - 0.1, f, [905, 305, 1262, 466]); mark(root, sc, t('c006', 'XP') - 0.5, f, [1294, 305, 1654, 466]); plaque(root, 60, 896, 'StatCounter：中国，桌面 Windows 各版本占比，2026 年 11 月', e + 0.4, f, { cls: 'src' });
+  // 被遗忘的角落：这台机器在桌上，屏幕亮着
+  shot(-2, { blank: true, cut: 0 });
+  shot(f - 0.1, { plate: 'desk_side', reel: 'desk-console', from: 'wide', play: [[f, 0]], cam: [[f - 0.1, { k: 1.14, x: 860, y: 500 }, 1.9]], cut: 0.01, pointer: false });
+  // SSH：Windows 自带的 OpenSSH 也从 1809 起
+  const g = t('c008', '居然') - 0.2, k = t('c010'), ss = still(root, 'media/web/ssh.png', g, k + 0.3, [[g, [1280, 640, 1.0]], [g + 0.2, [1270, 640, 1.38], 1.4], [t('c009') - 0.5, [1270, 1000, 1.38], 1.2]], { name: '微软 OpenSSH 文档' });
+  mark(root, ss, t('c008', 'SSH') - 0.4, t('c009') - 0.6, [596, 762, 1964, 838]); mark(root, ss, t('c009') + 0.5, k, [632, 1018, 1914, 1124]);
+  // 一手拍屏、一手敲命令
+  const m = t('c011'), ver = msOf('desk-console', 'cmd1'), dt = msOf('desk-console', 'cmd2');
+  shot(k - 0.05, { plate: 'desk', reel: 'desk-console', from: 'wide', cut: 0.01, pointer: false, play: [[k, 0], [m, ver], [m + 2.2, ver + 2200]], cam: [[m - 0.4, { z: 1.7, x: 640, y: 320 }, 1.8]] });
+  const p = t('c012') - 0.2, q = t('c013') - 0.1, snap = t('c012', '拍屏') + 0.25;
+  shot(p, { plate: 'phone', reel: 'desk-console', from: { k: 1.3, x: 1150, y: 540 }, cut: 0.4, pointer: false, play: [[p, ver + 2200], [q, dt]], cam: [[p, { k: 1.42, x: 1230, y: 560 }, 1.8]], phone: [200, 84, 330], snap }); sfx('tick', snap, { g: 1 });
+  const y = t('c013', '还是') - 1.0; shot(q, { plate: 'desk', reel: 'desk-console', from: { z: 1, x: 683, y: 420 }, cut: 0.35, pointer: false, play: [[q, dt], [y, dt], [y + 1.9, dt + 1900], [s.end + 1, dt + 2300]], cam: [[y - 0.6, { z: 2, x: 560, y: 320 }, 1.2]] }); ring(root, y + 1.75, s.end - 0.1, [208, 248, 318, 266]); for (let i = 0; i < 7; i++) sfx('key', y + i * 0.13, { g: 0.4 });
 });

@@ -1,0 +1,42 @@
+7180800 c7c3d6f28ed843badb9d8b3b1f00bdfe95769ad40cadb6c87e4350baed2b2bb2
+pass	1	files	0	first	250	cpu	171.6011	ms to use	250
+pass	2	files	0	first	202	cpu	171.6011	ms to use	202
+pass	3	files	0	first	187	cpu	171.6011	ms to use	187
+pass	4	files	500	first	203	cpu	187.2012	ms to use	390
+pass	5	files	500	first	187	cpu	187.2012	ms to use	421
+Repeated startup and catalog PASS
+already running, left alone: 1
+['15,444 K']
+['15,464 K']
+['15,464 K']
+['15,464 K']
+['15,464 K']
+['15,464 K']
+['15,464 K']
+['15,464 K']
+Idle hold PASS
+7180800 c7c3d6f28ed843badb9d8b3b1f00bdfe95769ad40cadb6c87e4350baed2b2bb2
+pass	1	files	0	first	296	cpu	187.2012	ms to use	296
+pass	2	files	0	first	187	cpu	171.6011	ms to use	187
+pass	3	files	0	first	188	cpu	171.6011	ms to use	188
+pass	4	files	500	first	234	cpu	234.0015	ms to use	421
+pass	5	files	500	first	203	cpu	187.2012	ms to use	390
+Repeated startup and catalog PASS
+pass	1	files	0	first	250	cpu	171.6011	ms to use	250
+pass	2	files	0	first	187	cpu	171.6011	ms to use	187
+pass	3	files	0	first	188	cpu	156.001	ms to use	188
+pass	4	files	500	first	234	cpu	234.0015	ms to use	375
+pass	5	files	500	first	203	cpu	187.2012	ms to use	390
+Repeated startup and catalog PASS
+pass	1	files	0	first	249	cpu	187.2012	ms to use	249
+pass	2	files	0	first	187	cpu	171.6011	ms to use	187
+pass	3	files	0	first	187	cpu	171.6011	ms to use	187
+pass	4	files	500	first	234	cpu	218.4014	ms to use	375
+pass	5	files	500	first	187	cpu	187.2012	ms to use	374
+Repeated startup and catalog PASS
+pass	1	files	0	first	297	cpu	171.6011	ms to use	297
+pass	2	files	0	first	187	cpu	171.6011	ms to use	187
+pass	3	files	0	first	234	cpu	187.2012	ms to use	234
+pass	4	files	500	first	203	cpu	187.2012	ms to use	390
+pass	5	files	500	first	187	cpu	171.6011	ms to use	374
+Repeated startup and catalog PASS

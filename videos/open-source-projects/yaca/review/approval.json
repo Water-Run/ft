@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "33fa7193112e7218f6739e1d87720ed79f43d7ebb76ea1295578fdc3824f32d0",
+      "content_sha256": "ea23d7642d32872ec576b8c20d5da63e5d9f00e4af64b70b64137d795cf8e470",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-12-22T20:21+07:00",
-      "evidence": "review/NOTES.md「明确确认」2026-12-22 第 1 稿"
+      "confirmed_at": "2026-12-31T10:27+07:00",
+      "evidence": "review/NOTES.md「明确确认」2026-12-31 v7 中文稿"
     },
     "en": {
       "status": "pending",
