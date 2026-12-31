@@ -7,6 +7,13 @@
       "reviewer": "WaterRun",
       "confirmed_at": "2026-12-22T20:21+07:00",
       "evidence": "review/NOTES.md「明确确认」2026-12-22 第 1 稿"
+    },
+    "en": {
+      "status": "pending",
+      "content_sha256": "d12b641ce4586aa57f4c06ae0b574b3564f0583edf794b0dea5e5b39aba4552f",
+      "reviewer": "WaterRun",
+      "confirmed_at": "",
+      "evidence": ""
     }
   }
 }

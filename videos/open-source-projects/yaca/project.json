@@ -3,13 +3,15 @@
   "layout": 2,
   "license": "GPL-3.0-or-later",
   "languages": [
-    "zh"
+    "zh",
+    "en"
   ],
   "titles": {
-    "zh": "yaca：给老 Windows 准备的 Coding Agent"
+    "zh": "yaca：给老 Windows 准备的 Coding Agent",
+    "en": "yaca: A Coding Agent for Old Windows"
   },
-  "stage": "preview",
-  "next": "策划看有声预览 r1；真实模型答复与发布版实录待补",
+  "stage": "voice",
+  "next": "中英文配音已按 v7 预合成到 audio/zh 与 audio/en（待文案确认后核对）；画面按新稿重做",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -22,6 +24,27 @@
           "真机录制",
           "配乐与音效",
           "自审"
+        ]
+      },
+      {
+        "name": "Kimi K3.2 Flash",
+        "roles": [
+          {
+            "zh": "文案整理与界面段补写",
+            "en": "Script editing and UI section"
+          },
+          {
+            "zh": "英文文案翻译",
+            "en": "English translation"
+          },
+          {
+            "zh": "配音选型与配音合成",
+            "en": "Voiceover production"
+          },
+          {
+            "zh": "配乐作曲与程序合成",
+            "en": "Music composition and synthesis"
+          }
         ]
       }
     ],
@@ -36,13 +59,16 @@
     "repository": "https://github.com/Water-Run/ft"
   },
   "voices": {
-    "zh": "zh-CN-YunyangNeural"
+    "zh": "zh-CN-YunyangNeural",
+    "en": "en-US-AndrewNeural"
   },
   "rates": {
-    "zh": "+0%"
+    "zh": "+0%",
+    "en": "+0%"
   },
   "asr_prompts": {
-    "zh": "以下是普通话的讲解。"
+    "zh": "以下是普通话的讲解。",
+    "en": "English narration about the yaca coding agent for old Windows."
   },
   "review": {
     "required": true,
@@ -74,15 +100,15 @@
     }
   },
   "tts": {
-    "engine": {
-      "zh": "minimax"
-    },
+    "engine": "minimax",
     "model": "speech-2.8-hd",
     "voice": {
-      "zh": "male-qn-jingying-jingpin"
+      "zh": "male-qn-badao",
+      "en": "English_FriendlyPerson"
     },
     "speed": {
-      "zh": 1.1
+      "zh": 1.14,
+      "en": 1.12
     }
   }
 }
