@@ -95,22 +95,33 @@
 
   // ── 贴图 ────────────────────────────────────────────────────────
 
-  // 磁带卷绕的层次：同心细环（卷起来的带边）
-  let _windTex = null;
-  function texWinding() {
-    if (_windTex) return _windTex;
-    _windTex = W3.tex.canvas(1024, 1024, (c, W, H) => {
+  // 磁带卷绕的层次：同心细环（卷起来的带边）。color 缺省是棕褐色磁粉带；传颜色就画那种颜色的带边（如镀镍的磷青铜）
+  const _windTex = {};
+  function texWinding(color) {
+    const key = color || '';
+    if (_windTex[key]) return _windTex[key];
+    _windTex[key] = W3.tex.canvas(1024, 1024, (c, W, H) => {
       const r = seeded(21);
-      c.fillStyle = '#402718'; c.fillRect(0, 0, W, H);
-      for (let rr = W * 0.492; rr > 2; rr -= 2.4) {
-        const v = r();
-        const g = Math.round(64 + 40 * v);
-        c.strokeStyle = 'rgb(' + Math.round(g * 1.18) + ',' + Math.round(g * 0.74) + ',' + Math.round(g * 0.52) + ')';
-        c.lineWidth = 1.5;
-        c.beginPath(); c.arc(W / 2, H / 2, rr, 0, Math.PI * 2); c.stroke();
+      if (!color) {
+        c.fillStyle = '#402718'; c.fillRect(0, 0, W, H);
+        for (let rr = W * 0.492; rr > 2; rr -= 2.4) {
+          const v = r();
+          const g = Math.round(64 + 40 * v);
+          c.strokeStyle = 'rgb(' + Math.round(g * 1.18) + ',' + Math.round(g * 0.74) + ',' + Math.round(g * 0.52) + ')';
+          c.lineWidth = 1.5;
+          c.beginPath(); c.arc(W / 2, H / 2, rr, 0, Math.PI * 2); c.stroke();
+        }
+      } else {
+        c.fillStyle = color; c.fillRect(0, 0, W, H);
+        for (let rr = W * 0.492; rr > 2; rr -= 2.4) {
+          const v = r();
+          c.strokeStyle = v > 0.5 ? 'rgba(255,255,255,' + (0.05 + v * 0.1).toFixed(3) + ')' : 'rgba(27,29,33,' + (0.04 + v * 0.1).toFixed(3) + ')';
+          c.lineWidth = 1.5;
+          c.beginPath(); c.arc(W / 2, H / 2, rr, 0, Math.PI * 2); c.stroke();
+        }
       }
     });
-    return _windTex;
+    return _windTex[key];
   }
 
   // 电路板：走线与焊盘（没有厂商名）
@@ -387,14 +398,17 @@
     const labShape = W3.outline.rrect(cm(Wd - (sz === 3.5 ? 0.8 : 2.4)), cm(Dp - (sz === 3.5 ? 1.4 : 3.4)), cm(0.25), 6);
     const labHoles = [W3.outline.circle(cm(S.hubR + 0.12), 48)];
     W3.mesh(w, W3.extrude(labShape, cm(0.02), { holes: labHoles }), W3.mat.paper(C.print), { parent: label, pos: [0, cm(T + 0.02), 0], rot: W3.flat.down });
+    // 3.5 英寸的金属快门盖住标签靠里的一条（贴图 y < 约 230），中心盘毂的环从低机位又挡掉它旁边的一条：
+    // 标题与副题挪到盘毂靠外的一侧（贴图 y 约 790–990），色块挪到快门外的可见处；5.25 / 8 英寸没有快门，位置不变
+    const lab = sz === 3.5 ? { ty: 850, ts: 130, sy: 965, ss: 54, ay: 270 } : { ty: 170, ts: 150, sy: 268, ss: 60, ay: 110 };
     const tex = texLabel([
-      { text: S.label[0], size: 150, weight: 800, font: 'Serif SC', color: C.ink, x: 120, y: 170 },
-      { text: S.label[1], size: 60, weight: 500, color: C.dim, x: 120, y: 268 },
+      { text: S.label[0], size: lab.ts, weight: 800, font: 'Serif SC', color: C.ink, x: 120, y: lab.ty },
+      { text: S.label[1], size: lab.ss, weight: 500, color: C.dim, x: 120, y: lab.sy },
     ], {
       draw: (c, W, H) => {
         c.strokeStyle = 'rgba(27,29,33,0.2)'; c.lineWidth = 3;
         for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(100, 380 + i * 78); c.lineTo(W - 100, 380 + i * 78); c.stroke(); }
-        c.fillStyle = C.accent; c.fillRect(W - 220, 110, 120, 120);
+        c.fillStyle = C.accent; c.fillRect(W - 220, lab.ay, 120, 120);
       },
     });
     const face = new THREE.Mesh(printGeo(labShape, labHoles), new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.92 }));
@@ -684,6 +698,7 @@
     const THREE = W3.THREE, g = W3.group(w);
     const PW = 34, PD = 16, PH = 0.7;             // 底板
     const TW = 1.27;                              // 磁带宽
+    const tapeCol = o.tape || '';                 // 带子颜色：缺省棕褐色磁粉带；UNISERVO 的带子是镀镍的磷青铜，传 tape: '#c6c2b8'
     const tapeY = 2.5;                            // 磁带中心高度（磁带竖着走）
     const alu = W3.mat.metal('#aeb2b9', { rough: 0.44, aniso: 0.5, roughMap: W3.tex.brushed(512, 31, 150, 215) });
     const steel = W3.mat.metal('#c3c7cd', { rough: 0.26, aniso: 0.6 });
@@ -718,9 +733,9 @@
           { parent: rg, pos: [cm(0.8) * Math.cos(a), cm(PH + 2.3), cm(0.8) * Math.sin(a)], rot: [0, -a, 0] });
       }
       // 上面那圈磁带
-      W3.mesh(w, new THREE.CylinderGeometry(cm(1.42), cm(1.42), cm(TW), 48, 1, true), W3.mat.oxide(C.oxide),
+      W3.mesh(w, new THREE.CylinderGeometry(cm(1.42), cm(1.42), cm(TW), 48, 1, true), W3.mat.oxide(tapeCol || C.oxide),
         { parent: rg, pos: [0, cm(tapeY), 0] });
-      const f = new THREE.MeshPhysicalMaterial({ map: texWinding(), roughness: 0.78, metalness: 0.06 });
+      const f = new THREE.MeshPhysicalMaterial({ map: texWinding(tapeCol), roughness: 0.78, metalness: 0.06 });
       W3.mesh(w, new THREE.RingGeometry(cm(0.62), cm(1.42), 48, 1), f, { parent: rg, pos: [0, cm(tapeY + TW / 2), 0], rot: W3.flat.up, cast: false });
       return rg;
     };
@@ -750,7 +765,7 @@
 
     // 磁带：绕过磁头、压带轮
     const tape = ribbon(w, g, [[-10, -0.9], [-6.2, 2.4], [-4.4, 4.5], [5.4, 4.5], [6.5, 4.5], [10, -0.9]],
-      { width: cm(TW), thick: cm(0.018), y: cm(tapeY), up: 'y', mat: W3.mat.oxide('#3a2317') });
+      { width: cm(TW), thick: cm(0.018), y: cm(tapeY), up: 'y', mat: W3.mat.oxide(tapeCol || '#3a2317') });
 
     plate.userData.fixed = true;
     reelL.userData.dir = [-1, 0.5, 0]; reelL.userData.k = 1.2;

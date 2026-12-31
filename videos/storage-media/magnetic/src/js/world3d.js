@@ -238,7 +238,7 @@
   W3.label = function (w, o) {
     const el = h('div', 'abs lab3', w.root);
     const inner = h('div', 'lab3-in' + (o.cls ? ' ' + o.cls : ''), el, o.html || '');
-    if (o.gloss) inner.dataset.gloss = o.gloss;
+    if (o.gloss) { inner.dataset.gloss = o.gloss; el.dataset.gloss = o.gloss; }   // 外层也挂上：检查工具把外层当作这一行字的代表
     if (o.name) inner.dataset.name = o.name;
     const L = { el, inner, at: o.at, dx: o.dx || 0, dy: o.dy || 0, align: o.align || 'l', sx: null, sy: null, w };
     w.labels.push(L);
@@ -276,6 +276,9 @@
     L.el.style.display = '';
     const x = Math.round(s.x + L.dx), y = Math.round(s.y + L.dy), a = L.align === 'r' ? -100 : L.align === 'c' ? -50 : 0;
     L.el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(' + a + '%,-50%)';
+    // 外层只管定位，显隐跟随内层：内层退场后外层也一并隐藏。
+    // 否则「用文字看画面」的检查会把外层当成一行仍然可见的字（它只看外层自己的透明度，不看内层）
+    L.el.style.visibility = parseFloat(getComputedStyle(L.inner).opacity) < 0.03 ? 'hidden' : '';
     L.sx = x; L.sy = y;
   }
   function placeLeader(Ld, t) {

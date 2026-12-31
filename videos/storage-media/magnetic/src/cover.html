@@ -6,30 +6,224 @@
 <link rel="stylesheet" href="css/base.css">
 <style>
   /* 投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200；?lang= 切换语言。kit/tools/covers.js 按 2 倍像素出图。
-     TODO: 起点占位。封面单独设计，不用视频截帧：缩到 360 像素宽仍要读得清主标题；底部约 15% 不放文字。 */
-  :root { --paper: #e7e3da; --ink: #1b1d21; --accent: #c2410c; }
+     封面单独设计：主视觉是本片三件实物的俯视结构（走带机构、打开上盖的硬盘、3.5 英寸软盘），用内联 SVG 画；
+     缩到 360 像素宽仍要读得清主标题；底部约 15% 不放文字。 */
+  :root { --paper: #e7e3da; --ink: #1b1d21; --dim: #55595f; --accent: #c2410c; }
   html, body, #stage { width: var(--W); height: var(--H); }
-  .r169 { --W: 1920px; --H: 1080px; --M: 120px; --fs: 190px; }
-  .r43 { --W: 1600px; --H: 1200px; --M: 100px; --fs: 170px; }
+  .r169 { --W: 1920px; --H: 1080px; }
+  .r43 { --W: 1600px; --H: 1200px; }
   #stage { background: var(--paper); color: var(--ink); font-family: "Sans SC", "Inter"; overflow: hidden; }
-  .title { position: absolute; left: var(--M); top: 24%; right: var(--M); font-family: "Serif SC", "Sans SC"; font-weight: 900; font-size: var(--fs); line-height: 1.08; letter-spacing: -.02em; }
-  .kicker { position: absolute; left: var(--M); top: 12%; font-size: 46px; font-weight: 500; color: var(--accent); }
+  #art { position: absolute; left: 0; top: 0; display: block; }
+  .kicker { position: absolute; font-size: 40px; line-height: 1.2; font-weight: 500; color: var(--dim); white-space: nowrap; }
+  .kicker .ep { font-family: "Inter", "Sans SC"; font-weight: 700; color: var(--ink); }
+  .ti { position: absolute; font-family: "Serif SC", "Sans SC"; font-weight: 900; line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
+  .sub { position: absolute; font-size: 60px; line-height: 1.2; font-weight: 500; white-space: nowrap; }
+  .d { margin-right: -.5em; }
+
+  /* 16:9：片名一行，下面一行副题，三件实物排成一行 */
+  .r169 .kicker { left: 120px; top: 96px; }
+  .r169 .title { left: 111px; top: 152px; font-size: 216px; }
+  .r169 .sub { left: 120px; top: 398px; }
+
+  /* 4:3：片名分两行，副题分两行排在第二行右侧（末行与片名同一基线），实物左大右小两栏 */
+  .r43 .kicker { left: 80px; top: 80px; }
+  .r43 .title { left: 80px; top: 130px; font-size: 240px; line-height: 1.04; }
+  .r43 .row2 { position: absolute; left: 80px; top: 379.6px; display: flex; align-items: baseline; align-items: last baseline; white-space: nowrap; }
+  .r43 .t2 { position: static; font-size: 240px; line-height: 1.04; }
+  .r43 .sub { position: static; margin-left: 52px; line-height: 1.4; }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div class="kicker"></div>
-  <div class="title"></div>
+  <svg id="art" xmlns="http://www.w3.org/2000/svg"></svg>
 </div>
 <script>
+(function () {
   const q = new URLSearchParams(location.search), lang = q.get('lang') || 'zh';
-  document.documentElement.className = (q.get('r') === '43' ? 'r43' : 'r169') + ' ' + lang;
-  const TEXT = { zh: { kicker: '存储介质 · 01', title: '封面标题<br>分两行' } }[lang];
-  document.querySelector('.kicker').textContent = TEXT.kicker;
-  document.querySelector('.title').innerHTML = TEXT.title;
-  const sample = document.getElementById('stage').textContent;
+  const ratio = q.get('r') === '43' ? '43' : '169';
+  document.documentElement.className = 'r' + ratio + ' ' + lang;
+  const D = '<span class="d">、</span>';                      // 顿号占一个全角宽，挤掉后半格
+  const TEXT = { zh: { kicker: '存储介质', ep: '01', title: '磁带' + D + '磁盘和软盘', title1: '磁带' + D + '磁盘', title2: '和软盘', sub: '利用磁力存储的机械年代', sub1: '利用磁力存储的', sub2: '机械年代' } }[lang];
+
+  // 颜色取自正片：版式三色（css/style.css）、道具表的实物色（js/props.js 的 W3.col）与实物模型（js/props_ep.js）
+  const C = {
+    paper: '#e7e3da', ink: '#1b1d21', dim: '#55595f', accent: '#c2410c', print: '#f1eee6',
+    shellDark: '#2a2c30', steel: '#c9ccd2', steelDark: '#7d8188', gold: '#d6a94a', copper: '#b87333', oxide: '#4b2e1e',
+    pcb: '#2f5d4a', silicon: '#2b303b', alu: '#aeb2b9', mirror: '#d3d6dc', mirrorRing: '#b8bcc4', arm: '#c6cad1',
+    vcm: '#3c4046', fpc: '#8a5a2c', fpcTrace: '#e2c478', jack: '#232428', film: '#15161a', disk: '#2b2118',
+    shutter: '#d6d9de', ferrite: '#3a4046', shield: '#c2c6cd', rubber: '#232326',
+  };
+
+  // ── 小工具 ──
+  const n = (v) => Math.round(v * 100) / 100;
+  const pt = (p) => n(p[0]) + ' ' + n(p[1]);
+  const pol = (cx, cy, r, deg) => [cx + r * Math.cos(deg * Math.PI / 180), cy + r * Math.sin(deg * Math.PI / 180)];
+  const circ = (cx, cy, r, a) => '<circle cx="' + n(cx) + '" cy="' + n(cy) + '" r="' + n(r) + '" ' + a + '/>';
+  const rect = (x, y, w, h, a, rx) => '<rect x="' + n(x) + '" y="' + n(y) + '" width="' + n(w) + '" height="' + n(h) + '"' + (rx ? ' rx="' + n(rx) + '"' : '') + ' ' + a + '/>';
+  const fill = (c) => 'fill="' + c + '"';
+  const line = (c, w, extra) => 'fill="none" stroke="' + c + '" stroke-width="' + n(w) + '"' + (extra || '');
+
+  // 法兰上的一个窗：环形扇段，四角倒圆
+  function windowPath(cx, cy, r1, r2, a0, a1, rc) {
+    const d1 = Math.asin(rc / (r1 + rc)) * 180 / Math.PI, d2 = Math.asin(rc / (r2 - rc)) * 180 / Math.PI;
+    const ri = Math.sqrt(r1 * r1 + 2 * r1 * rc), ro = Math.sqrt(r2 * r2 - 2 * r2 * rc);
+    const P = (r, a) => pt(pol(cx, cy, r, a)), A = (r) => n(r) + ' ' + n(r);
+    return 'M' + P(ri, a0) + 'L' + P(ro, a0) + 'A' + A(rc) + ' 0 0 1 ' + P(r2, a0 + d2) + 'A' + A(r2) + ' 0 0 1 ' + P(r2, a1 - d2)
+      + 'A' + A(rc) + ' 0 0 1 ' + P(ro, a1) + 'L' + P(ri, a1) + 'A' + A(rc) + ' 0 0 1 ' + P(r1, a1 - d1)
+      + 'A' + A(r1) + ' 0 0 0 ' + P(r1, a0 + d1) + 'A' + A(rc) + ' 0 0 1 ' + P(ri, a0) + 'Z';
+  }
+
+  // 10.5 英寸三孔法兰盘（俯视）：R 是法兰半径；frac 带卷占满比例；rot 窗口朝向（度）。比例按正片模型：中心孔 5.72、带卷最大外径 12.9（厘米，法兰外径 26.7）
+  function reel(cx, cy, R, frac, rot) {
+    const RH = 5.72 / 13.35, HI = 2.4 / 13.35, RM = (13.35 - 0.45) / 13.35;
+    const rOut = R * Math.sqrt(RH * RH + frac * (RM * RM - RH * RH));
+    let s = circ(cx, cy, R, fill(C.ink) + ' fill-opacity=".1"');                      // 透过窗口看到的下法兰
+    s += circ(cx, cy, rOut, fill(C.oxide));                                           // 带卷
+    const step = Math.max(3.2, R * 0.024), tones = ['#5c3a27', '#6a4630', '#553422'];
+    for (let r = RH * R + step, i = 0; r < rOut - 1.5; r += step, i++) s += circ(cx, cy, r, line(tones[(i * 7 + (i >> 1)) % 3], 1.2));
+    s += circ(cx, cy, rOut, line(C.ink, 1.5));
+    let d = 'M' + pt([cx - R, cy]) + 'a' + n(R) + ' ' + n(R) + ' 0 1 0 ' + n(2 * R) + ' 0a' + n(R) + ' ' + n(R) + ' 0 1 0 ' + n(-2 * R) + ' 0Z';
+    const wins = [];
+    for (let k = 0; k < 3; k++) wins.push(windowPath(cx, cy, R * 0.52, R * 0.9, rot + 120 * k - 38, rot + 120 * k + 38, R * 0.035));
+    s += '<path d="' + d + wins.join('') + '" ' + fill(C.steel) + ' fill-rule="evenodd"/>';   // 上法兰：外圆挖三个窗
+    for (const w of wins) s += '<path d="' + w + '" ' + line(C.ink, 2) + '/>';
+    s += circ(cx, cy, R * 0.945, line(C.steelDark, 1.5, ' stroke-opacity=".5"'));
+    s += circ(cx, cy, R, line(C.ink, 3));
+    s += circ(cx, cy, RH * R, fill(C.shellDark) + ' stroke="' + C.ink + '" stroke-width="2"');   // 盘芯：套筒 + 三个驱动槽
+    for (let k = 0; k < 3; k++) {
+      const a = rot + 120 * k;
+      s += '<path d="M' + pt(pol(cx, cy, HI * R, a)) + 'L' + pt(pol(cx, cy, HI * R + R * 0.075, a)) + '" ' + line(C.paper, R * 0.06) + '/>';
+      s += '<path d="M' + pt(pol(cx, cy, R * 0.31, a)) + 'L' + pt(pol(cx, cy, R * 0.4, a)) + '" ' + line(C.dim, 1.5) + '/>';
+    }
+    s += circ(cx, cy, HI * R, fill(C.paper) + ' stroke="' + C.ink + '" stroke-width="2"');
+    return s;
+  }
+
+  // 走带机构（俯视）：两个开盘磁带盘；带子从供带盘下来，绕过导轮、擦除／写／读三个磁头、主导轴与压带轮，上到收带盘
+  function tapeUnit(x0, y0, R) {
+    const RH = 5.72 / 13.35, RM = (13.35 - 0.45) / 13.35;
+    const xL = x0 + R, xR = x0 + 3.3 * R, cy = y0 + R;
+    const rL = R * Math.sqrt(RH * RH + 0.7 * (RM * RM - RH * RH)), rR = R * Math.sqrt(RH * RH + 0.25 * (RM * RM - RH * RH));
+    const tw = Math.max(3, R * 0.03), lineY = y0 + 2.46 * R, yb = lineY - tw / 2;        // 带子中线的高度；yb 是带面朝磁头的一面
+    const rho = R * 0.11, rr = rho + tw / 2, cly = yb - rho;                             // 导轮半径、带路绕导轮的半径、导轮中心的高度
+    const xl = xL - rL - tw / 2, xr = xR + rR + tw / 2, xm = (xL + xR) / 2;             // 两段竖直带路的位置、磁头座中心
+    const xc = x0 + 3.1 * R, rc = R * 0.05, rp = R * 0.095;                              // 主导轴与压带轮
+    let s = '';
+    for (const x of [xl + rr, xr - rr]) {                                                // 两个导轮
+      s += circ(x, cly, rho, fill(C.steel) + ' stroke="' + C.ink + '" stroke-width="2"');
+      s += circ(x, cly, rho * 0.3, fill(C.shellDark));
+    }
+    s += circ(xc, yb - rc, rc, fill(C.steel) + ' stroke="' + C.ink + '" stroke-width="1.5"');
+    s += circ(xc, lineY + tw / 2 + rp, rp, fill(C.rubber) + ' stroke="' + C.ink + '" stroke-width="2"');
+    s += circ(xc, lineY + tw / 2 + rp, rp * 0.36, fill(C.steel));
+    s += rect(xm - 0.52 * R, yb - 0.3 * R, 1.04 * R, 0.3 * R, fill(C.alu) + ' stroke="' + C.ink + '" stroke-width="2"', 0.035 * R);   // 磁头座
+    for (const k of [-1, 1]) s += circ(xm + k * 0.44 * R, yb - 0.255 * R, 0.02 * R, fill(C.steelDark));
+    for (const k of [-1, 0, 1]) {                                                       // 擦除头、写头、读头：滑块、铁氧体磁芯、线圈、磁隙
+      const hx = xm + k * 0.31 * R;
+      s += rect(hx - 0.12 * R, yb - 0.2 * R, 0.24 * R, 0.2 * R, fill(C.shield) + ' stroke="' + C.ink + '" stroke-width="1.5"', 0.015 * R);
+      s += rect(hx - 0.055 * R, yb - 0.155 * R, 0.11 * R, 0.11 * R, fill(C.ferrite));
+      for (const j of [-1, 1]) s += circ(hx + j * 0.083 * R, yb - 0.1 * R, 0.02 * R, fill(C.copper));
+      s += '<path d="M' + pt([hx, yb - 0.045 * R]) + 'V' + n(yb) + '" ' + line(C.ink, 1.5) + '/>';
+    }
+    s += '<path d="M' + pt([xl, cy]) + 'V' + n(cly) + 'A' + n(rr) + ' ' + n(rr) + ' 0 0 0 ' + pt([xl + rr, lineY]) + 'H' + n(xr - rr)
+      + 'A' + n(rr) + ' ' + n(rr) + ' 0 0 0 ' + pt([xr, cly]) + 'V' + n(cy) + '" ' + line(C.accent, tw) + '/>';                          // 带路
+    s += '<g data-name="开盘磁带盘（供带）">' + reel(xL, cy, R, 0.7, 0) + '</g>';
+    s += '<g data-name="开盘磁带盘（收带）">' + reel(xR, cy, R, 0.25, 60) + '</g>';
+    return s;
+  }
+
+  // 3.5 英寸硬盘（俯视，打开上盖）：s 是毫米到像素的比例，(x0, y0) 是机身左上角；机身 147 × 102、盘片直径 95、磁臂支点在盘片中心右侧 70（毫米）
+  function hdd(x0, y0, s) {
+    const X = (v) => n(x0 + v * s), Y = (v) => n(y0 + v * s), L = (v) => n(v * s);
+    const rr = (x, y, w, h, r, a) => rect(x0 + x * s, y0 + y * s, w * s, h * s, a, r * s);
+    const P = (p) => X(p[0]) + ' ' + Y(p[1]);
+    const c = [63.5, 51], PR = 47.5, piv = [133.5, 51], armLen = 50, headR = 34;
+    const th = 180 + Math.acos((70 * 70 + armLen * armLen - headR * headR) / (2 * 70 * armLen)) * 180 / Math.PI;
+    const u = [Math.cos(th * Math.PI / 180), Math.sin(th * Math.PI / 180)], nv = [-u[1], u[0]];
+    const at = (d, k) => [piv[0] + u[0] * d + nv[0] * k, piv[1] + u[1] * d + nv[1] * k];      // 沿磁臂走 d 毫米、横向偏 k 毫米
+    const tip = at(armLen, 0), headA = Math.atan2(tip[1] - c[1], tip[0] - c[0]) * 180 / Math.PI;
+    let o = rr(0, 0, 147, 102, 3.5, fill(C.alu) + ' stroke="' + C.ink + '" stroke-width="3"');
+    o += rr(3.5, 3.5, 140, 95, 2.5, line(C.steelDark, 1.5));
+    o += rr(13, 13, 121, 76, 2, fill(C.pcb) + ' stroke="' + C.ink + '" stroke-width="2"');    // 盘片腔，底上是电路板
+    for (const t of [[[124, 15], [131, 15], [131, 24]], [[114, 78], [130, 78], [130, 86]], [[16, 62], [16, 76], [19, 76]], [[16, 20], [28, 20], [28, 15]], [[126, 46], [126, 60]], [[112, 26], [112, 40]]])
+      o += '<path d="M' + t.map(P).join('L') + '" ' + line(C.gold, 1.2, ' stroke-opacity=".5"') + '/>';
+    for (const p of [[124, 15], [131, 24], [130, 86], [19, 76], [28, 15]]) o += rect(x0 + (p[0] - 0.9) * s, y0 + (p[1] - 0.9) * s, 1.8 * s, 1.8 * s, fill(C.gold) + ' fill-opacity=".75"');
+    for (const p of [[115.5, 19], [124, 70], [23.5, 83]]) o += rr(p[0] - 5.5, p[1] - 4, 11, 8, 0.8, fill(C.silicon));
+    const fa = [134, 36], fb = [104, 27.1], fn = [0.2844, -0.9587], fq = (p, k) => [p[0] + fn[0] * k, p[1] + fn[1] * k];   // 柔性电缆：从磁臂绕到底座
+    o += '<path d="M' + P(fq(fa, 4.5)) + 'L' + P(fq(fb, 4.5)) + 'L' + P(fq(fb, -4.5)) + 'L' + P(fq(fa, -4.5)) + 'Z" ' + fill(C.fpc) + ' stroke="' + C.ink + '" stroke-width="1.2"/>';
+    for (const k of [-3, -1, 1, 3]) o += '<path d="M' + P(fq(fa, k)) + 'L' + P(fq(fb, k)) + '" ' + line(C.fpcTrace, 1) + '/>';
+    o += circ(X(c[0]), Y(c[1]), PR * s, fill(C.mirror) + ' stroke="' + C.ink + '" stroke-width="2.5"');      // 盘片
+    for (let r = 22; r <= 46; r += 3) o += circ(X(c[0]), Y(c[1]), r * s, line(C.mirrorRing, 1));
+    o += '<path d="M' + pt(pol(x0 + c[0] * s, y0 + c[1] * s, headR * s, headA - 30)) + 'A' + L(headR) + ' ' + L(headR) + ' 0 0 1 ' + pt(pol(x0 + c[0] * s, y0 + c[1] * s, headR * s, headA + 30)) + '" ' + line(C.accent, 3, ' stroke-linecap="round"') + '/>';   // 磁头所在的那条磁道
+    o += circ(X(c[0]), Y(c[1]), 15 * s, fill(C.shellDark) + ' stroke="' + C.ink + '" stroke-width="2"');    // 主轴与压盘
+    for (let k = 0; k < 6; k++) { const p = pol(x0 + c[0] * s, y0 + c[1] * s, 10.5 * s, k * 60 + 30); o += circ(p[0], p[1], 1.1 * s, fill(C.steel)); }
+    o += circ(X(c[0]), Y(c[1]), 5.5 * s, fill(C.steel) + ' stroke="' + C.ink + '" stroke-width="1.5"');
+    o += circ(X(c[0]), Y(c[1]), 1.6 * s, fill(C.ink));
+    const armD = 'M' + P(at(0, 6.5)) + 'L' + P(at(armLen, 2.4)) + 'L' + P(at(armLen, -2.4)) + 'L' + P(at(0, -6.5)) + 'Z';
+    const holeD = 'M' + P(at(13, 3.4)) + 'L' + P(at(37, 1.3)) + 'L' + P(at(37, -1.3)) + 'L' + P(at(13, -3.4)) + 'Z';
+    o += '<path d="' + armD + holeD + '" ' + fill(C.arm) + ' fill-rule="evenodd" stroke="' + C.ink + '" stroke-width="2" stroke-linejoin="round"/>';   // 磁臂（锥形，中间镂空）
+    o += '<path d="M' + P(at(armLen - 2.3, 2.6)) + 'L' + P(at(armLen + 4.7, 2.6)) + 'L' + P(at(armLen + 4.7, -2.6)) + 'L' + P(at(armLen - 2.3, -2.6)) + 'Z" ' + fill(C.accent) + ' stroke="' + C.ink + '" stroke-width="1.5" stroke-linejoin="round"/>';   // 磁头
+    o += rr(137.2, 41.5, 7.6, 19, 1.2, fill(C.vcm) + ' stroke="' + C.ink + '" stroke-width="1.5"');         // 音圈电机
+    o += circ(X(piv[0]), Y(piv[1]), 9.6 * s, line(C.copper, 1.5 * s));
+    o += circ(X(piv[0]), Y(piv[1]), 7 * s, fill(C.steel) + ' stroke="' + C.ink + '" stroke-width="2"');
+    o += circ(X(piv[0]), Y(piv[1]), 3.2 * s, fill(C.shellDark));
+    for (const p of [[6.5, 6.5], [140.5, 6.5], [6.5, 95.5], [140.5, 95.5], [6.5, 72], [140.5, 72]]) o += circ(X(p[0]), Y(p[1]), 2.3 * s, fill(C.steelDark) + ' stroke="' + C.ink + '" stroke-width="1.2"');   // 螺孔
+    return o;
+  }
+
+  // 3.5 英寸软盘（俯视，标签面朝上）：s 是毫米到像素的比例；机身 90 × 94（毫米）
+  function floppy(x0, y0, s) {
+    const X = (v) => n(x0 + v * s), Y = (v) => n(y0 + v * s), L = (v) => n(v * s);
+    const P = (x, y) => X(x) + ' ' + Y(y), A = (r) => L(r) + ' ' + L(r);
+    const r = 3.5, cut = 6.5, hub = [45, 47], hole = 20.2;
+    const shell = 'M' + P(r, 0) + 'H' + X(90 - cut) + 'L' + P(90, cut) + 'V' + Y(94 - r) + 'A' + A(r) + ' 0 0 1 ' + P(90 - r, 94) + 'H' + X(r) + 'A' + A(r) + ' 0 0 1 ' + P(0, 94 - r) + 'V' + Y(r) + 'A' + A(r) + ' 0 0 1 ' + P(r, 0) + 'Z';
+    let o = '<path d="' + shell + '" ' + fill(C.jack) + '/>';                                         // 硬壳外套（右上角切角）
+    const ch = Math.sqrt(hole * hole - (hub[1] - 30) * (hub[1] - 30));
+    o += '<path d="M' + P(5, 30) + 'H' + X(hub[0] - ch) + 'A' + A(hole) + ' 0 1 0 ' + P(hub[0] + ch, 30) + 'H' + X(85) + 'V' + Y(78.5) + 'A' + A(2.5) + ' 0 0 1 ' + P(82.5, 81) + 'H' + X(7.5) + 'A' + A(2.5) + ' 0 0 1 ' + P(5, 78.5) + 'Z" ' + fill(C.print) + '/>';   // 标签（上沿让出盘毂）
+    for (const y of [52, 59, 66, 73]) {                                                              // 标签上的横线
+      const dy = y - hub[1], hw = Math.abs(dy) < hole ? Math.sqrt(hole * hole - dy * dy) + 1.5 : 0;
+      if (hw) o += '<path d="M' + P(11, y) + 'H' + X(hub[0] - hw) + 'M' + P(hub[0] + hw, y) + 'H' + X(79) + '" ' + line(C.ink, 1.5, ' stroke-opacity=".2"') + '/>';
+      else o += '<path d="M' + P(11, y) + 'H' + X(79) + '" ' + line(C.ink, 1.5, ' stroke-opacity=".2"') + '/>';
+    }
+    o += rect(x0 + 70 * s, y0 + 34 * s, 9 * s, 9 * s, fill(C.accent));
+    o += circ(X(hub[0]), Y(hub[1]), 19 * s, fill(C.steel) + ' stroke="' + C.ink + '" stroke-width="2"');   // 金属盘毂：中心孔 + 方孔
+    o += circ(X(hub[0]), Y(hub[1]), 5.2 * s, fill(C.film));
+    o += rect(x0 + 51.5 * s, y0 + 45.5 * s, 6 * s, 6 * s, fill(C.film));
+    o += '<path d="M' + P(0, r) + 'A' + A(r) + ' 0 0 1 ' + P(r, 0) + 'H' + X(90 - cut) + 'L' + P(90, cut) + 'V' + Y(24) + 'H' + X(0) + 'Z" ' + fill(C.shutter) + ' stroke="' + C.ink + '" stroke-width="2" stroke-linejoin="round"/>';   // 金属滑门
+    o += rect(x0 + 77.5 * s, y0 + 9.5 * s, 9 * s, 5 * s, fill(C.disk) + ' stroke="' + C.ink + '" stroke-width="1.5"');   // 滑门上的读写窗
+    o += rect(x0 + 6.2 * s, y0 + 84.2 * s, 3.6 * s, 3.6 * s, fill(C.paper) + ' stroke="' + C.ink + '" stroke-width="1.2"');   // 写保护孔
+    o += '<path d="' + shell + '" ' + line(C.ink, 3, ' stroke-linejoin="round"') + '/>';
+    return o;
+  }
+
+  // ── 两种比例各自排布 ──
+  function art(ratio) {
+    const unitW = (R) => 4.3 * R, unitH = (R) => 2.67 * R;
+    if (ratio === '43') {
+      const W = 1600, H = 1200, R = 178, x = 80, y = 684, hs = 2.2, fs = 2.4, colX = 1257.6 - 147 * hs;   // 右栏右缘与副题右缘对齐
+      return { W, H, svg: '<g data-name="走带机构">' + tapeUnit(x, y, R) + '</g>'
+        + '<g data-name="硬盘（打开上盖）">' + hdd(colX, y, hs) + '</g>'
+        + '<g data-name="软盘（3.5 英寸）">' + floppy(colX, y + 102 * hs + 26, fs) + '</g>' };
+    }
+    const W = 1920, H = 1080, R = 160, m = 108, yc = 772, hs = 3.5, fs = 3.8;
+    const gap = (W - 2 * m - unitW(R) - 147 * hs - 90 * fs) / 2, x2 = m + unitW(R) + gap, x3 = x2 + 147 * hs + gap;
+    return { W, H, svg: '<g data-name="走带机构">' + tapeUnit(m, yc - unitH(R) / 2, R) + '</g>'
+      + '<g data-name="硬盘（打开上盖）">' + hdd(x2, yc - 102 * hs / 2, hs) + '</g>'
+      + '<g data-name="软盘（3.5 英寸）">' + floppy(x3, yc - 94 * fs / 2, fs) + '</g>' };
+  }
+
+  const stage = document.getElementById('stage'), artEl = document.getElementById('art'), A = art(ratio);
+  artEl.setAttribute('width', A.W); artEl.setAttribute('height', A.H); artEl.setAttribute('viewBox', '0 0 ' + A.W + ' ' + A.H);
+  artEl.innerHTML = A.svg;
+  const sub = '<div class="sub">' + (ratio === '43' ? TEXT.sub1 + '<br>' + TEXT.sub2 : TEXT.sub) + '</div>';
+  stage.insertAdjacentHTML('beforeend', '<div class="kicker">' + TEXT.kicker + '<span> · </span><span class="ep">' + TEXT.ep + '</span></div>'
+    + (ratio === '43'
+      ? '<div class="ti title">' + TEXT.title1 + '</div><div class="row2"><div class="ti t2">' + TEXT.title2 + '</div>' + sub + '</div>'
+      : '<div class="ti title">' + TEXT.title + '</div>' + sub));
+
+  const sample = stage.textContent;
   Promise.all([document.fonts.load('900 40px "Sans SC"', sample), document.fonts.load('900 40px "Serif SC"', sample), document.fonts.load('500 40px "Inter"', sample)])
     .then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });
+})();
 </script>
 </body>
-</html>

@@ -48,6 +48,14 @@ body { font-family: "Sans SC", "Inter"; color: var(--ink); }
 .chapter { position: absolute; inset: 0; background: var(--card, var(--ink)); color: var(--card-ink, var(--paper)); padding: 330px var(--M) 0; }
 .chapter .no { font: 700 72px "Inter"; color: var(--card-accent, var(--accent-hi)); }
 .chapter .ti { font-family: "Serif SC", "Sans SC"; font-weight: 900; font-size: 150px; line-height: 1.08; margin-top: 20px; letter-spacing: -.01em; }
+.chapter .ti .l2 { display: inline-block; }
+.chapter .bits { position: absolute; left: var(--M); right: var(--M); top: 822px; height: 112px; display: flex; gap: 10px; }
+.chapter .bits i { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; background: rgba(231, 227, 218, .1); }
+.chapter .bits i.done { background: #6b2a10; }
+.chapter .bits b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--accent); }
+.chapter .bits svg { width: 132px; height: 44px; fill: none; stroke: rgba(231, 227, 218, .38); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.chapter .bits i.done svg { stroke: rgba(231, 227, 218, .7); }
+.chapter .bits b svg { stroke: var(--paper); }
 .chapter .kick { position: absolute; left: var(--M); top: 56px; font-size: 28px; font-weight: 500; color: var(--card-dim, #a9a59c); }
 
 /* 字幕 */
@@ -65,7 +73,7 @@ body { font-family: "Sans SC", "Inter"; color: var(--ink); }
 .num { white-space: nowrap; }
 .num-v { font-family: "Inter", "Sans SC"; font-weight: 700; font-size: 96px; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .num-u { font-size: 40px; font-weight: 700; margin-left: 12px; }
-.num-n { font-size: 26px; font-weight: 500; color: var(--dim); margin-top: 10px; line-height: 1.3; }
+.num-n { font-size: 28px; font-weight: 500; color: var(--dim); margin-top: 10px; line-height: 1.3; }
 .num.big .num-v { font-size: 150px; }
 .num.sm .num-v { font-size: 60px; }
 .num.sm .num-u { font-size: 32px; }
@@ -88,3 +96,16 @@ body { font-family: "Sans SC", "Inter"; color: var(--ink); }
 .kv b { font-weight: 800; }
 .mono { font-family: "Mono", "Sans SC"; font-size: 34px; }
 .lab3-in.bitlab { font-family: "Inter", "Sans SC"; font-weight: 800; font-size: 64px; line-height: 1; color: var(--accent); }
+
+/* 片尾名单：左栏策划与模型，右栏实物下方是配音服务，底部一行许可与仓库地址 */
+.cr-head { display: flex; align-items: baseline; gap: 20px; margin-bottom: 34px; }
+.cr-block { margin-bottom: 26px; }
+.cr-name { font-weight: 800; font-size: 32px; line-height: 1.3; color: var(--credits-ink, var(--paper)); }
+.cr-roles { font-weight: 500; font-size: 28px; line-height: 1.32; color: var(--credits-dim, #a9a59c); margin-top: 2px; }
+.cr-foot { display: flex; }
+.cr-foot-in { display: flex; gap: 96px; }
+.cr-foot .t-note { margin-right: 18px; }
+.cr-col .t-body, .cr-foot .t-body { color: var(--credits-ink, var(--paper)); }
+.cr-col .t-note, .cr-foot .t-note { color: var(--credits-dim, #a9a59c); }
+.badge.on-dark, .chapmark.on-dark { color: var(--credits-dim, #a9a59c); }
+.badge.on-dark .ep, .chapmark.on-dark .no { color: var(--card-accent, var(--accent-hi)); }

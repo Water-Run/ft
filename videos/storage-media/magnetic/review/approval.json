@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "fcd1526c974a1731709de4160f7661f976a795145afe11c28aad6daab3657271",
+      "content_sha256": "60096ebf79fcc244356a09820314eb26af91a9068feb3c7eb97a8944e2e38e03",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-12-15T09:13:18+08:00",
-      "evidence": "2026-12-15 会话：策划者兼校对者 WaterRun 指示「实现存储介质三期视频Preview.」；在随后的问卷中，范围答「从第一集开始, 搞完再下一集」，文案闸门答「确认当前交审稿，可以配音」。确认对象是当前交审稿 review/script.zh.fcd1526c….md（177 句旁白，内容 SHA-256 fcd1526c…）。"
+      "confirmed_at": "2026-12-29T20:27:15+08:00",
+      "evidence": "2026-12-29 会话问卷：策划者兼校对者 WaterRun 答复「三集都确认，可以配音」（问题：按三项决定定稿后，确认哪几集可以配音）。三项决定为字幕统一不带句号、保留后两集交接引子并同步系列说明、磁带集章节保持现稿；本集稿本未因此改动。确认对象是交审稿 review/script.zh.60096ebf….md（130 句旁白，内容 SHA-256 60096ebf…）；记录见 review/NOTES.md「确认记录」。"
     }
   }
 }

@@ -84,6 +84,36 @@
     return m;
   };
 
+  // ── 讲到的部件亮起来 ──
+  // P.lit(对象或数组, [[起, 止], …], { color, k, din, dout })：给这些部件的材质加一层自发光，段外还原。材质先各自复制一份，不影响别处共用的材质。
+  // 只对深色、中等明度的部件有效（近白的部件加光看不出来，改用 P.plate 或直接改颜色）。
+  P.lit = function (objs, spans, o = {}) {
+    const seen = new Map(), mats = [];
+    const use = (m) => {
+      if (!m.emissive) return m;
+      if (!seen.has(m)) { const c = m.clone(); seen.set(m, c); mats.push({ m: c, e0: c.emissive.clone() }); }
+      return seen.get(m);
+    };
+    for (const g of (Array.isArray(objs) ? objs : [objs])) g.traverse((x) => { if (x.isMesh) x.material = Array.isArray(x.material) ? x.material.map(use) : use(x.material); });
+    const c = new W3.THREE.Color(o.color || W3.col.accent), k = o.k != null ? o.k : 0.45, din = o.din || 0.35, dout = o.dout || 0.45;
+    F((t) => {
+      let v = 0;
+      for (const [a, b] of spans) v = Math.max(v, clamp((t - a) / din) * clamp((b - t) / dout));
+      for (const { m, e0 } of mats) m.emissive.setRGB(e0.r + c.r * k * v, e0.g + c.g * k * v, e0.b + c.b * k * v);
+    });
+    return mats;
+  };
+  // ── 平铺的一块底色 ──
+  // 贴在某个平面上的一块颜色：标出「正在讲的是这一片」。o.w × o.d 大小，o.keys 不透明度的数值关键帧（同 P.key）。
+  P.plate = function (w, o) {
+    const mat = W3.mat.flat(o.color || '#dcb68e');
+    mat.transparent = true; mat.opacity = o.a0 || 0; mat.depthWrite = false;
+    const m = W3.mesh(w, new W3.THREE.PlaneGeometry(o.w, o.d), mat, { parent: o.parent, pos: o.pos, rot: o.rot || W3.flat.up, cast: false, receive: false });
+    if (o.keys) P.key(mat, 'opacity', o.keys);
+    F(() => { m.visible = mat.opacity > 0.004; });
+    return m;
+  };
+
   // ── 强调圈 ──
   // 在 at（Object3D 或 [x, y, z]）处放一个向外扩散、同时淡出的圈，标出「这里刚发生了一件事」。t 发生时刻。
   // o.r0 / o.r1 起止半径、o.d 时长、o.color 颜色、o.upright 竖立（缺省平躺）、o.lift 抬高。
@@ -116,7 +146,7 @@
 
   // ── 数字牌 ──
   // 一个带年份与出处的数字：P.num(root, { x, y, value, unit, note, cls, t0, t1, align })
-  // value 大数字；unit 紧跟其后的单位；note 年份与出处的小字（26px）。cls：big（大号）/ sm（小号）/ accent（强调色）。
+  // value 大数字；unit 紧跟其后的单位；note 年份与出处的小字（28px）。cls：big（大号）/ sm（小号）/ accent（强调色）。
   P.num = function (root, o) {
     const el = h('div', 'abs num' + (o.cls ? ' ' + o.cls : ''), root,
       '<span class="num-v n">' + o.value + '</span>' + (o.unit ? '<span class="num-u">' + o.unit + '</span>' : '') + (o.note ? '<div class="num-n">' + o.note + '</div>' : ''));
