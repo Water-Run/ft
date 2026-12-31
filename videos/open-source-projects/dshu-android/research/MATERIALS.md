@@ -86,6 +86,8 @@
 | `bootstrap-ink.webp` | 1440×940 | 18,410 | `apps/android/screens/bootstrap-ink.webp` | `b5e6a3e2ebe32be59865a1a3e846cc07386c7fdbe9fd59bb112cbfd40f9f35c1` | 二进制直接复制，2026-12-30 |
 | `tablet-modes.webp` | 1440×940 | 53,048 | `apps/android/screens/tablet-modes.webp` | `341ac8c68e62607b446703baf8acac6d6aca7a6b472ba34821bdcaead3369a40` | 二进制直接复制，2026-12-30 |
 | `tablet-settings.webp` | 1440×940 | 31,278 | `apps/android/screens/tablet-settings.webp` | `0ec53d94f8bcb365ffbce8f9e67781b6e38d76146c7f3fd40c39c98d104ec7e3` | 二进制直接复制，2026-12-30 |
+| `tablet-balance.webp` | 1440×940 | 41,226 | `apps/android/screens/tablet-balance.webp` | `3d85ca3499c8aa22f8941c7660f638b36a867009b1917c44cbcde3e464fd3b3a` | 二进制直接复制，2026-12-31 |
+| `tablet-yaml-editor.webp` | 1440×940 | 37,918 | `apps/android/screens/tablet-yaml-editor.webp` | `80fd1832dff94a2d5ff6b7dff500b4b80a19fd213ccb37df0c78f5f9f6d1ea2a` | 二进制直接复制，2026-12-31 |
 | `mode-default.webp` | 2240×1460 | 226,664 | `docs/assets/dshu/mode-default.webp` | `c1c0099f974e6c151480337d7794e73014d4f47a93c3e4d7b1f945ab146db5e4` | 二进制直接复制，2026-12-30 |
 | `mode-security.webp` | 2240×1460 | 202,542 | `docs/assets/dshu/mode-security.webp` | `e85defa0a8dffe1917e7fd378104ed818e6ac9071864b5a68b9cdfee4776cb88` | 二进制直接复制，2026-12-30 |
 | `mode-reverse.webp` | 2240×1460 | 199,498 | `docs/assets/dshu/mode-reverse.webp` | `5ede7ce0e5e5b9d5895fd9629a93430c44385520c9e85962ace545bf222b6ba3` | 二进制直接复制，2026-12-30 |

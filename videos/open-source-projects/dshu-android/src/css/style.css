@@ -1,50 +1,207 @@
-/* DSHU for Android 视觉系统：取自 Android README 实拍风（浅蓝灰摄影棚、拟真窄边框机身、官方真实 UI、极简胶囊标签）。 */
-html, body { background: #eef2f8; }
-#bg {
-  background-color: #eef2f8;
-  background-image:
-    radial-gradient(1050px 680px at 26% 22%, #ffffff 0%, rgba(255, 255, 255, 0) 72%),
-    radial-gradient(980px 700px at 84% 80%, #dce6f5 0%, rgba(220, 230, 245, 0) 70%),
-    linear-gradient(158deg, #f4f7fc 0%, #e7eef8 100%);
+/* DSHU for Android 写实工业摄影棚视觉系统
+   取自 DSHU Android README（apps/android/README.zh.md）双色摄影棚语汇：
+   - Obsidian Studio（暗调静物棚，对齐 hero-dark / three-panels / tablet-keyboard-3d / form-factors-costs）
+   - Porcelain Studio（亮调建筑灰棚，对齐 hero-light / form-factors-home / bootstrap-ink / tablet-modes）
+   所有色值出自 DSHU 官方 base.css / Design.kt token，仅使用仓库内嵌字体。 */
+:root {
+  --brand-blue: #2563eb;
+  --brand-blue-dark: #6ea2ff;
+  --mode-sec: #dc2626;
+  --mode-sec-dark: #f87171;
+  --mode-rev: #15803d;
+  --mode-rev-dark: #4ade80;
+  --mode-wri: #a16207;
+  --mode-wri-dark: #facc15;
+  --ink-light: #0f1115;
+  --sub-light: #525866;
+  --ink-dark: #f5f7fb;
+  --sub-dark: #9ba3b4;
 }
+
+html, body { background: #0b0e16; }
+
+#bg {
+  background-color: #0b0e16;
+  background-image:
+    radial-gradient(1240px 840px at 14% 12%, #18233a 0%, rgba(24, 35, 58, 0) 64%),
+    radial-gradient(1060px 760px at 86% 88%, #101727 0%, rgba(16, 23, 39, 0) 66%),
+    linear-gradient(148deg, #101522 0%, #0b0e16 54%, #0b0d18 100%);
+}
+
+#stage.tone-light #bg {
+  background-color: #e6ecf4;
+  background-image:
+    radial-gradient(1180px 820px at 18% 14%, #f4f7fc 0%, rgba(244, 247, 252, 0) 68%),
+    radial-gradient(1020px 760px at 86% 88%, #d4deec 0%, rgba(212, 222, 236, 0) 70%),
+    linear-gradient(148deg, #eaeff7 0%, #e5ebf3 52%, #dae2ec 100%);
+}
+
 .world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 
+/* 自适应字幕胶囊：随暗棚 / 亮棚自动切换高对比玻璃质感 */
+#caption { z-index: 40; }
 #caption span {
   display: inline-block;
   font-family: "Sans SC", "Inter";
   font-size: 34px;
   font-weight: 600;
-  line-height: 1.35;
-  color: #0f172a;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(15, 23, 42, 0.07);
+  line-height: 1.36;
+  letter-spacing: 0.01em;
+  color: #f5f7fb;
+  background: rgba(13, 17, 25, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 18px;
   padding: 8px 30px;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
-#caption span:empty { background: transparent; border-color: transparent; box-shadow: none; }
-#caption span em { font-style: normal; color: #1d4ed8; font-weight: 700; }
+#caption span em { font-style: normal; color: #7bb0ff; font-weight: 700; }
 
-/* 拟真设备机身 */
-.dev-outer {
-  position: absolute;
-  background: linear-gradient(145deg, #4b5568 0%, #232a38 26%, #1b212d 68%, #4d576c 100%);
-  box-shadow: 0 36px 68px -20px rgba(15, 23, 42, 0.30), 0 12px 26px -12px rgba(15, 23, 42, 0.20), inset 0 1px 1px rgba(255, 255, 255, 0.42);
+#stage.tone-light #caption span {
+  color: #0f1115;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 17, 21, 0.09);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
-.dev-bezel { position: absolute; background: #0b0e14; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
-.dev-screen { position: absolute; overflow: hidden; background: #ffffff; }
-.dev-dark .dev-screen { background: #141619; }
-.dev-btn { position: absolute; background: linear-gradient(90deg, #394152, #606b80); border-radius: 3px; }
+#stage.tone-light #caption span em { color: #1d4ed8; }
+#caption span:empty { background: transparent; border-color: transparent; box-shadow: none; padding: 0; }
+
+/* CNC 阳极氧化钛灰机身：高光倒角 + 金属中框 + 落地环境光遮蔽投影 */
+.hw-outer {
+  position: absolute;
+  background: linear-gradient(148deg, #687387 0%, #313847 14%, #171b24 46%, #242a36 82%, #5c677b 100%);
+  box-shadow:
+    0 12px 26px -8px rgba(0, 0, 0, 0.55),
+    0 36px 76px -18px rgba(0, 0, 0, 0.72),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.46),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.72);
+}
+#stage.tone-light .hw-outer, .on-light .hw-outer {
+  background: linear-gradient(148deg, #5d677a 0%, #2a313e 16%, #141820 50%, #232936 82%, #525c6e 100%);
+  box-shadow:
+    0 6px 14px -4px rgba(15, 23, 42, 0.22),
+    0 26px 56px -14px rgba(15, 23, 42, 0.30),
+    0 52px 98px -24px rgba(15, 23, 42, 0.18),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.65);
+}
+.hw-bezel {
+  position: absolute;
+  background: #07090d;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.hw-screen {
+  position: absolute;
+  overflow: hidden;
+  background: #141619;
+}
+.hw-light .hw-screen { background: #ffffff; }
+.hw-btn {
+  position: absolute;
+  background: linear-gradient(180deg, #747f94 0%, #394152 45%, #202631 100%);
+  border-radius: 3px;
+  box-shadow: 1px 0 3px rgba(0, 0, 0, 0.45);
+}
+.hw-btn-top {
+  position: absolute;
+  background: linear-gradient(90deg, #394152 0%, #747f94 50%, #2c3342 100%);
+  border-radius: 3px;
+  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.4);
+}
+.hw-antenna {
+  position: absolute;
+  background: rgba(12, 15, 22, 0.78);
+}
+/* 纯渐变玻璃微反光（无背景色，不触发 overlap COVER 误报） */
+.hw-sheen {
+  position: absolute;
+  pointer-events: none;
+  background-image: linear-gradient(132deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 26%, rgba(255, 255, 255, 0) 44%);
+}
+
+/* 官方实拍棚图展示板：无缝融入暗/亮摄影棚，无双层边框 */
+.studio-plate {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow: 0 30px 72px -18px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+#stage.tone-light .studio-plate, .on-light .studio-plate {
+  box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.20), 0 6px 18px -6px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+.studio-seamless {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 22px;
+}
+
+/* 建筑感卡片层：严格遵循 DSHU base.css 层级（#1b1e25 / #23262f / #ffffff） */
+.surf-dark {
+  background: #171b24;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 20px;
+  box-shadow: 0 20px 48px -16px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.surf-dark-2 {
+  background: #202531;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+}
+.surf-light {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: 20px;
+  box-shadow: 0 18px 44px -16px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.surf-light-2 {
+  background: #f5f6f8;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
+}
+
+/* 术语注解卡（data-gloss） */
+.gloss-dark {
+  background: #161c29;
+  border: 1px solid rgba(110, 162, 255, 0.38);
+  border-left: 6px solid #6ea2ff;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+  color: #f5f7fb;
+}
+.gloss-light {
+  background: #ffffff;
+  border: 1px solid rgba(37, 99, 235, 0.30);
+  border-left: 6px solid #2563eb;
+  border-radius: 16px;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.10);
+  color: #0f1115;
+}
+
+/* 3D 悬浮磁吸键盘底座 */
+.kbd3d-stage { perspective: 1400px; perspective-origin: 50% 20%; }
+.kbd3d-deck {
+  position: absolute;
+  transform: rotateX(26deg);
+  transform-origin: 50% 0%;
+  background: linear-gradient(180deg, #353b46 0%, #22262e 14%, #191c22 76%, #13161b 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.13);
+  border-radius: 22px;
+  box-shadow:
+    0 22px 46px rgba(0, 0, 0, 0.68),
+    0 6px 0 #101318,
+    inset 0 2px 1px rgba(255, 255, 255, 0.16);
+}
+.kbd3d-key {
+  position: absolute;
+  background: linear-gradient(180deg, #2d323c 0%, #21252d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 7px;
+  box-shadow: 0 3px 0 #0d0f14, inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #d8dee9;
+  font-family: "Inter", "Mono";
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
 
 .chapter { z-index: 30; }
-
-/* 通用小部件 */
 .mono { font-family: "Mono", "Sans SC"; }
-.gloss-note {
-  background: #ffffff;
-  border: 1.5px solid rgba(37, 99, 235, 0.34);
-  border-left: 7px solid #2563eb;
-  border-radius: 18px;
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
-  color: #0f172a;
-}

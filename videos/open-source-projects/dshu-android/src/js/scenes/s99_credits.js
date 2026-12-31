@@ -1,91 +1,92 @@
-// 片尾名单：全部读取 window.PROJECT.credits（支持 planner / people / models / services / license / repository），不配旁白。
-scene('credits', ({ root, s }) => {
-  const P = window.PROJECT || {};
-  const C = P.credits || {};
-  const label = (x) => (x && typeof x === 'object' ? x[LANG] || x.zh : String(x || ''));
-
+// 场景 13：片尾署名（Obsidian Studio 暗调无缝衔接，从 project.json 动态生成，无旁白）
+scene('credits', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
   const cam = makeCamera(world);
-  camDrift(cam, s, 24);
 
-  const card = h('div', 'abs', world);
-  px(card, 160, 92, 1600, 846);
+  const P = window.PROJECT || {};
+  const C = P.credits || {};
+  const roleText = (r) => (typeof r === 'string' ? r : (r && (r[LANG] || r.zh)) || '');
+  const planner = C.planner || 'WaterRun';
+  const people = Array.isArray(C.people) ? C.people : [];
+  const models = Array.isArray(C.models) ? C.models : [];
+  const services = Array.isArray(C.services) ? C.services : [];
+  const license = P.license || 'GPL-3.0-or-later';
+  const repo = (C.repository || 'https://github.com/Water-Run/ft').replace(/^https?:\/\//, '');
+
+  // 背景柔光缓移（保证 6 秒静默片尾在像素预演中也无静止告警）
+  const glow = h('div', 'abs', world);
+  px(glow, -200, 140, 2320, 760);
+  css(glow, {
+    background: 'radial-gradient(920px 540px at 34% 48%, rgba(37,99,235,0.16) 0%, rgba(11,14,22,0) 70%)',
+  });
+  F((t) => {
+    const u = clamp((t - s.start) / Math.max(1, s.end - s.start));
+    glow.style.transform = `translateX(${lerp(-140, 240, u).toFixed(1)}px)`;
+  });
+
+  // 居中暗色建筑卡片
+  const card = h('div', 'abs surf-dark', world);
+  px(card, 140, 100, 1640, 860);
   css(card, {
-    backgroundColor: '#0b1220',
-    backgroundImage: 'radial-gradient(800px 500px at 82% 20%, rgba(37,99,235,0.18) 0%, rgba(11,18,32,0) 70%)',
-    borderRadius: '34px',
-    border: '1px solid rgba(148,163,184,0.18)',
-    boxShadow: '0 28px 60px rgba(15,23,42,0.22)',
+    background: 'linear-gradient(155deg, #131823 0%, #0d111a 100%)',
+    border: '1.5px solid rgba(255,255,255,0.12)',
+    borderRadius: '26px',
+    boxShadow: '0 36px 86px rgba(0,0,0,0.68)',
   });
 
-  whaleGlyph(card, 64, 50, 56, '#ffffff');
-  textDiv(card, 'DeepSeek Harness Uncensored', 138, 50, 900, 56, { fs: 34, weight: 800, color: '#ffffff', font: '"Inter"' });
-  pillTag(card, 'Android', 1300, 50, 220, 54, { bg: '#2563eb', color: '#ffffff', border: '#2563eb', fs: 26, font: '"Inter"', radius: 27, shadow: false });
-  const rule = h('div', 'abs', card); px(rule, 64, 136, 1472, 2); css(rule, { background: '#1e293b' });
-
-  // 汇总名单条目：label 与 value 放在同一个行内 flex 文本项里，确保 screenProblems 各项都能按子串命中
-  const items = [];
-  items.push({ k: '策划', v: C.planner || '' });
-  for (const p of (C.people || [])) {
-    if (p && typeof p === 'object') items.push({ k: (p.roles || []).map(label).join(' · '), v: p.name });
-    else items.push({ k: '文案', v: String(p) });
-  }
-  for (const m of [...(C.models || []), ...(C.services || [])]) {
-    items.push({ k: m.name, v: (m.roles || []).map(label).join(' · ') });
-  }
-
-  const half = Math.ceil(items.length / 2);
-  const cols = [items.slice(0, half), items.slice(half)];
-  const rowEls = [];
-  cols.forEach((list, ci) => {
-    const colX = ci === 0 ? 64 : 810;
-    list.forEach((it, ri) => {
-      const y = 176 + ri * 112;
-      const line = h('div', 'abs', card);
-      px(line, colX, y, 720, 84);
-      css(line, { fontFamily: '"Sans SC", "Inter"', whiteSpace: 'nowrap' });
-      // 左小标签右名称的两行紧凑块：两块分别为独立文本，放在固定高度块里不重叠
-      const dKey = h('div', 'abs', line, esc(it.k));
-      px(dKey, 0, 0, 720, 34);
-      css(dKey, { fontSize: '23px', fontWeight: 500, color: '#93c5fd', lineHeight: '34px' });
-      const dVal = h('div', 'abs', line, esc(it.v));
-      px(dVal, 0, 38, 720, 44);
-      css(dVal, { fontSize: '28px', fontWeight: 700, color: '#f8fafc', lineHeight: '44px', fontFamily: '"Inter", "Sans SC"' });
-      rowEls.push(dKey, dVal);
-    });
+  // 顶部栏
+  appIcon(card, 56, 46, 56, 14);
+  textDiv(card, 'DeepSeek Harness Uncensored', 132, 44, 680, 38, { fs: 32, weight: 800, font: '"Inter"', color: '#f8fafc', lh: 38 });
+  textDiv(card, '现已支持 Android', 132, 84, 420, 28, { fs: 23, color: '#9ba3b4', lh: 28 });
+  pillTag(card, 'Android', 1420, 50, 164, 46, {
+    bg: '#162542', color: '#7bb0ff', border: '#3b82f6', font: '"Inter"', fs: 24, radius: 14, shadow: false,
   });
-  // 注意：上面 line 容器包含两个块级 div，COLLECT 会分别收集 dKey 与 dVal（各为独立文字项）；
-  // dKey 高 34（fs 23）在 y 0..34，dVal 在 y 38..82（fs 28）→ 两行不重叠；行间距 112px 充足。
-  // 若条目较多导致 y 超底，按实际行数压缩行距但保持 ≥96px：
-  const maxRows = Math.max(cols[0].length, cols[1].length);
-  if (maxRows > 4) {
-    const stepY = Math.min(112, 460 / Math.max(1, maxRows - 1));
-    cols.forEach((list, ci) => {
-      list.forEach((it, ri) => {
-        const base = 176 + ri * 112, next = 176 + ri * stepY;
-        // 直接调整对应行容器位置
-        const idx = (ci === 0 ? 0 : cols[0].length) + ri;
-        const parentLine = rowEls[idx * 2].parentElement;
-        px(parentLine, ci === 0 ? 64 : 810, next, 720, 84);
-        void base;
-      });
-    });
+
+  const topRule = h('div', 'abs', card);
+  px(topRule, 56, 134, 1528, 1);
+  css(topRule, { background: 'rgba(255,255,255,0.10)' });
+
+  // 左列：策划 + 文案 + 参与模型
+  let ly = 166;
+  const addLeft = (label, value, subVal) => {
+    textDiv(card, label, 56, ly, 720, 30, { fs: 23, weight: 600, color: '#6ea2ff', lh: 30 });
+    textDiv(card, value, 56, ly + 34, 720, 38, { fs: 29, weight: 800, color: '#f8fafc', lh: 38 });
+    if (subVal) {
+      textDiv(card, subVal, 56, ly + 76, 740, 62, { fs: 22, color: '#cbd5e1', lh: 31, wrap: true });
+      ly += 152;
+    } else {
+      ly += 94;
+    }
+  };
+  addLeft('策划', planner);
+  for (const pp of people) {
+    const r = (pp.roles || []).map(roleText).filter(Boolean).join(' · ');
+    addLeft(r || '协作者', pp.name);
+  }
+  for (const m of models) {
+    const r = (m.roles || []).map(roleText).filter(Boolean).join(' · ');
+    addLeft('模型参与', m.name, r);
   }
 
-  const bottomRule = h('div', 'abs', card); px(bottomRule, 64, 734, 1472, 2); css(bottomRule, { background: '#1e293b' });
-  const repoText = String(C.repository || 'https://github.com/Water-Run/ft').replace(/^https?:\/\//, '').replace(/\/$/, '');
-  const openLine = h('div', 'abs', card);
-  px(openLine, 64, 760, 980, 48);
-  css(openLine, { fontFamily: '"Inter", "Sans SC"', fontSize: '26px', fontWeight: 600, color: '#f8fafc', whiteSpace: 'nowrap' });
-  openLine.innerHTML = `<span style="font-size:26px;color:#5eead4">开源视频</span><span style="font-size:26px;color:#64748b">   ·   </span><span style="font-size:26px;color:#f8fafc">${esc(repoText)}</span>`;
+  // 右列：语音与核查服务 + 开源与第三方说明
+  let ry = 166;
+  for (const sv of services) {
+    const r = (sv.roles || []).map(roleText).filter(Boolean).join(' · ');
+    textDiv(card, '服务', 860, ry, 720, 30, { fs: 23, weight: 600, color: '#4ade80', lh: 30 });
+    textDiv(card, sv.name, 860, ry + 34, 724, 38, { fs: 27, weight: 700, color: '#f8fafc', lh: 38 });
+    textDiv(card, r, 860, ry + 76, 724, 36, { fs: 22, color: '#cbd5e1', lh: 32 });
+    ry += 136;
+  }
 
-  const licLine = h('div', 'abs', card, `GPL · ${esc(P.license || 'GPL-3.0-or-later')}`);
-  // 必须完整包含 license 原串（GPL-3.0-or-later），不加前缀干扰也没问题（子串匹配），直接写原串更清晰：
-  licLine.textContent = P.license || 'GPL-3.0-or-later';
-  px(licLine, 1150, 760, 386, 48);
-  css(licLine, { font: '600 25px "Inter"', color: '#cbd5e1', textAlign: 'right', lineHeight: '48px', whiteSpace: 'nowrap' });
+  // 底部开源条（严格包含「开源视频」、license 与完整仓库地址）
+  const botRule = h('div', 'abs', card);
+  px(botRule, 56, 742, 1528, 1);
+  css(botRule, { background: 'rgba(255,255,255,0.10)' });
 
-  rowEls.forEach((el, i) => fadeIn(el, s.start + 0.08 + Math.floor(i / 2) * 0.08, { y: 12, d: 0.35 }));
-  fadeIn(openLine, s.start + 0.2, { y: 10, d: 0.35 });
-  fadeIn(licLine, s.start + 0.24, { y: 10, d: 0.35 });
+  textDiv(card, '开源视频', 56, 774, 160, 40, { fs: 27, weight: 800, color: '#4ade80', lh: 40 });
+  textDiv(card, repo, 224, 774, 760, 40, { fs: 26, weight: 600, font: '"Mono"', color: '#e2e8f0', lh: 40 });
+  textDiv(card, license, 1200, 774, 384, 40, { fs: 26, weight: 700, font: '"Mono"', color: '#7bb0ff', align: 'right', lh: 40 });
+
+  fadeIn(card, c0, { y: 18, d: 0.55 });
+  camDrift(cam, s, 16);
 });

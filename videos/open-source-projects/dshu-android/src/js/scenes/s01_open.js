@@ -1,107 +1,108 @@
-// 开场：安卓 README 浅蓝灰摄影棚 + 立放手机，DSHU 图标安装进桌面并点亮真实首页，版本铭牌与探索路线。
+// 场景 01：开场（Obsidian Studio 暗调实拍主视觉）
+// 以官方黑底白鲸与 360° 墨滴启幕，引出 2026.12.30.0 版本与 hero-dark.webp 实拍双机工作台。
 scene('open', ({ root, s, c0 }) => {
   const world = h('div', 'world', root);
   const cam = makeCamera(world);
-  camDrift(cam, s, -28);
+  const D = window.DSHU_DATA;
 
-  const ov = overlay(world);
-
-  // 左侧品牌与发布标题
-  brandLockup(world, 136, 124, 1.0, false, false);
-  const bar1 = h('div', 'abs', world);
-  px(bar1, 138, 250, 88, 8);
-  css(bar1, { background: '#2563eb', borderRadius: '4px', transformOrigin: '0 50%' });
-  const t1 = textDiv(world, '现已支持', 132, 274, 640, 116, { fs: 92, weight: 900, color: '#0f172a', lh: 116 });
-  const t2 = textDiv(world, 'Android', 128, 392, 740, 142, { fs: 118, weight: 900, color: '#1d4ed8', font: '"Inter", "Sans SC"', lh: 142 });
-
-  const verPill = pillTag(world, '版本 2026.12.30.0', 136, 574, 368, 60, { bg: '#ffffff', color: '#0f172a', border: 'rgba(37,99,235,0.28)', fs: 27, font: '"Mono", "Sans SC"', radius: 30 });
-  const spec1 = pillTag(world, '内置 Fedora 45', 136, 658, 246, 54, { bg: '#ffffff', color: '#15803d', border: 'rgba(21,128,61,0.25)', fs: 25, radius: 27 });
-  const spec2 = pillTag(world, '免 Root', 398, 658, 160, 54, { bg: '#ffffff', color: '#1d4ed8', border: 'rgba(37,99,235,0.25)', fs: 25, radius: 27 });
-
-  fromTo(bar1, c0, { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: 'power3.out' });
-  fadeIn(t1, T('o1') - 0.1, { y: 34, d: 0.6 });
-  sfx('whoosh', T('o1') - 0.1, { g: 0.4, p: -0.3 });
-  fadeIn(t2, T('o1') + 0.45, { y: 40, d: 0.65 });
-  sfx('thud', T('o1') + 0.5, { g: 0.7, p: -0.2 });
-  slide(verPill, T('o2'), { y: 28, d: 0.5 });
-  sfx('pop', T('o2') + 0.06, { p: -0.3, g: 0.7 });
-  slide(spec1, T('o3') + 0.2, { x: -30, d: 0.45 });
-  slide(spec2, T('o3') + 0.36, { x: -30, d: 0.45 });
-  sfx('tick', T('o3') + 0.22, { p: -0.3, g: 0.6 });
-  sfx('tick', T('o3') + 0.38, { p: -0.3, g: 0.6 });
-
-  // 右侧立放手机：先是 Android 桌面沙盒网格，安装 DSHU 后切到官方首页截图
-  const ph = phoneMockup(world, { x: 1070, y: 86, w: 398, h: 834, cam: false, name: '开场手机' });
-  const sw = ph.w, sh = ph.h;
-  const lLauncher = h('div', 'abs', ph.screen);
-  px(lLauncher, 0, 0, sw, sh);
-  css(lLauncher, { backgroundColor: '#eaf1fc', backgroundImage: 'linear-gradient(170deg, #f6f9fe 0%, #e6eefb 100%)' });
-  statusBar(lLauncher, sw, { time: '10:45' });
-
-  const gridKinds = ['folder', 'globe', 'chat', 'monitor', 'gear', 'wifi', 'clock', 'code'];
-  const iconCols = ['#e0ecff', '#dcfce7', '#fef3c7', '#fce7f3', '#e0e7ff', '#cffafe', '#fef9c3', '#ede9fe'];
-  const iconColors = ['#1d4ed8', '#15803d', '#a16207', '#be185d', '#4338ca', '#0e7490', '#854d0e', '#6d28d9'];
-  const iconSz = 60, cell = 104, gap = cell - iconSz;
-  const gx = (sw - (3 * iconSz + 2 * gap)) / 2, gy = 128;
-  let gi = 0;
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 3; c++) {
-      if (r === 1 && c === 1) continue;
-      const tile = h('div', 'abs', lLauncher);
-      px(tile, gx + c * cell, gy + r * cell, iconSz, iconSz);
-      css(tile, { background: iconCols[gi], borderRadius: '16px', boxShadow: '0 4px 10px rgba(15,23,42,0.06)' });
-      svgIcon(gridKinds[gi], tile, 15, 15, 30, iconColors[gi], 1.9);
-      gi++;
-    }
-  }
-  gestureBar(lLauncher, sw, sh, false);
-
-  const slotCX = sw / 2, slotCY = gy + cell + iconSz / 2;
-  const inSlot = appIcon(lLauncher, slotCX - 30, slotCY - 30, 60, 15);
-  const slotLabel = textDiv(lLauncher, 'DSHU', slotCX - 60, slotCY + 34, 120, 30, { fs: 23, weight: 600, align: 'center', color: '#0f172a' });
-  fadeIn(inSlot, T('o2') + 1.3, { y: 8, d: 0.2 });
-  fadeIn(slotLabel, T('o2') + 1.36, { y: 6, d: 0.2 });
-
-  const lApp = h('div', 'abs', ph.screen);
-  px(lApp, 0, 0, sw, sh);
-  css(lApp, { background: '#ffffff' });
-  cropImg('homePortrait', lApp, 0, 0, sw, sh);
-
-  // 从上方落下的 DSHU 安装包图标（世界坐标）
-  const slotWorldX = 1070 + 11 + slotCX, slotWorldY = 86 + 11 + slotCY;
-  const fly = appIcon(world, slotWorldX - 34, 24, 68, 17);
-  css(fly, { boxShadow: '0 18px 30px rgba(15,23,42,0.25)' });
-  const tDrop = T('o2') + 0.55, tLand = tDrop + 0.72;
-  fromTo(fly, tDrop, { top: '24px', opacity: 0 }, { top: (slotWorldY - 34) + 'px', opacity: 1, duration: 0.72, ease: 'bounce.out' });
-  sfx('riser', tDrop - 0.2, { g: 0.35, p: 0.2 });
-  touchDot(world, slotWorldX, slotWorldY, tLand + 0.03, 44);
-  sfx('thud', tLand, { g: 0.8, p: 0.2 });
-  vanish(fly, tLand + 0.1);
-  sfx('pop', tLand + 0.14, { p: 0.2, g: 0.7 });
-
-  const tLaunch = T('o3');
-  swapBody(lLauncher, lApp, tLaunch, 0.28);
-  sfx('blip', tLaunch + 0.2, { p: 0.2, g: 0.7 });
-  sfx('chime', tLaunch + 0.65, { p: 0.2, g: 0.65 });
-
-  // o4–o5：手机前移一点，背景展开探索路线的坐标光点与延伸轨迹
-  fromTo(ph.outer, T('o4'), { x: 0, y: 0 }, { x: -42, y: -16, duration: 1.2, ease: 'power3.inOut' });
-  const route = path(ov, 'M 770 810 C 960 730, 1290 850, 1735 330', '#2563eb', { w: 3, arrow: true, opacity: 0.55 });
-  draw(route, T('o4') + 0.1, Math.max(0.8, Tend('o5') - T('o4') - 0.5));
-  const nodes = [[845, 778], [1135, 776], [1475, 648], [1735, 330]].map(([nx, ny]) => {
-    return svg('circle', { cx: nx, cy: ny, r: 0, fill: '#ffffff', stroke: '#2563eb', 'stroke-width': 4 }, ov);
+  // 背景极细微建筑光晕与地平线
+  const halo = h('div', 'abs', world);
+  px(halo, 760, 80, 1120, 820);
+  css(halo, {
+    background: 'radial-gradient(ellipse at 54% 48%, rgba(37,99,235,0.16) 0%, rgba(110,162,255,0.05) 42%, rgba(11,14,22,0) 72%)',
+    borderRadius: '50%',
   });
-  nodes.forEach((c, i) => {
-    const tt = T('o4') + 0.2 + i * 0.28;
-    fromTo(c, tt, { attr: { r: 0 }, autoAlpha: 0 }, { attr: { r: 13 }, autoAlpha: 1, duration: 0.45, ease: 'back.out(2)' });
-  });
-  const spark = svg('circle', { r: 7, fill: '#0ea5e9', opacity: 0 }, ov);
-  const routeLen = route.getTotalLength();
   F((t) => {
-    const t0 = T('o4') + 0.4, span = Math.max(2, Tend('o5') - t0);
-    const u = clamp((t - t0) / span);
-    const pt = route.getPointAtLength(u * routeLen);
-    spark.setAttribute('cx', pt.x); spark.setAttribute('cy', pt.y);
-    spark.setAttribute('opacity', t < t0 ? '0' : Math.sin(u * Math.PI).toFixed(3));
+    const u = clamp((t - s.start) / Math.max(1, s.end - s.start));
+    halo.style.transform = `translateX(${lerp(-24, 24, u).toFixed(1)}px)`;
   });
+
+  // 左侧品牌与主标题列
+  const iconBox = h('div', 'abs', world);
+  px(iconBox, 112, 138, 86, 86);
+  iconBox.dataset.name = 'DSHU 官方图标';
+  appIcon(iconBox, 0, 0, 86, 20);
+  css(iconBox, { boxShadow: '0 16px 36px rgba(0,0,0,0.55)' });
+
+  // 围绕图标的微弱墨滴轨道（呼应官方 360° 墨滴启动，纯函数平滑运转）
+  const dropSvg = svg('svg', { viewBox: '-70 -70 140 140', width: 150, height: 150, style: 'position:absolute;left:80px;top:106px;overflow:visible;pointer-events:none' }, world);
+  const drops = Array.from({ length: 6 }, (_, i) => ({
+    el: svg('ellipse', { rx: 3.6, ry: 2.0, fill: '#7bb0ff', opacity: 0.65 }, dropSvg),
+    a0: i * Math.PI / 3, r: 58 + (i % 2) * 8,
+  }));
+  F((t) => {
+    const ang = (t - s.start) * 0.55;
+    for (const dp of drops) {
+      const a = dp.a0 + ang;
+      const cx = Math.cos(a) * dp.r, cy = Math.sin(a) * dp.r;
+      dp.el.setAttribute('transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${(a * 180 / Math.PI + 90).toFixed(1)})`);
+      dp.el.setAttribute('opacity', (0.28 + 0.42 * (0.5 + 0.5 * Math.sin(a * 2))).toFixed(2));
+    }
+  });
+
+  const brand = brandLockup(world, 220, 148, true, 1.0);
+  const h1 = textDiv(world, '现已支持', 112, 294, 560, 96, { fs: 76, weight: 800, color: '#f8fafc', lh: 90 });
+  const h2 = textDiv(world, 'Android', 108, 392, 580, 124, { fs: 112, weight: 900, font: '"Inter"', color: '#6ea2ff', lh: 116, ls: '-2px' });
+
+  const accentBar = h('div', 'abs', world);
+  px(accentBar, 114, 536, 132, 6);
+  css(accentBar, { background: 'linear-gradient(90deg, #2563eb, #6ea2ff)', borderRadius: '3px', transformOrigin: '0 50%' });
+
+  const verBadge = pillTag(world, '版本 ' + D.version, 112, 574, 290, 50, {
+    bg: '#161e2e', color: '#93c5fd', border: 'rgba(110,162,255,0.40)', font: '"Mono", "Sans SC"', fs: 25, radius: 12,
+  });
+
+  const sub1 = pillTag(world, 'Fedora 45 · 免 Root', 112, 654, 274, 48, {
+    bg: '#151a24', color: '#cbd5e1', border: 'rgba(255,255,255,0.14)', fs: 23, radius: 12,
+  });
+  const sub2 = pillTag(world, '三面板 · 三套 UI', 402, 654, 240, 48, {
+    bg: '#151a24', color: '#cbd5e1', border: 'rgba(255,255,255,0.14)', fs: 23, radius: 12,
+  });
+
+  const slogan = textDiv(world, '更自由 · 更便携 · 探索未至之境', 112, 748, 580, 42, {
+    fs: 28, weight: 600, color: '#94a3b8', lh: 42,
+  });
+
+  // 右侧官方实拍棚图 hero-dark.webp（2240×1290 -> 1068×615，原图精致机身与暗调棚拍光影完整呈现）
+  const hero = studioPlate('media/hero-dark.webp', world, 744, 152, 1084, 624, {
+    radius: 26, name: 'DSHU Android 实拍双机工作台', bg: '#202226',
+  });
+  css(hero.wrap, {
+    boxShadow: '0 40px 90px -20px rgba(0,0,0,0.78), 0 0 0 1px rgba(255,255,255,0.10)',
+  });
+
+  // 实拍图下方一行精炼设备注脚（不与底部字幕区重叠，y=808）
+  const footBar = h('div', 'abs', world);
+  px(footBar, 744, 804, 1084, 52);
+  const fDot = h('div', 'abs', footBar);
+  px(fDot, 4, 20, 10, 10);
+  css(fDot, { borderRadius: '50%', background: '#4ade80' });
+  textDiv(footBar, '平板工作台 + 手机原生终端 · 本机 PRoot Fedora 45 独立运行', 28, 6, 980, 38, {
+    fs: 25, weight: 500, color: '#9ba3b4', lh: 38,
+  });
+
+  // 时序编排：开场前两秒即呈现双机实拍主视觉与品牌标，版本与主标题紧跟落位
+  const t1 = T('o1'), t2 = T('o2'), t3 = T('o3'), t4 = T('o4'), t5 = T('o5');
+  fadeIn(iconBox, c0, { y: 14, s: 0.92, d: 0.5 });
+  fadeIn(brand, t1, { x: -18, y: 0, d: 0.5 });
+  fadeIn(hero.wrap, t1 + 0.25, { x: 42, y: 0, s: 0.97, d: 0.9, ease: 'power3.out' });
+  sfx('pop', c0 + 0.05, { g: 0.45, p: -0.4 });
+
+  fadeIn(verBadge, t2, { y: 14, d: 0.48 });
+  fadeIn(h1, t2 + 0.55, { y: 20, d: 0.5 });
+  sfx('tick', t2, { g: 0.5, p: -0.4 });
+
+  fadeIn(h2, t3 - 0.1, { y: 24, d: 0.55 });
+  fromTo(accentBar, t3 + 0.18, { scaleX: 0.02, autoAlpha: 0 }, { scaleX: 1, autoAlpha: 1, duration: 0.55, ease: 'power3.out' });
+  sfx('thud', t3, { g: 0.55, p: 0.2 });
+
+  fadeIn(sub1, t4, { y: 16, d: 0.45 });
+  fadeIn(sub2, t4 + 0.18, { y: 16, d: 0.45 });
+  fadeIn(footBar, t4 + 0.25, { y: 12, d: 0.5 });
+  sfx('blip', t4 + 0.1, { g: 0.45 });
+
+  fadeIn(slogan, t5, { y: 14, d: 0.55 });
+  sfx('chime', t5 + 0.2, { g: 0.4 });
+
+  camDrift(cam, s, 26);
 });

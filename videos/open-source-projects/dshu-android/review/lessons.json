@@ -35,7 +35,7 @@
     "F06": {
       "rev": 1,
       "result": "open",
-      "note": "tools/music.py 为本片编排的「流明」风格配乐，混音数值自检达标（旁白 -21.2 dB、音乐在旁白下约 -37 dB、无削波、低/中频均衡）；但模型工具集无听音通道，未做人耳连续试听主混音/无配乐/仅旁白三轨平衡，留待策划者审预演。",
+      "note": "tools/music.py 为本片编排的「流明」风格配乐，r2 重混数值达标（旁白 -21.1 dB、配乐在旁白下 -36.9 至 -40.8 dB、0 削波、143 个音效事件）；但当前模型工具集无听音通道，未做人耳连续试听停顿节奏与三轨平衡，留待策划者审看 r2 预演。",
       "evidence": ""
     },
     "F07": {
@@ -96,7 +96,7 @@
       "rev": 2,
       "result": "pass",
       "note": "",
-      "evidence": "视觉取自安卓 README 实拍海报与官方 token：色值与四模式色出自官方样式表（见 MATERIALS.md），机身内嵌官方原图裁切（icon.svg、form-factors-home.webp、bootstrap-ink.webp），鲸标与三标签/终端键栏复刻官方截图；任意总览帧均可认出 DSHU。"
+      "evidence": "r2 全面重写为与官方 Android README（apps/android/README.zh.md）像素色值对齐的 Obsidian / Porcelain 双色摄影棚体系：所有官方棚图（hero-dark/light、three-panels、form-factors-home/costs、tablet-keyboard-3d、bootstrap-ink、tablet-dock/terminal/modes/yaml-editor）无缝直出无双边框，交互机身与 UI 控件取自官方 base.css / Design.kt token。"
     },
     "F17": {
       "rev": 1,
@@ -108,13 +108,13 @@
       "rev": 2,
       "result": "pass",
       "note": "",
-      "evidence": "通看 7 张总览图：每章有清晰主对象——实拍手机与 PRoot/Fedora 分层剖面（01）、单机三面板与局部放大镜（02）、三设备同台与原生交互演示（03）、系统通知/提示词/键盘/数据沙盒/WebView 实拍联动（04）、实拍双机转白鲸光轨（结尾）。"
+      "evidence": "r2 通看 76 帧总览图（zh-every_01..09.jpg）：开场 hero-dark 双机实拍，01 三层架构剖面与官方功能画廊、共享 Fedora 核心，02 three-panels 三联聚焦、原生文件浏览器剧场与三窗 fish 终端，03 form-factors-home 三形态同台、3D 键盘平板与逐形态真机精讲，04 暗色通知栏、提示词路由、3D 磁吸键盘中文组词实时联动、应用级卸载与双备份、内置 WebView 授权闭环，结尾 hero-light 转深海鲸标地平线。"
     },
     "F19": {
       "rev": 4,
       "result": "pass",
       "note": "",
-      "evidence": "overlap.js --step 0.25 全片 0 处（TT/COVER/EDGE/CLIP/TIGHT 均为 0）；scan.js OVERLAP 0 项；75 帧总览逐张目视未见文字裁切或压盖。已修掉初轮目视发现的图例单位与底边小字挤压问题。"
+      "evidence": "r2 全片 overlap.js --step 0.25 --workers 4 报 0 处（TT/COVER/EDGE/CLIP/TIGHT 均为 0）；scan.js OVERLAP 0 项；通看全部 76 帧总览与 9 帧修补图，确认零压盖、零双挖孔、零文字裁切。"
     },
     "F20": {
       "rev": 3,
@@ -161,7 +161,7 @@
     "F27": {
       "rev": 1,
       "result": "open",
-      "note": "已用 ReadMediaFile 通看全片每 4 秒共 75 帧总览图与十余张重点修补帧，并跑完全片像素静止、overlap 与 scan 检查；未以 1x 实时连续播放看完 5 分钟有声 MP4（有声预演在 out/zh/preview.mp4 供策划者观看）。",
+      "note": "r2 已逐张目视通看全部 76 帧总览图、9 帧修补图与 16:9/4:3 新版封面，并完成 9061 帧全片像素静止、overlap 0 处与 scan 全过检查；未以 1x 实时连续视听看完整部 5 分钟有声 MP4（审片页在 out/zh/preview-r2.html 供策划者审看）。",
       "evidence": ""
     },
     "F28": {
@@ -222,7 +222,7 @@
       "rev": 1,
       "result": "pass",
       "note": "",
-      "evidence": "设备为拟真 Android 手机/平板机身：金属圆角中框、细边框、挖孔摄像头、状态栏图标、侧键与底部手势条、键盘实体键帽与底座层次；非光板方框贴标签。"
+      "evidence": "r2 使用官方高分辨率实拍棚图（无双边框）与自建 CNC 阳极氧化钛灰旗舰手机/平板机身（高光倒角中框、天线带、实体侧键、单挖孔光学镜头、落地环境光遮蔽投影）及 3D 透视悬浮磁吸键盘（磁吸转轴、5 行背光键帽实时按压与玻璃触控板），彻底去除平涂方框感。"
     }
   },
   "history": []

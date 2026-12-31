@@ -9,7 +9,7 @@
     "zh": "DeepSeek Harness Uncensored 现已支持 Android"
   },
   "stage": "preview",
-  "next": "策划者审看有声预演 out/zh/preview.mp4（4 分 59.7 秒）并给意见；明确同意后再出正式 1080p60 成片、跑 check.js --final 并登记交付",
+  "next": "策划者审看大改版 r2 逐帧审片页 out/zh/preview-r2.html 与有声预演 out/zh/preview-r2.mp4（5 分 02 秒）及新版 16:9/4:3 封面并给意见；明确同意后再出正式 1080p60 成片、跑 check.js --final 并登记交付",
   "credits": {
     "planner": "WaterRun",
     "people": [
@@ -26,9 +26,18 @@
         "roles": [
           "取证核对",
           "文案草稿",
-          "视觉与场景",
+          "初版视觉与场景",
           "配乐",
           "配音适配"
+        ]
+      },
+      {
+        "name": "Gemini 4 Neon",
+        "roles": [
+          "写实视觉重塑",
+          "全片场景重写",
+          "停顿节奏调校",
+          "封面重制"
         ]
       }
     ],
