@@ -29,7 +29,7 @@
 | Gemini 4 Argon | 5 | 2 | [256 秒搞懂 SSH](in-seconds/ssh/README.md)、[96 秒了解 HTTP 状态码](in-seconds/http-status-codes/README.md)、[150秒认识五大主流配置文件](in-seconds/config-file-formats/README.md)、[128秒认识冯·诺伊曼架构](in-seconds/von-neumann/README.md)、[道交法中的路权](standalone/traffic-law-right-of-way/README.md)、[垃圾回收的艺术](standalone/garbage-collection/README.md)、[CoT：先思考，再回答](standalone/chain-of-thought/README.md) |
 | MiniMax M3.1 Flash | 2 | 4 | [磁带、磁盘和软盘：利用磁力存储的机械年代](storage-media/magnetic/README.md)、[旋转的光盘年代](storage-media/optical/README.md)、[手里的量子力学：闪存的一统天下](storage-media/flash/README.md)、[256 秒搞懂 SSH](in-seconds/ssh/README.md)、[96 秒了解 HTTP 状态码](in-seconds/http-status-codes/README.md)、[垃圾回收的艺术](standalone/garbage-collection/README.md) |
 | Claude Sonnet 5.5 | 5 | 0 | [一个数据库引擎是如何实现的？——OLAP的MergeTree和列式存储：ClickHouse](database-engines/clickhouse/README.md)、[一个数据库引擎是如何实现的？——不是SQL：MongoDB的WiredTiger](database-engines/mongodb/README.md)、[120 秒了解量化：让模型变小的方式和代价](in-seconds/quantization/README.md)、[96秒了解TTFT(首Token延迟)](in-seconds/ttft/README.md)、[OpenClaw, Hermes 和实现](standalone/openclaw-hermes/README.md) |
-| Gemini 4 Neon | 3 | 1 | [128 秒了解内存是怎么工作的，以及它为什么这么快](in-seconds/how-ram-works/README.md)、[128秒搞明白SVN: 中心化的代码管理](in-seconds/svn/README.md)、[Lua源码全解析](source-code/lua-source/README.md)、[DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化](open-source-projects/dshu-2026-12-update/README.md) |
+| Gemini 4 Neon | 3 | 2 | [128 秒了解内存是怎么工作的，以及它为什么这么快](in-seconds/how-ram-works/README.md)、[128秒搞明白SVN: 中心化的代码管理](in-seconds/svn/README.md)、[Lua源码全解析](source-code/lua-source/README.md)、[DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化](open-source-projects/dshu-2026-12-update/README.md)、[DeepSeek Harness Uncensored 现已支持 Android](open-source-projects/dshu-android/README.md) |
 | Claude Fable 5.2 | 3 | 0 | [一个数据库引擎是如何实现的？——内存里的键值对：Redis](database-engines/redis/README.md)、[192 秒了解虚拟机：第一类、第二类与进程虚拟机](in-seconds/virtual-machine-types/README.md)、[120 秒了解量化：让模型变小的方式和代价](in-seconds/quantization/README.md) |
 | DeepSeek V4.1 Flash 1017 | 3 | 0 | [128 秒关于 Tmux：是什么，怎么用，如何实现的](in-seconds/tmux/README.md)、[200 秒了解 Web 登录机制：怎么验证你是你](in-seconds/web-login/README.md)、[垃圾回收的艺术](standalone/garbage-collection/README.md) |
 | GPT-6.3 Astra | 2 | 1 | [Carbon Design](design-languages/carbon/README.md)、[128秒搞明白SVN: 中心化的代码管理](in-seconds/svn/README.md)、[120 秒速通｜Computer Use 是怎么控制你的电脑的？](in-seconds/computer-use/README.md) |
@@ -39,6 +39,7 @@
 | GPT-6.1 Sol | 1 | 1 | [一个数据库引擎是如何实现的？——小而强大：SQLite](database-engines/sqlite/README.md)、[Lua源码全解析](source-code/lua-source/README.md) |
 | GPT-6（型号未记录） | 2 | 0 | [200 秒了解 Lean 4：什么是形式化证明，以及它为什么可靠](in-seconds/lean4/README.md)、[10 年代的电商网站管理后台是什么样的？OpenCart 1.5 时代典型网页管理后端](standalone/opencart-1-5-admin/README.md) |
 | Grok 4.7 | 1 | 1 | [256 秒搞懂 SSH](in-seconds/ssh/README.md)、[128 秒关于 Tmux：是什么，怎么用，如何实现的](in-seconds/tmux/README.md) |
+| Kimi K3.2 Flash | 0 | 2 | [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/README.md)、[DeepSeek Harness Uncensored 现已支持 Android](open-source-projects/dshu-android/README.md) |
 | Claude Fable 5.1 | 1 | 0 | [垃圾回收的艺术](standalone/garbage-collection/README.md) |
 | Claude（型号未记录） | 1 | 0 | [古代来的 Shell：Windows 批处理（.bat）](standalone/windows-batch/README.md) |
 | DeepSeek（型号未记录） | 1 | 0 | [古代来的 Shell：Windows 批处理（.bat）](standalone/windows-batch/README.md) |
@@ -48,7 +49,6 @@
 | GPT-6.2-Sol | 1 | 0 | [192 秒了解虚拟机：第一类、第二类与进程虚拟机](in-seconds/virtual-machine-types/README.md) |
 | Kimi K2.8 | 0 | 1 | [道交法中的路权](standalone/traffic-law-right-of-way/README.md) |
 | Kimi K3.1 Pro | 1 | 0 | [100 秒速通 IPv4](in-seconds/ipv4/README.md) |
-| Kimi K3.2 Flash | 0 | 1 | [DeepSeek Harness Uncensored 现已支持 Android](open-source-projects/dshu-android/README.md) |
 | MiniMax-M4 | 0 | 1 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/README.md) |
 | Qwen 4 Max Preview | 1 | 0 | [150 秒速通 GitHub 协作：为什么要 Fork、开分支、再提 PR](in-seconds/github-collaboration/README.md) |
 | Qwen-4-Max-Preview | 1 | 0 | [120 秒了解量化：让模型变小的方式和代价](in-seconds/quantization/README.md) |
@@ -77,8 +77,8 @@
 | [怎么打手枪？](standalone/pistol-shooting/README.md) | 取证 | WaterRun | 未登记 | 未登记 |
 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/README.md) | 预览迭代 | WaterRun | GLM-5.4：立项、取证、实验、事实表、文案第 1 稿、关键帧、配音候选与配乐小样、审片页<br>MiniMax-M4：场景实现、配音合成、配乐、送审记录、自查与预览、文案第 2 稿至第 9 稿修订、真实素材的取得与整理 | WebSearch、WebFetch（模型未披露）：网页检索<br>MiniMax speech-2.8-hd：配音 · Chinese (Mandarin)_Unrestrained_Young_Man<br>MiniMax 图像生成 · image-generation-h3：吉祥物关键帧（姿势表） |
 | [两行代码，十年漏洞：Linux 内核 TCP 的致命缺陷](hot-topics/cve-2026-98432/README.md) | 已放弃 | WaterRun | 未登记 | 未登记 |
-| [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/README.md) | 预览迭代 | WaterRun | Claude Opus 5.6：取证、文案初稿、画面设计与实现、真机录制、配乐与音效、自审 | MiniMax speech-2.8-hd：配音 |
-| [DeepSeek Harness Uncensored 现已支持 Android](open-source-projects/dshu-android/README.md) | 预览迭代 | WaterRun | Kimi K3.2 Flash：取证核对、文案草稿、视觉与场景、配乐、配音适配 | MiniMax 矩阵 TTS（模型未披露）：配音 · Chinese (Mandarin)_Warm_Bestie<br>Whisper small：读音回听 |
+| [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/README.md) | 配音 | WaterRun | Claude Opus 5.6：取证、文案初稿、画面设计与实现、真机录制、配乐与音效、自审<br>Kimi K3.2 Flash：zh 文案整理与界面段补写 / en Script editing and UI section、zh 英文文案翻译 / en English translation、zh 配音选型与配音合成 / en Voiceover production、zh 配乐作曲与程序合成 / en Music composition and synthesis | MiniMax speech-2.8-hd：配音 |
+| [DeepSeek Harness Uncensored 现已支持 Android](open-source-projects/dshu-android/README.md) | 预览迭代 | WaterRun | Kimi K3.2 Flash：取证核对、文案草稿、初版视觉与场景、配乐、配音适配<br>Gemini 4 Neon：写实视觉重塑、全片场景重写、停顿节奏调校、封面重制 | MiniMax 矩阵 TTS（模型未披露）：配音 · Chinese (Mandarin)_Warm_Bestie<br>Whisper small：读音回听 |
 
 ## 已发布视频
 

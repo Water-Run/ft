@@ -75,8 +75,8 @@
 | [道交法中的路权](standalone/traffic-law-right-of-way/) | — | 审稿 | 等 WaterRun 介入大改第 8 稿（第 2 轮 6 项问题待定） | 待同步 | Kimi K2.8、型号未记录（经 Codex 客户端）、Claude Opus 5.5、GPT-6 Astra、Gemini 4 Argon |
 | [怎么打手枪？](standalone/pistol-shooting/) | — | 取证 | 按独立片重新取证并写稿：完整介绍手枪射击；确定几分钟的成片长度与 3D 实现方案 | 待同步 | 未记录 |
 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/) | — | 预览迭代 | 预览 r5 已出（out/zh/preview-r5.mp4，3 分 46 秒，226.70 秒）；等策划者看过并明确同意后出正式片、封装并登记交付。第 9 稿没有逐句送审；预览 r4、r4b 已被取代 | 待同步 | GLM-5.4、MiniMax-M4 |
-| [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/) | [开源项目](open-source-projects/README.md) | 预览迭代 | 策划看有声预览 r1；真实模型答复与发布版实录待补 | 最新 | Claude Opus 5.6 |
-| [DeepSeek Harness Uncensored 现已支持 Android](open-source-projects/dshu-android/) | [开源项目](open-source-projects/README.md) | 预览迭代 | 策划者审看有声预演 out/zh/preview.mp4（4 分 59.7 秒）并给意见；明确同意后再出正式 1080p60 成片、跑 check.js --final 并登记交付 | 最新 | Kimi K3.2 Flash |
+| [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/) | [开源项目](open-source-projects/README.md) | 配音 | 中英文配音已按 v7 预合成到 audio/zh 与 audio/en（待文案确认后核对）；画面按新稿重做 | 最新 | Claude Opus 5.6、Kimi K3.2 Flash |
+| [DeepSeek Harness Uncensored 现已支持 Android](open-source-projects/dshu-android/) | [开源项目](open-source-projects/README.md) | 预览迭代 | 策划者审看动效与像素级对齐精修版 r3 逐帧审片页 out/zh/preview-r3.html 与有声预演 out/zh/preview-r3.mp4（5 分 02 秒）及新版 16:9/4:3 封面并给意见；明确同意后再出正式 1080p60 成片、跑 check.js --final 并登记交付 | 最新 | Kimi K3.2 Flash、Gemini 4 Neon |
 
 ## 已放弃
 
@@ -407,7 +407,7 @@
 |---|---|---|---|---|---|
 | 1 | luainstaller：把 Lua 脚本交给没有 Lua 的人<br>luainstaller: Handing Lua Scripts to People Without Lua | zh + en | 已成片 | [`luainstaller`](open-source-projects/luainstaller/) |  |
 | 2 | DeepSeek Harness Uncensored：更自由的探索未至之境 | zh | 已成片 | [`deepseek-harness-uncensored`](open-source-projects/deepseek-harness-uncensored/) |  |
-| 3 | yaca：给老 Windows 准备的 Coding Agent | zh | 制作中 | [`yaca`](open-source-projects/yaca/) |  |
+| 3 | yaca：给老 Windows 准备的 Coding Agent | zh + en | 制作中 | [`yaca`](open-source-projects/yaca/) |  |
 | 4 | DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化 | zh | 已成片 | [`dshu-2026-12-update`](open-source-projects/dshu-2026-12-update/) |  |
 | 5 | DeepSeek Harness Uncensored 现已支持 Android | zh | 制作中 | [`dshu-android`](open-source-projects/dshu-android/) |  |
 
