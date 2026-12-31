@@ -88,3 +88,28 @@
    - 针对「画面太静态」「DSHU 页面像素级对齐契合」「按钮切换动效与本会话费用明细细节」反馈，在 `parts.js` 新增 9 套像素级矢量动态 DSHU 界面组件（`dshuHomeUI` 三形态、`dshuFilesUI`、`dshuTerminalUI`、`dshuCostsUI`、`dshuModesUI`、`dshuSettings2LevelUI`、`dshuInkBootUI`、`dshuStorageUI`、`dshuInAppAuthUI`）与弹簧滑块、3D 影棚微悬浮、玻璃动态扫光、触控指针按压涟漪，全部重写并接入 12 个内容场景。
    - 自对抗审查与 7 处像素精修：修 `style.css` 注释误触源码规则与 `pointerRig` / `topPill` 的 8 处 `overlap.js` 压盖（归零至 `共 0 处`）；通看 51 帧总览 + 25 帧重点关键帧后，逐一修正 `dshuCostsUI` 中文标题宽度与 `# 缺省` 胶囊间距、`按轮次` 明细行标签对齐、四模式卡 16 字断行留白、平板右侧 Dock 展开时输入框自动收敛为图标（精确对齐 `tablet-dock.webp`）、横屏费用页补齐 46px 左侧 `miniRail` 图标轨、竖屏三联手机底部标牌与机身同步入场、`dshuStorageUI` 五色条圆角裁切与 `s05_panels` YAML 编辑器紧裁切。
 6. **诚实感官边界**：本会话（Gemini 4 Neon）亲自目视核查了全部官方参考图、51 帧总览图、25 帧关键帧修补图及双封面；工具环境未提供音频听觉通道，未用人耳试听配音停顿与配乐混音，仅以波形静默统计与 `audio_check.py` 数值核验，实际听感与 1x 连续播放观感交策划者通过 `out/zh/preview-r3.html` / `out/zh/preview-r3.mp4` 审定。
+
+## 两句改稿确认 · 2026-12-31
+
+- `o2`：版本号改为「2026.12.31.0 版本的发布，」。依据是 WaterRun 的「这个视频我准备和版本一起发布, 确保对齐最新」。
+- `f3`：改为「DSHU 通过内置来自 Termux、自行构建的 PRoot」。依据是 WaterRun 的「稿件里的PRoot前面加一句"自行构建的"」。
+- 制作方提出用原来的 MiniMax 通道重新合成这两句（扣少量积分），WaterRun 答复「都同意」。其余 94 句没有改动，沿用原录音与 2026-12-30 的确认。
+- 内容 SHA-256：`88d9047141179b6cd4be19efa0191d28e4ed0353a66bbd3530112263cc463f96`
+
+## 片头增补四句 · 2026-12-31
+
+- WaterRun 口述：「稿件里头开头提到从GitHub Release下载.apk 安装 启动等待几分钟 即可 整理一下」「等待启动几分钟 然后欢迎页面点击登录直接在内置Webview登录 即可开始使用」「我要看preview反馈」。
+- 整理成句：`o6`「从 GitHub Release 下载 .apk 安装，」、`o7`「首次启动等待几分钟，」、`o8`「在欢迎页点击登录，直接在内置 WebView 里完成，」、`o9`「即可开始使用」。成句已在会话中列出，尚未逐字确认，待 WaterRun 看预览时确认或改字。
+- 位置按 WaterRun 的话「新增句子在更便携的探索..后面吧 怎么安装」，放在 `o5` 之后。
+- 为守住 305 秒上限，压缩了句间停顿、章节卡和片尾时长，未改动其他字句。
+- 内容 SHA-256：`3a9085edebddb5425f9233e74c1735095fc2f2fb33044c4e665ecefe7ea9ccc9`
+
+## 看过 r8 后的三处改字 · 2026-12-31
+
+- WaterRun 看过 `preview-r8` 后给出 9 条反馈，其中三条涉及字句，按原话改：
+  - `d4`：「有一个没呢 改成 没了」，改为「卸载了就没了」。
+  - `w2`：「后面的deepseek登录 说是 比如开头的deepseek登录」，改为「比如开头的 DeepSeek 登录直接在里面走完授权」。
+  - `z3`：「台词uncensored后面加一个for android」，改为「DeepSeek Harness Uncensored for Android，」。
+- 同一条反馈末尾写明「这些修复完成 直接出成片」，据此重新合成这三句并直接出正式片，不再交预览。
+- `o6`–`o9` 随 r8 预览交 WaterRun 看过，没有提出改字；WaterRun 没有逐字说「确认」，这里照实记录。
+- 内容 SHA-256：`56232aa7b673ceb3d90a5596c0a7238aef864a738fb6b34bf76b367bae8a3c6c`

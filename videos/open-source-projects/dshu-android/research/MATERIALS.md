@@ -119,3 +119,15 @@
 ## 策划者对视觉与声音的明确要求
 
 - 2026-12-30 任务指令原话要点：提取真实官方色值（背景、文字、品牌蓝/绿、四模式颜色）、字体栈、圆角、卡片边框样式，记录图标 SVG 来源与许可；`MATERIALS.md` 只写材料，不写怎么用，不写配色方案或版式指令。已按此边界记录。
+
+## 标志（r9 起）
+
+| 文件 | 来源 | 许可与归属 | SHA-256 |
+|---|---|---|---|
+| `src/media/logo/fedora.svg` | Wikimedia Commons「File:Fedora logo (2021).svg」 | 标为公有领域（简单几何图形）；Fedora 标志是 Red Hat, Inc. 的商标，由 Máirín Duffy 与 Fedora 设计团队设计 | `2a4ffc2f9473c0ea2bfc8d1bcb8fa177069c6c08344521e482072ec47b524ac7` |
+| `src/media/logo/android-9-pie.svg` | Wikimedia Commons「File:Android P logo.svg」 | 标为公有领域（简单几何图形）；Google LLC 的商标 | `3cde5e86444b576d127a82749c861bda591e5324a3d6c3f01eea9e0d6dd138c3` |
+| `src/media/logo/dshu-brand.svg` | DSHU 仓库 `apps/desktop/renderer/assets/welcome-brand.svg` | 随 DSHU 仓库许可；本片只改了画布范围，并把随系统深浅变化的配色固定为深色底那一套 | `9708693083e45330a138908a2dec7ce5bf27ee3d337f332c0de9bad09aeef88b` |
+
+标志只用来指明所讲的系统与产品，不表示 Red Hat、Fedora 项目或 Google 认可本片。
+
+画面左上角的「模拟器实录」指应用在 Android 模拟器里的真实录屏与截图，不是实体手机；手机、平板和键盘的外形是三维绘制的。「仿真示意」是为讲解画的图。

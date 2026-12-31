@@ -189,3 +189,28 @@
 - 行号与版本复核：取证时对 37 个关键源码行锚点复查未移位；DSHU 仓 HEAD `60d34982652a8b31b15b7a77c2331136bf5af01b` 与版本 `2026.12.30.0`、DSH `0.4.0-rc.2`、Community `v1.9.9` 已写入 `out_03_repo_and_release_meta.txt`。实时 `gh release view` 复核公开最新正式版仍为 `v2026.12.25.0`（0 个 APK 资产），本片按策划者「随正式版发布」口径写 `2026.12.30.0`，发布前若版号变化须同步改稿再审。
 - 画面事实抽查：通看全片每 4 秒共 75 帧总览图（本机 `shots/sheets/zh-every_01..07.jpg`）与修补前后截图；核对 APK 图例标明 MiB 单位、3 GB 标为存储空间、受限四项与模拟 root 标签、中文/命令模式与 WebView 分流和 FACTS 一致；初轮发现的虚构 APK 文件名标题已改为产品名 `DSHU for Android`。
 - 未做项：CPU/IO 跑分倍数未实测也未上屏；官方 README 的 2–5 分钟与 3 GB 属官方文档口径未在真机重新计时；正式 MP4 渲染后的逐句 `look.js` 对照留待正式片阶段再做一轮。
+
+## 随正式版更新（2026-12-31 · Claude Opus 5.6）
+
+以下各项替代上文同名条目；没有列出的条目仍按上文。基线为 DSHU 提交 `2bb4915a9`，`product.json` 的 `version` 为 `2026.12.31.0`，`upstreamVersion` 为 `0.4.0-rc.2`，`purge.tag` 为 `v1.9.11`。
+
+| 涉及句子 | 现在的事实 | 依据 |
+|---|---|---|
+| o2 | 版本号为 2026.12.31.0。写下本条时尚未建标签，公开的最新正式版仍是 v2026.12.25.0，片子与正式版一起发布 | `product.json:3`；`gh release list` |
+| f3 | PRoot 不再直接使用 Termux 的二进制包：从 `termux/proot` 的 `v5.1.107.107` 标签源码加补丁自行编译。补丁把硬链接内容按主目录和 Fedora 系统分开存放，并保留挂载点目录。`proot-distro 5.12.0` 仍取自 Termux 软件源 | `apps/android/runtime/proot.py:1-28`；`apps/android/runtime/proot-volumes.patch`；`apps/android/runtime/termux.lock:128` |
+| p1、p2 | 随包版本：Node.js 24.22.3、Python 3.15.3、GCC 16.2.1、Rust 1.100.1、Go 1.27.5、Zig 0.16.0、Nim 2.4.4、Ruby 4.0.10、CMake 4.3.0、Neovim 0.13.0、SQLite 3.54.1、Valkey 9.1.5 | `apps/android/runtime/fedora.lock` |
+| p4 | 候选安装包 809,503,229 字节，合 772.0 MiB（十进制 809.5 MB）。「七百多兆」按 MiB 成立，画面标注 `772 MiB`。SHA-256 `09ae6230cbec1a6791cf96ca7e6e8a2c7686751b5da42695ffad14de998b446e` | 本地文件实测。正式签名包重签后大小会有几 KB 的出入 |
+| p4 构成 | `packages.zip` 549,082,880（523.6 MiB）；`host.zip` 115,312,308（110.0 MiB）；`fedora.oci.tar.xz` 54,198,196（51.7 MiB）；`usr.zip` 46,278,452（44.1 MiB）；`nim.tar.xz` 26,291,948（25.1 MiB）；其余约 17.5 MiB。画面上的「其余 87」是后三项之和 | 读取安装包的 ZIP 目录 |
+| p5 | 模拟器装好后，系统「存储」页显示应用占用 3.63 GB，含安装包本身。旁白的 3 GB 是官方文档建议的预留空间 | 模拟器实测；`apps/android/README.zh.md:30` |
+| u1–u5、l7–l10 | 横屏且高度小于 480 dp 用紧凑横屏布局；宽度不小于 840 dp 用平板布局 | `MainActivity.kt:306`；`PanelDeck.kt:35` |
+
+- **画面来源：** r4 的界面录像和静图录自 Android 16 arm64 模拟器上的 DSHU 2026.12.31.0 候选包，不是实体机。机身是 three.js 画的示意模型，不对应具体机型。首次启动的录像按片长加速。
+
+## 补充事实 · 2026-12-31（r9）
+
+| 说法 | 依据 |
+|---|---|
+| 文件浏览器的目录导航、排序和选择逻辑改自 Material Files（Hai Zhang 与贡献者，GPL-3.0-or-later），部分图标路径保留原文件头 | DSHU 仓库 `apps/android/NOTICES.md` 的 Material Files 条目 |
+| 代码编辑使用未修改的 Sora Editor 0.23.6（Rosemoe 与贡献者，LGPL-2.1-or-later） | `apps/android/NOTICES.md` 的 Sora editor 条目与第 23 行 |
+| PRoot 和终端控件来自 Termux 项目，PRoot 由 DSHU 自行构建 | `apps/android/README.zh.md:65`；`apps/android/NOTICES.md:25` |
+| 首次启动需要 3 GB 可用空间，安装包本身另占约 772 MiB | `SystemImages.kt:108` 要求 3072 MiB 可用；README 因此写「至少 5 GB」 |

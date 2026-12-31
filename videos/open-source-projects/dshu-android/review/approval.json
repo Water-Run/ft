@@ -3,10 +3,10 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "e1872c7581cf60b476319943d468ffe724d5f6b5326b96e6dfcc6298f77f386c",
+      "content_sha256": "56232aa7b673ceb3d90a5596c0a7238aef864a738fb6b34bf76b367bae8a3c6c",
       "reviewer": "WaterRun",
-      "confirmed_at": "2026-12-30T20:35:25+08:00",
-      "evidence": "review/NOTES.md「明确确认 · 2026-12-30」：WaterRun 在会话中贴出完整文稿并明确指示「确认文稿 起草视频 推送仓库」。"
+      "confirmed_at": "2026-12-31T21:27:03+07:00",
+      "evidence": "review/NOTES.md「看过 r8 后的三处改字 · 2026-12-31」：d4、w2、z3 按 WaterRun 看过 r8 预览后给出的原话改；WaterRun 同一条反馈写明「这些修复完成 直接出成片」。o6–o9 已在 r8 预览中交 WaterRun 看过，未提出改字。其余各句沿用此前的确认。"
     }
   }
 }

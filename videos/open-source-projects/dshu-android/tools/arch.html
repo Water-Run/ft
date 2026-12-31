@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>DSHU for Android 运行结构</title><style>
+/* 图文配图：PRoot Fedora 架构。直接用浏览器打开本文件即可，字体取仓库 assets/fonts/ */
+@font-face{font-family:"Sans SC";src:url("../../../../assets/fonts/NotoSansSC.ttf");font-weight:100 900}
+@font-face{font-family:Mono;src:url("../../../../assets/fonts/JetBrainsMono.ttf");font-weight:100 800}
+@font-face{font-family:Inter;src:url("../../../../assets/fonts/Inter.ttf");font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}body{width:1920px;height:1080px;overflow:hidden;-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1500px 900px at 18% 8%,#e3e8ff 0,#f4f7fc 46%,#dfe6ef 100%);font-family:Inter,"Sans SC";color:#0f1115}
+.b{position:absolute;border-radius:22px}.t{position:absolute;white-space:nowrap}
+.card{background:#fff;box-shadow:0 10px 28px rgba(30,50,90,.10);border:1.5px solid #dbe3f0}
+.h{font-weight:700;font-size:33px;line-height:44px}.s{font-weight:500;font-size:23px;line-height:33px;color:#4b5263}
+.m{font-family:Mono,"Sans SC";font-weight:500}.chip{display:inline-block;font:600 22px/40px Inter,"Sans SC";padding:0 15px;margin:0 9px 10px 0;border-radius:11px;background:#fff;color:#1d4ed8}
+.x{background:#f1f3f7;color:#4b5263}.lab{font:600 21px/30px Mono,"Sans SC";color:#1d4ed8}svg{position:absolute;left:0;top:0;z-index:3}
+</style></head><body><div id="stage">
+<div class="t" style="left:72px;top:36px;font-weight:700;font-size:52px;line-height:66px;letter-spacing:-.02em">PRoot Fedora</div>
+<div class="t" style="left:420px;top:58px;font-weight:500;font-size:28px;line-height:40px;color:#4b5263">DSHU for Android 的运行结构</div>
+<div class="t m" style="right:72px;top:58px;font-size:24px;line-height:40px;color:#1d4ed8">2026.12.31.0</div>
+<div class="b" style="left:72px;top:122px;width:1256px;height:792px;border:3px dashed #8ba3cf;background:rgba(255,255,255,.42)"></div>
+<div class="t" style="left:104px;top:138px;font-weight:700;font-size:27px;line-height:40px">Android 应用沙盒</div><div class="t m" style="left:332px;top:139px;font-size:22px;line-height:40px;color:#4b5263">com.dshuai，普通应用权限，不需要 Root</div>
+<div class="b card" style="left:104px;top:190px;width:380px;height:112px"><div class="t h" style="left:24px;top:14px">文件</div><div class="t s" style="left:24px;top:62px">原生界面，直接读写主目录</div></div>
+<div class="b card" style="left:510px;top:190px;width:380px;height:112px"><div class="t h" style="left:24px;top:14px">开发</div><div class="t s" style="left:24px;top:62px">WebView，桌面版同一套界面</div></div>
+<div class="b card" style="left:916px;top:190px;width:380px;height:112px"><div class="t h" style="left:24px;top:14px">终端</div><div class="t s" style="left:24px;top:62px">原生界面，重做了中文输入</div></div>
+<svg width="1920" height="1080" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M294,309V427M284,319L294,309L304,319M284,417L294,427L304,417M700,309V427M690,319L700,309L710,319M690,417L700,427L710,417M1106,309V427M1096,319L1106,309L1116,319M1096,417L1106,427L1116,417"/><path stroke-width="4" d="M700,742V757M700,897V936M690,926L700,936L710,926"/></svg>
+<div class="t lab" style="left:312px;top:322px">主目录</div><div class="t lab" style="left:718px;top:322px">127.0.0.1</div><div class="t lab" style="left:1124px;top:322px">PTY</div>
+<div class="b" style="left:88px;top:362px;width:1224px;height:378px;background:rgba(214,230,253,.8);border:2px solid #7ea6ee"></div>
+<img src="../src/media/logo/fedora.svg" style="position:absolute;left:112px;top:381px;height:31px"><div class="t" style="left:228px;top:376px;font-weight:700;font-size:27px;line-height:42px">45</div>
+<div class="b card" style="left:104px;top:434px;width:380px;height:118px"><div class="t h" style="left:24px;top:14px">主目录</div><div class="t s" style="left:24px;top:62px">项目、对话和配置都在这里</div></div>
+<div class="b card" style="left:510px;top:434px;width:380px;height:118px"><div class="t h" style="left:24px;top:14px">DSHU 服务</div><div class="t s" style="left:24px;top:62px">智能体执行的命令也在这里跑</div></div>
+<div class="b card" style="left:916px;top:434px;width:380px;height:118px"><div class="t h" style="left:24px;top:14px">fish</div><div class="t s" style="left:24px;top:62px">dnf 装好的软件，智能体也能用</div></div>
+<div class="t" style="left:112px;top:574px;font-weight:700;font-size:25px;line-height:40px">预装工具链</div>
+<div class="t" style="left:262px;top:574px"><span class="chip">Node.js</span><span class="chip">Python</span><span class="chip">GCC</span><span class="chip">Rust</span><span class="chip">Go</span><span class="chip">Zig</span><span class="chip">Nim</span><span class="chip">Ruby</span><span class="chip">CMake</span><span class="chip">Git</span><span class="chip">Neovim</span></div>
+<div class="b card" style="left:104px;top:632px;width:1192px;height:92px;box-shadow:none"><div class="t" style="left:24px;top:9px;font-weight:700;font-size:25px;line-height:36px">环境背景提示<span style="font-weight:600;font-size:21px;color:#1d4ed8;margin-left:14px">默认开启</span></div><div class="t s" style="left:24px;top:47px">把这套环境的限制和预装工具写进系统提示词，减少模型试错</div></div>
+<div class="b" style="left:88px;top:758px;width:1224px;height:138px;background:linear-gradient(100deg,#1d4ed8,#3069ec);box-shadow:0 14px 34px rgba(29,78,216,.28)"></div>
+<div class="t" style="left:120px;top:774px;font-weight:700;font-size:42px;line-height:54px;color:#fff">PRoot</div>
+<div class="t" style="right:640px;top:786px;font-weight:600;font-size:24px;line-height:36px;color:#fff">源自 Termux 项目，由 DSHU 微改并自行构建</div>
+<div class="t" style="left:120px;top:836px;font-weight:500;font-size:25px;line-height:36px;color:#e6eeff">拦下系统调用，把路径换到自带的 Fedora 里；root 是模拟身份</div>
+<div class="b" style="left:72px;top:940px;width:1256px;height:92px;background:#11151f"></div><div class="t" style="left:120px;top:964px;font-weight:700;font-size:31px;line-height:44px;color:#fff">Android 的 Linux 内核</div><div class="t" style="right:640px;top:965px;font-weight:500;font-size:25px;line-height:44px;color:#b9c4da">和手机系统共用，不是虚拟机</div>
+<div class="b card" style="left:1364px;top:122px;width:484px;height:336px"><div class="t" style="left:30px;top:24px;font-weight:700;font-size:25px;line-height:34px;color:#0e7a45">好处</div><div class="t" style="left:30px;top:60px;font-weight:700;font-size:42px;line-height:56px">兼容性</div><div class="t s" style="left:30px;top:134px;font-size:25px;line-height:42px">桌面版的大部分能力完整保留<br>四种模式、旁问随问、费用面板都在<br>标准的 Linux 目录、dnf 和软件源<br>工具链离线展开，开箱即用</div></div>
+<div class="b card" style="left:1364px;top:482px;width:484px;height:290px"><div class="t" style="left:30px;top:24px;font-weight:700;font-size:25px;line-height:34px;color:#b45309">代价</div><div class="t" style="left:30px;top:60px;font-weight:700;font-size:42px;line-height:56px">性能和体积</div><div class="t s" style="left:30px;top:134px;font-size:25px;line-height:42px">系统调用多绕一道 PRoot，<br>大量读写文件比电脑慢<br>安装包约 772 MiB，建议留出 5 GB</div></div>
+<div class="b card" style="left:1364px;top:796px;width:484px;height:236px"><div class="t" style="left:30px;top:22px;font-weight:700;font-size:25px;line-height:34px;color:#4b5263">用不了的</div><div style="position:absolute;left:30px;top:70px;width:448px"><span class="chip x">Kuna 反编译器</span><span class="chip x">Docker</span><span class="chip x">systemd</span><span class="chip x">桌面操控</span><span class="chip x">Frida</span><span class="chip x">Landlock</span><span class="chip x">内核模块</span></div></div>
+</div></body></html>

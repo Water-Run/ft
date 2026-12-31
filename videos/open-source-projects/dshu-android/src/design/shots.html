@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="stylesheet" href="../css/base.css">
+<style>#tx{position:absolute;inset:0;z-index:5;pointer-events:none}#tx .t{position:absolute;white-space:nowrap}</style></head>
+<body><div id="stage"><div id="bg"></div><div id="tx"></div></div>
+<script>window.boot = async () => {}; function clamp(x,a=0,b=1){return Math.max(a,Math.min(b,x));}</script>
+<script src="../js/studio.js"></script><script src="../js/ink.js"></script><script src="../js/keyboard.js"></script>
+<script>
+// 图文配图：真机身 + 应用真截图（截图放在 src/media/cap/）。?v=图名
+(async () => {
+  await boot();
+  const v = new URLSearchParams(location.search).get('v');
+  const im = {}; const img = (n) => im[n] || (im[n] = new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = `../media/cap/${n}.png`; }));
+  const phone = async (n, p, o = {}) => { const i = await img(n); return ST.device('phone', o).pose(p).play(0, (g) => { if (o.dark) { g.fillStyle = '#151517'; g.fillRect(0, 0, 1080, 2400); } g.drawImage(i, 0, 0, 1080, 2400); }); };
+  const land = async (n, p, o = {}) => { const i = await img(n); return ST.device('phone', { hole: false, ...o }).pose({ ...p, rz: 90 * (o.cw || 1) }).play(0, (g) => { g.translate(0, 2400); g.rotate(-Math.PI / 2); g.drawImage(i, 0, 0, 2400, 1080); }); };
+  const pad = async (n, p, o = {}) => { const i = await img(n); return ST.device('tablet', o).pose(p).play(0, (g) => g.drawImage(i, 0, 0, 2560, 1600)); };
+  const text = (h) => { document.getElementById('tx').innerHTML = h; };
+  const ink = (p, f, ms, dark) => ST.device('phone', { order: 3 }).pose(p).play(0, (g) => { g.fillStyle = dark ? '#151517' : '#fff'; g.fillRect(0, 0, 1080, 2400); g.save(); g.translate(0, 72); INK.paint(g, { w: 360, h: 640, den: 3, frac: f, ms, dark, seed: 12345 }); g.restore(); });
+  const C3 = [420, 960, 1500], three = async (l, a, o = {}) => { ST.look(0, l); for (let i = 0; i < 3; i++) await phone(a[i], { x: C3[i], y: 540, s: 1.1 }, { order: i, ...o }); };
+  const trio = async (l, t, h, p) => { ST.look(0, l); await pad(t, { x: 640, y: 378, s: 0.78 }, { order: 0 }); await land(h, { x: 640, y: 884, s: 0.76 }, { order: 1 }); await phone(p, { x: 1560, y: 540, s: 1.12 }, { order: 2 }); };
+  if (v === 'cover') {
+    ST.look(0, 'light'); await pad('pad3', { x: 1160, y: 500, s: 0.86 }, { order: 0 }); await phone('p_dev', { x: 1672, y: 600, s: 0.92, z: 80 }, { order: 1 });
+    text(`<svg style="position:absolute;left:104px;top:196px;width:132px;height:132px" viewBox="0 0 960 960"><rect width="960" height="960" rx="224" fill="#0b0e15"/><g transform="translate(125,229) scale(32.5)"><path fill="#fff" fill-rule="evenodd" d="${INK.D}"/></g></svg>
+      <div class="t" style="left:100px;top:366px;font:700 92px/1.14 Inter,'Sans SC';letter-spacing:-.03em;color:#0f1115">DSHU<br>for Android</div>
+      <div class="t" style="left:104px;top:606px;font:500 25px/1.6 Inter,'Sans SC';color:#4b5263">DeepSeek Harness Uncensored</div><div class="t" style="left:104px;top:654px;font:500 24px/1.6 Mono;color:#2563eb">2026.12.31.0</div>`);
+  }
+  else if (v === 'ui3') await trio('dark', 'padd', 'ld_dev', 'pd_dev');
+  else if (v === 'ui3l') await trio('light', 'pad3', 'l_term', 'p_dev');
+  else if (v === 'panels') await three('light', ['f1', 'p_dev', 't3']);
+  else if (v === 'dev') await three('light', ['h0', 'h1', 'p_dev']);
+  else if (v === 'files') await three('light', ['f1', 'f4', 'f2']);
+  else if (v === 'settings') await three('light', ['s1l', 's2l', 's3']);
+  else if (v === 'fedora') { ST.look(0, 'dark'); await phone('pd_term', { x: 1500, y: 540, s: 1.12 }, { order: 1 }); await land('ld_term', { x: 690, y: 540, s: 1.18 }, { order: 0 }); }
+  else if (v === 'pad') { ST.look(0, 'light'); await pad('pad3', { x: 960, y: 540, s: 1.13 }); }
+  // 补充配图：键盘、右栏、多窗口、预览、备份等
+  else if (v === 'kb') { ST.look(0, 'light'); const D = await pad('n_t_ime1', { x: 960, y: 404, s: 0.8, rx: 8 }, { shadow: false }); ST.keyboard(D); }
+  else if (v === 'kb2') { ST.look(0, 'dark'); const D = await pad('n_t_ime3', { x: 1010, y: 430, s: 0.76, rx: 7, ry: -20, rz: -3.4 }, { shadow: false }); ST.keyboard(D, { shade: 0.8 }).press(-1, ['ctrl', 'shift', 'i'], 9); }
+  else if (v === 'kb3') { ST.look(0, 'light'); const D = await pad('n_t_ime2', { x: 1230, y: 806, s: 1.66, rx: 3, ry: 7, rz: 0.8 }, { shadow: false }); ST.keyboard(D); }
+  else if (v === 'side') { ST.look(0, 'light'); await pad('n_t_side', { x: 1236, y: 540, s: 0.84 }, { order: 2 }); await pad('n_t_file', { x: 366, y: 330, s: 0.42 }, { order: 0 }); await pad('n_t_fish', { x: 366, y: 750, s: 0.42 }, { order: 1 }); }
+  else if (v === 'home') { ST.look(0, 'light'); await pad('n_t_home', { x: 960, y: 540, s: 1.13 }); }
+  else if (v === 'ask') await three('light', ['n_p_btw', 'n_p_side', 'n_p_goal']);
+  else if (v === 'preview') { ST.look(0, 'light'); const a = ['n_p_mdp', 'n_p_img', 'n_p_vid', 'n_p_pdf']; for (let i = 0; i < 4; i++) await phone(a[i], { x: 306 + 436 * i, y: 540, s: 1.02 }, { order: i }); }
+  else if (v === 'fileops') await three('light', ['n_p_multi', 'n_p_zip', 'n_p_here']);
+  else if (v === 'keep') await three('light', ['n_p_notif', 'n_p_store', 'n_p_backup']);
+  else if (v === 'login') await three('light', ['n_p_drawer', 'n_p_acct', 'n_p_login']);
+  else if (v === 'dnf') await three('dark', ['n_pd_ff', 'n_pd_dnf', 'n_pd_wins']);
+  else if (v === 'land') { ST.look(0, 'light'); await land('n_l_diff', { x: 960, y: 290, s: 1.08 }, { order: 0 }); await land('n_l_term2', { x: 960, y: 786, s: 1.08 }, { order: 1 }); }
+  else if (v === 'boot') await three('dark', ['loadd', 'wel_b', 'wel_c']);
+  await ST.frame(0); await document.fonts.ready; document.body.dataset.ready = '1';
+})();
+</script></body></html>

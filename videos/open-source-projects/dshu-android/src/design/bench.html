@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="stylesheet" href="../css/base.css"></head><body><div id="stage"><div id="bg"></div></div>
+<script>window.boot = async () => {}; window.boot = boot; function clamp(x,a=0,b=1){return Math.max(a,Math.min(b,x));}</script>
+<script src="../js/studio.js"></script><script src="../js/ink.js"></script>
+<script>
+(async () => {
+  await boot();
+  const q = new URLSearchParams(location.search), v = q.get('v') || 'trio';
+  const T3 = ST.THREE;
+  if (v === 'trio') {
+    ST.look(0, q.get('l') || 'light');
+    ST.device('tablet', { order: 0 }).pose({ x: 1130, y: 470, s: 0.86 });
+    ST.device('phone', { order: 1 }).pose({ x: 420, y: 500, s: 1.02 });
+  } else if (v === 'fly') {
+    ST.look(0, q.get('l') || 'dark');
+    ST.device('phone', { order: 1 }).pose({ x: 560, y: 520, s: 1.05, ry: -34, rx: 8, rz: 4, z: 60, lift: 260 });
+    ST.device('phone', { order: 2, finish: 'titanium' }).pose({ x: 1330, y: 520, s: 1.05, ry: 148, rx: -6, rz: -3, z: 60, lift: 260 });
+  }
+  else if (v === 'ink') {
+    ST.look(0, 'light'); const P = (x, f, ms, dark) => ST.device('phone').pose({ x, y: 500, s: 1.08 }).play(0, (g) => { g.fillStyle = dark ? '#151517' : '#fff'; g.fillRect(0, 0, 1080, 2400); g.translate(0, 120); INK.paint(g, { w: 360, h: 566, den: 3, frac: f, ms, dark, seed: 12345 }); });
+    P(330, 0.87, 5200); P(960, 0.4, 9000); P(1590, null, 7000, true);
+  }
+  await ST.frame(0); document.body.dataset.ready = '1';
+})();
+</script></body></html>

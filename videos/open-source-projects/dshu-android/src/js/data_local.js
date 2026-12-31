@@ -7,7 +7,7 @@ window.DSHU_DATA = {
   firstBoot: '2–5 分钟',
   androidMin: 'Android 9+',
   abi: 'arm64-v8a',
-  version: '2026.12.30.0',
+  version: '2026.12.31.0',
   model: 'DeepSeek-V4.1-Flash Max',
   segments: [
     { name: 'packages.zip', label: '离线 RPM 工具链', bytes: 540072226, mib: 515.05, pct: 67.63, color: '#2563eb' },

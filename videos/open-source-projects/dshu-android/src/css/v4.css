@@ -1,0 +1,5 @@
+/* r4 字幕：不加底框，颜色跟棚面走；交界处随棚面渐变换色 */
+#caption span, #stage.tone-light #caption span { background: none; border: 0; box-shadow: none; padding: 0; backdrop-filter: none; font: 600 38px/54px "Sans SC"; letter-spacing: .01em; color: var(--cap, #0f1115); text-shadow: none; }
+#caption span em, #stage.tone-light #caption span em { font-style: normal; font-weight: 700; color: var(--cap-em, #1d4ed8); }
+.tapdot { border-radius: 50%; background: rgba(37, 99, 235, .34); border: 2px solid rgba(255, 255, 255, .85); box-shadow: 0 2px 10px rgba(0, 0, 0, .22); z-index: 6; }
+.tapring { border-radius: 50%; border: 2px solid rgba(96, 150, 255, .9); z-index: 6; }

@@ -257,6 +257,6 @@
     {"slug": "uac", "series": "in-seconds", "title": {"zh": "96秒了解UAC"}, "status": "planned", "note": "2026-12-13 策划者新增（原话「片单加一个96秒了解UAC」）；定长 96 秒。"},
     {"slug": "yaca", "series": "open-source-projects", "title": {"zh": "yaca：给老 Windows 准备的 Coding Agent"}, "status": "in-progress", "languages": ["zh", "en"]},
     {"slug": "dshu-2026-12-update", "series": "open-source-projects", "title": {"zh": "DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化"}, "status": "delivered"},
-    {"slug": "dshu-android", "series": "open-source-projects", "title": {"zh": "DeepSeek Harness Uncensored 现已支持 Android"}, "status": "in-progress"}
+    {"slug": "dshu-android", "series": "open-source-projects", "title": {"zh": "DeepSeek Harness Uncensored 现已支持 Android"}, "status": "delivered"}
   ]
 }

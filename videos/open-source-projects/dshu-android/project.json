@@ -8,8 +8,22 @@
   "titles": {
     "zh": "DeepSeek Harness Uncensored 现已支持 Android"
   },
-  "stage": "preview",
-  "next": "策划者审看动效与像素级对齐精修版 r3 逐帧审片页 out/zh/preview-r3.html 与有声预演 out/zh/preview-r3.mp4（5 分 02 秒）及新版 16:9/4:3 封面并给意见；明确同意后再出正式 1080p60 成片、跑 check.js --final 并登记交付",
+  "stage": "released",
+  "next": "已发布并冻结；只追加发布与反馈记录",
+  "delivery": {
+    "date": "2026-12-31",
+    "duration": {
+      "zh": 304.0
+    }
+  },
+  "release": [
+    {
+      "platform": "哔哩哔哩",
+      "url": "https://www.bilibili.com/video/BV1Yy2xzwETN",
+      "date": "2026-12-31",
+      "lang": "zh"
+    }
+  ],
   "credits": {
     "planner": "WaterRun",
     "people": [
@@ -38,6 +52,16 @@
           "全片场景重写",
           "停顿节奏调校",
           "封面重制"
+        ]
+      },
+      {
+        "name": "Claude Opus 5.6",
+        "roles": [
+          "三维机身与动效",
+          "界面录制",
+          "全片场景重制",
+          "配乐重排",
+          "封面"
         ]
       }
     ],

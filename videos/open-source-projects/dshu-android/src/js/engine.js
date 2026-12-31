@@ -234,9 +234,10 @@ async function boot() {
   if (E.after) E.after();                    // 场景都建好之后：场间转场、字幕配色等跨场景的编排
   await Promise.all(window.PENDING || []);   // 异步资源（例如 util.js 的 freeze() 由 canvas 转成的图片）：承诺放进 window.PENDING，这里等它们就绪
   tl.set({}, {}, L.total);
-  window.seek = (t) => { tl.time(t, false); for (const fn of FF) fn(t); };
+  // 有三维舞台时 seek 返回承诺：录像要按帧解码，工具都会等它完成
+  window.seek = (t) => { tl.time(t, false); for (const fn of FF) fn(t); return window.ST ? ST.frame(t) : undefined; };
   window.TOTAL = L.total;
-  window.seek(parseFloat(new URLSearchParams(location.search).get('t') || '0'));
+  await window.seek(parseFloat(new URLSearchParams(location.search).get('t') || '0'));
   document.body.dataset.ready = '1';
   return true;
 }

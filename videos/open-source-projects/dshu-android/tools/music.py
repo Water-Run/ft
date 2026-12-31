@@ -2,6 +2,8 @@
 # 音色：五声部去谐超锯齿暖铺底、FM 玻璃钟声琶音与主题动机、柔和次低音、轻底鼓与高通噪声镲片。
 # 实现：所有音符波形按音高缓存并逐个做短缓冲滤波（音符长度的 2 的幂 FFT），空间感用多抽头立体声交叉延迟（数组平移叠加），
 #       不对全长分轨做 FFT 或卷积。段落层次挂在本片 13 个场景 id 与片尾句号上，固定种子，逐样本确定。
+# 节奏：小节线在每个大转场重新对齐（片头墨满、四张章节卡盖满画面、片尾收墨），转场那一刻总是第一拍；
+#       转场前一小节收鼓、噪声上行、镲片加密，落点给一记低频重音，和弦从 Em9 重新开始。
 import numpy as np
 
 BPM = 112.0
@@ -125,6 +127,33 @@ def _hat(sr, seed, length, fc):
     return _fft_filter(x, sr, fc, 'hp', 2)
 
 
+def _clap(sr):
+    n = int(0.22 * sr)
+    t = np.arange(n) / sr
+    x = np.random.default_rng(1207).standard_normal(n)
+    e = sum(np.where(t >= d, np.exp(-(t - d) / 0.012), 0.0) for d in (0.0, 0.011, 0.023)) + np.where(t >= 0.023, 0.8 * np.exp(-(t - 0.023) / 0.055), 0.0)
+    return _fft_filter(_fft_filter(x * e, sr, 900.0, 'hp', 2), sr, 5200.0, 'lp', 2)
+
+
+def _swell(sr, dur, seed):
+    # 转场前的上行：噪声由暗到亮，末端收干净
+    n = int(dur * sr)
+    t = np.arange(n) / sr / dur
+    x = np.random.default_rng(seed).standard_normal(n)
+    lo, hi = _fft_filter(x, sr, 900.0, 'lp', 2), _fft_filter(x, sr, 3200.0, 'hp', 2)
+    return (lo * (1.0 - t) * 0.6 + hi * t) * t ** 2.4 * np.clip((1.0 - t) / 0.02, 0.0, 1.0)
+
+
+def _impact(sr):
+    # 落点：下滑的低频加一层很轻的空气声
+    n = int(1.9 * sr)
+    t = np.arange(n) / sr
+    f = 38.0 + 60.0 * np.exp(-t * 11.0)
+    y = np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-t * 2.6) * np.minimum(1.0, t / 0.004)
+    a = _fft_filter(np.random.default_rng(88).standard_normal(n), sr, 4200.0, 'hp', 2) * np.exp(-t * 3.4) * 0.10
+    return np.tanh(1.5 * y) + a
+
+
 def _put(buf, sr, w, t, g=1.0):
     i = int(round(t * sr))
     if i >= len(buf) or i < 0:
@@ -174,7 +203,7 @@ def compose(ctx):
     n = int(ctx['n'])
     PL, PR = np.zeros(n), np.zeros(n)
     AR, MOT, BAS = np.zeros(n), np.zeros(n), np.zeros(n)
-    HAT_L, HAT_R, KIK = np.zeros(n), np.zeros(n), np.zeros(n)
+    HAT_L, HAT_R, KIK, FX = np.zeros(n), np.zeros(n), np.zeros(n), np.zeros(n)
 
     scenes = sorted(ctx['scenes'], key=lambda s: s['start'])
     cues = {c['id']: c for c in ctx.get('cues', [])}
@@ -190,6 +219,7 @@ def compose(ctx):
     kick_w = _kick(sr)
     hats = [_hat(sr, 700 + i, 0.026 + 0.007 * i, 7800.0) for i in range(4)]
     rim_w = _hat(sr, 991, 0.055, 3200.0)
+    clap_w, hit_w = _clap(sr), _impact(sr)
 
     def get_pad(ci):
         if ci not in pad_cache:
@@ -207,17 +237,30 @@ def compose(ctx):
             sub_cache[nn] = _sub_note(sr, _midi(nn - 12), beat * 0.82)
         return sub_cache[nn]
 
-    bars = int(np.ceil(float(ctx['total']) / bar)) + 1
+    # 小节线：每个锚点是一个第一拍。两个锚点之间从前一个锚点起数小节，最后不足一小节的并进转场
+    total = float(ctx['total'])
+    z3 = cues.get('z3', {}).get('start', total - 18.0)
+    st = {s['id']: s['start'] for s in scenes}
+    anchors = [cues['o3']['start'] - 0.02] + [st[i] + 0.43 for i in ('fedora', 'panels', 'ui', 'more_bg')] + [z3 + 0.10]
+    head = anchors[0] - bar * int(anchors[0] / bar)
+    grid = [(head + i * bar, i, False) for i in range(int(anchors[0] / bar))]
+    for i, a in enumerate(anchors):
+        b = anchors[i + 1] if i + 1 < len(anchors) else total
+        m = max(1, int((b - a) / bar + 0.35))
+        grid += [(a + j * bar, j, False) for j in range(m)] if i + 1 == len(anchors) else [(a + j * bar, j, j == m - 1) for j in range(m)]
+        if i:
+            d = min(bar, 1.9)
+            _put(FX, sr, _swell(sr, d, 300 + i), a - d, 0.30)
+        _put(FX, sr, hit_w, a, 0.62 if i in (0, 5) else 0.46)
     kick_times = []
-    for k in range(bars):
-        t0 = k * bar
+    for t0, k, fill in grid:
         w_pad, w_arp, w_oct, w_bass, w_kick, w_hat, w_mot = layer_at(t0)
         ch = CHORDS[k % 4]
         if w_pad > 0:
             pl, pr = get_pad(k % 4)
             _put(PL, sr, pl, t0, 0.34 * w_pad)
             _put(PR, sr, pr, t0, 0.34 * w_pad)
-        intro = k < 2
+        intro = t0 < anchors[0] or t0 >= anchors[-1] - 0.01
         if not intro and w_arp > 0:
             for s8 in range(8):
                 t = t0 + s8 * beat * 0.5
@@ -233,11 +276,21 @@ def compose(ctx):
             for q in range(4):
                 _put(BAS, sr, get_sub(ch[0]), t0 + q * beat + beat * 0.5, 0.33 * w_bass)
         if not intro and w_kick > 0:
-            for q in (0, 2):
+            for q in ((0,) if fill else (0, 2, 3.5) if (k % 4 == 3 and w_kick > 0.6) else (0, 2)):
                 kt = t0 + q * beat
                 kick_times.append(kt)
                 _put(KIK, sr, kick_w, kt, 0.48 * w_kick)
-        if not intro and w_hat > 0:
+        if not intro and not fill and w_kick >= 0.65:
+            for q in (1, 3):
+                _put(HAT_L, sr, clap_w, t0 + q * beat, 0.105 * w_kick)
+                _put(HAT_R, sr, clap_w, t0 + q * beat + 0.004, 0.105 * w_kick)
+        if not intro and fill:
+            nxt = min((a for a in anchors if a > t0 + 0.1), default=t0 + bar)
+            for i in range(16):
+                t = t0 + (nxt - t0) * (1.0 - (1.0 - i / 16.0) ** 1.35)
+                _put(HAT_L, sr, hats[i % 4], t, 0.012 + 0.030 * i / 16.0)
+                _put(HAT_R, sr, hats[(i + 1) % 4], t, 0.012 + 0.030 * i / 16.0)
+        elif not intro and w_hat > 0:
             for e8 in range(8):
                 t = t0 + e8 * beat * 0.5 + (beat * 0.25 if e8 % 2 else 0.0)
                 gl, gr = _pan_gains(0.62 if e8 % 2 else 0.38)
@@ -247,9 +300,7 @@ def compose(ctx):
             _put(HAT_R, sr, rim_w, t0 + 3.5 * beat, 0.06 * w_hat)
 
     # 片尾 z3 起鼓与低音退场，主题动机在高处稀疏回响并渐隐
-    total = float(ctx['total'])
-    z3 = cues.get('z3', {}).get('start', total - 18.0)
-    t = z3
+    t = anchors[-1]
     phrase_n = 0
     while t < total - 1.2:
         for off_b, nn in MOTIF:
@@ -269,8 +320,8 @@ def compose(ctx):
     dL, dR = _diffuse_echo(AR, AR, sr, 0.30)
     mL, mR = _diffuse_echo(MOT, MOT, sr, 0.42)
 
-    L = (0.95 * PL * g_sc + 0.55 * dL + 0.70 * mL + 0.40 * BAS * g_sc + 0.50 * KIK + 0.85 * HAT_L) * tail_env
-    R = (0.95 * PR * g_sc + 0.55 * dR + 0.70 * mR + 0.40 * BAS * g_sc + 0.50 * KIK + 0.85 * HAT_R) * tail_env
+    L = (0.95 * PL * g_sc + 0.55 * dL + 0.70 * mL + 0.40 * BAS * g_sc + 0.50 * KIK + 0.85 * HAT_L + 0.62 * FX) * tail_env
+    R = (0.95 * PR * g_sc + 0.55 * dR + 0.70 * mR + 0.40 * BAS * g_sc + 0.50 * KIK + 0.85 * HAT_R + 0.62 * FX) * tail_env
 
     out = np.stack([L, R])[:, :n]
     if out.shape[1] < n:
