@@ -1,27 +1,27 @@
 // 场景 10：应用级数据脆弱性与双备份保险箱（Porcelain Studio 亮调摄影棚）
-// 第一幕（d1–d4）：应用私有存储 vs 桌面系统环境对比，卸载动画直观展示应用级数据随之清空。
-// 第二幕（d5–d6）：设置 → 存储管理双备份体系（加密 ZIP 个人备份 + .dshu 系统镜像）与升降级导出备份流。
+// 第一幕（d1–d4）：应用私有存储 vs 常规桌面系统对比，触控点击「卸载」后应用级数据真实沉降消散；
+// 第二幕（d5–d6）：像素级 DSHU 存储管理页（对齐 StorageScreen.kt，五色动态用量条 + 按钮弹簧点击）+ AES-256 加密备份滑行导出流！
 scene('more_data', ({ root, s, c0 }) => {
   const world = h('div', 'world on-light', root);
   const cam = makeCamera(world);
 
   const t1 = T('d1'), t2 = T('d2'), t3 = T('d3'), t4 = T('d4'), t5 = T('d5'), t6 = T('d6');
 
-  // ── 左侧：CNC 旗舰手机（前半显示系统卸载确认，后半切至 DSHU 存储管理页）──
-  const ph = phoneMockup(world, { x: 96, y: 80, w: 396, h: 840, dark: false, name: '存储与备份演示手机' });
-  statusBar(ph.screen, ph.w, { dark: false, time: '10:53' });
-  gestureBar(ph.screen, ph.w, ph.h, false);
+  // ── 左侧：CNC 旗舰手机（前半卸载弹窗 → 后半像素级 StorageScreen 存储管理）──
+  const ph = phoneMockup(world, { x: 96, y: 80, w: 396, h: 840, dark: false, name: '存储与备份演示手机', sweepT0: c0 });
 
-  // 手机画面 A（d1–d4）：Android 应用信息 + 卸载弹窗
+  // 画面 A（d1–d4）：Android 应用信息与卸载确认弹窗
   const scrUn = h('div', 'abs', ph.screen);
-  px(scrUn, 0, 38, ph.w, ph.h - 54);
+  px(scrUn, 0, 0, ph.w, ph.h);
   css(scrUn, { background: '#f4f6fa' });
-  appIcon(scrUn, Math.round(ph.w / 2 - 42), 92, 84, 20);
-  textDiv(scrUn, 'DSHU', 24, 192, ph.w - 48, 38, { fs: 28, weight: 800, color: '#0f1115', align: 'center' });
-  textDiv(scrUn, 'com.dshuai · 应用私有存储', 24, 236, ph.w - 48, 30, { fs: 22, color: '#525866', align: 'center' });
+  statusBar(scrUn, ph.w, { dark: false, time: '10:53' });
+  gestureBar(scrUn, ph.w, ph.h, false);
+  appIcon(scrUn, Math.round(ph.w / 2 - 42), 130, 84, 20);
+  textDiv(scrUn, 'DSHU', 24, 230, ph.w - 48, 38, { fs: 28, weight: 800, color: '#0f1115', align: 'center' });
+  textDiv(scrUn, 'com.dshuai · 应用私有存储', 24, 274, ph.w - 48, 30, { fs: 22, color: '#525866', align: 'center' });
 
   const unDlg = h('div', 'abs', scrUn);
-  px(unDlg, 22, 324, ph.w - 44, 248);
+  px(unDlg, 22, 362, ph.w - 44, 248);
   css(unDlg, {
     background: '#ffffff', border: '1.5px solid #fecaca', borderRadius: '20px',
     boxShadow: '0 18px 40px rgba(15,23,42,0.14)',
@@ -29,36 +29,21 @@ scene('more_data', ({ root, s, c0 }) => {
   textDiv(unDlg, '要卸载此应用吗？', 24, 28, ph.w - 92, 36, { fs: 26, weight: 800, color: '#0f1115' });
   textDiv(unDlg, '应用私有目录下的项目、对话与配置将一并清除。', 24, 78, ph.w - 92, 72, { fs: 22, color: '#525866', lh: 32, wrap: true });
   pillTag(unDlg, '取消', 24, 174, 134, 46, { dark: false, bg: '#f1f5f9', color: '#334155', border: '#cbd5e1', fs: 23, radius: 12, shadow: false });
-  pillTag(unDlg, '卸载', 176, 174, 134, 46, { dark: false, bg: '#dc2626', color: '#ffffff', border: '#dc2626', fs: 23, radius: 12, shadow: false });
-  fadeIn(unDlg, t3, { y: 16, d: 0.45 });
-  touchDot(unDlg, 243, 197, t4 - 0.1, 26, '#dc2626');
+  const unBtn = pillTag(unDlg, '卸载', 176, 174, 134, 46, { dark: false, bg: '#dc2626', color: '#ffffff', border: '#dc2626', fs: 23, radius: 12, shadow: false });
+  fadeIn(unDlg, t3, { y: 18, s: 0.94, d: 0.45, ease: 'back.out(1.6)' });
+  pointerRig(unDlg, [
+    { t: t3 + 0.4, x: 204, y: 232 },
+    { t: t4 - 0.1, x: 282, y: 206, tap: true },
+  ], { color: '#dc2626', start: t3 + 0.3, end: t4 + 0.45 });
 
-  // 手机画面 B（d5–d6）：DSHU 设置 → 存储管理页
+  // 画面 B（d5–d6）：像素级 DSHU 存储管理页（对齐 StorageScreen.kt！）
   const scrBk = h('div', 'abs', ph.screen);
-  px(scrBk, 0, 38, ph.w, ph.h - 54);
-  css(scrBk, { background: '#ffffff' });
-  const nav = h('div', 'abs', scrBk);
-  px(nav, 0, 0, ph.w, 60);
-  css(nav, { borderBottom: '1px solid #e5eaf2' });
-  svgIcon('arrowL', nav, 18, 17, 26, '#2563eb', 2.4);
-  textDiv(nav, '存储管理', 56, 12, 240, 36, { fs: 26, weight: 700, color: '#0f1115', lh: 36 });
-
-  const bkRows = [
-    ['个人备份', '加密 .zip · 恢复码'],
-    ['系统镜像', '.dshu · Fedora 45'],
-    ['应用更新', '断点续传与签名校验'],
-  ];
-  bkRows.forEach(([nm, ds], i) => {
-    const rw = h('div', 'abs', scrBk);
-    px(rw, 18, 86 + i * 102, ph.w - 36, 84);
-    css(rw, { background: '#f6f8fb', border: '1px solid #e2e8f0', borderRadius: '14px' });
-    textDiv(rw, nm, 20, 12, 280, 32, { fs: 24, weight: 700, color: '#0f1115' });
-    textDiv(rw, ds, 20, 48, 290, 26, { fs: 22, color: '#525866' });
-  });
-  pillTag(scrBk, '导出个人备份', 24, 434, ph.w - 48, 56, {
-    dark: false, bg: '#2563eb', color: '#ffffff', border: '#2563eb', fs: 25, radius: 14,
-  });
-  touchDot(scrBk, Math.round(ph.w / 2), 462, t5 + 0.45, 26, '#93c5fd');
+  px(scrBk, 0, 0, ph.w, ph.h);
+  const storUI = dshuStorageUI(scrBk, ph.w, ph.h);
+  pointerRig(scrBk, [
+    { t: t5 + 0.20, x: storUI.expCenter.x + 56, y: storUI.expCenter.y + 44 },
+    { t: t5 + 0.65, x: storUI.expCenter.x,      y: storUI.expCenter.y, tap: true },
+  ], { color: '#2563eb', start: t5 + 0.15, end: s.end, z: 50 });
 
   visFade(scrUn, s.start - 0.1, t5 - 0.05, 0.22);
   visFade(scrBk, t5 - 0.05, s.end + 1, 0.22);
@@ -68,19 +53,17 @@ scene('more_data', ({ root, s, c0 }) => {
   px(rightA, 548, 76, 1272, 844);
   sceneHeader(rightA, '04 · APP-LEVEL STORAGE RISK', '应用级存储更脆弱：卸载即清空全部数据', 0, 0, 1240, false);
 
-  // 左对比卡：Android 应用级数据（d4 卸载消散！）
   const appCard = h('div', 'abs surf-light', rightA);
   px(appCard, 0, 124, 616, 678);
   css(appCard, { borderTop: '6px solid #dc2626' });
   textDiv(appCard, 'Android 应用级存储', 30, 26, 400, 38, { fs: 30, weight: 800, color: '#0f1115' });
   textDiv(appCard, '/data/data/com.dshuai/files', 30, 72, 520, 30, { fs: 22, font: '"Mono"', color: '#dc2626' });
 
-  const sandItems = [
+  const sandEls = [
     ['folder', '主目录项目 ~/work',      '代码与全部工作区文件'],
     ['chat',   '对话与跨会话记忆',       '~/.dsh-uncensored'],
     ['layers', '内置 Fedora 与本机备份', '同属应用私有目录'],
-  ];
-  const sandEls = sandItems.map(([ic, nm, ds], i) => {
+  ].map(([ic, nm, ds], i) => {
     const it = h('div', 'abs surf-light-2', appCard);
     px(it, 30, 134 + i * 124, 556, 102);
     svgIcon(ic, it, 22, 34, 30, '#2563eb', 2);
@@ -89,23 +72,12 @@ scene('more_data', ({ root, s, c0 }) => {
     return it;
   });
 
-  // 卸载清空警告条（d4 亮起，同时上方三块数据淡出变虚）
   const wipeWarn = h('div', 'abs', appCard);
   px(wipeWarn, 30, 540, 556, 104);
   css(wipeWarn, { background: '#fef2f2', border: '2px solid #dc2626', borderRadius: '16px' });
   svgIcon('trash', wipeWarn, 24, 34, 34, '#dc2626', 2.2);
   textDiv(wipeWarn, '一旦卸载应用，以上数据全部清空', 74, 32, 460, 40, { fs: 26, weight: 800, color: '#991b1b', lh: 40 });
 
-  F((t) => {
-    const u = clamp((t - t4) / 0.85);
-    sandEls.forEach((el, idx) => {
-      el.style.opacity = (1 - u * 0.72).toFixed(3);
-      el.style.transform = `translateY(${(u * (10 + idx * 5)).toFixed(1)}px)`;
-    });
-  });
-  fadeIn(wipeWarn, t4 - 0.1, { y: 12, d: 0.38 });
-
-  // 右对比卡：正常桌面系统环境（独立稳固）
   const sysCard = h('div', 'abs surf-light', rightA);
   px(sysCard, 656, 124, 616, 678);
   css(sysCard, { borderTop: '6px solid #15803d' });
@@ -126,12 +98,11 @@ scene('more_data', ({ root, s, c0 }) => {
 
   visFade(rightA, c0 - 0.1, t5 - 0.05, 0.24);
 
-  // ── 右侧 Phase B（d5–d6）：两套分开的备份工具 + 升降级前导出备份流程 ──
+  // ── 右侧 Phase B（d5–d6）：两套独立备份工具 + AES-256 加密包实时导出滑行流 ──
   const rightB = h('div', 'abs', world);
   px(rightB, 548, 76, 1272, 844);
   sceneHeader(rightB, '04 · ENCRYPTED BACKUP & SYSTEM IMAGE', '个人备份与系统镜像分开保存，大操作前先导出', 0, 0, 1240, false);
 
-  // 上排双卡：个人备份（加密 ZIP） + 系统镜像（.dshu）
   const bPersonal = h('div', 'abs surf-light', rightB);
   px(bPersonal, 0, 124, 616, 328);
   css(bPersonal, { borderTop: '6px solid #2563eb' });
@@ -152,7 +123,6 @@ scene('more_data', ({ root, s, c0 }) => {
   textDiv(bSystem, '• 与项目对话彻底分离，重装或升级系统不伤个人资料', 30, 154, 556, 68, { fs: 23, color: '#525866', lh: 34, wrap: true });
   pillTag(bSystem, '恢复时旧系统自动留底可换回', 30, 250, 380, 44, { dark: false, bg: '#f0fdf4', color: '#15803d', border: '#86efac', fs: 22, radius: 12, shadow: false });
 
-  // 下排（d6）：导出到外部安全存储动画 + 升级/降级提醒
   const safeFlow = h('div', 'abs surf-light', rightB);
   px(safeFlow, 0, 488, 1272, 314);
   textDiv(safeFlow, '升级、降级、重装等大操作前建议导出备份', 34, 26, 860, 40, { fs: 29, weight: 800, color: '#0f1115' });
@@ -170,22 +140,40 @@ scene('more_data', ({ root, s, c0 }) => {
   textDiv(dstBox, '外部安全位置（SAF 导出）', 20, 78, 320, 36, { fs: 25, weight: 800, color: '#166534', align: 'center' });
   textDiv(dstBox, '独立于应用生命周期', 20, 120, 320, 30, { fs: 22, color: '#15803d', align: 'center' });
 
-  // 滑行导出的加密 ZIP 胶囊
   const expRail = h('div', 'abs', safeFlow);
-  px(expRail, 412, 186, 448, 6);
-  css(expRail, { background: '#cbd5e1', borderRadius: '3px' });
+  px(expRail, 412, 186, 448, 8);
+  css(expRail, { background: '#e2e8f0', borderRadius: '4px', overflow: 'hidden' });
+  const expRailFill = h('div', 'abs', expRail);
+  px(expRailFill, 0, 0, 0, 8);
+  css(expRailFill, { background: 'linear-gradient(90deg, #2563eb, #15803d)' });
+
   const zipFly = pillTag(safeFlow, 'dshu-backup.zip', 420, 164, 232, 50, {
     dark: false, bg: '#2563eb', color: '#ffffff', border: '#1d4ed8', font: '"Mono"', fs: 22, radius: 14,
   });
+
   F((t) => {
-    const u = ease.io3(clamp((t - t5) / Math.max(1.2, s.end - t5 - 0.6)));
-    zipFly.style.left = lerp(420, 628, u).toFixed(1) + 'px';
+    const up = pressPulse(t, t4 - 0.1, 0.24);
+    unBtn.style.transform = `scale(${(1 - up * 0.08).toFixed(3)})`;
+
+    const u = clamp((t - t4) / 0.85);
+    sandEls.forEach((el, idx) => {
+      el.style.opacity = (1 - u * 0.74).toFixed(3);
+      el.style.transform = `translateY(${(u * (12 + idx * 6)).toFixed(1)}px)`;
+    });
+
+    storUI.setProgress(clamp((t - t5) / 1.1), pressPulse(t, t5 + 0.65, 0.26));
+
+    const eu = ease.io3(clamp((t - (t5 + 0.7)) / Math.max(1.2, s.end - t5 - 1.2)));
+    zipFly.style.left = lerp(420, 628, eu).toFixed(1) + 'px';
+    expRailFill.style.width = (eu * 448).toFixed(1) + 'px';
+    dstBox.style.boxShadow = eu > 0.9 ? '0 0 0 4px rgba(21,128,61,0.18)' : 'none';
   });
 
   visFade(rightB, t5 - 0.05, s.end + 1, 0.24);
   fadeIn(ph.outer, c0 + 0.05, { x: -20, y: 0, d: 0.48 });
   fadeIn(appCard, t1, { y: 18, d: 0.48 });
   fadeIn(sysCard, t3 - 0.1, { y: 18, d: 0.48 });
+  fadeIn(wipeWarn, t4 - 0.1, { y: 12, d: 0.38 });
   fadeIn(bPersonal, t5, { y: 16, d: 0.45 });
   fadeIn(bSystem, t5 + 0.2, { y: 16, d: 0.45 });
   fadeIn(safeFlow, t6 - 0.25, { y: 18, d: 0.48 });
@@ -193,6 +181,7 @@ scene('more_data', ({ root, s, c0 }) => {
   sfx('pop', t1, { g: 0.45 });
   sfx('error', t4, { g: 0.45 });
   sfx('whoosh', t5, { g: 0.45 });
+  sfx('blip', t5 + 0.65, { g: 0.48, p: -0.3 });
   sfx('chime', t6 + 0.3, { g: 0.48 });
 
   camDrift(cam, s, -22);

@@ -8,8 +8,8 @@
 
 | 项 | 记录 |
 |---|---|
-| 当前停在哪里 | **预览迭代阶段（r2 大改版）**（保留原已确认文稿与 MiniMax `Warm_Bestie` 配音、调校全片停顿节奏，推倒重做双色摄影棚视觉系统、CNC 旗舰机身/3D 磁吸键盘与全部 13 个场景及双比例封面，已通过 `check.js`、`overlap.js` 0 处与像素静止检验）；尚未出正式 1080p60 成片，未登记交付或发布 |
-| 下一步，依赖什么 | 策划者在本机打开逐帧审片页 `out/zh/preview-r2.html` 或直接播放 `out/zh/preview-r2.mp4`（5 分 02.0 秒）并审看新版封面 `out/cover-zh-16x9.jpg`、`out/cover-zh-4x3.jpg`，给出预览意见或明确说「出正式片」 |
+| 当前停在哪里 | **预览迭代阶段（r3 动效与像素级界面精修版）**（保留原已确认文稿与 MiniMax `Warm_Bestie` 配音、调校停顿节奏；在已推送基线 `r2` 之上全面构建 9 套像素级 DSHU 动态界面与连续影棚动效，已通过 `check.js`、`overlap.js` 0 处与像素静止检验）；尚未出正式 1080p60 成片，未登记交付或发布 |
+| 下一步，依赖什么 | 策划者在本机打开逐帧审片页 `out/zh/preview-r3.html` 或直接播放 `out/zh/preview-r3.mp4`（5 分 02.0 秒，旧轮 `preview-r2` 完整保留供对照）并审看新版封面 `out/cover-zh-16x9.jpg`、`out/cover-zh-4x3.jpg`，给出预览意见或明确说「出正式片」 |
 | 等待策划者的事 | ① 核验新版实拍摄影棚画面质感、三套 UI / 旗舰机身 / 3D 磁吸键盘演示效果；② 试听调校后的停顿节奏、旁白/「流明」配乐平衡，以及 `f5`（root 权限）与 `m13`（Shell）两处读音；③ 决定是否微调或直接出正式片 |
 | 本次会话的角色 | 制作方（Gemini 4 Neon，接手初版做视觉与场景推倒重做、停顿调校、封面重制与 r2 预演） |
 
@@ -40,6 +40,11 @@
     > 考虑DSHU for Android大改的视频, 基本得推了大改, 写实画面参考. 画风参考README尤其是安卓文档.
     > 包括三个UI, 机体壳, 带键盘等. 画面高级质感精致.
     > 稿子能基本保留, 还有配音, 处理好一些停顿即可.
+  - 动效与像素级界面契合追加指令（2026-12-31 本会话）：
+    > 1. 画面太静态
+    > 2. DSHU的也没要做到像素级对齐契合
+    > 先推送 然后出r2
+    > 按钮的切换效果等等 也都没有什么动画之类的 这个费用面板关注的是这个会话的费用的细节
 
 ## 设计
 
@@ -66,7 +71,15 @@
   - `more_web`（暗棚）：左旗舰手机走完 `InAppBrowser` 授权浮层确认→对勾→自动关闭回到对话全流程；右绘制 OAuth 闭环流向与普通外部链接交给系统浏览器的安全分流。
   - `outro` / `credits`（亮棚 → `z3` 切暗棚）：前半以 `hero-light.webp` 配 `Android 9+ / arm64-v8a / 3 GB` 规格铭牌收束；后半切入深海暗棚，官方黑底白鲸与轨道墨滴、地平线光弧依次托出「DeepSeek Harness Uncensored · 更自由的，（停顿）且便携的，探索未至之境」，无缝衔接同暗调片尾署名卡。
 - **停顿节奏调校（保留原文稿与配音，不改内容哈希）**：通过实测 96 条缓存 MP3 的首尾静默（每条自带约 0.25–0.43 秒前后空白），把句内紧密拆分的 `gap` 收至 0.06–0.14 秒（实际声学气口由 0.55–0.67 秒自然收至 0.32–0.50 秒），同时把整句与主题转折处 `gap` 扩至 0.38–0.50 秒（声学 0.64–0.84 秒），结尾 `z2→z3` 留 0.72 秒切场、`z4`「更自由的，」后留 0.76 秒（实际声学约 1.08 秒）戏剧停顿。全片总长 302.0 秒（5:02，位于 `[240, 305]` 秒内），`review/approval.json` 哈希保持一致。
-- **配乐与声音**：沿用本片原创 `tools/music.py`（「流明」112 BPM、E 小调 `Em9 → Cmaj9 → D6/9 → Bm7`），按新时间线与 143 个场景音效事件（7 类 + 键盘敲击声）重新混音与自检。
+- **像素级 DSHU 动态界面库与连续影棚动效（r2 精修，`src/js/parts.js`）**：
+  - 针对「画面太静态」「DSHU 页面像素级对齐契合」「按钮切换动效与本会话费用细节」反馈，在 `parts.js` 完整实现了 9 套像素级矢量动态 DSHU 界面组件（严格对齐官方 12 张高分实拍图与原生 Kotlin/React 源码）与确定性弹簧动效原语（`springU`、`mixHex`、`stepKeyframes`、`studioFloat3D`、`sweepSheen`、`pointerRig`）：
+    - `dshuHomeUI`（手机竖屏 / 手机横屏极窄 `miniRail` / 平板大屏工作台）：精确还原 `deepseek HARNESS UNCENSORED` 徽标、工作区/模式双胶囊、宽窄自适应输入框（宽屏展示 `完全权限` 与 `1214 DeepSeek-V4.1-Flash Max`，窄宽自动收敛为图标对齐 `tablet-dock.webp`）、方形圆角 `随问 / 旁问 / 目标` 图标按钮按压回弹、真实左滑抽屉、真实底部弹出面板与右侧 Dock 丝滑展开重排；
+    - `dshuFilesUI`：精确还原 `≡ 文件 开发 终端`、`主目录` 蓝胶囊、`工作区列表 / 系统目录 / 导入` 三张圆角快捷卡、深蓝圆角文件图标底块、弹性滑动行高亮、多选圆勾与底部上滑文件夹操作菜单；
+    - `dshuTerminalUI`：精确还原左侧常驻 `终端窗口` 侧栏、蓝框活跃窗口滑块、`中文 ⇄ 命令` 弹簧变色胶囊、15 键底条与跟随光标的 `CursorAnchorInfo` 中文候选栏；
+    - `dshuCostsUI`：像素级还原浅色与深色两版**本会话费用面板**（`对话 | 轨迹 | 费用`、弹簧滑动分段胶囊 `按轮次 ⇄ 按时间 ⇄ 逐请求`、`筛选` / 360° 旋转刷新 `↻` / `导出 CSV`、`下方明细已筛选 36 / 36 条 ¥0.7589`、逐请求卡片 `● 回答 deepseek-flash ¥0.028891` 及横屏双栏 `miniRail` + 实时余额/累计费用折线与范围滑块）；
+    - `dshuModesUI`（四模式 135° 渐变与 3px 左侧亮条轮播切换）、`dshuSettings2LevelUI`（5 枚粉彩圆角图标与水平二级页推入）、`dshuInkBootUI`（活版 360° 墨滴启动与 0%→100% 离线展开）、`dshuStorageUI`（五色分段用量条与加密备份导出）、`dshuInAppAuthUI`（带顶部进度条的内置 WebView 授权浮层上滑与收回）。
+  - 全片硬件与实拍板辅以 3D 影棚微悬浮透视、OLED 玻璃动态扫光、单一弹性形变聚焦框（消除生硬闪烁）与触控指针按压涟漪，全部严格纯函数驱动。
+- **配乐与声音**：沿用本片原创 `tools/music.py`（「流明」112 BPM、E 小调 `Em9 → Cmaj9 → D6/9 → Bm7`），按新时间线与 163 个场景音效事件（7 类 + 59 次键盘敲击声）重新混音与自检。
 - **封面重制（`src/cover.html`）**：16:9 与 4:3 各自独立排版，暗调摄影棚左/上主标题配 `tablet-keyboard-3d.webp` 3D 磁吸键盘平板与前景深色旗舰手机，零碰撞悬浮标签、底部 15% 安全区净空。
 
 ## 交接
@@ -78,14 +91,14 @@
 
 ## 交付
 
-**当前为大改版预览交付（`stage: preview`，轮次 `r2`），未按第三道闸门登记正式交付（`delivered`）或发布。** 须由策划者审看 `r2` 预演并明确同意后，再出正式 1080p60 成片并登记交付。
+**当前为动效与像素级对齐精修版预览交付（`stage: preview`，轮次 `r3`，上一轮已推送基线完整保留为 `r2`），未按第三道闸门登记正式交付（`delivered`）或发布。** 须由策划者审看 `r3` 预演并明确同意后，再出正式 1080p60 成片并登记交付。
 
 - **本地有声预演与逐帧审片页（不入库，在本机直接打开）**：
-  - 逐帧审片页：`out/zh/preview-r2.html`（已通过 `kit/tests/screening.js` 自动测试，支持逐帧跳转、时间线标记与截图批注）
-  - 有声预演视频：`out/zh/preview-r2.mp4` 与 `out/zh/preview.mp4`（960×540、30 fps、H.264 NVENC + AAC，实测 302.03 秒 / 5 分 02.0 秒，9061 帧逐帧验证，全片像素静止检测 `没有超过 3 秒的静止段`）
+  - 逐帧审片页：`out/zh/preview-r3.html`（已通过 `kit/tests/screening.js` 自动测试，支持逐帧跳转、时间线标记与截图批注；旧轮 `out/zh/preview-r2.html` 保留未覆盖）
+  - 有声预演视频：`out/zh/preview-r3.mp4` 与 `out/zh/preview.mp4`（960×540、30 fps、H.264 NVENC + AAC，实测 302.03 秒 / 5 分 02.0 秒，9061 帧逐帧验证，全片像素静止检测 `没有超过 3 秒的静止段`）
 - **新版封面（本地生成物）**：`out/cover-zh-16x9.jpg`（1920×1080）、`out/cover-zh-4x3.jpg`（1600×1200）及 4K/3.2K PNG；已用图像读取工具目视核对两版构图与边距，`look.js` 均报「问题：无」，底部 15% 安全区无文字。
-- **旁白配音与混音**：复用全部 96 句 `Chinese (Mandarin)_Warm_Bestie` × 1.1 矩阵配音，调校停顿后总长 302.03 秒；混音峰值 0.589，0 削波采样，旁白均值 -21.1 dB，配乐无旁白处约 -28.6 至 -35 dB、旁白下 -36.9 至 -40.8 dB，积分响度 -18.8 LUFS；143 个音效事件（7 类 + 43 次打字按键声）。
-- **自动闸门与逐帧核查（r2）**：`check.js` 全部 6 项通过（文案校对、源码规则 18 文件、13 场景齐全含镜头、时长 5:02 在 `[240, 305]` 内、全片扫描 0 错误、音效覆盖通过）；`overlap.js --step 0.25 --workers 4` 全片 **0 处**；已目视通看全片每 4 秒 76 帧总览（`shots/sheets/zh-every_01..09.jpg`）及 9 帧重点修补图（`shots/sheets/zh-at_01.jpg`）。唯一非阻断提示：`[DENSE] t=63.5s`（`limits` 场景同时展示上区受限边界与下区共享 Fedora 核心，共 37 段文字）。
+- **旁白配音与混音**：复用全部 96 句 `Chinese (Mandarin)_Warm_Bestie` × 1.1 矩阵配音，调校停顿后总长 302.03 秒；混音峰值 0.589，0 削波采样，旁白均值 -21.1 dB，配乐无旁白处约 -28.6 至 -35 dB、旁白下 -36.9 至 -40.8 dB，积分响度 -18.8 LUFS；163 个音效事件（7 类 + 59 次打字按键声）。
+- **自动闸门与逐帧核查（r2 动效与像素级对齐精修版）**：`check.js` 全部 6 项通过（文案校对、源码规则 18 文件、13 场景齐全含镜头、时长 5:02 在 `[240, 305]` 内、全片扫描 0 错误、音效覆盖通过）；`overlap.js --step 0.25 --workers 4` 全片 **0 处**；已目视通看全片每 6 秒 51 帧总览（`shots/sheets/zh-every_01..06.jpg`）及 25 帧重点关键帧与修补复检图（`shots/sheets/zh-at_01..02.jpg`）。唯一非阻断提示：`[DENSE] t=63.5s`（`limits` 场景同时展示上区受限边界与下区共享 Fedora 核心，共 37 段文字）。
 - **`review/lessons.json` 记为 `open` 的 4 项（未解决，交策划者判断）**：
   - `F04`：未跑 `readable.js` 全量逐段可读区间测量，也未以 1x 连续播放核对二级画面阅读停留。
   - `F06`：当前模型工具集无听音通道（`audio.wav` 不可听），混音与停顿均基于数值与波形静默测量验证，未做人耳连续试听三轨平衡。
@@ -102,7 +115,7 @@
 node kit/tools/script-review.js videos/open-source-projects/dshu-android check --lang zh
 node kit/tools/audio.js   videos/open-source-projects/dshu-android --lang zh
 node kit/tools/covers.js  videos/open-source-projects/dshu-android --lang zh
-node kit/tools/preview.js videos/open-source-projects/dshu-android --lang zh --mix --round r2 --scale 0.5 --fps 30 --gpu 1 --encoder auto --workers 2
+node kit/tools/preview.js videos/open-source-projects/dshu-android --lang zh --mix --round r3 --scale 0.5 --fps 30 --gpu 1 --encoder auto --workers 2
 node kit/tools/render.js  videos/open-source-projects/dshu-android --lang zh --gpu 1 --encoder auto --workers 2
 node kit/tools/finish.js  videos/open-source-projects/dshu-android --lang zh
 node kit/tools/check.js   videos/open-source-projects/dshu-android --final

@@ -1,8 +1,8 @@
-/* DSHU for Android 写实工业摄影棚视觉系统
-   取自 DSHU Android README（apps/android/README.zh.md）双色摄影棚语汇：
-   - Obsidian Studio（暗调静物棚，对齐 hero-dark / three-panels / tablet-keyboard-3d / form-factors-costs）
-   - Porcelain Studio（亮调建筑灰棚，对齐 hero-light / form-factors-home / bootstrap-ink / tablet-modes）
-   所有色值出自 DSHU 官方 base.css / Design.kt token，仅使用仓库内嵌字体。 */
+/* DSHU for Android 写实工业摄影棚与动态界面视觉系统
+   像素级对齐 DSHU 官方 Android README（apps/android/README.zh.md）与原生 Kotlin/Web UI token：
+   - Obsidian Studio（暗棚：hero-dark / three-panels / tablet-keyboard-3d / form-factors-costs）
+   - Porcelain Studio（亮棚：hero-light / form-factors-home / bootstrap-ink / tablet-modes）
+   严格纯函数驱动：所有动画均由时间线与 F(t) 逐帧计算，仅使用内嵌字体。 */
 :root {
   --brand-blue: #2563eb;
   --brand-blue-dark: #6ea2ff;
@@ -38,7 +38,13 @@ html, body { background: #0b0e16; }
 
 .world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 
-/* 自适应字幕胶囊：随暗棚 / 亮棚自动切换高对比玻璃质感 */
+/* 3D 影棚机身与实拍板透视容器 */
+.stage-3d {
+  perspective: 1850px;
+  perspective-origin: 50% 46%;
+}
+
+/* 自适应字幕胶囊：暗棚 / 亮棚高对比玻璃质感 */
 #caption { z-index: 40; }
 #caption span {
   display: inline-block;
@@ -68,15 +74,15 @@ html, body { background: #0b0e16; }
 /* CNC 阳极氧化钛灰机身：高光倒角 + 金属中框 + 落地环境光遮蔽投影 */
 .hw-outer {
   position: absolute;
-  background: linear-gradient(148deg, #687387 0%, #313847 14%, #171b24 46%, #242a36 82%, #5c677b 100%);
+  background: linear-gradient(148deg, #748096 0%, #343c4d 14%, #171b24 46%, #242a36 82%, #636f85 100%);
   box-shadow:
-    0 12px 26px -8px rgba(0, 0, 0, 0.55),
-    0 36px 76px -18px rgba(0, 0, 0, 0.72),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.46),
+    0 12px 26px -8px rgba(0, 0, 0, 0.56),
+    0 36px 76px -18px rgba(0, 0, 0, 0.74),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.48),
     inset 0 -1.5px 2px rgba(0, 0, 0, 0.72);
 }
 #stage.tone-light .hw-outer, .on-light .hw-outer {
-  background: linear-gradient(148deg, #5d677a 0%, #2a313e 16%, #141820 50%, #232936 82%, #525c6e 100%);
+  background: linear-gradient(148deg, #636e82 0%, #2c3342 16%, #141820 50%, #232936 82%, #556073 100%);
   box-shadow:
     0 6px 14px -4px rgba(15, 23, 42, 0.22),
     0 26px 56px -14px rgba(15, 23, 42, 0.30),
@@ -87,23 +93,23 @@ html, body { background: #0b0e16; }
 .hw-bezel {
   position: absolute;
   background: #07090d;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 .hw-screen {
   position: absolute;
   overflow: hidden;
-  background: #141619;
+  background: #151517;
 }
 .hw-light .hw-screen { background: #ffffff; }
 .hw-btn {
   position: absolute;
-  background: linear-gradient(180deg, #747f94 0%, #394152 45%, #202631 100%);
+  background: linear-gradient(180deg, #7a869c 0%, #394152 45%, #202631 100%);
   border-radius: 3px;
   box-shadow: 1px 0 3px rgba(0, 0, 0, 0.45);
 }
 .hw-btn-top {
   position: absolute;
-  background: linear-gradient(90deg, #394152 0%, #747f94 50%, #2c3342 100%);
+  background: linear-gradient(90deg, #394152 0%, #7a869c 50%, #2c3342 100%);
   border-radius: 3px;
   box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.4);
 }
@@ -111,11 +117,16 @@ html, body { background: #0b0e16; }
   position: absolute;
   background: rgba(12, 15, 22, 0.78);
 }
-/* 纯渐变玻璃微反光（无背景色，不触发 overlap COVER 误报） */
+/* 动态斜角玻璃高光扫描层（纯渐变无底色，不触发 overlap COVER） */
 .hw-sheen {
   position: absolute;
   pointer-events: none;
-  background-image: linear-gradient(132deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 26%, rgba(255, 255, 255, 0) 44%);
+  background-image: linear-gradient(125deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.04) 24%,
+    rgba(255, 255, 255, 0.11) 34%,
+    rgba(255, 255, 255, 0.02) 44%,
+    rgba(255, 255, 255, 0) 60%);
 }
 
 /* 官方实拍棚图展示板：无缝融入暗/亮摄影棚，无双层边框 */
@@ -134,16 +145,16 @@ html, body { background: #0b0e16; }
   border-radius: 22px;
 }
 
-/* 建筑感卡片层：严格遵循 DSHU base.css 层级（#1b1e25 / #23262f / #ffffff） */
+/* 建筑感卡片层：严格遵循 DSHU base.css 层级（#151517 / #1e2027 / #ffffff） */
 .surf-dark {
-  background: #171b24;
+  background: #171a22;
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 20px;
   box-shadow: 0 20px 48px -16px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 .surf-dark-2 {
-  background: #202531;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #1f232e;
+  border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 16px;
 }
 .surf-light {
