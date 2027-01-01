@@ -19,8 +19,16 @@
 | 2008 整屏录像 `src/media/*.png`（APNG，1366 × 768，29 段），标记 `src/js/marks.js` | 本片 `research/lab/10_record_film.py` 与 `10_film.lua` 录，`08_compose.js` 合成，`tools/reels.js` 导出；2026-12-31，Windows Server 2008 SP2，yaca 构建 `c7c3d6f2` | 真的桌面、任务栏、资源管理器、控制台与 yaca，按记下的位置原样叠放。以普通用户权限启动（`shield.png` 除外：它用管理员令牌，录的是盾牌）。微软界面按[条款](https://www.microsoft.com/en-us/legal/copyright/permissions)整幅使用，除缩放外不改动 |
 | 其中的模型答复：`task`、`month`、`big`、`plain`、`btw`、`input`、`amber`、`custom` | Mac Studio 上的 Qwen3.8-Flash-Next，经本机端口转发接到 yaca；策划者 2026-12-31 同意使用 | 没有预置，没有改写。备份诊断问过多次，结论的侧重每次不同，成片用的是与旁白一致的那一次（`task3`）；另一次模型查出机器上没有 D 盘，未采用。其余各段不产生模型答复 |
 | 报错框 `src/media/codexbox.png` | 同一台 2008 上双击 `codex.exe`（0.164.0）时系统弹出的对话框，2026-12-31 | 框由系统弹在登录桌面上，不在录制用的私有桌面，截下后按原尺寸叠回录像 |
+| 系统与厂商标志 `src/img/brand/`：Windows 2000、9x、XP、8、10、11，华硕、英特尔、奔腾 III、Imagination、Lua、GPLv3、Apple | [Wikimedia Commons](https://commons.wikimedia.org/)：`Microsoft Windows 2000 wordmark.svg`、`Windows Logo (1992-2001).svg`、`Windows XP Logo.svg`、`Windows 8 logo and wordmark.svg`、`Windows 10 Logo.svg`、`Windows 11 logo.svg`、`ASUS Logo.svg`、`Intel logo (2006-2020).svg`、`Intel Pentium III Processor Logo.svg`、`Imagination Technologies logo.svg`、`Lua-Logo.svg`、`GPLv3 Logo.svg`、`Apple logo black.svg`，2027-01-01 取 | 共享资源标为公有领域，Imagination 一份标为 CC BY-SA 4.0。商标归各自所有者，仅用于指明所讲对象，不改形、不改色 |
+| 同上：Windows 7、Windows Vista | 英文维基百科 [Windows 7 Logo and Wordmark](https://en.wikipedia.org/wiki/File:Windows_7_Logo_and_Wordmark.svg)、[Windows Vista Logo and Wordmark](https://en.wikipedia.org/wiki/File:Windows_Vista_Logo_and_Wordmark.svg)，2027-01-01 取 | 微软原版，维基标为合理使用，没有自由许可。共享资源上同名的两份是爱好者重画的平涂版，不用 |
+| 同上：Windows Server 2008 `ws2008.png` | 录像 `desk-open` 里系统自己的「关于 Windows」横幅，裁出后放大 | 见下面录像一行的说明 |
+| 同上：OpenSSH `openssh.gif` | [openssh.com](https://www.openssh.com/images/openssh.gif) | 项目自己的标志 |
+| 同上：TypeScript、Node.js、Bun、Rust、Electron、SQLite、PowerShell、Git、GitHub、Markdown | [Devicon](https://github.com/devicons/devicon)（MIT） | 商标归各自所有者 |
+| 同上：Anthropic、OpenAI、DeepSeek、Kimi、Qwen、智谱、MiniMax、Gemini、Grok | LobeHub 图标集，同上面四十家一行 | 商标归各自所有者 |
+| 三维引擎 `src/vendor/three.iife.js` | [three.js](https://github.com/mrdoob/three.js) 的核心与两个附加模块，用 esbuild 打成一个文件 | MIT，许可全文在 `src/vendor/LICENSE-three.txt` |
+| 三维模型：显示器、CRT、机箱、2008 服务器、机柜、键盘、鼠标、笔记本、手机、K0X 平板、U 盘等 | 本片 `src/js/props.js`、`props2.js`，由代码生成 | 平板外形按 `photo/k0x.jpg`；服务器与机箱是通用外形，不对应某个型号；平板内部的排布是示意，不是拆机图 |
 | 样例文件 `research/lab/samples/` | 本片合成 | 不是真实日志 |
-| 底片 `src/media/plate/*.jpg`：显示器、平板、U 盘、手机 | 本片 `tools/plate.py`，用 Blender 渲染 | 三维渲染，不是照片；屏幕里的画面是上面的录像。平板没有录像，画面里保持熄屏 |
+| r2 用的底片 `src/media/plate/*.jpg`：显示器、平板、U 盘、手机（r3 不用） | 本片 `tools/plate.py`，用 Blender 渲染 | 三维渲染，不是照片；屏幕里的画面是上面的录像。平板没有录像，画面里保持熄屏 |
 
 ## 录像里补画、改动过的地方
 
@@ -31,6 +39,7 @@
 - 模型思考和长操作加速播放。快过 1.6 倍、持续半秒以上的，程序自动在右上角标「录像加速播放」；个别地方放慢或停在一帧，让旁白说完，不另标。
 - 橙色圈线、圈外压暗、蓝底说明牌都是后加的，不是 yaca 的界面。
 - 有几处为了讲一件事插进另一段录像：「自动审批」用的是统计日志那次任务里的真实判断；「结尾在老系统上跑起来」用的是双击打开的那段。
-- Lua 页是片子写的说明，不是 yaca 的源码；只有「请求正文」一页是真实请求的原文节选。
-- 两组横条（程序体积、GPU 算力）按 FACTS 里的数值等比例画。
-- K0X 一段里的操作是 2008 的录像，画面上标明。
+- r3 的说明牌、标签和抬起的界面块是后加的；抬起的那一块仍是录像里的原像素。
+- GPU 算力的两根柱、程序体积、内存条上 15 MB 的宽度，按 FACTS 里的数值等比例画。体积对比里的方块按体积比例，不按边长。
+- K0X 一段里的操作是 2008 的录像，画面上标明。平板开机画面是 Windows 8 标志，不是录像。
+- 连按两次 Esc 一句，按键动作按现在的行为画，旁边的录像是旧构建（按一次就停），状态栏没有「再按一次」的提示。

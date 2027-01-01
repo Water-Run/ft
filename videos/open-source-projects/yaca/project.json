@@ -11,7 +11,7 @@
     "en": "yaca: A Coding Agent for Old Windows"
   },
   "stage": "preview",
-  "next": "中文 r2 有声预览待策划者看；英文文案未确认，画面未做",
+  "next": "中文 r3 被打回，按意见做 r4（三维只作辅助、画面以信息为主、读法改鸭卡）；英文文案未确认",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -76,7 +76,8 @@
   },
   "render": {
     "fps": 60,
-    "mb": 4
+    "mb": 1,
+    "gpu": 1
   },
   "audio": {
     "music": "tools/music.py",
@@ -93,9 +94,8 @@
     "min_font": 22,
     "margin": 60,
     "still_seconds": 3,
-    "camera": true,
+    "camera": false,
     "style": {
-      "flat": true,
       "no_emoji": true
     }
   },

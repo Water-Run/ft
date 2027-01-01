@@ -4,7 +4,7 @@
 //   node 08_compose.js <记录目录> frame <毫秒,毫秒…> <输出%.png>
 //   node 08_compose.js <记录目录> raw <从> <到> <输出目录>      每个变化时刻一份 bgr0 原始整屏，供 09_mark_check.js 比对
 //   node 08_compose.js <记录目录> apng <输出.png> <从-到,从-到…>   动图：只存变化的矩形，供 src/js/reel.js 回放；段与段之间的画面不导出
-//   node 08_compose.js <记录目录> film <输出.png> <从-到,从-到…|all>   供 src/js/stage.js 回放：同上，另每隔一段存一张整幅以便跳转；同名 .json 记下各标记的时刻与控件位置
+//   node 08_compose.js <记录目录> film <输出.png> <从-到,从-到…|all>   供 src/js/reel.js 回放：同上，另每隔一段存一张整幅以便跳转；同名 .json 记下各标记的时刻与控件位置
 //   node 08_compose.js <记录目录> cursor <输出.png>              系统自己的箭头，带透明度
 //   node 08_compose.js <记录目录> video <输出.mp4> [从 到]     无损 RGB，变化时刻、标记和窗口位置写进同名 .json
 const fs = require('fs'), zlib = require('zlib'), { spawn, spawnSync } = require('child_process');

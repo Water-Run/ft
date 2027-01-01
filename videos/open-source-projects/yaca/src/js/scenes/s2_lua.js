@@ -1,32 +1,23 @@
-// Lua：内置 5.5 解释器 → 老系统剩下的 PowerShell 1.0 与 CMD → 直接写 Lua → 模型写段脚本在本机数数
-scene('lua', ({ root: base, s }) => {
-  const root = h('div', 'world', base); makeCamera(root, 1920, SHOW_H); // 叠在舞台上的一层（Lua 页、圈注、标签）取景不动；录像与底片的镜头在 shot() 的 cam 里
-  const Z = { z: 1.6, x: 683, y: 370 }, L_ = (n, x = 0) => msOf('lua', n, 0, x);
-  const a = s.start - 0.05, b = T('c042') - 0.15, c = T('c043') - 0.15, d = T('c045') - 0.15, e = T('c047') - 0.15, f = T('c051') - 0.15, end = s.end;
-  const p = sheet(root, a, b + 0.3, { d: 0.01 }); logo(p, 704, 214, 512, [[a - 3, 'about']]);
-  shot(a, { blank: true });
-  shot(b, { reel: 'lua', from: { z: 2, x: 600, y: 300 }, cut: 0.01, pointer: false, play: [[b, L_('yes') + 4000]], cam: [[T('c042', '五点五') + 0.5, { z: 2, x: 730, y: 350 }, 1.0]] });
-  ring(root, T('c042', 'Lua') - 0.1, c, [228, 197, 410, 223], { sfx: 'tick' });
-  // 系统自带的脚本环境
-  const ps = msOf('desk-console', 'cmd3');
-  shot(c, { reel: 'desk-console', from: { z: 2, x: 600, y: 320 }, pointer: false, play: [[c, ps + 1500], [c + 0.9, ps + 5600], [d, ps + 6200]] });
-  ring(root, T('c043', '一点零') - 0.2, d, [203, 312, 450, 362], { text: 'Windows PowerShell 1.0', at: 'b' }); plaque(root, 860, 700, 'Windows XP：通常没有 PowerShell', T('c044', '通常') - 0.1, d, { cls: 'big' });
-  // CMD：数一个数都费劲
-  const go = msOf('cmd', 'cmd4'), er = msOf('cmd', 'cmd5');
-  shot(d, { reel: 'cmd', from: Z, pointer: false, play: [[d, go - 400], [d + 1.2, go + 500], [T('c046') + 0.3, er - 200], [e, er + 2200]], cam: [[d + 0.3, { z: 2, x: 690, y: 420 }, 1.2]] });
-  ring(root, d + 2.0, T('c046') + 0.2, [234, 383, 560, 562]); ring(root, T('c046') + 0.4, e, [234, 580, 372, 598]);
-  // 换成 Lua
-  const w0 = e, w1 = T('c048') - 0.1, w2 = T('c049') - 0.1, w3 = T('c050') - 0.1, line = (n, m = n) => [298, 427 + 15.4 * (n - 1), 756, 443 + 15.4 * (m - 1)];
-  shot(e, { reel: 'lua', from: { z: 2, x: 640, y: 380 }, pointer: false, play: [[e, L_('code')], [w1, L_('code') + 4800], [w1 + 0.1, L_('yes') + 3000]], cam: [[w2 - 0.2, { z: 2, x: 760, y: 380 }, 0.8]] });
-  for (let i = 0; i < 9; i++) sfx('key', w0 + 0.3 + i * 0.22, { g: 0.35 });
-  ring(root, T('c048', 'SQL') - 0.15, T('c048', 'CSV') - 0.1, line(6, 7)); ring(root, T('c048', 'CSV') - 0.05, w2, line(8));
-  [['win.reg', '注册表', w2 + 0.1], ['win.services', '服务', T('c049', '服务') - 0.05], ['win.events', '事件日志', T('c049', '事件') - 0.05]].forEach(([fn, nm, t0], i) => plaque(root, 1040, 658 + i * 102, `<span class="mono">${fn}</span>　${nm}`, t0, w3 + 0.2, { cls: 'big' }));
-  ring(root, w2 + 0.1, T('c049', '服务') - 0.05, [790, 356, 1118, 388]); ring(root, T('c049', '服务'), T('c049', '事件') - 0.1, [790, 389, 892, 405]); ring(root, T('c049', '事件') - 0.05, w3 + 0.2, [790, 408, 908, 424]);
-  plaque(root, 60, 40, '27 个扩展库随程序内置', w3, f, {});
-  // 模型写 Lua，在本机跑完，只拿结果
-  const g = T('c052') - 0.15, k = T('c053') - 0.15, M = (n, i = 0, x = 0) => msOf('month', n, i, x);
-  shot(f, { reel: 'month', from: Z, play: [[f, M('typed') - 1100], [g, M('typed') + 1400]] });
-  ring(root, f + 1.5, g, [240, 545, 1126, 588]);
-  shot(g, { reel: 'month', from: Z, pointer: false, play: [[g, M('approval') - 300], [g + 1.2, M('approval') + 900], [k, 25200]], cam: [[g + 0.1, { z: 2, x: 683, y: 420 }, 1.0]] });
-  shot(k, { reel: 'month', from: { z: 2, x: 683, y: 420 }, cut: 0.01, pointer: false, play: [[k, 25400], [k + 0.9, 32500], [end + 0.3, 33200]] }); ring(root, k + 1.0, end + 0.2, [240, 273, 452, 300], { text: '共 12 次', at: 'r' });
+// 内置的 Lua：老系统自带的脚本环境 → Lua 与扩展库 → 把一个月的失败次数在本机数完
+scene('lua', ({ s }) => {
+  const a = s.start, { g, c, x: X } = set3(s, 500), WIN = [203, 70, 1163, 670], L_ = (n, x = 0) => msOf('lua', n, 0, x);
+  const t42 = T('c042') - 0.1, t43 = T('c043') - 0.2, t44 = T('c044') - 0.15, t45 = T('c045') - 0.15, t46 = T('c046') - 0.15, t47 = T('c047') - 0.2, t48 = T('c048') - 0.1, t49 = T('c049') - 0.1, t50 = T('c050') - 0.1, t51 = T('c051') - 0.2, t52 = T('c052') - 0.2, t53 = T('c053') - 0.15;
+  const lua = tile(g, brand('lua'), 3.6, [-3.4, 1.85, 0], { fill: 0.84, rot: [0, 0.16, 0] }); const mk = yacaMark(g, 3.0, [0.9, 1.6, 0.3], [[a, 'about']]); drop(lua, a - 0.1, 6, 0.55); drop(mk, a + 0.15, 6, 0.55);
+  const ls = new Screen(); ls.show(a, { reel: 'lua', pointer: false, play: [[a, L_('code')], [t42, L_('code') + 1500], [t43, L_('code') + 3000]] }).show(t47 - 0.3, { reel: 'lua', pointer: false, play: [[t47 - 0.3, L_('code')], [t48 + 1.5, L_('code') + 4800], [t48 + 1.7, L_('yes') + 3000]] }); const lp = ls.panel(g, WIN, 6.2, [6.6, 2.3, -0.6], { rot: [0, -0.2, 0] }); rbox(lp, [2.2, 0.14, 1], mt.navy(), [0, -2.2, -0.1], 0.04); pop3(lp, t42 + 0.5, 0.6); note(() => lp.localToWorld(V3(-1.7, 1.25, 0.02)), '<b>Lua 5.5 解释器</b>就在 exe 里', T('c042', '五点五', 0) || t42 + 2, t43 - 0.1, { dx: -60, dy: -230 });
+  // 老系统自带什么
+  const Q = 22, p1 = plate3(g, 'img/brand/ws2008.png', [4.2, 1.2], [Q, 0.75, 0], { rot: [0, 0.1, 0] }), p2 = plate3(g, brand('winxp'), [3.6, 1.2], [Q + 7, 0.75, 0], { rot: [0, 0, 0] }); const ps = tile(g, brand('powershell'), 1.9, [Q - 0.9, 2.45, -0.2], { fill: 0.74, rot: [0, 0.1, 0] }), one = word(g, '1.0', 1.3, [Q + 1.1, 2.4, -0.1], { color: '#161922', weight: 800, rot: [0, 0.1, 0] }); drop(ps, t43 + 0.5, 3.5, 0.5); between(one, t43 + 1.1, 1e9);
+  const gh = ghost(g, [1.95, 1.95, 0.5], [Q + 7, 2.45, -0.2]); pop3(gh, t44 + 0.5); const gw = word(g, '无', 0.95, [Q + 7, 2.42, -0.1], { color: '#8a93a8' }); between(gw, t44 + 0.8, 1e9); note([X + Q + 7, 3.5, -0.2], 'PowerShell', t44 + 0.9, t45, { dx: -95, dy: -90, line: false });
+  const cs = new Screen(); cs.show(t43, { reel: 'desk-console', pointer: false, play: [[t45, msOf('desk-console', 'cmd1')], [t46, msOf('desk-console', 'cmd2')]] }).show(t46 - 0.3, { reel: 'cmd', pointer: false, play: [[t46 - 0.3, msOf('cmd', 'cmd4') - 400], [t46 + 1.2, msOf('cmd', 'cmd4') + 500], [t46 + 1.8, msOf('cmd', 'cmd5') - 200], [t47, msOf('cmd', 'cmd5') + 2200]] }); const C0 = Q + 15.5; crt(g, cs, [C0, 0, 0], 0.1); keyboard(g, [C0 - 0.3, 0, 3.1], 0.05, true); beigeCase(g, [C0 + 3.5, 0, -0.5], -0.2); note([X + C0 + 1.0, 3.5, 1.3], '<b>CMD</b>1987 年就有了', t45 + 0.7, t46, { dx: 60, dy: -130 });
+  // Lua 落在中央，四周是扩展库
+  const R0 = C0 + 20, hub = tile(g, brand('lua'), 3.0, [R0, 1.55, 0], { fill: 0.84 }); drop(hub, t47, 6, 0.55); const lib = (n, i, t0, o = {}) => { const an = (i - 2.5) * 0.5, q = [R0 + Math.sin(an) * 7.6, 0.75 + (o.up || 0), 3.0 - Math.cos(an) * 5.2]; const e = o.logo ? plate3(g, o.logo, [3.0, 1.35], q, { rot: [0, -an * 0.45, 0] }) : sign(g, n, [o.w || (n.length > 4 ? 3.0 : 2.5), 1.35], q, { tx: o.tx, rot: [0, -an * 0.45, 0], size: 0.56, color: '#000080', mono: o.mono }); drop(e, t0, 3.5, 0.45, 'pop'); return e; };
+  lib('正则', 0, T('c048', '正则') - 0.2); { const e = lib('SQLite', 1, T('c048', 'SQLite') - 0.2, { w: 3.9, tx: 0.55 }); logoCard(e, brand('sqlite'), 1.0, 1.0, [-1.3, 0, 0.106]); } lib('CSV', 4, T('c048', 'CSV') - 0.2, { mono: true }); lib('XML', 5, T('c048', 'XML') - 0.2, { mono: true }); [['注册表', 0.3], ['服务', 1.5], ['进程', 3.5], ['事件日志', 4.7]].forEach(([n, i]) => { const e = lib(n, i, T('c049', n) - 0.2, { up: 2.15 }); rbox(e, [0.12, 2.0, 0.12], mt.navy(), [0, -1.6, -0.1], 0.02); });
+  const lp2 = ls.panel(g, WIN, 5.6, [R0 + 16, 2.2, 0], { rot: [0, -0.1, 0] }); rbox(lp2, [2.2, 0.14, 1], mt.navy(), [0, -2.0, -0.1], 0.04); note(() => lp2.localToWorld(V3(1.1, 0.7, 0.02)), '<b>不依赖本机的脚本环境</b>', t50 + 0.4, t51 - 0.05, { dx: 30, dy: -250 });
+  // 一个月：11 月，失败的日子按次数垒高
+  const F0 = R0 + 34, fail = { 3: 1, 4: 2, 9: 1, 13: 3, 17: 1, 18: 1, 24: 2, 27: 1 }, run_ = t52 + 0.5, ms = new Screen(), MM = (n, i = 0, x = 0) => msOf('month', n, i, x); ms.show(t51, { reel: 'month', play: [[t51, MM('typed') - 1100], [t52, MM('typed') + 1400], [t52 + 0.4, MM('approved by review') + 300], [t53, 25400], [t53 + 0.9, 32500], [s.end + 0.3, 33200]], pointer: false });
+  const mp = ms.panel(g, WIN, 6.4, [F0 - 4.9, 2.45, -1], { rot: [0, 0.22, 0] }); rbox(mp, [2.2, 0.14, 1], mt.navy(), [0, -2.3, -0.1], 0.04); const cal = group(g, [F0 + 3.6, 0, 0.2], [0, -0.12, 0]); rbox(cal, [7.9, 0.12, 6.0], M(0xe2e8f4, 0.5), [0, 0.06, 0], 0.05); ['日', '一', '二', '三', '四', '五', '六'].forEach((w, i) => word(cal, w, 0.3, [(i - 3) * 1.08, 0.125, -2.65], { color: '#4e5363', rot: [-Math.PI / 2, 0, 0], lit: true })); let hit = 0;
+  for (let d = 1; d <= 30; d++) { const i = (d - 1) % 7, r = Math.floor((d - 1) / 7), n = fail[d] || 0, b = group(cal, [(i - 3) * 1.08, 0.12, -1.9 + r * 1.02]); rbox(b, [0.96, 0.12, 0.9], mt.white(), [0, 0.06, 0], 0.03); word(b, String(d), 0.3, [-0.24, 0.125, -0.2], { color: '#161922', rot: [-Math.PI / 2, 0, 0], lit: true }); const t0 = run_ + d * 0.075; for (let k = 0; k < n; k++) { const q = rbox(b, [0.5, 0.4, 0.5], M(0xb52436, 0.35, 0, { clearcoat: 0.5 }), [0.12, 0.33 + k * 0.42, 0.12], 0.05); drop(q, t0 + k * 0.1, 2.5, 0.3, 'tick'); } const scan = rbox(b, [0.98, 0.02, 0.92], glow(0x3f63ff, 1.2), [0, 0.13, 0], 0); scan.castShadow = false; anim((t) => { const k = 1 - Math.abs(t - t0) / 0.13; scan.visible = k > 0; }); }
+  note([X + F0 + 3.6, 1.9, -1.2], '<b>8 天，共 12 次</b>样例日志 month.log，2026 年 11 月', run_ + 2.6, s.end, { dx: -60, dy: -230, cls: 'red' });
+  // 不花 token 数数：硬币停在一边
+  const cn = group(g, [F0 - 0.2, 0, 4.0]); for (let i = 0; i < 9; i++) coin(cn, [(i % 3) * 0.06 - 0.06, 0.02 + i * 0.037, 0], null, 0.34); pop3(cn, t53); const tk = word(cn, 'token', 0.085, [0, 0.36, 0], { rot: [-Math.PI / 2, 0, 0], color: '#5a3c00', lit: true }); tk.scale.setScalar(2);
+  c(a - 0.2, [0, 3.2, 14], [0.2, 1.9, 0], { d: 1.5, fov: 32 }); c(t42 + 0.1, [1.2, 3.3, 16], [1.8, 2.0, 0], { d: 1.4, fov: 34 }); c(t43, [Q + 3.0, 2.8, 14.5], [Q + 3.6, 1.7, 0], { d: 1.6, fov: 32 }); c(t45, [C0 + 0.8, 3.3, 11.5], [C0 + 1.0, 2.1, 0], { d: 1.5, fov: 32 }); c(t46 + 0.1, [C0 + 0.3, 3.0, 8.4], [C0 + 0.2, 2.2, 0], { d: 1.2, fov: 30 }); c(t47, [R0 - 0.5, 2.4, 9.6], [R0, 1.35, 0], { d: 1.5, fov: 34 }); c(t48, [R0 - 0.4, 4.0, 14.6], [R0, 1.55, 0], { d: 1.5, fov: 36 }); c(t50 - 0.1, [R0 + 15.2, 2.9, 10.5], [R0 + 16, 2.1, 0], { d: 1.3, fov: 32 }); c(t51, [F0 - 3.6, 3.2, 12.5], [F0 - 4.2, 2.3, 0], { d: 1.5, fov: 32 }); c(t52, [F0 + 0.2, 6.0, 13.2], [F0 + 0.2, 1.05, -0.2], { d: 1.4, fov: 38 });
 });

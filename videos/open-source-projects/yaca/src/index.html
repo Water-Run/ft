@@ -9,11 +9,14 @@
 <body>
 <div id="stage">
   <div id="bg"></div>
+  <svg id="lines" viewBox="0 0 1920 1080"></svg>
+  <div id="notes"></div>
   <div id="scenes"></div>
   <div id="hud"></div>
   <div id="caption"><span></span></div>
 </div>
 <script src="vendor/gsap.min.js"></script>
+<script src="vendor/three.iife.js"></script>
 <!-- 实测时长：每种语言一份，由 kit/tools/tts.js 生成 -->
 <script src="js/timing.zh.js"></script>
 <script src="js/script.js"></script>
@@ -21,11 +24,12 @@
 <script src="js/engine.js"></script>
 <script src="js/util.js"></script>
 <script src="js/mark.js"></script>
-<script src="js/plates.js"></script>
 <script src="js/marks.js"></script>
-<script src="js/stage.js"></script>
-<script src="js/wall.js"></script>
-<!-- 场景按出场顺序列在这里；画面是连续的，分文件只为好找 -->
+<script src="js/reel.js"></script>
+<script src="js/world.js"></script>
+<script src="js/props.js"></script>
+<script src="js/props2.js"></script>
+<!-- 场景按出场顺序列在这里；世界是连续的，分文件只为好找 -->
 <script src="js/scenes/s0_open.js"></script>
 <script src="js/scenes/s1_what.js"></script>
 <script src="js/scenes/s2_lua.js"></script>
@@ -34,7 +38,6 @@
 <script src="js/scenes/s5_stack.js"></script>
 <script src="js/scenes/s6_usb.js"></script>
 <script src="js/scenes/s7_outro.js"></script>
-<script src="js/scenes/s9_credits.js"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>

@@ -90,6 +90,15 @@
 | E57 | 普通权限的账号在 Yolo 下写 `C:\Windows` 仍被系统拒绝（`Permission denied`） | 录像 `src/media/yolo.png` | 同一脚本写工作目录成功 | 用内置 Lua 页演示，不经模型 | 已核 |
 | E58 | 2008 自带的 PowerShell 是 1.0 | 录像 `src/media/desk-console.png`：`$host.version` 输出 `1 0 0 0` | — | — | 已核 |
 | E59 | yaca 的随问、引导、停止、悬停按钮、审批、失败颜色、解压编码、Git 查看、手册 F1、21 种提示音，都在 2008 上逐项录到 | `research/lab/10_film.lua` 与各段录像 | — | — | 已核 |
+| E60 · c139 | 任务进行中要在三秒内连按两次 Esc 才停止，第一次只在状态栏提示。**停止** 按钮仍是单击生效 | yaca 提交 `69c9c71`：`src/yaca/app.lua` 的 `on_menu`，`README-zh.rst` 第 7.1 节 | `test/recovery.lua`「Escape during a task」在 Server 2008 与 Windows 10 上通过 | 2027-01-01 起。之前的构建按一次就停，已有录像是旧行为 | 已核 |
+| E61 · c123、c124 | 上下文、步骤、令牌、XML 大小等在标题右侧，分两行；标题下面是工作目录 | yaca 提交 `69c9c71`：`src/yaca/ui/window.lua`；`docs/images/zh/main.png` | 本片录像 `task`，圈注坐标也在标题右侧 | — | 已核 |
+| E62 · c145 | 按钮名是「语法检查」 | yaca 提交 `69c9c71`：`src/yaca/i18n.lua` 的 `lua_check` | — | 提示文字是「只检查语法，不执行脚本」 | 已核 |
+| E63 · d1 | 默认在程序旁的 `__yaca__` 保存数据；可在设置中改为本机用户目录或自定义文件夹。源码里没有写注册表的调用 | `README-zh.rst` 第 9.1 节；在 `native/` 里搜索 `RegSetValue`、`RegCreateKey` 没有结果 | Server 2008 桌面上的数据目录只有 `config.ini`、`CONTEXT`、`LOG`、`Archive` | 说的是程序自己。系统对话框等组件会自行留下记录 | 已核 |
+| E64 · d2 | `config.ini` 是分节的文本，含连接、权限、语言、外观；从 **设置 > 打开配置文件** 打开后半小时内，保存的改动自动载入，格式有误时原设置继续有效 | `README-zh.rst` 第 8、9.1 节；`src/yaca/app.lua` 每两秒查看一次，共半小时 | — | 不从这个菜单打开时，不保证自动载入 | 已核 |
+| E65 · d3、d4 | 每段对话一个 UTF-8 的 XML，按工作目录存放，例如 `C:\Logs` 在 `CONTEXT\C\Logs`；消息按序号排列，分用户、助手、工具三类 | `README-zh.rst` 第 9.1 节；`src/yaca/context.lua` | 2008 上实际为 `CONTEXT\C\Users\Administrator\*.xml` | 单个最大 32 MiB。数据与工作目录同在可移动磁盘时记为 `CONTEXT\~` | 已核 |
+| E66 · d5 | `LOG` 下是 `.txt` 运行日志，默认每天一个；记录任务开始、停止等事件与错误号，不记对话正文、密钥和命令内容 | `README-zh.rst` 第 9.4 节；`src/yaca/log.lua` | 2008 上实际为 `LOG\2026-12-31.txt` | `.txt` 是日志，不是备份 | 已核 |
+| E67 · d6 | 自动备份对话默认不开启，默认目录 `C:\YACABAK`；副本是 XML，与原件逐字节相同时显示「已同步」 | `README-zh.rst` 第 9.3 节 | yaca 的 `test/manual_backup.lua` 在 Server 2008 与 Windows 10 上通过 | 备份不含模型配置、日志和工作文件 | 已核 |
+| E68 · c190 | 2027-01-01 重测：同一台 2008 上，yaca 7,204,352 字节（SHA-256 前八位 `c55c9691`）没有历史对话时再次打开 20 次，16 次为 234 毫秒，其余为 250（两次）、265 和 390。同日交替量 2026-12-31 的 7,182,336 字节版本，也多为 234 毫秒 | yaca 的 `test/startup.lua`，在管理员的登录会话里运行 | E54 在普通权限下测得 187–234 | 除去那一次 390，合起来是 187–265，所以改说「约 0.2 秒」。E15、E54 的「不到 0.2 秒」不再使用 | 已核 |
 
 ## 取证中发现、没有进入成片的事实
 

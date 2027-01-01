@@ -1,10 +1,11 @@
-// 结尾：仓库与许可 → 标志与全名
-scene('outro', ({ root: base, s }) => {
-  const root = h('div', 'world', base); makeCamera(root, 1920, SHOW_H); // 叠在舞台上的一层（Lua 页、圈注、标签）取景不动；录像与底片的镜头在 shot() 的 cam 里
-  const a = s.start - 0.05, b = T('c205') - 0.15, page = sheet(root, a, s.end + 1); shot(a + 0.4, { blank: true });
-  const line = (txt, top, size, col, t0, t1, mono) => { const e = css(h('div', 'name' + (mono ? ' mono' : ''), page, txt), { top: top + 'px', fontSize: size + 'px', lineHeight: size * 1.35 + 'px', color: col, fontWeight: mono ? 700 : 500 }); F((t) => { const k = io(clamp((t - t0) / 0.4)) * (1 - clamp((t - t1) / 0.25)); e.style.opacity = k.toFixed(3); }); return e; };
-  { const u = line('github.com/Water-Run/yaca', 300, 92, '#19319a', a + 0.3, b, true), g0 = a + 0.3, n = 25, left = (1920 - n * 92 * 0.6) / 2; F((t) => { const k = Math.min(n, Math.floor((t - g0) / 0.07) + 1); u.style.clipPath = k >= n ? 'none' : `inset(0 ${(1920 - left - k * 92 * 0.6).toFixed(1)}px 0 0)`; }); for (let i = 0; i < 8; i++) sfx('key', g0 + i * 0.21, { g: 0.4 }); }
-  line('GPL-3.0', 480, 120, '#161922', T('c204', 'G P') - 0.1, b);
-  const m = h('div', '', page); css(m, { position: 'absolute', inset: 0 }); F((t) => { m.style.opacity = io(clamp((t - b) / 0.35)).toFixed(3); }); logo(m, 750, 96, 420, [[b, 'welcome']]); sfx('chime', b + 0.1, { g: 0.6 });
-  line('yaca', 546, 140, '#161922', T('c205', '呀') - 0.1, 1e9); const words = ['Yet', 'Another', 'Coding', 'Agent'], full = line(words.map((w) => `<span>${w}</span>`).join(' '), 722, 88, '#161922', b, 1e9); words.forEach((w, i) => { const e = full.children[i], t0 = T('c205', w) - 0.08; F((t) => { e.style.opacity = io(clamp((t - t0) / 0.25)).toFixed(3); }); }); // 读到哪个词，哪个词出来
+// 开源 → 名字 → 名单
+scene('outro', ({ s }) => {
+  const a = s.start, e = window.L ? L.total : s.end + 12, { g, c } = set3({ start: a, end: s.end + 12 }, 2700), t5 = T('c205') - 0.15;
+  const gl = tile(g, brand('github'), 3.0, [3.1, 1.55, 0], { rot: [0, -0.14, 0], fill: 0.72 }), gp = plate3(g, brand('gplv3'), [4.6, 2.6], [-2.6, 1.35, 0], { rot: [0, 0.14, 0] }); drop(gp, T('c204') - 0.35, 6, 0.55); drop(gl, T('c204', 'GitHub') - 0.45, 6, 0.55);
+  const B = 24, mk = yacaMark(g, 4.0, [B - 5.0, 2.2, 0], [[t5, 'welcome'], [T('credits'), 'about']], { rot: [0, 0.12, 0] }); drop(mk, t5, 7, 0.6); const nm = word(g, 'yaca', 2.5, [B - 2.0, 2.95, 0], { color: '#ffffff', weight: 800, align: 'left' }), sb = word(g, 'Yet Another Coding Agent', 0.84, [B - 1.9, 1.25, 0], { color: '#c9d2ff', align: 'left' }); const tc = T('credits') - 0.3; anim((t) => { const k = ease3.out((t - t5 - 0.6) / 0.6), o = 1 - io((t - tc) / 0.6); nm.visible = sb.visible = t > t5 + 0.6 && o > 0.01; nm.material.opacity = k * o; sb.material.opacity = clamp((t - T('c205', 'Yet') + 0.1) / 0.9) * o; nm.position.y = 2.95 - 0.5 * (1 - k); });
+  // 名单：名字只取自 project.json 的 credits，照片署名按各自许可写全
+  const C = (window.PROJECT && window.PROJECT.credits) || {}, label = (x) => (x && typeof x === 'object' ? x[LANG] || x.zh : x), list = [['策划', C.planner || '']]; for (const m of [...(C.models || []), ...(C.services || [])]) list.push([(m.roles || []).map(label).join('、'), m.name]); list.push(['许可', (window.PROJECT && window.PROJECT.license) || 'GPL-3.0-or-later'], ['开源视频', String(C.repository || '').replace(/^https:\/\//, '').replace(/\/$/, '')], ['照片', '4084470 0.smil（CC BY 4.0）'], ['商标', '各标志归各自权利人所有']);
+  const box = h('div', 'credit-card', document.getElementById('notes')); list.forEach(([k, v], i) => { const r = h('div', 'r', box, `<span class="l">${k}</span><span class="n">${v}</span>`); F((t) => { r.style.opacity = io((t - tc - 0.5 - i * 0.16) / 0.5).toFixed(3); }); }); F((t) => { box.style.visibility = t > tc ? 'visible' : 'hidden'; });
+  mood(a, DAY, 1.0); mood(t5 - 0.1, NIGHT, 1.0); c(a - 0.2, [0.4, 2.9, 13], [0.3, 1.3, 0], { d: 1.4, fov: 34 }); c(t5 - 0.1, [B + 0.3, 3.0, 17.6], [B + 1.0, 1.9, 0], { d: 1.5, fov: 33 }); c(tc, [B - 0.2, 3.0, 17.2], [B + 0.6, 1.9, 0], { d: 1.6, fov: 33 });
 });
+scene('credits', () => {});

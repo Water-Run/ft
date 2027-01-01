@@ -1,39 +1,24 @@
-/* 本片的样式。颜色取自 yaca 源码（native/ui.c、src/yaca/ui/ink.lua）与 Lua 标志的 #000080；窗口、机身与光都是录像和渲染图，这里不画 */
-:root { --lua: #000080; --blue: #19319a; --ink: #161922; --muted: #586170; --line: #bec7d8; --panel: #f4f6fb; --amber: #ffb95c; --yellow: #ffe260; }
-body { background: #181a20; }
-#bg { background: #181a20; height: 968px; overflow: hidden; isolation: isolate; z-index: 0; }
-#scenes, .scene { height: 968px; overflow: hidden; }
-.shot { position: absolute; left: 0; top: 0; width: 1920px; height: 968px; overflow: hidden; visibility: hidden; background: #181a20; }
-.plate { position: absolute; left: 0; top: 0; width: 3840px; height: 2160px; transform-origin: 0 0; visibility: hidden; }
-.screen { position: absolute; left: 0; top: 0; width: 1366px; height: 768px; transform-origin: 0 0; }
-.glass { position: absolute; left: 0; top: 0; width: 1366px; height: 768px; transform-origin: 0 0; background: rgba(255,255,255,.055); clip-path: polygon(0 0, 36% 0, 13% 100%, 0 100%); }
-/* 字幕条：yaca 深色界面的底栏 */
-.capbar { position: absolute; left: 0; top: 968px; width: 1920px; height: 112px; background: #181a20; border-top: 2px solid #252e47; }
-#caption { bottom: 0; height: 110px; left: 160px; right: 160px; }
-#caption span { font-size: 40px; font-weight: 500; color: #f4f4f4; }
-html.en #caption span { font-size: 38px; font-family: "Inter", "Sans SC", sans-serif; }
-#caption em { font-style: normal; color: var(--yellow); }
-/* 圈注 */
-.ring { position: absolute; border: 4px solid #ff9e1b; border-radius: 4px; visibility: hidden; }
-.ring.b { border-color: #2f56ff; }
-.note { position: absolute; visibility: hidden; white-space: nowrap; background: var(--lua); color: #fff; font-size: 32px; line-height: 46px; font-weight: 500; padding: 8px 20px 10px; }
-.note .m, .mono { font-family: "Mono", "Sans SC", monospace; }
-.note small { display: block; font-size: 26px; line-height: 38px; color: #c9d2ff; font-weight: 500; }
-.note.big { font-size: 44px; line-height: 62px; padding: 14px 28px 16px; }
-.note.src { background: rgba(24,26,32,.86); font-size: 24px; line-height: 34px; padding: 4px 14px 6px; }
-/* Lua 代码页：yaca 查看器的浅色样子 */
-.lua { position: absolute; left: 0; top: 0; width: 1920px; height: 968px; background: #fff; visibility: hidden; overflow: hidden; }
-.lua.win { border: 6px solid #181a20; box-sizing: border-box; }
-.lua .tab { position: absolute; left: 0; right: 0; top: 0; height: 76px; background: var(--panel); border-bottom: 2px solid var(--line); }
-.lua .tab b { position: absolute; left: 0; top: 0; height: 76px; padding: 0 34px 0 60px; line-height: 76px; font-size: 32px; font-weight: 700; color: var(--blue); background: #fff; border-top: 6px solid var(--blue); font-family: "Mono", "Sans SC", monospace; }
-.lua .code { position: absolute; left: 40px; right: 0; font-family: "Mono", "Sans SC", monospace; font-weight: 500; color: var(--ink); white-space: pre; }
-.lua .ln { display: flex; opacity: 0; }
-.lua .no { flex: none; width: 2.6em; padding-right: .7em; margin-right: .6em; text-align: right; color: #606779; border-right: 2px solid #e1e9ff; font-weight: 500; }
-.lua .out .no { color: #086a43; font-weight: 700; } .lua .out .tx { color: #086a43; font-weight: 700; }
-.lua i { font-style: normal; } .lua .k { color: #172f9a; font-weight: 700; } .lua .s { color: #086a43; } .lua .n { color: #a43f00; } .lua .c { color: #586170; }
-.still { position: absolute; overflow: hidden; background: #fff; visibility: hidden; } .still img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; }
-.white { position: absolute; inset: 0; background: #fff; visibility: hidden; }
-.name { position: absolute; left: 0; right: 0; text-align: center; color: var(--ink); white-space: nowrap; }
-.world { position: absolute; left: 0; top: 0; width: 1920px; height: 968px; }
-.lua.win .code { left: 0; }
-.lua .ln { position: relative; } .lua .no, .lua .tx { position: relative; z-index: 1; } .lua .hot { position: absolute; left: -40px; top: 0; height: 100%; width: 0; background: #ffefa6; }
+/* 本片的样式。颜色取自 yaca 源码（native/ui.c、src/yaca/ui/ink.lua）与 Lua 标志的 #000080。三维世界画在 #gl 上，这里只管字幕与说明牌 */
+:root { --lua: #000080; --blue: #19319a; --ink: #161922; --muted: #4e5363; --line: #bec7d8; --panel: #f4f6fb; --amber: #ff9e1b; }
+body { background: #cfd6e2; }
+#bg, #gl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+#lines { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 5; pointer-events: none; }
+#notes { position: absolute; inset: 0; z-index: 6; }
+#scenes, .scene { position: absolute; inset: 0; }
+/* 字幕：yaca 深色底栏的颜色，左端是对话页头那个小标志 */
+#caption { bottom: 34px; height: 70px; left: 0; right: 0; z-index: 9; display: flex; justify-content: center; align-items: center; }
+#caption span { font-size: 40px; line-height: 70px; font-weight: 500; color: #fff; padding: 0; white-space: nowrap; }
+.capbar { position: absolute; top: 976px; height: 70px; background: rgba(16,18,38,.9); border-radius: 6px; z-index: 8; overflow: hidden; }
+.capbar canvas { position: absolute; left: 10px; top: 5px; }
+/* 说明牌：yaca 界面里的白底卡片，左边一道深蓝 */
+.nt { position: absolute; visibility: hidden; white-space: nowrap; background: rgba(255,255,255,.96); color: var(--ink); font-size: 30px; line-height: 42px; font-weight: 500; padding: 12px 24px 14px 26px; border: 1px solid var(--line); border-left: 8px solid var(--lua); border-radius: 3px; box-shadow: 0 10px 30px rgba(20,28,70,.18); }
+.nt b { display: block; font-size: 36px; line-height: 50px; font-weight: 700; color: var(--lua); }
+.nt small { display: block; font-size: 24px; line-height: 34px; color: var(--muted); font-weight: 500; }
+.nt.m, .nt .m { font-family: "Mono", "Sans SC"; }
+.nt.navy { background: var(--lua); color: #fff; border-color: var(--lua); } .nt.navy b { color: #fff; } .nt.navy small { color: #c9d2ff; }
+.nt.amber { border-left-color: var(--amber); } .nt.red { border-left-color: #b52436; } .nt.red b { color: #b52436; } .nt.green { border-left-color: #086a43; } .nt.green b { color: #086a43; }
+.nt.src { background: rgba(255,255,255,.82); border: 0; border-radius: 3px; box-shadow: none; font-size: 22px; line-height: 30px; padding: 4px 12px 5px; color: var(--muted); }
+.nt.big b { font-size: 60px; line-height: 78px; }
+.nt .hi { color: #a43f00; } .nt .ok { color: #086a43; }
+.credit-card { position: absolute; left: 800px; top: 120px; width: 1040px; }
+.credit-card .r { display: flex; gap: 32px; margin: 0 0 26px; } .credit-card .l { flex: none; width: 380px; font-size: 24px; line-height: 36px; color: #aeb9e8; text-align: right; } .credit-card .n { font-size: 32px; line-height: 40px; font-weight: 700; color: #fff; }
