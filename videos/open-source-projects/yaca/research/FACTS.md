@@ -70,7 +70,7 @@
 | E38 | Claude Code 的系统要求：Windows 10 1809 或 Server 2019 以上，4 GB 以上内存，x64 或 ARM64 | [安装页](https://code.claude.com/docs/en/setup) | 2026-12-23 查 | 已核 |
 | E39 | Windows 自带的 OpenSSH 从 Windows 10 1809 与 Server 2019 起提供 | [微软 OpenSSH 概述](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview) | 指系统可选功能。更老的系统可以另装第三方的 SSH 服务 | 已核 |
 | E40 | Claude 桌面端的 SSH 远程会在对面主机上运行 Claude Code 引擎，对面同样要满足系统要求 | [远程会话说明](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md)、[主机要求](https://claude.com/docs/third-party/claude-desktop/ssh-hosts.md) | 只核了 Claude 一家。「给老设备打通 SSH 是主流建议」没有出处，是策划者的判断 | 已核 |
-| E41 | 华硕 K0X 就是 VivoTab Smart ME400C：2012 年 11 月发布，Atom Z2760，2 GB 内存，64 GB 存储，32 位 Windows 8；机身 262.5 × 171 mm，屏幕 10.1 寸 | 型号对应：[VivoTab Smart 手册第 14 页](https://www.manualsdir.com/manuals/296105/asus-vivotab-smart.html?page=14) 写明 IC ID 为 3568A-K0X；配置：[Notebookcheck 评测](https://www.notebookcheck.net/Review-Asus-VivoTab-Smart-ME400C-Tablet.88200.0.html) | 指这个型号的出厂配置。策划者买的那台还没到，现装系统与能否运行 yaca 都没有测 | 型号已核；实机待测 |
+| E41 | 华硕 K0X 就是 VivoTab Smart ME400C：2012 年 11 月发布，Atom Z2760，2 GB 内存，64 GB 存储，32 位 Windows 8；机身 262.5 × 171 mm，屏幕 10.1 寸 | 型号对应：[VivoTab Smart 手册第 14 页](https://www.manualsdir.com/manuals/296105/asus-vivotab-smart.html?page=14) 写明 IC ID 为 3568A-K0X；配置：[Notebookcheck 评测](https://www.notebookcheck.net/Review-Asus-VivoTab-Smart-ME400C-Tablet.88200.0.html) | 指这个型号的出厂配置。策划者的那台 2026-12 到手，已装 yaca `c55c9691` 并运行过（yaca 仓库 `STATUS.md`） | 型号已核；实机待测 |
 | E42 | Z2760 顺序执行，没有指令重排；GPU 是 PowerVR SGX545，8.5 GFLOPS；iPhone 4s 是双核 SGX543，12.8 GFLOPS，前者约为后者的三分之二 | [Bonnell 微架构](https://en.wikipedia.org/wiki/Bonnell_%28microarchitecture%29)、[PowerVR](https://en.wikipedia.org/wiki/PowerVR) 芯片表 | 纸面算力。型号不同，不能说「同款」 | 已核 |
 | E43 | 用这类芯片的电脑最高只能升到 Windows 10 1607（周年更新），之后还有 1703、1709、1803 才到 1809 | [PCWorld，2017-07-20](https://www.pcworld.com/article/407105/windows-10-is-no-longer-supported-on-this-pc-error-clover-trail-atom.html) 引微软答复 | — | 已核 |
 | E44 | yaca 只静态链接十个系统 DLL，绘图用 GDI，没有用 Direct3D；标志动画只刷新图标区域，标签隐藏时暂停 | `tools/nt5-imports.txt`、`native/*.c`；`ARCHITECTURE.md`「窗口与交互」与 `ui/motion.lua` 行 | — | 已核 |
@@ -99,6 +99,13 @@
 | E66 · d5 | `LOG` 下是 `.txt` 运行日志，默认每天一个；记录任务开始、停止等事件与错误号，不记对话正文、密钥和命令内容 | `README-zh.rst` 第 9.4 节；`src/yaca/log.lua` | 2008 上实际为 `LOG\2026-12-31.txt` | `.txt` 是日志，不是备份 | 已核 |
 | E67 · d6 | 自动备份对话默认不开启，默认目录 `C:\YACABAK`；副本是 XML，与原件逐字节相同时显示「已同步」 | `README-zh.rst` 第 9.3 节 | yaca 的 `test/manual_backup.lua` 在 Server 2008 与 Windows 10 上通过 | 备份不含模型配置、日志和工作文件 | 已核 |
 | E68 · c190 | 2027-01-01 重测：同一台 2008 上，yaca 7,204,352 字节（SHA-256 前八位 `c55c9691`）没有历史对话时再次打开 20 次，16 次为 234 毫秒，其余为 250（两次）、265 和 390。同日交替量 2026-12-31 的 7,182,336 字节版本，也多为 234 毫秒 | yaca 的 `test/startup.lua`，在管理员的登录会话里运行 | E54 在普通权限下测得 187–234 | 除去那一次 390，合起来是 187–265，所以改说「约 0.2 秒」。E15、E54 的「不到 0.2 秒」不再使用 | 已核 |
+| E69 · c016 | Windows 8 的支持期是 2012-10-30 至 2016-01-12 | [微软生命周期](https://learn.microsoft.com/en-us/lifecycle/products/windows-8) | — | 说的是 8，不是 8.1 | 已核 |
+| E70 · c165–c166 | 990 PRO 顺序读最高 7,450 MB/s；VivoTab Smart 拷 4.97 GB 混合文件用 4 分 48 秒 | [三星数据表](https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_990_PRO_Datasheet_Rev.1.0_10129514072296.pdf)、[Laptop Mag 评测](https://www.laptopmag.com/reviews/tablets/asus-vivotab-smart) | — | 平板是实测；「不到 1 秒」是按最高顺序读换算，不是实测，画面上写明「按最高速度算」 | 已核 |
+| E71 · c167、c188 | 奔腾 III 1999 年上市，乱序执行；i386 1985、i486 1989、Pentium 1993、Pentium Pro 1995 | 维基百科各型号条目；E42、E45 | — | 「掰手腕」是玩笑，画面没有给出跑分 | 已核 |
+| E72 · c170–c171 | Windows 10 各版本年月：1507 2015.7、1511 2015.11、1607 2016.8、1703 2017.4、1709 2017.10、1803 2018.4、1809 2018.10；Windows 10 2015-07、Windows 11 2021-10 发布；PowerShell 1.0 是 2006 年 | [微软版本信息](https://learn.microsoft.com/en-us/windows/release-health/release-information) 与生命周期页 | — | — | 已核 |
+| E73 · c060–c061 | `codex.exe` 354,558,768 字节，`yaca.exe` 7,204,352 字节，相差 49.2 倍 | 两个文件的实际字节数 | yaca 为 `c55c9691` | 只比单个程序文件，功能范围不同，画面上写明 | 已核 |
+| E74 · c182–c183 | C 约 25,800 行（`ui.c` 9,892、`net.c` 1,469、`proc.c` 938、`sound.c` 709、`mark.c` 252）；Lua 约 42,400 行（`ui` 15,546、`agent` 11,566、`providers` 1,646） | yaca 提交 `69c9c71`，逐文件数行 | — | 含注释与空行，不含第三方库 | 已核 |
+| E75 · c175 | GitHub 不再接受 TLS 1.0、1.1 | [GitHub 公告](https://github.blog/news-insights/company-news/weak-cryptographic-standards-removed/) | — | 画面用 IE 的「无法显示此页」代表这一类失败，是示意 | 已核 |
 
 ## 取证中发现、没有进入成片的事实
 

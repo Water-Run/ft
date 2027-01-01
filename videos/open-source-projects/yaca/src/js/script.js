@@ -240,15 +240,15 @@
 
   const SAY = {
     zh: [
-      [/__yaca__/g, "呀卡"],
+      [/__yaca__/g, "鸭卡"],
       [/CONTEXT\\C\\Logs/g, "Context 下面 C、Logs "],
       [/C:\\Logs/g, "C 盘 Logs 目录"],
       [/CONTEXT/g, "Context"],
       [/\bLOG\b/g, "Log"],
       [/config\.ini/g, "config 点 I N I"],
       [/\.txt/g, "T X T 文件"],
-      [/yaca\.exe/g, "呀卡点 E X E"],
-      [/yaca/g, "呀卡"],
+      [/yaca\.exe/g, "鸭卡点 E X E"],
+      [/yaca/g, "鸭卡"],
       [/Windows 10 1809/g, "Windows 十、幺八零九"],
       [/Windows Server 2008/g, "Windows Server 二零零八"],
       [/Server 2008/g, "Server 二零零八"],
