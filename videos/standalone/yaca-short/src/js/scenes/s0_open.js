@@ -138,10 +138,15 @@ scene('open', ({ root, s, c0 }) => {
     const ans = h('div', 'abs t-mono', b, '第 2 行：Access denied'); px(ans, 96, 480);
     ans.style.color = 'var(--ok)';
     fromTo(line, T('o7') + 0.15, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+    const ansBand = h('div', 'abs', b); px(ansBand, 64, 470, 952, 90);
+    ansBand.style.background = '#123a26';
+    fromTo(ansBand, T('o7') + 0.5, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.3, ease: 'power3.out' });
+    ansBand.style.transformOrigin = 'left center';
     fromTo(ans, T('o7') + 0.5, { opacity: 0 }, { opacity: 1, duration: 0.25 });
     sfx('blip', T('o7') + 0.5, { g: 0.35 });
     const note = h('div', 'abs t-note on-navy', b, '插到哪台老机器上就在哪台干活'); px(note, 64, 940);
     fromTo(note, T('o7') + 0.2, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    sweep(b, 1010, T('o7') + 0.3, s.end - 0.2);
   });
 
   const hold = s.end - s.start - 0.2;                       // 竖屏的安全边距是 64px，镜头不做横移，画面自己换

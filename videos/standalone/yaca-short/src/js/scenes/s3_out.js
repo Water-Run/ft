@@ -36,9 +36,15 @@ scene('out', ({ root, s, c0 }) => {
     const gpl = h('img', 'abs', b); px(gpl, 250, 620, 150, 150); gpl.src = '/img/brand/gplv3.svg'; gpl.style.objectFit = 'contain';
     fromTo(gh, T('u2') + 0.3, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' });
     fromTo(gpl, T('u2') + 0.4, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' });
-    const repo = h('div', 'abs t-mono on-navy', b, 'github.com/Water-Run/yaca'); px(repo, 64, 820);
+    const repoBand = h('div', 'abs', b); px(repoBand, 64, 800, 952, 100);
+    repoBand.style.background = 'var(--deep)';
+    fromTo(repoBand, T('u2') + 0.6, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.3, ease: 'power3.out' });
+    repoBand.style.transformOrigin = 'left center';
+    const repo = h('div', 'abs t-mono on-navy', b, 'github.com/Water-Run/yaca'); px(repo, 96, 830);
     repo.style.color = 'var(--amber)';
-    fromTo(repo, T('u2') + 0.6, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    fromTo(repo, T('u2') + 0.7, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    fromTo(t1, T('u2') + 1.6, { scale: 1 }, { scale: 1.04, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.inOut' });
+    sweep(b, 940, T('u2') + 0.3, T('u3') - 0.2);
   });
 
   // 3 · yaca，Yet Another Coding Agent
@@ -56,6 +62,10 @@ scene('out', ({ root, s, c0 }) => {
     const sub = h('div', 'abs t-lead on-navy', b, 'Yet Another Coding Agent'); px(sub, 64, 1200);
     sub.style.textAlign = 'center';
     fromTo(sub, T('u3') + 0.3, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 });
+    fromTo(badge, T('u3') + 1.3, { scale: 1 }, { scale: 1.07, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.inOut' });
+    fromTo(badge, T('u3') + 2.3, { scale: 1 }, { scale: 1.07, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.inOut' });
+    sfx('pop', T('u3') + 1.3, { g: 0.3 });
+    sfx('pop', T('u3') + 2.3, { g: 0.3 });
   });
 
   const hold = s.end - s.start - 0.2;

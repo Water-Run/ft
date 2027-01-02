@@ -59,8 +59,20 @@ scene('what', ({ root, s, c0 }) => {
     l3.style.color = 'var(--dim)';
     fromTo(code, T('w3') + 0.6, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 });
     fromTo(l1, T('w3') + 0.8, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+    const okBand = h('div', 'abs', b); px(okBand, 64, 1090, 952, 90);
+    okBand.style.background = '#123a26';
+    fromTo(okBand, T('w3') + 1.4, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.3, ease: 'power3.out' });
+    okBand.style.transformOrigin = 'left center';
     fromTo(l2, T('w3') + 1.4, { opacity: 0 }, { opacity: 1, duration: 0.25 });
     fromTo(l3, T('w3') + 2.0, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+    const done = h('div', 'abs', b); px(done, 64, 1330, 952, 120);
+    done.style.background = 'var(--ok)';
+    const doneT = h('div', 'abs t-title', b, '已连通'); px(doneT, 96, 1360);
+    doneT.style.color = '#08140d';
+    fromTo(done, T('w3') + 2.6, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' });
+    fromTo(doneT, T('w3') + 2.65, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+    sfx('blip', T('w3') + 2.6, { g: 0.35 });
+    sweep(b, 1320, T('w3') + 0.3, T('w4') - 0.2);
   });
 
   // 4 · 无需操心网络
@@ -135,7 +147,12 @@ scene('what', ({ root, s, c0 }) => {
     l2.style.color = 'var(--ok)';
     fromTo(term, T('w7') + 0.3, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 });
     fromTo(l1, T('w7') + 0.45, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+    const band = h('div', 'abs', b); px(band, 64, 930, 952, 90);
+    band.style.background = '#123a26';
+    fromTo(band, T('w7') + 0.9, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.3, ease: 'power3.out' });
+    band.style.transformOrigin = 'left center';
     fromTo(l2, T('w7') + 0.9, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+    sweep(b, 1140, T('w7') + 0.3, s.end - 0.2);
   });
 
   const hold = s.end - s.start - 0.2;

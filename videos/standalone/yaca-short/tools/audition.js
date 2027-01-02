@@ -65,7 +65,7 @@ const run1 = (cmd, args, opts = {}) => {
   // 3 关键帧：成片里的画面
   for (const [i, f] of FRAMES.entries()) {
     run1(process.execPath, [path.join(KIT, 'look.js'), VIDEO, String(f.t), '--brief'], { stdio: 'inherit' });
-    const from = path.join(VIDEO, 'shots', 'zh_' + f.t.toFixed(2).padStart(8, '0') + '.png');
+    const from = path.join(VIDEO, 'shots', 'zh_' + f.t.toFixed(2).padStart(7, '0') + '.png');
     fs.copyFileSync(from, path.join(OUT, 'kf-' + (i + 1) + '.png'));
   }
   // 4 页面
