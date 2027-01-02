@@ -9,7 +9,7 @@
     "zh": "一个只有 7.2 MB 大能在 Win2000 上跑的 Agent：Yaca"
   },
   "stage": "review",
-  "next": "策划者已选定配音（少女声·精品版）；等文案确认与视觉、配乐方向定下来，随后合成全片旁白",
+  "next": "文案已按策划者定稿录入并确认（旁白已合成，全片 82.3 秒）；等配乐与视觉方向定下来，随后按方向实现画面、出第一轮有声预览",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -55,7 +55,7 @@
     ]
   },
   "audio": {
-    "music": "none",
+    "music": "tools/music.py",
     "music_db": -21,
     "duck_db": 9,
     "sfx_db": -8

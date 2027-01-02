@@ -20,7 +20,7 @@ const VOICES = [
   { id: 'Chinese (Mandarin)_Soft_Girl', name: '温柔女孩' },
 ];
 // 代表句：覆盖数字与单位、英文专名与项目名的读法
-const LINES = ['o3', 'w4', 'f6'];
+const LINES = ['o3', 'w5', 'f5'];
 const DIRECTIONS = [
   { key: 1, name: '甲 深蓝立体', desc: 'yaca 自己的深蓝底；上方是真实标志墙，中间大字标题，下方标志与真实界面截图带透视浮起。' },
   { key: 2, name: '乙 白底图解', desc: '纸白底、黑字；体积按真实字节数等比例画两条，右侧老系统标志一排。' },
@@ -36,6 +36,12 @@ const run1 = (cmd, args, opts = {}) => {
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const { L } = layout('zh');
+  // 时间线给配乐预览用：段落与每句的位置
+  fs.writeFileSync(path.join(OUT, 'timeline.json'), JSON.stringify({
+    total: L.total,
+    scenes: L.scenes.map((s) => ({ id: s.id, start: s.start, end: s.end })),
+    cues: Object.fromEntries(Object.entries(L.cues).map(([id, c]) => [id, { scene: c.scene, start: c.start, d: c.d }])),
+  }, null, 1));
   // 1 配音候选
   const payload = { voices: VOICES, texts: LINES.map((id) => ({ id, text: L.cues[id].tts })) };
   const payloadFile = path.join(OUT, 'voice-payload.json');
@@ -45,6 +51,8 @@ const run1 = (cmd, args, opts = {}) => {
   // 2 配乐小样
   run1(PY(), [path.join(VIDEO, 'tools', 'music_demo.py')], { stdio: 'inherit' });
   const musicRows = JSON.parse(fs.readFileSync(path.join(OUT, 'music', 'manifest.json'), 'utf8'));
+  // 按这版文案编的整段配乐：四段话对应四段音乐
+  run1(PY(), [path.join(VIDEO, 'tools', 'music_preview.py'), path.join(OUT, 'timeline.json')], { stdio: 'inherit' });
   // 3 关键帧
   for (const d of DIRECTIONS) {
     run1(process.execPath, [path.join(KIT, 'look.js'), VIDEO, '--url', '/design/keyframes.html?d=' + d.key, '--size', '1080x1920', '--brief'], { stdio: 'inherit' });
@@ -65,7 +73,10 @@ const run1 = (cmd, args, opts = {}) => {
     return '<div class="card"><h3>' + v.name + '<span class="vid">' + v.id + '</span></h3>' + rows.map((r) =>
       '<div class="line"><audio controls preload="metadata" src="' + r.file + '"></audio><span class="meta">' + r.id + ' · ' + r.seconds.toFixed(1) + 's · ' + r.cps + ' 字/秒</span><p class="quote">' + r.text + '</p></div>').join('') + '</div>';
   }).join('\n');
-  const musicHtml = musicRows.map((m) => '<div class="card"><h3>' + m.name + '</h3><audio controls preload="none" src="' + m.file + '"></audio><p class="quote">' + m.desc + '</p></div>').join('\n');
+  const musicHtml = '<div class="card score"><h3>整段配乐（按这版文案编）<span class="vid">tools/music.py</span></h3>'
+    + '<audio controls preload="none" src="music/score.wav"></audio>'
+    + '<p class="quote">四段话对应四段音乐：开场是稀疏的短音（轻量脚本）→ 讲功能时逐个落音、越堆越厚（打包）→ 平板一段叠上复古方波与机械咔哒、风扇的低鸣和每两秒一次的巡检节拍（老旧系统与机房运维）→ 收尾回到轻量的动机并收束。</p></div>'
+    + musicRows.map((m) => '<div class="card"><h3>' + m.name + '</h3><audio controls preload="none" src="' + m.file + '"></audio><p class="quote">' + m.desc + '</p></div>').join('\n');
   const kfHtml = DIRECTIONS.map((d) => '<figure><img src="kf-' + d.key + '.png" alt="' + d.name + '"><figcaption><b>' + d.name + '</b>：' + d.desc + '</figcaption></figure>').join('\n');
   const html = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>yaca 竖屏短版 · 审片</title>

@@ -2,11 +2,11 @@
   "schema": 1,
   "languages": {
     "zh": {
-      "status": "pending",
-      "content_sha256": "27f0db08b2aa9c080d961e63322adbfcdba616f0c7d43964d7565933fdb29ad2",
+      "status": "approved",
+      "content_sha256": "a084e9585e0ad99f8f139118b3734664b5218a212b110bf7366bf6533b1d2263",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2027-01-02T17:51:00+08:00",
+      "evidence": "策划者 2027-01-02 在会话里直接写出定稿的四段文字并说「按这个」；本片逐字照录，只把半角逗号规范成中文标点、英文与数字前后补空格，并按竖屏字幕一行 23 字宽断条。同场选定配音「少女声 · 精品版」。"
     }
   }
 }
