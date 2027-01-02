@@ -11,7 +11,7 @@ window.ENGINE = {
 // build(box) 里用绝对坐标摆这一屏的内容；容器里的坐标是相对整屏的。
 // 换屏用一块深色板扫过去：前半从左盖上来（盖住旧屏），后半向右收走（露出新屏）。位移与透明度都直接由时刻算出，
 // 同一时刻只有一种状态。
-window.beat = (world, s, id, nextId, build, lead) => {
+window.beat = (world, s, id, nextId, build, lead, soft) => {
   const box = h('div', 'abs', world); px(box, 0, 0, 1080, 1920);
   build(box);
   const t0 = Math.min(T(id) - 0.06, lead == null ? Infinity : lead);
@@ -22,6 +22,16 @@ window.beat = (world, s, id, nextId, build, lead) => {
   const track = h('div', 'abs', world); px(track, 64, 1612, 952, 8);
   track.style.background = 'rgba(255,255,255,.14)';
   F((t) => { const e = nextId ? T(nextId) : s.end; prog.style.width = (952 * Math.max(0, Math.min(1, (t - t0) / Math.max(0.1, e - t0)))).toFixed(1) + 'px'; });
+  if (soft) {
+    // 柔和换屏：不扫屏，只做淡入淡出（这一段信息密，扫屏会闪）
+    F((t) => {
+      const a = Math.max(0, Math.min(1, (t - t0) / 0.22));
+      const o = nextId ? Math.max(0, Math.min(1, (t - t1) / 0.12)) : 0;
+      box.style.opacity = (t >= t0 ? a * (1 - o) : 0).toFixed(3);
+      box.style.transform = 'translateY(' + (14 * (1 - a)).toFixed(1) + 'px)';
+    });
+    return box;
+  }
   const panel = h('div', 'abs', world); px(panel, 0, 0, 0, 1920);
   panel.style.background = 'var(--deep)';
   const edge = h('div', 'abs', panel); px(edge, 0, 0, 14, 1920);

@@ -16,8 +16,11 @@ scene('what', ({ root, s, c0 }) => {
     const stage = h('div', 'abs', b); px(stage, 64, 420, 952, 520);
     stage.style.perspective = '1400px';
     const slab = h('div', 'abs', stage); px(slab, 76, 30, 800, 460);
-    slab.style.background = '#0c0d10'; slab.style.transform = 'rotateY(-14deg)'; slab.style.transformOrigin = 'left center';
-    const logo = h('img', 'abs', slab); px(logo, 130, 130, 540, 200);
+    slab.style.background = '#1b1e26'; slab.style.borderRadius = '28px'; slab.style.border = '14px solid #2a2e38'; slab.style.boxSizing = 'border-box';
+    slab.style.transform = 'rotateY(-14deg)'; slab.style.transformOrigin = 'left center';
+    const screen = h('div', 'abs', slab); px(screen, 0, 0, 772, 432);
+    screen.style.background = '#1a1a4e';
+    const logo = h('img', 'abs', screen); px(logo, 130, 110, 512, 212);
     logo.src = '/img/brand/win8.svg'; logo.style.objectFit = 'contain';
     fromTo(stage, T('w1') + 0.15, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' });
     // 下面：华硕标志与型号
@@ -34,7 +37,7 @@ scene('what', ({ root, s, c0 }) => {
     fromTo(model3, T('w1') + 1.0, { opacity: 0 }, { opacity: 1, duration: 0.3 });
     sfx('tick', T('w1') + 0.6, { g: 0.22 });
     sweep(b, 1290, T('w1') + 0.3, T('w2') - 0.2);
-  });
+  }, undefined, true);
 
   // 2 · 证书过期，网都上不去：面板浮在拆解的平板前面
   beat(world, s, 'w2', 'w3', (b) => {
@@ -52,7 +55,7 @@ scene('what', ({ root, s, c0 }) => {
     fromTo(sys, T('w2') + 0.4, { opacity: 0 }, { opacity: 1, duration: 0.3 });
     sfx('pop', T('w2'), { g: 0.45 });
     sweep(b, 1300, T('w2') + 0.3, T('w3') - 0.2);
-  });
+  }, undefined, true);
 
   // 3 · yaca 自带 HTTPS 所需的 TLS 与根证书
   beat(world, s, 'w3', 'w4', (b) => {
@@ -84,7 +87,7 @@ scene('what', ({ root, s, c0 }) => {
     fromTo(l2, T('w3') + 1.4, { opacity: 0 }, { opacity: 1, duration: 0.25 });
     fromTo(l3, T('w3') + 1.8, { opacity: 0 }, { opacity: 1, duration: 0.25 });
     sweep(b, 1300, T('w3') + 0.3, T('w4') - 0.2);
-  });
+  }, undefined, true);
 
   // 4 · 无需操心网络：拆解的平板在后面，一句话在前
   beat(world, s, 'w4', 'w5', (b) => {
@@ -101,31 +104,37 @@ scene('what', ({ root, s, c0 }) => {
     const note = h('div', 'abs t-body on-navy', b, '同一台平板，yaca 自己把证书校验做完了'); px(note, 64, 1020);
     fromTo(note, T('w4') + 0.6, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3 });
     sweep(b, 1120, T('w4') + 0.3, T('w5') - 0.2);
-  });
+  }, undefined, true);
 
-  // 5 · 然后在这 Z2760 的惊世骇俗的性能下
+  // 5 · Z2760：先列硬件，再写性能
   beat(world, s, 'w5', 'w6', (b) => {
-    const chip = h('div', 'abs', b); px(chip, 64, 150, 952, 380);
-    chip.style.background = '#1b1f2a';
-    fromTo(chip, T('w5'), { opacity: 0, y: 40, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'power3.out' });
-    const t1 = h('div', 'abs t-note on-navy', b, 'Atom'); px(t1, 104, 190);
-    const t2 = h('div', 'abs t-hero on-navy', b, 'Z2760'); px(t2, 104, 230);
-    t2.style.fontSize = '150px';
-    const t3 = h('div', 'abs t-body on-navy', b, '顺序执行，没有指令重排'); px(t3, 104, 430);
-    fromTo(t1, T('w5'), { opacity: 0 }, { opacity: 1, duration: 0.25 });
-    fromTo(t2, T('w5') + 0.1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
-    fromTo(t3, T('w5') + 0.4, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3 });
-    sfx('thud', T('w5') + 0.1, { g: 0.4 });
-    // 两个标志：Intel 与 PowerVR（Imagination）
-    const chipLogo = (x, src) => { const c = h('div', 'abs', b); px(c, x, 600, 200, 110); c.style.background = '#fff'; const im = h('img', 'abs', c); px(im, 20, 18, 160, 74); im.src = src; im.style.objectFit = 'contain'; return c; };
-    const intel = chipLogo(64, '/img/brand/intel.svg');
-    const pv = chipLogo(300, '/img/brand/imagination.svg');
-    fromTo(intel, T('w5') + 0.6, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3 });
-    fromTo(pv, T('w5') + 0.7, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3 });
-    const t4 = h('div', 'abs t-lead amber', b, '单核跟千禧年的奔腾 III 掰手腕都悬'); px(t4, 64, 740);
-    fromTo(t4, T('w5') + 0.8, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.3 });
+    const t0 = h('div', 'abs t-lead on-navy', b, '这台平板的硬件'); px(t0, 64, 110);
+    fromTo(t0, T('w5'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 });
+    const hw = [
+      ['/img/brand/intel.svg', 'Atom Z2760', '处理器 · 顺序执行，没有指令重排'],
+      [null, '2 GB LPDDR2', '内存'],
+      [null, '64 GB eMMC', '存储'],
+      ['/img/brand/imagination.svg', 'PowerVR SGX545', 'GPU'],
+    ];
+    hw.forEach(([logo, name, sub], i) => {
+      const y = 200 + i * 128;
+      const row = h('div', 'abs', b); px(row, 64, y, 952, 112);
+      row.style.background = '#1b1f2a';
+      if (logo) { const im = h('img', 'abs', row); px(im, 22, 22, 130, 68); im.src = logo; im.style.objectFit = 'contain'; }
+      const n = h('div', 'abs t-lead on-navy', b, name); px(n, logo ? 244 : 92, y + 10, 720, 60);
+      const s2 = h('div', 'abs t-note on-navy', b, sub); px(s2, logo ? 244 : 92, y + 68, 720, 44);
+      fromTo(row, T('w5') + 0.15 + i * 0.14, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.3, ease: 'power3.out' });
+      fromTo(n, T('w5') + 0.15 + i * 0.14, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.3, ease: 'power3.out' });
+      fromTo(s2, T('w5') + 0.2 + i * 0.14, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+      sfx('tick', T('w5') + 0.15 + i * 0.14, { g: 0.24 });
+    });
+    // 性能：两个强调点
+    const perf = h('div', 'abs t-lead amber', b, '性能：惊世骇俗'); px(perf, 64, 750);
+    fromTo(perf, T('w5') + 0.9, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 });
+    const cpu = h('div', 'abs t-body on-navy', b, 'CPU：单核跟千禧年的奔腾 III 掰手腕都悬'); px(cpu, 64, 840);
+    fromTo(cpu, T('w5') + 1.1, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3 });
     const bar = (y, label, val, max, color, at) => {
-      const lb = h('div', 'abs t-body on-navy', b, label); px(lb, 64, y, 600, 50);
+      const lb = h('div', 'abs t-body on-navy', b, label); px(lb, 64, y, 620, 50);
       const track = h('div', 'abs', b); px(track, 64, y + 62, 952, 40);
       track.style.background = 'rgba(255,255,255,.14)';
       const fill = h('div', 'abs', b); px(fill, 64, y + 62, 952 * val / max, 40);
@@ -137,14 +146,12 @@ scene('what', ({ root, s, c0 }) => {
       fromTo(track, at, { opacity: 0 }, { opacity: 1, duration: 0.2 });
       fromTo(num, at + 0.1, { opacity: 0 }, { opacity: 1, duration: 0.25 });
     };
-    bar(860, 'PowerVR SGX545 · 这台平板', 8.5, 12.8, 'var(--amber)', T('w5') + 1.0);
-    bar(1010, 'PowerVR SGX543 · iPhone 4s', 12.8, 12.8, 'rgba(255,255,255,.55)', T('w5') + 1.2);
-    const t5 = h('div', 'abs t-note on-navy', b, '纸面算力：前者约为后者的三分之二'); px(t5, 64, 1160);
-    fromTo(t5, T('w5') + 1.5, { opacity: 0 }, { opacity: 1, duration: 0.3 });
-    const t6 = h('div', 'abs t-body on-navy', b, '这类机器最高只能升到 Windows 10 1607'); px(t6, 64, 1250);
-    fromTo(t6, T('w5') + 1.8, { opacity: 0 }, { opacity: 1, duration: 0.3 });
-    sweep(b, 1340, T('w5') + 0.3, T('w6') - 0.2);
-  });
+    bar(950, 'SGX545 · 这台平板', 8.5, 12.8, 'var(--amber)', T('w5') + 1.3);
+    bar(1100, 'SGX543 · iPhone 4s', 12.8, 12.8, 'rgba(255,255,255,.55)', T('w5') + 1.5);
+    const t5 = h('div', 'abs t-note on-navy', b, '纸面算力：前者约为后者的三分之二'); px(t5, 64, 1250);
+    fromTo(t5, T('w5') + 1.8, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    sweep(b, 1330, T('w5') + 0.3, T('w6') - 0.2);
+  }, undefined, true);
 
   // 6 · 流畅的完成了环境配置工作：实录里做完的那几项
   beat(world, s, 'w6', 'w7', (b) => {
@@ -167,7 +174,7 @@ scene('what', ({ root, s, c0 }) => {
     const note = h('div', 'abs t-body on-navy', b, '基础环境已配好'); px(note, 64, 1130);
     fromTo(note, T('w6') + 1.5, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3 });
     sweep(b, 1220, T('w6') + 0.3, T('w7') - 0.2);
-  });
+  }, undefined, true);
 
   // 7 · 打通了 SSH 连接
   beat(world, s, 'w7', null, (b) => {
@@ -195,7 +202,7 @@ scene('what', ({ root, s, c0 }) => {
     fromTo(l2, T('w7') + 0.9, { opacity: 0 }, { opacity: 1, duration: 0.25 });
     fromTo(l3, T('w7') + 1.1, { opacity: 0 }, { opacity: 1, duration: 0.25 });
     sweep(b, 1200, T('w7') + 0.3, s.end - 0.2);
-  });
+  }, undefined, true);
 
   const hold = s.end - s.start - 0.2;
   cam.track(s.start, { x: 540, y: 960, z: 1 }, [[s.start + 0.1, { x: 540 }, hold, { ease: 'none', sfx: false }]]);

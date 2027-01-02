@@ -13,27 +13,28 @@ scene('out', ({ root, s, c0 }) => {
     fromTo(t2, T('u1') + 0.1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
     fromTo(t3, T('u1') + 0.3, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 });
     sfx('pop', T('u1') + 0.3, { g: 0.4 });
-    const card = h('div', 'abs', b); px(card, 64, 700, 952, 320);
-    card.style.background = '#fff';
-    const url = h('div', 'abs t-mono', b, 'bilibili.com/video/BV17QmMz4E8F'); px(url, 96, 760);
-    url.style.color = 'var(--navy)';
-    const cap = h('div', 'abs t-body', b, '完整版：12 分钟'); px(cap, 96, 840);
-    cap.style.color = 'var(--ink)';
-    fromTo(card, T('u1') + 0.5, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.35 });
-    fromTo(url, T('u1') + 0.7, { opacity: 0 }, { opacity: 1, duration: 0.25 });
-    fromTo(cap, T('u1') + 0.9, { opacity: 0 }, { opacity: 1, duration: 0.25 });
-    // 下面放 yaca 的标志与一句话，屏幕不留空
-    const badge = h('div', 'abs', b); px(badge, 64, 1080, 220, 220);
+    // 长视频的封面（4:3），下面是链接
+    const cover = h('img', 'abs', b); px(cover, 64, 640, 620, 465);
+    cover.src = '/media/long-cover-4x3.jpg'; cover.style.objectFit = 'cover';
+    fromTo(cover, T('u1') + 0.5, { opacity: 0, y: 30, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'power3.out' });
+    const cap = h('div', 'abs t-lead on-navy', b, '完整版'); px(cap, 720, 660);
+    const cap2 = h('div', 'abs t-body on-navy', b, '12 分钟'); px(cap2, 720, 740);
+    const url = h('div', 'abs t-mono on-navy', b, 'bilibili.com/video/BV17QmMz4E8F'); px(url, 64, 1140);
+    url.style.color = 'var(--amber)';
+    fromTo(cap, T('u1') + 0.7, { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.3 });
+    fromTo(cap2, T('u1') + 0.8, { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.3 });
+    fromTo(url, T('u1') + 0.9, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+    const badge = h('div', 'abs', b); px(badge, 64, 1240, 180, 180);
     badge.style.background = '#fff'; badge.style.borderRadius = '50%'; badge.style.overflow = 'hidden';
-    const mark = MARK.element(badge, 14, 14, 192, 0xffffff);
+    const mark = MARK.element(badge, 11, 11, 158, 0xffffff);
     const started = T('u1') + 0.6;
     F((t) => { mark.show(MARK.pose('about', Math.max(0, t - started) * 1000)); });
     fromTo(badge, T('u1') + 0.6, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(1.6)' });
-    const what = h('div', 'abs t-lead on-navy', b, '完整版：它是什么、怎么用'); px(what, 320, 1120, 700, 70);
-    const what2 = h('div', 'abs t-note on-navy', b, '12 分钟，中文'); px(what2, 320, 1210);
+    const what = h('div', 'abs t-body on-navy', b, '讲清它是什么、怎么用'); px(what, 280, 1270, 700, 60);
+    const what2 = h('div', 'abs t-note on-navy', b, '中文'); px(what2, 280, 1340);
     fromTo(what, T('u1') + 0.8, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3 });
     fromTo(what2, T('u1') + 1.0, { opacity: 0 }, { opacity: 1, duration: 0.25 });
-    sweep(b, 1330, T('u1') + 0.4, T('u2') - 0.2);
+    sweep(b, 1440, T('u1') + 0.4, T('u2') - 0.2);
   });
 
   // 2 · yaca 以 GPL-3.0 开源在 GitHub
