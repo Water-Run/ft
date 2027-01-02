@@ -3,17 +3,17 @@
   "languages": {
     "zh": {
       "status": "approved",
-      "content_sha256": "259e509ebe8d66dfe750e224f42345062d5380518438ee752835c24cc26e8c61",
+      "content_sha256": "184fa760af0293a48e64d4fd02b5547eb907bbed191cc676b3b5c49101a72c5d",
       "reviewer": "WaterRun",
-      "confirmed_at": "2027-01-01T18:44:30+07:00",
-      "evidence": "review/NOTES.md「明确确认」2027-01-01 v8 稿（211 句）"
+      "confirmed_at": "2027-01-02T09:21:12+08:00",
+      "evidence": "review/NOTES.md「明确确认」2027-01-02：策划者在会话中给出 r4 反馈并要求据此修改（含「好连上 -> 以便连上」）"
     },
     "en": {
-      "status": "pending",
-      "content_sha256": "d12b641ce4586aa57f4c06ae0b574b3564f0583edf794b0dea5e5b39aba4552f",
+      "status": "approved",
+      "content_sha256": "1a116dbca25f7c50c76d6fb61104e763b49c2613f770a7c16d26fbad2d479c65",
       "reviewer": "WaterRun",
-      "confirmed_at": "",
-      "evidence": ""
+      "confirmed_at": "2027-01-02T09:21:12+08:00",
+      "evidence": "review/NOTES.md「明确确认」2027-01-02：策划者在会话中指示英文由制作方对照中文稿重译并交付英文成片；英文措辞由制作方起草，尚未逐句审读"
     }
   }
 }

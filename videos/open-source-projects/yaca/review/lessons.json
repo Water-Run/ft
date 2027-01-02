@@ -4,225 +4,225 @@
   "items": {
     "F01": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文稿 212 句通读（2027-01-02）：开场 c001–c013 提出「老 Windows 上用不了智能体」，c014–c040 给出 yaca，c192–c205 回到开头情境收束；英文稿对照重译时通读"
     },
     "F02": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "同一例子（2008 上备份失败留下的 backup.log）贯穿 c051–c053、c093–c105、c140–c149、d3–d6；新名词首次出现有一句解释（c056–c059 ConPTY、c071–c074 DPAPI、c080–c086 四种模式、c090–c092b UAC、c188 i686）"
     },
     "F03": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "c004 交代 1809 的门槛；c060–c062 体积对比两边都给出数字；c169「三分之二」写明相对 iPhone 4s 的 GPU；c017「在设计上兼容到 Windows 2000」；通读中英文稿核对"
     },
     "F04": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "readable.js 中文版报多处关键文字稳定时长不足（如 c203 的答复只稳定 2.6 秒，需 6.1 秒），英文版未跑；策划者 2027-01-02 决定先交付 r5，可读时长与字号留到闸门那一轮",
       "evidence": ""
     },
     "F05": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "scan.js 全片（中英文）ZOOM 0 条；r5 未新增镜头动作；改动处抽帧看过"
     },
     "F06": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "制作方无法试听；audio.js 数值自检通过（旁白约 -21 dB、配乐约 -39 dB、峰值 0.96），配乐为策划者 2026-12-31 试听认可的《环绕 D》；r5 混音的听感未经人耳复核",
       "evidence": ""
     },
     "F07": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "全片源码 grep 无个人目录、主机名或凭据；画面路径均为通用示例（C:\\Logs、E:\\Tools、C:\\YACABAK、ssh admin@old-server）；2008 实录在独立私有桌面上录制"
     },
     "F08": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "finish.js 在最终 MP4 上测量帧率、时长、响度与峰值，README「交付」逐项对照"
     },
     "F09": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "review/NOTES.md 的 r4 意见逐条录自策划者会话原话并注明日期；制作方的推断（英文语速、闸门问题）单独标注"
     },
     "F10": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "n/a",
+      "note": "「开源项目」系列每集讲一个不同的项目，本片不引用其他集，也不依赖前集",
       "evidence": ""
     },
     "F11": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "中文版里的外文均为产品名与术语名，首次出现时旁白或画面给出一句说明（c014–c017、c056–c059、c080–c086、c090–c092b、c160–c168）；无外文引文或标题"
     },
     "F12": {
       "rev": 3,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "r5 重配的中文 41 句与数据章 6 句、英文全量重配只做了 ASR 筛查与读法表核对；制作方无法听音，多音字与语气未经人耳确认",
       "evidence": ""
     },
     "F13": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "c043–c045 交代 CMD 的年代，c054–c055 交代 2008，c160–c169 交代 K0X，c181–c189 交代性能与指令集下限"
     },
     "F14": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "script-review.js check 通过：片尾 credits 为无旁白静默 cue（pause 9 秒），名单只在画面上"
     },
     "F15": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "逐条看过画面上的口径小字（内部排布为示意、示意：两小时 148 步、节选自 2008 上实际发出的内容、纸面算力单位 GFLOPS、界面按真机复刻内容为示意），都是防止误解的范围说明或出处署名，没有制作指令"
     },
     "F16": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "界面按 yaca 源码矢量复刻（ui.js、pages.js），标志取 logo.svg 与 native/mark.c 的画法，2008 实录与 K0X 拆机为实拍；封面用官方界面截图"
     },
     "F17": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "英文音色与语速未经策划者试听确认；本轮把英文语速从 1.12 改为 1.0（实测中位 197 → 172 词/分），只做了数值与 ASR 核对",
       "evidence": ""
     },
     "F18": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "README「设计」列出各章主画面；策划者 2027-01-01 审 r4 未提出主画面问题；r5 只改文字与英文化"
     },
     "F19": {
       "rev": 4,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "overlap.js 中英文全片均 0 处；scan.js 另报文字重叠（中文 172、英文 231，多为被提起的窗口遮挡与滚动日志的误报，未逐条甄别）与字号过小；策划者 2027-01-02 决定闸门另起一轮",
       "evidence": ""
     },
     "F20": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "策划者 2027-01-01 审 r4 未提出图形与讲解脱节的问题；r5 未新增图形，改动处抽帧看过"
     },
     "F21": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "视觉取自 yaca 自己的界面与标志，配乐为本片单独写的 tools/music.py（D 多利亚、92 拍）；check.js 的样式与配乐雷同检查见 README「交付」"
     },
     "F22": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "策划者 2027-01-01 审 r4 未提出注解缺失或复述旁白的问题；r5 改动处抽帧看过"
     },
     "F23": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "策划者 2027-01-01 审 r4 未提出 PPT 感的问题；r5 抽帧看过，过程演示（时间线、管道、标志状态、平板拆解）未退化成静态字卡"
     },
     "F24": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "scan.js 的 CUT、CAPZONE 提示逐条看过：英文 10 条里 3 条是滚动日志与手机屏幕裁切造成的误报，6 条贴边提示，1 条信息量提示；中文 3 条同类；未发现正在讲的内容被切"
     },
     "F25": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "策划者 2027-01-01 审 r4 未提出画面被文案捆住的问题；r5 改动处抽帧看过"
     },
     "F26": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "review/NOTES.md 的 r5 修改表：c039、c092 拆句、英文 c031/c188/c091；本轮又按实测语速重配英文并修掉 14 处英文文字溢出"
     },
     "F27": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "README「交付」写明通看方式（总览图与抽帧）、时间与发现的问题；scan.js 每条提示的处理见 F19、F24"
     },
     "F28": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "通读中英文稿：新概念按问题、例子、名字的顺序出现（c071–c079 三种保存方式、c080–c089 四种模式、c090–c092b 管理员权限）"
     },
     "F29": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "策划者 2027-01-01 审 r4 未提出画面碎片化的问题；r5 改动处抽帧看过"
     },
     "F30": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "s5_stack.js 有一处箭头透明度在 1 与 0.2 之间硬切（周期 CY），本轮未改；其余出现与退场走淡入淡出，CSS 里没有 animation/transition",
       "evidence": ""
     },
     "F31": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "scan.js GLOSS：稿中标星号的术语 0 个；画面注解以卡片给出定义或用途（四种模式 c080–c086、API Key 三种保存方式 c071–c079、i686 c188）"
     },
     "F32": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "c093「还是这台 2008」、c099「三行日志自己看也就看了，换成三万行」、c174「就拿一台刚重置的这台平板来说」；通读中英文稿核对"
     },
     "F33": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "n/a",
+      "note": "同 F10：本片不沿用其他集的概念",
       "evidence": ""
     },
     "F34": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "无工具；scan.js 报出的文字重叠（中文 172、英文 231）未逐条甄别，留到闸门那一轮",
       "evidence": ""
     },
     "F35": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "README「简报」记有「决定不讲的材料与理由」；r5 未加功能清单式旁白"
     },
     "F36": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "c110「跟浏览器一样」、c082「有点像 Auto 的自动审批」、c012「一手手机聊天拍屏，一手古法手动操作」；通读中英文稿核对"
     },
     "F37": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "三维只用于实物（2008 服务器、K0X 平板与内部、U 盘）；封面主视觉为官方界面截图与 yaca 标志"
     }
   },
   "history": []

@@ -10,20 +10,38 @@
     "zh": "yaca：给老 Windows 准备的 Coding Agent",
     "en": "yaca: A Coding Agent for Old Windows"
   },
-  "stage": "preview",
-  "next": "中文 r4 有声预览待策划者看；英文文案未确认",
+  "stage": "accept",
+  "next": "r5 中英文成片与封面已交策划者；闸门（scan.js 的字号、压盖、对比度、确定性）另起一轮修；等策划者听 r5 后反馈",
   "credits": {
     "planner": "WaterRun",
     "models": [
       {
         "name": "Claude Opus 5.6",
         "roles": [
-          "取证",
-          "文案初稿",
-          "画面设计与实现",
-          "真机录像",
-          "编曲、音效与混音",
-          "自审"
+          {
+            "zh": "取证",
+            "en": "Research"
+          },
+          {
+            "zh": "文案初稿",
+            "en": "First script draft"
+          },
+          {
+            "zh": "画面设计与实现",
+            "en": "Visual design and implementation"
+          },
+          {
+            "zh": "真机录像",
+            "en": "Real-machine recording"
+          },
+          {
+            "zh": "编曲、音效与混音",
+            "en": "Arrangement, sound effects and mixing"
+          },
+          {
+            "zh": "自审",
+            "en": "Self-review"
+          }
         ]
       },
       {
@@ -34,16 +52,33 @@
             "en": "Script editing and UI section"
           },
           {
-            "zh": "英文文案翻译",
-            "en": "English translation"
-          },
-          {
             "zh": "配音选型与配音合成",
-            "en": "Voiceover production"
+            "en": "Voice selection and synthesis"
           },
           {
             "zh": "配乐作曲与程序合成",
             "en": "Music composition and synthesis"
+          }
+        ]
+      },
+      {
+        "name": "MiniMax M4",
+        "roles": [
+          {
+            "zh": "r5 修改：文案、读法与停顿",
+            "en": "r5 revisions: script, pronunciation and pauses"
+          },
+          {
+            "zh": "英文文案重译",
+            "en": "English script rewrite"
+          },
+          {
+            "zh": "画面英文化与封面",
+            "en": "On-screen English and covers"
+          },
+          {
+            "zh": "配音补配与成片",
+            "en": "Voiceover and final cuts"
           }
         ]
       }
@@ -52,7 +87,10 @@
       {
         "name": "MiniMax speech-2.8-hd",
         "roles": [
-          "配音"
+          {
+            "zh": "配音",
+            "en": "Voiceover"
+          }
         ]
       }
     ],
@@ -108,7 +146,7 @@
     },
     "speed": {
       "zh": 1.14,
-      "en": 1.12
+      "en": 1.0
     }
   }
 }

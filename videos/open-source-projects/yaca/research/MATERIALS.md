@@ -33,6 +33,10 @@
 | r4 的界面：yaca、资源管理器、记事本、桌面、IE、UAC | 本片 `src/js/ui.js`、`pages.js`、`src/css/ui.css`，按 yaca 源码的尺寸、文字与真机截图复刻 | 矢量重画，不是录像。窗口外框 2008 用 Aero，平板用 Windows 8。策划者 2027-01-01 同意用复刻代替实录，要求与实际一致 |
 | 手册插图 `src/media/ui/{main,approval,shells}.png` | yaca 仓库 `docs/images/zh/` | GPL-3.0，同一作者。上手导引翻页和输入框的截图缩略图用 |
 
+
+| 封面用界面截图 `src/media/ui/{main,approval,shells}.png` | yaca 仓库 `docs/images/zh/` | GPL-3.0，同一作者。中文封面右侧两张截图 | 
+| 封面用英文界面截图 `src/media/ui/en/{main,approval,shells}.png` | yaca 仓库 `docs/images/en/`（2027-01-02 取） | GPL-3.0，同一作者。英文封面右侧两张截图，与中文版同一画面的英文界面 |
+
 ## r4 里是示意的内容
 
 - 对话里的问答、步骤、时刻和日志编号是写好的，不是某一次真实运行。备份诊断与日志统计的结论来自 r2 的实录。
