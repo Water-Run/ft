@@ -11,15 +11,16 @@ const { layout, PY } = require(path.join(KIT, 'lib.js'));
 
 // 配音候选：避开前几部用过的音色（Radio_Host、Reliable_Executive、News_Anchor、Gentleman、
 // Male_Announcer、Lyrical_Voice、Wise_Women、Sincere_Adult、Mature_Woman、male-qn-jingying、male-qn-badao 等）
+// 配音候选：策划者 2027-01-02 定「配音用女声」，五个都取女声，避开前几部用过的音色
 const VOICES = [
-  { id: 'Chinese (Mandarin)_Gentle_Youth', name: '温和青年' },
-  { id: 'Chinese (Mandarin)_Straightforward_Boy', name: '直率少年' },
-  { id: 'Chinese (Mandarin)_Southern_Young_Man', name: '南方青年' },
-  { id: 'male-qn-qingse-jingpin', name: '青涩青年 · 精品版' },
-  { id: 'Chinese (Mandarin)_Pure-hearted_Boy', name: '纯净少年' },
+  { id: 'Chinese (Mandarin)_Crisp_Girl', name: '清脆女孩' },
+  { id: 'female-chengshu', name: '成熟女声' },
+  { id: 'Chinese (Mandarin)_Warm_Girl', name: '温暖女孩' },
+  { id: 'female-shaonv-jingpin', name: '少女声 · 精品版' },
+  { id: 'Chinese (Mandarin)_Soft_Girl', name: '温柔女孩' },
 ];
 // 代表句：覆盖数字与单位、英文专名与项目名的读法
-const LINES = ['o3', 'w5', 't3'];
+const LINES = ['o3', 'w5', 'f4'];
 const DIRECTIONS = [
   { key: 1, name: '甲 深蓝立体', desc: 'yaca 自己的深蓝底；上方是真实标志墙，中间大字标题，下方标志与真实界面截图带透视浮起。' },
   { key: 2, name: '乙 白底图解', desc: '纸白底、黑字；体积按真实字节数等比例画两条，右侧老系统标志一排。' },
@@ -115,8 +116,8 @@ const run1 = (cmd, args, opts = {}) => {
   <h2>五、要定的几件事</h2>
   <div class="ask"><ul>
     <li>文案：读一遍，要改哪句直接说句号。</li>
-    <li>配音：选一个音色（或说「用某某」）。</li>
-    <li>配乐：选一个方向，或说「都不行」。</li>
+    <li>配音：五个都是女声，选一个（或说「用某某」）。</li>
+    <li>配乐：三个方向各写了「轻量 / 老旧 Windows / Lua / 运维」里的两三样，选一个，或说「都不行」。</li>
     <li>视觉：选一个方向（甲 / 乙 / 丙），或指出来要改的地方。</li>
     <li>结尾的完整版链接：已按你说的写进最后一句。</li>
   </ul></div>

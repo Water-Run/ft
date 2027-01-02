@@ -6,8 +6,9 @@
 // - 片尾署名只上画面：['credits', null, { pause: 9, credits: true }]，名单由 scenes/s9_credits.js 从 project.json 读取。
 // - 每段一个 scene：chap null 表示没有章节卡；lead 是本段第一句之前的留白，tail 是段末留白。
 // - 文案风格按策划者 2027-01-02 给的开场一段仿写：高密度技术陈述，句子短，术语不解释也知道在说什么。
-// - 时长目标 70–85 秒（策划者 2027-01-02）：开场讲清是什么与面向谁，再用一个 Win8 平板的例子说明为什么能连网，
-//   然后在 Server 2008 上真干一次活，最后收在运维定位、完整版视频与开源地址。
+// - 结构（策划者 2027-01-02：「保持简洁 时长有限 一个示例 剩下讲解重头，比如简洁但功能完全等」）：
+//   开场讲清是什么、面向谁、怎么带走 → 一个示例（Win8 平板的证书与 HTTPS）→ 重头：简洁不等于简陋 → 收尾。
+// - 时长目标 70–85 秒（策划者 2027-01-02）。
 // 语言：浏览器取 ?lang=，Node 取环境变量 VLANG；缺省为 zh。浏览器与 Node 共用本文件。
 (function (root) {
   const isBrowser = typeof window !== 'undefined';
@@ -19,7 +20,7 @@
     { id: 'open', chap: null, lead: 0.9, tail: 0.5, cues: [
       ['o1', 'yaca 是一个 7.2 MB 的绿色 exe，', { gap: 0.25 }],
       ['o2', '双击就开箱即用。', { gap: 0.45 }],
-      ['o3', '一个设计上兼容到 Win2000 的 Coding Agent，', { gap: 0.4 }],
+      ['o3', '也是设计上兼容到 Win2000 的 Coding Agent，', { gap: 0.4 }],
       ['o4', '而那些需要 1809 以上系统的主流 Harness，', { gap: 0.3 }],
       ['o5', '老旧 Windows 就在它们的视野之外。', { gap: 0.5 }],
       ['o6', '你甚至可以轻松地把它装进 U 盘，', { gap: 0.3 }],
@@ -27,22 +28,22 @@
     ]},
     { id: 'what', chap: null, lead: 0.35, tail: 0.5, cues: [
       ['w1', '就拿一台刚重置的 Win8 平板来说，', { gap: 0.3 }],
-      ['w2', '它系统自带的证书停在 2012 年，', { gap: 0.3 }],
+      ['w2', '它自带的证书停在 2012 年，', { gap: 0.3 }],
       ['w3', '网页一验就过期，现在的 https 都上不去；', { gap: 0.4 }],
       ['w4', 'yaca 自带一整套 TLS 和根证书，', { gap: 0.35 }],
       ['w5', '一句 http.get 下去，200 OK，证书校验通过。', { gap: 0.7 }],
     ]},
-    { id: 'task', chap: null, lead: 0.35, tail: 0.5, cues: [
-      ['t1', '再看一台 Windows Server 2008，', { gap: 0.25 }],
-      ['t2', '备份失败了，只剩一份 backup.log。', { gap: 0.45 }],
-      ['t3', '把目录拖进 yaca 问它为什么，', { gap: 0.4 }],
-      ['t4', '它读日志，给出判断。', { gap: 0.45 }],
-      ['t5', '命令行弱的老系统，自带一整套 Lua 解释器。', { gap: 0.7 }],
+    { id: 'full', chap: null, lead: 0.35, tail: 0.5, cues: [
+      ['f1', '体积小，不是因为把功能砍掉了。', { gap: 0.4 }],
+      ['f2', 'C 与 Lua 写成，LuaInstaller 打包成 exe。', { gap: 0.45 }],
+      ['f3', '命令行弱的老系统，自带 Lua 5.5 解释器；', { gap: 0.35 }],
+      ['f4', 'Markdown 渲染器、带行号的查看器、', { gap: 0.25 }],
+      ['f5', '解压、离线手册，都装在这 7.2 MB 里。', { gap: 0.7 }],
     ]},
     { id: 'out', chap: null, lead: 0.35, tail: 0.5, cues: [
-      ['u1', '它更多时候是干运维的活。', { gap: 0.45 }],
-      ['u2', '完整介绍视频在 B 站，链接在画面上。', { gap: 0.5 }],
-      ['u3', 'yaca 以 GPL-3.0 开源在 GitHub。', { gap: 0.9 }],
+      ['u0', '老旧 Windows 上，也有 Coding Agent。', { gap: 0.5 }],
+      ['u1', '完整介绍视频在 B 站，链接在画面上。', { gap: 0.55 }],
+      ['u2', 'yaca 以 GPL-3.0 开源在 GitHub。', { gap: 0.9 }],
     ]},
     { id: 'credits', chap: null, lead: 0.4, tail: 0.6, cues: [
       ['credits', null, { pause: 9.0, credits: true }],
@@ -57,7 +58,6 @@
       [/yaca/g, '鸭卡'],
       [/Windows 10 1809/g, 'Windows 十、幺八零九'],
       [/Windows Server 2008/g, 'Windows Server 二零零八'],
-      [/Server 2008/g, 'Server 二零零八'],
       [/Windows 2000/g, 'Windows 两千'],
       [/Win2000/g, 'Win 两千'],
       [/1809/g, '幺八零九'],
@@ -66,8 +66,10 @@
       [/http\.get/g, 'http 点 get'],
       [/200 OK/g, '二百 OK'],
       [/Win8/g, 'Win 八'],
+      [/LuaInstaller/g, 'Lua Installer'],
+      [/带行号/g, '带航号'],
+      [/Markdown/g, 'Markdown'],
       [/\bTLS\b/g, 'T L S'],
-      [/\bHTTPS\b/g, 'H T T P S'],
       [/https/g, 'H T T P S'],
       [/GPL-3\.0/g, 'G P L 三点零'],
       [/7\.2 MB/g, '七点二兆'],
