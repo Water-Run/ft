@@ -4,225 +4,225 @@
   "items": {
     "F01": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "成片 0–68 秒：开场讲 1809 门槛，中段用 Win8 平板走例子，结尾回到 yaca；每 0.5 秒一帧看过。"
     },
     "F02": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "唯一示例是 Win8 平板：证书过期 → yaca 自带 TLS 与根证书 → 配好环境 → 打通 SSH，38–62 秒。"
     },
     "F03": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "Harness（要 1809 以上）、TLS（HTTPS 所需）、Z2760（先列硬件）、LuaInstaller（打包）都在第一次出现时交代；「设计上兼容到」标明边界。"
     },
     "F04": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "68.2 秒，每屏一个意思；每 0.5 秒一帧过完 136 帧，无超过 3 秒的静止、无空画面（finish.js 实测）。"
     },
     "F05": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "时间线、三层拆解、算力条都用运动表达关系。"
     },
     "F06": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "61 个音效事件、6 种，落在进场、落位与结论上；配乐为轻量脚本方向，四段加片尾都有声。"
     },
     "F07": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "n/a",
+      "note": "本片没有拍到密钥或个人信息；录屏里的模型名与路径是项目自带的样例。",
       "evidence": ""
     },
     "F08": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "finish.js 在最终文件上实测：I=-15.6 LUFS、TP=-1.2 dBFS；check.js --final 核对记录与成片一致。"
     },
     "F09": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "FACTS 里策划者亲历（E15、E16、E21）与项目记录分开标注。"
     },
     "F10": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "独立片，不依赖 12 分钟版；开场交代对象与门槛。"
     },
     "F11": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "Harness、TLS、Lua 等英文术语都在句中或画面给出中文说明。"
     },
     "F12": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "SAY 表处理读法；多音字清单逐条核对（带行号读带航号）。"
     },
     "F13": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "平板先交代型号与年份（华硕 K0X，2012 年 11 月），Z2760 先列硬件再写性能。"
     },
     "F14": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "片尾名单只上画面；最后一句是品牌收束，不念名单。"
     },
     "F15": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "画面没有制作说明；「yaca 的真实运行画面」是给观众看的指称。"
     },
     "F16": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "标志、界面、2008 录屏、芯片与系统标志都取自项目与真实对象。"
     },
     "F17": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "五个候选试听后由策划者选定清脆女孩；语速 1.25，试听页保留候选。"
     },
     "F18": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "开场（时间线）、功能（卡片）、平板、收尾各有主画面。"
     },
     "F19": {
       "rev": 4,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "finish.js 空画面检查通过：682 帧里没有空画面或内容很少的段落。"
     },
     "F20": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "时间线、算力条、拆解图都承载信息，没有装饰性图形。"
     },
     "F21": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "画面由 MiniMax M4 重做，不沿用横屏片的分镜；素材同源但版式与节奏按竖屏重做。"
     },
     "F22": {
       "rev": 3,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "画面上的 1809 门槛、硬件清单、算力数值、仓库地址补充旁白没说的。"
     },
     "F23": {
       "rev": 2,
-      "result": "pending",
-      "note": "",
+      "result": "open",
+      "note": "后半段的 Z2760 硬件清单与算力条仍是面板式构图，真实录屏只出现在开场与功能段。已改成先列硬件再写性能，但没做到每屏主角都是实物或真实画面。",
       "evidence": ""
     },
     "F24": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "竖屏不做推拉，每屏内容始终可见；全片扫描无 CUT。"
     },
     "F25": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "画面有旁白没说的信息：型号、算力、仓库地址、完整版封面。"
     },
     "F26": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "五稿自审（主语衔接、拗口、术语、结尾收束）；Z7260 按芯片型号更正为 Z2760 并记入 NOTES。"
     },
     "F27": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "交付前每 0.5 秒一帧过完全片（r15），据此修了清单标签、扫屏方向、图集尾帧与名单压线。"
     },
     "F28": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "先讲门槛（问题），再讲平板（例子），最后以 yaca 的名字收束。"
     },
     "F29": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "时间线跨三句常驻；片尾与最后一句是同一屏。"
     },
     "F30": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "扫屏换屏；平板段改成柔和淡入；每 0.5 秒检查无硬切。"
     },
     "F31": {
       "rev": 2,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "Z2760 先列硬件再写性能；TLS 在句中说明是 HTTPS 所需。"
     },
     "F32": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "「这台平板」与「这类机器」分开说；算力注明是纸面算力。"
     },
     "F33": {
       "rev": 1,
-      "result": "pending",
-      "note": "",
+      "result": "n/a",
+      "note": "本片是独立片，不属于系列。",
       "evidence": ""
     },
     "F34": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "卡片内文字留白一致；全片扫描只有提示级的边距项，已修掉越界的。"
     },
     "F35": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "讲它能在老 Windows 上连网、配环境、打通 SSH，不搬说明书。"
     },
     "F36": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "「单核跟千禧年的奔腾 III 掰手腕都悬」这类观众熟悉的参照。"
     },
     "F37": {
       "rev": 1,
-      "result": "pending",
+      "result": "pass",
       "note": "",
-      "evidence": ""
+      "evidence": "界面用真实录屏，平板有边框与真实标志，U 盘按实物画（金属插头、机身、指示灯）。"
     }
   },
   "history": []

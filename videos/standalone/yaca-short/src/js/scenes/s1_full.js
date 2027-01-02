@@ -64,7 +64,7 @@ scene('full', ({ root, s, c0 }) => {
     sfx('blip', T('f3') + 0.6, { g: 0.35 });
     const note = h('div', 'abs t-body on-navy', b, '解释器、网络、界面都在这一个文件里'); px(note, 64, 1180);
     const note2 = h('div', 'abs t-note on-navy', b, '不用安装，不用运行时'); px(note2, 64, 1260);
-    const link = h('div', 'abs t-mono', b, 'github.com/Water-Run/luainstaller'); px(link, 64, 1340);
+    const link = h('div', 'abs t-mono', b, 'github.com/Water-Run/luainstaller'); px(link, 96, 990);
     link.style.color = 'var(--dim)'; link.style.opacity = '0.55';
     fromTo(note, T('f3') + 0.9, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3 });
     fromTo(note2, T('f3') + 1.1, { opacity: 0 }, { opacity: 1, duration: 0.3 });
