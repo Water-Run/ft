@@ -41,12 +41,12 @@
   /* 丙：实拍优先 */
   .c-wrap { position: absolute; inset: 0; background: var(--navy-deep); }
   .c-shot { position: absolute; left: 0; top: 0; width: 1080px; height: 190px; object-fit: cover; object-position: left bottom; }
-  .c-err { position: absolute; left: 150px; top: 300px; width: 780px; }
-  .c-line { position: absolute; left: 64px; top: 700px; width: 952px; color: #fff; }
-  .c-badge { position: absolute; left: 64px; top: 1480px; width: 200px; height: 200px; border-radius: 50%; background: #fff; overflow: hidden; }
+  .c-err { display: none; }
+  .c-line { position: absolute; left: 64px; top: 300px; width: 952px; color: #fff; }
+  .c-badge { position: absolute; left: 64px; top: 1180px; width: 200px; height: 200px; border-radius: 50%; background: #fff; overflow: hidden; }
   .c-badge canvas { position: absolute; left: 12px; top: 12px; border-radius: 50%; }
-  .c-why { position: absolute; left: 300px; top: 1520px; width: 716px; color: #fff; }
-  .c-ok { position: absolute; left: 64px; top: 880px; width: 952px; height: 540px; object-fit: cover; object-position: left top; }
+  .c-why { position: absolute; left: 300px; top: 1220px; width: 716px; color: #fff; }
+  .c-ok { position: absolute; left: 64px; top: 560px; width: 952px; height: 540px; object-fit: cover; object-position: left top; }
 </style>
 </head>
 <body>
@@ -86,11 +86,10 @@
   <div class="dir c" id="d3">
     <div class="c-wrap">
       <img class="c-shot" src="/media/desk-open.png" alt="">
-      <img class="c-err" src="/media/codexbox.png" alt="">
-      <div class="c-line t-lead on-navy">在 Server 2008 上双击 codex.exe，<br>系统直接弹窗：找不到入口</div>
+      <div class="c-line t-lead on-navy">再看一台 Windows Server 2008，<br>备份失败了，只剩一份 backup.log</div>
       <img class="c-ok" src="/media/ui/main.png" alt="">
       <div class="c-badge" id="badgeC"></div>
-      <div class="c-why t-note on-navy">同一台 2008 上双击 yaca.exe：直接打开</div>
+      <div class="c-why t-note on-navy">把目录拖进 yaca 问它为什么</div>
     </div>
   </div>
 </div>

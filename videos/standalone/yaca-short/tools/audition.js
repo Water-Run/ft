@@ -19,7 +19,7 @@ const VOICES = [
   { id: 'Chinese (Mandarin)_Pure-hearted_Boy', name: '纯净少年' },
 ];
 // 代表句：覆盖数字与单位、英文专名与项目名的读法
-const LINES = ['w2', 'o2', 't3'];
+const LINES = ['o3', 'w5', 't3'];
 const DIRECTIONS = [
   { key: 1, name: '甲 深蓝立体', desc: 'yaca 自己的深蓝底；上方是真实标志墙，中间大字标题，下方标志与真实界面截图带透视浮起。' },
   { key: 2, name: '乙 白底图解', desc: '纸白底、黑字；体积按真实字节数等比例画两条，右侧老系统标志一排。' },

@@ -5,14 +5,17 @@
 @font-face { font-family: "Mono"; src: url("/fonts/JetBrainsMono.ttf"); font-weight: 100 800; }
 @font-face { font-family: "Inter"; src: url("/fonts/Inter.ttf"); font-weight: 100 900; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+/* 画布尺寸：缺省 1920×1080。竖屏片在自己的 style.css 里改写 :root 的 --vw 与 --vh（如 1080px / 1920px），
+   并在 project.json 的 render.size 写同样的尺寸；两处不一致时 render.js 会报错。 */
+:root { --vw: 1920px; --vh: 1080px; }
+html, body { width: var(--vw); height: var(--vh); overflow: hidden; background: #000; }
 body { font-family: "Sans SC", sans-serif; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
-#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: var(--vw); height: var(--vh); overflow: hidden; }
 #bg, #scenes, #hud { position: absolute; inset: 0; }
 #hud { pointer-events: none; }
 .scene { position: absolute; inset: 0; }
 .abs { position: absolute; }
-svg.ov { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
+svg.ov { position: absolute; left: 0; top: 0; width: var(--vw); height: var(--vh); overflow: visible; pointer-events: none; }
 #caption { position: absolute; left: 0; right: 0; bottom: 46px; height: 64px; display: flex; align-items: center; justify-content: center; }
 #caption span { white-space: nowrap; }
 .cur { display: inline-block; width: 0.58em; height: 1.08em; background: currentColor; vertical-align: -0.2em; }
