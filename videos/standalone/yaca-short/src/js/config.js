@@ -7,31 +7,49 @@ window.ENGINE = {
   chrome() {},
 };
 
-// 短视频的节拍：一屏一个意思。beat() 建一个整屏容器，在 id 这句开头滑进来，下一句开头前滑出去。
+// 短视频的节拍：一屏一个意思。beat() 建一个整屏容器，在 id 这句开头换进来，下一句开头前换出去。
 // build(box) 里用绝对坐标摆这一屏的内容；容器里的坐标是相对整屏的。
-// 进出场的位移与透明度直接由时刻算出来（不用时间线补间），保证同一时刻画面只有一种状态。
+// 换屏用一块深色板扫过去：前半从左盖上来（盖住旧屏），后半向右收走（露出新屏）。位移与透明度都直接由时刻算出，
+// 同一时刻只有一种状态。
 window.beat = (world, s, id, nextId, build, lead) => {
   const box = h('div', 'abs', world); px(box, 0, 0, 1080, 1920);
   build(box);
-  const t0 = Math.min(T(id) - 0.06, lead == null ? Infinity : lead), t1 = nextId ? T(nextId) - 0.14 : Infinity;
+  const t0 = Math.min(T(id) - 0.06, lead == null ? Infinity : lead);
+  const t1 = nextId ? T(nextId) - 0.06 : Infinity;
+  const panel = h('div', 'abs', world); px(panel, 0, 0, 0, 1920);
+  panel.style.background = 'var(--deep)';
+  const edge = h('div', 'abs', panel); px(edge, 0, 0, 14, 1920);
+  edge.style.background = 'var(--amber)';
   F((t) => {
-    const a = Math.max(0, Math.min(1, (t - t0) / 0.28)), e = 1 - Math.pow(1 - a, 3);
-    const o = nextId ? Math.max(0, Math.min(1, (t - t1) / 0.12)) : 0;
-    box.style.opacity = (e * (1 - o)).toFixed(3);
-    box.style.transform = 'translateX(' + (48 * (1 - e) - 36 * o).toFixed(1) + 'px)';
+    // 这一屏：扫屏盖满之后才出现；下一屏扫过来之前退场
+    const cover = Math.max(0, Math.min(1, (t - (t0 - 0.13)) / 0.13));
+    const reveal = Math.max(0, Math.min(1, (t - t0) / 0.15));
+    const gone = nextId ? Math.max(0, Math.min(1, (t - t1) / 0.08)) : 0;
+    box.style.opacity = (t >= t0 ? 1 - gone : 0).toFixed(3);
+    box.style.transform = 'translateX(' + (24 * (1 - reveal)).toFixed(1) + 'px)';
+    // 扫屏板：前半从左盖上来，后半向右收走
+    const on = cover > 0 && reveal < 1;
+    panel.style.opacity = on ? '1' : '0';
+    if (on) {
+      const left = -1080 + 1080 * cover, width = 1080 * cover - 1080 * reveal;
+      panel.style.left = left.toFixed(0) + 'px';
+      panel.style.width = Math.max(0, width).toFixed(0) + 'px';
+      edge.style.left = (reveal > 0 ? Math.max(0, width - 14) : -14).toFixed(0) + 'px';
+    }
   });
   return box;
 };
 
 // 真实录像的图集（src/media/sheet-*.jpg，由 2008 上的实录抽出）：按时刻取帧，画面只由时刻决定。
 // name 图集名；cols 列数；frames 总帧数；t0 从哪一刻开始播；fps 每秒放几帧。
-window.reel = (parent, x, y, w, hgt, name, cols, frames, t0, fps) => {
+window.reel = (parent, x, y, w, hgt, name, cols, frames, t0, fps, skip) => {
   const el = h('div', 'abs', parent); px(el, x, y, w, hgt);
   el.style.backgroundImage = 'url(/media/sheet-' + name + '.jpg)';
   el.style.backgroundSize = (cols * w) + 'px ' + (Math.ceil(frames / cols) * hgt) + 'px';
   el.style.backgroundRepeat = 'no-repeat';
+  const first = skip || 0;                       // 录屏开头几帧窗口还没开，从后面起播
   F((t) => {
-    const k = Math.max(0, Math.min(frames - 1, Math.floor((t - t0) * fps)));
+    const k = Math.max(first, Math.min(frames - 1, first + Math.floor(Math.max(0, t - t0) * fps)));
     el.style.backgroundPosition = (-(k % cols) * w) + 'px ' + (-Math.floor(k / cols) * hgt) + 'px';
   });
   return el;

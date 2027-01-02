@@ -16,36 +16,36 @@
   const tr = (zh, en) => (LANG === 'zh' ? zh : en);
 
   const RAW = [
-    { id: 'open', chap: null, lead: 0.9, tail: 0.5, cues: [
-      ['o1', 'yaca 是一个 7.2 MB 的绿色 exe，', { gap: 0.25 }],
-      ['o2', '双击就开箱即用。', { gap: 0.5 }],
-      ['o3', '设计上兼容到 Windows 2000 的 Coding Agent，', { gap: 0.3 }],
-      ['o4', '面向的是被需要 1809 以上系统的', { gap: 0.2 }],
-      ['o5', '主流 Harness 们遗忘的老旧 Windows 场景，', { gap: 0.4 }],
-      ['o6', '你甚至可以轻松的把它在 U 盘里携带', { gap: 0.25 }],
-      ['o7', '来做运维等工作。', { gap: 0.8 }],
+    { id: 'open', chap: null, lead: 0.15, tail: 0.2, cues: [
+      ['o1', 'yaca 是一个 7.2 MB 的绿色 exe，', { gap: 0.12 }],
+      ['o2', '双击就开箱即用。', { gap: 0.18 }],
+      ['o3', '设计上兼容到 Windows 2000 的 Coding Agent，', { gap: 0.12 }],
+      ['o4', '面向的是被需要 1809 以上系统的', { gap: 0.1 }],
+      ['o5', '主流 Harness 们遗忘的老旧 Windows 场景，', { gap: 0.15 }],
+      ['o6', '你甚至可以轻松的把它在 U 盘里携带', { gap: 0.1 }],
+      ['o7', '来做运维等工作。', { gap: 0.2 }],
     ]},
-    { id: 'full', chap: null, lead: 0.35, tail: 0.5, cues: [
-      ['f1', '简洁不等于简陋：', { gap: 0.3 }],
-      ['f2', 'yaca 由 C 与 Lua 写成，', { gap: 0.3 }],
-      ['f3', '除了 Harness 基本该有的功能外，', { gap: 0.3 }],
-      ['f4', '它甚至自带一整个 Lua 解释器供 LLM 调用，', { gap: 0.3 }],
-      ['f5', '以及 Markdown 渲染器、代码查看器、', { gap: 0.25 }],
-      ['f6', '解压缩工具等一系列小工具、', { gap: 0.25 }],
-      ['f7', '包括一个图文并茂的离线手册。', { gap: 0.8 }],
+    { id: 'full', chap: null, lead: 0.15, tail: 0.2, cues: [
+      ['f1', '简洁不等于简陋：', { gap: 0.12 }],
+      ['f2', 'yaca 由 C 与 Lua 写成，', { gap: 0.12 }],
+      ['f3', '除了 Harness 基本该有的功能外，', { gap: 0.12 }],
+      ['f4', '它甚至自带一整个 Lua 解释器供 LLM 调用，', { gap: 0.12 }],
+      ['f5', '以及 Markdown 渲染器、代码查看器、', { gap: 0.1 }],
+      ['f6', '解压缩工具等一系列小工具、', { gap: 0.1 }],
+      ['f7', '包括一个图文并茂的离线手册。', { gap: 0.2 }],
     ]},
-    { id: 'what', chap: null, lead: 0.35, tail: 0.5, cues: [
-      ['w1', '这是台刚重置的 Win8 平板，', { gap: 0.25 }],
-      ['w2', '证书过期，网都上不去，', { gap: 0.3 }],
-      ['w3', 'yaca 自带 HTTPS 所需的 TLS 与根证书，', { gap: 0.3 }],
-      ['w4', '无需操心网络，', { gap: 0.25 }],
-      ['w5', '然后在这 Z2760 的惊世骇俗的性能下', { gap: 0.25 }],
-      ['w6', '流畅的完成了环境配置工作，', { gap: 0.25 }],
-      ['w7', '打通了 SSH 连接。', { gap: 0.8 }],
+    { id: 'what', chap: null, lead: 0.15, tail: 0.2, cues: [
+      ['w1', '这是台刚重置的 Win8 平板，', { gap: 0.12 }],
+      ['w2', '证书过期，网都上不去，', { gap: 0.12 }],
+      ['w3', 'yaca 自带 HTTPS 所需的 TLS 与根证书，', { gap: 0.12 }],
+      ['w4', '无需操心网络，', { gap: 0.12 }],
+      ['w5', '然后在这 Z2760 的惊世骇俗的性能下', { gap: 0.12 }],
+      ['w6', '流畅的完成了环境配置工作，', { gap: 0.12 }],
+      ['w7', '打通了 SSH 连接。', { gap: 0.2 }],
     ]},
-    { id: 'out', chap: null, lead: 0.35, tail: 0.1, cues: [
-      ['u1', '更多完整介绍的长视频也在 B 站。', { gap: 0.5 }],
-      ['u2', 'yaca 以 GPL-3.0 开源在 GitHub。', { gap: 0.5 }],
+    { id: 'out', chap: null, lead: 0.15, tail: 0.1, cues: [
+      ['u1', '更多完整介绍的长视频也在 B 站。', { gap: 0.18 }],
+      ['u2', 'yaca 以 GPL-3.0 开源在 GitHub。', { gap: 0.18 }],
       ['u3', 'yaca，Yet Another Coding Agent。', { gap: 0.1 }],
     ]},
     { id: 'credits', chap: null, lead: 0.1, tail: 0.2, cues: [

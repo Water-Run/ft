@@ -91,21 +91,41 @@ scene('what', ({ root, s, c0 }) => {
 
   // 5 · 然后在这 Z2760 的惊世骇俗的性能下
   beat(world, s, 'w5', 'w6', (b) => {
-    const chip = h('div', 'abs', b); px(chip, 64, 200, 952, 420);
+    const chip = h('div', 'abs', b); px(chip, 64, 180, 952, 380);
     chip.style.background = '#1b1f2a';
     fromTo(chip, T('w5'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3 });
-    const t1 = h('div', 'abs t-note on-navy', b, 'Atom'); px(t1, 104, 250);
-    const t2 = h('div', 'abs t-hero on-navy', b, 'Z2760'); px(t2, 104, 300);
+    const t1 = h('div', 'abs t-note on-navy', b, 'Atom'); px(t1, 104, 220);
+    const t2 = h('div', 'abs t-hero on-navy', b, 'Z2760'); px(t2, 104, 260);
     t2.style.fontSize = '150px';
-    const t3 = h('div', 'abs t-body on-navy', b, '顺序执行，没有指令重排'); px(t3, 104, 500);
+    const t3 = h('div', 'abs t-body on-navy', b, '顺序执行，没有指令重排'); px(t3, 104, 460);
     fromTo(t1, T('w5'), { opacity: 0 }, { opacity: 1, duration: 0.25 });
     fromTo(t2, T('w5') + 0.1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
     fromTo(t3, T('w5') + 0.4, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3 });
     sfx('thud', T('w5') + 0.1, { g: 0.4 });
-    const t4 = h('div', 'abs t-title amber', b, '惊世骇俗的性能'); px(t4, 64, 700);
-    const t5 = h('div', 'abs t-body on-navy', b, '这类机器最高只能升到 Windows 10 1607'); px(t5, 64, 820);
-    fromTo(t4, T('w5') + 0.7, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 });
-    fromTo(t5, T('w5') + 1.0, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    // 单核：跟千禧年的奔腾 III 掰手腕都悬
+    const t4 = h('div', 'abs t-lead amber', b, '单核跟千禧年的奔腾 III 掰手腕都悬'); px(t4, 64, 600);
+    fromTo(t4, T('w5') + 0.6, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.3 });
+    // GPU：PowerVR SGX545，纸面算力约为 iPhone 4s 的三分之二
+    const bar = (y, label, val, max, color, at) => {
+      const lb = h('div', 'abs t-body on-navy', b, label); px(lb, 64, y, 600, 50);
+      const track = h('div', 'abs', b); px(track, 64, y + 62, 952, 40);
+      track.style.background = 'rgba(255,255,255,.14)';
+      const fill = h('div', 'abs', b); px(fill, 64, y + 62, 952 * val / max, 40);
+      fill.style.background = color;
+      const num = h('div', 'abs t-note on-navy', b, val.toFixed(1) + ' GFLOPS'); px(num, 700, y + 4, 300, 44);
+      fromTo(lb, at, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+      fromTo(fill, at, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.4, ease: 'power3.out' });
+      fill.style.transformOrigin = 'left center';
+      fromTo(track, at, { opacity: 0 }, { opacity: 1, duration: 0.2 });
+      fromTo(num, at + 0.1, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+    };
+    bar(720, 'PowerVR SGX545 · 这台平板', 8.5, 12.8, 'var(--amber)', T('w5') + 0.9);
+    bar(880, 'PowerVR SGX543 · iPhone 4s', 12.8, 12.8, 'rgba(255,255,255,.55)', T('w5') + 1.1);
+    const t5 = h('div', 'abs t-note on-navy', b, '纸面算力：前者约为后者的三分之二'); px(t5, 64, 1040);
+    fromTo(t5, T('w5') + 1.4, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    const t6 = h('div', 'abs t-body on-navy', b, '这类机器最高只能升到 Windows 10 1607'); px(t6, 64, 1130);
+    fromTo(t6, T('w5') + 1.7, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    sweep(b, 1230, T('w5') + 0.3, T('w6') - 0.2);
   });
 
   // 6 · 流畅的完成了环境配置工作：实录里做完的那几项
@@ -139,20 +159,23 @@ scene('what', ({ root, s, c0 }) => {
     fromTo(t1, T('w7'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
     fromTo(t2, T('w7') + 0.12, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
     sfx('blip', T('w7'), { g: 0.4 });
-    const term = h('div', 'abs', b); px(term, 64, 800, 952, 300);
+    const term = h('div', 'abs', b); px(term, 64, 800, 952, 460);
     term.style.background = '#0c1030';
     const l1 = h('div', 'abs t-mono', b, '$ ssh user@old-machine'); px(l1, 96, 860);
     l1.style.color = '#dfe3f5';
-    const l2 = h('div', 'abs t-mono', b, 'connected'); px(l2, 96, 950);
+    const band = h('div', 'abs', b); px(band, 64, 950, 952, 100);
+    band.style.background = '#123a26';
+    const l2 = h('div', 'abs t-mono', b, 'connected'); px(l2, 96, 975);
     l2.style.color = 'var(--ok)';
+    const l3 = h('div', 'abs t-mono', b, 'yaca 用系统命令把 SSH 配好的'); px(l3, 96, 1100);
+    l3.style.color = 'var(--dim)';
     fromTo(term, T('w7') + 0.3, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 });
     fromTo(l1, T('w7') + 0.45, { opacity: 0 }, { opacity: 1, duration: 0.25 });
-    const band = h('div', 'abs', b); px(band, 64, 930, 952, 90);
-    band.style.background = '#123a26';
     fromTo(band, T('w7') + 0.9, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.3, ease: 'power3.out' });
     band.style.transformOrigin = 'left center';
     fromTo(l2, T('w7') + 0.9, { opacity: 0 }, { opacity: 1, duration: 0.25 });
-    sweep(b, 1140, T('w7') + 0.3, s.end - 0.2);
+    fromTo(l3, T('w7') + 1.1, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+    sweep(b, 1310, T('w7') + 0.3, s.end - 0.2);
   });
 
   const hold = s.end - s.start - 0.2;

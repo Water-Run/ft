@@ -22,7 +22,18 @@ scene('out', ({ root, s, c0 }) => {
     fromTo(card, T('u1') + 0.5, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.35 });
     fromTo(url, T('u1') + 0.7, { opacity: 0 }, { opacity: 1, duration: 0.25 });
     fromTo(cap, T('u1') + 0.9, { opacity: 0 }, { opacity: 1, duration: 0.25 });
-    sweep(b, 1060, T('u1') + 0.4, T('u2') - 0.2);
+    // 下面放 yaca 的标志与一句话，屏幕不留空
+    const badge = h('div', 'abs', b); px(badge, 64, 1080, 220, 220);
+    badge.style.background = '#fff'; badge.style.borderRadius = '50%'; badge.style.overflow = 'hidden';
+    const mark = MARK.element(badge, 14, 14, 192, 0xffffff);
+    const started = T('u1') + 0.6;
+    F((t) => { mark.show(MARK.pose('about', Math.max(0, t - started) * 1000)); });
+    fromTo(badge, T('u1') + 0.6, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(1.6)' });
+    const what = h('div', 'abs t-lead on-navy', b, '完整版：它是什么、怎么用'); px(what, 320, 1120, 700, 70);
+    const what2 = h('div', 'abs t-note on-navy', b, '12 分钟，中文'); px(what2, 320, 1210);
+    fromTo(what, T('u1') + 0.8, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3 });
+    fromTo(what2, T('u1') + 1.0, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+    sweep(b, 1330, T('u1') + 0.4, T('u2') - 0.2);
   });
 
   // 2 · yaca 以 GPL-3.0 开源在 GitHub
