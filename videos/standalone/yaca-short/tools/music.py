@@ -60,8 +60,12 @@ def compose(ctx):
     cues = ctx.get("cues") or {}
 
     def scene_cues(sid):
-        rows = cues.values() if isinstance(cues, dict) else cues      # 混音器给列表，审片页的预览给字典
-        rows = [c for c in rows if c.get("scene") == sid and not c.get("silent")]
+        # 混音器给的 cue 只有起止时间（没有 scene 字段），按时间段取；审片页的预览带 scene 字段，同样适用
+        s = scenes.get(sid)
+        if not s:
+            return []
+        rows = cues.values() if isinstance(cues, dict) else cues
+        rows = [c for c in rows if s["start"] - 0.01 <= c["start"] < s["end"] and not c.get("silent")]
         rows.sort(key=lambda c: c["start"])
         return rows
 
@@ -117,6 +121,13 @@ def compose(ctx):
         if rows:
             put(hum(110.0, int(1.6 * sr), sr, 0.05, 0.3), rows[-1]["start"])
             put(pluck(1046.5, 1.1, sr, 0.12, 4.0, 0.5), rows[-1]["start"] + 0.2)
+
+    # ── credits：名单停留时留一层很轻的尾音，不要静场。
+    if "credits" in scenes:
+        s = scenes["credits"]
+        span(s["start"], s["end"], lambda c: hum(110.0, c, sr, 0.05, 0.3))
+        for i, c in enumerate(scene_cues("credits")):
+            put(pluck([523.25, 659.25, 783.99, 659.25][i % 4], 0.4, sr, 0.10, 8.0, 0.4), c["start"] + 0.2)
 
     peak = float(np.max(np.abs(out))) or 1.0
     out = out / peak * 0.5

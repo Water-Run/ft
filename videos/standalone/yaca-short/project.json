@@ -64,7 +64,7 @@
   },
   "audio": {
     "music": "tools/music.py",
-    "music_db": -21,
+    "music_db": -15,
     "duck_db": 9,
     "sfx_db": -8
   },
