@@ -10,9 +10,9 @@
 
 | 项 | 记录 |
 |---|---|
-| 当前停在哪里 | **中文与英文 r5 成片**（2027-01-02）：r4 的 9 条反馈已改并重配；英文 212 句重译、语速由 1.12 改为 1.0 重配；画面英文化；中英文封面重做。`check.js --final` 未通过（scan.js 中文 741 条、英文 797 条），策划者决定先交付、闸门另起一轮修 |
-| 下一步，依赖什么 | 策划者看 r5 成片与封面；闸门那一轮修字号、压盖、对比度与确定性 |
-| 等待策划者的事 | r5 的听感（尤其英文音色与语速）；闸门修复的范围与顺序 |
+| 当前停在哪里 | **已发布**（2027-01-02）：哔哩哔哩 BV17QmMz4E8F（中文）、YouTube -n1KM07bomo（英文）。r5 中英文成片与封面已交，`check.js --final` 未通过（见「交付」）；发布后按冻结处理 |
+| 下一步，依赖什么 | 收集反馈并记进 `docs/log/feedback.md`；闸门未通过项留作后续片的教训 |
+| 等待策划者的事 | 策划者的评分与原话；两个平台的简介是否补 GPL-3.0-or-later 与源码地址 |
 | 本次会话的角色 | 制作方（MiniMax M4）：r5 修改、英文重译与重配、画面英文化、封面、自审。上一会话：文案整理、配音选型与合成、配乐作曲 |
 
 ## 简报
@@ -115,6 +115,7 @@
   > 再次强调英文的画面渲染前就要检查好bug, 节奏断句正确
 
   同日的决定：标准扫描（scan.js）在中英文两版查出 741 / 797 条错误（来自 r4 的画面），策划者选择「先交付 r5，闸门另起一轮修」。本轮成片因此不通过 `check.js --final`，交付记录里逐项写明。
+- 策划者发布并要求推送（2027-01-02，会话）：给出成片链接 <https://www.bilibili.com/video/BV17QmMz4E8F> 与 <https://www.youtube.com/watch?v=-n1KM07bomo>，原话「推送吧」。据此登记交付与发布、同步片单并推送；发布后按冻结处理。
 - 「2008 实拍」指在 Windows Server 2008 真机上实录，与 yaca 的 README 一致。
 
 ## 设计
@@ -210,6 +211,13 @@ r2 的画面（制作方，2026-12-31，已被 r3 取代）。按「契合 Lua �
 - Credit：片尾名单按 `project.json` 的 `credits` 生成，中英文各核对一帧：策划 WaterRun；Claude Opus 5.6、Kimi K3.2 Flash、MiniMax M4 的分工与本轮记录一致；配音 MiniMax speech-2.8-hd。
 
 - 开源交付：GPL-3.0-or-later。源码在 https://github.com/Water-Run/ft 的 `videos/open-source-projects/yaca/`，与本版成片对应的源码快照记在 `out/zh/video.json`、`out/en/video.json` 与 `build/finish.*.json` 的 `sources`；可编辑工程是本目录的 `src/`、`tools/music.py`、`project.json`；生成物不入库，按「复现」重建，配音需要 MiniMax 接口。第三方材料见 `research/MATERIALS.md`；字体与 GSAP 按仓库约定使用，许可未逐项核对。
+
+- 发布记录（2027-01-02）：
+  - 哔哩哔哩：<https://www.bilibili.com/video/BV17QmMz4E8F>，标题「Yaca: 面向老旧Windows的轻量绿色便携GUI Harness」，页面发布时间 2027-01-02 17:00（+08:00），按中文版登记。
+  - YouTube：<https://www.youtube.com/watch?v=-n1KM07bomo>，标题「Yaca (Yet Another Coding Agent): A Lightweight, Portable Coding Agent for Older Windows Systems」，页面发布时间 2027-01-02 17:03（+08:00），按英文版登记。
+  - 语言按平台标题的语言登记；两个平台是否另有其他语言的上传未核，上传文件与本目录成片是否同一文件未核。
+  - 简介：哔哩哔哩简介给了 yaca 仓库与本仓库地址，没有写 GPL-3.0-or-later；YouTube 简介是英文简介，没有源码地址，也没有写 GPL-3.0-or-later。
+  - 片尾「开源视频」指向的 <https://github.com/Water-Run/ft> 已确认可公开访问。
 
 <!-- 验收后写：成片文件、规格、时长、响度（在最终文件上测，F08）；check.js --final 的结论；review/lessons.json 里记为 open 的条目；实际看过、听过的范围，以及没看、没听的部分。Credit：对照哪些会话、审稿与交接记录核对了参与者；逐个语言与交付版本记录实际片尾时刻、型号与分工核对结论，未核的如实写。 -->
 

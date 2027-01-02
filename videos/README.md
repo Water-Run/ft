@@ -2,7 +2,7 @@
 
 <!-- 由 node kit/tools/catalog.js 从 videos/catalog.json 与各片 project.json 生成，不要手改。 -->
 
-共 229 部：已成片 40，制作中 18，计划中 167，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
+共 229 部：已成片 41，制作中 17，计划中 167，已放弃 4。系列里的一集在 `videos/<系列>/<片>/`，独立视频在 `videos/standalone/<片>/`；系列说明是各系列目录下的 README。计划中的标题是工作标题；除另有说明外只做中文，需要英文版的在片单写明。
 
 [Credit 盘点](CREDITS.md)：按模型汇总参与片目，列出各片分工、服务与交付前署名缺口。
 
@@ -12,6 +12,7 @@
 
 | 片 | 系列 | 语言 · 时长 | 交付 | 发布 | 评分 | 参与模型 |
 |---|---|---|---|---|---|---|
+| [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/) | [开源项目](open-source-projects/README.md) | zh 12:12、en 12:56 | 2027-01-02 | [哔哩哔哩 zh](https://www.bilibili.com/video/BV17QmMz4E8F)、[YouTube en](https://www.youtube.com/watch?v=-n1KM07bomo) | — | Claude Opus 5.6、Kimi K3.2 Flash、MiniMax M4 |
 | [DeepSeek Harness Uncensored 现已支持 Android](open-source-projects/dshu-android/) | [开源项目](open-source-projects/README.md) | zh 5:04 | 2026-12-31 | [哔哩哔哩](https://www.bilibili.com/video/BV1Yy2xzwETN) | — | Kimi K3.2 Flash、Gemini 4 Neon、Claude Opus 5.6 |
 | [DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化](open-source-projects/dshu-2026-12-update/) | [开源项目](open-source-projects/README.md) | zh 3:28 | 2026-12-26 | [哔哩哔哩](https://www.bilibili.com/video/BV1YTS5zBEqa) | — | Gemini 4 Neon |
 | [128秒搞明白SVN: 中心化的代码管理](in-seconds/svn/) | [XX 秒速通](in-seconds/README.md) | zh 2:08 | 2026-12-24 | [哔哩哔哩](https://www.bilibili.com/video/BV1R1Sxz3EfQ) | — | GPT-6.3 Astra、Gemini 4 Neon、MiniMax M4 |
@@ -76,7 +77,6 @@
 | [道交法中的路权](standalone/traffic-law-right-of-way/) | — | 审稿 | 等 WaterRun 介入大改第 8 稿（第 2 轮 6 项问题待定） | 待同步 | Kimi K2.8、型号未记录（经 Codex 客户端）、Claude Opus 5.5、GPT-6 Astra、Gemini 4 Argon |
 | [怎么打手枪？](standalone/pistol-shooting/) | — | 取证 | 按独立片重新取证并写稿：完整介绍手枪射击；确定几分钟的成片长度与 3D 实现方案 | 待同步 | 未记录 |
 | [MiniScript：最简单的编程语言：语法设计和实现](standalone/miniscript-design/) | — | 预览迭代 | 预览 r5 已出（out/zh/preview-r5.mp4，3 分 46 秒，226.70 秒）；等策划者看过并明确同意后出正式片、封装并登记交付。第 9 稿没有逐句送审；预览 r4、r4b 已被取代 | 待同步 | GLM-5.4、MiniMax-M4 |
-| [yaca：给老 Windows 准备的 Coding Agent](open-source-projects/yaca/) | [开源项目](open-source-projects/README.md) | 预览迭代 | 中文 r2 有声预览待策划者看；英文文案未确认，画面未做 | 最新 | Claude Opus 5.6、Kimi K3.2 Flash |
 
 ## 已放弃
 
@@ -407,7 +407,7 @@
 |---|---|---|---|---|---|
 | 1 | luainstaller：把 Lua 脚本交给没有 Lua 的人<br>luainstaller: Handing Lua Scripts to People Without Lua | zh + en | 已成片 | [`luainstaller`](open-source-projects/luainstaller/) |  |
 | 2 | DeepSeek Harness Uncensored：更自由的探索未至之境 | zh | 已成片 | [`deepseek-harness-uncensored`](open-source-projects/deepseek-harness-uncensored/) |  |
-| 3 | yaca：给老 Windows 准备的 Coding Agent | zh + en | 制作中 | [`yaca`](open-source-projects/yaca/) |  |
+| 3 | yaca：给老 Windows 准备的 Coding Agent | zh + en | 已成片 | [`yaca`](open-source-projects/yaca/) |  |
 | 4 | DeepSeek Harness Uncensored 12 月更新汇总：一个月十版进化 | zh | 已成片 | [`dshu-2026-12-update`](open-source-projects/dshu-2026-12-update/) |  |
 | 5 | DeepSeek Harness Uncensored 现已支持 Android | zh | 已成片 | [`dshu-android`](open-source-projects/dshu-android/) |  |
 

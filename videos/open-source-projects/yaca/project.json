@@ -10,8 +10,31 @@
     "zh": "yaca：给老 Windows 准备的 Coding Agent",
     "en": "yaca: A Coding Agent for Old Windows"
   },
-  "stage": "accept",
-  "next": "r5 中英文成片与封面已交策划者；闸门（scan.js 的字号、压盖、对比度、确定性）另起一轮修；等策划者听 r5 后反馈",
+  "stage": "released",
+  "delivery": {
+    "date": "2027-01-02",
+    "duration": {
+      "zh": 731.7,
+      "en": 775.8
+    }
+  },
+  "release": [
+    {
+      "platform": "哔哩哔哩",
+      "url": "https://www.bilibili.com/video/BV17QmMz4E8F",
+      "date": "2027-01-02",
+      "title": "Yaca: 面向老旧Windows的轻量绿色便携GUI Harness",
+      "lang": "zh"
+    },
+    {
+      "platform": "YouTube",
+      "url": "https://www.youtube.com/watch?v=-n1KM07bomo",
+      "date": "2027-01-02",
+      "title": "Yaca (Yet Another Coding Agent): A Lightweight, Portable Coding Agent for Older Windows Systems",
+      "lang": "en"
+    }
+  ],
+  "next": "已发布（哔哩哔哩 BV17QmMz4E8F、YouTube -n1KM07bomo，2027-01-02，标题与发布时间取自平台页面）；交付与发布的登记、片单同步同在 2027-01-02。按发布后冻结，只收集反馈。闸门未通过（scan.js 中文 741 条、英文 797 条，另有静止段与空画面）记在 README「交付」，留作后续片的教训；策划者的评分与原话待记",
   "credits": {
     "planner": "WaterRun",
     "models": [
