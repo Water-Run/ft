@@ -23,6 +23,20 @@ window.beat = (world, s, id, nextId, build, lead) => {
   return box;
 };
 
+// 真实录像的图集（src/media/sheet-*.jpg，由 2008 上的实录抽出）：按时刻取帧，画面只由时刻决定。
+// name 图集名；cols 列数；frames 总帧数；t0 从哪一刻开始播；fps 每秒放几帧。
+window.reel = (parent, x, y, w, hgt, name, cols, frames, t0, fps) => {
+  const el = h('div', 'abs', parent); px(el, x, y, w, hgt);
+  el.style.backgroundImage = 'url(/media/sheet-' + name + '.jpg)';
+  el.style.backgroundSize = (cols * w) + 'px ' + (Math.ceil(frames / cols) * hgt) + 'px';
+  el.style.backgroundRepeat = 'no-repeat';
+  F((t) => {
+    const k = Math.max(0, Math.min(frames - 1, Math.floor((t - t0) * fps)));
+    el.style.backgroundPosition = (-(k % cols) * w) + 'px ' + (-Math.floor(k / cols) * hgt) + 'px';
+  });
+  return el;
+};
+
 // 一条随时间变长的琥珀色线：长句里用它带着节奏，也保证这一屏不会停住不动。
 window.sweep = (b, y, t0, t1, w = 952) => {
   const line = h('div', 'abs', b); px(line, 64, y, 0, 8);
