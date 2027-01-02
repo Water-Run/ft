@@ -88,7 +88,7 @@ scene('open', ({ root, s, c0 }) => {
     // 1809 的门槛线压在时间线上
     const gate = h('div', 'abs', b); px(gate, X(2018.8) - 3, 740, 6, 300);
     gate.style.background = 'var(--no)';
-    const gateT = h('div', 'abs t-lead no', b, '1809'); px(gateT, X(2018.8) - 70, 690, 140, 60);
+    const gateT = h('div', 'abs t-lead no', b, '1809'); px(gateT, X(2018.8) - 70, 640, 140, 60);
     gateT.style.textAlign = 'center';
     fromTo(gate, T('o4') + 0.5, { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.3, ease: 'power3.out' });
     gate.style.transformOrigin = 'top center';
@@ -96,7 +96,7 @@ scene('open', ({ root, s, c0 }) => {
     sfx('pop', T('o4') + 0.5, { g: 0.35 });
 
     // o5：被遗忘的老系统从时间线上落下来，排成一排
-    const lost = h('div', 'abs t-lead amber', b, '遗忘的老旧 Windows 场景'); px(lost, 64, 1210);
+    const lost = h('div', 'abs t-lead amber', b, '遗忘的老旧 Windows 场景'); px(lost, 64, 1160);
     fromTo(lost, T('o5'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
     sfx('thud', T('o5'), { g: 0.4 });
     const gone = [['win2000.svg', 2000.1], ['winxp.svg', 2001.8], ['winvista.svg', 2007.1], ['win7.svg', 2009.8], ['win8.svg', 2012.8]];
@@ -107,12 +107,12 @@ scene('open', ({ root, s, c0 }) => {
       img.src = '/img/brand/' + f; img.style.objectFit = 'contain';
       const strike = h('div', 'abs', chip); px(strike, 8, 57, 156, 6);
       strike.style.background = 'var(--no)';
-      fromTo(chip, T('o5') + 0.15 + i * 0.09, { opacity: 0, y: -160 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' });
+      fromTo(chip, T('o5') + 0.15 + i * 0.09, { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' });
       fromTo(strike, T('o5') + 0.6 + i * 0.09, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.25 });
       strike.style.transformOrigin = 'left center';
       sfx('tick', T('o5') + 0.15 + i * 0.09, { g: 0.22 });
     });
-    const left = h('div', 'abs t-note on-navy', b, '它们还在很多机器上，只是没有智能体去管'); px(left, 64, 1470);
+    const left = h('div', 'abs t-note on-navy', b, '它们还在很多机器上，只是没有智能体去管'); px(left, 64, 1490);
     fromTo(left, T('o5') + 1.2, { opacity: 0 }, { opacity: 1, duration: 0.3 });
     sweep(b, 1530, T('o3') + 0.4, T('o6') - 0.2);
   });
@@ -124,15 +124,23 @@ scene('open', ({ root, s, c0 }) => {
     // U 盘：本体带一点透视，机身是 yaca 的动态标志
     const stage = h('div', 'abs', b); px(stage, 64, 470, 280, 560);
     stage.style.perspective = '1100px';
-    const usb = h('div', 'abs', stage); px(usb, 30, 110, 220, 380);
-    usb.style.background = '#fff'; usb.style.transformOrigin = 'center';
-    const tip = h('div', 'abs', usb); px(tip, 0, -100, 220, 100);
-    tip.style.background = 'linear-gradient(180deg,#e3e5ea,#8f9298)';
-    const mark = MARK.element(usb, 20, 50, 180, 0xffffff);
+    const usb = h('div', 'abs', stage); px(usb, 30, 150, 220, 360);
+    usb.style.background = '#141a4a'; usb.style.transformOrigin = 'center';
+    // 金属插头：比机身窄，上面两个方孔
+    const tip = h('div', 'abs', usb); px(tip, 38, -120, 144, 120);
+    tip.style.background = 'linear-gradient(180deg,#f2f3f6,#9ea2ab)';
+    [0, 1].forEach((i) => { const hole = h('div', 'abs', tip); px(hole, 24 + i * 62, 34, 34, 34); hole.style.background = '#34373f'; });
+    // 白色标签区：yaca 的动态标志与文件名
+    const tag = h('div', 'abs', usb); px(tag, 20, 40, 180, 230);
+    tag.style.background = '#fff';
+    const mark = MARK.element(tag, 15, 20, 150, 0xffffff);
     const started = T('o6');
     F((t) => { mark.show(MARK.pose('about', Math.max(0, t - started) * 1000)); });
-    const label = h('div', 'abs t-body', usb, 'yaca.exe'); px(label, 16, 260, 190, 60);
+    const label = h('div', 'abs t-body', tag, 'yaca.exe'); px(label, 6, 180, 168, 50);
     label.style.color = 'var(--ink)'; label.style.textAlign = 'center';
+    // 指示灯
+    const led = h('div', 'abs', usb); px(led, 95, 300, 30, 30);
+    led.style.background = 'var(--ok)'; led.style.borderRadius = '50%';
     fromTo(usb, T('o6') + 0.05, { opacity: 0, rotateY: -70, y: 40 }, { opacity: 1, rotateY: -14, y: 0, duration: 0.55, ease: 'power3.out' });
     sfx('whoosh', T('o6') + 0.05, { g: 0.4 });
     // 老机器：屏幕里是真实的 yaca 画面（画面在屏幕里）

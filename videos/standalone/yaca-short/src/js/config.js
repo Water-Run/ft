@@ -102,8 +102,6 @@ window.tablet = (parent, x, y, w, hgt, t0) => {
   });
   const logo = h('img', 'abs', screen); px(logo, W * 0.08, H * 0.8, W * 0.16, W * 0.16 * 0.4);
   logo.src = '/img/brand/win8.svg'; logo.style.objectFit = 'contain';
-  const word = h('div', 'abs', screen, 'Windows 8'); px(word, W * 0.26, H * 0.82, W * 0.3, H * 0.1);
-  word.style.font = '600 ' + (H * 0.06).toFixed(0) + 'px "Inter"'; word.style.color = '#fff';
   // 主板：Atom Z2760、内存、存储
   const board = layer('#1d5c3a');
   const chip = (cx, cy, cw, ch, label, sub) => {
