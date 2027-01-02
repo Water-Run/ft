@@ -1,0 +1,80 @@
+{
+  "slug": "yaca-short",
+  "layout": 2,
+  "license": "GPL-3.0-or-later",
+  "languages": [
+    "zh"
+  ],
+  "titles": {
+    "zh": "一个只有 7.2 MB 大能在 Win2000 上跑的 Agent：Yaca"
+  },
+  "stage": "review",
+  "next": "等策划者确认文案，并选定配音音色、配乐方向与视觉方向；确认后合成全片旁白，按选定方向实现画面",
+  "credits": {
+    "planner": "WaterRun",
+    "models": [
+      {
+        "name": "MiniMax M3.1 Flash",
+        "roles": [
+          "取证与文案",
+          "画面设计与场景实现",
+          "工具包竖屏画布支持",
+          "审片页与配音候选"
+        ]
+      }
+    ],
+    "services": [
+      {
+        "name": "MiniMax speech-2.8-hd",
+        "roles": [
+          "配音候选试听"
+        ]
+      }
+    ],
+    "repository": "https://github.com/Water-Run/ft"
+  },
+  "voices": {
+    "zh": "zh-CN-YunyangNeural"
+  },
+  "rates": {
+    "zh": "+0%"
+  },
+  "asr_prompts": {
+    "zh": "以下是普通话的讲解，介绍给老旧 Windows 用的 Agent yaca。"
+  },
+  "review": {
+    "required": true,
+    "reviewer": "WaterRun"
+  },
+  "render": {
+    "fps": 60,
+    "mb": 4,
+    "size": [
+      1080,
+      1920
+    ]
+  },
+  "audio": {
+    "music": "none",
+    "music_db": -21,
+    "duck_db": 9,
+    "sfx_db": -8
+  },
+  "covers": [
+    "9x16"
+  ],
+  "check": {
+    "caption_width": {
+      "zh": 21
+    },
+    "max_cue_seconds": 6,
+    "min_font": 26,
+    "margin": 60,
+    "still_seconds": 3,
+    "camera": true,
+    "style": {
+      "flat": false,
+      "no_emoji": true
+    }
+  }
+}

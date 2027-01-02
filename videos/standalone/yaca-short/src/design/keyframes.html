@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>yaca 竖屏短版 · 关键帧方向</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  /* 关键帧页：三个视觉方向各一帧，?d=1|2|3 切换。1080×1920，截图用。 */
+  html, body { width: 1080px; height: 1920px; background: #000; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  .dir { position: absolute; inset: 0; display: none; }
+  .dir.on { display: block; }
+
+  /* 甲：深蓝主色 + 立体层叠 */
+  .a-wrap { position: absolute; inset: 0; background: var(--navy); perspective: 1400px; }
+  .a-wall { position: absolute; left: 64px; top: 104px; width: 952px; height: 252px; background: var(--paper); }
+  .a-wall img { position: absolute; width: 72px; height: 72px; object-fit: contain; }
+  .a-walllabel { position: absolute; left: 64px; top: 380px; width: 952px; }
+  .a-title { position: absolute; left: 64px; top: 470px; width: 952px; }
+  .a-sub { position: absolute; left: 64px; top: 720px; width: 952px; }
+  .a-badge { position: absolute; left: 64px; top: 880px; width: 280px; height: 280px; border-radius: 50%; background: #fff; overflow: hidden; }
+  .a-badge canvas { position: absolute; left: 16px; top: 16px; border-radius: 50%; }
+  .a-shot { position: absolute; left: 396px; top: 880px; width: 560px; height: 330px; object-fit: cover; object-position: left top;
+            transform: perspective(1200px) rotateY(-11deg) rotateX(4deg); transform-origin: left center; }
+  .a-cap { position: absolute; left: 64px; top: 1280px; width: 952px; }
+
+  /* 乙：白底技术图解 */
+  .b-wrap { position: absolute; inset: 0; background: var(--paper); }
+  .b-title { position: absolute; left: 64px; top: 150px; width: 952px; color: var(--ink); }
+  .b-num { position: absolute; left: 64px; top: 330px; width: 952px; color: var(--ink); }
+  .b-bar { position: absolute; left: 64px; height: 108px; background: #d9d7cf; }
+  .b-bar span { position: absolute; left: 24px; top: 30px; font: 600 34px/1 "Sans SC", sans-serif; color: var(--ink); }
+  .b-side { position: absolute; left: 64px; width: 952px; font: 600 34px/1 "Sans SC", sans-serif; color: var(--ink); }
+  .b-side em { font-style: normal; color: var(--navy); }
+  .b-old { position: absolute; left: 64px; top: 1150px; width: 952px; display: flex; gap: 28px; align-items: center; }
+  .b-old img { height: 58px; }
+  .b-badge { position: absolute; right: 64px; bottom: 150px; width: 220px; height: 220px; border-radius: 50%; background: var(--navy); overflow: hidden; }
+  .b-badge canvas { position: absolute; left: 14px; top: 14px; border-radius: 50%; }
+
+  /* 丙：实拍优先 */
+  .c-wrap { position: absolute; inset: 0; background: var(--navy-deep); }
+  .c-shot { position: absolute; left: 0; top: 0; width: 1080px; height: 190px; object-fit: cover; object-position: left bottom; }
+  .c-err { position: absolute; left: 150px; top: 300px; width: 780px; }
+  .c-line { position: absolute; left: 64px; top: 700px; width: 952px; color: #fff; }
+  .c-badge { position: absolute; left: 64px; top: 1480px; width: 200px; height: 200px; border-radius: 50%; background: #fff; overflow: hidden; }
+  .c-badge canvas { position: absolute; left: 12px; top: 12px; border-radius: 50%; }
+  .c-why { position: absolute; left: 300px; top: 1520px; width: 716px; color: #fff; }
+  .c-ok { position: absolute; left: 64px; top: 880px; width: 952px; height: 540px; object-fit: cover; object-position: left top; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- 甲：深蓝主色 + 立体层叠 -->
+  <div class="dir a" id="d1">
+    <div class="a-wrap">
+      <div class="a-wall" id="wall"></div>
+      <div class="a-walllabel t-note on-navy">现在在售与开源的智能体，多得数不过来</div>
+      <div class="a-title t-title on-navy">一个 7.2 MB 的绿色 exe，<br>双击就开箱即用</div>
+      <div class="a-sub t-lead amber">设计上兼容到 Windows 2000</div>
+      <div class="a-badge" id="badgeA"></div>
+      <img class="a-shot" src="/media/ui/main.png" alt="">
+      <div class="a-cap t-note on-navy">yaca：Yet Another Coding Agent</div>
+    </div>
+  </div>
+
+  <!-- 乙：白底技术图解 -->
+  <div class="dir b" id="d2">
+    <div class="b-wrap">
+      <div class="b-title t-lead" style="color:var(--ink)">程序文件有多大</div>
+      <div class="b-num t-num" style="color:var(--navy)">7.2 MB</div>
+      <div class="b-side" style="top:520px">codex.exe</div>
+      <div class="b-bar" id="barCodex" style="top:512px;left:380px;width:636px;background:var(--navy)"><span style="color:#fff">354,558,768 字节</span></div>
+      <div class="b-side" style="top:680px">yaca.exe</div>
+      <div class="b-bar" id="barYaca" style="top:672px;left:380px;width:13px;background:var(--amber)"></div>
+      <div class="b-side" style="top:672px;left:412px"><em>7,204,352 字节</em></div>
+      <div class="b-note" style="position:absolute;left:64px;top:820px;width:952px;font:600 40px/1.4 'Sans SC',sans-serif;color:var(--ink)">同一个 exe，小 49 倍</div>
+      <div class="b-old" id="olds"></div>
+      <div class="t-note" style="position:absolute;left:64px;top:1290px;width:952px;color:var(--ink)">设计上兼容到这些系统（图标按原形原色）</div>
+      <div class="t-body" style="position:absolute;left:64px;top:1380px;width:952px;color:var(--ink)">Win2000 / XP / Vista / Win7 / Server 2008</div>
+      <div class="b-badge" id="badgeB"></div>
+    </div>
+  </div>
+
+  <!-- 丙：实拍优先 -->
+  <div class="dir c" id="d3">
+    <div class="c-wrap">
+      <img class="c-shot" src="/media/desk-open.png" alt="">
+      <img class="c-err" src="/media/codexbox.png" alt="">
+      <div class="c-line t-lead on-navy">在 Server 2008 上双击 codex.exe，<br>系统直接弹窗：找不到入口</div>
+      <img class="c-ok" src="/media/ui/main.png" alt="">
+      <div class="c-badge" id="badgeC"></div>
+      <div class="c-why t-note on-navy">同一台 2008 上双击 yaca.exe：直接打开</div>
+    </div>
+  </div>
+</div>
+<script src="/js/mark.js"></script>
+<script>
+  const d = new URLSearchParams(location.search).get('d') || '1';
+  document.getElementById('d' + d).classList.add('on');
+  // 甲：真实标志铺成的墙
+  const LOGOS = ['codex.svg','claude-code.svg','cursor.svg','copilot-cli.svg','opencode.svg','kimi.svg','qwen-code.svg','dsh.svg','goose.svg','trae.svg','aider.png','continue.png','kiro.svg','amp.svg','cline.svg'];   // 真实标志，改形不改色
+  const wall = document.getElementById('wall');
+  LOGOS.forEach((f, i) => {
+    const img = document.createElement('img');
+    img.src = '/img/logos/' + f;
+    img.style.left = 40 + (i % 10) * 90 + 'px';
+    img.style.top = 36 + Math.floor(i / 10) * 108 + 'px';
+    wall.appendChild(img);
+  });
+  // 乙：按真实字节数等比例画两条
+  const codex = 354558768, yaca = 7204352, full = 636;   // 两条按真实字节数等比例
+  document.getElementById('barCodex').style.width = Math.round(full * codex / codex) + 'px';
+  document.getElementById('barYaca').style.width = Math.max(10, Math.round(full * yaca / codex)) + 'px';
+  // 乙：老系统的标志
+  const olds = document.getElementById('olds');
+  ['win2000.svg','winxp.svg','win7.svg','ws2008.png'].forEach((f) => {
+    const img = document.createElement('img');
+    img.src = '/img/brand/' + f;
+    olds.appendChild(img);
+  });
+  // 标志：yaca 自己的动画（mark.js 逐行移植自它的源码）
+  const mark = (id, size, bg) => {
+    const holder = document.getElementById(id);
+    const c = MARK.element(holder, 0, 0, size, bg);
+    c.show(MARK.pose('about', 1400));
+  };
+  mark('badgeA', 264, 0xffffff);
+  mark('badgeB', 192, 0x000080);
+  mark('badgeC', 228, 0xffffff);
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
