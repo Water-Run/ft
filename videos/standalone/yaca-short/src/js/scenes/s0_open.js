@@ -12,7 +12,7 @@ scene('open', ({ root, s, c0 }) => {
     badge.style.background = '#fff'; badge.style.borderRadius = '50%'; badge.style.overflow = 'hidden';
     const mark = MARK.element(badge, 14, 14, 212, 0xffffff);
     const started = T('o1');
-    F((t) => { if (t >= started) mark.show(MARK.pose('about', (t - started) * 1000)); });
+    F((t) => { mark.show(MARK.pose('about', Math.max(0, t - started) * 1000)); });
     fromTo(badge, s.start + 0.12, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.6)' });
     const name = h('div', 'abs t-title on-navy', b, 'yaca'); px(name, 350, 150);
     fromTo(name, T('o1'), { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.3 });
@@ -119,25 +119,35 @@ scene('open', ({ root, s, c0 }) => {
 
   // ── 第三幕：把它在 U 盘里携带
   beat(world, s, 'o6', 'o7', (b) => {
-    const t1 = h('div', 'abs t-title on-navy', b, '把它在 U 盘里携带'); px(t1, 64, 120);
+    const t1 = h('div', 'abs t-title on-navy', b, '把它在 U 盘里携带'); px(t1, 64, 240);
     fromTo(t1, T('o6'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 });
-    const stage = h('div', 'abs', b); px(stage, 64, 300, 952, 620);
+    // U 盘：本体带一点透视，机身是 yaca 的动态标志
+    const stage = h('div', 'abs', b); px(stage, 64, 470, 280, 560);
     stage.style.perspective = '1100px';
-    const usb = h('div', 'abs', stage); px(usb, 40, 110, 200, 340);
-    usb.style.background = 'var(--deep)'; usb.style.transformOrigin = 'center';
-    const tip = h('div', 'abs', usb); px(tip, 0, -90, 200, 90);
+    const usb = h('div', 'abs', stage); px(usb, 30, 110, 220, 380);
+    usb.style.background = '#fff'; usb.style.transformOrigin = 'center';
+    const tip = h('div', 'abs', usb); px(tip, 0, -100, 220, 100);
     tip.style.background = 'linear-gradient(180deg,#e3e5ea,#8f9298)';
-    const label = h('div', 'abs t-body', usb, 'yaca.exe'); px(label, 16, 130, 170, 60);
-    label.style.color = '#fff';
-    fromTo(usb, T('o6') + 0.05, { opacity: 0, rotateY: -70, y: 40 }, { opacity: 1, rotateY: -16, y: 0, duration: 0.55, ease: 'power3.out' });
+    const mark = MARK.element(usb, 20, 50, 180, 0xffffff);
+    const started = T('o6');
+    F((t) => { mark.show(MARK.pose('about', Math.max(0, t - started) * 1000)); });
+    const label = h('div', 'abs t-body', usb, 'yaca.exe'); px(label, 16, 260, 190, 60);
+    label.style.color = 'var(--ink)'; label.style.textAlign = 'center';
+    fromTo(usb, T('o6') + 0.05, { opacity: 0, rotateY: -70, y: 40 }, { opacity: 1, rotateY: -14, y: 0, duration: 0.55, ease: 'power3.out' });
     sfx('whoosh', T('o6') + 0.05, { g: 0.4 });
-    // 老机器：屏幕里是真实的 yaca 画面
-    const box = h('div', 'abs', stage); px(box, 300, 60, 612, 440);
+    // 老机器：屏幕里是真实的 yaca 画面（画面在屏幕里）
+    const box = h('div', 'abs', b); px(box, 364, 470, 652, 420);
     box.style.background = '#1b1f2a';
-    reel(b, 316, 76, 580, 373, 'task', 8, 64, T('o6'), 12);
-    const cap = h('div', 'abs t-note on-navy', b, '7.2 MB，一个文件，插上就能用'); px(cap, 64, 980);
-    fromTo(cap, T('o6') + 0.4, { opacity: 0 }, { opacity: 1, duration: 0.3 });
-    sweep(b, 1050, T('o6') + 0.3, T('o7') - 0.2);
+    reel(box, 16, 16, 620, 349, 'task', 8, 64, T('o6'), 12);
+    const stand = h('div', 'abs', b); px(stand, 630, 890, 120, 70);
+    stand.style.background = '#1b1f2a';
+    const cap = h('div', 'abs t-body on-navy', b, '7.2 MB，一个文件，插上就能用'); px(cap, 64, 1030);
+    const cap2 = h('div', 'abs t-lead amber', b, '插到哪台老机器上就在哪台干活'); px(cap2, 64, 1110);
+    fromTo(box, T('o6') + 0.2, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.35 });
+    fromTo(stand, T('o6') + 0.25, { opacity: 0 }, { opacity: 1, duration: 0.2 });
+    fromTo(cap, T('o6') + 0.5, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    fromTo(cap2, T('o6') + 0.9, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3 });
+    sweep(b, 1230, T('o6') + 0.3, T('o7') - 0.2);
   });
 
   // ── 第四幕：来做运维等工作

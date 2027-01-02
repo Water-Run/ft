@@ -43,13 +43,13 @@
       ['w6', '流畅的完成了环境配置工作，', { gap: 0.25 }],
       ['w7', '打通了 SSH 连接。', { gap: 0.8 }],
     ]},
-    { id: 'out', chap: null, lead: 0.35, tail: 0.5, cues: [
+    { id: 'out', chap: null, lead: 0.35, tail: 0.1, cues: [
       ['u1', '更多完整介绍的长视频也在 B 站。', { gap: 0.5 }],
       ['u2', 'yaca 以 GPL-3.0 开源在 GitHub。', { gap: 0.5 }],
-      ['u3', 'yaca，Yet Another Coding Agent。', { gap: 0.9 }],
+      ['u3', 'yaca，Yet Another Coding Agent。', { gap: 0.1 }],
     ]},
-    { id: 'credits', chap: null, lead: 0.4, tail: 0.6, cues: [
-      ['credits', null, { pause: 9.0, credits: true }],
+    { id: 'credits', chap: null, lead: 0.1, tail: 0.2, cues: [
+      ['credits', null, { pause: 0.5, credits: true, gap: 0 }],   // 片尾与开场最后一句同屏，整段不超过 5 秒（策划者 2027-01-02）
     ]},
   ];
 

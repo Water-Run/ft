@@ -37,6 +37,27 @@ window.reel = (parent, x, y, w, hgt, name, cols, frames, t0, fps) => {
   return el;
 };
 
+// 片尾一屏：yaca 的标志、名字与一句话简介，加上名单。开场最后一句与片尾场景共用这一屏，所以两处看起来是同一屏。
+window.signoff = (world, t0) => {
+  const badge = h('div', 'abs', world); px(badge, 290, 110, 500, 500);
+  badge.style.background = '#fff'; badge.style.borderRadius = '50%'; badge.style.overflow = 'hidden';
+  const mark = MARK.element(badge, 30, 30, 440, 0xffffff);
+  F((t) => { mark.show(MARK.pose('about', Math.max(0, t - t0) * 1000)); });
+  const name = h('div', 'abs t-hero on-navy', world, 'yaca'); px(name, 64, 640);
+  name.style.textAlign = 'center';
+  const sub = h('div', 'abs t-lead on-navy', world, 'Yet Another Coding Agent'); px(sub, 64, 840);
+  sub.style.textAlign = 'center';
+  const C = (window.PROJECT && window.PROJECT.credits) || {};
+  const label = (x) => (x && typeof x === 'object' ? x[LANG] || x.zh : x);
+  const col = h('div', 'abs credits', world); px(col, 64, 980);
+  const row = (k, v) => h('div', 'credit-row', col, `<span class="t-note">${esc(k)}</span><br><span class="t-body">${esc(v)}</span>`);
+  const rows = [row(tr('策划', 'Planning'), C.planner || '')];
+  for (const m of [...(C.models || []), ...(C.services || [])]) rows.push(row((m.roles || []).map(label).join(' · '), m.name));
+  rows.push(row(tr('许可', 'License'), (window.PROJECT && window.PROJECT.license) || 'GPL-3.0-or-later'));
+  rows.push(row(tr('开源视频', 'Open-source video'), String(C.repository || '').replace(/^https:\/\//, '').replace(/\/$/, '')));
+  return { badge, name, sub, rows };
+};
+
 // 一条随时间变长的琥珀色线：长句里用它带着节奏，也保证这一屏不会停住不动。
 window.sweep = (b, y, t0, t1, w = 952) => {
   const line = h('div', 'abs', b); px(line, 64, y, 0, 8);

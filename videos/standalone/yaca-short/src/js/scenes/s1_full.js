@@ -5,15 +5,15 @@ scene('full', ({ root, s, c0 }) => {
 
   // 1 · 简洁不等于简陋：体积小不是因为砍了功能
   beat(world, s, 'f1', 'f3', (b) => {
-    const t1 = h('div', 'abs t-hero on-navy', b, '简洁'); px(t1, 64, 480);
+    const t1 = h('div', 'abs t-hero on-navy', b, '简洁'); px(t1, 64, 560);
     t1.style.fontFamily = '"Sans SC", sans-serif'; t1.style.letterSpacing = '0'; t1.style.fontSize = '150px';
-    const t2 = h('div', 'abs t-lead on-navy', b, '不等于简陋'); px(t2, 64, 660);
-    const t3 = h('div', 'abs t-lead amber', b, '体积小不是因为砍了功能'); px(t3, 64, 800);
+    const t2 = h('div', 'abs t-lead on-navy', b, '不等于简陋'); px(t2, 64, 740);
+    const t3 = h('div', 'abs t-lead amber', b, '体积小不是因为砍了功能'); px(t3, 64, 880);
     fromTo(t1, T('f1'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
     fromTo(t2, T('f1') + 0.15, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 });
     fromTo(t3, T('f2'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 });
     sfx('thud', T('f1'), { g: 0.5 });
-    const strip = h('div', 'abs', b); px(strip, 64, 980, 952, 8);
+    const strip = h('div', 'abs', b); px(strip, 64, 1060, 952, 8);
     strip.style.background = 'var(--amber)';
     fromTo(strip, T('f2'), { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.4, ease: 'power3.out' });
     strip.style.transformOrigin = 'left center';
@@ -80,19 +80,19 @@ scene('full', ({ root, s, c0 }) => {
     const t1 = h('div', 'abs t-lead on-navy', b, '以及'); px(t1, 64, 100);
     fromTo(t1, T('f5'), { opacity: 0 }, { opacity: 1, duration: 0.25 });
     [['markdown', 5, 13, 'Markdown 渲染器', 0], ['viewer', 7, 28, '代码查看器', 1]].forEach(([name, cols, frames, label, i]) => {
-      const y = 200 + i * 640;
-      const card = h('div', 'abs', b); px(card, 64, y, 952, 600);
+      const y = 190 + i * 660;
+      const card = h('div', 'abs', b); px(card, 64, y, 952, 630);
       card.style.background = '#fff';
       reel(card, 10, 10, 932, 524, name, cols, frames, T('f5'), 6);
-      const lb = h('div', 'abs t-lead', b, label); px(lb, 96, y + 540);
+      const lb = h('div', 'abs t-lead', b, label); px(lb, 96, y + 548);
       lb.style.color = 'var(--ink)';
       fromTo(card, T('f5') + 0.1 + i * 0.35, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
       sfx('tick', T('f5') + 0.1 + i * 0.35, { g: 0.28 });
     });
-    const more = h('div', 'abs t-note on-navy', b, 'yaca 在 2008 上的真实运行画面'); px(more, 64, 1500);
+    const more = h('div', 'abs t-note on-navy', b, 'yaca 在 2008 上的真实运行画面'); px(more, 64, 1530);
     fromTo(more, T('f5') + 1.9, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3 });
     sfx('blip', T('f5') + 1.9, { g: 0.3 });
-    sweep(b, 1560, T('f5') + 0.2, T('f6') - 0.2);
+    sweep(b, 1590, T('f5') + 0.2, T('f6') - 0.2);
   });
 
   // 5 · 解压缩工具等一系列小工具、包括一个图文并茂的离线手册
@@ -100,11 +100,11 @@ scene('full', ({ root, s, c0 }) => {
     const t1 = h('div', 'abs t-lead on-navy', b, '解压缩工具等一系列小工具'); px(t1, 64, 100);
     fromTo(t1, T('f6'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 });
     [['zipa', 5, 13, '解压缩工具', 0], ['guide', 7, 42, '图文并茂的离线手册', 1]].forEach(([name, cols, frames, label, i]) => {
-      const y = 200 + i * 640;
-      const card = h('div', 'abs', b); px(card, 64, y, 952, 600);
+      const y = 190 + i * 660;
+      const card = h('div', 'abs', b); px(card, 64, y, 952, 630);
       card.style.background = '#fff';
       reel(card, 10, 10, 932, 524, name, cols, frames, T('f6'), 6);
-      const lb = h('div', 'abs t-lead', b, label); px(lb, 96, y + 540);
+      const lb = h('div', 'abs t-lead', b, label); px(lb, 96, y + 548);
       lb.style.color = 'var(--ink)';
       fromTo(card, T('f6') + 0.1 + i * 0.35, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
       sfx('tick', T('f6') + 0.1 + i * 0.35, { g: 0.28 });
