@@ -18,7 +18,7 @@ const COVER_SIZES = { '16x9': [1920, 1080], '4x3': [1600, 1200], '9x16': [1080, 
   try {
     for (const lang of LANGS(true)) {
       const sources = sourceState();
-      const ratios = PROJECT().covers || ['16x9', '4x3'];
+      const ratios = PROJECT().covers || records.defaultCovers(PROJECT());
       for (const key of ratios) {
         const [w, h] = COVER_SIZES[key] || [];
         if (!w) throw new Error('封面比例不认识：' + key + '（可用 16x9、4x3、9x16）');

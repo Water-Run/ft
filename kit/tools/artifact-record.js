@@ -82,7 +82,9 @@ async function audioProblems(video, project, lang, cues, sources) {
 }
 const finishConfig = (p) => digest({ lufs: p.audio?.lufs ?? -16, render: p.render || {}, check: p.check || {}, music: p.audio?.music || 'pad' });
 const finalFiles = (p, lang, tag) => [`out/${p.slug}-${lang}-${tag}.mp4`, `out/${p.slug}-${lang}-${tag}-voice-only.mp4`, ...((p.audio?.music || 'pad') === 'none' ? [] : [`out/${p.slug}-${lang}-${tag}-no-music.mp4`]), `out/${p.slug}-${lang}.srt`];
-const coverFiles = (p, lang) => (p.covers || ['16x9', '4x3']).flatMap((k) => { const s = COVER_SIZES[k] || COVER_SIZES['16x9']; return [`out/cover-${lang}-${k}.jpg`, `out/cover-${lang}-${k}-${s[0] * 2}x${s[1] * 2}.png`]; });
+// 竖屏片除了自己的 9:16，投稿还要 16:9 与 4:3 两版封面；横屏片仍是 16:9 与 4:3
+const defaultCovers = (p) => (canvasSize(p).h > canvasSize(p).w ? ['9x16', '16x9', '4x3'] : ['16x9', '4x3']);
+const coverFiles = (p, lang) => (p.covers || defaultCovers(p)).flatMap((k) => { const s = COVER_SIZES[k] || COVER_SIZES['16x9']; return [`out/cover-${lang}-${k}.jpg`, `out/cover-${lang}-${k}-${s[0] * 2}x${s[1] * 2}.png`]; });
 const finishInputs = (p, lang) => [`out/${lang}/video.mp4`, `out/${lang}/video.json`, `build/audio.${lang}.json`, ...['audio.wav', 'audio_voice.wav', ...((p.audio?.music || 'pad') === 'none' ? [] : ['audio_nomusic.wav'])].map((f) => `out/${lang}/${f}`)];
 function readRecord(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } }
 async function renderProblems(video, p, lang, total, sources) {
@@ -129,4 +131,4 @@ async function deliveryProblems(video, p, lang, layout, sources) {
   }
   return problems;
 }
-module.exports = { localFile, fingerprint, capture, verify, digest, sourceChanges, audioConfig, audioInputs, audioOutputs, audioProblems, finishConfig, finalFiles, coverFiles, finishInputs, readRecord, renderProblems, deliveryProblems };
+module.exports = { localFile, fingerprint, capture, verify, digest, sourceChanges, audioConfig, audioInputs, audioOutputs, audioProblems, finishConfig, finalFiles, coverFiles, defaultCovers, finishInputs, readRecord, renderProblems, deliveryProblems };

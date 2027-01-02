@@ -8,8 +8,8 @@
   "titles": {
     "zh": "一个只有 7.2 MB 大能在 Win2000 上跑的 Agent：Yaca"
   },
-  "stage": "accept",
-  "next": "成片与封面已交策划者验收；等验收意见，通过后登记发布",
+  "stage": "released",
+  "next": "已发布（哔哩哔哩 BV1ynm3z5EoK），按发布后冻结处理：只追加发布与反馈记录",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -94,5 +94,20 @@
     "speed": {
       "zh": 1.25
     }
-  }
+  },
+  "delivery": {
+    "date": "2027-01-02",
+    "duration": {
+      "zh": 68.2
+    }
+  },
+  "release": [
+    {
+      "platform": "哔哩哔哩",
+      "url": "https://www.bilibili.com/video/BV1ynm3z5EoK/",
+      "date": "2027-01-02",
+      "title": "一个只有 7.2 MB 大能在 Win2000 上跑的 Agent：Yaca",
+      "lang": "zh"
+    }
+  ]
 }

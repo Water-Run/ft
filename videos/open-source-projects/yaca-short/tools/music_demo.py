@@ -7,7 +7,7 @@ import json, os, wave
 import numpy as np
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
-VIDEO = os.path.join(REPO, "videos", "standalone", "yaca-short")
+VIDEO = os.path.join(REPO, "videos", "open-source-projects", "yaca-short")
 OUT = os.path.join(VIDEO, "out", "audition", "music")
 os.makedirs(OUT, exist_ok=True)
 SR = 48000

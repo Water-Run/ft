@@ -2,7 +2,12 @@
 
 一句话：给看过智能体、但手边只有老 Windows 的人，90 秒讲清 yaca 是什么、在老机器上怎么用。
 
-独立视频：每部都是独立的高质量成片，遵守[独立片的共同约定](../README.md)（缺省 3D）。本片的阶段、署名、发布与评分记在 `project.json`，事实依据在 `research/FACTS.md`，文案只在 `src/js/script.js`。流程与规则见仓库的 `docs/`。
+「开源项目」系列的一集，遵守[系列说明](../README.md)。本片的阶段、署名、发布与评分记在 `project.json`，事实依据在 `research/FACTS.md`，文案只在 `src/js/script.js`。流程与规则见仓库的 `docs/`。
+
+## 发布
+
+- 2027-01-02 策划者投稿到哔哩哔哩：<https://www.bilibili.com/video/BV1ynm3z5EoK/>。发布后按 `docs/guides/release.md` 冻结：只追加发布与反馈记录，不回改成片与制作源码。
+- 封面：投稿用 9:16；另出了 16:9 与 4:3 两版（`out/cover-preview-{16x9,4x3}.png`），版式没有进仓库（改 `cover.html` 会让成片记录失效，要等下次重渲）。
 
 ## 状态
 
@@ -125,13 +130,13 @@
 ## 复现
 
 ```bash
-node kit/tools/script-review.js videos/standalone/yaca-short check   # 核对当前稿本的人工确认
-node kit/tools/tts.js     videos/standalone/yaca-short               # 合成旁白，更新时间线
-node kit/tools/check.js   videos/standalone/yaca-short               # 制作期总闸门
-node kit/tools/audio.js   videos/standalone/yaca-short               # 混音
-node kit/tools/render.js  videos/standalone/yaca-short               # 渲染
-node kit/tools/finish.js  videos/standalone/yaca-short               # 封装成片
-node kit/tools/covers.js  videos/standalone/yaca-short               # 封面
-node kit/tools/check.js   videos/standalone/yaca-short --final       # 交付前总闸门
-node videos/standalone/yaca-short/tools/audition.js                   # 重出审片页
+node kit/tools/script-review.js videos/open-source-projects/yaca-short check   # 核对当前稿本的人工确认
+node kit/tools/tts.js     videos/open-source-projects/yaca-short               # 合成旁白，更新时间线
+node kit/tools/check.js   videos/open-source-projects/yaca-short               # 制作期总闸门
+node kit/tools/audio.js   videos/open-source-projects/yaca-short               # 混音
+node kit/tools/render.js  videos/open-source-projects/yaca-short               # 渲染
+node kit/tools/finish.js  videos/open-source-projects/yaca-short               # 封装成片
+node kit/tools/covers.js  videos/open-source-projects/yaca-short               # 封面
+node kit/tools/check.js   videos/open-source-projects/yaca-short --final       # 交付前总闸门
+node videos/open-source-projects/yaca-short/tools/audition.js                   # 重出审片页
 ```

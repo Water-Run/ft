@@ -3,7 +3,7 @@
 // 产物：out/audition/index.html（不入库），配音与配乐小样在 out/audition/voice、out/audition/music，关键帧在 out/audition/kf-*.png
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const REPO = path.resolve(__dirname, '..', '..', '..', '..');
-const VIDEO = path.join(REPO, 'videos', 'standalone', 'yaca-short');
+const VIDEO = path.join(REPO, 'videos', 'open-source-projects', 'yaca-short');
 const OUT = path.join(VIDEO, 'out', 'audition');
 const KIT = path.join(REPO, 'kit', 'tools');
 process.chdir(VIDEO);                                   // kit/tools/lib.js 从当前目录往上找片目录

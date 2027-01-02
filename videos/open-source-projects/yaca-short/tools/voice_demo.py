@@ -18,7 +18,7 @@ if not os.environ.get("LVS_FFPROBE"):                 # 量已有试听文件的
             os.environ["LVS_FFPROBE"] = cand
             break
 
-VIDEO = os.path.join(REPO, "videos", "standalone", "yaca-short")
+VIDEO = os.path.join(REPO, "videos", "open-source-projects", "yaca-short")
 OUT = os.path.join(VIDEO, "out", "audition", "voice")
 os.makedirs(OUT, exist_ok=True)
 
