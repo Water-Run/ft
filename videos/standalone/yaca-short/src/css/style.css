@@ -20,7 +20,7 @@ body { background: #000; }
 /* 字幕条：竖屏上放在最下面，留出平台的界面 */
 #caption { bottom: 96px; height: 112px; padding: 0 72px; }
 #caption span {
-  font: 500 42px/1.3 "Sans SC", sans-serif;
+  font: 500 38px/1.32 "Sans SC", sans-serif;
   color: #fff;
   background: rgba(0, 0, 0, .58);
   padding: 10px 26px;

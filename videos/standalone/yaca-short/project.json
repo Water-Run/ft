@@ -9,7 +9,7 @@
     "zh": "一个只有 7.2 MB 大能在 Win2000 上跑的 Agent：Yaca"
   },
   "stage": "review",
-  "next": "等策划者确认文案，并选定配音音色、配乐方向与视觉方向；确认后合成全片旁白，按选定方向实现画面",
+  "next": "策划者已选定配音（少女声·精品版）；等文案确认与视觉、配乐方向定下来，随后合成全片旁白",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -65,7 +65,7 @@
   ],
   "check": {
     "caption_width": {
-      "zh": 21
+      "zh": 23
     },
     "max_cue_seconds": 6,
     "min_font": 26,
@@ -75,6 +75,16 @@
     "style": {
       "flat": false,
       "no_emoji": true
+    }
+  },
+  "tts": {
+    "engine": "minimax",
+    "model": "speech-2.8-hd",
+    "voice": {
+      "zh": "female-shaonv-jingpin"
+    },
+    "speed": {
+      "zh": 1.05
     }
   }
 }

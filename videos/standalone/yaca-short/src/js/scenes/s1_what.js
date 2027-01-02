@@ -7,7 +7,7 @@ scene('what', ({ root, s, c0 }) => {
   const shot = h('img', 'abs', world); px(shot, 64, 140, 560, 400);
   shot.src = '/media/k0x.jpg'; shot.style.objectFit = 'contain';
   const win8 = h('img', 'abs', world); px(win8, 700, 200, 240, 140); win8.src = '/img/brand/win8.svg'; win8.style.objectFit = 'contain';
-  const lead = h('div', 'abs t-lead on-navy', world, '就拿一台刚重置的 Win8 平板来说'); px(lead, 64, 590);
+  const lead = h('div', 'abs t-lead on-navy', world, '简短示例用 Win8 平板'); px(lead, 64, 590);
   fromTo(lead, T('w1'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4 });
   fromTo(shot, T('w1') - 0.2, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.4 });
   fromTo(win8, T('w1') + 0.1, { opacity: 0 }, { opacity: 1, duration: 0.4 });
@@ -22,14 +22,14 @@ scene('what', ({ root, s, c0 }) => {
     s2.style.color = '#c9cde0';
     return c;
   };
-  const a = card(64, 720, '系统自带', '证书与 TLS 停在 2012 年', '#c2453c', '#1b1f2a');
+  const a = card(64, 720, '系统自带', '证书过期，网都上不去', '#c2453c', '#1b1f2a');
   fromTo(a, T('w2'), { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4 });
   sfx('pop', T('w2'), { g: 0.4 });
-  const bad = h('div', 'abs t-body', world, '网页一验就过期，现在的 https 都上不去'); px(bad, 64, 940);
+  const bad = h('div', 'abs t-body', world, '证书过期，网都上不去'); px(bad, 64, 940);
   bad.style.color = '#c2453c';
   fromTo(bad, T('w3'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35 });
 
-  const b = card(576, 720, 'yaca 自带', '一整套 TLS 与根证书', '#2f9e5f', '#12241c');
+  const b = card(576, 720, 'yaca 自带', 'HTTPS 所需的 TLS 与根证书', '#2f9e5f', '#12241c');
   fromTo(b, T('w4'), { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.4 });
   sfx('pop', T('w4'), { g: 0.4 });
 

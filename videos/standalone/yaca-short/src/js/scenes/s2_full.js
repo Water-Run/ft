@@ -4,9 +4,11 @@ scene('full', ({ root, s, c0 }) => {
   const cam = makeCamera(world, 1080, 1920);
 
   const num = h('div', 'abs t-num amber', world, '7.2 MB'); px(num, 64, 130);
-  const lead = h('div', 'abs t-lead on-navy', world, '体积小，不是因为把功能砍掉了'); px(lead, 64, 290);
+  const lead = h('div', 'abs t-lead on-navy', world, '简洁不等于简陋'); px(lead, 64, 290);
+  const lead2 = h('div', 'abs t-body on-navy', world, '体积小不是因为砍了功能'); px(lead2, 64, 350);
   fromTo(num, c0, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45 });
   fromTo(lead, T('f1'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4 });
+  fromTo(lead2, T('f2'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35 });
   sfx('thud', T('f1'), { g: 0.45 });
 
   // C 与 Lua 写，LuaInstaller 打包
@@ -33,7 +35,7 @@ scene('full', ({ root, s, c0 }) => {
 
   // 命令行弱的老系统，自带 Lua 解释器
   const lua = h('img', 'abs', world); px(lua, 64, 660, 120, 120); lua.src = '/img/brand/lua.svg'; lua.style.objectFit = 'contain';
-  const luaT = h('div', 'abs t-body on-navy', world, '命令行弱的老系统，自带 Lua 5.5 解释器'); px(luaT, 210, 690);
+  const luaT = h('div', 'abs t-body on-navy', world, '自带一整套 Lua 5.5 解释器'); px(luaT, 210, 690);
   fromTo(lua, T('f3'), { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35 });
   fromTo(luaT, T('f3') + 0.12, { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.35 });
 

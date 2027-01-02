@@ -25,7 +25,7 @@ scene('open', ({ root, s, c0 }) => {
     img.src = '/img/brand/' + f; img.style.objectFit = 'contain';
     fromTo(img, T('o3') + i * 0.05, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28 });
   });
-  const compat = h('div', 'abs t-body on-navy', world, '设计上兼容到 Win2000'); px(compat, 64, 610);
+  const compat = h('div', 'abs t-body on-navy', world, '设计上兼容到 Windows 2000'); px(compat, 64, 610);
   fromTo(compat, T('o3'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4 });
 
   // 主流 Harness 要 1809 以上：真实标志一小片
@@ -37,8 +37,8 @@ scene('open', ({ root, s, c0 }) => {
     img.src = '/img/logos/' + f;
     fromTo(img, T('o4') + i * 0.04, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3 });
   });
-  const harness = h('div', 'abs t-body on-navy', world, '主流 Harness 大多要 1809 以上的系统'); px(harness, 64, 900);
-  const forgot = h('div', 'abs t-body amber', world, '老旧 Windows 就在它们的视野之外'); px(forgot, 64, 970);
+  const harness = h('div', 'abs t-body on-navy', world, '需要 1809 以上系统的主流 Harness'); px(harness, 64, 900);
+  const forgot = h('div', 'abs t-body amber', world, '遗忘的老旧 Windows 场景'); px(forgot, 64, 970);
   fromTo(harness, T('o4'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4 });
   fromTo(forgot, T('o5'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4 });
   sfx('whoosh', T('o4'), { g: 0.35 });
@@ -54,10 +54,10 @@ scene('open', ({ root, s, c0 }) => {
   box.style.background = '#1b1f2a';
   const boxScreen = h('div', 'abs', stage); px(boxScreen, 356, 70, 328, 120);
   boxScreen.style.background = 'var(--navy-soft)';
-  const usbText = h('div', 'abs t-body on-navy', world, '装进 U 盘'); px(usbText, 330, 1290);
-  const usbText2 = h('div', 'abs t-body on-navy', world, '带到哪台老机器上就在哪台干活'); px(usbText2, 330, 1360);
+  const usbText = h('div', 'abs t-body on-navy', world, '把它在 U 盘里携带'); px(usbText, 330, 1290);
+  const usbText2 = h('div', 'abs t-body on-navy', world, '来做运维等工作'); px(usbText2, 330, 1360);
   fromTo(stage, T('o6'), { opacity: 0, y: 26, rotateY: -16 }, { opacity: 1, y: 0, rotateY: 0, duration: 0.55, ease: 'power3.out' });
-  fromTo(usbText, T('o6') + 0.2, { opacity: 0, x: 14 }, { opacity: 1, x: 0, duration: 0.35 });
+  fromTo(usbText, T('o6'), { opacity: 0, x: 14 }, { opacity: 1, x: 0, duration: 0.35 });
   fromTo(usbText2, T('o7'), { opacity: 0, x: 14 }, { opacity: 1, x: 0, duration: 0.35 });
   sfx('blip', T('o6') + 0.1, { g: 0.4 });
 
