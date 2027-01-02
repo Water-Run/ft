@@ -8,8 +8,8 @@
   "titles": {
     "zh": "一个只有 7.2 MB 大能在 Win2000 上跑的 Agent：Yaca"
   },
-  "stage": "review",
-  "next": "文案与旁白已定（清脆女孩，85.1 秒）；M4 按视觉甲实现画面，出第一轮预览",
+  "stage": "accept",
+  "next": "成片与封面已交策划者验收；等验收意见，通过后登记发布",
   "credits": {
     "planner": "WaterRun",
     "models": [
