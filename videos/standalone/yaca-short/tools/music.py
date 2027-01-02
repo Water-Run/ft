@@ -54,13 +54,14 @@ def hum(freq, count, sr, gain=1.0, detune=0.5):
 def compose(ctx):
     sr = int(ctx["sr"])
     total = float(ctx["total"])
-    n = int(sr * total)
+    n = int(ctx["n"]) if ctx.get("n") else int(sr * total)      # 长度以混音器给的样本数为准
     out = np.zeros(n)
     scenes = {s["id"]: s for s in ctx.get("scenes", [])}
     cues = ctx.get("cues") or {}
 
     def scene_cues(sid):
-        rows = [c for c in cues.values() if c.get("scene") == sid and not c.get("silent")]
+        rows = cues.values() if isinstance(cues, dict) else cues      # 混音器给列表，审片页的预览给字典
+        rows = [c for c in rows if c.get("scene") == sid and not c.get("silent")]
         rows.sort(key=lambda c: c["start"])
         return rows
 
@@ -100,18 +101,11 @@ def compose(ctx):
         if rows:
             put(pluck(880.0, 0.7, sr, 0.16, 6.0, 0.5), rows[-1]["start"])
 
-    # ── what：老旧系统与机房运维叠在一起。老机器的吱嘎，风扇的嗡鸣，巡检的节拍。
+    # ── what：老机器上的活。配乐仍是轻量脚本：短音更稀，底下留一层很轻的风扇声。
     if "what" in scenes:
         s = scenes["what"]
-        span(s["start"], s["end"], lambda c: hum(58.0, c, sr, 0.13, 0.5))
-        span(s["start"], s["end"], lambda c: hum(116.0, c, sr, 0.045, 0.9))
-        for i in range(int((s["end"] - s["start"]) / 2.0)):        # 巡检节拍
-            put(click(0.04, sr, 0.085, seed=11 + i), s["start"] + 0.6 + i * 2.0)
-        for i in range(3):                                        # 老系统的方波提示音
-            put(square([880.0, 1174.66, 987.77][i], 0.12, sr, 0.10, 0.5, 10.0), s["start"] + 0.3 + i * 2.4)
-        for i in range(4):                                        # 机械的咔哒
-            put(click(0.05, sr, 0.10, seed=5 + i), s["start"] + 1.1 + i * 2.7)
-        for i, c in enumerate(scene_cues("what")):                 # 轻量的短音仍在上层
+        span(s["start"], s["end"], lambda c: hum(58.0, c, sr, 0.055, 0.5))
+        for i, c in enumerate(scene_cues("what")):                 # 轻量的短音
             put(pluck(MOTIF[(i + 2) % len(MOTIF)], 0.22, sr, 0.13, 18.0, 0.35), c["start"] + 0.1)
 
     # ── out：回到轻量，收束，留白给片尾名单。
@@ -126,4 +120,4 @@ def compose(ctx):
 
     peak = float(np.max(np.abs(out))) or 1.0
     out = out / peak * 0.5
-    return np.stack([out, out], axis=1)
+    return np.stack([out, out], axis=0)                          # (2, N)：混音器要的是这个形状

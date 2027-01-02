@@ -1,18 +1,18 @@
-/* 本片的视觉系统：yaca 自己的深蓝、白、浅灰与一种琥珀色；竖屏 1080×1920。
-   画布尺寸在 base.css 的变量里改写（--vw / --vh），与 project.json 的 render.size 一致。
-   字号按 1080 宽的竖屏给：正文 40px 起，注解不小于 30px。 */
+/* 本片视觉系统（MiniMax M4 实现，2027-01-02）：yaca 自己的深蓝与白，加上它界面里的两种状态色；竖屏 1080×1920。
+   方向甲：深蓝大字、整块色域、真实素材浮起；每屏一个大字加一件真实素材，短视频的节拍。
+   画布尺寸在 base.css 的变量里改写（--vw / --vh），与 project.json 的 render.size 一致。 */
 :root {
   --vw: 1080px;
   --vh: 1920px;
   --navy: #000080;
-  --navy-deep: #00004f;
-  --navy-soft: #1a1a99;
-  --paper: #f2f1ec;
-  --ink: #111318;
-  --amber: #e8a33d;
-  --dim: #8b8fa3;
-  --ok: #2f9e5f;
-  --no: #c2453c;
+  --deep: #00004f;
+  --panel: #141a4a;
+  --paper: #f4f3ee;
+  --ink: #10131c;
+  --amber: #f0a63a;
+  --ok: #5fd08c;
+  --no: #ff7a6e;
+  --dim: #9aa0c0;
 }
 body { background: #000; }
 #bg { background: var(--navy); }
@@ -22,8 +22,8 @@ body { background: #000; }
 #caption span {
   font: 500 38px/1.32 "Sans SC", sans-serif;
   color: #fff;
-  background: rgba(0, 0, 0, .58);
-  padding: 10px 26px;
+  background: rgba(0, 0, 0, .6);
+  padding: 10px 24px;
   text-align: center;
   max-width: 936px;
 }
@@ -33,22 +33,21 @@ body { background: #000; }
 .world { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; white-space: nowrap; }
 
 /* 文字阶梯 */
+.t-hero  { font: 800 172px/0.92 "Inter", sans-serif; letter-spacing: -8px; }
 .t-title { font: 800 76px/1.15 "Sans SC", sans-serif; letter-spacing: -1px; }
-.t-lead  { font: 600 48px/1.35 "Sans SC", sans-serif; }
+.t-lead  { font: 700 56px/1.3 "Sans SC", sans-serif; }
 .t-body  { font: 500 40px/1.5 "Sans SC", sans-serif; }
 .t-note  { font: 500 30px/1.45 "Sans SC", sans-serif; color: var(--dim); }
-.t-num   { font: 800 132px/1 "Inter", sans-serif; letter-spacing: -3px; }
-.t-mono  { font: 500 36px/1.45 "Mono", monospace; }
-.t-en    { font: 600 40px/1.3 "Inter", sans-serif; }
+.t-mono  { font: 500 34px/1.45 "Mono", monospace; }
 
-.ink { color: var(--ink); }
-.paper { color: var(--paper); }
-.amber { color: var(--amber); }
-.dim { color: var(--dim); }
 .on-navy { color: #fff; }
 .on-paper { color: var(--ink); }
+.amber { color: var(--amber); }
+.ok { color: var(--ok); }
+.no { color: var(--no); }
 
-/* 片尾名单 */
+/* 片尾名单：竖屏一行放不下，角色名要能换行 */
 .credits { width: 936px; }
-.credit-row { margin-bottom: 26px; }
-.credit-row .t-note { font-size: 30px; color: var(--amber); }
+.credit-row { margin-bottom: 24px; white-space: normal; }
+.credit-row .t-note { font-size: 28px; line-height: 1.4; color: var(--amber); white-space: normal; }
+.credit-row .t-body { white-space: normal; line-height: 1.4; }

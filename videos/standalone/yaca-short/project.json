@@ -9,7 +9,7 @@
     "zh": "一个只有 7.2 MB 大能在 Win2000 上跑的 Agent：Yaca"
   },
   "stage": "review",
-  "next": "文案已按策划者定稿录入并确认（旁白已合成，全片 82.3 秒）；等配乐与视觉方向定下来，随后按方向实现画面、出第一轮有声预览",
+  "next": "文案与旁白已定（清脆女孩，85.1 秒）；M4 按视觉甲实现画面，出第一轮预览",
   "credits": {
     "planner": "WaterRun",
     "models": [
@@ -17,9 +17,17 @@
         "name": "MiniMax M3.1 Flash",
         "roles": [
           "取证与文案",
-          "画面设计与场景实现",
-          "工具包竖屏画布支持",
-          "审片页与配音候选"
+          "审片页与配音候选",
+          "配乐小样与配乐脚本",
+          "工具包竖屏画布支持"
+        ]
+      },
+      {
+        "name": "MiniMax M4",
+        "roles": [
+          "画面实现",
+          "混音",
+          "渲染与预览"
         ]
       }
     ],
@@ -27,7 +35,7 @@
       {
         "name": "MiniMax speech-2.8-hd",
         "roles": [
-          "配音候选试听"
+          "旁白合成"
         ]
       }
     ],
@@ -81,10 +89,10 @@
     "engine": "minimax",
     "model": "speech-2.8-hd",
     "voice": {
-      "zh": "female-shaonv-jingpin"
+      "zh": "Chinese (Mandarin)_Crisp_Girl"
     },
     "speed": {
-      "zh": 1.05
+      "zh": 1.25
     }
   }
 }

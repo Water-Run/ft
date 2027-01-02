@@ -18,6 +18,8 @@ spec.loader.exec_module(mod)
 tl = json.load(open(sys.argv[1], encoding="utf-8"))
 data = mod.compose({"sr": SR, "n": int(SR * tl["total"]), "total": tl["total"], "scenes": tl["scenes"], "cues": tl["cues"], "audio": {}, "lang": "zh"})
 data = np.asarray(data)
+if data.shape[0] == 2 and data.ndim == 2:
+    data = data.T                                            # (2, N) → (N, 2)，写 WAV 用
 peak = float(np.max(np.abs(data))) or 1.0
 data = data / peak * 0.5
 pcm = (np.clip(data, -1, 1) * 32767).astype("<i2")

@@ -5,30 +5,51 @@
 <title>封面</title>
 <link rel="stylesheet" href="css/base.css">
 <style>
-  /* 投稿封面：?r=169 → 1920×1080，?r=43 → 1600×1200；?lang= 切换语言。kit/tools/covers.js 按 2 倍像素出图。
-     TODO: 模板占位。封面单独设计，不用视频截帧：缩到 360 像素宽仍要读得清主标题；底部约 15% 不放文字（投稿平台会在那里叠时长与标题）。 */
-  :root { --paper: #f1efe9; --ink: #16181d; --accent: #d9480f; }
-  html, body, #stage { width: var(--W); height: var(--H); }
-  .r169 { --W: 1920px; --H: 1080px; --M: 120px; --fs: 190px; }
-  .r43 { --W: 1600px; --H: 1200px; --M: 100px; --fs: 170px; }
-  #stage { background: var(--paper); color: var(--ink); font-family: "Inter", "Sans SC"; overflow: hidden; }
-  .title { position: absolute; left: var(--M); top: 22%; right: var(--M); font-weight: 900; font-size: var(--fs); line-height: 1.08; letter-spacing: -.02em; }
-  .kicker { position: absolute; left: var(--M); top: 12%; font: 500 46px "Mono"; color: var(--accent); }
+  /* 投稿封面：?r=916 → 1080×1920（竖屏，本片用这个），?r=169 → 1920×1080。kit/tools/covers.js 按 2 倍像素出图。
+     与成片同一套视觉：深蓝底、yaca 的标志、琥珀色的大数字、浅色带上的老系统标志。
+     缩到 360 像素宽仍要读得清主标题；底部约 15% 不放文字（平台会在那里叠时长与标题）。 */
+  html, body, #stage { width: var(--W); height: var(--H); margin: 0; }
+  .r916 { --W: 1080px; --H: 1920px; }
+  .r169 { --W: 1920px; --H: 1080px; }
+  #stage { position: relative; background: #000080; color: #fff; font-family: "Sans SC", "Inter", sans-serif; overflow: hidden; }
+  .badge { position: absolute; left: 72px; top: 96px; width: 250px; height: 250px; border-radius: 50%; background: #fff; overflow: hidden; }
+  .badge canvas { position: absolute; left: 15px; top: 15px; }
+  .name { position: absolute; left: 372px; top: 168px; font: 800 96px/1 "Inter", sans-serif; }
+  .hero { position: absolute; left: 72px; top: 420px; font: 800 236px/0.9 "Inter", sans-serif; letter-spacing: -12px; color: #f0a63a; }
+  .lead { position: absolute; left: 76px; top: 660px; font: 800 92px/1.2 "Sans SC", sans-serif; }
+  .sub { position: absolute; left: 76px; top: 800px; font: 700 64px/1.3 "Sans SC", sans-serif; color: #f0a63a; }
+  .band { position: absolute; left: 72px; top: 960px; width: 936px; height: 150px; background: #f4f3ee; }
+  .band img { position: absolute; top: 30px; height: 90px; object-fit: contain; }
+  .r169 .hero { top: 300px; font-size: 200px; }
+  .r169 .lead { top: 520px; font-size: 76px; }
+  .r169 .sub { top: 630px; font-size: 54px; }
+  .r169 .band { top: 760px; width: 936px; }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div class="kicker"></div>
-  <div class="title"></div>
+  <div class="badge" id="badge"></div>
+  <div class="name">yaca</div>
+  <div class="hero">7.2 MB</div>
+  <div class="lead">能在 Win2000 上跑的</div>
+  <div class="sub">Coding Agent</div>
+  <div class="band" id="band"></div>
 </div>
+<script src="js/mark.js"></script>
 <script>
   const q = new URLSearchParams(location.search), lang = q.get('lang') || 'zh';
-  document.documentElement.className = (q.get('r') === '43' ? 'r43' : 'r169') + ' ' + lang;
-  const TEXT = { zh: { kicker: '系列或栏目名', title: '封面标题<br>分两行' }, en: { kicker: 'Series', title: 'Cover title<br>in two lines' } }[lang];
-  document.querySelector('.kicker').textContent = TEXT.kicker;
-  document.querySelector('.title').innerHTML = TEXT.title;
+  document.documentElement.className = (q.get('r') === '169' ? 'r169' : 'r916') + ' ' + lang;
+  const c = MARK.element(document.getElementById('badge'), 0, 0, 220, 0xffffff);
+  c.show(MARK.pose('about', 1400));
+  const band = document.getElementById('band');
+  ['win2000.svg', 'winxp.svg', 'win7.svg', 'win10.svg', 'win11.svg'].forEach((f, i) => {
+    const img = document.createElement('img');
+    img.src = 'img/brand/' + f;
+    img.style.left = (28 + i * 180) + 'px';
+    band.appendChild(img);
+  });
   const sample = document.getElementById('stage').textContent;
-  Promise.all([document.fonts.load('900 40px "Sans SC"', sample), document.fonts.load('900 40px "Inter"', sample), document.fonts.load('500 40px "Mono"', sample)])
+  Promise.all([document.fonts.load('800 40px "Sans SC"', sample), document.fonts.load('800 40px "Inter"', sample)])
     .then(() => document.fonts.ready).then(() => { document.body.dataset.ready = '1'; });
 </script>
 </body>

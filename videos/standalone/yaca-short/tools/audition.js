@@ -21,10 +21,19 @@ const VOICES = [
 ];
 // 代表句：覆盖数字与单位、英文专名与项目名的读法
 const LINES = ['o3', 'w5', 'f5'];
-const DIRECTIONS = [
-  { key: 1, name: '甲 深蓝立体', desc: 'yaca 自己的深蓝底；上方是真实标志墙，中间大字标题，下方标志与真实界面截图带透视浮起。' },
-  { key: 2, name: '乙 白底图解', desc: '纸白底、黑字；体积按真实字节数等比例画两条，右侧老系统标志一排。' },
-  { key: 3, name: '丙 实拍优先', desc: '2008 的真实任务栏与系统弹窗在上，yaca 真实界面在下，深蓝底。' },
+// 关键帧：直接取成片里的画面（MiniMax M4 实现的视觉甲），不再另画设计稿
+const FRAMES = [
+  { t: 2.0, name: '开场 · 7.2 MB' },
+  { t: 5.0, name: '开场 · 真实的 yaca 界面' },
+  { t: 10.5, name: '开场 · 主流 Harness 的标志墙' },
+  { t: 22.6, name: '简洁不等于简陋' },
+  { t: 30.6, name: '自带一整个 Lua 解释器' },
+  { t: 33.8, name: 'Markdown 渲染器与代码查看器' },
+  { t: 44.6, name: 'Win8 平板' },
+  { t: 49.6, name: 'yaca 自带 HTTPS 所需的 TLS 与根证书' },
+  { t: 56.2, name: '环境配置工作' },
+  { t: 66.0, name: '完整介绍视频在 B 站' },
+  { t: 72.6, name: 'yaca，Yet Another Coding Agent' },
 ];
 
 const run1 = (cmd, args, opts = {}) => {
@@ -53,11 +62,11 @@ const run1 = (cmd, args, opts = {}) => {
   const musicRows = JSON.parse(fs.readFileSync(path.join(OUT, 'music', 'manifest.json'), 'utf8'));
   // 按这版文案编的整段配乐：四段话对应四段音乐
   run1(PY(), [path.join(VIDEO, 'tools', 'music_preview.py'), path.join(OUT, 'timeline.json')], { stdio: 'inherit' });
-  // 3 关键帧
-  for (const d of DIRECTIONS) {
-    run1(process.execPath, [path.join(KIT, 'look.js'), VIDEO, '--url', '/design/keyframes.html?d=' + d.key, '--size', '1080x1920', '--brief'], { stdio: 'inherit' });
-    const from = path.join(VIDEO, 'shots', 'page__design_keyframes_html_d_' + d.key + '.png');
-    fs.copyFileSync(from, path.join(OUT, 'kf-' + d.key + '.png'));
+  // 3 关键帧：成片里的画面
+  for (const [i, f] of FRAMES.entries()) {
+    run1(process.execPath, [path.join(KIT, 'look.js'), VIDEO, String(f.t), '--brief'], { stdio: 'inherit' });
+    const from = path.join(VIDEO, 'shots', 'zh_' + f.t.toFixed(2).padStart(8, '0') + '.png');
+    fs.copyFileSync(from, path.join(OUT, 'kf-' + (i + 1) + '.png'));
   }
   // 4 页面
   const P = JSON.parse(fs.readFileSync(path.join(VIDEO, 'project.json'), 'utf8'));
@@ -77,7 +86,7 @@ const run1 = (cmd, args, opts = {}) => {
     + '<audio controls preload="none" src="music/score.wav"></audio>'
     + '<p class="quote">四段话对应四段音乐：开场是稀疏的短音（轻量脚本）→ 讲功能时逐个落音、越堆越厚（打包）→ 平板一段叠上复古方波与机械咔哒、风扇的低鸣和每两秒一次的巡检节拍（老旧系统与机房运维）→ 收尾回到轻量的动机并收束。</p></div>'
     + musicRows.map((m) => '<div class="card"><h3>' + m.name + '</h3><audio controls preload="none" src="' + m.file + '"></audio><p class="quote">' + m.desc + '</p></div>').join('\n');
-  const kfHtml = DIRECTIONS.map((d) => '<figure><img src="kf-' + d.key + '.png" alt="' + d.name + '"><figcaption><b>' + d.name + '</b>：' + d.desc + '</figcaption></figure>').join('\n');
+  const kfHtml = FRAMES.map((f, i) => '<figure><img src="kf-' + (i + 1) + '.png" alt="' + f.name + '"><figcaption><b>' + f.name + '</b> · ' + f.t.toFixed(1) + ' 秒</figcaption></figure>').join('\n');
   const html = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>yaca 竖屏短版 · 审片</title>
 <style>
@@ -121,16 +130,16 @@ const run1 = (cmd, args, opts = {}) => {
   <h2>三、配乐小样（各 24 秒）</h2>
   ${musicHtml}
 
-  <h2>四、视觉方向关键帧（1080×1920）</h2>
+  <h2>四、成片关键帧（1080×1920，视觉甲）</h2>
   ${kfHtml}
 
   <h2>五、要定的几件事</h2>
   <div class="ask"><ul>
     <li>文案：读一遍，要改哪句直接说句号。</li>
-    <li>配音：五个都是女声，选一个（或说「用某某」）。</li>
-    <li>配乐：三个方向各写了「轻量 / 老旧 Windows / Lua / 运维」里的两三样，选一个，或说「都不行」。</li>
-    <li>视觉：选一个方向（甲 / 乙 / 丙），或指出来要改的地方。</li>
-    <li>结尾的完整版链接：已按你说的写进最后一句。</li>
+    <li>配音已定：清脆女孩（语速 1.25）；下面五个候选是早先的试听，保留作备选。</li>
+    <li>配乐已定：轻量脚本；整段配乐按这版文案编好，上面第一条就是。</li>
+    <li>视觉已定：甲（深蓝大字、整屏换屏、真实素材）；下面的关键帧取自成片。</li>
+    <li>有哪一屏要改，直接说秒数或句子。</li>
   </ul></div>
 </div></body></html>`;
   fs.writeFileSync(path.join(OUT, 'index.html'), html);
