@@ -48,6 +48,9 @@ scene('full', ({ root, s, c0 }) => {
     };
     const c1 = blk(64, 300, 440, 300, 'C', '贴近系统的那一层', '#1b1f2a');
     const c2 = blk(576, 300, 440, 300, 'Lua', '逻辑与界面', '#1a369d');
+    const luaLogo = h('img', 'abs', b); px(luaLogo, 800, 330, 180, 180);
+    luaLogo.src = '/img/brand/lua.svg'; luaLogo.style.objectFit = 'contain';
+    fromTo(luaLogo, T('f3') + 0.45, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' });
     const plus = h('div', 'abs t-title on-navy', b, '+'); px(plus, 500, 400);
     fromTo(c1, T('f3') + 0.1, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.3 });
     fromTo(plus, T('f3') + 0.2, { opacity: 0 }, { opacity: 1, duration: 0.2 });
@@ -61,8 +64,11 @@ scene('full', ({ root, s, c0 }) => {
     sfx('blip', T('f3') + 0.6, { g: 0.35 });
     const note = h('div', 'abs t-body on-navy', b, '解释器、网络、界面都在这一个文件里'); px(note, 64, 1180);
     const note2 = h('div', 'abs t-note on-navy', b, '不用安装，不用运行时'); px(note2, 64, 1260);
+    const link = h('div', 'abs t-mono', b, 'github.com/Water-Run/luainstaller'); px(link, 64, 1330);
+    link.style.color = 'var(--dim)'; link.style.opacity = '0.55';
     fromTo(note, T('f3') + 0.9, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3 });
     fromTo(note2, T('f3') + 1.1, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    fromTo(link, T('f3') + 1.3, { opacity: 0 }, { opacity: 0.55, duration: 0.3 });
     sweep(b, 1350, T('f3') + 0.3, T('f4') - 0.2);
   });
 
@@ -71,6 +77,14 @@ scene('full', ({ root, s, c0 }) => {
     const lua = h('img', 'abs', b); px(lua, 64, 180, 260, 260);
     lua.src = '/img/brand/lua.svg'; lua.style.objectFit = 'contain';
     fromTo(lua, T('f4'), { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' });
+    // yaca 的标志在 Lua 右边，眼睛看着它
+    const badge = h('div', 'abs', b); px(badge, 420, 180, 260, 260);
+    badge.style.background = '#fff'; badge.style.borderRadius = '50%'; badge.style.overflow = 'hidden';
+    const mark = MARK.element(badge, 16, 16, 228, 0xffffff);
+    const started = T('f4') + 0.2;
+    F((t) => { mark.show(MARK.pose('about', Math.max(0, t - started) * 1000), { x: 0, y: 114 }); });
+    fromTo(badge, T('f4') + 0.2, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' });
+    const vs = h('div', 'abs t-note on-navy', b, '解释器与程序，一左一右'); px(vs, 64, 460, 620, 50);
     const t1 = h('div', 'abs t-title on-navy', b, '自带一整个'); px(t1, 64, 500);
     const t2 = h('div', 'abs t-title amber', b, 'Lua 5.5 解释器'); px(t2, 64, 600);
     const t3 = h('div', 'abs t-lead on-navy', b, '供 LLM 调用'); px(t3, 64, 720);

@@ -136,8 +136,6 @@ scene('open', ({ root, s, c0 }) => {
     const mark = MARK.element(tag, 15, 20, 150, 0xffffff);
     const started = T('o6');
     F((t) => { mark.show(MARK.pose('about', Math.max(0, t - started) * 1000)); });
-    const label = h('div', 'abs t-body', tag, 'yaca.exe'); px(label, 6, 180, 168, 50);
-    label.style.color = 'var(--ink)'; label.style.textAlign = 'center';
     // 指示灯
     const led = h('div', 'abs', usb); px(led, 95, 300, 30, 30);
     led.style.background = 'var(--ok)'; led.style.borderRadius = '50%';
@@ -162,27 +160,17 @@ scene('open', ({ root, s, c0 }) => {
   beat(world, s, 'o7', null, (b) => {
     const t1 = h('div', 'abs t-title on-navy', b, '来做运维等工作'); px(t1, 64, 120);
     fromTo(t1, T('o7'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 });
-    const term = h('div', 'abs', b); px(term, 64, 300, 952, 420);
-    term.style.background = '#0c1030';
-    const l1 = h('div', 'abs t-mono', b, 'C:\\Logs> yaca.exe'); px(l1, 96, 350);
-    l1.style.color = '#dfe3f5';
-    const l2 = h('div', 'abs t-mono', b, '备份为什么失败？'); px(l2, 96, 420);
-    l2.style.color = '#fff';
-    const band = h('div', 'abs', b); px(band, 64, 500, 952, 100);
-    band.style.background = '#123a26';
-    const l3 = h('div', 'abs t-mono', b, '第 2 行：Access denied'); px(l3, 96, 528);
-    l3.style.color = 'var(--ok)';
-    fromTo(term, T('o7') + 0.1, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 });
-    fromTo(l1, T('o7') + 0.15, { opacity: 0 }, { opacity: 1, duration: 0.2 });
-    fromTo(l2, T('o7') + 0.3, { opacity: 0 }, { opacity: 1, duration: 0.2 });
-    fromTo(band, T('o7') + 0.5, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.3, ease: 'power3.out' });
-    band.style.transformOrigin = 'left center';
-    fromTo(l3, T('o7') + 0.55, { opacity: 0 }, { opacity: 1, duration: 0.2 });
+    // 真实的 yaca 窗口在干活：不是命令行
+    const win = reel(b, 64, 260, 952, 612, 'task', 8, 64, T('o7') - 1.2, 12);
+    fromTo(win, T('o7') + 0.1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
+    const q = h('div', 'abs t-lead amber', b, '备份为什么失败？'); px(q, 64, 920);
+    const a = h('div', 'abs t-body on-navy', b, '它读日志，给出判断'); px(a, 64, 1010);
+    fromTo(q, T('o7') + 0.5, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3 });
+    fromTo(a, T('o7') + 0.8, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3 });
     sfx('blip', T('o7') + 0.5, { g: 0.35 });
-    reel(b, 64, 780, 952, 612, 'task', 8, 64, T('o7') - 1.2, 12);
-    const note = h('div', 'abs t-note on-navy', b, '插到哪台老机器上就在哪台干活'); px(note, 64, 1350);
-    fromTo(note, T('o7') + 0.2, { opacity: 0 }, { opacity: 1, duration: 0.3 });
-    sweep(b, 1420, T('o7') + 0.3, s.end - 0.2);
+    const note = h('div', 'abs t-body on-navy', b, '插到哪台老机器上就在哪台干活'); px(note, 64, 1110);
+    fromTo(note, T('o7') + 1.1, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    sweep(b, 1200, T('o7') + 0.3, s.end - 0.2);
   });
 
   const hold = s.end - s.start - 0.2;                       // 竖屏的安全边距是 64px，镜头不做横移，画面自己换
