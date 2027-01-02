@@ -19,12 +19,13 @@ scene('full', ({ root, s, c0 }) => {
     fromTo(t3, T('f2'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 });
     sfx('thud', T('f1'), { g: 0.5 });
     // 里面装了什么：先给一排小字，垫着后面三屏
-    const chips = ['Lua 解释器', 'TLS 与根证书', 'Markdown 渲染', '代码查看', '解压缩', '离线手册'];
+    const chips = ['Lua 解释器', 'TLS 与证书', 'Markdown', '代码查看', '解压缩', '离线手册'];
     chips.forEach((c, i) => {
       const x = 64 + (i % 3) * 320, y = 1040 + Math.floor(i / 3) * 96;
       const chip = h('div', 'abs', b); px(chip, x, y, 300, 76);
       chip.style.background = 'var(--deep)';
-      const tx = h('div', 'abs t-body on-navy', b, c); px(tx, x + 20, y + 14, 260, 50);
+      const tx = h('div', 'abs t-body on-navy', b, c); px(tx, x + 20, y + 16, 260, 50);
+      tx.style.fontSize = '36px';
       fromTo(chip, T('f2') + 0.15 + i * 0.08, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.28 });
       fromTo(tx, T('f2') + 0.15 + i * 0.08, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.28 });
       sfx('tick', T('f2') + 0.15 + i * 0.08, { g: 0.2 });
@@ -100,7 +101,7 @@ scene('full', ({ root, s, c0 }) => {
       const y = 190 + i * 660;
       const card = h('div', 'abs', b); px(card, 64, y, 952, 630);
       card.style.background = '#fff';
-      reel(card, 10, 10, 932, 524, name, cols, frames, T('f5'), 6, 1);
+      reel(card, 10, 10, 932, 524, name, cols, frames - 2, T('f5'), 6, 1);
       const lb = h('div', 'abs t-lead', b, label); px(lb, 96, y + 548);
       lb.style.color = 'var(--ink)';
       fromTo(card, T('f5') + 0.1 + i * 0.3, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
@@ -120,7 +121,7 @@ scene('full', ({ root, s, c0 }) => {
     fromTo(t2, T('f6') + 0.3, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 });
     const card = h('div', 'abs', b); px(card, 64, 200, 952, 630);
     card.style.background = '#fff';
-    reel(card, 10, 10, 932, 524, 'zipa', 5, 13, T('f6'), 6, 1);
+    reel(card, 10, 10, 932, 524, 'zipa', 5, 11, T('f6'), 6, 1);
     const lb = h('div', 'abs t-lead', b, '解压缩工具'); px(lb, 96, 748);
     lb.style.color = 'var(--ink)';
     fromTo(card, T('f6') + 0.1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
@@ -149,7 +150,7 @@ scene('full', ({ root, s, c0 }) => {
     fromTo(t2, T('f7') + 0.25, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 });
     const card = h('div', 'abs', b); px(card, 64, 200, 952, 630);
     card.style.background = '#fff';
-    reel(card, 10, 10, 932, 524, 'guide', 7, 42, T('f7'), 6);
+    reel(card, 10, 10, 932, 524, 'guide', 7, 40, T('f7'), 6, 1);
     const lb = h('div', 'abs t-lead', b, '离线手册'); px(lb, 96, 748);
     lb.style.color = 'var(--ink)';
     fromTo(card, T('f7') + 0.1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });

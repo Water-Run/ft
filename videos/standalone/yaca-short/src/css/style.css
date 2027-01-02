@@ -49,6 +49,6 @@ body { background: #000; color: #fff; }
 
 /* 片尾名单：竖屏一行放不下，角色名要能换行 */
 .credits { width: 936px; }
-.credit-row { margin-bottom: 10px; padding: 8px 16px; white-space: normal; }
+.credit-row { margin-bottom: 6px; padding: 6px 16px; white-space: normal; }
 .credit-row .t-note { font-size: 26px; line-height: 1.35; color: var(--amber); white-space: normal; }
 .credit-row .t-body { font-size: 34px; line-height: 1.35; white-space: normal; color: #fff; }

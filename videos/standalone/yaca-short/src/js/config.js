@@ -37,10 +37,12 @@ window.beat = (world, s, id, nextId, build, lead) => {
     const on = cover > 0 && reveal < 1;
     panel.style.opacity = on ? '1' : '0';
     if (on) {
-      const left = -1080 + 1080 * cover, width = 1080 * cover - 1080 * reveal;
+      // 盖上来：右沿从 0 扫到 1080；收走：左沿从 0 扫到 1080
+      const left = reveal > 0 ? 1080 * reveal : 0;
+      const width = reveal > 0 ? 1080 * (1 - reveal) : 1080 * cover;
       panel.style.left = left.toFixed(0) + 'px';
       panel.style.width = Math.max(0, width).toFixed(0) + 'px';
-      edge.style.left = (reveal > 0 ? Math.max(0, width - 14) : -14).toFixed(0) + 'px';
+      edge.style.left = (reveal > 0 ? -14 : Math.max(0, width - 14)).toFixed(0) + 'px';   // 琥珀边在前沿
     }
   });
   return box;
@@ -73,7 +75,7 @@ window.signoff = (world, t0) => {
   sub.style.textAlign = 'center';
   const C = (window.PROJECT && window.PROJECT.credits) || {};
   const label = (x) => (x && typeof x === 'object' ? x[LANG] || x.zh : x);
-  const col = h('div', 'abs credits', world); px(col, 64, 980);
+  const col = h('div', 'abs credits', world); px(col, 64, 920);
   const row = (k, v) => h('div', 'credit-row', col, `<span class="t-note">${esc(k)}</span><br><span class="t-body">${esc(v)}</span>`);
   const rows = [row(tr('策划', 'Planning'), C.planner || '')];
   for (const m of [...(C.models || []), ...(C.services || [])]) rows.push(row((m.roles || []).map(label).join(' · '), m.name));
