@@ -104,6 +104,7 @@ scene('full', ({ root, s, c0 }) => {
       const lb = h('div', 'abs t-lead', b, label); px(lb, 96, y + 548);
       lb.style.color = 'var(--ink)';
       fromTo(card, T('f5') + 0.1 + i * 0.3, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
+      fromTo(lb, T('f5') + 0.1 + i * 0.3, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
       sfx('tick', T('f5') + 0.1 + i * 0.3, { g: 0.28 });
     });
     const more = h('div', 'abs t-note on-navy', b, 'yaca 在 2008 上的真实运行画面'); px(more, 64, 1530);
@@ -123,6 +124,7 @@ scene('full', ({ root, s, c0 }) => {
     const lb = h('div', 'abs t-lead', b, '解压缩工具'); px(lb, 96, 748);
     lb.style.color = 'var(--ink)';
     fromTo(card, T('f6') + 0.1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
+    fromTo(lb, T('f6') + 0.1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
     sfx('tick', T('f6') + 0.1, { g: 0.28 });
     const tools = [['随问 /btw', '不打断当前任务'], ['Git 查看', '仓库状态与差异'], ['提示音', '21 种，程序合成']];
     tools.forEach(([name, sub], i) => {
@@ -151,6 +153,7 @@ scene('full', ({ root, s, c0 }) => {
     const lb = h('div', 'abs t-lead', b, '离线手册'); px(lb, 96, 748);
     lb.style.color = 'var(--ink)';
     fromTo(card, T('f7') + 0.1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
+    fromTo(lb, T('f7') + 0.1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
     sfx('tick', T('f7') + 0.1, { g: 0.28 });
     const hero = h('div', 'abs t-hero amber', b, '7.2 MB'); px(hero, 64, 900);
     hero.style.fontSize = '120px';

@@ -16,6 +16,12 @@ window.beat = (world, s, id, nextId, build, lead) => {
   build(box);
   const t0 = Math.min(T(id) - 0.06, lead == null ? Infinity : lead);
   const t1 = nextId ? T(nextId) - 0.06 : Infinity;
+  // 底部进度线：这一屏从开头到结尾走满
+  const prog = h('div', 'abs', world); px(prog, 64, 1612, 0, 8);
+  prog.style.background = 'var(--amber)';
+  const track = h('div', 'abs', world); px(track, 64, 1612, 952, 8);
+  track.style.background = 'rgba(255,255,255,.14)';
+  F((t) => { const e = nextId ? T(nextId) : s.end; prog.style.width = (952 * Math.max(0, Math.min(1, (t - t0) / Math.max(0.1, e - t0)))).toFixed(1) + 'px'; });
   const panel = h('div', 'abs', world); px(panel, 0, 0, 0, 1920);
   panel.style.background = 'var(--deep)';
   const edge = h('div', 'abs', panel); px(edge, 0, 0, 14, 1920);
@@ -74,6 +80,57 @@ window.signoff = (world, t0) => {
   rows.push(row(tr('许可', 'License'), (window.PROJECT && window.PROJECT.license) || 'GPL-3.0-or-later'));
   rows.push(row(tr('开源视频', 'Open-source video'), String(C.repository || '').replace(/^https:\/\//, '').replace(/\/$/, '')));
   return { badge, name, sub, rows };
+};
+
+// 3D 拆解的平板：屏幕（Windows 8 开始屏，带 Win8 标志）、主板（Atom Z2760）、电池三层。
+// 立体只用在实物上；层与层的间距由时刻算出（t0 起 0.7 秒内从合上到拆开），整机带一点缓慢转动。
+window.tablet = (parent, x, y, w, hgt, t0) => {
+  const stage = h('div', 'abs', parent); px(stage, x, y, w, hgt);
+  stage.style.perspective = '1500px';
+  const W = w * 0.74, H = hgt * 0.56;
+  const rig = h('div', 'abs', stage); px(rig, (w - W) / 2, (hgt - H) / 2, W, H);
+  rig.style.transformStyle = 'preserve-3d';
+  const layer = (bg) => { const l = h('div', 'abs', rig); px(l, 0, 0, W, H); l.style.background = bg; return l; };
+  // 屏幕：深色边框 + Windows 8 开始屏
+  const screen = layer('#0c0d10');
+  const panel = h('div', 'abs', screen); px(panel, W * 0.05, H * 0.07, W * 0.9, H * 0.86);
+  panel.style.background = '#1a1a4e';
+  const tw = W * 0.9 / 6, th = H * 0.86 / 5;
+  [['#2aa7e0', 0, 0, 3, 2], ['#7b4fc9', 3, 0, 2, 2], ['#e8443a', 0, 2, 2, 2], ['#2aa7e0', 2, 2, 3, 1], ['#7ac143', 5, 2, 1, 2], ['#f0a63a', 2, 3, 3, 2], ['#2aa7e0', 0, 4, 2, 1], ['#7b4fc9', 5, 4, 1, 1]].forEach(([c, cx, cy, cw, ch]) => {
+    const t = h('div', 'abs', panel); px(t, cx * tw + 3, cy * th + 3, cw * tw - 6, ch * th - 6);
+    t.style.background = c;
+  });
+  const logo = h('img', 'abs', screen); px(logo, W * 0.08, H * 0.8, W * 0.16, W * 0.16 * 0.4);
+  logo.src = '/img/brand/win8.svg'; logo.style.objectFit = 'contain';
+  const word = h('div', 'abs', screen, 'Windows 8'); px(word, W * 0.26, H * 0.82, W * 0.3, H * 0.1);
+  word.style.font = '600 ' + (H * 0.06).toFixed(0) + 'px "Inter"'; word.style.color = '#fff';
+  // 主板：Atom Z2760、内存、存储
+  const board = layer('#1d5c3a');
+  const chip = (cx, cy, cw, ch, label, sub) => {
+    const c = h('div', 'abs', board); px(c, cx * W, cy * H, cw * W, ch * H);
+    c.style.background = '#17181c';
+    const l = h('div', 'abs', c, label); px(l, 4, ch * H * 0.12, cw * W - 8, ch * H * 0.44);
+    l.style.font = '700 ' + Math.max(26, H * 0.07).toFixed(0) + 'px "Inter"'; l.style.color = '#e8e8ea'; l.style.textAlign = 'center';
+    const s = h('div', 'abs', c, sub); px(s, 4, ch * H * 0.56, cw * W - 8, ch * H * 0.36);
+    s.style.font = '500 ' + Math.max(26, H * 0.062).toFixed(0) + 'px "Inter"'; s.style.color = '#b4b9c8'; s.style.textAlign = 'center';
+  };
+  chip(0.24, 0.18, 0.46, 0.3, 'Atom', 'Z2760');
+  chip(0.72, 0.16, 0.24, 0.3, 'LPDDR2', '2 GB');
+  chip(0.22, 0.58, 0.34, 0.3, 'eMMC', '64 GB');
+  // 电池
+  const batt = layer('#262a31');
+  const bt = h('div', 'abs', batt, 'Li-Po'); px(bt, W * 0.3, H * 0.42, W * 0.4, H * 0.16);
+  bt.style.font = '600 ' + (H * 0.08).toFixed(0) + 'px "Inter"'; bt.style.color = '#8b93a3'; bt.style.textAlign = 'center';
+  // 拆开与转动：都只由时刻决定
+  F((t) => {
+    const k = Math.max(0, Math.min(1, (t - t0) / 0.7)), e = 1 - Math.pow(1 - k, 3);
+    // 三层沿深度拆开，同时在侧向错开，像拆开的零件摆成一排
+    screen.style.transform = 'translate3d(' + (150 * e).toFixed(1) + 'px,0,' + (170 * e).toFixed(1) + 'px)';
+    board.style.transform = 'translate3d(0,0,' + (-20 * e).toFixed(1) + 'px)';
+    batt.style.transform = 'translate3d(' + (-150 * e).toFixed(1) + 'px,0,' + (-210 * e).toFixed(1) + 'px)';
+    rig.style.transform = 'rotateX(' + (13 - 3 * e).toFixed(2) + 'deg) rotateY(' + (-36 + 12 * e).toFixed(2) + 'deg)';
+  });
+  return { stage, rig, screen, board, batt };
 };
 
 // 一条随时间变长的琥珀色线：长句里用它带着节奏，也保证这一屏不会停住不动。
