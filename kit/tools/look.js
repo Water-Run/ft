@@ -7,17 +7,19 @@
 //       node kit/tools/look.js <视频> --url "/cover.html?r=169&lang=zh" --size 1920x1080    看封面（或任意静态页）
 //       --lang en 换语言；--scale 0.5 存小图；--brief 只列问题与截图，不列元素；--no-shot 不存截图
 // 坐标系：画面 1920×1080，左上角为原点；y 在 968–1080 是字幕条。数值是镜头变换之后的最终位置。
-const { needVideo, PROJECT, LANGS, layout, parseTimes, without, startServer, openPage, arg, flag, dirs, mkdirp, rel, path } = require('./lib');
-const { COLLECT, problems, refine, describe, configure } = require('./inspect');
+const { needVideo, PROJECT, LANGS, layout, parseTimes, without, startServer, openPage, arg, flag, dirs, mkdirp, rel, path, canvasSize, pageCanvas } = require('./lib');
+const { COLLECT, problems, refine, describe, configure, setCanvas } = require('./inspect');
 (async () => {
   needVideo(); configure(PROJECT().check);
   require('./project-files').acquireLock(needVideo());
   const lang = LANGS()[0], { L } = layout(lang);
-  const url = arg('url', null), [w, h] = arg('size', '1920x1080').split('x').map(Number), scale = +arg('scale', 1);
+  const cv = canvasSize(PROJECT());
+  const url = arg('url', null), [w, h] = arg('size', `${cv.w}x${cv.h}`).split('x').map(Number), scale = +arg('scale', 1);
   const times = parseTimes(L, without(['url', 'size', 'scale', 'lang'], ['brief', 'no-shot']));
   if (!url && !times.length) { console.log('用法见文件头注释。例：node kit/tools/look.js <视频> 12.5    或    node kit/tools/look.js <视频> a3'); process.exit(1); }
   const { server, base } = await startServer();
   const { browser, page, logs } = await openPage(base, url ? { url, width: w, height: h, scale, ready: false } : { lang, scale });
+  setCanvas(await pageCanvas(page));
   const shots = mkdirp(dirs(lang).shots), brief = flag('brief'), noShot = flag('no-shot');
   const paper = await page.evaluate(() => { const b = document.getElementById('bg') || document.getElementById('stage'); const m = getComputedStyle(b).backgroundColor.match(/[\d.]+/g) || [236, 232, 223]; return '#' + m.slice(0, 3).map((v) => Math.round(+v).toString(16).padStart(2, '0')).join('').toUpperCase(); });
   if (url) {

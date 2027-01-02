@@ -37,7 +37,9 @@ function seeded(seed = 1) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79
 let OV_SEQ = 0;
 const COL = window.PALETTE || { ink: '#111111', accent: '#ff5a1f', dim: '#8a8a8a' };   // 箭头可用的颜色名，项目在 config.js 里设 window.PALETTE
 function overlay(parent) {
-  const s = svg('svg', { class: 'ov', viewBox: '0 0 1920 1080' }, parent);
+  const st = document.getElementById('stage');                       // 叠加层的坐标系与画布一致：竖屏片就是 1080×1920
+  const r = st ? st.getBoundingClientRect() : { width: 1920, height: 1080 };
+  const s = svg('svg', { class: 'ov', viewBox: `0 0 ${Math.round(r.width)} ${Math.round(r.height)}` }, parent);
   s._seq = ++OV_SEQ;
   const defs = svg('defs', {}, s);
   for (const id in COL) {

@@ -5,7 +5,7 @@
 //       --lang en 只查一种语言（缺省查 project.json 里的全部语言）
 // 各项的含义、阈值与处理办法见 docs/guides/acceptance.md；阈值与风格规则在 project.json 的 check 段，写法见 docs/reference/tools.md。
 const { spawnSync } = require('child_process');
-const { needVideo, PROJECT, VIDEO, ARGS, arg, flag, LANGS: selectLanguages, layout, loadedSources, sourceState, startServer, openPage, dirs, mmss, path, fs } = require('./lib');
+const { needVideo, PROJECT, VIDEO, ARGS, arg, flag, LANGS: selectLanguages, layout, loadedSources, sourceState, startServer, openPage, dirs, mmss, path, fs, pageCanvas } = require('./lib');
 needVideo();
 require('./project-files').acquireLock(needVideo());
 const P = PROJECT(), C = P.check, LANGS = selectLanguages(true);
@@ -171,6 +171,7 @@ add(`时长与节奏（${LANGS.map((l) => l + ' ' + mmss(totals[l])).join('，')
     const X = { per_seconds: 6, kinds: 4, scene_per_seconds: 0, max_gap: 20, ...(C.sfx || {}) };
     const { server, base } = await startServer();
     const { browser, page } = await openPage(base, { lang });
+    const { CANVAS, setCanvas } = require('./inspect'); setCanvas(await pageCanvas(page));
     const ev = await page.evaluate(() => (window.SFX || []).slice().sort((a, b) => a.t - b.t));
     // 新旧目录均查片尾：静默 cue 中，名字、实际分工与开源标记须完整出现在画面内。
     let creditGaps = null;
@@ -181,7 +182,7 @@ add(`时长与节奏（${LANGS.map((l) => l + ' ' + mmss(totals[l])).join('，')
         const ids = script.flatMap((sc) => sc.cues).filter((c) => c[2] && c[2].credits).map((c) => c[0]);
         const { COLLECT } = require('./inspect'), frames = [];
         for (const id of ids) { const c = L.cues[id]; for (const k of [0.3, 0.55, 0.8, 0.97]) { await page.evaluate((x) => window.seek(x), c.start + c.d * k); frames.push(await page.evaluate(COLLECT)); } }
-        creditGaps = credits.screenProblems(P, lang, frames);
+        creditGaps = credits.screenProblems(P, lang, frames, CANVAS);
       }
     }
     await browser.close(); server.close();

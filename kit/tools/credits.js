@@ -41,9 +41,9 @@ function cueProblems(script) {
   return cues.filter((c) => c[1] != null || c[2].tts || !(Number.isFinite(c[2].pause) && c[2].pause > 0)).map((c) => `片尾 ${c[0]} 须为无旁白 cue，pause 为正数且不设置字幕或 tts`);
 }
 
-function screenProblems(p, lang, frames) {
+function screenProblems(p, lang, frames, canvas = { w: 1920, h: 1080 }) {
   const c = p.credits, normalize = (x) => x.replace(/\s+/g, '');
-  const seen = frames.flat().filter((it) => it.k === 'text' && it.op >= 0.5 && !it.cut && it.x >= 0 && it.y >= 0 && it.x + it.w <= 1920 && it.y + it.h <= 1080).map((it) => normalize(it.text));
+  const seen = frames.flat().filter((it) => it.k === 'text' && it.op >= 0.5 && !it.cut && it.x >= 0 && it.y >= 0 && it.x + it.w <= canvas.w && it.y + it.h <= canvas.h).map((it) => normalize(it.text));
   const rows = [...c.models, ...(c.services || [])];
   const want = [lang === 'en' ? 'Planning' : '策划', c.planner, lang === 'en' ? 'Open-source video' : '开源视频',
     p.license || 'GPL-3.0-or-later', ...rows.flatMap((m) => [m.name, ...m.roles.map((r) => roleText(r, lang))]), c.repository.replace(/^https?:\/\//, '').replace(/\/$/, '')];

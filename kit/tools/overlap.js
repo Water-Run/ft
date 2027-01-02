@@ -61,13 +61,13 @@ function probe(GAP) {
         if (e === T.el || T.el.contains(e) || e.contains(T.el)) break;
         if (!inStage(e) || e.id === 'bg' || e.id === 'stage') continue;
         if (op(e) < 0.2 || !painted(e)) continue;
-        const r = e.getBoundingClientRect(); if (r.width > 1800 && r.height > 900) continue;
+        const r = e.getBoundingClientRect(); if (r.width > S.width * 0.94 && r.height > S.height * 0.83) continue;
         hit = e; break;
       }
     }
     if (hit) out.push({ k: 'COVER', a: T.txt, b: hit instanceof SVGElement ? 'svg:' + hit.tagName : nm(hit), x: Math.round(T.l), y: Math.round(T.t) });
   }
-  const boxes = [...root.querySelectorAll('*')].filter((e) => !(e instanceof SVGElement) && inStage(e) && op(e) >= 0.2 && painted(e)).map((e) => ({ e, r: e.getBoundingClientRect() })).filter((b) => b.r.width >= 8 && b.r.height >= 8 && !(b.r.width > 1800 && b.r.height > 900));
+  const boxes = [...root.querySelectorAll('*')].filter((e) => !(e instanceof SVGElement) && inStage(e) && op(e) >= 0.2 && painted(e)).map((e) => ({ e, r: e.getBoundingClientRect() })).filter((b) => b.r.width >= 8 && b.r.height >= 8 && !(b.r.width > S.width * 0.94 && b.r.height > S.height * 0.83));
   for (const T of texts) {
     const area = (T.r - T.l) * (T.b - T.t);
     for (const B of boxes) {

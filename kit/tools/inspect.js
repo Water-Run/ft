@@ -16,7 +16,9 @@
 // 镜头画布（.world，或 makeCamera 标上的 [data-camera]）的缩放另由 CAMERAS() 收集，scan.js 的 ZOOM 据此查停留时的推拉与往复。
 // 对比度：先按 DOM 推断文字压在哪个底色上；推断出不合格时再截下那一小块、按实际像素量一遍（refine），
 //         所以压在 SVG 图形、canvas、被 clip-path 裁开的图层上的文字不会误报。
-const W = 1920, H = 1080, CAP_TOP = 968;      // 字幕条占 968–1080
+// 画布尺寸与字幕条上沿：由工具按本片的画布设置（kit/tools/lib.js 的 canvasSize、pageCanvas），缺省 1920×1080
+const CANVAS = { w: 1920, h: 1080, capTop: 968 };
+const setCanvas = (c = {}) => { for (const k of ['w', 'h', 'capTop']) if (Number.isFinite(c[k]) && c[k] > 0) CANVAS[k] = c[k]; };
 // 可在 project.json 的 check 段调整：min_font（画面内最小字号，px，按变换后的实际大小算）、margin（文字离画面左右边缘的最小距离，0 = 不查）
 const CFG = { min_font: 22, margin: 0 };
 const configure = (c = {}) => { for (const k of Object.keys(CFG)) if (c[k] != null) CFG[k] = c[k]; };
@@ -28,7 +30,9 @@ function COLLECT() {
   const ownText = (el) => { let s = ''; for (const n of el.childNodes) if (n.nodeType === 3) s += n.nodeValue; return s.replace(/\s+/g, ' ').trim(); };
   const nameOf = (el) => el.getAttribute('data-name') || (el.id ? '#' + el.id : '') || (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : el.tagName.toLowerCase());
   const isect = (a, b) => { const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y), r = Math.min(a.x + a.w, b.x + b.w), bt = Math.min(a.y + a.h, b.y + b.h); return r > x && bt > y ? { x, y, w: r - x, h: bt - y } : null; };
-  const STAGE = { x: 0, y: 0, w: 1920, h: 1080 };
+  const sr = stage.getBoundingClientRect();
+  const SW = Math.round(sr.width) || 1920, SH = Math.round(sr.height) || 1080;   // 页面里的实际画布
+  const STAGE = { x: 0, y: 0, w: SW, h: SH };
   const out = []; let seq = 0;
   const walk = (el, op, clip, bgStack) => {
     const cs = getComputedStyle(el);
@@ -62,7 +66,7 @@ function COLLECT() {
     const base = () => ({ i: seq++, name: nameOf(el), x: Math.round(full.x), y: Math.round(full.y), w: Math.round(full.w), h: Math.round(full.h), op: +o.toFixed(2), gloss: glossEl ? glossEl.getAttribute('data-gloss') : '',
       scene: (el.closest('.scene') || {}).id || (el.closest('#hud') ? 'hud' : el.closest('#caption') ? 'caption' : ''), bleed: !!el.closest('[data-bleed]'), ovok: !!el.closest('[data-overlap-ok]'),
       cut: vis && (vis.w < full.w - 1.5 || vis.h < full.h - 1.5) ? [full.x < clip.x - 1 ? 'L' : '', full.y < clip.y - 1 ? 'T' : '', full.x + full.w > clip.x + clip.w + 1 ? 'R' : '', full.y + full.h > clip.y + clip.h + 1 ? 'B' : ''].join('') : '',
-      cutByStage: !!vis && (full.x < -1 || full.y < -1 || full.x + full.w > 1921 || full.y + full.h > 1081) });
+      cutByStage: !!vis && (full.x < -1 || full.y < -1 || full.x + full.w > SW + 1 || full.y + full.h > SH + 1) });
     if (txt || lineLike) {
       if (vis && full.w > 0) {
         const scale = el.offsetHeight ? boxH / el.offsetHeight : 1;
@@ -88,7 +92,7 @@ function COLLECT() {
             if (sh.tagName === 'g' || sh.tagName === 'svg') { sv(sh, q); continue; }
             if (c.visibility === 'hidden' || (c.fill === 'none' && (c.stroke === 'none' || parseFloat(c.strokeWidth) === 0))) continue;
             const r = sh.getBoundingClientRect();
-            if ((r.width < 0.5 && r.height < 0.5) || r.right < 0 || r.bottom < 0 || r.left > 1920 || r.top > 1080 || ++shapes > 800) continue;   // 缩到零的、在画外的也不算
+            if ((r.width < 0.5 && r.height < 0.5) || r.right < 0 || r.bottom < 0 || r.left > SW || r.top > SH || ++shapes > 800) continue;   // 缩到零的、在画外的也不算
             mix([Math.round(r.left / 2), Math.round(r.top / 2), Math.round(r.width / 2), Math.round(r.height / 2), Math.round(q * 20), c.fill, c.stroke, Math.round(parseFloat(c.strokeDashoffset) || 0), sh.getAttribute('d') || (sh.tagName === 'text' ? sh.textContent : '')].join(',') + '|'); } };
           sv(el, 1);
         }
@@ -133,7 +137,7 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
 const overlap = (a, b) => { const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y), r = Math.min(a.x + a.w, b.x + b.w), bt = Math.min(a.y + a.h, b.y + b.h); return r > x && bt > y ? (r - x) * (bt - y) : 0; };
 // 文字项量到的是行框，上下各有一截空白（大号数字尤其明显）；判断重叠时按字形大致占的范围算：上下各收 14%
 // 只算落在画面内的部分：透视或大倍率特写时，离镜头很近的文字的外接框会比画面大成千上万倍
-const glyphBox = (t) => { const x = Math.max(0, t.x), y = Math.max(0, t.y + t.h * 0.14), r = Math.min(W, t.x + t.w), b = Math.min(H, t.y + t.h * 0.86); return { x, y, w: Math.max(0, r - x), h: Math.max(0, b - y) }; };
+const glyphBox = (t) => { const x = Math.max(0, t.x), y = Math.max(0, t.y + t.h * 0.14), r = Math.min(CANVAS.w, t.x + t.w), b = Math.min(CANVAS.h, t.y + t.h * 0.86); return { x, y, w: Math.max(0, r - x), h: Math.max(0, b - y) }; };
 
 // 文字项实际压在哪个底色上：取「在它之前绘制、且盖住它中心点」的最后一个色块；没有就用祖先链上的底色，再没有就是纸色
 function backdrop(t, items, paper) {
@@ -149,9 +153,9 @@ function problems(items, paper) {
   for (const t of texts) {
     const tag = `「${t.text.slice(0, 18)}」(${t.name})`;
     if (t.cutByStage && !t.bleed) out.push({ code: 'CUT', key: 'CUT|' + t.text.slice(0, 24), msg: `文字被画面边缘切掉 ${tag} 位置 x=${t.x} y=${t.y} w=${t.w} h=${t.h}` });
-    if (t.y + t.h > CAP_TOP + 2 && t.y < H && t.x + t.w > 0 && t.x < W) out.push({ code: 'CAPZONE', key: 'CAPZONE|' + t.text.slice(0, 24), msg: `文字伸进了字幕条（y>${CAP_TOP}）${tag} 底边 y=${t.y + t.h}` });
+    if (t.y + t.h > CANVAS.capTop + 2 && t.y < CANVAS.h && t.x + t.w > 0 && t.x < CANVAS.w) out.push({ code: 'CAPZONE', key: 'CAPZONE|' + t.text.slice(0, 24), msg: `文字伸进了字幕条（y>${CANVAS.capTop}）${tag} 底边 y=${t.y + t.h}` });
     if (t.fs < CFG.min_font) out.push({ code: 'SMALL', key: 'SMALL|' + t.text.slice(0, 24), msg: `字号过小 ${t.fs}px（<${CFG.min_font}）${tag}` });
-    if (CFG.margin && !t.bleed && !t.cutByStage && t.scene !== 'caption' && (t.x < CFG.margin - 1 || t.x + t.w > W - CFG.margin + 1)) out.push({ code: 'MARGIN', key: 'MARGIN|' + t.text.slice(0, 24), msg: `文字贴近画面左右边缘（留边 <${CFG.margin}px）${tag} x=${t.x}–${t.x + t.w}` });
+    if (CFG.margin && !t.bleed && !t.cutByStage && t.scene !== 'caption' && (t.x < CFG.margin - 1 || t.x + t.w > CANVAS.w - CFG.margin + 1)) out.push({ code: 'MARGIN', key: 'MARGIN|' + t.text.slice(0, 24), msg: `文字贴近画面左右边缘（留边 <${CFG.margin}px）${tag} x=${t.x}–${t.x + t.w}` });
     if (t.col && /^#[0-9A-F]{6}$/.test(t.col)) {
       const bg = backdrop(t, items, paper);
       if (bg && /^#[0-9A-F]{6}$/.test(bg)) { const c = contrast(t.col, bg), need = t.fs >= 56 ? 3 : 4.5; if (c < need) out.push({ code: 'CONTRAST', key: 'CONTRAST|' + t.text.slice(0, 24), need, tag, rect: { x: t.x, y: t.y, w: t.w, h: t.h }, guess: t.col + '/' + bg, msg: `对比度不足 ${c.toFixed(1)}:1（需 ≥${need}）${tag} 字色 ${t.col} 底色 ${bg}` }); }
@@ -160,7 +164,7 @@ function problems(items, paper) {
   for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
     const a = texts[i], b = texts[j]; if (a.ovok || b.ovok) continue;
     if (a.text === b.text && Math.abs(a.x - b.x) < 2 && Math.abs(a.y - b.y) < 2 && Math.abs(a.w - b.w) < 2) continue;   // 同一行字叠两层（反色、描边等做法），不算重叠
-    if (a.w * a.h > W * H * 4 || b.w * b.h > W * H * 4) continue;        // 比画面大出数倍的文字是掠过镜头的近景，不参与重叠判断
+    if (a.w * a.h > CANVAS.w * CANVAS.h * 4 || b.w * b.h > CANVAS.w * CANVAS.h * 4) continue;        // 比画面大出数倍的文字是掠过镜头的近景，不参与重叠判断
     const ga = glyphBox(a), gb = glyphBox(b), ov = overlap(ga, gb); if (!ov || ga.w * ga.h < 1 || gb.w * gb.h < 1) continue;
     const frac = ov / Math.min(ga.w * ga.h, gb.w * gb.h);
     if (frac > 0.2) out.push({ code: 'OVERLAP', key: 'OVERLAP|' + [a.text.slice(0, 16), b.text.slice(0, 16)].sort().join('|'), msg: `两段文字重叠 ${(frac * 100).toFixed(0)}%：「${a.text.slice(0, 18)}」(x=${a.x} y=${a.y} w=${a.w} h=${a.h}) 与 「${b.text.slice(0, 18)}」(x=${b.x} y=${b.y} w=${b.w} h=${b.h})` });
@@ -249,7 +253,7 @@ function glossTerms(L) {
 function glossShown(items, term) {
   const k = glossKey(term);
   return items.some((x) => x.gloss && x.k !== 'cap' && x.op >= 0.5 && !x.cutByStage && x.w > 0 && x.h > 0
-    && (x.k === 'text' ? !x.cut && x.y + x.h <= CAP_TOP + 2 : x.y <= CAP_TOP)
+    && (x.k === 'text' ? !x.cut && x.y + x.h <= CANVAS.capTop + 2 : x.y <= CANVAS.capTop)
     && x.gloss.split('||').some((g) => glossKey(g) === k));
 }
 
@@ -265,7 +269,7 @@ async function refine(page, ps, cache = new Map()) {
       let res = null;
       try {
         let cdp = sessions.get(page); if (!cdp) { cdp = await page.createCDPSession(); sessions.set(page, cdp); }
-        const x = Math.max(0, r.x - 2), y = Math.max(0, r.y - 2), w = Math.min(W - x, r.w + 4), h = Math.min(H - y, r.h + 4);
+        const x = Math.max(0, r.x - 2), y = Math.max(0, r.y - 2), w = Math.min(CANVAS.w - x, r.w + 4), h = Math.min(CANVAS.h - y, r.h + 4);
         if (w > 2 && h > 2) {
           const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x, y, width: w, height: h, scale: 1 } });
           const im = require('./pngfix').decode(Buffer.from(data, 'base64')), hist = new Map(), n = im.w * im.h;
@@ -286,4 +290,4 @@ async function refine(page, ps, cache = new Map()) {
   return out;
 }
 
-module.exports = { COLLECT, CAMERAS, problems, problemRuns, refine, describe, signature, zoomProblems, glossTerms, glossShown, configure, CFG, W, H, CAP_TOP };
+module.exports = { COLLECT, CAMERAS, problems, problemRuns, refine, describe, signature, zoomProblems, glossTerms, glossShown, configure, CFG, CANVAS, setCanvas };

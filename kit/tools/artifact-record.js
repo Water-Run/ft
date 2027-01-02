@@ -4,6 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { inside, noLinks, hash, files } = require('./project-files');
+const { canvasSize } = require('./lib');
+// 封面比例与尺寸：project.json 的 covers（缺省 16:9 与 4:3）
+const COVER_SIZES = { '16x9': [1920, 1080], '4x3': [1600, 1200], '9x16': [1080, 1920] };
 
 function localFile(video, relative) {
   if (typeof relative !== 'string' || !relative || relative.includes('\\') || path.posix.isAbsolute(relative) || /^[a-z]:/i.test(relative)) throw new Error('产物记录需要项目内的相对路径');
@@ -79,14 +82,14 @@ async function audioProblems(video, project, lang, cues, sources) {
 }
 const finishConfig = (p) => digest({ lufs: p.audio?.lufs ?? -16, render: p.render || {}, check: p.check || {}, music: p.audio?.music || 'pad' });
 const finalFiles = (p, lang, tag) => [`out/${p.slug}-${lang}-${tag}.mp4`, `out/${p.slug}-${lang}-${tag}-voice-only.mp4`, ...((p.audio?.music || 'pad') === 'none' ? [] : [`out/${p.slug}-${lang}-${tag}-no-music.mp4`]), `out/${p.slug}-${lang}.srt`];
-const coverFiles = (lang) => [`out/cover-${lang}-16x9.jpg`, `out/cover-${lang}-4x3.jpg`, `out/cover-${lang}-16x9-3840x2160.png`, `out/cover-${lang}-4x3-3200x2400.png`];
+const coverFiles = (p, lang) => (p.covers || ['16x9', '4x3']).flatMap((k) => { const s = COVER_SIZES[k] || COVER_SIZES['16x9']; return [`out/cover-${lang}-${k}.jpg`, `out/cover-${lang}-${k}-${s[0] * 2}x${s[1] * 2}.png`]; });
 const finishInputs = (p, lang) => [`out/${lang}/video.mp4`, `out/${lang}/video.json`, `build/audio.${lang}.json`, ...['audio.wav', 'audio_voice.wav', ...((p.audio?.music || 'pad') === 'none' ? [] : ['audio_nomusic.wav'])].map((f) => `out/${lang}/${f}`)];
 function readRecord(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } }
 async function renderProblems(video, p, lang, total, sources) {
-  const rec = readRecord(path.join(video, `out/${lang}/video.json`)), fps = p.render?.fps || 60, scale = p.render?.scale || 1;
+  const rec = readRecord(path.join(video, `out/${lang}/video.json`)), fps = p.render?.fps || 60, scale = p.render?.scale || 1, cv = canvasSize(p);
   if (!rec || rec.schema !== 1 || rec.lang !== lang) return [`缺少有效 out/${lang}/video.json：先重新 render.js`];
   const problems = [];
-  if (rec.fps !== fps || rec.scale !== scale || rec.width !== Math.round(1920 * scale) || rec.height !== Math.round(1080 * scale) || rec.frames !== Math.round(total * fps) || !Number.isFinite(rec.total) || Math.abs(rec.total - total) > 0.0001) problems.push('渲染记录的规格或总时长与当前项目不一致');
+  if (rec.fps !== fps || rec.scale !== scale || rec.width !== Math.round(cv.w * scale) || rec.height !== Math.round(cv.h * scale) || rec.frames !== Math.round(total * fps) || !Number.isFinite(rec.total) || Math.abs(rec.total - total) > 0.0001) problems.push('渲染记录的规格或总时长与当前项目不一致');
   const changes = sourceChanges(rec.sources, sources, lang);
   if (changes.length) problems.push('渲染后的源码已改变：' + changes.join('、'));
   const file = `out/${lang}/video.mp4`;
@@ -94,7 +97,7 @@ async function renderProblems(video, p, lang, total, sources) {
   return problems;
 }
 async function deliveryProblems(video, p, lang, layout, sources) {
-  const fps = p.render?.fps || 60, scale = p.render?.scale || 1, width = Math.round(1920 * scale), height = Math.round(1080 * scale), tag = `${height}p${fps}`;
+  const fps = p.render?.fps || 60, scale = p.render?.scale || 1, cv = canvasSize(p), width = Math.round(cv.w * scale), height = Math.round(cv.h * scale), tag = `${height}p${fps}`;
   const problems = [...await renderProblems(video, p, lang, layout.total, sources), ...await audioProblems(video, p, lang, Object.values(layout.cues), sources)];
   const fin = readRecord(path.join(video, `build/finish.${lang}.json`));
   if (!fin || fin.schema !== 2 || fin.lang !== lang) problems.push(`缺少有效 build/finish.${lang}.json：先重新 finish.js`);
@@ -122,7 +125,7 @@ async function deliveryProblems(video, p, lang, layout, sources) {
   if (!covers || covers.schema !== 1 || covers.lang !== lang) problems.push(`缺少有效 build/covers.${lang}.json：重新 covers.js`);
   else {
     if (sourceChanges(covers.sources, sources, lang).length) problems.push('封面生成后的源码已改变，须重新生成封面');
-    problems.push(...await verify(video, covers.outputs, coverFiles(lang)));
+    problems.push(...await verify(video, covers.outputs, coverFiles(p, lang)));
   }
   return problems;
 }

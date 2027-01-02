@@ -8,6 +8,7 @@
 const { spawnSync } = require('child_process');
 const { needVideo, PROJECT, LANGS, FFMPEG, VIDEO, startServer, openPage, sourceState, dirs, mkdirp, path, fs } = require('./lib');
 const records = require('./artifact-record');
+const COVER_SIZES = { '16x9': [1920, 1080], '4x3': [1600, 1200], '9x16': [1080, 1920] };
 (async () => {
   needVideo();
   require('./project-files').acquireLock(needVideo());
@@ -17,7 +18,11 @@ const records = require('./artifact-record');
   try {
     for (const lang of LANGS(true)) {
       const sources = sourceState();
-      for (const [r, w, h, name] of [['169', 1920, 1080, `cover-${lang}-16x9`], ['43', 1600, 1200, `cover-${lang}-4x3`]]) {
+      const ratios = PROJECT().covers || ['16x9', '4x3'];
+      for (const key of ratios) {
+        const [w, h] = COVER_SIZES[key] || [];
+        if (!w) throw new Error('封面比例不认识：' + key + '（可用 16x9、4x3、9x16）');
+        const r = { '16x9': '169', '4x3': '43', '9x16': '916' }[key], name = `cover-${lang}-${key}`;
         const { browser, page } = await openPage(base, { url: `/cover.html?r=${r}&lang=${lang}`, width: w, height: h, scale: 2, ready: false });
         try {
           await page.waitForFunction(() => document.body.dataset.ready === '1', { timeout: 60000 });
@@ -30,7 +35,7 @@ const records = require('./artifact-record');
         } finally { await browser.close(); }
       }
       if (records.sourceChanges(sources, sourceState(), lang).length) throw new Error('封面生成期间源码改变，须重新生成');
-      fs.writeFileSync(path.join(mkdirp(dirs(lang).build), `covers.${lang}.json`), JSON.stringify({ schema: 1, lang, sources, outputs: await records.capture(VIDEO, records.coverFiles(lang)) }, null, 2) + '\n');
+      fs.writeFileSync(path.join(mkdirp(dirs(lang).build), `covers.${lang}.json`), JSON.stringify({ schema: 1, lang, sources, outputs: await records.capture(VIDEO, records.coverFiles(PROJECT(), lang)) }, null, 2) + '\n');
     }
   } finally { server.close(); }
 })().catch((error) => { console.error(error.message); process.exitCode = 1; });

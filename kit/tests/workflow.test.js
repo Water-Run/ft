@@ -97,16 +97,16 @@ test('完整交付报告绑定每个文件；最终文件、混音输入、封�
   const f = fixture(t), p = { ...f.project, languages: ['zh'], audio: { music: 'none' } };
   const sources = { 'js/script.js': 'synthetic-source', 'js/timing.zh.js': 'synthetic-timing' }, L = { total: 2, cues: { a: { id: 'a', silent: false } } }, lang = 'zh', tag = '1080p60';
   const save = (relative, data) => write(f.video, relative, JSON.stringify(data));
-  for (const relative of [...artifacts.audioInputs(f.video, p, lang, Object.values(L.cues)), ...artifacts.audioOutputs(p, lang), 'out/zh/video.mp4', ...artifacts.finalFiles(p, lang, tag), ...artifacts.coverFiles(lang)]) write(f.video, relative, 'Synthetic test fixture only');
+  for (const relative of [...artifacts.audioInputs(f.video, p, lang, Object.values(L.cues)), ...artifacts.audioOutputs(p, lang), 'out/zh/video.mp4', ...artifacts.finalFiles(p, lang, tag), ...artifacts.coverFiles(p, lang)]) write(f.video, relative, 'Synthetic test fixture only');
   save('out/zh/video.json', { schema: 1, lang, fps: 60, scale: 1, width: 1920, height: 1080, frames: 120, total: 2, sources, output: await artifacts.fingerprint(path.join(f.video, 'out/zh/video.mp4')) });
   save('build/audio.zh.json', { schema: 1, lang, sources, config: artifacts.audioConfig(p), inputs: await artifacts.capture(f.video, artifacts.audioInputs(f.video, p, lang, Object.values(L.cues))), outputs: await artifacts.capture(f.video, artifacts.audioOutputs(p, lang)) });
   const loudness = { I: -16, TP: -1.5 };
   const fin = { schema: 2, lang, tag, config: artifacts.finishConfig(p), sources, duration: 2, frames: 120, probe: 'width=1920\nheight=1080\nr_frame_rate=60/1\n', loudness, measurements: Object.fromEntries(artifacts.finalFiles(p, lang, tag).filter((x) => x.endsWith('.mp4')).map((x) => [path.basename(x), loudness])), freezes: [], blank: { blank: [], sparse: [] }, inputs: await artifacts.capture(f.video, artifacts.finishInputs(p, lang)), outputs: await artifacts.capture(f.video, artifacts.finalFiles(p, lang, tag)) };
   save('build/finish.zh.json', fin);
-  save('build/covers.zh.json', { schema: 1, lang, sources, outputs: await artifacts.capture(f.video, artifacts.coverFiles(lang)) });
+  save('build/covers.zh.json', { schema: 1, lang, sources, outputs: await artifacts.capture(f.video, artifacts.coverFiles(p, lang)) });
   const check = () => artifacts.deliveryProblems(f.video, p, lang, L, sources);
   assert.deepEqual(await check(), []);
-  for (const relative of [artifacts.finalFiles(p, lang, tag)[0], 'audio/zh/cues/a.mp3', artifacts.coverFiles(lang)[0], 'out/zh/video.mp4']) {
+  for (const relative of [artifacts.finalFiles(p, lang, tag)[0], 'audio/zh/cues/a.mp3', artifacts.coverFiles(p, lang)[0], 'out/zh/video.mp4']) {
     const original = fs.readFileSync(path.join(f.video, relative));
     write(f.video, relative, Buffer.alloc(original.length, 42));
     assert.match((await check()).join(), /不一致/, relative);
@@ -766,6 +766,30 @@ test('看画面的收集：注解随显隐与刷出进出，镜头画布量到�
   assert.ok(!glossShown(items, '页目录'), '还没刷出来的注解不算');
   assert.ok(glossShown(items, '二级索引'), '装着几行字的容器也算');
   assert.deepEqual((await page.evaluate(CAMERAS)).map((c) => [c.key, c.z]), [['a#0', 1.25], ['c#0', 0.95]], '没显示的场景不量；makeCamera 标的画布也量');
+});
+
+test('竖屏片：画布按 render.size，成片规格与封面比例随片子配置', async t => {
+  const f = fixture(t);
+  const p = { ...f.project, languages: ['zh'], render: { fps: 60, mb: 1, size: [1080, 1920] }, covers: ['9x16'], audio: { music: 'none' } };
+  const sources = { 'js/script.js': 'synthetic-source' }, L = { total: 2, cues: { a: { id: 'a', silent: false } } }, lang = 'zh', tag = '1920p60';
+  const save = (relative, data) => write(f.video, relative, JSON.stringify(data));
+  for (const relative of [...artifacts.audioInputs(f.video, p, lang, Object.values(L.cues)), ...artifacts.audioOutputs(p, lang), 'out/zh/video.mp4', ...artifacts.finalFiles(p, lang, tag), ...artifacts.coverFiles(p, lang)]) write(f.video, relative, 'Synthetic test fixture only');
+  save('out/zh/video.json', { schema: 1, lang, fps: 60, scale: 1, width: 1080, height: 1920, frames: 120, total: 2, sources, output: await artifacts.fingerprint(path.join(f.video, 'out/zh/video.mp4')) });
+  save('build/audio.zh.json', { schema: 1, lang, sources, config: artifacts.audioConfig(p), inputs: await artifacts.capture(f.video, artifacts.audioInputs(f.video, p, lang, Object.values(L.cues))), outputs: await artifacts.capture(f.video, artifacts.audioOutputs(p, lang)) });
+  const loudness = { I: -16, TP: -1.5 };
+  const fin = { schema: 2, lang, tag, config: artifacts.finishConfig(p), sources, duration: 2, frames: 120, probe: 'width=1080\nheight=1920\nr_frame_rate=60/1\n', loudness, measurements: Object.fromEntries(artifacts.finalFiles(p, lang, tag).filter((x) => x.endsWith('.mp4')).map((x) => [path.basename(x), loudness])), freezes: [], blank: { blank: [], sparse: [] }, inputs: await artifacts.capture(f.video, artifacts.finishInputs(p, lang)), outputs: await artifacts.capture(f.video, artifacts.finalFiles(p, lang, tag)) };
+  save('build/finish.zh.json', fin);
+  save('build/covers.zh.json', { schema: 1, lang, sources, outputs: await artifacts.capture(f.video, artifacts.coverFiles(p, lang)) });
+  assert.deepEqual(await artifacts.deliveryProblems(f.video, p, lang, L, sources), []);
+  assert.deepEqual(artifacts.coverFiles(p, lang), ['out/cover-zh-9x16.jpg', 'out/cover-zh-9x16-2160x3840.png']);
+  // 画布尺寸改了，旧的渲染记录与成片都不算数
+  const wide = { ...p, render: { ...p.render, size: [1920, 1080] } };
+  assert.ok((await artifacts.deliveryProblems(f.video, wide, lang, L, sources)).some((x) => /规格/.test(x)));
+  const size = require('../tools/lib').canvasSize;
+  assert.deepEqual(size(p), { w: 1080, h: 1920 });
+  assert.deepEqual(size({ render: {} }), { w: 1920, h: 1080 });
+  assert.throws(() => size({ render: { size: [1080] } }), /render.size/);
+  assert.throws(() => size({ render: { size: [1081, 1920] } }), /render.size/);
 });
 
 test('中文交审稿附多音字清单：标出位置、读音与已改写的处理；英文稿不附', t => {

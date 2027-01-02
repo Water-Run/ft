@@ -13,7 +13,7 @@
 //         所以 RGBA 帧在入管道前改写成 RGB（pngfix.js），时间戳由输入时间戳平移得到，不依赖会归零的计数。
 const os = require('os');
 const { spawn, spawnSync } = require('child_process');
-const { needVideo, PROJECT, LANGS, FFMPEG, FFPROBE, arg, dirs, mkdirp, rel, startServer, openPage, sourceState, path, fs } = require('./lib');
+const { needVideo, PROJECT, LANGS, FFMPEG, FFPROBE, arg, dirs, mkdirp, rel, startServer, openPage, sourceState, path, fs, canvasSize, pageCanvas } = require('./lib');
 const pngfix = require('./pngfix');
 const records = require('./artifact-record');
 needVideo();
@@ -24,7 +24,8 @@ const FPS = +opt('fps', 60), SCALE = +opt('scale', 1), CRF = String(opt('crf', 1
 // 缺省并发：CPU 线程数的三分之一（1–9），再按可用内存收紧——每路一个 Chrome 与一个编码器，长片约占 3 GB；默认并发曾把 40 GB 的机器用尽
 const WORKERS = +opt('workers', Math.max(1, Math.min(9, Math.floor(os.cpus().length / 3), Math.floor(os.freemem() / 3e9))));
 const MB = Math.max(1, +opt('mb', 1)), SHUTTER = +opt('shutter', 0.5), GPU = !!+opt('gpu', 0), THREADS = String(+arg('threads', 4));
-const PW = Math.round(1920 * SCALE), PH = Math.round(1080 * SCALE);
+const CV = canvasSize(PROJECT());                       // 画布：project.json 的 render.size，缺省 1920×1080
+const PW = Math.round(CV.w * SCALE), PH = Math.round(CV.h * SCALE);
 const ENCODER = String(opt('encoder', 'libx264')), CQ = +opt('cq', 19);
 let encoding;
 function validateOptions() {
@@ -35,8 +36,8 @@ function validateOptions() {
   if (!Number.isFinite(SHUTTER) || SHUTTER < 0 || SHUTTER > 1) throw new Error('shutter 必须在 0–1 之间');
   for (const [key, value] of Object.entries({ crf: +CRF, cq: CQ })) if (!Number.isFinite(value) || value < 0 || value > 51) throw new Error(key + ' 必须在 0–51 之间');
 }
-// 缩放出图（低清预演、4K）时显式给出裁剪区与比例：新版 Chrome 的直接截图不理会小于 1 的设备像素比，出来仍是 1920×1080
-const SHOT = SCALE !== 1 ? { clip: { x: 0, y: 0, width: 1920, height: 1080, scale: SCALE } } : {};
+// 缩放出图（低清预演、4K）时显式给出裁剪区与比例：新版 Chrome 的直接截图不理会小于 1 的设备像素比，出来仍是画布原尺寸
+const SHOT = SCALE !== 1 ? { clip: { x: 0, y: 0, width: CV.w, height: CV.h, scale: SCALE } } : {};
 const IEND = Buffer.from([0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]);
 const pngOk = (b) => b.length > 64 && b.readUInt32BE(0) === 0x89504e47 && b.readUInt32BE(4) === 0x0d0a1a0a
   && b.readUInt32BE(16) === PW && b.readUInt32BE(20) === PH && b[24] === 8 && (b[25] === 2 || b[25] === 6) && b[28] === 0 && b.subarray(b.length - 8).equals(IEND);
@@ -103,6 +104,8 @@ async function render(lang) {
   const { server, base } = await startServer();
   const open = () => openPage(base, { lang, scale: SCALE, gpu: GPU });
   const first = await open();
+  const actual = await pageCanvas(first.page);
+  if (actual.w !== CV.w || actual.h !== CV.h) { await first.browser.close(); server.close(); throw new Error(`页面画布是 ${actual.w}×${actual.h}，与 project.json 的 render.size（${CV.w}×${CV.h}）不一致：改 src/css/base.css 与 style.css 里的画布尺寸，或改 render.size`); }
   const total = await first.page.evaluate(() => window.TOTAL);
   const from = +arg('from', 0), to = +arg('to', total);
   const F0 = Math.round(from * FPS), F1 = Math.round(to * FPS), N = F1 - F0;

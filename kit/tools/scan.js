@@ -7,8 +7,8 @@
 //   still_seconds（默认 3）  empty_seconds（默认 1）  dense（同屏文字项上限，默认 16）
 //   levels: { "STILL": "warn", "DENSE": "off", … }   把某一项改成 error / warn / off（ZOOM、GLOSS 也在这里调）
 //   expect: "expect.<lang>.json"                       逐句对应表的位置（相对视频目录；缺省即此名）。格式 { 句号: ["该在画面上的字", "甲||乙"] }
-const { needVideo, PROJECT, LANGS, VIDEO, layout, startServer, openPage, arg, flag, dirs, mkdirp, mmss, path, fs } = require('./lib');
-const { COLLECT, CAMERAS, problems, problemRuns, refine, signature, zoomProblems, glossTerms, glossShown, configure, W, CAP_TOP } = require('./inspect');
+const { needVideo, PROJECT, LANGS, VIDEO, layout, startServer, openPage, arg, flag, dirs, mkdirp, mmss, path, fs, pageCanvas } = require('./lib');
+const { COLLECT, CAMERAS, problems, problemRuns, refine, signature, zoomProblems, glossTerms, glossShown, configure, CANVAS, setCanvas } = require('./inspect');
 const STEP = 0.5;
 const LEVELS = { CUT: 'warn', CAPZONE: 'warn', MARGIN: 'warn', DENSE: 'warn', SMALL: 'error', CONTRAST: 'error', OVERLAP: 'error', EMPTY: 'error', STILL: 'error', NONDET: 'error', EXPECT: 'error', NOTEXT: 'error', ZOOM: 'error', GLOSS: 'error', CAPWIDE: 'error', PAGE: 'error' };
 async function scan(lang) {
@@ -19,6 +19,7 @@ async function scan(lang) {
   const from = +arg('from', 0), to = +arg('to', L.total);
   const { server, base } = await startServer();
   const { browser, page, logs } = await openPage(base, { lang });
+  setCanvas(await pageCanvas(page));
   const paper = await page.evaluate(() => { const m = getComputedStyle(document.getElementById('bg') || document.getElementById('stage')).backgroundColor.match(/[\d.]+/g) || [236, 232, 223]; return '#' + m.slice(0, 3).map((v) => Math.round(+v).toString(16).padStart(2, '0')).join('').toUpperCase(); });
   const times = []; for (let t = from; t < to - 0.01; t += STEP) times.push(+t.toFixed(2));
   const frames = [];
@@ -34,7 +35,7 @@ async function scan(lang) {
   for (const r of problemRuns(frames, need)) add(r.code, `${span(r.from, r.to + STEP)} ${r.msg}`);
   // 2 空屏与静止（不看字幕与常驻角标）。常驻层里的大块内容（整屏的章节卡、转场色块）算内容：盖着它的时候画面不是空的
   const content = (f) => f.items.filter((x) => x.k !== 'cap' && x.scene !== 'hud' && x.scene !== 'caption');
-  const bigHud = (f) => f.items.some((x) => x.scene === 'hud' && x.op >= 0.5 && ((x.k === 'block' && x.w * x.h >= W * 1080 * 0.25) || (x.k === 'text' && x.fs >= 60)));
+  const bigHud = (f) => f.items.some((x) => x.scene === 'hud' && x.op >= 0.5 && ((x.k === 'block' && x.w * x.h >= CANVAS.w * CANVAS.h * 0.25) || (x.k === 'text' && x.fs >= 60)));
   let emptyFrom = null, stillFrom = null, lastSig = null;
   const flushEmpty = (t) => { if (emptyFrom != null && t - emptyFrom >= emptyMax) add('EMPTY', `${span(emptyFrom, t)} 画面上没有任何内容（空屏 ${(t - emptyFrom).toFixed(1)} 秒）`); emptyFrom = null; };
   const flushStill = (t) => { if (stillFrom != null && t - stillFrom >= stillMax) add('STILL', `${span(stillFrom, t)} 画面 ${(t - stillFrom).toFixed(1)} 秒没有任何变化（除字幕外）。任意 ${stillMax} 秒内应有可见变化：让内容分步变化（下一步提前进场、高亮、标注、过程继续推进），不用镜头推拉或往复掩盖`); stillFrom = null; };
@@ -80,10 +81,10 @@ async function scan(lang) {
     await page.evaluate((x) => window.seek(x), t);
     // 只算「完整在画面内」的文字：被画面边缘切掉的、伸进字幕条的都不算数
     const every = await page.evaluate(COLLECT), drawn = every.some((x) => (x.k === 'gfx' || x.k === 'named') && x.scene !== 'hud' && x.op >= 0.5);
-    const items = every.filter((x) => x.k === 'text' && x.op >= 0.5 && x.scene !== 'hud' && !x.cutByStage && x.y + x.h <= CAP_TOP + 2 && x.x >= 0 && x.x + x.w <= W);
+    const items = every.filter((x) => x.k === 'text' && x.op >= 0.5 && x.scene !== 'hud' && !x.cutByStage && x.y + x.h <= CANVAS.capTop + 2 && x.x >= 0 && x.x + x.w <= CANVAS.w);
     // 字幕的实际排版：按渲染结果量，不按字数猜。折成两行、或宽到离画面两侧不足 96px 都算
     const capIt = every.find((x) => x.k === 'cap' && x.text);
-    if (capIt && (capIt.h > capIt.fs * 1.9 || capIt.w > W - 192)) add('CAPWIDE', `句 ${id} 的字幕${capIt.h > capIt.fs * 1.9 ? '折成了两行' : `太宽（${capIt.w}px，上限 ${W - 192}px）`}：「${capIt.text.slice(0, 40)}」拆成两句或删字`);
+    if (capIt && (capIt.h > capIt.fs * 1.9 || capIt.w > CANVAS.w - 192)) add('CAPWIDE', `句 ${id} 的字幕${capIt.h > capIt.fs * 1.9 ? '折成了两行' : `太宽（${capIt.w}px，上限 ${CANVAS.w - 192}px）`}：「${capIt.text.slice(0, 40)}」拆成两句或删字`);
     const all = norm(items.map((x) => x.text).join('|'));
     const wants = expect[id] || [];
     const miss = wants.filter((wd) => !norm(wd).split('||').some((alt) => all.includes(alt)));

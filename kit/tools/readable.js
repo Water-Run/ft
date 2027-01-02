@@ -5,8 +5,8 @@
 //   打字机逐字打出的中间状态、计数中的数字（--numbers 才列出）不计；落在扫描范围两端、量不全的不计。
 //   --all 列出全部段落；缺省只列不够的。--json 另存 build/readable.<语言>.json。
 // 思路与第一版实现来自《垃圾回收的艺术》一片的制作（Claude Opus 5.5），收进工具包时改为自动找出全部文字。
-const { needVideo, LANGS, layout, startServer, openPage, arg, flag, dirs, mkdirp, mmss, path, fs } = require('./lib');
-const { COLLECT, CAP_TOP } = require('./inspect');
+const { needVideo, LANGS, layout, startServer, openPage, arg, flag, dirs, mkdirp, mmss, path, fs, pageCanvas } = require('./lib');
+const { COLLECT, CANVAS, setCanvas } = require('./inspect');
 needVideo();
 const lang = LANGS()[0], { L } = layout(lang), step = +arg('step', 0.1);
 let from = +arg('from', 0), to = +arg('to', L.total);
@@ -18,6 +18,7 @@ const sceneAt = (t) => (L.scenes.find((s) => t >= s.start && t < s.end) || {}).i
 (async () => {
   const { server, base } = await startServer();
   const { browser, page } = await openPage(base, { lang });
+  setCanvas(await pageCanvas(page));
   const open = new Map(), spans = [];
   const close = (key, end) => { const r = open.get(key); open.delete(key); spans.push({ text: r.text, start: r.start, end, x: r.x, y: r.y, fs: r.fs, cutStart: r.start <= from + 1e-6, cutEnd: end >= to - 1e-6 }); };
   for (let t = from; t <= to + 1e-6; t += step) {
@@ -25,7 +26,7 @@ const sceneAt = (t) => (L.scenes.find((s) => t >= s.start && t < s.end) || {}).i
     const items = await page.evaluate(COLLECT), now = new Set();
     for (const x of items) {
       if (x.k !== 'text' || x.scene === 'caption' || x.op < 0.5 || /[LR]/.test(x.cut || '')) continue;
-      if (x.x < -1 || x.x + x.w > 1921 || x.y < -2 || x.y + x.h > CAP_TOP + 2) continue;
+      if (x.x < -1 || x.x + x.w > CANVAS.w + 1 || x.y < -2 || x.y + x.h > CANVAS.capTop + 2) continue;
       const key = x.text.replace(/\s+/g, '');
       if (!key || now.has(key)) continue;
       now.add(key);

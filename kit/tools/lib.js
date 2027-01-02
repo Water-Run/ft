@@ -65,6 +65,23 @@ const PROJECT = lazy(() => {
   const per = (multi, single, dflt = {}) => Object.fromEntries(languages.map((l) => [l, (p[multi] && p[multi][l]) != null ? p[multi][l] : (p[single] != null ? p[single] : dflt[l])]));
   return { ...p, languages, titles: per('titles', 'title'), voices: per('voices', 'voice', DEFAULTS.voices), rates: per('rates', 'rate', DEFAULTS.rates), asr_prompts: per('asr_prompts', 'asr_prompt', DEFAULTS.asr_prompts), audio: p.audio || {}, render: p.render || {}, check: p.check || {}, production: { mode: 'self', ...(p.production || {}) } };
 });
+// 画布尺寸：project.json 的 render.size（[宽, 高]，缺省 1920×1080）。竖屏片写 [1080, 1920]。
+// 渲染、版面检查、越界自检与交付闸门都按这个尺寸算；片子的 CSS 也要用同样的尺寸，否则渲染时会报画布不符。
+const canvasSize = (project = PROJECT()) => {
+  const s = project && project.render && project.render.size;
+  if (s == null) return { w: 1920, h: 1080 };
+  const a = Array.isArray(s) ? s : String(s).split(/[x×*]/i).map((x) => parseInt(x, 10));
+  if (a.length !== 2 || !a.every((v) => Number.isInteger(v) && v >= 64 && v % 2 === 0)) throw new Error('render.size 要写成两个正偶数，如 [1080, 1920]');
+  return { w: a[0], h: a[1] };
+};
+// 页面里的实际画布与字幕条上沿：版面检查按它判断「出画」与「伸进字幕条」
+const pageCanvas = (page) => page.evaluate(() => {
+  const stage = document.getElementById('stage');
+  const r = stage ? stage.getBoundingClientRect() : { width: innerWidth, height: innerHeight };
+  const cap = document.getElementById('caption');
+  const capTop = cap ? cap.getBoundingClientRect().top : r.height;
+  return { w: Math.round(r.width), h: Math.round(r.height), capTop: Math.round(capTop) };
+});
 // 配音引擎：project.json 可写 "tts": { "engine": "minimax" | { "zh": "minimax", "en": "edge" }, "model": "speech-2.8-hd", "voice": { "zh": "<voice_id>" }, "speed": { "zh": 1.0 } }。
 // model / voice / speed 也可写成单值。没有 tts 块，或该语言的引擎是 edge 时，照旧用 voices / rates 走 edge-tts。
 // MiniMax 需要密钥（环境变量 MINIMAX_API_KEY 或 kit/local/minimax-tts.md，不入库）；本机没有密钥时退回 edge-tts 并提示，整种语言不混用两种音色。
@@ -165,7 +182,8 @@ async function startServer(port = 0) {
 // 每个浏览器用一个临时档案目录（缓存也在里面），关闭时删掉；被强行终止的进程会把它留在系统临时目录（名字以 lvs-chrome- 开头）。
 const PROFILES = new Set();
 process.on('exit', () => { for (const d of PROFILES) try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {} });
-async function openPage(base, { url, lang = LANGS()[0], width = 1920, height = 1080, scale = 1, gpu = false, ready = true } = {}) {
+async function openPage(base, { url, lang = LANGS()[0], width = null, height = null, scale = 1, gpu = false, ready = true } = {}) {
+  const cv = canvasSize(PROJECT());
   let puppeteer; try { puppeteer = require('puppeteer-core'); } catch (e) { console.error('缺少 puppeteer-core：在仓库根目录运行 npm install'); process.exit(2); }
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'lvs-chrome-')); PROFILES.add(profile);
   const args = ['--hide-scrollbars', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--force-color-profile=srgb', '--font-render-hinting=none', '--disk-cache-dir=' + path.join(profile, 'cache'), '--no-first-run', '--no-default-browser-check'];
@@ -190,7 +208,7 @@ async function openPage(base, { url, lang = LANGS()[0], width = 1920, height = 1
   };
   const page = await browser.newPage();
   const logs = [];
-  await page.setViewport({ width, height, deviceScaleFactor: scale });
+  await page.setViewport({ width: width || cv.w, height: height || cv.h, deviceScaleFactor: scale });
   page.on('pageerror', (e) => { logs.push('pageerror: ' + e.message); console.error('pageerror', e.message); });
   page.on('console', (m) => { if (m.type() === 'warn' || m.type() === 'error') logs.push(m.type() + ': ' + m.text()); });
   page.on('requestfailed', (r) => logs.push('requestfailed: ' + r.url()));
@@ -251,5 +269,5 @@ async function tile(files, outPattern, { cols = 3, rows = 3, w = 640, h = 360 } 
   return out;
 }
 
-module.exports = { REPO, KIT, ASSETS, WIN, LOCAL, ttsSpec, get VIDEO() { return VIDEO; }, needVideo, ARGS, arg, flag, positional, without, rel, PROJECT, LANGS, dirs, mkdirp, loadTiming, writeTiming, layout, parseTimes,
+module.exports = { REPO, KIT, ASSETS, WIN, LOCAL, ttsSpec, get VIDEO() { return VIDEO; }, needVideo, ARGS, arg, flag, positional, without, rel, PROJECT, LANGS, dirs, mkdirp, loadTiming, writeTiming, layout, parseTimes, canvasSize, pageCanvas,
   CHROME, FFMPEG, FFPROBE, PY, chromePath, ffmpegPath, ffprobePath, pythonPath, startServer, openPage, run, pyEnv, mmss, tile, sourceState, loadedSources, path, fs };

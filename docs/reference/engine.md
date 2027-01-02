@@ -6,8 +6,10 @@
 
 ## 1. 页面结构
 
+画布尺寸由 `base.css` 的 `:root` 变量 `--vw`、`--vh` 决定（缺省 1920×1080）；竖屏片在自己的 `style.css` 里改写这两个变量，并把同样的尺寸写进 `project.json` 的 `render.size`。
+
 ```html
-<div id="stage">            <!-- 1920×1080 -->
+<div id="stage">            <!-- 画布，缺省 1920×1080 -->
   <div id="bg"></div>       <!-- 底色 -->
   <div id="scenes"></div>   <!-- 每个场景一个 <div class="scene" id="sc-<场景号>"> -->
   <div id="hud"></div>      <!-- 常驻层：章节卡、角标、进度条 -->
@@ -76,7 +78,7 @@ window.ENGINE = {
 | `css(el, { … })` | 设行内样式 |
 | `box(el, 参照?)` | 量元素相对舞台（或某个祖先）的位置，返回 `{ x, y, w, h, cx, cy, r, b }`，见表下 |
 | `svg(标签, 属性, 父元素)` | 新建 SVG 元素 |
-| `overlay(父元素)` | 建一层 1920×1080 的 SVG 叠加层，自带箭头标记 |
+| `overlay(父元素)` | 建一层与画布同尺寸的 SVG 叠加层，自带箭头标记 |
 | `path(叠加层, d, 颜色名, { w, arrow, dashed, opacity })` | 在叠加层上画一条线，缺省带箭头 |
 | `esc(字符串)` | 把 `< > &` 转成 HTML 实体 |
 | `asciiTable(表头, 行, 右对齐的列)` | 生成 `+---+` 边框的文本表格，返回逐行字符串 |
